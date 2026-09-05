@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Body;
+using Content.Shared._RMC14.Embeds;
 using Content.Shared._RMC14.Hands;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Medical.Wounds;
@@ -211,6 +212,10 @@ public sealed partial class HealthScannerSystem : EntitySystem
         var woundTypes = wound != null ? wound.WoundGroups : new();
         var mobState = TryComp<MobStateComponent>(target, out var mob) ? mob.CurrentState : MobState.Alive;
 
+        var embeddedObjectInBodyParts = new List<ForeignObjectEmbeddedEntry>();
+        if (TryComp<ForeignObjectEmbeddedComponent>(target, out var embeddedComponent))
+            embeddedObjectInBodyParts = ForeignObjectEmbeddedUtility.GetEmbeddedObjectInBodyParts(embeddedComponent);
+
         return new HealthScanState(
             GetNetEntity(target),
             mobState,
@@ -224,8 +229,8 @@ public sealed partial class HealthScannerSystem : EntitySystem
             chemicals,
             bleeding,
             detailLevel,
-            _net.IsClient // TODO RMC14 predict temperature
-        );
+            _net.IsClient, // TODO RMC14 predict temperature
+            embeddedObjectInBodyParts);
     }
 
     public override void Update(float frameTime)
