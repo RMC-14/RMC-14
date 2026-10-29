@@ -32,6 +32,23 @@
   - type: IdCard
     jobTitle: rmc-job-name-forecon-spotter
 
+# Tyrargo
+- type: entity
+  parent: CMIDCardStandardDogtag
+  id: RMCIDCardTyrargoTrooper
+  name: Rifleman's dogtags
+  components:
+  - type: IdCard
+    jobTitle: cm-job-name-rifleman
+
+- type: entity
+  parent: CMIDCardStandardDogtag
+  id: RMCIDCardTyrargoMedic
+  name: Medic's dogtags
+  components:
+  - type: IdCard
+    jobTitle: rmc-job-name-tyrargo-cmt
+
 # Sun Riders
 
 - type: entity
@@ -81,3 +98,11 @@
   components:
   - type: PresetIdCard
     job: RMCSurvivorHybrisaTSEPAConstable
+
+- type: entity
+  parent: CMIDCardStandardDogtag
+  id: CMIDCardBasePolice
+  name: base police ID card
+  components:
+  - type: IdCard
+    jobTitle: rmc-job-name-survivor-varadero-base-police
