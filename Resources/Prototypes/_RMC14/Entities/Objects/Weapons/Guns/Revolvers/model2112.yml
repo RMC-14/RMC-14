@@ -12,7 +12,7 @@
     soundGunshot:
       path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_model.ogg
       params:
-        volume: 3
+        volume: -2
   - type: RMCAirShot # shorter doafter but less shake than mateba
     preparationTime: 1
     requiresCombat: true
@@ -23,9 +23,9 @@
       RMCSkillLeadership: 3
   - type: RMCLoreExaminable
     content: rmc-lore-examinable-m2112
-  - type: RMCWeaponAccuracy # better RoF and damage than mateba but has terrible accuracy
-    accuracyMultiplier: 0.8
+  - type: RMCWeaponAccuracy # better damage/accuracy than m44
+    accuracyMultiplier: 1.05
   - type: RMCSelectiveFire
-    baseFireRate: 0.9
+    baseFireRate: 2
   - type: GunDamageModifier
     multiplier: 1.2
