@@ -11,8 +11,6 @@
   - type: Gun
     soundGunshot:
       path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_model.ogg
-      params:
-        volume: -2
   - type: RMCAirShot # shorter doafter but less shake than mateba
     preparationTime: 1
     requiresCombat: true

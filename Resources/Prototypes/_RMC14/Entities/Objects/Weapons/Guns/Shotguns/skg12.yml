@@ -29,7 +29,7 @@
     accuracyMultiplier: 1.15
     accuracyMultiplierUnwielded: 0.5
   - type: GunDamageModifier
-    multiplier: 1.1 # Less capacity than HG, more damage
+    multiplier: 1.15 # Less capacity than HG, more damage
   - type: PumpAction
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Shotguns/skg12.rsi

@@ -1070,6 +1070,8 @@
     contents:
     - id: RMCMagazinePistolM13
       amount: 2
+    - id: CMMarineFlask
+    - id: CMMRE
 
 - type: entity
   parent: CMWebbingBase

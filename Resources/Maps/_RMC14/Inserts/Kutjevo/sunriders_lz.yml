@@ -4,8 +4,8 @@ meta:
   engineVersion: 264.0.2
   forkId: ""
   forkVersion: ""
-  time: 03/12/2026 16:44:15
-  entityCount: 227
+  time: 10/30/2026 01:28:21
+  entityCount: 269
 maps: []
 grids:
 - 1
@@ -18,6 +18,7 @@ tilemap:
   28: RMCFloorKutjevoCyan1
   22: RMCFloorKutjevoFloor3
   26: RMCFloorKutjevoMulti1
+  32: RMCFloorKutjevoOrange1
   27: RMCFloorKutjevoTan1
   24: RMCFloorKutjevoTan3_0
   15: RMCFloorKutjevoTan3_1
@@ -32,12 +33,14 @@ tilemap:
   6: RMCFloorPlatingKutjevoDamaged1
   13: RMCFloorPlatingKutjevoDamaged3
   8: RMCFloorPlatingKutjevoScorched
+  31: RMCFloorResearchContainmentCornerVar1West
   18: RMCFloorResearchContainmentEast
   19: RMCFloorResearchContainmentFloor2North
   21: RMCFloorResearchContainmentFloor2West
   4: RMCPlanetDesertWaterShore0
   3: RMCPlanetDesertWaterShore10
   10: RMCPlanetDesertWaterShore4
+  30: RMCPlanetDesertWaterShore6
   5: RMCPlanetDesertWaterShore7
   9: RMCPlanetDesertWaterShoreEdge5
   11: RMCPlanetDesertWaterShoreEdge7
@@ -57,11 +60,11 @@ entities:
       chunks:
         0,0:
           ind: 0,0
-          tiles: AQAAAAAAAB0AAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAMAAAAAAAAEAAAAAAAABQAAAAAAAAUAAAAAAAABAAAAAAAAHQAAAAAAAAYAAAAAAAAHAAAAAAAACAAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAHQAAAAAAAAIAAAAAAAAJAAAAAAAACgAAAAAAAAoAAAAAAAALAAAAAAAAAQAAAAAAAAcAAAAAAAAMAAAAAAAADAAAAAAAAAcAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAB0AAAAAAAABAAAAAAAADAAAAAAAAAEAAAAAAAANAAAAAAAAHQAAAAAAAAEAAAAAAAAOAAAAAAAADwAAAAAAAA8AAAAAAAAPAAAAAAAADwAAAAAAAA8AAAAAAAAPAAAAAAAADwAAAAAAAA8AAAAAAAAIAAAAAAAAEAAAAAAAAAEAAAAAAAABAAAAAAAADAAAAAAAAAEAAAAAAAACAAAAAAAAEQAAAAAAABIAAAAAAAATAAAAAAAAEwAAAAAAABMAAAAAAAATAAAAAAAAEwAAAAAAABMAAAAAAAATAAAAAAAADQAAAAAAABQAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAABEAAAAAAAAVAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADQAAAAAAABUAAAAAAAAIAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAB0AAAAAAAARAAAAAAAAFQAAAAAAAAwAAAAAAAANAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAVAAAAAAAAFAAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAEQAAAAAAABUAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAFQAAAAAAABQAAAAAAAABAAAAAAAAHQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAABEAAAAAAAAVAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAABUAAAAAAAAUAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAIAAAAAAAARAAAAAAAAFQAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAVAAAAAAAAFAAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAEQAAAAAAABUAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAFQAAAAAAABQAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAABEAAAAAAAAVAAAAAAAADAAAAAAAAAYAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAIAAAAAAAABgAAAAAAABUAAAAAAAAUAAAAAAAAAQAAAAAAAAIAAAAAAAABAAAAAAAAHQAAAAAAAAIAAAAAAAARAAAAAAAAFQAAAAAAAAwAAAAAAAAIAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAVAAAAAAAAFAAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAEQAAAAAAABYAAAAAAAATAAAAAAAAEwAAAAAAABMAAAAAAAATAAAAAAAAEwAAAAAAABMAAAAAAAATAAAAAAAAFgAAAAAAABQAAAAAAAAdAAAAAAAAAQAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAABcAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAZAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAHQAAAAAAAA==
+          tiles: AQAAAAAAAB0AAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAMAAAAAAAAKAAAAAAAACgAAAAAAAB4AAAAAAAABAAAAAAAAHQAAAAAAAAYAAAAAAAAHAAAAAAAACAAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAHQAAAAAAAAIAAAAAAAAJAAAAAAAACgAAAAAAAAoAAAAAAAALAAAAAAAAAQAAAAAAAAcAAAAAAAAMAAAAAAAADAAAAAAAAAcAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAB0AAAAAAAABAAAAAAAADAAAAAAAAAEAAAAAAAANAAAAAAAAHQAAAAAAAAEAAAAAAAAOAAAAAAAADwAAAAAAAA8AAAAAAAAPAAAAAAAADwAAAAAAAA8AAAAAAAAPAAAAAAAADwAAAAAAAA8AAAAAAAAIAAAAAAAAEAAAAAAAAAEAAAAAAAABAAAAAAAADAAAAAAAAAEAAAAAAAACAAAAAAAAEQAAAAAAABIAAAAAAAATAAAAAAAAEwAAAAAAABMAAAAAAAATAAAAAAAAEwAAAAAAABMAAAAAAAATAAAAAAAADQAAAAAAABQAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAABEAAAAAAAAVAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADQAAAAAAABUAAAAAAAAIAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAB0AAAAAAAARAAAAAAAAFQAAAAAAAAwAAAAAAAANAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAVAAAAAAAAFAAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAEQAAAAAAABUAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAFQAAAAAAABQAAAAAAAABAAAAAAAAHQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAABEAAAAAAAAVAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAABUAAAAAAAAUAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAIAAAAAAAARAAAAAAAAFQAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAVAAAAAAAAFAAAAAAAAAIAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAEQAAAAAAABUAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAAFQAAAAAAABQAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAABEAAAAAAAAVAAAAAAAADAAAAAAAAAYAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAIAAAAAAAABgAAAAAAABUAAAAAAAAUAAAAAAAAAQAAAAAAAAIAAAAAAAABAAAAAAAAHQAAAAAAAAIAAAAAAAARAAAAAAAAFQAAAAAAAAwAAAAAAAAIAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAVAAAAAAAAFAAAAAAAABwAAAAAAAAcAAAAAAAAHAAAAAAAAAEAAAAAAAABAAAAAAAAEQAAAAAAABYAAAAAAAATAAAAAAAAEwAAAAAAABMAAAAAAAATAAAAAAAAEwAAAAAAABMAAAAAAAATAAAAAAAAHwAAAAAAABQAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAABcAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAZAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAA==
           version: 7
         0,1:
           ind: 0,1
-          tiles: AQAAAAAAAAEAAAAAAAAdAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAgAAAAAAAAEAAAAAAAAdAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAAdAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAMAAAAAAAADQAAAAAAABoAAAAAAAAaAAAAAAAAGgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAADAAAAAAAAAgAAAAAAAAGAAAAAAAAGwAAAAAAABwAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAcAAAAAAAAGwAAAAAAABsAAAAAAAAbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          tiles: AQAAAAAAAAEAAAAAAAAdAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAABAAAAAAAAAgAAAAAAAAEAAAAAAAAdAAAAAAAAIAAAAAAAABsAAAAAAAAbAAAAAAAAIAAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAgAAAAAAAAIAAAAAAAAdAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAACAAAAAAAAAbAAAAAAAAGwAAAAAAACAAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAgAAAAAAAAGwAAAAAAABsAAAAAAAAgAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAMAAAAAAAADQAAAAAAABoAAAAAAAAaAAAAAAAAGgAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAADAAAAAAAAAgAAAAAAAAGAAAAAAAAGwAAAAAAABwAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAwAAAAAAAAcAAAAAAAAGwAAAAAAABsAAAAAAAAbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
     - type: Broadphase
     - type: Physics
@@ -91,39 +94,391 @@ entities:
     - type: GasTileOverlay
     - type: RadiationGridResistance
     - type: ImplicitRoof
-- proto: CMArmorHelmetM12
+    - type: AreaGrid
+      labels: {}
+      areaEntities: {}
+      colors: {}
+      areas:
+        11,21: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        11,20: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        11,19: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        12,21: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        12,19: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        13,21: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        13,20: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        13,19: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        14,21: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        14,20: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        14,19: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        15,21: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        12,20: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        15,19: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        15,20: RMCAreaKutjevoInteriorComplexMedAutoDoc
+        0,21: RMCAreaKutjevoInteriorOob
+        0,20: RMCAreaKutjevoInteriorOob
+        0,19: RMCAreaKutjevoInteriorOob
+        0,18: RMCAreaKutjevoInteriorOob
+        1,21: RMCAreaKutjevoInteriorOob
+        1,20: RMCAreaKutjevoInteriorOob
+        1,19: RMCAreaKutjevoInteriorOob
+        1,18: RMCAreaKutjevoInteriorOob
+        2,21: RMCAreaKutjevoInteriorOob
+        2,20: RMCAreaKutjevoInteriorOob
+        2,19: RMCAreaKutjevoInteriorOob
+        2,18: RMCAreaKutjevoInteriorOob
+        3,20: RMCAreaKutjevoInteriorOob
+        3,21: RMCAreaKutjevoInteriorOob
+        3,19: RMCAreaKutjevoInteriorOob
+        3,18: RMCAreaKutjevoInteriorOob
+        4,21: RMCAreaKutjevoInteriorOob
+        4,20: RMCAreaKutjevoInteriorOob
+        4,19: RMCAreaKutjevoInteriorOob
+        4,18: RMCAreaKutjevoInteriorOob
+        5,20: RMCAreaKutjevoInteriorOob
+        5,18: RMCAreaKutjevoInteriorOob
+        5,21: RMCAreaKutjevoInteriorOob
+        5,19: RMCAreaKutjevoInteriorOob
+        6,21: RMCAreaKutjevoInteriorOob
+        6,20: RMCAreaKutjevoInteriorOob
+        7,21: RMCAreaKutjevoInteriorOob
+        7,20: RMCAreaKutjevoInteriorOob
+        6,15: RMCAreaKutjevoInteriorOob
+        5,15: RMCAreaKutjevoInteriorOob
+        4,15: RMCAreaKutjevoInteriorOob
+        15,7: RMCAreaKutjevoInteriorOob
+        15,6: RMCAreaKutjevoInteriorOob
+        15,5: RMCAreaKutjevoInteriorOob
+        15,4: RMCAreaKutjevoInteriorOob
+        2,1: RMCAreaKutjevoInteriorOob
+        2,0: RMCAreaKutjevoInteriorOob
+        3,1: RMCAreaKutjevoInteriorOob
+        3,0: RMCAreaKutjevoInteriorOob
+        4,1: RMCAreaKutjevoInteriorOob
+        4,0: RMCAreaKutjevoInteriorOob
+        15,0: RMCAreaKutjevoInteriorComplexBotany
+        15,1: RMCAreaKutjevoInteriorComplexBotany
+        15,2: RMCAreaKutjevoInteriorComplexBotany
+        14,0: RMCAreaKutjevoInteriorComplexBotany
+        14,1: RMCAreaKutjevoInteriorComplexBotany
+        14,2: RMCAreaKutjevoInteriorComplexBotany
+        13,0: RMCAreaKutjevoInteriorComplexBotany
+        13,1: RMCAreaKutjevoInteriorComplexBotany
+        13,2: RMCAreaKutjevoInteriorComplexBotany
+        12,0: RMCAreaKutjevoInteriorComplexBotany
+        12,1: RMCAreaKutjevoInteriorComplexBotany
+        12,2: RMCAreaKutjevoInteriorComplexBotany
+        13,3: RMCAreaKutjevoInteriorComplexBotany
+        14,3: RMCAreaKutjevoInteriorComplexBotany
+        15,3: RMCAreaKutjevoInteriorComplexBotany
+        7,0: RMCAreaKutjevoExteriorRunoffRiver
+        6,0: RMCAreaKutjevoExteriorRunoffRiver
+        11,2: RMCAreaKutjevoExteriorEPSierra
+        11,3: RMCAreaKutjevoExteriorEPSierra
+        11,4: RMCAreaKutjevoExteriorEPSierra
+        10,2: RMCAreaKutjevoExteriorEPSierra
+        6,1: RMCAreaKutjevoExteriorRunoffRiver
+        10,3: RMCAreaKutjevoExteriorEPSierra
+        10,4: RMCAreaKutjevoExteriorEPSierra
+        8,1: RMCAreaKutjevoExteriorRunoffRiver
+        9,1: RMCAreaKutjevoExteriorRunoffRiver
+        9,2: RMCAreaKutjevoExteriorEPSierra
+        9,3: RMCAreaKutjevoExteriorEPSierra
+        9,4: RMCAreaKutjevoExteriorEPSierra
+        10,1: RMCAreaKutjevoExteriorRunoffRiver
+        11,1: RMCAreaKutjevoExteriorRunoffRiver
+        8,2: RMCAreaKutjevoExteriorEPSierra
+        8,3: RMCAreaKutjevoExteriorEPSierra
+        8,4: RMCAreaKutjevoExteriorEPSierra
+        11,0: RMCAreaKutjevoExteriorRunoffRiver
+        7,1: RMCAreaKutjevoExteriorRunoffRiver
+        7,2: RMCAreaKutjevoExteriorEPSierra
+        7,3: RMCAreaKutjevoExteriorEPSierra
+        7,4: RMCAreaKutjevoExteriorEPSierra
+        8,0: RMCAreaKutjevoExteriorRunoffRiver
+        9,0: RMCAreaKutjevoExteriorRunoffRiver
+        6,2: RMCAreaKutjevoExteriorEPSierra
+        6,3: RMCAreaKutjevoExteriorEPSierra
+        6,4: RMCAreaKutjevoExteriorEPSierra
+        5,0: RMCAreaKutjevoExteriorEPSierra
+        5,1: RMCAreaKutjevoExteriorEPSierra
+        5,2: RMCAreaKutjevoExteriorEPSierra
+        5,3: RMCAreaKutjevoExteriorEPSierra
+        5,4: RMCAreaKutjevoExteriorEPSierra
+        10,0: RMCAreaKutjevoExteriorRunoffRiver
+        4,2: RMCAreaKutjevoExteriorEPSierra
+        4,3: RMCAreaKutjevoExteriorEPSierra
+        4,4: RMCAreaKutjevoExteriorEPSierra
+        3,2: RMCAreaKutjevoExteriorEPSierra
+        3,3: RMCAreaKutjevoExteriorEPSierra
+        3,4: RMCAreaKutjevoExteriorEPSierra
+        2,2: RMCAreaKutjevoExteriorEPSierra
+        2,3: RMCAreaKutjevoExteriorEPSierra
+        2,4: RMCAreaKutjevoExteriorEPSierra
+        1,3: RMCAreaKutjevoExteriorEPSierra
+        0,2: RMCAreaKutjevoExteriorEPSierra
+        1,4: RMCAreaKutjevoExteriorEPSierra
+        0,3: RMCAreaKutjevoExteriorEPSierra
+        0,4: RMCAreaKutjevoExteriorEPSierra
+        1,2: RMCAreaKutjevoExteriorEPSierra
+        0,1: RMCAreaKutjevoExteriorEPSierra
+        0,0: RMCAreaKutjevoExteriorEPSierra
+        1,1: RMCAreaKutjevoExteriorEPSierra
+        1,0: RMCAreaKutjevoExteriorEPSierra
+        0,5: RMCAreaKutjevoExteriorEPSierra
+        1,5: RMCAreaKutjevoExteriorEPSierra
+        2,5: RMCAreaKutjevoExteriorEPSierra
+        3,5: RMCAreaKutjevoExteriorEPSierra
+        4,5: RMCAreaKutjevoExteriorEPSierra
+        5,5: RMCAreaKutjevoExteriorEPSierra
+        6,5: RMCAreaKutjevoExteriorEPSierra
+        7,5: RMCAreaKutjevoExteriorEPSierra
+        8,5: RMCAreaKutjevoExteriorEPSierra
+        9,5: RMCAreaKutjevoExteriorEPSierra
+        10,5: RMCAreaKutjevoExteriorEPSierra
+        11,5: RMCAreaKutjevoExteriorEPSierra
+        12,5: RMCAreaKutjevoExteriorEPSierra
+        12,4: RMCAreaKutjevoExteriorEPSierra
+        12,3: RMCAreaKutjevoExteriorEPSierra
+        13,5: RMCAreaKutjevoExteriorEPSierra
+        13,4: RMCAreaKutjevoExteriorEPSierra
+        14,5: RMCAreaKutjevoExteriorEPSierra
+        14,4: RMCAreaKutjevoExteriorEPSierra
+        14,6: RMCAreaKutjevoExteriorEPSierra
+        14,7: RMCAreaKutjevoExteriorEPSierra
+        13,6: RMCAreaKutjevoExteriorEPSierra
+        13,7: RMCAreaKutjevoExteriorEPSierra
+        12,6: RMCAreaKutjevoExteriorEPSierra
+        11,7: RMCAreaKutjevoExteriorEPSierra
+        11,6: RMCAreaKutjevoExteriorEPSierra
+        10,6: RMCAreaKutjevoExteriorEPSierra
+        10,7: RMCAreaKutjevoExteriorEPSierra
+        9,6: RMCAreaKutjevoExteriorEPSierra
+        9,7: RMCAreaKutjevoExteriorEPSierra
+        8,6: RMCAreaKutjevoExteriorEPSierra
+        8,7: RMCAreaKutjevoExteriorEPSierra
+        7,6: RMCAreaKutjevoExteriorEPSierra
+        12,7: RMCAreaKutjevoExteriorEPSierra
+        7,7: RMCAreaKutjevoExteriorEPSierra
+        6,6: RMCAreaKutjevoExteriorEPSierra
+        6,7: RMCAreaKutjevoExteriorEPSierra
+        5,6: RMCAreaKutjevoExteriorEPSierra
+        5,7: RMCAreaKutjevoExteriorEPSierra
+        4,6: RMCAreaKutjevoExteriorEPSierra
+        4,7: RMCAreaKutjevoExteriorEPSierra
+        3,6: RMCAreaKutjevoExteriorEPSierra
+        3,7: RMCAreaKutjevoExteriorEPSierra
+        2,6: RMCAreaKutjevoExteriorEPSierra
+        2,7: RMCAreaKutjevoExteriorEPSierra
+        1,6: RMCAreaKutjevoExteriorEPSierra
+        1,7: RMCAreaKutjevoExteriorEPSierra
+        0,6: RMCAreaKutjevoExteriorEPSierra
+        0,7: RMCAreaKutjevoExteriorEPSierra
+        15,8: RMCAreaKutjevoExteriorEPSierra
+        15,9: RMCAreaKutjevoExteriorEPSierra
+        15,10: RMCAreaKutjevoExteriorEPSierra
+        15,11: RMCAreaKutjevoExteriorEPSierra
+        15,12: RMCAreaKutjevoExteriorEPSierra
+        15,13: RMCAreaKutjevoExteriorEPSierra
+        15,14: RMCAreaKutjevoExteriorEPSierra
+        15,15: RMCAreaKutjevoExteriorEPSierra
+        15,16: RMCAreaKutjevoExteriorEPSierra
+        14,8: RMCAreaKutjevoExteriorEPSierra
+        14,9: RMCAreaKutjevoExteriorEPSierra
+        14,10: RMCAreaKutjevoExteriorEPSierra
+        14,11: RMCAreaKutjevoExteriorEPSierra
+        14,12: RMCAreaKutjevoExteriorEPSierra
+        14,13: RMCAreaKutjevoExteriorEPSierra
+        14,14: RMCAreaKutjevoExteriorEPSierra
+        14,15: RMCAreaKutjevoExteriorEPSierra
+        14,16: RMCAreaKutjevoExteriorEPSierra
+        13,8: RMCAreaKutjevoExteriorEPSierra
+        13,9: RMCAreaKutjevoExteriorEPSierra
+        13,10: RMCAreaKutjevoExteriorEPSierra
+        13,11: RMCAreaKutjevoExteriorEPSierra
+        13,12: RMCAreaKutjevoExteriorEPSierra
+        13,13: RMCAreaKutjevoExteriorEPSierra
+        13,14: RMCAreaKutjevoExteriorEPSierra
+        13,15: RMCAreaKutjevoExteriorEPSierra
+        13,16: RMCAreaKutjevoExteriorEPSierra
+        12,8: RMCAreaKutjevoExteriorEPSierra
+        12,9: RMCAreaKutjevoExteriorEPSierra
+        12,10: RMCAreaKutjevoExteriorEPSierra
+        12,11: RMCAreaKutjevoExteriorEPSierra
+        12,12: RMCAreaKutjevoExteriorEPSierra
+        12,13: RMCAreaKutjevoExteriorEPSierra
+        12,14: RMCAreaKutjevoExteriorEPSierra
+        12,15: RMCAreaKutjevoExteriorEPSierra
+        12,16: RMCAreaKutjevoExteriorEPSierra
+        11,8: RMCAreaKutjevoExteriorEPSierra
+        11,9: RMCAreaKutjevoExteriorEPSierra
+        11,10: RMCAreaKutjevoExteriorEPSierra
+        11,11: RMCAreaKutjevoExteriorEPSierra
+        11,12: RMCAreaKutjevoExteriorEPSierra
+        11,13: RMCAreaKutjevoExteriorEPSierra
+        11,14: RMCAreaKutjevoExteriorEPSierra
+        11,15: RMCAreaKutjevoExteriorEPSierra
+        11,16: RMCAreaKutjevoExteriorEPSierra
+        10,9: RMCAreaKutjevoExteriorEPSierra
+        10,10: RMCAreaKutjevoExteriorEPSierra
+        10,11: RMCAreaKutjevoExteriorEPSierra
+        10,13: RMCAreaKutjevoExteriorEPSierra
+        10,14: RMCAreaKutjevoExteriorEPSierra
+        10,15: RMCAreaKutjevoExteriorEPSierra
+        10,16: RMCAreaKutjevoExteriorEPSierra
+        9,8: RMCAreaKutjevoExteriorEPSierra
+        10,12: RMCAreaKutjevoExteriorEPSierra
+        9,9: RMCAreaKutjevoExteriorEPSierra
+        9,10: RMCAreaKutjevoExteriorEPSierra
+        10,8: RMCAreaKutjevoExteriorEPSierra
+        9,11: RMCAreaKutjevoExteriorEPSierra
+        9,12: RMCAreaKutjevoExteriorEPSierra
+        9,13: RMCAreaKutjevoExteriorEPSierra
+        9,14: RMCAreaKutjevoExteriorEPSierra
+        9,15: RMCAreaKutjevoExteriorEPSierra
+        9,16: RMCAreaKutjevoExteriorEPSierra
+        8,8: RMCAreaKutjevoExteriorEPSierra
+        8,9: RMCAreaKutjevoExteriorEPSierra
+        8,12: RMCAreaKutjevoExteriorEPSierra
+        8,13: RMCAreaKutjevoExteriorEPSierra
+        8,14: RMCAreaKutjevoExteriorEPSierra
+        8,15: RMCAreaKutjevoExteriorEPSierra
+        8,10: RMCAreaKutjevoExteriorEPSierra
+        7,8: RMCAreaKutjevoExteriorEPSierra
+        8,16: RMCAreaKutjevoExteriorEPSierra
+        8,11: RMCAreaKutjevoExteriorEPSierra
+        7,9: RMCAreaKutjevoExteriorEPSierra
+        7,10: RMCAreaKutjevoExteriorEPSierra
+        7,11: RMCAreaKutjevoExteriorEPSierra
+        7,12: RMCAreaKutjevoExteriorEPSierra
+        7,13: RMCAreaKutjevoExteriorEPSierra
+        7,14: RMCAreaKutjevoExteriorEPSierra
+        7,15: RMCAreaKutjevoExteriorEPSierra
+        7,16: RMCAreaKutjevoExteriorEPSierra
+        6,8: RMCAreaKutjevoExteriorEPSierra
+        6,9: RMCAreaKutjevoExteriorEPSierra
+        6,10: RMCAreaKutjevoExteriorEPSierra
+        6,11: RMCAreaKutjevoExteriorEPSierra
+        6,12: RMCAreaKutjevoExteriorEPSierra
+        6,13: RMCAreaKutjevoExteriorEPSierra
+        6,14: RMCAreaKutjevoExteriorEPSierra
+        6,16: RMCAreaKutjevoExteriorEPSierra
+        5,8: RMCAreaKutjevoExteriorEPSierra
+        5,9: RMCAreaKutjevoExteriorEPSierra
+        5,10: RMCAreaKutjevoExteriorEPSierra
+        5,11: RMCAreaKutjevoExteriorEPSierra
+        5,12: RMCAreaKutjevoExteriorEPSierra
+        5,13: RMCAreaKutjevoExteriorEPSierra
+        5,14: RMCAreaKutjevoExteriorEPSierra
+        4,8: RMCAreaKutjevoExteriorEPSierra
+        4,9: RMCAreaKutjevoExteriorEPSierra
+        4,10: RMCAreaKutjevoExteriorEPSierra
+        4,11: RMCAreaKutjevoExteriorEPSierra
+        4,12: RMCAreaKutjevoExteriorEPSierra
+        4,13: RMCAreaKutjevoExteriorEPSierra
+        4,14: RMCAreaKutjevoExteriorEPSierra
+        4,16: RMCAreaKutjevoExteriorEPSierra
+        3,8: RMCAreaKutjevoExteriorEPSierra
+        5,16: RMCAreaKutjevoExteriorEPSierra
+        3,9: RMCAreaKutjevoExteriorEPSierra
+        3,10: RMCAreaKutjevoExteriorEPSierra
+        3,11: RMCAreaKutjevoExteriorEPSierra
+        3,12: RMCAreaKutjevoExteriorEPSierra
+        3,13: RMCAreaKutjevoExteriorEPSierra
+        3,14: RMCAreaKutjevoExteriorEPSierra
+        3,15: RMCAreaKutjevoExteriorEPSierra
+        3,16: RMCAreaKutjevoExteriorEPSierra
+        2,8: RMCAreaKutjevoExteriorEPSierra
+        2,9: RMCAreaKutjevoExteriorEPSierra
+        2,10: RMCAreaKutjevoExteriorEPSierra
+        2,11: RMCAreaKutjevoExteriorEPSierra
+        2,12: RMCAreaKutjevoExteriorEPSierra
+        2,13: RMCAreaKutjevoExteriorEPSierra
+        2,14: RMCAreaKutjevoExteriorEPSierra
+        2,15: RMCAreaKutjevoExteriorEPSierra
+        2,16: RMCAreaKutjevoExteriorEPSierra
+        1,8: RMCAreaKutjevoExteriorEPSierra
+        1,9: RMCAreaKutjevoExteriorEPSierra
+        1,10: RMCAreaKutjevoExteriorEPSierra
+        1,11: RMCAreaKutjevoExteriorEPSierra
+        1,12: RMCAreaKutjevoExteriorEPSierra
+        1,13: RMCAreaKutjevoExteriorEPSierra
+        1,14: RMCAreaKutjevoExteriorEPSierra
+        1,15: RMCAreaKutjevoExteriorEPSierra
+        1,16: RMCAreaKutjevoExteriorEPSierra
+        0,8: RMCAreaKutjevoExteriorEPSierra
+        0,9: RMCAreaKutjevoExteriorEPSierra
+        0,10: RMCAreaKutjevoExteriorEPSierra
+        0,11: RMCAreaKutjevoExteriorEPSierra
+        0,12: RMCAreaKutjevoExteriorEPSierra
+        0,13: RMCAreaKutjevoExteriorEPSierra
+        0,14: RMCAreaKutjevoExteriorEPSierra
+        0,15: RMCAreaKutjevoExteriorEPSierra
+        0,16: RMCAreaKutjevoExteriorEPSierra
+        1,17: RMCAreaKutjevoExteriorEPSierra
+        2,17: RMCAreaKutjevoExteriorEPSierra
+        3,17: RMCAreaKutjevoExteriorEPSierra
+        4,17: RMCAreaKutjevoExteriorEPSierra
+        5,17: RMCAreaKutjevoExteriorEPSierra
+        6,17: RMCAreaKutjevoExteriorEPSierra
+        7,17: RMCAreaKutjevoExteriorEPSierra
+        8,17: RMCAreaKutjevoExteriorEPSierra
+        9,17: RMCAreaKutjevoExteriorEPSierra
+        10,17: RMCAreaKutjevoExteriorEPSierra
+        11,17: RMCAreaKutjevoExteriorEPSierra
+        13,17: RMCAreaKutjevoExteriorEPSierra
+        14,17: RMCAreaKutjevoExteriorEPSierra
+        15,17: RMCAreaKutjevoExteriorEPSierra
+        12,17: RMCAreaKutjevoExteriorEPSierra
+        15,18: RMCAreaKutjevoExteriorEPSierra
+        14,18: RMCAreaKutjevoExteriorEPSierra
+        13,18: RMCAreaKutjevoExteriorEPSierra
+        11,18: RMCAreaKutjevoExteriorEPSierra
+        9,18: RMCAreaKutjevoExteriorEPSierra
+        10,18: RMCAreaKutjevoExteriorEPSierra
+        8,18: RMCAreaKutjevoExteriorEPSierra
+        7,18: RMCAreaKutjevoExteriorEPSierra
+        6,18: RMCAreaKutjevoExteriorEPSierra
+        12,18: RMCAreaKutjevoExteriorEPSierra
+        6,19: RMCAreaKutjevoExteriorEPSierra
+        7,19: RMCAreaKutjevoExteriorEPSierra
+        8,19: RMCAreaKutjevoExteriorEPSierra
+        9,19: RMCAreaKutjevoExteriorEPSierra
+        10,19: RMCAreaKutjevoExteriorEPSierra
+        10,20: RMCAreaKutjevoExteriorEPSierra
+        9,20: RMCAreaKutjevoExteriorEPSierra
+        8,20: RMCAreaKutjevoExteriorEPSierra
+        8,21: RMCAreaKutjevoExteriorEPSierra
+        9,21: RMCAreaKutjevoExteriorEPSierra
+        10,21: RMCAreaKutjevoExteriorEPSierra
+        0,17: RMCAreaKutjevoInteriorOob
+- proto: CMBarricadeFolding
   entities:
-  - uid: 201
-    components:
-    - type: Transform
-      pos: 15.58761,8.831416
-      parent: 1
-- proto: CMBarricadeMetal
-  entities:
-  - uid: 7
+  - uid: 39
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 13.5,19.5
       parent: 1
-  - uid: 39
+  - uid: 41
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 12.5,19.5
       parent: 1
-  - uid: 41
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 14.5,20.5
-      parent: 1
-  - uid: 42
+  - uid: 61
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 14.5,20.5
       parent: 1
+  - uid: 62
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 14.5,20.5
+      parent: 1
+- proto: CMBarricadeMetal
+  entities:
   - uid: 65
     components:
     - type: Transform
@@ -197,12 +552,6 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 3.5,14.5
-      parent: 1
-  - uid: 153
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 15.5,20.5
       parent: 1
 - proto: CMBarricadeSandbag
   entities:
@@ -298,6 +647,13 @@ entities:
       parent: 1
 - proto: CMMagazineRifleM4SPRAP
   entities:
+  - uid: 69
+    components:
+    - type: Transform
+      parent: 133
+    - type: Physics
+      canCollide: False
+    - type: InsideEntityStorage
   - uid: 134
     components:
     - type: Transform
@@ -312,6 +668,16 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
+  - uid: 140
+    components:
+    - type: Transform
+      pos: 8.416423,18.81676
+      parent: 1
+  - uid: 153
+    components:
+    - type: Transform
+      pos: 8.718506,18.952269
+      parent: 1
 - proto: CMMagazineRifleM54C
   entities:
   - uid: 189
@@ -326,10 +692,10 @@ entities:
       parent: 1
 - proto: CMMagazineRifleM54CAP
   entities:
-  - uid: 140
+  - uid: 42
     components:
     - type: Transform
-      pos: 12.783545,18.532043
+      pos: 7.5869713,14.633682
       parent: 1
   - uid: 141
     components:
@@ -553,44 +919,28 @@ entities:
     - type: Transform
       pos: 6.5,3.5
       parent: 1
-- proto: RMCActionCycleVisor
+- proto: ArmorHelmetM10
   entities:
-  - uid: 118
-    mapInit: true
-    paused: true
+  - uid: 232
     components:
     - type: Transform
-      parent: 117
-    - type: Action
-      originalIconColor: '#FFFFFFFF'
-      container: 117
-- proto: RMCArmorHelmetM3Scout
-  entities:
-  - uid: 117
-    components:
-    - type: Transform
-      pos: 8.415907,19.575201
+      pos: 6.353923,19.692368
       parent: 1
-    - type: CycleableVisor
-      action: 118
-    - type: ContainerContainer
-      containers:
-        storagebase: !type:Container
-          showEnts: False
-          occludes: True
-          ents: []
-        actions: !type:Container
-          showEnts: False
-          occludes: True
-          ents:
-          - 118
-    - type: ActionsContainer
+    - type: HideLayerClothing
+      slots: null
 - proto: RMCAttachmentU1GrenadeLauncher
   entities:
   - uid: 188
     components:
     - type: Transform
       pos: 3.2239609,10.97542
+      parent: 1
+- proto: RMCAttachmentXS-9
+  entities:
+  - uid: 200
+    components:
+    - type: Transform
+      pos: 3.4833634,17.732565
       parent: 1
 - proto: RMCBarricadeWood
   entities:
@@ -607,6 +957,14 @@ entities:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 2.38411,3.5324357
+      parent: 1
+- proto: RMCBasePropCasing10
+  entities:
+  - uid: 238
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 1.5210538,7.6397433
       parent: 1
 - proto: RMCBasePropCasing11
   entities:
@@ -645,6 +1003,186 @@ entities:
     - type: Transform
       pos: 10.404711,18.689535
       parent: 1
+  - uid: 239
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 2.5106368,8.286026
+      parent: 1
+  - uid: 240
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 3.5731368,9.182482
+      parent: 1
+  - uid: 241
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 2.7398038,10.871155
+      parent: 1
+  - uid: 242
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 3.2918868,8.400688
+      parent: 1
+  - uid: 243
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 1.4481368,9.172058
+      parent: 1
+  - uid: 244
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 1.2398038,7.5667768
+      parent: 1
+  - uid: 245
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 0.9168868,6.712016
+      parent: 1
+  - uid: 246
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 2.3752203,3.397214
+      parent: 1
+  - uid: 247
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 1.8439703,3.2721272
+      parent: 1
+  - uid: 248
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 3.1460538,3.188737
+      parent: 1
+  - uid: 249
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 4.0002203,4.6480823
+      parent: 1
+  - uid: 250
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 1.3439703,4.8357124
+      parent: 1
+  - uid: 251
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 2.0835538,2.8655949
+      parent: 1
+  - uid: 252
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 13.599299,1.4915543
+      parent: 1
+  - uid: 253
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 12.495132,1.7313042
+      parent: 1
+  - uid: 254
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 14.672216,18.092798
+      parent: 1
+  - uid: 255
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 12.265966,17.52152
+      parent: 1
+  - uid: 256
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 11.015965,18.220232
+      parent: 1
+  - uid: 257
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 9.640965,17.250809
+      parent: 1
+  - uid: 258
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 12.057632,16.364777
+      parent: 1
+  - uid: 259
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 13.734716,16.281385
+      parent: 1
+  - uid: 260
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 12.224299,15.749765
+      parent: 1
+  - uid: 261
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 11.172215,16.958939
+      parent: 1
+  - uid: 262
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 11.515966,18.209808
+      parent: 1
+  - uid: 263
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 4.689247,12.806731
+      parent: 1
+  - uid: 264
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 3.387114,11.26398
+      parent: 1
+  - uid: 265
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 7.3661323,9.856712
+      parent: 1
+  - uid: 266
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 6.9911323,9.39806
+      parent: 1
+  - uid: 267
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 5.4598823,12.963037
+      parent: 1
+  - uid: 268
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 3.8869655,12.49396
+      parent: 1
 - proto: RMCBasePropCasing2
   entities:
   - uid: 107
@@ -656,6 +1194,27 @@ entities:
     components:
     - type: Transform
       pos: 13.706674,18.95869
+      parent: 1
+- proto: RMCBasePropCasing3
+  entities:
+  - uid: 237
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 4.145038,9.184484
+      parent: 1
+- proto: RMCBasePropCasing5
+  entities:
+  - uid: 234
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 2.6762881,8.725832
+      parent: 1
+  - uid: 236
+    components:
+    - type: Transform
+      pos: 2.2700381,9.882886
       parent: 1
 - proto: RMCBasePropCasing6
   entities:
@@ -669,10 +1228,8 @@ entities:
   - uid: 135
     components:
     - type: Transform
-      parent: 133
-    - type: Physics
-      canCollide: False
-    - type: InsideEntityStorage
+      pos: 10.510173,19.848724
+      parent: 1
 - proto: RMCBoxMagazineRifleM54CEmpty
   entities:
   - uid: 172
@@ -685,6 +1242,29 @@ entities:
     - type: Physics
       canCollide: False
       bodyType: Static
+- proto: RMCCartridge458SOCOM
+  entities:
+  - uid: 174
+    components:
+    - type: Transform
+      pos: 7.2547255,19.723532
+      parent: 1
+  - uid: 201
+    components:
+    - type: Transform
+      pos: 5.535975,17.58663
+      parent: 1
+  - uid: 233
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 3.5835724,2.6802678
+      parent: 1
+  - uid: 235
+    components:
+    - type: Transform
+      pos: 14.717294,9.268238
+      parent: 1
 - proto: RMCContainerAegisLeft
   entities:
   - uid: 191
@@ -779,6 +1359,8 @@ entities:
   entities:
   - uid: 133
     components:
+    - type: MetaData
+      name: ammunition crate
     - type: Transform
       pos: 9.5,20.5
       parent: 1
@@ -789,9 +1371,9 @@ entities:
           occludes: True
           ents:
           - 136
-          - 134
-          - 135
+          - 69
           - 137
+          - 134
         paper_label: !type:ContainerSlot
           showEnts: False
           occludes: True
@@ -969,13 +1551,13 @@ entities:
       parent: 1
 - proto: RMCEntityDesertWaterShallow
   entities:
-  - uid: 69
+  - uid: 95
     components:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 9.5,0.5
       parent: 1
-  - uid: 74
+  - uid: 117
     components:
     - type: Transform
       rot: 3.141592653589793 rad
@@ -988,17 +1570,40 @@ entities:
     - type: Transform
       pos: 11.5,4.5
       parent: 1
+- proto: RMCM300SOCOMBelt
+  entities:
+  - uid: 118
+    components:
+    - type: Transform
+      pos: 2.4796057,17.01315
+      parent: 1
+- proto: RMCMagazineML66D
+  entities:
+  - uid: 229
+    components:
+    - type: Transform
+      pos: 2.9002414,7.9631042
+      parent: 1
+    - type: BallisticAmmoProvider
+      capacity: 300
+- proto: RMCMagazineML66DEmpty
+  entities:
+  - uid: 228
+    components:
+    - type: Transform
+      pos: 1.9106584,10.235517
+      parent: 1
 - proto: RMCMagazineRifleM4SPRAPEmpty
   entities:
-  - uid: 174
+  - uid: 7
     components:
     - type: Transform
-      pos: 8.795435,19.829432
+      pos: 3.6121247,6.860723
       parent: 1
-  - uid: 175
+  - uid: 231
     components:
     - type: Transform
-      pos: 6.993351,18.724497
+      pos: 0.685442,8.675084
       parent: 1
 - proto: RMCMagazineRifleM54CHEAPEmpty
   entities:
@@ -1062,7 +1667,7 @@ entities:
   - uid: 203
     components:
     - type: MetaData
-      name: Evac Point Sierra
+      name: Helipad
     - type: Transform
       pos: 7.5,8.5
       parent: 1
@@ -1091,6 +1696,11 @@ entities:
     components:
     - type: Transform
       pos: 15.141763,2.3931062
+      parent: 1
+  - uid: 269
+    components:
+    - type: Transform
+      pos: 1.827517,16.44976
       parent: 1
 - proto: RMCPropVehicleLoaderTruckBlueFilledF
   entities:
@@ -1149,11 +1759,6 @@ entities:
     - type: Transform
       pos: 3.5,13.5
       parent: 1
-  - uid: 95
-    components:
-    - type: Transform
-      pos: 11.5,13.5
-      parent: 1
 - proto: RMCSmartGunMounted
   entities:
   - uid: 168
@@ -1192,9 +1797,9 @@ entities:
     - type: Transform
       pos: 13.5,2.5
       parent: 1
-- proto: RMCSpawnerRandomSentryLowChance
+- proto: RMCSpawnerRandomSentryMidChance
   entities:
-  - uid: 200
+  - uid: 175
     components:
     - type: Transform
       pos: 15.5,9.5
@@ -1408,16 +2013,6 @@ entities:
     - type: Transform
       pos: 6.5,15.5
       parent: 1
-  - uid: 61
-    components:
-    - type: Transform
-      pos: 5.5,16.5
-      parent: 1
-  - uid: 62
-    components:
-    - type: Transform
-      pos: 4.5,16.5
-      parent: 1
   - uid: 63
     components:
     - type: Transform
@@ -1459,6 +2054,13 @@ entities:
       rot: 3.141592653589793 rad
       pos: 3.5,0.5
       parent: 1
+- proto: RMCWeaponLauncherM85A1
+  entities:
+  - uid: 230
+    components:
+    - type: Transform
+      pos: 15.471211,8.643047
+      parent: 1
 - proto: RMCWeaponRifleM54C
   entities:
   - uid: 151
@@ -1495,4 +2097,11 @@ entities:
           showEnts: False
           occludes: False
           ent: null
+- proto: WeaponRifleXM88
+  entities:
+  - uid: 74
+    components:
+    - type: Transform
+      pos: 1.6291966,17.680445
+      parent: 1
 ...

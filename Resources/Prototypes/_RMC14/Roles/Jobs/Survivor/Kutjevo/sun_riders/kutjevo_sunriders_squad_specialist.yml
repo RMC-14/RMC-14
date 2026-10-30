@@ -2,11 +2,11 @@
   parent: RMCSurvivorSunRidersBase
   id: RMCSurvivorSunRidersSquadSpecialist
   name: rmc-job-name-sr-squad-specialist
-  icon: "CMJobIconWeaponsSpecialist"
+  icon: "RMCJobIconSurvivorSunRidersSpec"
   greeting: rmc-job-greeting-sr-spec
   ranks:
     RMCRankCorporal: []
-  spawnMenuRoleName: Sun Riders Squad Specialist (Survivor)
+  spawnMenuRoleName: Sun Riders Squad Specialist (Kutjevo Special Survivor)
   special:
   - !type:AddComponentSpecial
     components:
@@ -27,6 +27,12 @@
   startingGear: RMCGearSunRidersSquadSpecialist
   hidden: true
 
+- type: startingGear
+  parent: RMCGearSunRidersBase
+  id: RMCGearSunRidersSquadSpecialist
+  equipment:
+    shoes: RMCScoutShoes
+
 - type: entity
   parent: RMCEntityPresetSunRidersNoPrimary
   id: RMCEntityPresetSunRidersSquadSpecialist
@@ -35,7 +41,7 @@
   components:
   - type: EntityPreset
     primaryWeapons:
-    - [ WeaponRifleM4SPRFilled, CMMagazineRifleM4SPR, CMMagazineRifleM4SPR ]
+    - [ WeaponRifleM4SPRCustomSurvivorFilled, CMMagazineRifleM4SPR, CMMagazineRifleM4SPR ]
     primaryWeaponChance: 1
     randomGearOther: # 1/4 chance for no flares
     -
@@ -51,10 +57,11 @@
   - type: SpawnPoint
     job_id: RMCSurvivorSunRidersSquadSpecialist
   - type: Sprite
-    state: marine_spawn
+    state: spec_spawn
 
-- type: startingGear
-  parent: RMCGearSunRidersBase
-  id: RMCGearSunRidersSquadSpecialist
-  equipment:
-    shoes: RMCScoutShoes
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSunRidersSpec
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+    state: hudsquad_sr_spec

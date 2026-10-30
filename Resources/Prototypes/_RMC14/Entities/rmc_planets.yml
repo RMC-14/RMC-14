@@ -447,9 +447,9 @@
       #RMCMobSmallHostStok
     nightmareScenarios:
     - scenarioName: none # Reduce this to 0.9 once CLF survivors are in at 0.1
-      scenarioProbability: 0.85
+      scenarioProbability: 0.1
     - scenarioName: sunriders
-      scenarioProbability: 0.15
+      scenarioProbability: 0.9
     specialFaxes:
       Liaison: RMCPaperWeYaLiaisonBriefingKutjevo
     survivorJobVariants:
@@ -470,13 +470,13 @@
       - RMCSurvivorKutjevoResearcher: 2
     survivorJobScenarios:
       sunriders: # Sun Riders insert (Non Parity)
-      - CMSurvivor: 4 # rmc14 todo: 5 after parity surv slots (gonna have to map more spawnpoints too)
+      - CMSurvivor: 4 # TODO RMC14: 5 after parity surv slots
       - CMSurvivorEngineer: 1
       - CMSurvivorDoctor: 1
       - CMSurvivorSecurity: 1
       - RMCSurvivorCommandingOfficer: 1
     survivorJobVariantScenarios:
-      sunriders:
+      sunriders: # TODO RMC14: Add synth to rolling
         CMSurvivor:
         - RMCSurvivorSunRidersSquadSpecialist: 1
         - RMCSurvivorSunRidersDM: 1
@@ -490,7 +490,7 @@
         - RMCSurvivorSunRidersSquadLeader: 1
         CMSurvivorSecurity:
         - RMCSurvivorSunRidersSectionSergeant: 1
-    survivorJobOverrideScenarios: # sec rolls for leader, doc rolls for corpsman, engi rolls for building role, everyone else rolls for regular marines
+    survivorJobOverrideScenarios: # sec rolls for leader/engi hybrid, engi and doc roll for their specialized roles
       sunriders:
         CMSurvivorScientist: CMSurvivorDoctor
         CMSurvivorCorporate: CMSurvivor

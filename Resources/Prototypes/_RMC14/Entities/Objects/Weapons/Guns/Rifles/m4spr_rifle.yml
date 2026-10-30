@@ -110,13 +110,19 @@
     tags:
     - RMCWeaponRifleM4SPR
 
-# Sun Riders insert variant
+# Sun Riders insert M4SPR variant. slightly better accuracy
 - type: entity
   parent: WeaponRifleM4SPR
   id: WeaponRifleM4SPRDM
   suffix: Sun Riders, Survivor
-  description: The M4SPR battle rifle is a designated marksman rifle in service with the Marine Corps. This specific rifle has been slightly tweaked to fit the needs of the Sun Riders.
+  name: M4SPR/S battle rifle
+  description: The M4SPR battle rifle is a designated marksman rifle in service with the Marine Corps. The 'S' variant features an open trigger guard, which improves the weapon's handling.
   components:
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.35
+  - type: Gun
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_type88.ogg
   - type: AttachableHolder
     slots:
       rmc-aslot-barrel:
@@ -127,6 +133,14 @@
         startingAttachable: RMCAttachmentS42xTelescopicMiniscope
       rmc-aslot-underbarrel:
         startingAttachable: RMCAttachmentVerticalGrip
+        whitelist:
+          tags:
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentBipod
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentLaserSight
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentUnderbarrelExtinguisher
   - type: ItemSlots
     slots:
       gun_magazine:

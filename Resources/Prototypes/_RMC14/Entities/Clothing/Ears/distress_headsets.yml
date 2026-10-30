@@ -350,8 +350,8 @@
 - type: entity
   parent: RMCHeadsetMarine
   id: RMCHeadsetSunRidersPVP
-  name: damaged UNMC Sun Riders headset
-  description: Issued exclusively to members of the UNMC's Sun Riders battalion. This one is damaged and is missing some frequencies.
+  name: UNMC Sun Riders headset
+  description: Issued exclusively to members of the UNMC's Sun Riders battalion.
   suffix: Survivor
   components:
   - type: Sprite
@@ -366,6 +366,8 @@
     trackerModes:
       - SunRidersSectionSergeant
       - SunRidersPlatCo
+  - type: EncryptionKeyHolder
+    defaultChannel: MarineSurvivor
 
 # Paramarine Hybrisa survivor insert
 - type: entity

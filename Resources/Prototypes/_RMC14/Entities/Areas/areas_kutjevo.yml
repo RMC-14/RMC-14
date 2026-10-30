@@ -800,3 +800,12 @@
   components:
   - type: Sprite
     state: ext
+
+# Sunriders insert areas
+- type: entity
+  parent: RMCAreaKutjevoExterior
+  id: RMCAreaKutjevoExteriorEPSierra
+  name: Kutjevo - EP Sierra
+  components:
+  - type: Sprite
+    state: rf_river

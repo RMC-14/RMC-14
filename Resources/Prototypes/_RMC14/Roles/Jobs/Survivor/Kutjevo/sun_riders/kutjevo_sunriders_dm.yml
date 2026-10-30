@@ -2,8 +2,8 @@
   parent: RMCSurvivorSunRidersBase
   id: RMCSurvivorSunRidersDM
   name: rmc-job-name-sr-designated-marksman
-  icon: "RMCJobIconForeconSniper"
-  spawnMenuRoleName: Sun Riders Designated Marksman (Survivor)
+  icon: "RMCJobIconSurvivorSunRidersDM"
+  spawnMenuRoleName: Sun Riders Designated Marksman (Kutjevo Special Survivor)
   special:
   - !type:AddComponentSpecial
     components:
@@ -57,3 +57,10 @@
     primaryWeapons:
     - [ WeaponRifleM4SPRDM ]
     primaryWeaponChance: 1
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSunRidersDM
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+    state: hudsquad_sr_dm

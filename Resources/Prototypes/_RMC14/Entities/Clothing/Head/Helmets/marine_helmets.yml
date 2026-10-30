@@ -580,11 +580,10 @@
   parent: CMArmorHelmetM45
   id: CMArmorHelmetM45Damaged
   name: blood-soaked M45 ghillie helmet
-  suffix: Survivor
   description: A lightweight M45 helmet with ghillie coif used by Marine snipers on recon missions. This one seems to have been utterly slathered in blood, soaking the bio-resistant mesh and making it useless.
   components:
   - type: CMArmor
-    bio: 0
+    bio: 5
   - type: Sprite
     layers:
     - state: icon

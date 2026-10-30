@@ -13,7 +13,7 @@
   hasIcon: true
   greeting: rmc-job-greeting-sr
   playTimeTracker: RMCJobSurvivorMilitary
-  spawnMenuRoleName: Sun Riders Survivor (Base)
+  spawnMenuRoleName: Sun Riders Survivor (Kutjevo Special Survivor - Base)
   hidden: true
 
 - type: startingGear
@@ -21,7 +21,7 @@
   equipment:
     jumpsuit: RMCJumpsuitSurvivorMarineDropPouchAlt
     back: RMCSatchelMarineForeconSurvivorFill
-    shoes: CMBootsBlackFilled
+    shoes: CMBootsBrownFilled
     outerClothing: RMCOuterClothingExternalWebbingForeconSurvivorFill
     id: CMIDCardStandardDogtag
     gloves: CMHandsBrown
@@ -58,13 +58,13 @@
     - [ ArmorHelmetM10, RMCMaskTornScarfDesert ]
     - [ ArmorHelmetM10, RMCMaskScarfTan ]
     - [ ArmorHelmetM10 ]
-    - [ CMMaskGas ]
+    - [ CMMaskGas, RMCHeadBeanieTan ]
     - [ ArmorHelmetM10Headband ]
     - [ RMCBoonieTanGasmaskBlack ]
     - [ RMCBoonieTanGasmaskTan ]
-    - [ RMCMaskScarfTan ]
-    - [ RMCMaskTornScarfDesert ]
-    - [ RMCMaskNeckerchiefSunRiders ]
+    - [ RMCMaskScarfTan, RMCHeadBeanieTan ]
+    - [ RMCMaskTornScarfDesert, RMCHeadBeanieTan  ]
+    - [ RMCMaskNeckerchiefSunRiders, RMCHeadBeanieTan ]
     randomGearOther: # 1/4 chance for no flares
     -
       - [ RMCPackFlareM94BP ]

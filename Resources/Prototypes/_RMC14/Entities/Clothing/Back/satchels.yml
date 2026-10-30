@@ -870,15 +870,6 @@
       Urban: _RMC14/Objects/Clothing/Back/Backpacks/Marines/rto/snow-urban.rsi
 
 - type: entity
-  parent: RMCBackpackRTO
-  id: RMCBackpackRTOFilledSurvivor
-  suffix: Survivor, Sun Riders
-  components:
-  - type: StorageFill
-    contents:
-    - id: RMCRadioHandheldColony
-
-- type: entity
   parent: CMSatchel
   id: RMCBackpackRTOBroken
   name: broken UNMC radio telephone pack
@@ -893,6 +884,15 @@
       map: [ "openLayer" ]
     - state: closed
       map: [ "closedLayer" ]
+
+- type: entity
+  parent: RMCBackpackRTOBroken
+  id: RMCBackpackRTOFilledSurvivor
+  suffix: Survivor, Sun Riders
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCRadioHandheldColony
 
 - type: entity
   parent: CMSatchel

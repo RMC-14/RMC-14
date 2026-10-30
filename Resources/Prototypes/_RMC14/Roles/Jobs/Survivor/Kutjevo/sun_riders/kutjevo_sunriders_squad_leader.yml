@@ -2,10 +2,10 @@
   parent: RMCSurvivorSunRidersBase
   id: RMCSurvivorSunRidersSquadLeader
   name: cm-job-name-squad-leader
-  icon: "CMJobIconFireteamLeader"
+  icon: "RMCJobIconSurvivorSunRidersSquadLeader"
   ranks:
     RMCRankSergeant: []
-  spawnMenuRoleName: Sun Riders Squad Leader (Survivor)
+  spawnMenuRoleName: Sun Riders Squad Leader (Kutjevo Special Survivor)
   special:
   - !type:AddComponentSpecial
     components:
@@ -13,6 +13,8 @@
       preset: RMCSkillPresetSunRidersSquadLeader
     - type: MarineOrders
     - type: RMCPointing
+    - type: JobPrefix
+      prefix: cm-job-prefix-squad-leader
     - type: TacticalMapIcon
       icon:
         sprite: /Textures/_RMC14/Interface/map_blips.rsi
@@ -38,3 +40,9 @@
   - type: Sprite
     state: marine_spawn
 
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSunRidersSquadLeader
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+    state: hudsquad_sr_tl

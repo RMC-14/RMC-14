@@ -123,6 +123,28 @@
         Urban: u_m4spr_custom_barrel
 
 - type: entity
+  parent: WeaponRifleM4SPRCustom
+  id: WeaponRifleM4SPRCustomSurvivorFilled
+  suffix: Filled, Survivor
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/l42_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/l42_unload.ogg
+        priority: 2
+        startingItem: CMMagazineRifleM4SPR
+        whitelist:
+          tags:
+          - CMMagazineRifleM4SPR
+          - CMMagazineRifleM4SPRAP
+          - CMMagazineRifleM4SPRExt
+          - RMCMagazineRifleM4SPRA19
+          - RMCMagazineRifleM4SPRA19Impact
+          - RMCMagazineRifleM4SPRA19Incendiary
+
+- type: entity
   parent: CMMagazineRifleBase
   id: RMCMagazineRifleM4SPRA19
   name: "A19 HV magazine (10x24mm)"

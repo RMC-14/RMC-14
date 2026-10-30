@@ -2,8 +2,8 @@
   parent: RMCSurvivorSunRidersBase
   id: RMCSurvivorSunRidersSectionSergeant
   name: rmc-job-name-sr-section-sergeant
-  icon: "CMJobIconSquadLeader"
-  spawnMenuRoleName: Sun Riders Section Sergeant (Survivor)
+  icon: "RMCJobIconSurvivorSunRidersSectionSergeant"
+  spawnMenuRoleName: Sun Riders Section Sergeant (Kutjevo Special Survivor)
   ranks:
     RMCRankStaffSergeant: []
   special:
@@ -13,6 +13,9 @@
       preset: RMCSkillPresetSunRidersSectionSergeant
     - type: MarineOrders
     - type: SquadLeader
+      icon:
+        sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+        state: hudsquad_sr_ssgt
     - type: RMCPointing
     - type: InnateCommandSpeech
     - type: TacticalMapIcon
@@ -37,7 +40,7 @@
     jumpsuit: RMCJumpsuitSurvivorMarineDropPouchAlt
     eyes: RMCWeldingGoggles
     back: RMCBackpackRTOFilledSurvivor
-    shoes: CMBootsBlackFilled
+    shoes: CMBootsBrownFilled
     outerClothing: CMArmorB12Damaged
     id: CMIDCardStandardDogtag
     ears: RMCHeadsetSunRidersPVP
@@ -55,7 +58,7 @@
   - type: SpawnPoint
     job_id: RMCSurvivorSunRidersSectionSergeant
   - type: Sprite
-    state: marine_spawn
+    state: leader_spawn
 
 - type: entity
   id: RMCEntityPresetSunRiderSectionSergeantNoPrimary
@@ -77,6 +80,13 @@
   components:
   - type: EntityPreset
     primaryWeapons:
-    - [ RMCWeaponRifleM54CFilled, CMMagazineRifleM54C, CMMagazineRifleM54C ]
-    - [ CMMagazineRifleM4SPR, CMMagazineRifleM4SPR, WeaponRifleM4SPRFilled ]
+    - [ RMCWeaponRifleM54CMK1, CMMagazineRifleM54CMK1, CMMagazineRifleM54CMK1 ]
+    - [ RMCWeaponRifleM54CMK1, CMMagazineRifleM54CMK1AP, CMMagazineRifleM54CMK1 ]
     primaryWeaponChance: 1
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSunRidersSectionSergeant
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+    state: hudsquad_sr_ssgt

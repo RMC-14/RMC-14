@@ -4,8 +4,8 @@ meta:
   engineVersion: 264.0.2
   forkId: ""
   forkVersion: ""
-  time: 02/28/2026 02:05:31
-  entityCount: 17
+  time: 10/30/2026 19:23:06
+  entityCount: 33
 maps: []
 grids:
 - 1
@@ -69,18 +69,6 @@ entities:
     - type: ImplicitRoof
 - proto: CMBarricadeMetal
   entities:
-  - uid: 6
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 0.5,0.5
-      parent: 1
-  - uid: 7
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 0.5,1.5
-      parent: 1
   - uid: 17
     components:
     - type: Transform
@@ -107,13 +95,31 @@ entities:
       rot: 3.141592653589793 rad
       pos: 1.5,2.5
       parent: 1
-- proto: CMGrenadeHighExplosive
+- proto: CMRodMetal1
   entities:
-  - uid: 8
+  - uid: 28
+    components:
+    - type: Transform
+      pos: -0.5,5.5
+      parent: 1
+  - uid: 29
+    components:
+    - type: Transform
+      pos: 2.5,3.5
+      parent: 1
+- proto: CMShardGlass
+  entities:
+  - uid: 7
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -0.5,4.5
+      parent: 1
+  - uid: 27
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
-      pos: 1.5,3.5
+      pos: 1.5,4.5
       parent: 1
 - proto: RMCArmorM3Scout
   entities:
@@ -129,6 +135,37 @@ entities:
     - type: Transform
       pos: 1.5,2.5
       parent: 1
+- proto: RMCBasePropCasing5
+  entities:
+  - uid: 24
+    components:
+    - type: Transform
+      pos: 0.5,1.5
+      parent: 1
+  - uid: 25
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 2.5,2.5
+      parent: 1
+  - uid: 26
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 0.5,4.5
+      parent: 1
+- proto: RMCCableHeavy
+  entities:
+  - uid: 32
+    components:
+    - type: Transform
+      pos: 1.5,1.5
+      parent: 1
+  - uid: 33
+    components:
+    - type: Transform
+      pos: 2.5,1.5
+      parent: 1
 - proto: RMCCouchEnd
   entities:
   - uid: 15
@@ -142,12 +179,72 @@ entities:
       rot: 3.141592653589793 rad
       pos: 2.5,5.5
       parent: 1
+- proto: RMCDecalSpawnerBloodSplatters
+  entities:
+  - uid: 8
+    components:
+    - type: Transform
+      pos: 0.5,3.5
+      parent: 1
+  - uid: 18
+    components:
+    - type: Transform
+      pos: 1.5,1.5
+      parent: 1
+  - uid: 19
+    components:
+    - type: Transform
+      pos: -0.5,1.5
+      parent: 1
+- proto: RMCDecalSpawnerXenoSplatters
+  entities:
+  - uid: 20
+    components:
+    - type: Transform
+      pos: 1.5,3.5
+      parent: 1
+  - uid: 21
+    components:
+    - type: Transform
+      pos: -0.5,2.5
+      parent: 1
+  - uid: 22
+    components:
+    - type: Transform
+      pos: -0.5,0.5
+      parent: 1
+  - uid: 23
+    components:
+    - type: Transform
+      pos: 1.5,0.5
+      parent: 1
+- proto: RMCLightFixtureOffset
+  entities:
+  - uid: 30
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -0.5,2.5
+      parent: 1
+  - uid: 31
+    components:
+    - type: Transform
+      pos: -0.5,0.5
+      parent: 1
 - proto: RMCM20MineCasing
   entities:
   - uid: 14
     components:
     - type: Transform
       pos: 0.5,5.5
+      parent: 1
+- proto: RMCML66DNestSandbag
+  entities:
+  - uid: 6
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 0.5,1.5
       parent: 1
 - proto: RMCSpawnerCorpseSunRidersRifleman
   entities:

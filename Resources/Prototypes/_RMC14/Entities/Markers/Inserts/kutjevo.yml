@@ -126,7 +126,7 @@
       nightmareScenario: none
       offset: 0,-44
 
-# Sun Riders inserts (These should all spawn together through nightmare scenarios, non parity)
+# Sun Riders inserts (These should all spawn together through nightmare scenarios)
 
 - type: entity
   parent: RMCMapInsertBase
@@ -138,10 +138,11 @@
     variations:
     - spawn: "/Maps/_RMC14/Inserts/Kutjevo/sunriders_lz.yml"
       probability: 1
+      offset: 0,-1
       nightmareScenario: sunriders
     clearEntities: true
     clearDecals: true
-    replaceAreas: false
+    replaceAreas: true
 
 - type: entity
   parent: RMCMapInsertBase
@@ -186,7 +187,7 @@
       nightmareScenario: sunriders
     clearEntities: true
     clearDecals: true
-    replaceAreas: false
+    replaceAreas: true
 
 - type: entity
   parent: RMCMapInsertBase
@@ -213,7 +214,6 @@
     variations:
     - spawn: "/Maps/_RMC14/Inserts/Kutjevo/sunriders_spec_holdout.yml"
       probability: 1
-      offset: 1,0
       nightmareScenario: sunriders
     clearEntities: true
     clearDecals: true
@@ -236,28 +236,13 @@
 
 - type: entity
   parent: RMCMapInsertBase
-  id: RMCMapInsertKutjevoSunridersDamHoldEast
-  name: Sunriders - Dam Hold East
+  id: RMCMapInsertKutjevoSunridersDamHold
+  name: Sunriders - Dam Hold
   suffix: Insert Kutjevo
   components:
   - type: MapInsert
     variations:
-    - spawn: "/Maps/_RMC14/Inserts/Kutjevo/sunriders_damhold_east.yml"
-      probability: 1
-      nightmareScenario: sunriders
-    clearEntities: true
-    clearDecals: true
-    replaceAreas: false
-
-- type: entity
-  parent: RMCMapInsertBase
-  id: RMCMapInsertKutjevoSunridersDamHoldSouth
-  name: Sunriders - Dam Hold South
-  suffix: Insert Kutjevo
-  components:
-  - type: MapInsert
-    variations:
-    - spawn: "/Maps/_RMC14/Inserts/Kutjevo/sunriders_damhold_south.yml"
+    - spawn: "/Maps/_RMC14/Inserts/Kutjevo/sunriders_damhold.yml"
       probability: 1
       nightmareScenario: sunriders
     clearEntities: true

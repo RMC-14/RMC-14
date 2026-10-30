@@ -4,8 +4,8 @@ meta:
   engineVersion: 264.0.2
   forkId: ""
   forkVersion: ""
-  time: 02/28/2026 22:05:58
-  entityCount: 141
+  time: 10/30/2026 19:10:38
+  entityCount: 150
 maps: []
 grids:
 - 1
@@ -16,6 +16,7 @@ tilemap:
   0: Space
   198: CMFloorPlating
   5: RMCFloorKutjevoFloor3
+  20: RMCFloorKutjevoGrey2
   4: RMCFloorKutjevoPurple1
   10: RMCFloorKutjevoPurple3_0
   19: RMCFloorKutjevoPurple3_1
@@ -47,7 +48,7 @@ entities:
       chunks:
         0,0:
           ind: 0,0
-          tiles: AQAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAQAAAAAAAAFAAAAAAAABQAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAcAAAAAAAAIAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAJAAAAAAAABgAAAAAAAAoAAAAAAAAKAAAAAAAACgAAAAAAAAoAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAA0AAAAAAAAEAAAAAAAADQAAAAAAAA0AAAAAAAAEAAAAAAAADQAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAANAAAAAAAABAAAAAAAAA0AAAAAAAANAAAAAAAABAAAAAAAAA0AAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAADQAAAAAAAAQAAAAAAAANAAAAAAAADQAAAAAAAAkAAAAAAAAGAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAA0AAAAAAAAEAAAAAAAADQAAAAAAAA0AAAAAAAAJAAAAAAAADwAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAAEQAAAAAAABAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASAAAAAAAAEwAAAAAAABMAAAAAAAATAAAAAAAAEwAAAAAAABAAAAAAAAAGAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          tiles: AQAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAAIAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAQAAAAAAAAFAAAAAAAABQAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAcAAAAAAAAIAAAAAAAABgAAAAAAAAYAAAAAAAAGAAAAAAAABgAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAJAAAAAAAABgAAAAAAAAoAAAAAAAAKAAAAAAAACgAAAAAAAAoAAAAAAAALAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAA0AAAAAAAAEAAAAAAAADQAAAAAAAA0AAAAAAAAEAAAAAAAADQAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAANAAAAAAAABAAAAAAAAA0AAAAAAAANAAAAAAAABAAAAAAAAA0AAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAADQAAAAAAAAQAAAAAAAANAAAAAAAADQAAAAAAAAkAAAAAAAAGAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAA0AAAAAAAAEAAAAAAAADQAAAAAAAA0AAAAAAAAJAAAAAAAADwAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAANAAAAAAAADQAAAAAAAA0AAAAAAAANAAAAAAAAEQAAAAAAABAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASAAAAAAAAEwAAAAAAABMAAAAAAAATAAAAAAAAEwAAAAAAABAAAAAAAAAGAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
     - type: Broadphase
     - type: Physics
@@ -77,70 +78,29 @@ entities:
     - type: GasTileOverlay
     - type: RadiationGridResistance
     - type: ImplicitRoof
-- proto: CMAirlockMaintLockedColony
+- proto: CMBarricadeFolding
   entities:
-  - uid: 17
+  - uid: 13
     components:
     - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 3.5,3.5
+      rot: -1.5707963267948966 rad
+      pos: 0.5,8.5
       parent: 1
   - uid: 18
     components:
     - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 4.5,3.5
-      parent: 1
-- proto: CMBarricadeMetal
-  entities:
-  - uid: 77
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 2.5,11.5
+      pos: 0.5,6.5
       parent: 1
   - uid: 78
     components:
     - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 1.5,11.5
+      pos: 7.5,4.5
       parent: 1
-  - uid: 79
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 0.5,11.5
-      parent: 1
-  - uid: 105
+  - uid: 142
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 1.5,5.5
-      parent: 1
-  - uid: 106
-    components:
-    - type: Transform
-      pos: 0.5,6.5
-      parent: 1
-  - uid: 121
-    components:
-    - type: Transform
-      pos: 4.5,4.5
-      parent: 1
-  - uid: 122
-    components:
-    - type: Transform
-      pos: 3.5,4.5
-      parent: 1
-  - uid: 123
-    components:
-    - type: Transform
-      pos: 6.5,4.5
-      parent: 1
-  - uid: 124
-    components:
-    - type: Transform
-      pos: 7.5,4.5
       parent: 1
 - proto: CMBarricadeMetalDoor
   entities:
@@ -214,6 +174,26 @@ entities:
       parent: 1
 - proto: CMRodMetal1
   entities:
+  - uid: 5
+    components:
+    - type: Transform
+      pos: 4.938826,5.320128
+      parent: 1
+  - uid: 10
+    components:
+    - type: Transform
+      pos: 4.5,3.5
+      parent: 1
+  - uid: 61
+    components:
+    - type: Transform
+      pos: 3.407576,3.5272157
+      parent: 1
+  - uid: 105
+    components:
+    - type: Transform
+      pos: 6.5,4.5
+      parent: 1
   - uid: 107
     components:
     - type: Transform
@@ -263,8 +243,29 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 1.4633479,2.177758
       parent: 1
+  - uid: 81
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 6.5,3.5
+      parent: 1
+  - uid: 106
+    components:
+    - type: Transform
+      pos: 5.8782454,3.8127632
+      parent: 1
+  - uid: 122
+    components:
+    - type: Transform
+      pos: 5.9615784,2.9475791
+      parent: 1
 - proto: CMSheetMetal1
   entities:
+  - uid: 77
+    components:
+    - type: Transform
+      pos: 5.6784096,2.224227
+      parent: 1
   - uid: 109
     components:
     - type: Transform
@@ -273,7 +274,21 @@ entities:
   - uid: 110
     components:
     - type: Transform
-      pos: 2.0981255,4.463324
+      pos: 3.7617426,5.2888556
+      parent: 1
+- proto: CMSheetPlasteel10
+  entities:
+  - uid: 150
+    components:
+    - type: Transform
+      pos: 4.4798894,15.382015
+      parent: 1
+- proto: CMSheetPlasteel30
+  entities:
+  - uid: 149
+    components:
+    - type: Transform
+      pos: 4.438223,15.600918
       parent: 1
 - proto: CMTableAlmayer
   entities:
@@ -361,6 +376,15 @@ entities:
     - type: Transform
       pos: 0.5,9.5
       parent: 1
+- proto: RMCArmorHelmetM3Scout
+  entities:
+  - uid: 145
+    components:
+    - type: Transform
+      pos: 3.656973,7.442932
+      parent: 1
+    - type: HideLayerClothing
+      slots: null
 - proto: RMCBasePropCasing10
   entities:
   - uid: 36
@@ -429,6 +453,20 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 3.7062144,2.4487796
       parent: 1
+- proto: RMCBoxBulletsRifle
+  entities:
+  - uid: 14
+    components:
+    - type: Transform
+      pos: 3.5,8.5
+      parent: 1
+- proto: RMCBoxMagazineRifleM54CEmpty
+  entities:
+  - uid: 17
+    components:
+    - type: Transform
+      pos: 5.5,6.5
+      parent: 1
 - proto: RMCCrateAmmo
   entities:
   - uid: 66
@@ -461,6 +499,13 @@ entities:
       removedMasks: 20
     - type: PlaceableSurface
       isPlaceable: True
+- proto: RMCCrateConstruction
+  entities:
+  - uid: 148
+    components:
+    - type: Transform
+      pos: 4.5,15.5
+      parent: 1
 - proto: RMCDecalSpawnerAcidBloodSplash
   entities:
   - uid: 139
@@ -603,6 +648,13 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 7.5,2.5
       parent: 1
+- proto: RMCGirderDamaged
+  entities:
+  - uid: 79
+    components:
+    - type: Transform
+      pos: 5.5,3.5
+      parent: 1
 - proto: RMCMagazineRifleM54CHEAPEmpty
   entities:
   - uid: 113
@@ -685,23 +737,11 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 3.5,2.5
       parent: 1
-  - uid: 5
-    components:
-    - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 4.5,2.5
-      parent: 1
   - uid: 7
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 1.5,2.5
-      parent: 1
-  - uid: 10
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 5.5,1.5
       parent: 1
   - uid: 19
     components:
@@ -768,11 +808,17 @@ entities:
     - type: Transform
       pos: 3.5,1.5
       parent: 1
-  - uid: 14
+  - uid: 121
     components:
     - type: Transform
       rot: -1.5707963267948966 rad
-      pos: 4.5,1.5
+      pos: 7.5,5.5
+      parent: 1
+  - uid: 124
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 7.5,8.5
       parent: 1
 - proto: RMCSecureCaseAmmoMini
   entities:
@@ -798,11 +844,6 @@ entities:
     - type: Transform
       pos: 1.5,1.5
       parent: 1
-  - uid: 81
-    components:
-    - type: Transform
-      pos: 4.5,1.5
-      parent: 1
   - uid: 82
     components:
     - type: Transform
@@ -815,15 +856,15 @@ entities:
     - type: Transform
       pos: 6.5,8.5
       parent: 1
-  - uid: 61
-    components:
-    - type: Transform
-      pos: 4.5,11.5
-      parent: 1
   - uid: 93
     components:
     - type: Transform
       pos: 0.5,10.5
+      parent: 1
+  - uid: 147
+    components:
+    - type: Transform
+      pos: 4.5,10.5
       parent: 1
 - proto: RMCSpawnerIntelMedium
   entities:
@@ -831,6 +872,27 @@ entities:
     components:
     - type: Transform
       pos: 3.5,0.5
+      parent: 1
+- proto: RMCSpawnerRandomMagazineM54CExtLow
+  entities:
+  - uid: 22
+    components:
+    - type: Transform
+      pos: 3.5,8.5
+      parent: 1
+- proto: RMCSpawnerRandomMagazineM54CMid
+  entities:
+  - uid: 144
+    components:
+    - type: Transform
+      pos: 3.5,8.5
+      parent: 1
+- proto: RMCSpawnerRandomMagazineM54CMidHigh
+  entities:
+  - uid: 143
+    components:
+    - type: Transform
+      pos: 3.5,8.5
       parent: 1
 - proto: RMCStairsKutjevoLeft
   entities:
@@ -846,13 +908,12 @@ entities:
     - type: Transform
       pos: 4.5,2.5
       parent: 1
-- proto: RMCTallFloodlight
+- proto: RMCTablePrison
   entities:
-  - uid: 13
+  - uid: 146
     components:
     - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 5.5,2.5
+      pos: 1.5,12.5
       parent: 1
 - proto: RMCVendorCoffeeSimple
   entities:
@@ -863,12 +924,6 @@ entities:
       parent: 1
 - proto: RMCWallKutjevoReinforced
   entities:
-  - uid: 22
-    components:
-    - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 5.5,3.5
-      parent: 1
   - uid: 44
     components:
     - type: Transform
@@ -927,13 +982,15 @@ entities:
     - type: Transform
       pos: 1.5,3.5
       parent: 1
-- proto: RMCWindowKutjevoReinforced
+- proto: RMCWindowFrameKutjevoReinforced
   entities:
-  - uid: 23
+  - uid: 123
     components:
     - type: Transform
       pos: 6.5,3.5
       parent: 1
+- proto: RMCWindowKutjevoReinforced
+  entities:
   - uid: 24
     components:
     - type: Transform
@@ -944,6 +1001,18 @@ entities:
     - type: Transform
       pos: 0.5,3.5
       parent: 1
+- proto: VehicleCLFVan
+  entities:
+  - uid: 23
+    components:
+    - type: MetaData
+      desc: A rugged transport van painted in CLF colors. This one is incredibly damaged, probably due to to the fact it was used as a makeshift battering ram.
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 4.5,3.5
+      parent: 1
+    - type: HardpointIntegrity
+      integrity: 50
 - proto: WeaponRifleMAR40
   entities:
   - uid: 84

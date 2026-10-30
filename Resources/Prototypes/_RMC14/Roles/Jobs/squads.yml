@@ -552,7 +552,7 @@
     - Goggles
     - Armor
     - Gloves
-    radio: Colony
+    radio: MarineSurvivor
     minimapBackground:
       sprite: /Textures/_RMC14/Interface/map_blips.rsi
       state: background_solardevils

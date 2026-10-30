@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/56fbf11f797463f88aac015cafef04d6d99499ec/icons/mob/hud/marine_hud.dmi. All icons created by kleinerstation13 (Github) from source",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+    "states": [
+        {
+            "name": "hudsquad_sr_ssgt"
+        },
+        {
+            "name": "hudsquad_sr_po"
+        },
+        {
+            "name": "hudsquad_sr_synth"
+        },
+        {
+            "name": "hudsquad_sr_platco"
+        },
+        {
+            "name": "hudsquad_sr_dm"
+        },
+        {
+            "name": "hudsquad_sr_med"
+        },
+        {
+            "name": "hudsquad_sr_rfn"
+        },
+        {
+            "name": "hudsquad_sr_spec"
+        },
+        {
+            "name": "hudsquad_sr_tl"
+        }
+    ]
+}

@@ -4,8 +4,8 @@ meta:
   engineVersion: 264.0.2
   forkId: ""
   forkVersion: ""
-  time: 02/24/2026 21:16:13
-  entityCount: 29
+  time: 10/30/2026 18:57:26
+  entityCount: 28
 maps: []
 grids:
 - 1
@@ -97,13 +97,6 @@ entities:
     - type: Transform
       pos: 4.5,0.5
       parent: 1
-- proto: CMMagazineRifleM54CExt
-  entities:
-  - uid: 21
-    components:
-    - type: Transform
-      pos: 2.2086391,4.296172
-      parent: 1
 - proto: DecalSpawnerBloodSplatters
   entities:
   - uid: 5
@@ -172,49 +165,41 @@ entities:
     - type: Transform
       pos: 6.0004745,3.691586
       parent: 1
-- proto: RMCMagazineRifleM54CHEAPEmpty
+- proto: RMCMagazineRifleMAR40
   entities:
-  - uid: 2
-    components:
-    - type: Transform
-      pos: 2.2065194,0.837929
-      parent: 1
-  - uid: 10
-    components:
-    - type: Transform
-      pos: 4.555175,1.3566308
-      parent: 1
   - uid: 11
     components:
     - type: Transform
-      pos: 1.7843411,3.88964
+      pos: 2.1678252,1.2444956
       parent: 1
   - uid: 12
     components:
     - type: Transform
-      pos: 5.979473,4.2857485
+      pos: 0.5,3.5
       parent: 1
-  - uid: 13
-    components:
-    - type: Transform
-      pos: 5.7503066,2.5345323
-      parent: 1
-  - uid: 14
-    components:
-    - type: Transform
-      pos: 0.6328728,2.7847059
-      parent: 1
-- proto: RMCSpawnerCorpseSunRidersRifleman
+- proto: RMCMagazineSMGMAC15
   entities:
+  - uid: 2
+    components:
+    - type: Transform
+      pos: 6.5,4.5
+      parent: 1
   - uid: 3
+    components:
+    - type: Transform
+      pos: 6.126159,2.9852884
+      parent: 1
+- proto: RMCSpawnerCorpseCLFNoArmor
+  entities:
+  - uid: 13
     components:
     - type: Transform
       pos: 0.5,0.5
       parent: 1
-  - uid: 7
+  - uid: 14
     components:
     - type: Transform
-      pos: 6.5,3.5
+      pos: 5.5,3.5
       parent: 1
   - uid: 15
     components:
@@ -239,5 +224,19 @@ entities:
     components:
     - type: Transform
       pos: 4.5,3.5
+      parent: 1
+- proto: WeaponRifleMAR40
+  entities:
+  - uid: 10
+    components:
+    - type: Transform
+      pos: 1.5,0.5
+      parent: 1
+- proto: WeaponSMGMAC15
+  entities:
+  - uid: 7
+    components:
+    - type: Transform
+      pos: 5.5,2.5
       parent: 1
 ...

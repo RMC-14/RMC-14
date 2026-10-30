@@ -2,11 +2,11 @@
   parent: RMCSurvivorSunRidersBase
   id: RMCSurvivorSunRidersPilot
   name: rmc-job-name-sr-pilot
-  icon: "CMJobIconPilotDropshipSunriders"
+  icon: "RMCJobIconSurvivorSunRidersPilot"
   ranks:
     RMCRankCorporal: []
   greeting: rmc-job-greeting-sr-pilot
-  spawnMenuRoleName: Sun Riders Dropship Pilot (Survivor)
+  spawnMenuRoleName: Sun Riders Dropship Pilot (Kutjevo Special Survivor)
   special:
   - !type:AddComponentSpecial
     components:
@@ -34,7 +34,7 @@
   equipment:
     jumpsuit: RMCJumpsuitPilotAlt
     back: RMCParachute
-    shoes: CMBootsBlackFilled
+    shoes: CMBootsBrownFilled
     outerClothing: RMCCoatPilotSurvivorFilled
     id: CMIDCardStandardDogtag
     gloves: CMHandsBrown
@@ -59,13 +59,6 @@
     - [ RMCHolsterSMGPouchFilledExtendedAlt ]
     tryEquipRandomWeapon: true
 
-- type: jobIcon
-  parent: CMJobIconBase
-  id: CMJobIconPilotDropshipSunriders
-  icon:
-    sprite: _RMC14/Interface/cm_job_icons.rsi
-    state: hudsquad_po_sunriders
-
 - type: entity
   parent: CMSpawnPointJobBase
   id: CMSpawnPointSunRidersPilot
@@ -74,4 +67,11 @@
   - type: SpawnPoint
     job_id: RMCSurvivorSunRidersPilot
   - type: Sprite
-    state: marine_spawn
+    state: po_spawn
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSunRidersPilot
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+    state: hudsquad_sr_po

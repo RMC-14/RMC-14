@@ -2,9 +2,9 @@
   parent: RMCSurvivorSunRidersBase
   id: RMCSurvivorSunRidersPlatCo
   name: rmc-job-name-sr-platco
-  icon: "RMCJobIconPVEPlatoonCommander"
+  icon: "RMCJobIconSurvivorSunRidersPlatCo"
   playTimeTracker: RMCJobSurvivorCO
-  spawnMenuRoleName: Sun Riders Platoon Commander (Survivor)
+  spawnMenuRoleName: Sun Riders Platoon Commander (Kutjevo Special Survivor)
   ranks:
     RMCRankFirstLT: []
   special:
@@ -36,16 +36,19 @@
   equipment:
     jumpsuit: CMJumpsuitBOWebbingPouchSurvivorSunRiders
     back: RMCSatchelMarineForeconSurvivorFill
-    shoes: CMBootsBlackFilled
+    shoes: CMBootsBrownFilled
     belt: RMCM2112BeltFilled
     head: CMHeadBeretSR
-    outerClothing: RMCOuterClothingExternalWebbingForeconSurvivorFill
+    outerClothing: RMCCoatServiceFolded
     id: CMIDCardStandardDogtag
     ears: RMCHeadsetSunRidersPVP
     gloves: CMHandsBrown
     pocket1: RMCRangefinderBroken
     pocket2: RMCPouchFirstAidSplintsGauzeOintment
     suitstorage: RMCFlashlight
+  storage:
+    outerClothing:
+    - RMCTacticalPrybar
 
 - type: entity
   id: RMCEntityPresetSunRidersPlatCo
@@ -65,4 +68,11 @@
   - type: SpawnPoint
     job_id: RMCSurvivorSunRidersPlatCo
   - type: Sprite
-    state: marine_spawn
+    state: so_spawn
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSunRidersPlatCo
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+    state: hudsquad_sr_platco

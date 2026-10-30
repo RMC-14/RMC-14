@@ -890,9 +890,9 @@
   components:
   - type: StorageFill
     contents:
-    - id: RMCWeaponPistolM13
     - id: RMCMagazinePistolM13
       amount: 2
+    - id: RMCWeaponPistolM13
 
 - type: entity
   parent: CMBeltMarine

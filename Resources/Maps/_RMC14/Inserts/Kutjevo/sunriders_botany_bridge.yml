@@ -4,8 +4,8 @@ meta:
   engineVersion: 264.0.2
   forkId: ""
   forkVersion: ""
-  time: 02/28/2026 01:37:37
-  entityCount: 25
+  time: 10/30/2026 18:51:21
+  entityCount: 60
 maps: []
 grids:
 - 1
@@ -37,7 +37,7 @@ entities:
       chunks:
         0,0:
           ind: 0,0
-          tiles: AQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAIAAAAAAAADAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAFAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAwAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAABgAAAAAAAAcAAAAAAAAFAAAAAAAAAgAAAAAAAAMAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAUAAAAAAAAIAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          tiles: AQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAIAAAAAAAADAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAFAAAAAAAAAQAAAAAAAAEAAAAAAAACAAAAAAAAAwAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAAAAAAAABgAAAAAAAAcAAAAAAAAFAAAAAAAAAgAAAAAAAAMAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAUAAAAAAAAIAAAAAAAAAwAAAAAAAAMAAAAAAAAFAAAAAAAACQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkAAAAAAAAGAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAACAAAAAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJAAAAAAAABQAAAAAAAAkAAAAAAAAFAAAAAAAACQAAAAAAAAkAAAAAAAAJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
           version: 7
     - type: Broadphase
     - type: Physics
@@ -67,6 +67,53 @@ entities:
     - type: GasTileOverlay
     - type: RadiationGridResistance
     - type: ImplicitRoof
+    - type: AreaGrid
+      labels: {}
+      areaEntities: {}
+      colors: {}
+      areas:
+        0,5: RMCAreaKutjevoInteriorComplexBotany
+        0,4: RMCAreaKutjevoInteriorComplexBotany
+        0,3: RMCAreaKutjevoInteriorComplexBotany
+        0,2: RMCAreaKutjevoInteriorComplexBotany
+        0,1: RMCAreaKutjevoInteriorComplexBotany
+        0,0: RMCAreaKutjevoInteriorComplexBotany
+        1,2: RMCAreaKutjevoInteriorComplexBotany
+        1,1: RMCAreaKutjevoInteriorComplexBotany
+        1,0: RMCAreaKutjevoInteriorComplexBotany
+        2,2: RMCAreaKutjevoInteriorComplexBotany
+        2,1: RMCAreaKutjevoInteriorComplexBotany
+        2,0: RMCAreaKutjevoInteriorComplexBotany
+        3,2: RMCAreaKutjevoInteriorComplexBotany
+        3,1: RMCAreaKutjevoInteriorComplexBotany
+        3,0: RMCAreaKutjevoInteriorComplexBotany
+        4,2: RMCAreaKutjevoInteriorComplexBotany
+        4,1: RMCAreaKutjevoInteriorComplexBotany
+        4,0: RMCAreaKutjevoInteriorComplexBotany
+        5,2: RMCAreaKutjevoInteriorComplexBotany
+        5,1: RMCAreaKutjevoInteriorComplexBotany
+        5,0: RMCAreaKutjevoInteriorComplexBotany
+        6,2: RMCAreaKutjevoInteriorComplexBotany
+        6,1: RMCAreaKutjevoInteriorComplexBotany
+        6,0: RMCAreaKutjevoInteriorComplexBotany
+        6,3: RMCAreaKutjevoInteriorComplexBotany
+        6,4: RMCAreaKutjevoInteriorComplexBotany
+        6,5: RMCAreaKutjevoInteriorComplexBotany
+        1,3: RMCAreaKutjevoInteriorOob
+        1,5: RMCAreaKutjevoInteriorOob
+        2,3: RMCAreaKutjevoInteriorOob
+        2,4: RMCAreaKutjevoInteriorOob
+        2,5: RMCAreaKutjevoInteriorOob
+        3,3: RMCAreaKutjevoInteriorOob
+        3,4: RMCAreaKutjevoInteriorOob
+        3,5: RMCAreaKutjevoInteriorOob
+        4,3: RMCAreaKutjevoInteriorOob
+        4,4: RMCAreaKutjevoInteriorOob
+        4,5: RMCAreaKutjevoInteriorOob
+        5,3: RMCAreaKutjevoInteriorOob
+        5,4: RMCAreaKutjevoInteriorOob
+        5,5: RMCAreaKutjevoInteriorOob
+        1,4: RMCAreaKutjevoInteriorOob
 - proto: CMGirder
   entities:
   - uid: 4
@@ -74,97 +121,239 @@ entities:
     - type: Transform
       pos: 4.5,2.5
       parent: 1
-- proto: CMGrenadeHighExplosive
+- proto: CMWeaponPistolM1911
   entities:
-  - uid: 7
+  - uid: 43
     components:
     - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 5.971627,0.928728
-      parent: 1
-- proto: CMPacketGrenadeHighExplosive
-  entities:
-  - uid: 5
-    components:
-    - type: Transform
-      pos: 1.471545,1.6966991
+      pos: 0.85378695,4.4985228
       parent: 1
 - proto: DecalSpawnerBloodSplatters
   entities:
-  - uid: 9
+  - uid: 3
     components:
     - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 0.5,1.5
+      pos: 1.5,5.5
+      parent: 1
+  - uid: 5
+    components:
+    - type: Transform
+      pos: 6.5,1.5
+      parent: 1
+  - uid: 6
+    components:
+    - type: Transform
+      pos: 4.5,1.5
+      parent: 1
+  - uid: 7
+    components:
+    - type: Transform
+      pos: 3.5,2.5
       parent: 1
   - uid: 10
     components:
     - type: Transform
-      rot: 1.5707963267948966 rad
-      pos: 3.5,2.5
+      pos: 0.5,1.5
       parent: 1
   - uid: 14
     components:
     - type: Transform
       pos: 0.5,4.5
       parent: 1
-  - uid: 15
+  - uid: 23
     components:
     - type: Transform
-      pos: 5.5,4.5
+      pos: 6.5,3.5
       parent: 1
+  - uid: 58
+    components:
+    - type: Transform
+      pos: 3.5,1.5
+      parent: 1
+  - uid: 59
+    components:
+    - type: Transform
+      pos: 2.5,0.5
+      parent: 1
+- proto: RMCBasePropCasing11
+  entities:
+  - uid: 44
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 0.45795345,3.5290995
+      parent: 1
+  - uid: 45
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 1.2392037,4.112838
+      parent: 1
+  - uid: 46
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 0.53087044,5.176077
+      parent: 1
+  - uid: 47
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 6.6454544,4.7591205
+      parent: 1
+  - uid: 48
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 5.9579544,3.122567
+      parent: 1
+  - uid: 49
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 5.7704544,1.5694047
+      parent: 1
+  - uid: 50
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 0.6767037,0.53743815
+      parent: 1
+  - uid: 51
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 1.791287,0.8293077
+      parent: 1
+  - uid: 52
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 2.0204537,1.7466114
+      parent: 1
+  - uid: 53
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 4.364204,0.4436226
+      parent: 1
+  - uid: 54
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 3.697537,0.5791335
+      parent: 1
+  - uid: 55
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 1.5308704,2.0697525
+      parent: 1
+  - uid: 57
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 1.3642037,0.86057925
+      parent: 1
+- proto: RMCBasePropCasing3
+  entities:
+  - uid: 56
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 2.5,1.5
+      parent: 1
+- proto: RMCDecalSpawnerXenoSplatters
+  entities:
+  - uid: 40
+    components:
+    - type: Transform
+      pos: 5.5,1.5
+      parent: 1
+  - uid: 41
+    components:
+    - type: Transform
+      pos: 4.5,0.5
+      parent: 1
+- proto: RMCFireProp
+  entities:
   - uid: 16
     components:
     - type: Transform
-      pos: 3.5,5.5
+      pos: 2.5076637,3.1708915
       parent: 1
-- proto: RMCDecalSpawnerBloodSplatters
+  - uid: 21
+    components:
+    - type: Transform
+      pos: 1.8097472,5.047195
+      parent: 1
+  - uid: 24
+    components:
+    - type: Transform
+      pos: 5.4243307,4.202858
+      parent: 1
+- proto: RMCMagazineRifleM54CHEAPEmpty
+  entities:
+  - uid: 12
+    components:
+    - type: Transform
+      pos: 0.7924628,3.7079594
+      parent: 1
+- proto: RMCParasiteProp
+  entities:
+  - uid: 42
+    components:
+    - type: Transform
+      pos: 5.2704544,1.6736438
+      parent: 1
+- proto: RMCPropTyrargoVehicleTankBarrelDestroyed
+  entities:
+  - uid: 20
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 4.5,4.5
+      parent: 1
+    - type: Physics
+      canCollide: False
+    - type: Fixtures
+      fixtures: {}
+- proto: RMCPropTyrargoVehicleTankDestroyed
+  entities:
+  - uid: 9
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 3.5,4.5
+      parent: 1
+    - type: Physics
+      canCollide: False
+    - type: Fixtures
+      fixtures: {}
+- proto: RMCPropTyrargoVehicleTankGLDestroyed
+  entities:
+  - uid: 15
+    components:
+    - type: Transform
+      rot: 1.5707963267948966 rad
+      pos: 4.5,4.5
+      parent: 1
+    - type: Physics
+      canCollide: False
+    - type: Fixtures
+      fixtures: {}
+- proto: RMCPropTyrargoVehicleTankTurret
   entities:
   - uid: 8
     components:
     - type: Transform
       rot: 1.5707963267948966 rad
-      pos: 5.5,0.5
+      pos: 3.5,4.5
       parent: 1
-- proto: RMCMagazineRifleM54CHEAPEmpty
-  entities:
-  - uid: 3
-    components:
-    - type: Transform
-      pos: 2.0112982,0.711751
-      parent: 1
-  - uid: 11
-    components:
-    - type: Transform
-      pos: 2.9487982,4.777075
-      parent: 1
-  - uid: 12
-    components:
-    - type: Transform
-      pos: 1.3654647,3.9535859
-      parent: 1
-  - uid: 19
-    components:
-    - type: Transform
-      pos: 5.417548,1.4205766
-      parent: 1
-  - uid: 20
-    components:
-    - type: Transform
-      pos: 6.136298,4.8708897
-      parent: 1
-- proto: RMCMagazineRifleMAR40
-  entities:
-  - uid: 23
-    components:
-    - type: Transform
-      pos: 6.371072,1.8743662
-      parent: 1
-  - uid: 24
-    components:
-    - type: Transform
-      pos: 4.454405,5.189169
-      parent: 1
+    - type: Physics
+      canCollide: False
+    - type: Fixtures
+      fixtures: {}
 - proto: RMCRackParts
   entities:
   - uid: 13
@@ -174,23 +363,18 @@ entities:
       parent: 1
 - proto: RMCSpawnerCorpseCLFNoArmor
   entities:
-  - uid: 21
-    components:
-    - type: Transform
-      pos: 5.5,3.5
-      parent: 1
   - uid: 22
     components:
     - type: Transform
       pos: 5.5,2.5
       parent: 1
-- proto: RMCSpawnerCorpseSunRidersRifleman
-  entities:
-  - uid: 6
+  - uid: 60
     components:
     - type: Transform
-      pos: 1.5,0.5
+      pos: 2.5,0.5
       parent: 1
+- proto: RMCSpawnerCorpseSunRidersRifleman
+  entities:
   - uid: 17
     components:
     - type: Transform
@@ -203,18 +387,102 @@ entities:
     - type: Transform
       pos: 0.5,4.5
       parent: 1
+- proto: RMCWallInvisibleBulletBlocker
+  entities:
+  - uid: 25
+    components:
+    - type: Transform
+      pos: 1.5,3.5
+      parent: 1
+  - uid: 26
+    components:
+    - type: Transform
+      pos: 1.5,4.5
+      parent: 1
+  - uid: 27
+    components:
+    - type: Transform
+      pos: 2.5,4.5
+      parent: 1
+  - uid: 28
+    components:
+    - type: Transform
+      pos: 2.5,3.5
+      parent: 1
+  - uid: 29
+    components:
+    - type: Transform
+      pos: 2.5,5.5
+      parent: 1
+  - uid: 30
+    components:
+    - type: Transform
+      pos: 3.5,3.5
+      parent: 1
+  - uid: 31
+    components:
+    - type: Transform
+      pos: 3.5,4.5
+      parent: 1
+  - uid: 32
+    components:
+    - type: Transform
+      pos: 1.5,5.5
+      parent: 1
+  - uid: 33
+    components:
+    - type: Transform
+      pos: 3.5,5.5
+      parent: 1
+  - uid: 34
+    components:
+    - type: Transform
+      pos: 4.5,5.5
+      parent: 1
+  - uid: 35
+    components:
+    - type: Transform
+      pos: 5.5,3.5
+      parent: 1
+  - uid: 36
+    components:
+    - type: Transform
+      pos: 4.5,3.5
+      parent: 1
+  - uid: 37
+    components:
+    - type: Transform
+      pos: 5.5,4.5
+      parent: 1
+  - uid: 38
+    components:
+    - type: Transform
+      pos: 5.5,5.5
+      parent: 1
+  - uid: 39
+    components:
+    - type: Transform
+      pos: 4.5,4.5
+      parent: 1
+- proto: RMCWeaponLauncherDisposableExpended
+  entities:
+  - uid: 19
+    components:
+    - type: Transform
+      pos: 6.4278803,2.113102
+      parent: 1
+- proto: RMCWeaponRifleMAR30
+  entities:
+  - uid: 11
+    components:
+    - type: Transform
+      pos: 1.5,1.5
+      parent: 1
 - proto: RMCWindowFrameKutjevo
   entities:
   - uid: 2
     components:
     - type: Transform
       pos: 0.5,2.5
-      parent: 1
-- proto: WeaponRifleMAR40
-  entities:
-  - uid: 25
-    components:
-    - type: Transform
-      pos: 6.184674,1.6450405
       parent: 1
 ...
