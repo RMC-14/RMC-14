@@ -89,6 +89,10 @@ public sealed partial class RMCMedicalRecordsSystem : SharedRMCMedicalRecordsSys
         if (TryComp<ForeignObjectEmbeddedComponent>(target, out var embeddedComponent))
             embeddedObjectInBodyParts = ForeignObjectEmbeddedUtility.GetEmbeddedObjectInBodyParts(embeddedComponent);
 
+        var internalBleeds = new List<InternalBleedingEntry>();
+        if (TryComp<WoundedComponent>(target, out var wounded))
+            internalBleeds.AddRange(wounded.InternalBleeds);
+
         return new HealthScanState(
             GetNetEntity(target),
             state,
@@ -103,7 +107,8 @@ public sealed partial class RMCMedicalRecordsSystem : SharedRMCMedicalRecordsSys
             bleeding,
             detailLevel,
             false,
-            embeddedObjectInBodyParts);
+            embeddedObjectInBodyParts,
+            internalBleeds);
     }
 
     private List<RMCAutodocScanData> GenerateAutodocData(EntityUid target)

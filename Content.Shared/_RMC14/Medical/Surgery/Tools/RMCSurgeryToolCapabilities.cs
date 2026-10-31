@@ -34,6 +34,17 @@ public sealed partial class RMCSurgeryToolHemostatComponent : RMCSurgeryToolCapa
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 [Access(typeof(SharedCMSurgerySystem))]
+public sealed partial class RMCSurgeryToolFixOVeinComponent : RMCSurgeryToolCapabilityComponent
+{
+    [DataField, AutoNetworkedField]
+    public override EntProtoId<RMCSurgeryToolQualityComponent> Quality { get; set; } = "RMCSurgeryToolQualityIdeal";
+
+    [DataField, AutoNetworkedField]
+    public override List<RMCSurgeryStepToolOverride> StepOverrides { get; set; } = new();
+}
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(SharedCMSurgerySystem))]
 public sealed partial class RMCSurgeryToolCauteryComponent : RMCSurgeryToolCapabilityComponent
 {
     [DataField, AutoNetworkedField]

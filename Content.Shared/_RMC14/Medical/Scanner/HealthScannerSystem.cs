@@ -216,6 +216,8 @@ public sealed partial class HealthScannerSystem : EntitySystem
         if (TryComp<ForeignObjectEmbeddedComponent>(target, out var embeddedComponent))
             embeddedObjectInBodyParts = ForeignObjectEmbeddedUtility.GetEmbeddedObjectInBodyParts(embeddedComponent);
 
+        var internalBleeds = wound?.InternalBleeds ?? new List<InternalBleedingEntry>();
+
         return new HealthScanState(
             GetNetEntity(target),
             mobState,
@@ -230,7 +232,8 @@ public sealed partial class HealthScannerSystem : EntitySystem
             bleeding,
             detailLevel,
             _net.IsClient, // TODO RMC14 predict temperature
-            embeddedObjectInBodyParts);
+            embeddedObjectInBodyParts,
+            internalBleeds);
     }
 
     public override void Update(float frameTime)

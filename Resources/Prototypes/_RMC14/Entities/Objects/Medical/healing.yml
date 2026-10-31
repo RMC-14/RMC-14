@@ -165,6 +165,9 @@
   - type: Tag
     tags:
     - CMSurgicalLine
+  - type: RMCSurgeryTool
+  - type: RMCSurgeryToolFixOVein
+    quality: RMCSurgeryToolQualitySubstitute
   - type: Sprite
     state: line_brute
   - type: Item

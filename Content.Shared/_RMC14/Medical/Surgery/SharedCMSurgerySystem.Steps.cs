@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Medical.Surgery.Conditions;
 using Content.Shared._RMC14.Medical.Surgery.Effects.Step;
 using Content.Shared._RMC14.Medical.Surgery.Steps;
 using Content.Shared._RMC14.Medical.Surgery.Tools;
+using Content.Shared._RMC14.Medical.Wounds;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared.Body.Part;
 using Content.Shared.Buckle.Components;
@@ -20,6 +21,7 @@ public abstract partial class SharedCMSurgerySystem
     {
         [typeof(RMCSurgeryToolRetractorComponent)] = "CMRetractor",
         [typeof(RMCSurgeryToolHemostatComponent)] = "CMHemostat",
+        [typeof(RMCSurgeryToolFixOVeinComponent)] = "CMFixOVein",
         [typeof(RMCSurgeryToolCauteryComponent)] = "CMCautery",
         [typeof(RMCSurgeryToolDrillComponent)] = "CMSurgicalDrill",
         [typeof(RMCSurgeryToolScalpelComponent)] = "CMScalpel",
@@ -37,6 +39,7 @@ public abstract partial class SharedCMSurgerySystem
         SubscribeLocalEvent<CMSurgeryStepComponent, CMSurgeryCanPerformStepEvent>(OnToolCanPerform);
 
         SubscribeLocalEvent<RMCSurgeryStepForeignObjectEffectComponent, CMSurgeryStepCompleteCheckEvent>(OnForeignObjectStepCheck);
+        SubscribeLocalEvent<RMCSurgeryStepInternalBleedingEffectComponent, CMSurgeryStepCompleteCheckEvent>(OnInternalBleedingStepCheck);
 
         SubSurgery<CMSurgeryCutLarvaRootsStepComponent>(OnCutLarvaRootsStep, OnCutLarvaRootsCheck);
 
@@ -225,6 +228,20 @@ public abstract partial class SharedCMSurgerySystem
         {
             args.Cancelled = true;
         }
+    }
+
+    private void OnInternalBleedingStepCheck(Entity<RMCSurgeryStepInternalBleedingEffectComponent> ent, ref CMSurgeryStepCompleteCheckEvent args)
+    {
+        if (!TryComp(args.Body, out WoundedComponent? wounded) ||
+            !TryComp(args.Part, out BodyPartComponent? part))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        if (wounded.InternalBleeds.Any(entry =>
+                entry.BodyPart == part.PartType && entry.Symmetry == part.Symmetry))
+            args.Cancelled = true;
     }
 
     private void OnSurgeryTargetStepChosen(Entity<CMSurgeryTargetComponent> ent, ref CMSurgeryStepChosenBuiMsg args)
