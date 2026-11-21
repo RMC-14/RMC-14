@@ -42,3 +42,36 @@ public readonly partial record struct RMCSurgeryStepToolOverride(
     EntProtoId<RMCSurgeryToolQualityComponent>? Quality = null,
     float SpeedMultiplier = 1f
 );
+
+[Serializable, NetSerializable]
+public enum RMCSurgeryToolKind : byte
+{
+    Retractor,
+    Hemostat,
+    Cautery,
+    Drill,
+    Scalpel,
+    BoneSaw,
+    BoneGel,
+    ScalpelManager,
+    LaserScalpel,
+    PictSystem,
+    FixOVein,
+    Graft,
+}
+
+[Serializable, NetSerializable]
+public enum RMCSurgeryToolQuality : byte
+{
+    Awful,
+    BadSubstitute,
+    Substitute,
+    Suboptimal,
+    Ideal,
+}
+
+public readonly record struct RMCSurgeryToolTypeResolved(
+    RMCSurgeryToolKind Kind,
+    RMCSurgeryToolQuality Quality,
+    float SpeedMultiplier
+);

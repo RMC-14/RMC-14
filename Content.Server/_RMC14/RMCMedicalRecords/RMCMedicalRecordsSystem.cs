@@ -93,6 +93,13 @@ public sealed partial class RMCMedicalRecordsSystem : SharedRMCMedicalRecordsSys
         if (TryComp<WoundedComponent>(target, out var wounded))
             internalBleeds.AddRange(wounded.InternalBleeds);
 
+        var eschars = new List<EscharEntry>();
+        foreach (var (part, partComp) in _body.GetBodyChildren(target))
+        {
+            if (HasComp<EscharComponent>(part))
+                eschars.Add(new EscharEntry(partComp.PartType, partComp.Symmetry));
+        }
+
         return new HealthScanState(
             GetNetEntity(target),
             state,
@@ -108,7 +115,8 @@ public sealed partial class RMCMedicalRecordsSystem : SharedRMCMedicalRecordsSys
             detailLevel,
             false,
             embeddedObjectInBodyParts,
-            internalBleeds);
+            internalBleeds,
+            eschars);
     }
 
     private List<RMCAutodocScanData> GenerateAutodocData(EntityUid target)

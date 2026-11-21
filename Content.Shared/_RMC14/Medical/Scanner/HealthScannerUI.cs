@@ -30,7 +30,8 @@ public readonly partial record struct HealthScanState(
     HealthScanDetailLevel DetailLevel,
     bool UnpredictedTemperature,
     List<ForeignObjectEmbeddedEntry>? EmbeddedObjectInBodyParts = null,
-    List<InternalBleedingEntry>? InternalBleeds = null);
+    List<InternalBleedingEntry>? InternalBleeds = null,
+    List<EscharEntry>? Eschars = null);
 
 /// <summary>
 ///     Thin BUI wrapper around <see cref="HealthScanState"/> for the health analyzer live-update path.
