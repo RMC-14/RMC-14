@@ -9,14 +9,38 @@
         <BoxContainer Orientation="Vertical" SeparationOverride="0">
 
             <!-- This holds the buttons in the top right of the window -->
-            <!-- RMC14: side buttons moved under the character list -->
-            <BoxContainer Orientation="Horizontal" MinSize="0 32">
+            <BoxContainer Orientation="Horizontal" MinSize="0 40">
                 <Label Text="{Loc 'character-setup-gui-character-setup-label'}"
-                       Margin="8 0 0 0" VAlign="Center" HorizontalExpand="True"
-                       StyleClasses="LabelHeading" />
+                       Margin="8 0 0 0" VAlign="Center"
+                       StyleClasses="LabelHeadingBigger" />
+                <!-- RMC14 -->
+                <Button Name="JobPrioritiesButton" HorizontalExpand="True"
+                        Text="{Loc 'character-setup-gui-edit-job-priorities-button'}"
+                        StyleClasses="ButtonBig"
+                        HorizontalAlignment="Right" />
+                <Button Name="CommendationsReceivedButton"
+                        Text="{Loc 'character-setup-gui-character-setup-commendations-received-button'}"
+                        StyleClasses="ButtonBig"
+                        HorizontalAlignment="Right" />
+                <Button Name="CommendationsGivenButton"
+                        Text="{Loc 'character-setup-gui-character-setup-commendations-given-button'}"
+                        StyleClasses="ButtonBig"
+                        HorizontalAlignment="Right" />
+                <Button Name="StatsButton"
+                        Text="{Loc 'character-setup-gui-character-setup-stats-button'}"
+                        StyleClasses="ButtonBig"
+                        HorizontalAlignment="Right" />
+                <cc:CommandButton Name="AdminRemarksButton"
+                                  Command="adminremarks"
+                                  Text="{Loc 'character-setup-gui-character-setup-adminremarks-button'}"
+                                  StyleClasses="ButtonBig" />
+                <Button Name="RulesButton"
+                        Text="{Loc 'character-setup-gui-character-setup-rules-button'}"
+                        StyleClasses="ButtonBig"/>
                 <Button Name="CloseButton"
                         Access="Public"
-                        Text="{Loc 'character-setup-gui-character-setup-close-button'}" />
+                        Text="{Loc 'character-setup-gui-character-setup-close-button'}"
+                        StyleClasses="ButtonBig"/>
             </BoxContainer>
 
             <!-- Horizontal rule -->
@@ -36,24 +60,6 @@
                     <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False" Margin="0 5 0 0">
                         <BoxContainer Name="Characters" Orientation="Vertical" />
                     </ScrollContainer>
-
-                    <!-- RMC14 -->
-                    <PanelContainer StyleClasses="LowDivider" />
-                    <GridContainer Columns="2" HSeparationOverride="4" VSeparationOverride="4" Margin="0 5">
-                        <Button Name="JobPrioritiesButton" HorizontalExpand="True" ClipText="True"
-                                Text="{Loc 'character-setup-gui-edit-job-priorities-button'}" />
-                        <Button Name="StatsButton" HorizontalExpand="True" ClipText="True"
-                                Text="{Loc 'character-setup-gui-character-setup-stats-button'}" />
-                        <Button Name="CommendationsReceivedButton" HorizontalExpand="True" ClipText="True"
-                                Text="{Loc 'character-setup-gui-character-setup-commendations-received-button'}" />
-                        <Button Name="CommendationsGivenButton" HorizontalExpand="True" ClipText="True"
-                                Text="{Loc 'character-setup-gui-character-setup-commendations-given-button'}" />
-                        <cc:CommandButton Name="AdminRemarksButton" HorizontalExpand="True" ClipText="True"
-                                          Command="adminremarks"
-                                          Text="{Loc 'character-setup-gui-character-setup-adminremarks-button'}" />
-                        <Button Name="RulesButton" HorizontalExpand="True" ClipText="True"
-                                Text="{Loc 'character-setup-gui-character-setup-rules-button'}" />
-                    </GridContainer>
                 </BoxContainer> <!-- End "Left side of the window" -->
 
                 <!-- Vertical rule -->

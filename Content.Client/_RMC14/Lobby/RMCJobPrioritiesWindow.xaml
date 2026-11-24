@@ -3,7 +3,7 @@
     xmlns:lobby="clr-namespace:Content.Client._RMC14.Lobby"
     xmlns:rmcUi="clr-namespace:Content.Client._RMC14.UserInterface"
     Title="{Loc 'rmc-job-priorities-window-title'}"
-    SetSize="860 620"
+    SetSize="860 734"
     MinSize="480 380">
     <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="6">
         <BoxContainer Orientation="Horizontal" SeparationOverride="8">
