@@ -18,7 +18,6 @@
   - type: WarpPoint
     follow: true
   - type: RMCIgnoreGhostInteractionLimits
-  - type: RequireProjectileTarget
   - type: GridVehicleMover
     maxSpeed: 6
     acceleration: 5
@@ -32,6 +31,7 @@
     duration: 3
     cooldown: 15
     overchargeSound: /Audio/_RMC14/Vehicle/overdrive_activate.ogg
+  - type: VehicleSafety
   - type: VehicleSound
     runningSound: /Audio/Effects/Vehicle/vehicleengineidle.ogg
     runningSoundCooldown: 2
@@ -153,3 +153,6 @@
     - offset: 0,2
       radius: 0.75
       interiorCoords: 0.25,-1
+  - type: CrashLandable
+  - type: ParaDroppable
+    parachuteScale: 2.5

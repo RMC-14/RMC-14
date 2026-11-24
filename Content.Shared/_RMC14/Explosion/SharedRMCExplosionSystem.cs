@@ -6,10 +6,13 @@ using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.Acid;
 using Content.Shared._RMC14.Xenonids.Construction.Nest;
+using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.Body.Systems;
 using Content.Shared.Coordinates;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Explosion;
+using Content.Shared.Explosion.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.Flash;
 using Content.Shared.Flash.Components;
@@ -17,11 +20,13 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Popups;
+using Content.Shared.Projectiles;
 using Content.Shared.Standing;
 using Content.Shared.StatusEffect;
 using Content.Shared.Sticky.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
+using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -54,6 +59,7 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
     [Dependency] private readonly StatusEffectsSystem _statusEffects = default!;
     [Dependency] private readonly SharedDeafnessSystem _deafness = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly DamageableSystem _damage = default!;
 
     private static readonly ProtoId<DamageTypePrototype> StructuralDamage = "Structural";
     private static readonly ProtoId<StatusEffectPrototype> FlashedKey = "Flashed";
@@ -72,8 +78,6 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
 
         SubscribeLocalEvent<ExplosionRandomResistanceComponent, GetExplosionResistanceEvent>(OnExplosionRandomResistanceGet);
 
-        SubscribeLocalEvent<ExplosionProneResistanceComponent, GetExplosionResistanceEvent>(OnExplosionProneResistanceGet);
-
         SubscribeLocalEvent<StunOnExplosionReceivedComponent, ExplosionReceivedEvent>(OnStunOnExplosionReceivedBeforeExplode);
 
         SubscribeLocalEvent<DestroyedByExplosionTypeComponent, ExplosionReceivedEvent>(OnDestroyedByExplosionReceived);
@@ -81,6 +85,11 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
         SubscribeLocalEvent<DestroyedByExplosionComponent, ExplosionReceivedEvent>(OnDestroyedByExplosionReceived);
 
         SubscribeLocalEvent<MobGibbedByExplosionTypeComponent, ExplosionReceivedEvent>(OnMobGibbedByExplosionReceived);
+
+        SubscribeLocalEvent<RMCExplosiveDamageOnHitComponent, ProjectileHitEvent>(OnExplosiveDamageOnHitProjectileHit);
+        SubscribeLocalEvent<RMCExplosiveDamageOnHitComponent, MeleeHitEvent>(OnExplosiveDamageOnMeleeHit);
+
+        SubscribeLocalEvent<RMCProneExplosionMultComponent, BeforeExplosionRecievedEvent>(OnProneMultBeforeExplosionReceived);
     }
 
     private void OnExplosionEffectTriggered(Entity<CMExplosionEffectComponent> ent, ref CMExplosiveTriggeredEvent args)
@@ -112,19 +121,6 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
         // this only gets used on the server so randomness isn't an issue for prediction
         var resistance = _random.NextFloat(ent.Comp.Min.Float(), ent.Comp.Max.Float());
         args.DamageCoefficient *= resistance;
-    }
-
-    // TODO RMC14 dense mobs absorb blast power in cm13 (20 humanoid/xeno, 40 big)
-    private void OnExplosionProneResistanceGet(Entity<ExplosionProneResistanceComponent> ent, ref GetExplosionResistanceEvent args)
-    {
-        if (args.Epicenter is not { } epicenter ||
-            !_standing.IsDown(ent) ||
-            IsOnEpicenterTile(ent, epicenter))
-        {
-            return;
-        }
-
-        args.DamageCoefficient *= ent.Comp.Multiplier;
     }
 
     public void ChangeExplosionStunResistance(EntityUid ent, StunOnExplosionReceivedComponent? comp, bool isStunnable)
@@ -347,6 +343,78 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
             return _map.TileIndicesFor(gridUid, grid, coordinates) == _map.TileIndicesFor(gridUid, grid, epicenter);
 
         return Vector2Helpers.Floored(coordinates.Position) == Vector2Helpers.Floored(epicenter.Position);
+    }
+
+    private void OnExplosiveDamageOnHitProjectileHit(Entity<RMCExplosiveDamageOnHitComponent> projectile, ref ProjectileHitEvent args)
+    {
+        DoExplosiveHit(projectile, args.Target, args.Shooter);
+    }
+
+    private void OnExplosiveDamageOnMeleeHit(Entity<RMCExplosiveDamageOnHitComponent> projectile, ref MeleeHitEvent args)
+    {
+        foreach (var hit in args.HitEntities)
+        {
+            DoExplosiveHit(projectile, hit, args.User);
+        }
+    }
+
+    private void DoExplosiveHit(Entity<RMCExplosiveDamageOnHitComponent> ent, EntityUid target, EntityUid? user)
+    {
+        foreach (var explosion in ent.Comp.Explosions)
+        {
+            if (_entityWhitelist.IsWhitelistFail(explosion.Whitelist, target))
+                continue;
+
+            DoDirectExplosionDamage(ent, target, user, explosion.ExplosionType, explosion.Damage, explosion.ArmorPiercing, explosion.IsAtEpicenter);
+        }
+    }
+
+    public void DoDirectExplosionDamage(EntityUid origin, EntityUid target, EntityUid? user,
+        ProtoId<ExplosionPrototype> explosionType, DamageSpecifier damage, int armorPiercing = 0, bool? isAtEpicenter = null)
+    {
+        var ev = new GetExplosionResistanceEvent(explosionType);
+        RaiseLocalEvent(target, ref ev);
+
+        // Effectively subtracts armor like normal armor piercing
+        // We must get explosion armor so we don't make the ent more vunerable
+        if (armorPiercing > 0)
+        {
+            var arev = new CMGetArmorEvent(SlotFlags.OUTERCLOTHING | SlotFlags.INNERCLOTHING);
+            RaiseLocalEvent(target, ref arev);
+            arev.ExplosionArmor = Math.Max(arev.ExplosionArmor, 0);
+
+            var resist = (float)Math.Pow(1.1, -Math.Min(arev.ExplosionArmor, armorPiercing) / 10.0);
+            ev.DamageCoefficient /= resist;
+        }
+
+        ev.DamageCoefficient = Math.Max(0, ev.DamageCoefficient);
+
+        var bev = new BeforeExplosionRecievedEvent(explosionType, _transform.GetMapCoordinates(origin), damage, isAtEpicenter);
+        RaiseLocalEvent(target, ref bev);
+        var finalDamage = bev.Damage;
+
+        var dam = _damage.TryChangeDamage(target, finalDamage * ev.DamageCoefficient, true, origin: user, tool: origin);
+
+        if (dam == null)
+            return;
+
+        var exv = new ExplosionReceivedEvent(explosionType, _transform.ToMapCoordinates(origin.ToCoordinates()), dam);
+        RaiseLocalEvent(target, ref exv);
+    }
+
+    // TODO RMC14 dense mobs absorb blast power in cm13 (20 humanoid/xeno, 40 big)
+    private void OnProneMultBeforeExplosionReceived(Entity<RMCProneExplosionMultComponent> ent, ref BeforeExplosionRecievedEvent args)
+    {
+        if (args.IsAtEpicenter == null)
+        {
+            var distance = (_transform.ToMapCoordinates(ent.Owner.ToCoordinates()).Position - args.Epicenter.Position).Length();
+            if (distance <= ent.Comp.NoMultCenterRadius || (!_standing.IsDown(ent) && !HasComp<XenoRestingComponent>(ent)))
+                return;
+        }
+        else if (args.IsAtEpicenter.Value)
+            return;
+
+        args.Damage *= ent.Comp.ProneMultiplier;
     }
 
     public void DoEffect(Entity<CMExplosionEffectComponent> ent)

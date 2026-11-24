@@ -396,11 +396,11 @@ public sealed partial class ExplosionSystem
     }
 
     private DamageSpecifier GetDamage(EntityUid uid,
-        string id, DamageSpecifier damage, MapCoordinates? epicenter = null) // RMC14
+        string id, DamageSpecifier damage)
     {
         // TODO Explosion Performance
         // Cache this? I.e., instead of raising an event, check for a component?
-        var resistanceEv = new GetExplosionResistanceEvent(id) { Epicenter = epicenter }; // RMC14
+        var resistanceEv = new GetExplosionResistanceEvent(id);
         RaiseLocalEvent(uid, ref resistanceEv);
         resistanceEv.DamageCoefficient = Math.Max(0, resistanceEv.DamageCoefficient);
 
@@ -411,12 +411,12 @@ public sealed partial class ExplosionSystem
         return damage;
     }
 
-    private void GetEntitiesToDamage(EntityUid uid, DamageSpecifier originalDamage, string prototype, MapCoordinates? epicenter = null) // RMC14
+    private void GetEntitiesToDamage(EntityUid uid, DamageSpecifier originalDamage, string prototype)
     {
         _toDamage.Clear();
 
         // don't raise BeforeExplodeEvent if the entity is completely immune to explosions
-        var thisDamage = GetDamage(uid, prototype, originalDamage, epicenter); // RMC14
+        var thisDamage = GetDamage(uid, prototype, originalDamage);
         if (thisDamage.Empty)
             return;
 
@@ -466,26 +466,31 @@ public sealed partial class ExplosionSystem
 
         if (originalDamage != null)
         {
-            GetEntitiesToDamage(uid, originalDamage, id, epicenter); // RMC14
+            GetEntitiesToDamage(uid, originalDamage, id);
             foreach (var (entity, damage) in _toDamage)
             {
-                if (damage.GetTotal() > 0 && TryComp<ActorComponent>(entity, out var actorComponent))
+                // TODO EXPLOSIONS turn explosions into entities, and pass the the entity in as the damage origin.
+                // RMC14
+                var bev = new BeforeExplosionRecievedEvent(id, epicenter, damage);
+                RaiseLocalEvent(entity, ref bev);
+                var finalDamage = bev.Damage;
+                // RMC14
+
+                if (finalDamage.GetTotal() > 0 && TryComp<ActorComponent>(entity, out var actorComponent))
                 {
                     // Log damage to player entities only, cause this will create a massive amount of log spam otherwise.
                     if (cause != null)
                     {
-                        _adminLogger.Add(LogType.ExplosionHit, LogImpact.Medium, $"Explosion of {ToPrettyString(cause):actor} dealt {damage.GetTotal()} damage to {ToPrettyString(entity):subject}");
+                        _adminLogger.Add(LogType.ExplosionHit, LogImpact.Medium, $"Explosion of {ToPrettyString(cause):actor} dealt {finalDamage.GetTotal()} damage to {ToPrettyString(entity):subject}");
                     }
                     else
                     {
-                        _adminLogger.Add(LogType.ExplosionHit, LogImpact.Medium, $"Explosion at {epicenter:epicenter} dealt {damage.GetTotal()} damage to {ToPrettyString(entity):subject}");
+                        _adminLogger.Add(LogType.ExplosionHit, LogImpact.Medium, $"Explosion at {epicenter:epicenter} dealt {finalDamage.GetTotal()} damage to {ToPrettyString(entity):subject}");
                     }
 
                 }
-
-                // TODO EXPLOSIONS turn explosions into entities, and pass the the entity in as the damage origin.
-                _damageableSystem.TryChangeDamage(entity, damage * _damageableSystem.UniversalExplosionDamageModifier, ignoreResistances: true);
-                var ev = new ExplosionReceivedEvent(id, epicenter, damage);
+                _damageableSystem.TryChangeDamage(entity, finalDamage * _damageableSystem.UniversalExplosionDamageModifier, ignoreResistances: true);
+                var ev = new ExplosionReceivedEvent(id, epicenter, finalDamage);
                 RaiseLocalEvent(entity, ref ev);
             }
         }

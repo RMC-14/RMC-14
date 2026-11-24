@@ -212,6 +212,8 @@
         type: HiveTeamBui
       enum.HiveLeaderSquadUIKey.Key:
         type: HiveLeaderSquadBui
+      enum.HiveTeamMemberUIKey.Key:
+        type: HiveTeamMemberBui
       enum.TacticalMapUserUi.Key:
         type: TacticalMapUserBui
       enum.XenoReserveParasiteChangeUI.Key:
@@ -299,6 +301,7 @@
     color: "#459A62"
   - type: ExplosionResistance
     damageCoefficient: 2
+  - type: RMCProneExplosionMult
   - type: NpcFactionMember
     factions:
     - RMCXeno
@@ -338,7 +341,6 @@
   - type: RMCWeaponAccuracy # This is so projectiles fired by xenos get a correctly-generated seed for RNG.
   - type: StunOnExplosionReceived
     weak: true
-  - type: ExplosionProneResistance
   - type: AssignXenoName
   - type: MobGibbedByExplosionType
   - type: TileFirePatter
@@ -346,7 +348,7 @@
   - type: BlockIdExamine
   - type: NoStunOnExit
   - type: RMCSpeciesSlowdownModifier
-    slowModifier: 0.75
+    slowModifier: 0.7
     superSlowModifier: 1.5
     durationMultiplier: 0.666
   - type: RMCCanBeFultoned
@@ -378,6 +380,8 @@
   - type: RMCMesonsNonviewable
     xenoVisible: true
   - type: CanBeLarvaQueued
+  - type: XenoLastStandable
+# - type: RMCEquippedStorageOpenOnInteract - TODO RMC14 to use with xeno backpacks
 
 - type: entity
   abstract: true
@@ -494,6 +498,7 @@
       groups:
         Brute: 30
     tailRange: 2.5
+  - type: XenoFishing
 
 - type: entity
   abstract: true
