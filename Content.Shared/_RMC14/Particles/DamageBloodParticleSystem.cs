@@ -3,7 +3,6 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Projectiles;
-using Content.Shared.Weapons.Melee;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -55,7 +54,7 @@ public sealed class DamageBloodParticleSystem : EntitySystem
         if (bruteDamage <= 0)
             return;
 
-        var predicted = args.Tool is { } tool && HasComp<MeleeWeaponComponent>(tool);
+        var predicted = _particleEffects.IsPredictedMeleeDamage(ent, origin, args.Tool);
         PlayBlood(ent, origin, bruteDamage, blood, predicted);
     }
 

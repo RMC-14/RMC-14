@@ -1,5 +1,7 @@
 using Content.Shared._RMC14.Particles.Effects;
+using Content.Shared.Damage;
 using Content.Shared.EntityEffects;
+using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -20,9 +22,30 @@ public sealed class RMCParticleEffectSystem : EntitySystem
     private readonly List<(RMCImpactParticles Impact, ICommonSession? Excluded)> _pendingImpacts = new();
     private readonly Dictionary<ICommonSession, RMCParticleEffectBatchEvent> _bySession = new();
 
+    private (EntityUid Target, EntityUid User, EntityUid Used, GameTick Tick)? _lastMeleeAttack;
+
     public override void Initialize()
     {
+        base.Initialize();
         SubscribeLocalEvent<ExecuteEntityEffectEvent<SpawnParticleEffect>>(OnSpawnParticleEffect);
+        SubscribeLocalEvent<DamageableComponent, AttackedEvent>(OnDamageableAttacked);
+    }
+
+    private void OnDamageableAttacked(Entity<DamageableComponent> ent, ref AttackedEvent args)
+    {
+        _lastMeleeAttack = (ent.Owner, args.User, args.Used, _timing.CurTick);
+    }
+
+    /// <summary>
+    /// Whether damage comes from a melee attack that the attackers client predicts.
+    /// </summary>
+    public bool IsPredictedMeleeDamage(EntityUid target, EntityUid? origin, EntityUid? tool)
+    {
+        return _lastMeleeAttack is { } attack &&
+               attack.Tick == _timing.CurTick &&
+               attack.Target == target &&
+               attack.User == origin &&
+               attack.Used == tool;
     }
 
     private void OnSpawnParticleEffect(ref ExecuteEntityEffectEvent<SpawnParticleEffect> args)

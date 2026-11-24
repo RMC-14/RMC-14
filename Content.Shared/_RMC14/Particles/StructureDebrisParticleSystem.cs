@@ -1,6 +1,5 @@
 using Content.Shared.Damage;
 using Content.Shared.Projectiles;
-using Content.Shared.Weapons.Melee;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Particles;
@@ -33,7 +32,7 @@ public sealed class StructureDebrisParticleSystem : EntitySystem
         var diff = _transform.GetWorldPosition(origin) - coords.Position;
         Angle? direction = diff.LengthSquared() > 0.0001f ? diff.ToAngle() : null;
         var ev = new RMCParticleEffectEvent(new List<ProtoId<ParticleEffectPrototype>> { debris, HitSmoke }, coords, direction);
-        if (args.Tool is { } melee && HasComp<MeleeWeaponComponent>(melee))
+        if (_particleEffects.IsPredictedMeleeDamage(ent, origin, args.Tool))
             _particleEffects.PlayPredicted(ev, origin);
         else
             _particleEffects.PlayPvs(ev);
