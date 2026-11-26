@@ -18,6 +18,7 @@ using Content.Shared.Nutrition.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Standing;
+using Content.Shared.Stacks;
 using Content.Shared.Temperature;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
@@ -43,6 +44,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     [Dependency] private readonly RotateToFaceSystem _rotateToFace = default!;
     [Dependency] private readonly SkillsSystem _skills = default!;
     [Dependency] private readonly StandingStateSystem _standing = default!;
+    [Dependency] private readonly SharedStackSystem _stacks = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     private readonly Dictionary<EntProtoId, EntityUid> _surgeries = new();
@@ -104,6 +106,42 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
 
         var ev = new CMSurgeryStepEvent(args.User, ent, part, GetTools(args.User));
         RaiseLocalEvent(step, ref ev);
+
+        if (_net.IsServer &&
+            TryComp(step, out CMSurgeryStepComponent? stepComp) &&
+            stepComp.Tool is { } requiredKinds)
+        {
+            var requiredTypes = new List<Type>(requiredKinds.Count);
+            foreach (var requiredName in requiredKinds.Keys)
+            {
+                if (_compFactory.TryGetRegistration(requiredName, out var registration))
+                    requiredTypes.Add(registration.Type);
+            }
+
+            foreach (var tool in GetTools(args.User))
+            {
+                if (!TryGetToolType(tool, args.Step, requiredTypes, out _) ||
+                    !TryComp(tool, out RMCSurgeryToolComponent? toolComp) ||
+                    !toolComp.Consumable)
+                    continue;
+
+                if (toolComp.ConsumeWholeItem)
+                {
+                    QueueDel(tool);
+                }
+                else if (TryComp(tool, out StackComponent? stack) &&
+                         _stacks.GetCount(tool, stack) >= toolComp.ConsumableAmount)
+                {
+                    _stacks.Use(tool, toolComp.ConsumableAmount, stack);
+                }
+                else if (!HasComp<StackComponent>(tool))
+                {
+                    QueueDel(tool);
+                }
+
+                break;
+            }
+        }
 
         RefreshUI(ent);
     }

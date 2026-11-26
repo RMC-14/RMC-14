@@ -221,11 +221,6 @@
 
 - type: Tag
   id: RMCUsesCosmeticHelmetSlot
-- type: Tag
-  id: RMCUsesFunctionalHelmetSlot
-
-- type: Tag
-  id: RMCUsesCosmeticHelmetSlot
 
 - type: Tag
   id: RMCSurgeryTool
