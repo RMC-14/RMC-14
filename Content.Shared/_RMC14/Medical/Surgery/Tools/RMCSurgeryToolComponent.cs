@@ -25,6 +25,14 @@ public sealed partial class RMCSurgeryToolComponent : Component
     [DataField, AutoNetworkedField]
     public bool OpenSurgeryMenu = false;
 
+    [DataField, AutoNetworkedField]
+    public bool Consumable;
+
+    [DataField, AutoNetworkedField]
+    public int ConsumableAmount = 1;
+
+    [DataField, AutoNetworkedField]
+    public bool ConsumeWholeItem;
 }
 
 [DataRecord]

@@ -199,8 +199,6 @@
     state: unlit-icon
   - type: Clothing
     sprite: _RMC14/Objects/Consumable/Smokeables/Cigarettes/unfiltered_roll.rsi
-  - type: Clothing
-    sprite: _RMC14/Objects/Consumable/Smokeables/Cigarettes/unfiltered_roll.rsi
   - type: RMCSurgeryTool
   - type: RMCSurgeryToolCautery
     quality: RMCSurgeryToolQualityAwful

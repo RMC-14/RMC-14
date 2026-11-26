@@ -31,15 +31,6 @@
         reagents:
         - ReagentId: Nicotine
           Quantity: 30 # RMC14 End
-  - type: Smokable # RMC14 Start
-    inhaleAmount: 0.01 # lasts 50 minutes
-  - type: SolutionContainerManager
-    solutions:
-      smokable:
-        maxVol: 40
-        reagents:
-        - ReagentId: Nicotine
-          Quantity: 30 # RMC14 End
 # RMC
   - type: RMCSurgeryTool
   - type: RMCSurgeryToolCautery
