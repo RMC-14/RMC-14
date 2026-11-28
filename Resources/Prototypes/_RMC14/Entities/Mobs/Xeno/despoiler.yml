@@ -121,8 +121,8 @@
   - type: RMCGibOnDeath
     gibChance: 1.0
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2.4
-    baseSprintSpeed: 4.2
+    baseWalkSpeed: 2.7
+    baseSprintSpeed: 5
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.6375
