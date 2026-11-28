@@ -1,13 +1,4 @@
 ﻿Entries:
-- author: Thereisabear
-  changes:
-  - message: Playing cards now have a Draw 5 or Draw All option as well.
-    type: Tweak
-  - message: fixed a source of console spam resulting from Playing Cards.
-    type: Fix
-  id: 3484
-  time: '2026-07-03T01:43:08.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10326
 - author: Arendian
   changes:
   - message: Fixed a crash for Mac users.
@@ -4348,5 +4339,18 @@
   id: 3983
   time: '2026-11-28T21:42:03.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10562
+- author: Vermidia
+  changes:
+  - message: Fixed runner, lurker, vampire lurker, ravager, and hedgehog ravager attack
+      speeds being too low. Berserker's attack rate per rage was also too high, it's
+      now lower.
+    type: Fix
+  - message: Fixed vampire lurker, charger crusher, and designer hivelord being faster
+      than intended, and hedgehog ravager being slower than intended. Charger crusher
+      and Vampire lurker get some bonus speed on weeds now.
+    type: Fix
+  id: 3984
+  time: '2026-11-28T21:51:11.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11220
 Name: RMC14
 Order: -1
