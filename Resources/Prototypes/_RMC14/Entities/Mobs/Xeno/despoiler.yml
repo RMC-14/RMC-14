@@ -105,12 +105,6 @@
     - types:
         Heat: 40
   - type: XenoDespoilerHypertension
-    maxStacks: 4
-    pointsPerStack: 200
-    pointsPerSlash: 100
-    decayDelay: 10
-    decayPerSecond: 200
-    bonusBurnPerStack: 5
   - type: XenoDespoilerSlashOnHit
     enhanceStacksThreshold: 3
   - type: Tackle
