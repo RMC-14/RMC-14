@@ -101,7 +101,7 @@
   storage:
     back:
     - RMCMatebaCustomizationCase
-  groupBy: "metaba"
+  groupBy: "mateba"
 
 - type: loadout
   id: MatebaSpecialRMC
