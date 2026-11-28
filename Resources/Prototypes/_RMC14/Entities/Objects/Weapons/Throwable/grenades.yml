@@ -584,6 +584,7 @@
 - type: entity # different parenting because we don't want to inherit launchercompatible tag
   parent: CMGrenadeBase
   id: CMGrenadeFragSPP
+  suffix: SPP
   name: Type 6 shrapnel grenade
   description: A fragmentation grenade found within the ranks of the SPP. Designed to explode into shrapnel and rupture the bodies of opponents. It explodes 3 seconds after the pin has been pulled.
   components:
