@@ -18,6 +18,9 @@
     timeToApply: 4
     structure: true
   - type: XenoCrusherChargable
+    setDamage:
+      types:
+        Structural: 750
 
 - type: entity
   parent: BaseStructure
@@ -56,6 +59,10 @@
     hitsToInvulnerability: 3
   - type: DamageMultiplierFlags
     flags: Breaching
+  - type: ExplosionResistance
+    worn: false
+    damageCoefficientOverrides:
+      RMCMortarFrag: 0.85
   - type: DeletedByWeedKiller
   - type: Flammable
     fireSpread: false
@@ -63,6 +70,8 @@
     damage:
       types:
         Heat: 4.8
+  - type: ExaminableDamage
+    messages: XenoStructureMessages
 
 - type: entity
   id: CMCorrodible
@@ -137,12 +146,24 @@
   - type: Damageable
     damageContainer: StructuralMarine
     damageModifierSet: StructuralMarine
+  - type: ExplosionResistance
+    worn: false
+    damageCoefficientOverrides:
+      RMCMortarFrag: 15
   - type: ExaminableDamage
     messages: RMCWallMessages
   - type: RMCIntegrityExamine
   - type: RMCRepairable
     heal: 1000
     delay: 1
+  - type: RMCWeldEffectSource
+    startingOffset: -0.35, -0.35
+    pathOffsets:
+    - -0.35, -0.35
+    - 0.35, -0.35
+    - 0.35, 0.35
+    - -0.35, 0.35
+    - -0.35, -0.35
   - type: NailgunRepairable
     wallRepairFractions:
       RMCWood: 0.075
@@ -193,6 +214,8 @@
     key: walls
   - type: ExplosionResistance
     damageCoefficient: 3.64
+    damageCoefficientOverrides:
+      RMCMortarFrag: 12.75
   - type: DamageMultiplierFlags
     flags:
     - Turf
@@ -245,6 +268,84 @@
         - MidImpassable
         - LowImpassable
         - InteractImpassable
+        density: 1000
+  - type: RMCDropshipBlocked
+
+- type: entity
+  parent: MarkerBase
+  id: RMCWallInvisibleBulletBlocker
+  name: wall blocker
+  suffix: Projectile Blocker
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    state: invisible_wall
+  - type: Transform
+    anchored: false
+  - type: Physics
+    bodyType: Static
+  - type: PlacementReplacement
+    key: walls
+  - type: Occluder
+    enabled: false
+  - type: Airtight
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        hard: true
+        mask:
+        - FullTileMask
+        - MobMask
+        layer:
+        - HighImpassable
+        - MidImpassable
+        - LowImpassable
+        - InteractImpassable
+        - BulletImpassable
+        density: 1000
+  - type: RMCDropshipBlocked
+
+- type: entity
+  parent: MarkerBase
+  id: RMCWallInvisibleBulletLightBlocker
+  name: wall blocker
+  suffix: Projectile + Light Blocker
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    state: invisible_wall
+  - type: Transform
+    anchored: false
+  - type: Physics
+    bodyType: Static
+  - type: PlacementReplacement
+    key: walls
+  - type: Occluder
+  - type: Airtight
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        hard: true
+        mask:
+        - FullTileMask
+        - MobMask
+        layer:
+        - HighImpassable
+        - MidImpassable
+        - LowImpassable
+        - InteractImpassable
+        - BulletImpassable
+        - Opaque
         density: 1000
   - type: RMCDropshipBlocked
 

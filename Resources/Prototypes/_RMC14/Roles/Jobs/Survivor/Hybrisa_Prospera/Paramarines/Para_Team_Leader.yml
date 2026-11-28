@@ -3,15 +3,24 @@
   id: RMCSurvivorParaTeamLeader
   name: rmc-job-name-para-team-leader
   ranks:
-    RMCRankParaSergeant: [ ]
+    RMCRankTSESergeant: [ ]
   supervisors: rmc-job-supervisors-commander
   startingGear: RMCGearParaTeamLeader
   icon: RMCJobIconParaTeamLeader
   playTimeTracker: RMCJobSurvivorMilitary
-  spawnMenuRoleName: Royal Paramarine Team Leader (Survivor)
+  spawnMenuRoleName: Royal Paramarine Team Leader (Hybrisa Special Survivor)
   special:
     - !type:AddComponentSpecial
       components:
+        - type: Language
+          spokenLanguages:
+          - Japanese
+          - English
+          understoodLanguages:
+          - Japanese
+          - English
+          currentLanguage: English
+          defaultLanguage: English
         - type: NpcFactionMember
           factions:
             - RoyalMarines
@@ -28,14 +37,14 @@
         - type: RMCTrackable
         - type: SquadLeader
           icon:
-            sprite: _RMC14/Interface/cm_job_icons.rsi
+            sprite: _RMC14/Interface/job_icons/TSE/RCM/paramarine.rsi
             state: para_teamleader_alt
         - type: TacticalMapIcon
           icon:
-            sprite: /Textures/_RMC14/Interface/map_blips.rsi
+            sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
             state: rmc_teamleader
           background:
-            sprite: /Textures/_RMC14/Interface/map_blips.rsi
+            sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
             state: background_para
         - type: AssignSquad
           squad: SquadPara
@@ -67,5 +76,5 @@
   parent: CMJobIconBase
   id: RMCJobIconParaTeamLeader
   icon:
-    sprite: _RMC14/Interface/cm_job_icons.rsi
+    sprite: _RMC14/Interface/job_icons/TSE/RCM/paramarine.rsi
     state: para_teamleader_alt

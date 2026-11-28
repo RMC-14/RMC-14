@@ -14,8 +14,6 @@
   - type: GuideHelp
     guides:
     - RMCGuideRoleCrusher
-  - type: GhostRole
-    name: cm-job-name-xeno-crusher
   - type: Sprite
     sprite: _RMC14/Mobs/Xenonids/Crusher/crusher.rsi
   - type: MobState
@@ -39,6 +37,8 @@
     - ActionXenoDevolve
     tier: 3
     hudOffset: -0.15,0.1
+    hudRankIconScale: 0.95
+    hudRankIconOffset: 0,0.15
     unlockAt: 900 # 15 minutes
   - type: XenoRegen
     standHealingMultiplier: 0.66
@@ -71,7 +71,7 @@
       groups:
         Brute: 48
   - type: XenoMeleeSlow
-    slowTime: 2
+    slowTime: 3.5
   - type: Tackle
     chance: 0.25
   - type: MovementSpeedModifier
@@ -101,7 +101,7 @@
     prefix: crusher
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
       state: crusher
   - type: StunOnExplosionReceived
     weak: false
@@ -133,6 +133,13 @@
       types:
         Blunt: 60
         Structural: 750
+    hitRefundBlacklist:
+      components:
+      - MobState
+      - Barricade
+      - Sentry
+      - PlantedFlag
+      #- BellTower # TODO RMC14 whenever this is added
   - type: XenoShield
   - type: XenoEvolution
     strains:
@@ -176,13 +183,19 @@
     tailDamage:
       groups:
         Brute: 36
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 1.9
-    baseSprintSpeed: 3.4
+  - type: MovementSpeedModifier # Not actually faster
+  - type: XenoResinWalker # Mimics speed increase on weeds in CM
+    active: true
+    plasmaCost: 0
+    plasmaUpkeep: 0
+    plasmaUseDelay: 1000
+    speedMultiplier: 1.1666
   - type: XenoStrain
     name: rmc-xeno-charger-name
     description: rmc-xeno-charger-description
     popup: rmc-xeno-charger-popup
+  - type: XenoDestrain
+    destrainTo: RMCXenoCrusher
   - type: CombatMode
     toggleMouseRotator: false
   - type: XenoTumble
@@ -200,6 +213,22 @@
       types:
         Blunt: 75
   - type: XenoToggleCharging
+  - type: XenoToggleChargingDefaultCollide
+    damagePerStage:
+      types:
+        Blunt: 5
+        Structural: 5
+    barricadeDamagePerStage: # CM13: momentum * 22
+      types:
+        Blunt: 22
+        Structural: 22
+    structureDamagePerStage: # CM13: momentum * 40
+      types:
+        Blunt: 40
+        Structural: 40
+    maxStageDamageMultiplier: 1.0
+    sound:
+      path: /Audio/_RMC14/Effects/metal_crash.ogg
   - type: XenoHidden
   - type: RMCActionOrder
     id: RMCXenoCrusherCharger
