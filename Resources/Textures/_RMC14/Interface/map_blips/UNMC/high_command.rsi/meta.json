@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "TODO",
+  "size": {
+    "x": 7,
+    "y": 7
+  },
+  "states": [
+    {
+      "name": "engi"
+    },
+    {
+      "name": "leader"
+    },
+    {
+      "name": "loader"
+    },
+    {
+      "name": "medic"
+    },
+    {
+      "name": "mortar"
+    },
+    {
+      "name": "private"
+    }
+  ]
+}

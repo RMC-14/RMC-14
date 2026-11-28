@@ -67,7 +67,7 @@
     id: HiveRecoveryNodeXeno
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
       state: recovery_node
     opacity: 0.4
   - type: HiveConstructionRequiresHiveWeeds
@@ -116,6 +116,6 @@
     location: plasma tree
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
       state: recovery_node
     opacity: 0.4

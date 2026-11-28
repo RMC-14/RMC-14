@@ -41,13 +41,16 @@
       "name": "background_foxtrot"
     },
     {
+      "name": "background_hc_com"
+    },
+    {
       "name": "background_intel"
     },
     {
-      "name": "background_medical"
+      "name": "background_mp"
     },
     {
-      "name": "background_mp"
+      "name": "background_officer"
     },
     {
       "name": "background_shipside"
@@ -56,7 +59,7 @@
       "name": "background_sof"
     },
     {
-      "name": "background_tyrargo"
+      "name": "background_unmc"
     }
   ]
 }

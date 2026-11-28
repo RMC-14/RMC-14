@@ -17,6 +17,9 @@
       "name": "pve_inspector"
     },
     {
+      "name": "pve_chief_inspector"
+    },
+    {
       "name": "pve_leader"
     }
   ]

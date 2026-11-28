@@ -395,7 +395,7 @@
     - Gloves
     radio: MarineMilitaryPolice
     minimapBackground:
-     sprite: /Textures/_RMC14/Interface/map_blips.rsi
+     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
      state: background_mp
     canSupplyDrop: false
     group: MP
@@ -481,7 +481,7 @@
     - Gloves
     radio: MarineSurvivor
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
       state: background_unmc
     canSupplyDrop: false
   - type: Tag
