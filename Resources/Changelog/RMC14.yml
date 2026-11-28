@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: Thereisabear
   changes:
-  - message: OnEntityTargetAttempt is now handled, less console spam.
-    type: Fix
-  id: 3483
-  time: '2026-07-03T01:44:14.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10330
-- author: Thereisabear
-  changes:
   - message: Playing cards now have a Draw 5 or Draw All option as well.
     type: Tweak
   - message: fixed a source of console spam resulting from Playing Cards.
@@ -4348,5 +4341,12 @@
   id: 3982
   time: '2026-11-28T21:15:31.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11250
+- author: GrigoriyGalintano
+  changes:
+  - message: Added deployable Field Camera Tripods for squad Overwatch.
+    type: Add
+  id: 3983
+  time: '2026-11-28T21:42:03.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10562
 Name: RMC14
 Order: -1
