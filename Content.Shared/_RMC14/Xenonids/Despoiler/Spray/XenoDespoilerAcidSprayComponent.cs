@@ -10,7 +10,10 @@ public sealed partial class XenoDespoilerAcidSprayComponent : Component
     public DamageSpecifier Damage = new();
 
     [DataField, AutoNetworkedField]
-    public bool StunsOnEmpowered;
+    public bool Stuns;
+
+    [DataField, AutoNetworkedField]
+    public bool EnhancesAcid;
 
     [DataField, AutoNetworkedField]
     public TimeSpan StunDuration = TimeSpan.FromSeconds(1);

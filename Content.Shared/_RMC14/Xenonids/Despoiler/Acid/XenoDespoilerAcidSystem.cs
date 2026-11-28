@@ -116,38 +116,6 @@ public sealed class XenoDespoilerAcidSystem : EntitySystem
         }
     }
 
-    public void ApplyAcid(EntityUid target, Entity<XenoDespoilerComponent?> caster, bool enhance = false)
-    {
-        if (!_despoilerQuery.Resolve(caster, ref caster.Comp, false))
-            return;
-
-        if (_mobState.IsDead(target))
-            return;
-
-        if (!_userAcidedQuery.HasComp(target))
-            _xenoSpit.ApplyOrExtendAcid(target, caster.Comp.Acid, caster.Comp.AcidDuration);
-
-        var tier = EnsureComp<XenoDespoilerAcidTierComponent>(target);
-        if (enhance)
-        {
-            tier.Tier = tier.MaxTier;
-
-            if (_userAcidedQuery.TryComp(target, out var acid))
-                _xenoSpit.EnhanceAcid((target, acid), tier.MaxTier);
-        }
-        else if (tier.Tier < tier.MaxTier)
-        {
-            tier.Tier++;
-        }
-
-        Dirty(target, tier);
-    }
-
-    /// <summary>
-    /// Decrement the Despoiler acid tier on <paramref name="target"/> by one.
-    /// Returns the tier value <em>before</em> the decrement, or 0 if no tier
-    /// component was present.
-    /// </summary>
     public int ConsumeAcidTier(EntityUid target)
     {
         if (!_tierQuery.TryComp(target, out var tier) || tier.Tier <= 0)

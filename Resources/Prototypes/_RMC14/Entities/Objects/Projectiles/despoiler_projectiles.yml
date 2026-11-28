@@ -1,7 +1,7 @@
 - type: entity
+  parent: BaseBullet
   id: RMCProjectileDespoilerAcidShot
   name: acid shot
-  parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
@@ -100,19 +100,20 @@
         - MobMask
 
 - type: entity
-  id: RMCEffectDespoilerAcidSprayEmpowered
   parent: RMCEffectDespoilerAcidSpray
+  id: RMCEffectDespoilerAcidSprayEmpowered
   categories: [ HideSpawnMenu ]
   components:
   - type: XenoDespoilerAcidSpray
     damage:
       types:
         Heat: 30
-    stunsOnEmpowered: true
+    stuns: true
+    enhancesAcid: true
 
 - type: entity
-  id: RMCEffectDespoilerCausticTelegraph
   parent: RMCEffectXenoTelegraphGreen
+  id: RMCEffectDespoilerCausticTelegraph
   categories: [ HideSpawnMenu ]
   components:
   - type: TimedDespawn
@@ -121,8 +122,8 @@
     color: "#799657"
 
 - type: entity
-  id: RMCEffectDespoilerOozingTelegraph
   parent: RMCEffectXenoTelegraphGreen
+  id: RMCEffectDespoilerOozingTelegraph
   categories: [ HideSpawnMenu ]
   components:
   - type: TimedDespawn

@@ -6,6 +6,8 @@ using Content.Shared._RMC14.Xenonids.Despoiler.Acid;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Projectile.Spit;
+using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Damage;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
@@ -19,28 +21,31 @@ namespace Content.Shared._RMC14.Xenonids.Despoiler.Embrace;
 
 public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
 {
+    [Dependency] private readonly XenoDespoilerAcidSystem _acid = default!;
+    [Dependency] private readonly XenoDespoilerCatalyzeFlagSystem _catalyze = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
     [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly XenoDespoilerCatalyzeFlagSystem _catalyze = default!;
-    [Dependency] private readonly XenoDespoilerAcidSystem _acid = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
+    [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
+    [Dependency] private readonly SharedTransformSystem _xform = default!;
 
     private const float TileHalfExtent = 0.5f;
     private const float UnobstructedRangeBuffer = 1f;
 
     private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
+    private EntityQuery<UserAcidedComponent> _userAcidedQuery;
 
     public override void Initialize()
     {
         _lingeringQuery = GetEntityQuery<XenoDespoilerLingeringAcidComponent>();
+        _userAcidedQuery = GetEntityQuery<UserAcidedComponent>();
 
         SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerCausticEmbraceActionEvent>(OnUse);
     }
@@ -206,7 +211,12 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
             _audio.PlayPredicted(sound, ent, ent);
 
         _damageable.TryChangeDamage(victim, action.EmpoweredDamage, ignoreResistances: false, origin: ent);
-        _acid.ApplyAcid(victim, ent.AsNullable(), enhance: true);
+
+        if (!_userAcidedQuery.HasComp(victim))
+            _xenoSpit.ApplyOrExtendAcid(victim, ent.Comp.Acid, ent.Comp.AcidDuration);
+
+        _xenoSpit.EnhanceAcid(victim, 2);
+        _xenoSpit.EnhanceAcid(victim, 3);
 
         _stun.TryParalyze(victim, action.EmpoweredWeakenDuration, true);
     }
