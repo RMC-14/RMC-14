@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: Arendian
-  changes:
-  - message: Fixed a crash for Mac users.
-    type: Fix
-  id: 3485
-  time: '2026-07-03T01:48:23.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9845
 - author: Sifb26
   changes:
   - message: The security belt is now able to hold the universal recorder and individual
@@ -4352,5 +4345,13 @@
   id: 3984
   time: '2026-11-28T21:51:11.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11220
+- author: IceNoobXD
+  changes:
+  - message: Added 4 new inserts to shiva north LZ2 each one having a 17% chance of
+      rolling and altering the appearance of the outer LZ walls!
+    type: Add
+  id: 3985
+  time: '2026-11-28T21:59:07.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11217
 Name: RMC14
 Order: -1
