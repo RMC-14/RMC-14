@@ -1,3 +1,4 @@
+using Content.Shared.Damage;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
@@ -16,10 +17,10 @@ public sealed partial class XenoDespoilerHypertensionComponent : Component
     public float Points;
 
     [DataField]
-    public float PointsPerStack = 200f;
+    public float PointsPerStack = 200;
 
     [DataField]
-    public float PointsPerSlash = 100f;
+    public float PointsPerSlash = 100;
 
     [DataField]
     public float PointsPerDamageTaken = 0.5f;
@@ -28,10 +29,10 @@ public sealed partial class XenoDespoilerHypertensionComponent : Component
     public TimeSpan DecayDelay = TimeSpan.FromSeconds(10);
 
     [DataField, AutoNetworkedField]
-    public float DecayPerSecond = 200f;
+    public float DecayPerSecond = 200;
 
     [DataField, AutoNetworkedField]
-    public float BonusBurnPerStack = 10f;
+    public float BonusBurnPerStack = 5;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan LastActivityAt;

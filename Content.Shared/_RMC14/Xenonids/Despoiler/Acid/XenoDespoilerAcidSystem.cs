@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.Marines;
-using Content.Shared._RMC14.Xenonids.Acid;
 using Content.Shared._RMC14.Xenonids.Despoiler.Hypertension;
+using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
@@ -16,6 +16,7 @@ public sealed class XenoDespoilerAcidSystem : EntitySystem
 {
     [Dependency] private readonly XenoDespoilerHypertensionSystem _hyper = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly SharedXenoHiveSystem _xenoHive = default!;
     [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
 
     private EntityQuery<XenoComponent> _xenoQuery;
@@ -95,25 +96,26 @@ public sealed class XenoDespoilerAcidSystem : EntitySystem
 
         foreach (var hit in args.HitEntities)
         {
-            if (hit == ent.Owner || _xenoQuery.HasComp(hit))
+            if (hit == ent.Owner || _xenoHive.FromSameHiveOrAlly(ent.Owner, hit))
                 continue;
 
+            if (_mobState.IsDead(hit))
+                return;
+
             if (hyper != null && hyper.Stacks >= ent.Comp.EnhanceStacksThreshold)
-                ApplyAcid(hit, (ent, despoilerComp));
+            {
+                if (!_userAcidedQuery.HasComp(hit))
+                    _xenoSpit.ApplyOrExtendAcid(hit, despoilerComp.Acid, despoilerComp.AcidDuration);
+
+                if (_userAcidedQuery.TryComp(hit, out var acided))
+                    _xenoSpit.ReduceNextMultiplierTime((hit, acided), TimeSpan.FromSeconds((hyper.Stacks - 2) * 5));
+            }
 
             if (hyper != null && _marineQuery.HasComp(hit))
                 _hyper.AddSlashPoints((ent, hyper));
         }
     }
 
-    /// <summary>
-    /// Apply Despoiler's lingering acid to <paramref name="target"/> from
-    /// <paramref name="caster"/>. Uses the caster's <see cref="XenoDespoilerComponent.Acid"/>
-    /// registry to add <see cref="UserAcidedComponent"/> on first hit; ticks/visuals
-    /// after that are owned by <see cref="XenoSpitSystem"/>. Increments the Despoiler
-    /// acid tier on the target; <paramref name="enhance"/> jumps tier to max and flips
-    /// the UserAcided combo flag.
-    /// </summary>
     public void ApplyAcid(EntityUid target, Entity<XenoDespoilerComponent?> caster, bool enhance = false)
     {
         if (!_despoilerQuery.Resolve(caster, ref caster.Comp, false))

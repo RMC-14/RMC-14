@@ -8,7 +8,7 @@ namespace Content.Shared._RMC14.Xenonids.Despoiler.Acid;
 public sealed partial class XenoDespoilerSlashOnHitComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public int EnhanceStacksThreshold = 2;
+    public int EnhanceStacksThreshold = 3;
 
     [DataField, AutoNetworkedField]
     public ProtoId<DamageTypePrototype> DamageType = "Heat";

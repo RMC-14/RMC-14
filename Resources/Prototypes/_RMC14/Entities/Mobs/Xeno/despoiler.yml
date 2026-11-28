@@ -79,20 +79,21 @@
     maxPlasma: 500
     plasmaRegenOnWeeds: 4
   - type: XenoAcid
+  - type: AcidTrap
+    trapLevel: 3
+    spray: XenoAcidSprayTrapStrong
   - type: CMArmor
     xenoArmor: 25
     explosionArmor: 20
   - type: XenoDevour
   - type: XenoTailStab
-    toggle: false
     tailDamage:
       groups:
-        Brute: 20
+        Brute: 36
   - type: MeleeWeapon
     damage:
       types:
-        Slash: 18
-        Heat: 7
+        Slash: 25
   - type: XenoDespoiler
     finishingStabBonusByTier:
     - types:
@@ -109,31 +110,28 @@
     pointsPerSlash: 100
     decayDelay: 10
     decayPerSecond: 200
-    bonusBurnPerStack: 10
+    bonusBurnPerStack: 5
   - type: XenoDespoilerSlashOnHit
     enhanceStacksThreshold: 3
   - type: Tackle
-    chance: 0.2
-    stunMin: 2
-    stunMax: 3
-  - type: AcidBloodSplash
-    isActivateSplashOnGib: false
-  - type: RMCGibOnDeath
-    gibChance: 1.0
+    chance: 0.25
+    stunMin: 3
+    stunMax: 4
+    min: 4
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.7
     baseSprintSpeed: 5
   - type: SlowOnPull
     slowdowns:
-    - multiplier: 0.6375
+    - multiplier: 0.53
       whitelist:
         components:
         - Marine
-    - multiplier: 0.7075
+    - multiplier: 0.59
       whitelist:
         components:
         - XenoLight
-    - multiplier: 0.475
+    - multiplier: 0.375
       whitelist:
         components:
         - XenoHeavy
