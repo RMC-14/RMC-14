@@ -120,7 +120,7 @@
     head: CMHeadCapSPPBeret
     ears: RMCHeadsetSPPCommand
     ears2: RMCM5CameraGear
-    jumpsuit: CMJumpsuitSPP
+    jumpsuit: RMCJumpsuitSPPWebbing
     outerClothing: RMCArmorSPPRifleman
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
@@ -133,6 +133,7 @@
   storage:
     back:
     - RMCBoxZiptie
+    jumpsuit:
     - RMCMagazineRifleType71AP
     - RMCMagazineRifleType71AP
 

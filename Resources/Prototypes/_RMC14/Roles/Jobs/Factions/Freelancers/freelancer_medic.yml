@@ -118,7 +118,7 @@
     pocket1: RMCPouchMedicalERT
     pocket2: RMCPouchMagazineLargeMAR40
     gloves: RMCHandsVeteranPMC
-    jumpsuit: RMCJumpsuitFreelancerSurgicalWebbing
+    jumpsuit: RMCJumpsuitFreelancerMedicFilled
     outerClothing: CMArmorFreelancer
     shoes: RMCBootsSPPFilled
     id: RMCIDCardFreelancer
