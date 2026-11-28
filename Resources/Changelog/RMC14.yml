@@ -1,19 +1,6 @@
 ﻿Entries:
 - author: kleinerstation13
   changes:
-  - message: Added Scandinavian language, which can be learned via traits or a pamphlet
-    type: Add
-  - message: SPP Airborne crashlanded survivors can no longer speak English, except
-      for their Team Leader.
-    type: Tweak
-  - message: Some survivor roles can now speak additional languages, such as Sorokyne
-      survivors, SPP SOF, RCM Paramarines, and some Liaison variants.
-    type: Tweak
-  id: 3487
-  time: '2026-07-03T21:53:08.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10208
-- author: kleinerstation13
-  changes:
   - message: Added SOF leader and commander headset for FORECON survivors
     type: Add
   id: 3488
@@ -4356,5 +4343,16 @@
   id: 3986
   time: '2026-11-28T22:26:18.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11155
+- author: TadJohnson00
+  changes:
+  - message: '[PVE] Adds three new uniform options for Freelancers, available in their
+      vendor.'
+    type: Add
+  - message: Freelancer medics now correctly receive surgical webbing attached to
+      their uniform on spawn.
+    type: Tweak
+  id: 3987
+  time: '2026-11-28T22:38:05.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11183
 Name: RMC14
 Order: -1
