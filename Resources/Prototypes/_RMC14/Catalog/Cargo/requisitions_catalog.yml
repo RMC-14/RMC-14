@@ -1173,6 +1173,8 @@
         crate: RMCCrateGearMotionDetector
         icon:
           entity: RMCMotionDetector
+      - cost: 2000
+        crate: RMCCrateGearOverwatchCameraTripod
       - cost: 6000
         crate: RMCCrateGearPackFlareCAS
         icon:
@@ -1224,6 +1226,8 @@
         crate: RMCCrateMortarShellFlare
         icon:
           entity: RMCMortarShellFlare
+      - cost: 1000
+        crate: RMCCrateMortarShellFrag
 #    - name: rmc-requisitions-category-operations
 #      entries: []
     - name: rmc-requisitions-category-reagent-tanks
@@ -1266,6 +1270,8 @@
         crate: RMCCrateSuppliesCrayons
         icon:
           entity: RMCCrayonBox
+      - cost: 2000
+        crate: RMCCrateSuppliesGifts
     - name: rmc-requisitions-category-vehicle-ammo
       entries:
       - cost: 3000
