@@ -1,87 +1,6 @@
 ﻿Entries:
 - author: kleinerstation13
   changes:
-  - message: Replaced the ship master comms encryption key with a damaged CMB encryption
-      key on Trijent Dam.
-    type: Tweak
-  id: 3478
-  time: '2026-07-03T01:46:31.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10347
-- author: SabreML
-  changes:
-  - message: Fixed APC lights staying on after being broken.
-    type: Fix
-  id: 3479
-  time: '2026-07-03T01:44:52.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10335
-- author: carccborg
-  changes:
-  - message: Failed disarm popup now displays the proper names
-    type: Fix
-  id: 3480
-  time: '2026-07-03T01:46:09.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10339
-- author: Thereisabear
-  changes:
-  - message: Fixed a console error resulting from trying to pick up invalid items.
-    type: Fix
-  id: 3481
-  time: '2026-07-03T01:44:33.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10332
-- author: Vixting
-  changes:
-  - message: Added examine text to the grenadier helemt for number of hits it can
-      take
-    type: Add
-  id: 3482
-  time: '2026-07-03T01:45:16.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10342
-- author: Thereisabear
-  changes:
-  - message: OnEntityTargetAttempt is now handled, less console spam.
-    type: Fix
-  id: 3483
-  time: '2026-07-03T01:44:14.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10330
-- author: Thereisabear
-  changes:
-  - message: Playing cards now have a Draw 5 or Draw All option as well.
-    type: Tweak
-  - message: fixed a source of console spam resulting from Playing Cards.
-    type: Fix
-  id: 3484
-  time: '2026-07-03T01:43:08.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10326
-- author: Arendian
-  changes:
-  - message: Fixed a crash for Mac users.
-    type: Fix
-  id: 3485
-  time: '2026-07-03T01:48:23.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9845
-- author: Sifb26
-  changes:
-  - message: The security belt is now able to hold the universal recorder and individual
-      tapes
-    type: Tweak
-  id: 3486
-  time: '2026-07-03T21:27:01.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10337
-- author: kleinerstation13
-  changes:
-  - message: Added Scandinavian language, which can be learned via traits or a pamphlet
-    type: Add
-  - message: SPP Airborne crashlanded survivors can no longer speak English, except
-      for their Team Leader.
-    type: Tweak
-  - message: Some survivor roles can now speak additional languages, such as Sorokyne
-      survivors, SPP SOF, RCM Paramarines, and some Liaison variants.
-    type: Tweak
-  id: 3487
-  time: '2026-07-03T21:53:08.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10208
-- author: kleinerstation13
-  changes:
   - message: Added SOF leader and commander headset for FORECON survivors
     type: Add
   id: 3488
@@ -4337,5 +4256,103 @@
   id: 3977
   time: '2026-11-28T12:51:18.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11219
+- author: CatAndHats
+  changes:
+  - message: Removed ponchos from loadouts and the surplus vendor
+    type: Remove
+  id: 3978
+  time: '2026-11-28T20:22:04.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11230
+- author: GrigoriyGalintano
+  changes:
+  - message: Breaching charges now fire shrapnel through breached obstacles. Standard
+      charges fire lethal metal fragments, while X17 and TSEPA charges fire stamina-damaging
+      rubber pellets.
+    type: Add
+  - message: Added 80mm fragmentation mortar shells, available in mortar kits, Requisitions,
+      and the Royal Marines vendor.
+    type: Add
+  - message: Fixed shrapnel passing through closed barricades. Open folding barricades
+      still allow it through.
+    type: Fix
+  id: 3979
+  time: '2026-11-28T20:56:20.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10698
+- author: kleinerstation13
+  changes:
+  - message: Added L115A1 HEDP and L117A1 HIDP grenades for RCM, Type 8 WP and Type
+      6 Shrapnel grenades for SPP
+    type: Add
+  id: 3980
+  time: '2026-11-28T21:02:59.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9844
+- author: Thereisabear
+  changes:
+  - message: Fixed spawn satchels potentially expanding past its max storage capacity.
+    type: Fix
+  - message: Fixes some survivor roles not getting their 20metal in their bags.
+    type: Fix
+  - message: Fixed startingGear loadouts not respecting storage sizes
+    type: Fix
+  id: 3981
+  time: '2026-11-28T21:05:40.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11199
+- author: PursuitInAshes
+  changes:
+  - message: Significantly altered UNMC synthetic loadouts.
+    type: Tweak
+  id: 3982
+  time: '2026-11-28T21:15:31.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11250
+- author: GrigoriyGalintano
+  changes:
+  - message: Added deployable Field Camera Tripods for squad Overwatch.
+    type: Add
+  id: 3983
+  time: '2026-11-28T21:42:03.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10562
+- author: Vermidia
+  changes:
+  - message: Fixed runner, lurker, vampire lurker, ravager, and hedgehog ravager attack
+      speeds being too low. Berserker's attack rate per rage was also too high, it's
+      now lower.
+    type: Fix
+  - message: Fixed vampire lurker, charger crusher, and designer hivelord being faster
+      than intended, and hedgehog ravager being slower than intended. Charger crusher
+      and Vampire lurker get some bonus speed on weeds now.
+    type: Fix
+  id: 3984
+  time: '2026-11-28T21:51:11.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11220
+- author: IceNoobXD
+  changes:
+  - message: Added 4 new inserts to shiva north LZ2 each one having a 17% chance of
+      rolling and altering the appearance of the outer LZ walls!
+    type: Add
+  id: 3985
+  time: '2026-11-28T21:59:07.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11217
+- author: IceNoobXD
+  changes:
+  - message: Added Santa with his gun, the Festeba a high explosive shooting Mateba.
+      So you don't want to be on his naughty list!
+    type: Add
+  - message: Added RMC unique presents which can be found under the christmas tree
+      or in santa's gift bag. Merry Christmas!
+    type: Add
+  id: 3986
+  time: '2026-11-28T22:26:18.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11155
+- author: TadJohnson00
+  changes:
+  - message: '[PVE] Adds three new uniform options for Freelancers, available in their
+      vendor.'
+    type: Add
+  - message: Freelancer medics now correctly receive surgical webbing attached to
+      their uniform on spawn.
+    type: Tweak
+  id: 3987
+  time: '2026-11-28T22:38:05.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11183
 Name: RMC14
 Order: -1

@@ -131,6 +131,7 @@ public sealed partial class RMCPowerSystem : SharedRMCPowerSystem
         _smesQuery = GetEntityQuery<RMCSmesComponent>();
 
         SubscribeLocalEvent<RMCApcComponent, EmpPulseEvent>(OnApcEmp);
+        SubscribeLocalEvent<RMCPowerReceiverComponent, PowerChangedEvent>(OnReceiverPowerChanged);
 
         SubscribeLocalEvent<RMCPowerMonitorComponent, ComponentStartup>(OnMonitorTracked);
         SubscribeLocalEvent<RMCPowerMonitorComponent, MapInitEvent>(OnMonitorTracked);
@@ -277,6 +278,13 @@ public sealed partial class RMCPowerSystem : SharedRMCPowerSystem
         var maxUses = (int) (battery.MaxCharge / draw.UseRate);
         var uses = (int) (battery.CurrentCharge / draw.UseRate);
         args.PushMarkup(Loc.GetString(ent.Comp.PowerText, ("uses", uses), ("maxuses", maxUses)));
+    }
+
+    private void OnReceiverPowerChanged(Entity<RMCPowerReceiverComponent> ent, ref PowerChangedEvent args)
+    {
+        ent.Comp.Mode = args.Powered ? ent.Comp.RequestedMode : RMCPowerMode.Off;
+        Dirty(ent);
+        ToUpdate.Add(ent);
     }
 
     protected override void OnReceiverMapInit(Entity<RMCPowerReceiverComponent> ent, ref MapInitEvent args)

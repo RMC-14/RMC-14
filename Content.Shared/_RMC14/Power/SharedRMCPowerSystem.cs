@@ -221,33 +221,35 @@ public abstract partial class SharedRMCPowerSystem : EntitySystem
     {
         if (!Enum.IsDefined(mode) ||
             !_powerReceiverQuery.Resolve(receiver, ref receiver.Comp, false) ||
-            receiver.Comp.Mode == mode)
+            receiver.Comp.RequestedMode == mode)
         {
             return;
         }
 
-        receiver.Comp.Mode = mode;
+        receiver.Comp.RequestedMode = mode;
+        receiver.Comp.Mode = IsPowered(receiver) ? mode : RMCPowerMode.Off;
         Dirty(receiver);
         ToUpdate.Add(receiver);
     }
 
-    public void AddOneOffEnergy(Entity<RMCPowerReceiverComponent?> receiver, float joules)
+    public bool AddOneOffEnergy(Entity<RMCPowerReceiverComponent?> receiver, float joules)
     {
         if (!float.IsFinite(joules) ||
             joules <= 0 ||
             !_powerReceiverQuery.Resolve(receiver, ref receiver.Comp, false))
         {
-            return;
+            return false;
         }
 
         SharedApcPowerReceiverComponent? apcReceiver = null;
         if (_powerReceiver.ResolveApc(receiver.Owner, ref apcReceiver) && !apcReceiver.NeedsPower)
-            return;
+            return false;
 
         if (_area.TryGetArea(receiver.Owner, out var area, out _) && area.Value.Comp.AlwaysPowered)
-            return;
+            return false;
 
         receiver.Comp.PendingOneOffEnergy += joules;
+        return true;
     }
 
     public bool TryGetPowerNetwork(EntityUid uid, out RMCPowerNetworkKey key)
@@ -2156,13 +2158,29 @@ public abstract partial class SharedRMCPowerSystem : EntitySystem
         if (_powerReceiver.ResolveApc(receiver.Owner, ref apcReceiver) && !apcReceiver.NeedsPower)
             return 0;
 
-        return receiver.Comp.Mode switch
+        return receiver.Comp.RequestedMode switch
         {
             RMCPowerMode.Off => 0,
             RMCPowerMode.Idle => receiver.Comp.IdleLoad,
             RMCPowerMode.Active => receiver.Comp.IdleLoad + receiver.Comp.ActiveLoad,
             _ => throw new ArgumentOutOfRangeException(),
         };
+    }
+
+    /// <summary>
+    /// Sets the load mode a receiver requests while powered.
+    /// </summary>
+    public void SetReceiverMode(Entity<RMCPowerReceiverComponent?> receiver, RMCPowerMode mode)
+    {
+        SetPowerMode(receiver, mode == RMCPowerMode.Off ? RMCPowerMode.Idle : mode);
+    }
+
+    /// <summary>
+    /// Queues a one-off energy draw for the next power update.
+    /// </summary>
+    public bool TryUseOneOffPower(EntityUid receiver, int amount)
+    {
+        return !_net.IsClient && TryGetPowerArea(receiver, out _) && AddOneOffEnergy(receiver, amount);
     }
 
     protected HashSet<EntityUid> GetAreaReceivers(Entity<RMCAreaPowerComponent> area, RMCPowerChannel channel)
