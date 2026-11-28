@@ -178,7 +178,7 @@
       sprite: _RMC14/Interface/job_icons/UNMC/medical.rsi
       state: hudsquad_surgeon
     giveMapBlip:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/medical.rsi
       state: surgeon
     jobWhitelists:
     - popup: rmc-pamphlets-doctor-warning
@@ -203,7 +203,7 @@
       sprite: _RMC14/Interface/job_icons/UNMC/medical.rsi
       state: hudsquad_pharmacist
     giveMapBlip:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/medical.rsi
       state: pharmacist
     jobWhitelists:
     - popup: rmc-pamphlets-doctor-warning
