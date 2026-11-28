@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.HyperSleep;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Medical.CPR;
+using Content.Shared._RMC14.ParaDrop;
 using Content.Shared._RMC14.Prototypes;
 using Content.Shared._RMC14.Roles;
 using Content.Shared._RMC14.ShakeStun;
@@ -24,7 +25,6 @@ using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
 using Content.Shared.Lock;
 using Content.Shared.Nutrition.EntitySystems;
-using Content.Shared.ParaDrop;
 using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Content.Shared.Storage;
@@ -150,6 +150,9 @@ public sealed class RMCStorageSystem : EntitySystem
 
     private void OnStorageFillItem(Entity<StorageComponent> storage, ref CMStorageItemFillEvent args)
     {
+        if (args.StartingGear != null)
+            return;
+
         var tries = 0;
         // Ignore stackables because SharedStorageSystem.OnAttemptInsert does not stack items.
         while (!_storage.CanInsert(storage, args.Item, null, out var reason, ignoreStacks: true) &&
@@ -262,7 +265,7 @@ public sealed class RMCStorageSystem : EntitySystem
             return;
 
         if (!HasComp<NoStunOnExitComponent>(args.Container.Owner))
-            _stun.TryStun(ent, _stunStorage, true);
+            _stun.TryStun(ent, CompOrNull<StunOnExitDurationComponent>(args.Container.Owner)?.StunDuration ?? _stunStorage, true);
 
         if (HasComp<SkyFallingComponent>(args.Container.Owner) || HasComp<CrashLandingComponent>(args.Container.Owner))
         {
@@ -517,6 +520,27 @@ public sealed class RMCStorageSystem : EntitySystem
             return false;
 
         return true;
+    }
+
+    public bool TryInsertInBackStorage(EntityUid wearer, EntityUid toInsert)
+    {
+        var slots = _inventory.GetSlotEnumerator(wearer, SlotFlags.BACK);
+        while (slots.MoveNext(out var slot))
+        {
+            if (slot.ContainedEntity is not { } storageItem ||
+                !_storageQuery.TryComp(storageItem, out var storage))
+            {
+                continue;
+            }
+
+            if (!CanInsertStoreSkill(storageItem, toInsert, wearer, out _))
+                return false;
+
+            if (_storage.Insert(storageItem, toInsert, out _, storageComp: storage, playSound: false))
+                return true;
+        }
+
+        return false;
     }
 
     private void OnContainerEmptyDestroyed(Entity<RMCContainerEmptyOnDestructionComponent> containerEnt, ref DestructionEventArgs args)

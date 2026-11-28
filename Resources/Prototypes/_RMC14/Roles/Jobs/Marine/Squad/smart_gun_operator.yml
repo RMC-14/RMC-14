@@ -50,7 +50,7 @@
       prefix: cm-job-prefix-gun-operator
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
         state: smartgunner
     - type: MutinyEligible
 
@@ -137,6 +137,22 @@
     description: cm-job-description-smart-gun-operator
     rules: ghost-role-information-nonantagonist-rules
     reregister: false
+    raffle:
+      settings: default
+    job: CMSmartGunOperator
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobSmartGunOperator
+      time: 1
+
+- type: entity
+  id: RMCNewGhostSmartGunOperator
+  abstract: true
+  components:
+  - type: GhostRole
+    name: cm-job-name-smart-gun-operator
+    description: cm-job-description-smart-gun-operator
+    rules: ghost-role-information-nonantagonist-rules
     raffle:
       settings: default
     job: CMSmartGunOperator
