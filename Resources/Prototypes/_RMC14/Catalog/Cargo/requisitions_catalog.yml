@@ -321,6 +321,8 @@
         crate: RMCCrateSupplyJanitor
       - cost: 2000
         crate: RMCCrateSuppliesCrayons
+      - cost: 2000
+        crate: RMCCrateSuppliesGifts
     - name: Vehicle Ammo
       entries:
       - cost: 3000
