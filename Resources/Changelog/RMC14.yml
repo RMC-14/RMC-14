@@ -1,12 +1,4 @@
 ﻿Entries:
-- author: Sifb26
-  changes:
-  - message: The security belt is now able to hold the universal recorder and individual
-      tapes
-    type: Tweak
-  id: 3486
-  time: '2026-07-03T21:27:01.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10337
 - author: kleinerstation13
   changes:
   - message: Added Scandinavian language, which can be learned via traits or a pamphlet
@@ -4353,5 +4345,16 @@
   id: 3985
   time: '2026-11-28T21:59:07.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11217
+- author: IceNoobXD
+  changes:
+  - message: Added Santa with his gun, the Festeba a high explosive shooting Mateba.
+      So you don't want to be on his naughty list!
+    type: Add
+  - message: Added RMC unique presents which can be found under the christmas tree
+      or in santa's gift bag. Merry Christmas!
+    type: Add
+  id: 3986
+  time: '2026-11-28T22:26:18.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11155
 Name: RMC14
 Order: -1
