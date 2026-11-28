@@ -485,6 +485,29 @@
       amount: 2
 
 - type: entity
+  parent: CMWebbingHolster
+  id: RMCWebbingHolsterSpearhead
+  suffix: Filled, Spearhead
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponRevolverSpearhead
+      amount: 1
+    - id: RMCSpeedLoader357
+      amount: 2
+
+- type: entity
+  parent: CMWebbingHolster
+  id: RMCWebbingHolsterSpearheadCustom
+  suffix: Spearhead custom, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponRevolverSpearheadCustom
+    - id: RMCSpeedLoader357
+    - id: RMCSpeedLoader357
+
+- type: entity
   parent: CMWebbingBase
   id: RMCWebbingDropPouch
   name: brown drop pouch
@@ -887,6 +910,31 @@
     contents:
     - id: RMCMagazineMar50LMG
       amount: 5
+  - type: Webbing
+    components:
+    - type: Storage
+      maxItemSize: Small
+      grid:
+      - 0,0,9,1 # 5 slots
+      blacklist:
+        tags:
+        - CMMagazineSmg
+    - type: IgnoreContentsSize
+      items:
+        tags:
+        - MRE
+        - PillPacket
+        - PillCanister
+        - CMSurgicalCase
+        - RMCSyringeCase
+        - RMCMagazineMar50LMG
+    - type: FixedItemSizeStorage
+    - type: RMCStorageEjectHand
+      state: Open
+    - type: ExplosionResistance
+      damageCoefficient: 0
+      worn: false
+    - type: StoreAfterFailedInteract
 
 - type: entity
   parent: CMWebbing

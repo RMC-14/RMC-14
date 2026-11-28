@@ -98,7 +98,7 @@
     range: 7
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
       state: praetorian
   - type: SlowOnPull
     slowdowns:
@@ -260,6 +260,7 @@
     destrainTo: CMXenoPraetorian
   - type: CMArmor
     xenoArmor: 20
+  - type: MovementSpeedModifier # This is not actually faster in 13 at base if you test it
   - type: XenoClaws
     clawType: Sharp
   - type: XenoFinesse
@@ -399,6 +400,8 @@
     damage:
       groups:
         Brute: 15
+  - type: XenoFishing
+    failChance: 0.3 # Fish fear her
   - type: XenoHidden
   - type: RMCActionOrder
     id: RMCXenoPraetorianOppressor

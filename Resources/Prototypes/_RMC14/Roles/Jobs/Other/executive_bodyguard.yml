@@ -1,6 +1,7 @@
 ﻿- type: job
   parent: RMCJobNametagBase
   id: RMCWeYaExecutiveBodyguard
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-liaison
   name: rmc-job-name-executive-bodyguard
   description: rmc-job-description-executive-bodyguard
   newToJobInfo: rmc-new-to-job-executive-bodyguard
@@ -54,10 +55,10 @@
         RMCSkillMedical: 1
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/goon.rsi
         state: goon_standard
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
     - type: CMVendorUser
       points: 45

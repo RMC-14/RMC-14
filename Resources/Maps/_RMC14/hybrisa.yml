@@ -4,8 +4,8 @@ meta:
   engineVersion: 264.0.2
   forkId: ""
   forkVersion: ""
-  time: 11/20/2026 16:24:44
-  entityCount: 59592
+  time: 11/28/2026 21:29:19
+  entityCount: 59603
 maps:
 - 1
 grids:
@@ -75473,8 +75473,8 @@ entities:
     - type: Transform
       parent: 39
     - type: Action
-      originalIconColor: '#FFFFFFFF'
       container: 39
+      originalIconColor: '#FFFFFFFF'
 - proto: ActionToggleLight
   entities:
   - uid: 42
@@ -75484,8 +75484,8 @@ entities:
     - type: Transform
       parent: 41
     - type: Action
-      originalIconColor: '#FFFFFFFF'
       container: 41
+      originalIconColor: '#FFFFFFFF'
   - uid: 44
     mapInit: true
     paused: true
@@ -75493,8 +75493,8 @@ entities:
     - type: Transform
       parent: 43
     - type: Action
-      originalIconColor: '#FFFFFFFF'
       container: 43
+      originalIconColor: '#FFFFFFFF'
   - uid: 46
     mapInit: true
     paused: true
@@ -75502,8 +75502,8 @@ entities:
     - type: Transform
       parent: 45
     - type: Action
-      originalIconColor: '#FFFFFFFF'
       container: 45
+      originalIconColor: '#FFFFFFFF'
   - uid: 48
     mapInit: true
     paused: true
@@ -75511,8 +75511,8 @@ entities:
     - type: Transform
       parent: 47
     - type: Action
-      originalIconColor: '#FFFFFFFF'
       container: 47
+      originalIconColor: '#FFFFFFFF'
   - uid: 50
     mapInit: true
     paused: true
@@ -75520,8 +75520,8 @@ entities:
     - type: Transform
       parent: 49
     - type: Action
-      originalIconColor: '#FFFFFFFF'
       container: 49
+      originalIconColor: '#FFFFFFFF'
   - uid: 52
     mapInit: true
     paused: true
@@ -75529,8 +75529,8 @@ entities:
     - type: Transform
       parent: 51
     - type: Action
-      originalIconColor: '#FFFFFFFF'
       container: 51
+      originalIconColor: '#FFFFFFFF'
 - proto: ArmorHelmetPMCCorporate
   entities:
   - uid: 54
@@ -79047,8 +79047,8 @@ entities:
     - type: Transform
       parent: 776
     - type: Action
-      originalIconColor: '#FFFFFFFF'
       container: 776
+      originalIconColor: '#FFFFFFFF'
   - uid: 779
     mapInit: true
     paused: true
@@ -79056,8 +79056,8 @@ entities:
     - type: Transform
       parent: 778
     - type: Action
-      originalIconColor: '#FFFFFFFF'
       container: 778
+      originalIconColor: '#FFFFFFFF'
   - uid: 781
     mapInit: true
     paused: true
@@ -79065,8 +79065,8 @@ entities:
     - type: Transform
       parent: 780
     - type: Action
-      originalIconColor: '#FFFFFFFF'
       container: 780
+      originalIconColor: '#FFFFFFFF'
 - proto: CMAdvFirstAidKitFilled
   entities:
   - uid: 782
@@ -101334,7 +101334,7 @@ entities:
       containers:
       - drink
     - type: PressurizedSolution
-      sprayFizzinessThresholdRoll: 0.05649105
+      sprayFizzinessThresholdRoll: 0.7138933
     - type: MeleeWeapon
       nextAttack: -8152.2251811
     - type: EmitSoundOnCollide
@@ -103351,16 +103351,25 @@ entities:
     - type: Transform
       pos: -76.5,-74.5
       parent: 1
+    - type: ActiveRadio
+      channels:
+      - Colony
   - uid: 5089
     components:
     - type: Transform
       pos: -127.5,-61.5
       parent: 1
+    - type: ActiveRadio
+      channels:
+      - Colony
   - uid: 5090
     components:
     - type: Transform
       pos: -148.5,-66.5
       parent: 1
+    - type: ActiveRadio
+      channels:
+      - Colony
 - proto: CMJanitorialCart
   entities:
   - uid: 5141
@@ -105242,7 +105251,7 @@ entities:
       pos: -202.5,-33.5
       parent: 1
     - type: Door
-      secondsUntilStateChange: -43653.484
+      secondsUntilStateChange: -43933.934
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -138975,18 +138984,6 @@ entities:
     - type: Transform
       pos: -186.5,-146.5
       parent: 1
-- proto: CryoPod
-  entities:
-  - uid: 11702
-    components:
-    - type: Transform
-      pos: -72.5,-21.5
-      parent: 1
-  - uid: 11703
-    components:
-    - type: Transform
-      pos: -70.5,-21.5
-      parent: 1
 - proto: CyborgEndoskeleton
   entities:
   - uid: 11704
@@ -143771,18 +143768,6 @@ entities:
     - type: Transform
       pos: -18.5,-136.5
       parent: 1
-- proto: LockerAtmospherics
-  entities:
-  - uid: 12542
-    components:
-    - type: Transform
-      pos: -82.5,-73.5
-      parent: 1
-  - uid: 12543
-    components:
-    - type: Transform
-      pos: -83.5,-73.5
-      parent: 1
 - proto: MaterialCloth1
   entities:
   - uid: 12544
@@ -144333,7 +144318,7 @@ entities:
       lastSignals:
         DoorStatus: True
     - type: Door
-      secondsUntilStateChange: -168238.19
+      secondsUntilStateChange: -168518.62
       state: Opening
   - uid: 12644
     components:
@@ -145277,7 +145262,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: RMCAttachmentM16StockCollapsible
+- proto: RMCAttachmentCR16StockCollapsible
   entities:
   - uid: 12817
     components:
@@ -162524,13 +162509,11 @@ entities:
   - uid: 15856
     components:
     - type: Transform
-      rot: 1.5707963267948966 rad
       pos: -50.5,-37.5
       parent: 1
   - uid: 15857
     components:
     - type: Transform
-      rot: 1.5707963267948966 rad
       pos: -45.5,-37.5
       parent: 1
   - uid: 15858
@@ -169266,7 +169249,7 @@ entities:
     - type: Transform
       pos: -48.369076,-115.5
       parent: 1
-- proto: RMCCalendarTWE
+- proto: RMCCalendarTSE
   entities:
   - uid: 17028
     components:
@@ -180969,6 +180952,18 @@ entities:
     - type: Transform
       pos: -101.18761,-42.875446
       parent: 1
+- proto: RMCCryoCell
+  entities:
+  - uid: 11703
+    components:
+    - type: Transform
+      pos: -70.5,-21.5
+      parent: 1
+  - uid: 44712
+    components:
+    - type: Transform
+      pos: -72.5,-21.5
+      parent: 1
 - proto: RMCCurtainBlack
   entities:
   - uid: 18937
@@ -181064,7 +181059,7 @@ entities:
       pos: -215.5,-133.5
       parent: 1
     - type: Door
-      secondsUntilStateChange: -111011.35
+      secondsUntilStateChange: -111291.81
       state: Opening
 - proto: RMCCurtainRed
   entities:
@@ -181257,7 +181252,7 @@ entities:
       pos: -37.5,-24.5
       parent: 1
     - type: Door
-      secondsUntilStateChange: -84613.09
+      secondsUntilStateChange: -84893.555
       state: Opening
   - uid: 18991
     components:
@@ -187250,6 +187245,10 @@ entities:
     - type: Transform
       pos: -97.49789,-123.34929
       parent: 1
+    - type: ContainerContainer
+      containers:
+        cluster-payload: !type:Container
+          ents: []
 - proto: RMCExplosivePlastic
   entities:
   - uid: 4328
@@ -187259,6 +187258,10 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
   - uid: 4329
     components:
     - type: Transform
@@ -187266,6 +187269,10 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
   - uid: 18632
     components:
     - type: Transform
@@ -187273,42 +187280,74 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
   - uid: 18634
     components:
     - type: Transform
       parent: 18633
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
   - uid: 20099
     components:
     - type: Transform
       rot: -6.283185307179586 rad
       pos: -188.49457,-145.58577
       parent: 1
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
   - uid: 20100
     components:
     - type: Transform
       pos: -69.501175,-238.53665
       parent: 1
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
   - uid: 20101
     components:
     - type: Transform
       rot: 6.283185307179586 rad
       pos: -55.98364,-168.43568
       parent: 1
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
   - uid: 20102
     components:
     - type: Transform
       pos: -4.3746023,-41.24345
       parent: 1
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
   - uid: 20103
     components:
     - type: Transform
       pos: -23.517532,-100.536026
       parent: 1
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
   - uid: 20104
     components:
     - type: Transform
       pos: -113.5,-16.5
       parent: 1
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
 - proto: RMCExtinguisherCabinet
   entities:
   - uid: 20105
@@ -203987,6 +204026,17 @@ entities:
       rot: 3.141592653589793 rad
       pos: -183.5,-190.5
       parent: 1
+  - uid: 28041
+    components:
+    - type: Transform
+      pos: -73.5,-21.5
+      parent: 1
+  - uid: 36073
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: -69.5,-22.5
+      parent: 1
 - proto: RMCGasPipeFourway
   entities:
   - uid: 23253
@@ -203996,6 +204046,12 @@ entities:
       parent: 1
 - proto: RMCGasPipeStraight
   entities:
+  - uid: 11702
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -70.5,-21.5
+      parent: 1
   - uid: 23254
     components:
     - type: Transform
@@ -220718,6 +220774,18 @@ entities:
       rot: 3.141592653589793 rad
       pos: -182.5,-186.5
       parent: 1
+  - uid: 44711
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -69.5,-21.5
+      parent: 1
+  - uid: 59604
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -72.5,-21.5
+      parent: 1
 - proto: RMCGasPipeTJunction
   entities:
   - uid: 26150
@@ -222547,6 +222615,30 @@ entities:
     components:
     - type: Transform
       pos: -183.5,-187.5
+      parent: 1
+  - uid: 28042
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -73.5,-22.5
+      parent: 1
+  - uid: 28043
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -72.5,-22.5
+      parent: 1
+  - uid: 28044
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -71.5,-22.5
+      parent: 1
+  - uid: 28136
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: -70.5,-22.5
       parent: 1
 - proto: RMCGasTankOxygenFilled
   entities:
@@ -229410,6 +229502,7 @@ entities:
     - type: ExplosionResistance
       modifiers: {}
       worn: False
+      damageCoefficientOverrides: {}
       damageCoefficient: 0
     - type: StoreAfterFailedInteract
     - type: Forensics
@@ -239082,6 +239175,18 @@ entities:
     - type: Transform
       pos: -10.5,-6.5
       parent: 1
+- proto: RMCLockerEngineerAtmos
+  entities:
+  - uid: 12542
+    components:
+    - type: Transform
+      pos: -82.5,-73.5
+      parent: 1
+  - uid: 12543
+    components:
+    - type: Transform
+      pos: -83.5,-73.5
+      parent: 1
 - proto: RMCLockerGunRed
   entities:
   - uid: 1468
@@ -241312,7 +241417,7 @@ entities:
     - type: Transform
       pos: -70.18459,-143.15448
       parent: 1
-- proto: RMCMagazineRifleM16
+- proto: RMCMagazineRifleCR16
   entities:
   - uid: 29389
     components:
@@ -242203,6 +242308,20 @@ entities:
     components:
     - type: Transform
       pos: -194.5,-22.5
+      parent: 1
+- proto: RMCMapInsertHybrisaFireStation
+  entities:
+  - uid: 28037
+    components:
+    - type: Transform
+      pos: -38.5,-89.5
+      parent: 1
+- proto: RMCMapInsertHybrisaRecordsBureauComplex
+  entities:
+  - uid: 28038
+    components:
+    - type: Transform
+      pos: -174.5,-25.5
       parent: 1
 - proto: RMCMapInsertHybrisaSurvivorSpawns
   entities:
@@ -250703,13 +250822,6 @@ entities:
     components:
     - type: Transform
       pos: -207.4975,-99.33156
-      parent: 1
-- proto: RMCPlantedFlagWeYa
-  entities:
-  - uid: 28037
-    components:
-    - type: Transform
-      pos: -214.5,-204.5
       parent: 1
 - proto: RMCPlanter
   entities:
@@ -281249,6 +281361,11 @@ entities:
       parent: 1
 - proto: RMCPropVehicleLongTruckWeYaBlue
   entities:
+  - uid: 28039
+    components:
+    - type: Transform
+      pos: -38.437496,-114.5
+      parent: 1
   - uid: 36071
     components:
     - type: Transform
@@ -281258,11 +281375,6 @@ entities:
     components:
     - type: Transform
       pos: -186.5,-61.5
-      parent: 1
-  - uid: 36073
-    components:
-    - type: Transform
-      pos: -38.679497,-114.45501
       parent: 1
 - proto: RMCPropVehicleMonoSupronBlack
   entities:
@@ -287995,11 +288107,6 @@ entities:
     - type: Transform
       pos: -109.5,-194.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: sensor_tower
 - proto: RMCSheetAluminum1
   entities:
   - uid: 37230
@@ -296078,6 +296185,11 @@ entities:
     components:
     - type: Transform
       pos: -187.5,-15.5
+      parent: 1
+  - uid: 38648
+    components:
+    - type: Transform
+      pos: -214.5,-204.5
       parent: 1
 - proto: RMCSpawnerRandomSentryLowChance
   entities:
@@ -398214,6 +398326,18 @@ entities:
           endTime: 20731.2799492
           startTime: 20741.9459247
           length: 0.4
+- proto: RMCWeaponRifleCR16
+  entities:
+  - uid: 59505
+    components:
+    - type: Transform
+      pos: -70.455414,-145.16516
+      parent: 1
+  - uid: 59506
+    components:
+    - type: Transform
+      pos: -70.43493,-145.45132
+      parent: 1
 - proto: RMCWeaponRifleM54CWhite
   entities:
   - uid: 58085
@@ -405975,18 +406099,6 @@ entities:
     - type: Transform
       pos: -70.33136,-143.42627
       parent: 1
-- proto: WeaponRifleM16
-  entities:
-  - uid: 59505
-    components:
-    - type: Transform
-      pos: -70.455414,-145.16516
-      parent: 1
-  - uid: 59506
-    components:
-    - type: Transform
-      pos: -70.43493,-145.45132
-      parent: 1
 - proto: WeaponRifleMAR40
   entities:
   - uid: 59507
@@ -406039,111 +406151,56 @@ entities:
     - type: Transform
       pos: -4.5,-66.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59516
     components:
     - type: Transform
       pos: -33.5,-230.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59517
     components:
     - type: Transform
       pos: -77.5,-243.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59518
     components:
     - type: Transform
       pos: -45.5,-174.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59519
     components:
     - type: Transform
       pos: -111.5,-128.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59520
     components:
     - type: Transform
       pos: -85.5,-200.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59521
     components:
     - type: Transform
       pos: -162.5,-213.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59522
     components:
     - type: Transform
       pos: -203.5,-238.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59523
     components:
     - type: Transform
       pos: -141.5,-169.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59524
     components:
     - type: Transform
       pos: -172.5,-110.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59525
     components:
     - type: Transform
       pos: -125.5,-13.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
 - proto: XenoTunnelMaintHybrisaNoXenoDesc
   entities:
   - uid: 59526
@@ -406151,11 +406208,6 @@ entities:
     - type: Transform
       pos: -57.5,-146.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
     - type: ContainerContainer
       containers:
         rmc_xeno_tunnel_mob_container: !type:Container
@@ -406165,11 +406217,6 @@ entities:
     - type: Transform
       pos: -56.5,-107.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
     - type: ContainerContainer
       containers:
         rmc_xeno_tunnel_mob_container: !type:Container
@@ -406179,31 +406226,16 @@ entities:
     - type: Transform
       pos: -206.5,-61.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59529
     components:
     - type: Transform
       pos: -90.5,-37.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59530
     components:
     - type: Transform
       pos: -166.5,-100.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
 - proto: XenoTunnelMaintNoXenoDesc
   entities:
   - uid: 59531
@@ -406211,41 +406243,21 @@ entities:
     - type: Transform
       pos: -3.5,-99.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59532
     components:
     - type: Transform
       pos: -144.5,-60.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59533
     components:
     - type: Transform
       pos: -171.5,-12.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
   - uid: 59534
     components:
     - type: Transform
       pos: -216.5,-8.5
       parent: 1
-    - type: ActiveTacticalMapTracked
-      color: '#FFFFFFFF'
-      icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: xenotunnel
     - type: ContainerContainer
       containers:
         rmc_xeno_tunnel_mob_container: !type:Container
