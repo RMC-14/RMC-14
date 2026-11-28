@@ -62,7 +62,7 @@
   storage:
     back:
     - RMCMatebaCustomizationCaseLuxury
-  groupBy: "metaba"
+  groupBy: "mateba"
 
 - type: loadout
   id: SilverMatebaRMC
