@@ -555,8 +555,8 @@
 - type: entity
   parent: RMCContainerBase
   id: RMCContainerHalcyonLeft
-  name: Halcyon Corporation Cargo Container
-  description: "A huge industrial shipping container. This one is owned by the Halcyon Corporation, producer of starship parts, military-grade weaponry, and prosthetic limbs. Despite their close relationship with the SPP, you suspect they love money as much as any other Megacorp."
+  name: Halcyon Cargo Container
+  description: "A huge industrial shipping container. This one is owned by the Halcyon corporation, producer of starship parts, military-grade weaponry, and prosthetic limbs. Despite their close relationship with the SPP, you suspect they love money as much as any other Megacorp."
   suffix: Halcyon, Left
   components:
   - type: Sprite
