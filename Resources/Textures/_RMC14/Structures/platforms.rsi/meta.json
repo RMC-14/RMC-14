@@ -317,6 +317,14 @@
     {
       "name": "peak_rock_platform",
       "directions": 4
+    },
+    {
+      "name": "hybrisadecoedging",
+      "directions": 4
+    },
+    {
+      "name": "hybrisadecoedging_corner",
+      "directions": 4
     }
   ]
 }
