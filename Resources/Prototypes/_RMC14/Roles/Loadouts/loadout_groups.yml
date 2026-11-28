@@ -86,7 +86,7 @@
   id: EyewearRMC
   name: rmc-loadout-group-eyewear
   minLimit: 0
-  maxLimit: 2
+  maxLimit: 4
   loadouts:
   - GogglesRMC
   - GogglesPrescriptionRMC
@@ -132,7 +132,7 @@
   id: EyewearRMCPVE
   name: rmc-loadout-group-eyewear
   minLimit: 0
-  maxLimit: 2
+  maxLimit: 4
   loadouts:
   - AviatorsRMC
   - EyepatchRMC
@@ -174,7 +174,7 @@
   id: MasksRMC
   name: rmc-loadout-group-masks
   minLimit: 0
-  maxLimit: 2
+  maxLimit: 4
   loadouts:
   - BalaclavaRMC
   - BalaclavaGreenRMC
@@ -218,7 +218,7 @@
   id: MasksRMCPVE
   name: rmc-loadout-group-masks
   minLimit: 0
-  maxLimit: 2
+  maxLimit: 4
   loadouts:
   - BalaclavaRMC
   - CoifRMC
@@ -275,7 +275,7 @@
   id: HeadwearRMC
   name: rmc-loadout-group-headwear
   minLimit: 0
-  maxLimit: 3
+  maxLimit: 4
   loadouts:
   - HeadDuragRMC
   - HeadDuragBlackRMC
@@ -512,7 +512,7 @@
   id: RecreationalRMC
   name: rmc-loadout-group-recreational
   minLimit: 0
-  maxLimit: 3
+  maxLimit: 5
   loadouts:
   - CassettePlayerRMC
   - MagazineBootsN54RMC
