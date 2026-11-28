@@ -129,7 +129,7 @@
   dummyEntity: RMCWeaponRevolverMateba2006M
   equipment:
     belt: RMCMatebaBeltFilled2006M
-  groupBy: "metaba2006"
+  groupBy: "mateba2006"
 
 - type: loadout
   id: Mateba2006MRMCGold
