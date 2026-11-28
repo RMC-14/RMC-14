@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: Thereisabear
-  changes:
-  - message: Fixed a console error resulting from trying to pick up invalid items.
-    type: Fix
-  id: 3481
-  time: '2026-07-03T01:44:33.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10332
 - author: Vixting
   changes:
   - message: Added examine text to the grenadier helemt for number of hits it can
@@ -4345,5 +4338,16 @@
   id: 3980
   time: '2026-11-28T21:02:59.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/9844
+- author: Thereisabear
+  changes:
+  - message: Fixed spawn satchels potentially expanding past its max storage capacity.
+    type: Fix
+  - message: Fixes some survivor roles not getting their 20metal in their bags.
+    type: Fix
+  - message: Fixed startingGear loadouts not respecting storage sizes
+    type: Fix
+  id: 3981
+  time: '2026-11-28T21:05:40.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11199
 Name: RMC14
 Order: -1
