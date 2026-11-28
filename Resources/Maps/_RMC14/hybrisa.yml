@@ -4,7 +4,7 @@ meta:
   engineVersion: 264.0.2
   forkId: ""
   forkVersion: ""
-  time: 11/28/2026 21:29:19
+  time: 11/28/2026 22:37:20
   entityCount: 59603
 maps:
 - 1
@@ -101334,7 +101334,7 @@ entities:
       containers:
       - drink
     - type: PressurizedSolution
-      sprayFizzinessThresholdRoll: 0.7138933
+      sprayFizzinessThresholdRoll: 0.0086255
     - type: MeleeWeapon
       nextAttack: -8152.2251811
     - type: EmitSoundOnCollide
@@ -105251,7 +105251,7 @@ entities:
       pos: -202.5,-33.5
       parent: 1
     - type: Door
-      secondsUntilStateChange: -43933.934
+      secondsUntilStateChange: -44038.418
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -144318,7 +144318,7 @@ entities:
       lastSignals:
         DoorStatus: True
     - type: Door
-      secondsUntilStateChange: -168518.62
+      secondsUntilStateChange: -168623.11
       state: Opening
   - uid: 12644
     components:
@@ -181059,7 +181059,7 @@ entities:
       pos: -215.5,-133.5
       parent: 1
     - type: Door
-      secondsUntilStateChange: -111291.81
+      secondsUntilStateChange: -111396.3
       state: Opening
 - proto: RMCCurtainRed
   entities:
@@ -181252,7 +181252,7 @@ entities:
       pos: -37.5,-24.5
       parent: 1
     - type: Door
-      secondsUntilStateChange: -84893.555
+      secondsUntilStateChange: -84998.04
       state: Opening
   - uid: 18991
     components:
@@ -250823,6 +250823,13 @@ entities:
     - type: Transform
       pos: -207.4975,-99.33156
       parent: 1
+- proto: RMCPlantedFlagWeYa
+  entities:
+  - uid: 28040
+    components:
+    - type: Transform
+      pos: -214.5,-204.5
+      parent: 1
 - proto: RMCPlanter
   entities:
   - uid: 30996
@@ -296185,11 +296192,6 @@ entities:
     components:
     - type: Transform
       pos: -187.5,-15.5
-      parent: 1
-  - uid: 38648
-    components:
-    - type: Transform
-      pos: -214.5,-204.5
       parent: 1
 - proto: RMCSpawnerRandomSentryLowChance
   entities:
