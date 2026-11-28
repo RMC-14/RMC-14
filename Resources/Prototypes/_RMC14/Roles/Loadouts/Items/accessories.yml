@@ -15,6 +15,12 @@
     - RMCPatchMedic
 
 - type: loadout
+  id: PatchAEGIS
+  cost: 1
+  inhand:
+  - RMCPatchAEGIS
+
+- type: loadout
   id: SquadArmbandRMC
   cost: 1
   storage:

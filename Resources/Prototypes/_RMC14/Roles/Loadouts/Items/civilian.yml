@@ -71,6 +71,12 @@
   inhand:
   - RMCPatchHalcyon
 
+- type: loadout
+  id: PatchAvant
+  cost: 1
+  inhand:
+  - RMCPatchAvant
+
 # Shoes
 - type: loadout
   id: ShoesBlackRMC
