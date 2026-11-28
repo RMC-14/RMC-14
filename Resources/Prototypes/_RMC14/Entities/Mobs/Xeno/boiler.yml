@@ -84,7 +84,6 @@
     speed: 0.8
     doAfter: 0.5
   - type: XenoBombard
-  - type: XenoFillsResinHoles
   - type: XenoAcidShroud
   - type: XenoGasToggle
   - type: XenoTailStab
