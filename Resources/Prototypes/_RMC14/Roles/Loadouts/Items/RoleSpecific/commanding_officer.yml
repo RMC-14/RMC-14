@@ -78,7 +78,7 @@
   storage:
     back:
     - RMCMatebaCustomizationCaseSilver
-  groupBy: "metaba"
+  groupBy: "mateba"
 
 - type: loadout
   id: GoldHandcannonRMC
