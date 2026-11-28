@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: SabreML
-  changes:
-  - message: Fixed APC lights staying on after being broken.
-    type: Fix
-  id: 3479
-  time: '2026-07-03T01:44:52.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10335
 - author: carccborg
   changes:
   - message: Failed disarm popup now displays the proper names
@@ -4336,5 +4329,20 @@
   id: 3978
   time: '2026-11-28T20:22:04.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11230
+- author: GrigoriyGalintano
+  changes:
+  - message: Breaching charges now fire shrapnel through breached obstacles. Standard
+      charges fire lethal metal fragments, while X17 and TSEPA charges fire stamina-damaging
+      rubber pellets.
+    type: Add
+  - message: Added 80mm fragmentation mortar shells, available in mortar kits, Requisitions,
+      and the Royal Marines vendor.
+    type: Add
+  - message: Fixed shrapnel passing through closed barricades. Open folding barricades
+      still allow it through.
+    type: Fix
+  id: 3979
+  time: '2026-11-28T20:56:20.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10698
 Name: RMC14
 Order: -1
