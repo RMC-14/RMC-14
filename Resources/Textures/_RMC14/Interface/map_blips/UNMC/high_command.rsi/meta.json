@@ -8,22 +8,22 @@
   },
   "states": [
     {
-      "name": "engi"
+      "name": "general1"
     },
     {
-      "name": "leader"
+      "name": "general2"
     },
     {
-      "name": "loader"
+      "name": "general3"
     },
     {
-      "name": "medic"
+      "name": "general4"
     },
     {
-      "name": "mortar"
+      "name": "general5"
     },
     {
-      "name": "private"
+      "name": "general6"
     }
   ]
 }
