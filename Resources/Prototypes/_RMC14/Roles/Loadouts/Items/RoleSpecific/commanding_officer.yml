@@ -108,7 +108,7 @@
   dummyEntity: RMCWeaponRevolverMatebaSpecial
   equipment:
     belt: RMCMatebaBeltSpecialFilled
-  groupBy: "metaba"
+  groupBy: "mateba"
 
 - type: loadout
   id: HandcannonRMC
