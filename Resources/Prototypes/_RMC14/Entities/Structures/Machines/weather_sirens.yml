@@ -21,6 +21,11 @@
     warningSound: !type:SoundPathSpecifier
       path: /Audio/_RMC14/Effects/weather_warning.wav
     warningMessage: rmc-weather-siren-message
+    spriteOffsets:
+      South: 0, -8
+      East: 18, 10
+      North: 0, 28
+      West: -18, 10
 
 - type: entity
   parent: RMCWeatherSirenBase
@@ -39,3 +44,8 @@
     warningSound: !type:SoundPathSpecifier
       path: /Audio/_RMC14/Effects/weather_warning_varadero.wav
     warningMessage: rmc-storm-siren-message
+    spriteOffsets:
+      South: 0, 5
+      East: -3, 0
+      North: 0, -5
+      West: 3, 0
