@@ -27,7 +27,7 @@ public sealed class DialogSystem : EntitySystem
 
         var target = ent.Comp.EventTarget;
         var index = args.Index;
-        if (index < 0 || !ent.Comp.Options.TryGetValue(index, out var option))
+        if (ent.Comp.DialogType != DialogType.Options || index < 0 || !ent.Comp.Options.TryGetValue(index, out var option))
             return;
 
         _ui.CloseUi(ent.Owner, DialogUiKey.Key);
@@ -41,6 +41,9 @@ public sealed class DialogSystem : EntitySystem
 
     private void OnDialogInput(Entity<DialogComponent> ent, ref DialogInputBuiMsg args)
     {
+        if (ent.Comp.DialogType != DialogType.Input)
+            return;
+
         if (!CanSubmitDialog(ent, args.Actor, args) ||
             ent.Comp.InputEvent == null)
         {
@@ -57,13 +60,16 @@ public sealed class DialogSystem : EntitySystem
 
     private void OnDialogConfirm(Entity<DialogComponent> ent, ref DialogConfirmBuiMsg args)
     {
+        if (ent.Comp.DialogType != DialogType.Confirm)
+            return;
+
+        var confirmEvent = ent.Comp.ConfirmEvent;
         if (!CanSubmitDialog(ent, args.Actor, args) ||
-            ent.Comp.ConfirmEvent == null)
+            confirmEvent == null)
         {
             return;
         }
 
-        var confirmEvent = ent.Comp.ConfirmEvent;
         var target = ent.Comp.EventTarget;
 
         _ui.CloseUi(ent.Owner, DialogUiKey.Key);
@@ -85,6 +91,7 @@ public sealed class DialogSystem : EntitySystem
         dialog.Message = new DialogOption(message);
         dialog.DialogType = DialogType.Options;
         dialog.Options = options;
+        dialog.Event = null;
         dialog.InputEvent = null;
         dialog.ConfirmEvent = null;
         dialog.EnableSearch = enableSearch;
@@ -103,9 +110,10 @@ public sealed class DialogSystem : EntitySystem
         var dialog = PrepareDialog(target, actor);
         dialog.DialogType = DialogType.Input;
         dialog.Message = new DialogOption(message, ev);
+        dialog.Event = null;
+        dialog.ConfirmEvent = null;
         dialog.Options.Clear();
         dialog.InputEvent = ev;
-        dialog.ConfirmEvent = null;
         dialog.LargeInput = largeInput;
         dialog.CharacterLimit = characterLimit;
         dialog.MinCharacterLimit = minCharacterLimit;
@@ -128,8 +136,9 @@ public sealed class DialogSystem : EntitySystem
         dialog.DialogType = DialogType.Confirm;
         dialog.Title = title;
         dialog.Message = new DialogOption(message, ev);
-        dialog.Options.Clear();
+        dialog.Event = null;
         dialog.InputEvent = null;
+        dialog.Options.Clear();
         dialog.ConfirmEvent = ev;
         Dirty(actor, dialog);
 

@@ -1,26 +1,4 @@
 ﻿Entries:
-- author: kleinerstation13
-  changes:
-  - message: Added SOF leader and commander headset for FORECON survivors
-    type: Add
-  id: 3488
-  time: '2026-07-03T21:55:34.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10320
-- author: DrSmugleaf
-  changes:
-  - message: Fixed a small server performance issue that accounted for 5% of the total
-      server update time.
-    type: Fix
-  id: 3489
-  time: '2026-07-03T21:59:23.806062+00:00'
-  url: null
-- author: Drazamuffin
-  changes:
-  - message: removed the red cross from the turquoise EMT uniform
-    type: Tweak
-  id: 3490
-  time: '2026-07-03T22:47:17.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10336
 - author: DrSmugleaf
   changes:
   - message: Fixed rounds not ending automatically.
@@ -4354,5 +4332,31 @@
   id: 3987
   time: '2026-11-28T22:38:05.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11183
+- author: SharkSnake98
+  changes:
+  - message: Changed firestation semiotic to match new style
+    type: Tweak
+  id: 3988
+  time: '2026-11-28T23:54:11.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11273
+- author: kleinerstation13
+  changes:
+  - message: Added JIMA plantable flag variants to Sorokyne, Solaris PMC insert and
+      Hybrisa
+    type: Add
+  id: 3989
+  time: '2026-11-28T23:53:26.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11146
+- author: x5tink
+  changes:
+  - message: Loadout pts incrase with Job Playtime
+    type: Add
+  - message: Loadout screen now shows point costs next to item names.
+    type: Add
+  - message: lowered max picks in each loadout category
+    type: Tweak
+  id: 3990
+  time: '2026-11-28T23:57:07.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9122
 Name: RMC14
 Order: -1

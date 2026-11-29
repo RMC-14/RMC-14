@@ -29,6 +29,9 @@ public sealed class MarineCommunicationsOverwatchMsg : BoundUserInterfaceMessage
 public sealed class MarineCommunicationsToggleEvacuationMsg : BoundUserInterfaceMessage;
 
 [Serializable, NetSerializable]
+public sealed class MarineCommunicationsDistressBeaconMsg : BoundUserInterfaceMessage;
+
+[Serializable, NetSerializable]
 public sealed class MarineCommunicationsComputerMsg(string text) : BoundUserInterfaceMessage
 {
     public readonly string Text = text;
