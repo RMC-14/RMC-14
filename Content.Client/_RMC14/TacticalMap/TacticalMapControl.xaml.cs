@@ -104,12 +104,14 @@ public sealed partial class TacticalMapControl : TextureRect
     public float BlipSizeMultiplier { get; set; } = 1.0f;
     public float LineThickness { get; set; } = 2.0f;
     public bool QueenEyeMode { get; set; }
+    public bool GhostTeleportMode { get; set; }
 
     public Action<Vector2i>? OnBlipClicked;
     public Func<int, TacticalMapBlip, bool>? OnEntityBlipClicked;
     public Action<Vector2i, string>? OnBlipRightClicked;
     public Action? OnUserInteraction;
     public Action<Vector2i>? OnQueenEyeMove;
+    public Action<Vector2i>? OnGhostTeleport;
     public Action<Vector2i, string>? OnCreateLabel;
     public Action<Vector2i, string>? OnEditLabel;
     public Action<Vector2i>? OnDeleteLabel;
@@ -819,6 +821,9 @@ public sealed partial class TacticalMapControl : TextureRect
             if (HandleQueenEyeClick(args))
                 return;
 
+            if (HandleGhostTeleportClick(args))
+                return;
+
             if (HandleLabelClick(args))
                 return;
 
@@ -870,6 +875,18 @@ public sealed partial class TacticalMapControl : TextureRect
         ShowLabelInputDialog(clickPosition);
         args.Handle();
         return true;
+    }
+
+    private bool HandleGhostTeleportClick(GUIBoundKeyEventArgs args)
+    {
+        if (GhostTeleportMode && !Drawing && !IsCanvas)
+        {
+            Vector2i clickPosition = PositionToIndices(args.RelativePosition);
+            OnGhostTeleport?.Invoke(clickPosition);
+            args.Handle();
+            return true;
+        }
+        return false;
     }
 
     private bool HandleBlipClick(GUIBoundKeyEventArgs args)

@@ -1,88 +1,4 @@
 ﻿Entries:
-- author: kleinerstation13
-  changes:
-  - message: Added SOF leader and commander headset for FORECON survivors
-    type: Add
-  id: 3488
-  time: '2026-07-03T21:55:34.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10320
-- author: DrSmugleaf
-  changes:
-  - message: Fixed a small server performance issue that accounted for 5% of the total
-      server update time.
-    type: Fix
-  id: 3489
-  time: '2026-07-03T21:59:23.806062+00:00'
-  url: null
-- author: Drazamuffin
-  changes:
-  - message: removed the red cross from the turquoise EMT uniform
-    type: Tweak
-  id: 3490
-  time: '2026-07-03T22:47:17.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10336
-- author: DrSmugleaf
-  changes:
-  - message: Fixed rounds not ending automatically.
-    type: Fix
-  - message: Fixed landing zone UN-577 spaceborne gauss turrets blocking vehicles.
-    type: Fix
-  id: 3491
-  time: '2026-07-03T22:59:26.582900+00:00'
-  url: null
-- author: kleinerstation13
-  changes:
-  - message: Renamed the HG 37-12 to Model 12
-    type: Tweak
-  - message: The HG 37-12 (Now Model 12)'s description no longer erroneously mentions
-      being able to toggle the shotgun tube.
-    type: Fix
-  id: 3492
-  time: '2026-07-03T23:00:56.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10363
-- author: DrSmugleaf
-  changes:
-  - message: Fix a few sources of server lag that amounted to 10% of the server's
-      performance.
-    type: Fix
-  id: 3493
-  time: '2026-07-04T04:17:01.956603+00:00'
-  url: null
-- author: Pyromaniac365
-  changes:
-  - message: Added '(Fax Responder)' to all Fax Responder roles in the spawn menu
-    type: Tweak
-  id: 3494
-  time: '2026-07-06T17:12:51.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10392
-- author: Drazamuffin
-  changes:
-  - message: tweaked some barrel sprites
-    type: Tweak
-  id: 3495
-  time: '2026-07-06T17:32:53.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9853
-- author: Vermidia
-  changes:
-  - message: Fixed Xippy (Xeno Imaginary friend) not being able to speak xeno.
-    type: Fix
-  id: 3496
-  time: '2026-07-07T12:26:36.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10217
-- author: Ian321
-  changes:
-  - message: Xenos can now see small hosts with their nightvision.
-    type: Tweak
-  id: 3497
-  time: '2026-07-08T03:20:48.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10407
-- author: MoonlightHollow
-  changes:
-  - message: SSG Mags refilling from proper ammo box.
-    type: Fix
-  id: 3498
-  time: '2026-07-10T14:00:07.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10433
 - author: BarteG44
   changes:
   - message: Added wheels to the clf mining insert
@@ -4354,5 +4270,130 @@
   id: 3987
   time: '2026-11-28T22:38:05.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11183
+- author: SharkSnake98
+  changes:
+  - message: Changed firestation semiotic to match new style
+    type: Tweak
+  id: 3988
+  time: '2026-11-28T23:54:11.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11273
+- author: kleinerstation13
+  changes:
+  - message: Added JIMA plantable flag variants to Sorokyne, Solaris PMC insert and
+      Hybrisa
+    type: Add
+  id: 3989
+  time: '2026-11-28T23:53:26.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11146
+- author: x5tink
+  changes:
+  - message: Loadout pts incrase with Job Playtime
+    type: Add
+  - message: Loadout screen now shows point costs next to item names.
+    type: Add
+  - message: lowered max picks in each loadout category
+    type: Tweak
+  id: 3990
+  time: '2026-11-28T23:57:07.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9122
+- author: GrigoriyGalintano
+  changes:
+  - message: The Groundside Operations Console now provides command, emergency, Primary
+      LZ, High Command, medal, Overwatch, and orbital cannon status functions through
+      a dedicated interface.
+    type: Add
+  - message: Command staff can use paired Keycard Authentication Devices to engage
+      or disengage the global orbital bombardment safety.
+    type: Add
+  - message: The Command Tablet now has a dedicated interface for announcements, medals,
+      the Tactical Map, and evacuation controls.
+    type: Tweak
+  - message: Overwatch can now send a private announcement to the selected squad's
+      Squad Leader.
+    type: Tweak
+  - message: Added Accessibility settings for disabling CRT visual effects or switching
+      CRT interfaces to the standard Nano theme.
+    type: Tweak
+  - message: Official Squad Leaders now automatically replace temporary Acting Squad
+      Leaders when spawning or returning from cryostorage.
+    type: Fix
+  - message: Improved Overwatch validation, state synchronization, and role summary
+      localization.
+    type: Fix
+  id: 3991
+  time: '2026-11-29T02:45:23.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10519
+- author: carccborg
+  changes:
+  - message: The HE orbital now properly fires its clearing charge first.
+    type: Fix
+  - message: HE and cluster orbitals have been adjusted to use values to produce explosions
+      which more closely resemble their intended damage.
+    type: Tweak
+  id: 3992
+  time: '2026-11-29T02:48:33.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11280
+- author: GrigoriyGalintano
+  changes:
+  - message: Added stationary and portable crew monitors for tracking personnel with
+      active uniform sensors.
+    type: Add
+  id: 3993
+  time: '2026-11-29T03:07:47.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10758
+- author: GrigoriyGalintano
+  changes:
+  - message: Added RMC map weather cycles with warning, active weather, and cooldown
+      behavior.
+    type: Add
+  - message: Added bad-weather visibility obstruction that limits examine and click-through
+      behavior for exposed players.
+    type: Add
+  - message: Added physical weather and storm sirens for map-local weather warnings.
+    type: Add
+  - message: Bad weather can now smother exposed burning entities, campfires, and
+      tile fires, dilute exposed xeno acid, and clean exposed cleanable decals.
+    type: Add
+  - message: Added the `rmcweather` admin command for checking, starting, and ending
+      map weather events.
+    type: Add
+  id: 3994
+  time: '2026-11-29T03:59:21.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9907
+- author: GrigoriyGalintano
+  changes:
+  - message: Added M44 heavy speed loaders. Landing three hits before their buildup
+      decays briefly knocks down smaller xenomorphs.
+    type: Add
+  id: 3995
+  time: '2026-11-29T04:25:05.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10679
+- author: IlyaBokovenko
+  changes:
+  - message: The tactical map now shows the name of the current planet in its header.
+    type: Add
+  - message: Xenos can watch another xeno by clicking their blip on the tactical map
+      while the queen is on the ovipositor. This can be turned off in the options.
+    type: Add
+  - message: Ghosts can teleport by clicking anywhere on the tactical map. This can
+      be turned off in the options.
+    type: Add
+  id: 3996
+  time: '2026-11-29T05:11:40.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10636
+- author: BadaBoomie
+  changes:
+  - message: Renamed the MK221 tactical stock to XM38 tactical stock.
+    type: Fix
+  id: 3997
+  time: '2026-11-29T05:16:04.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11232
+- author: Arykh
+  changes:
+  - message: Updated the absurdly sharp katana.
+    type: Add
+  id: 3998
+  time: '2026-11-29T05:17:05.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10969
 Name: RMC14
 Order: -1

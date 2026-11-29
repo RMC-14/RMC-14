@@ -1,4 +1,4 @@
-﻿- type: job
+- type: job
   parent: CMJobBase
   id: CMProvostEnforcer
   name: rmc-job-name-corp-provost-enforcer
@@ -10,12 +10,16 @@
   icon: RMCJobIconProvostEnforcer
   joinNotifyCrew: false
   supervisors: rmc-job-supervisors-provost-team-leader
+  access: [ CMAccessERT ]
   accessGroups:
   - ShipMasterAccess
   spawnMenuRoleName: Provost Enforcer
   special:
   - !type:AddComponentSpecial
     components:
+    - type: NpcFactionMember
+      factions:
+      - Provost
     - type: Skills
       skills:
         RMCSkillCqc: 3

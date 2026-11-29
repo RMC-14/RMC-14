@@ -830,6 +830,8 @@
         icon:
           entity: RMCBoxMagazineRevolverM44Marksman
       - cost: 4000
+        crate: RMCCrateBoxMagazineRevolverM44Heavy
+      - cost: 4000
         crate: RMCCrateBoxMagazineSentry
         icon:
           entity: RMCMagazineSentry
