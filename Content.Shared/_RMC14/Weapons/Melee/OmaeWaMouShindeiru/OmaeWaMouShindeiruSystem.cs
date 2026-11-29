@@ -167,7 +167,7 @@ public sealed class OmaeWaMouShindeiruSystem : EntitySystem
                 _damageable.TryChangeDamage(uid, targetComp.Damage, ignoreResistances: targetComp.BypassResistances, origin: targetComp.User);
             }
 
-            RemComp<OmaeWaMouShindeiruTargetComponent>(uid);
+            RemCompDeferred<OmaeWaMouShindeiruTargetComponent>(uid);
         }
     }
 }
