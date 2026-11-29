@@ -22,16 +22,21 @@ public sealed class DialogSystem : EntitySystem
 
     private void OnDialogOption(Entity<DialogComponent> ent, ref DialogOptionBuiMsg args)
     {
+        if (!CanSubmitDialog(ent, args.Actor, args))
+            return;
+
+        var target = ent.Comp.EventTarget;
         var index = args.Index;
         if (ent.Comp.DialogType != DialogType.Options || index < 0 || !ent.Comp.Options.TryGetValue(index, out var option))
             return;
 
         _ui.CloseUi(ent.Owner, DialogUiKey.Key);
+
         var ev = new DialogChosenEvent(args.Actor, index);
-        RaiseLocalEvent(ent, ref ev);
+        RaiseLocalEvent(target, ref ev);
 
         if (option.Event != null)
-            RaiseLocalEvent(ent, ref option.Event, true);
+            RaiseLocalEvent(target, ref option.Event, true);
     }
 
     private void OnDialogInput(Entity<DialogComponent> ent, ref DialogInputBuiMsg args)
@@ -39,13 +44,18 @@ public sealed class DialogSystem : EntitySystem
         if (ent.Comp.DialogType != DialogType.Input)
             return;
 
-        var inputEvent = ent.Comp.InputEvent;
-        _ui.CloseUi(ent.Owner, DialogUiKey.Key);
-        if (inputEvent == null)
+        if (!CanSubmitDialog(ent, args.Actor, args) ||
+            ent.Comp.InputEvent == null)
+        {
             return;
+        }
 
         var msg = TrimToLimit(args.Input, ent.Comp.CharacterLimit, ent.Comp.SmartCheck);
-        RaiseLocalEvent(ent, (object) (inputEvent with { Message = msg }));
+        var inputEvent = ent.Comp.InputEvent with { Message = msg };
+        var target = ent.Comp.EventTarget;
+
+        _ui.CloseUi(ent.Owner, DialogUiKey.Key);
+        RaiseLocalEvent(target, (object) inputEvent);
     }
 
     private void OnDialogConfirm(Entity<DialogComponent> ent, ref DialogConfirmBuiMsg args)
@@ -54,9 +64,16 @@ public sealed class DialogSystem : EntitySystem
             return;
 
         var confirmEvent = ent.Comp.ConfirmEvent;
+        if (!CanSubmitDialog(ent, args.Actor, args) ||
+            confirmEvent == null)
+        {
+            return;
+        }
+
+        var target = ent.Comp.EventTarget;
+
         _ui.CloseUi(ent.Owner, DialogUiKey.Key);
-        if (confirmEvent != null)
-            RaiseLocalEvent(ent, confirmEvent);
+        RaiseLocalEvent(target, confirmEvent);
     }
 
     private void OnDialogClosed(Entity<DialogComponent> ent, ref BoundUIClosedEvent args)
@@ -69,7 +86,7 @@ public sealed class DialogSystem : EntitySystem
 
     public void OpenOptions(EntityUid target, EntityUid actor, string title, List<DialogOption> options, string message = "", bool enableSearch = true)
     {
-        var dialog = EnsureComp<DialogComponent>(target);
+        var dialog = PrepareDialog(target, actor);
         dialog.Title = title;
         dialog.Message = new DialogOption(message);
         dialog.DialogType = DialogType.Options;
@@ -78,9 +95,9 @@ public sealed class DialogSystem : EntitySystem
         dialog.InputEvent = null;
         dialog.ConfirmEvent = null;
         dialog.EnableSearch = enableSearch;
-        Dirty(target, dialog);
+        Dirty(actor, dialog);
 
-        _ui.TryOpenUi(target, DialogUiKey.Key, actor);
+        _ui.TryOpenUi(actor, DialogUiKey.Key, actor);
     }
 
     public void OpenOptions(EntityUid actor, string title, List<DialogOption> options, string message = "", bool enableSearch = true)
@@ -90,11 +107,12 @@ public sealed class DialogSystem : EntitySystem
 
     public void OpenInput(EntityUid target, EntityUid actor, string message, DialogInputEvent? ev, bool largeInput = false, int characterLimit = 200, int minCharacterLimit = 0, bool smartCheck = false, bool autoFocus = true)
     {
-        var dialog = EnsureComp<DialogComponent>(target);
+        var dialog = PrepareDialog(target, actor);
         dialog.DialogType = DialogType.Input;
-        dialog.Message = new DialogOption(message);
+        dialog.Message = new DialogOption(message, ev);
         dialog.Event = null;
         dialog.ConfirmEvent = null;
+        dialog.Options.Clear();
         dialog.InputEvent = ev;
         dialog.LargeInput = largeInput;
         dialog.CharacterLimit = characterLimit;
@@ -102,9 +120,9 @@ public sealed class DialogSystem : EntitySystem
         dialog.SmartCheck = smartCheck;
         dialog.AutoFocus = autoFocus;
 
-        Dirty(target, dialog);
+        Dirty(actor, dialog);
 
-        _ui.TryOpenUi(target, DialogUiKey.Key, actor);
+        _ui.TryOpenUi(actor, DialogUiKey.Key, actor);
     }
 
     public void OpenInput(EntityUid actor, string message, DialogInputEvent? ev, bool largeInput = false, int characterLimit = 200, int minCharacterLimit = 0, bool smartCheck = false, bool autoFocus = true)
@@ -114,21 +132,50 @@ public sealed class DialogSystem : EntitySystem
 
     public void OpenConfirmation(EntityUid target, EntityUid actor, string title, string message, object ev)
     {
-        var dialog = EnsureComp<DialogComponent>(target);
+        var dialog = PrepareDialog(target, actor);
         dialog.DialogType = DialogType.Confirm;
         dialog.Title = title;
-        dialog.Message = new DialogOption(message);
+        dialog.Message = new DialogOption(message, ev);
         dialog.Event = null;
         dialog.InputEvent = null;
+        dialog.Options.Clear();
         dialog.ConfirmEvent = ev;
-        Dirty(target, dialog);
+        Dirty(actor, dialog);
 
-        _ui.TryOpenUi(target, DialogUiKey.Key, actor);
+        _ui.TryOpenUi(actor, DialogUiKey.Key, actor);
     }
 
     public void OpenConfirmation(EntityUid actor, string title, string message, object ev)
     {
         OpenConfirmation(actor, actor, title, message, ev);
+    }
+
+    private DialogComponent PrepareDialog(EntityUid target, EntityUid actor)
+    {
+        var dialog = EnsureComp<DialogComponent>(actor);
+        dialog.EventTarget = target;
+        return dialog;
+    }
+
+    private bool CanSubmitDialog(
+        Entity<DialogComponent> dialog,
+        EntityUid actor,
+        BoundUserInterfaceMessage message)
+    {
+        if (actor != dialog.Owner || !Exists(dialog.Comp.EventTarget))
+            return false;
+
+        var attempt = new BoundUserInterfaceMessageAttempt(
+            actor,
+            dialog.Comp.EventTarget,
+            DialogUiKey.Key,
+            message);
+        RaiseLocalEvent(attempt);
+        if (attempt.Cancelled)
+            return false;
+
+        RaiseLocalEvent(dialog.Comp.EventTarget, attempt);
+        return !attempt.Cancelled;
     }
 
     public int CalculateEffectiveLength(ReadOnlySpan<char> text, bool smartCheck = false)
