@@ -31,7 +31,7 @@ public sealed class BreachingHammerSystem : EntitySystem
 
     private void Breaching(Entity<BreachingHammerComponent> hammer, ref AfterInteractEvent args)
     {
-        // Checks to make sure wall is not indestructible, user and reach wall, and has not been handled yet
+        // Checks to make sure wall is not indestructible, reaches wall, and has not been handled yet
         if (args.Handled ||
             !args.CanReach ||
             args.Target is not { } target ||
