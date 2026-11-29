@@ -83,6 +83,7 @@
           - RMCAttachmentBarrelCharger
           - RMCAttachmentExtendedBarrel
           - RMCAttachmentExtendedCompensator
+          - RMCAttachmentRecoilCompensator
           - RMCAttachmentSuppressor
           - RMCM5Bayonet
         random:
@@ -165,6 +166,7 @@
           - RMCAttachmentBarrelCharger
           - RMCAttachmentExtendedBarrel
           - RMCAttachmentExtendedCompensator
+          - RMCAttachmentRecoilCompensator
           - RMCAttachmentSuppressor
           - RMCM5Bayonet
         random:
