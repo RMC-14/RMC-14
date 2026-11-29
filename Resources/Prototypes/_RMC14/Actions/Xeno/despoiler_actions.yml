@@ -9,7 +9,7 @@
 - type: entity
   parent: ActionXenoBase
   id: RMCActionXenoDespoilerAcidBarrage
-  name: Acid Barrage
+  name: Acid Barrage (100)
   description: "Activate to arm - the icon lights up green. Hold LMB to charge the volley: the longer you hold, the more projectiles. Release LMB to fire at the cursor."
   components:
   - type: Action
@@ -19,31 +19,13 @@
   - type: InstantAction
     event: !type:XenoDespoilerAcidBarrageActionEvent
   - type: XenoDespoilerAcidBarrageAction
-    maxChargeSeconds: 3
-    minProjectiles: 1
-    maxProjectiles: 8
-    empowerBonusProjectiles: 6
-    scatterDegrees: 30
-    chargingSpeedMultiplier: 0.5
-    projectileId: RMCProjectileDespoilerAcidShot
-    lingeringAcidChance: 0.25
-    projectileSpeed: 12
-    minRangeTiles: 1
-    maxRangeTiles: 6
-    minProjectileScale: 0.9
-    maxProjectileScale: 1.33
-    postFireCooldown: 12
-    chargeSound:
-      path: /Audio/_RMC14/Xeno/acid_sizzle1.ogg
-    fireSound:
-      path: /Audio/_RMC14/Xeno/alien_spitacid2.ogg
   - type: XenoActionPlasma
     cost: 100
 
 - type: entity
   parent: ActionXenoBase
   id: RMCActionXenoDespoilerCausticEmbrace
-  name: Caustic Embrace
+  name: Caustic Embrace (100)
   description: Leap toward the click with an acid splash. Empowered lets you strike a chosen target up to 5 tiles away and applies an acid DoT.
   components:
   - type: Action
@@ -77,7 +59,7 @@
 - type: entity
   parent: ActionXenoBase
   id: RMCActionXenoDespoilerOozingWounds
-  name: Oozing Wounds
+  name: Oozing Wounds (100)
   description: Creates a ring of acid spray around you. The radius grows as your HP drops. The empowered version stuns and applies acid.
   components:
   - type: Action

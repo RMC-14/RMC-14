@@ -8,7 +8,7 @@ namespace Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
 public sealed partial class XenoDespoilerAcidBarrageActionComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public float MaxChargeSeconds = 3f;
+    public TimeSpan MaxChargeTime = TimeSpan.FromSeconds(3);
 
     [DataField, AutoNetworkedField]
     public int MinProjectiles = 1;
@@ -20,7 +20,7 @@ public sealed partial class XenoDespoilerAcidBarrageActionComponent : Component
     public int EmpowerBonusProjectiles = 6;
 
     [DataField, AutoNetworkedField]
-    public float ScatterDegrees = 30f;
+    public Angle ScatterDegrees = Angle.FromDegrees(30f);
 
     [DataField, AutoNetworkedField]
     public float ChargingSpeedMultiplier = 0.5f;
@@ -35,12 +35,6 @@ public sealed partial class XenoDespoilerAcidBarrageActionComponent : Component
     public float ProjectileSpeed = 12f;
 
     [DataField, AutoNetworkedField]
-    public int MinRangeTiles = 1;
-
-    [DataField, AutoNetworkedField]
-    public int MaxRangeTiles = 6;
-
-    [DataField, AutoNetworkedField]
     public float MinProjectileScale = 0.9f;
 
     [DataField, AutoNetworkedField]
@@ -53,8 +47,8 @@ public sealed partial class XenoDespoilerAcidBarrageActionComponent : Component
     public TimeSpan ChargeGracePeriod = TimeSpan.FromSeconds(30);
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier? ChargeSound;
+    public SoundSpecifier? ChargeSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/acid_sizzle1.ogg");
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier? FireSound;
+    public SoundSpecifier? FireSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/alien_spitacid2.ogg");
 }

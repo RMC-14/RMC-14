@@ -463,7 +463,8 @@ public sealed class XenoProjectileSystem : EntitySystem
         float? stopAtDistance = null,
         EntityUid? target = null,
         bool predicted = true,
-        int? projectileHitLimit = null)
+        int? projectileHitLimit = null,
+        List<EntityUid>? projectiles = null)
     {
         if (!predicted && _net.IsClient)
             return false;
@@ -508,6 +509,7 @@ public sealed class XenoProjectileSystem : EntitySystem
 
             var diff = projTarget.Position - origin.Position;
             var projectile = Spawn(projectileId, origin);
+            projectiles?.Add(projectile);
             diff *= speed / diff.Length();
 
             _gun.ShootProjectile(projectile, diff, Vector2.Zero, xeno, xeno, speed);

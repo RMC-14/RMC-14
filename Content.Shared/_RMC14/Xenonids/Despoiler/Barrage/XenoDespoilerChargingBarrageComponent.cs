@@ -1,5 +1,7 @@
+using Content.Shared.Chat.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
@@ -21,4 +23,10 @@ public sealed partial class XenoDespoilerChargingBarrageComponent : Component
 
     [DataField, AutoNetworkedField]
     public float SpeedMultiplier = 0.5f;
+
+    [DataField, AutoNetworkedField]
+    public int MaxRange = 7;
+
+    [DataField, AutoNetworkedField]
+    public ProtoId<EmotePrototype> Emote = "XenoRoar";
 }

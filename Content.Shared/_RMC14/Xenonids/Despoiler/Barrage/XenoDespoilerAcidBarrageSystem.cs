@@ -4,9 +4,11 @@ using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Projectiles;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Projectile;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
+using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio.Systems;
@@ -23,15 +25,11 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly XenoDespoilerCatalyzeFlagSystem _catalyze = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly RMCProjectileSystem _rmcProjectile = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
 
     private EntityQuery<XenoDespoilerComponent> _despoilerQuery;
     private EntityQuery<XenoDespoilerArmedBarrageComponent> _armedQuery;
@@ -89,7 +87,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
 
         var charging = EnsureComp<XenoDespoilerChargingBarrageComponent>(uid);
         charging.StartedAt = _timing.CurTime;
-        charging.ExpiresAt = _timing.CurTime + TimeSpan.FromSeconds(action.MaxChargeSeconds);
+        charging.ExpiresAt = _timing.CurTime + action.MaxChargeTime;
         charging.Empowered = _catalyze.IsEmpowered((uid, despoilerComp));
         charging.Target = msg.Target;
         charging.SpeedMultiplier = action.ChargingSpeedMultiplier;
@@ -166,65 +164,35 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         XenoDespoilerAcidBarrageActionComponent action,
         EntityCoordinates target)
     {
-        if (action.FireSound is { } sound)
-            _audio.PlayPredicted(sound, ent, ent);
+        var heldFor = _timing.CurTime - ent.Comp.StartedAt;
+        var chargeFrac = Math.Clamp(heldFor / action.MaxChargeTime, 0f, 1f);
 
-        // TODO RMC14 prediction and lag compensation
-        if (_net.IsClient)
-            return;
-
-        var heldFor = (float)(_timing.CurTime - ent.Comp.StartedAt).TotalSeconds;
-        var chargeFrac = Math.Clamp(heldFor / action.MaxChargeSeconds, 0f, 1f);
-
-        var count = (int)MathF.Round(MathHelper.Lerp(action.MinProjectiles, action.MaxProjectiles, chargeFrac));
-        count = Math.Clamp(count, action.MinProjectiles, action.MaxProjectiles);
+        var count = (int) Math.Max(action.MinProjectiles, Math.Round(chargeFrac) * action.MaxProjectiles);
         if (ent.Comp.Empowered)
             count += action.EmpowerBonusProjectiles;
 
-        var casterCoords = Transform(ent).Coordinates;
-        var casterMap = _xform.ToMapCoordinates(casterCoords);
-        var targetMap = _xform.ToMapCoordinates(target);
+        var projectiles = new List<EntityUid>();
+        _xenoProjectile.TryShoot(
+            ent,
+            target,
+            FixedPoint2.Zero,
+            action.ProjectileId,
+            action.FireSound,
+            count,
+            action.ScatterDegrees,
+            action.ProjectileSpeed,
+            projectiles: projectiles
+        );
 
-        Vector2 aimDir;
-        float baseAngle;
-        if (casterMap.MapId == targetMap.MapId &&
-            (targetMap.Position - casterMap.Position).LengthSquared() >= 0.0001f)
+        var scaleSpan = _random.NextFloat(action.MaxProjectileScale, action.MinProjectileScale);
+        foreach (var projectile in projectiles)
         {
-            var mapAim = targetMap.Position - casterMap.Position;
-            baseAngle = MathF.Atan2(mapAim.Y, mapAim.X);
-            aimDir = Vector2.Normalize(mapAim);
-        }
-        else
-        {
-            var fallback = Transform(ent).LocalRotation.ToWorldVec();
-            baseAngle = MathF.Atan2(fallback.Y, fallback.X);
-            aimDir = Vector2.Normalize(fallback);
-        }
+            if (!_projectileQuery.TryComp(projectile, out var projComp))
+                continue;
 
-        var spawnCoords = casterCoords.Offset(aimDir);
-        var scatterRad = MathHelper.DegreesToRadians(action.ScatterDegrees);
-        var scaleSpan = action.MaxProjectileScale - action.MinProjectileScale;
-
-        for (var i = 0; i < count; i++)
-        {
-            var angle = baseAngle + ((float)_random.NextDouble() * 2f - 1f) * scatterRad;
-            var unit = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
-            var rangeTiles = _random.Next(action.MinRangeTiles, action.MaxRangeTiles + 1);
-
-            var proj = Spawn(action.ProjectileId, spawnCoords);
-            _hive.SetSameHive(ent.Owner, proj);
-
-            if (_projectileQuery.TryComp(proj, out var projComp))
-            {
-                projComp.Shooter = ent;
-                projComp.LingeringAcidChance = action.LingeringAcidChance;
-                var scaleFactor = action.MinProjectileScale + (float)_random.NextDouble() * scaleSpan;
-                projComp.Scale = new Vector2(scaleFactor, scaleFactor);
-                Dirty(proj, projComp);
-            }
-
-            _rmcProjectile.SetMaxRange(proj, rangeTiles);
-            _gun.ShootProjectile(proj, unit * rangeTiles, Vector2.Zero, ent, ent, speed: action.ProjectileSpeed);
+            var scaleFactor = action.MinProjectileScale + (float)_random.NextDouble() * scaleSpan;
+            projComp.Scale = new Vector2(scaleFactor, scaleFactor);
+            Dirty(projectile, projComp);
         }
     }
 

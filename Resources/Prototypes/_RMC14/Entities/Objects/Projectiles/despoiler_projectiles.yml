@@ -1,5 +1,5 @@
 - type: entity
-  parent: BaseBullet
+  parent: XenoBaseProjectile
   id: RMCProjectileDespoilerAcidShot
   name: acid shot
   categories: [ HideSpawnMenu ]
@@ -19,12 +19,9 @@
   - type: XenoDespoilerAcidBarrageProjectile
     lingeringAcidChance: 0.25
     lingeringAcidProto: RMCEffectDespoilerLingeringAcid
-  - type: PointLight
-    enabled: true
-    radius: 1.2
-    color: "#83ff66"
-  - type: TimedDespawn
-    lifetime: 3
+  - type: ProjectileMaxRange
+    max: 7
+  - type: DeleteOnFixedDistanceStop
 
 - type: entity
   id: RMCEffectDespoilerLingeringAcid
@@ -40,13 +37,6 @@
     sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
     state: puddle
     drawdepth: BelowMobs
-  - type: PointLight
-    enabled: true
-    radius: 1
-    color: "#83ff66"
-  - type: XenoDespoilerLingeringAcid
-    minLifetime: 15
-    maxLifetime: 20
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -60,6 +50,12 @@
         - SlipLayer
         mask:
         - MobMask
+  - type: ResinSlowdownModifier # Equal to weak resin
+    outsiderSpeedModifier: 0.338
+    outsiderSpeedModifierArmor: 0.4856
+  - type: XenoDespoilerLingeringAcid
+    minLifetime: 15
+    maxLifetime: 20
 
 - type: entity
   id: RMCEffectDespoilerAcidSpray
@@ -75,10 +71,6 @@
     sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
     state: puddle
     drawdepth: BelowMobs
-  - type: PointLight
-    enabled: true
-    radius: 0.9
-    color: "#83ff66"
   - type: XenoDespoilerAcidSpray
     damage:
       types:
@@ -142,11 +134,5 @@
 #    state: bubbles
     drawdepth: BelowMobs
     noRot: true
-  - type: PointLight
-    enabled: true
-    radius: 1.6
-    softness: 1
-    energy: 1.2
-    color: "#83ff66"
   - type: TimedDespawn
     lifetime: 10
