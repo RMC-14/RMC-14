@@ -251,10 +251,6 @@ public sealed partial class DoAfterArgs
         NetUsed = entManager.GetNetEntity(Used);
     }
 
-    private DoAfterArgs(EntityManager entityManager)
-    {
-    }
-
     /// <summary>
     ///     Creates a new set of DoAfter arguments.
     /// </summary>
