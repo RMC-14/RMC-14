@@ -173,7 +173,6 @@ public sealed class RMCProjectileGrenadeSystem : EntitySystem
                 continue;
 
             remainingIndices.RemoveAt(i);
-            ent.Comp.UnspawnedCount--;
             ApplyDirectHit(ent, directHitTarget.Value, payloadUid, projectile, user, true, armorPiercing);
         }
     }
