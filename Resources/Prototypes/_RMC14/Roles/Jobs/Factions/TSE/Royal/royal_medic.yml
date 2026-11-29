@@ -86,5 +86,5 @@
   parent: CMJobIconBase
   id: RMCJobIconRoyalMedic
   icon:
-    sprite: _RMC14/Interface/JobIcons/TSE/rcm.rsi
+    sprite: _RMC14/Interface/job_icons/TSE/RCM/standard.rsi
     state: rcm_medic

@@ -282,7 +282,7 @@
     canSupplyDrop: false
     group: Royal Marines
     leaderIcon:
-      sprite: _RMC14/Interface/JobIcons/TSE/rcm.rsi
+      sprite: _RMC14/Interface/job_icons/TSE/RCM/standard.rsi
       state: rcm_teamleader
   - type: Tag
     tags:
@@ -313,7 +313,7 @@
     canSupplyDrop: false
     group: Whiskey Troop
     leaderIcon:
-      sprite: _RMC14/Interface/JobIcons/TSE/rcm.rsi
+      sprite: _RMC14/Interface/job_icons/TSE/RCM/pve.rsi
       state: rcm_troopleader_pve
   - type: Tag
     tags:
@@ -344,7 +344,7 @@
     canSupplyDrop: false
     group: Paramarine
     leaderIcon:
-      sprite: _RMC14/Interface/JobIcons/TSE/rcm.rsi
+      sprite: _RMC14/Interface/job_icons/TSE/RCM/para.rsi
       state: para_squadleader
   - type: Tag
     tags:

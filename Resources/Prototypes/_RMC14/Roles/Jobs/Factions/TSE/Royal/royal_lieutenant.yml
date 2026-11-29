@@ -26,7 +26,7 @@
     - type: ViewIntelObjectives
     - type: SquadLeader
       icon:
-       sprite: _RMC14/Interface/JobIcons/TSE/rcm.rsi
+       sprite: _RMC14/Interface/job_icons/TSE/RCM/standard.rsi
        state: rcm_lt
     - type: RMCTrackable
     - type: JobPrefix
@@ -70,5 +70,5 @@
   parent: CMJobIconBase
   id: RMCJobIconRoyalLieutenant
   icon:
-    sprite: _RMC14/Interface/JobIcons/TSE/rcm.rsi
+    sprite: _RMC14/Interface/job_icons/TSE/RCM/standard.rsi
     state: rcm_lt

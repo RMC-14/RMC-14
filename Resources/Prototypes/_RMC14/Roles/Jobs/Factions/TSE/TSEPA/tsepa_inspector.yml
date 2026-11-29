@@ -72,5 +72,5 @@
   parent: CMJobIconBase
   id: RMCJobIconTSEPAInspector
   icon:
-    sprite: _RMC14/Interface/JobIcons/TSE/pa.rsi
+    sprite: _RMC14/Interface/job_icons/TSE/pa.rsi
     state: pa_inspector

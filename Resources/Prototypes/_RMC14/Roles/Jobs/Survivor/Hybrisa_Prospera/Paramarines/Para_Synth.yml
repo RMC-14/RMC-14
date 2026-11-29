@@ -67,5 +67,5 @@
   parent: CMJobIconBase
   id: RMCJobIconParaSupportSynthetic
   icon:
-    sprite: _RMC14/Interface/JobIcons/TSE/rcm.rsi
+    sprite: _RMC14/Interface/job_icons/TSE/RCM/para.rsi
     state: para_synth

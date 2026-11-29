@@ -85,5 +85,5 @@
   parent: CMJobIconBase
   id: RMCJobIconRoyalMedicPVE
   icon:
-    sprite: _RMC14/Interface/JobIcons/TSE/rcm.rsi
+    sprite: _RMC14/Interface/job_icons/TSE/RCM/pve.rsi
     state: rcm_medic_pve

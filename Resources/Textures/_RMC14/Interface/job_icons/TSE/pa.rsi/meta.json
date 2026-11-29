@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "pa_[role] states taken from https://github.com/cmss13-devs/cmss13/blob/master/icons/mob/hud/factions/twe.dmi and modified in design by @TadJohnson00 (GitHub).",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+    "states": [
+        {
+            "name": "pa_constable"
+        },
+        {
+            "name": "pa_inspector"
+        },
+        {
+            "name": "pa_marksman"
+        },
+        {
+            "name": "pa_seniorconstable"
+        },
+        {
+            "name": "pa_synth"
+        }
+    ]
+}

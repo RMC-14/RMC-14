@@ -80,5 +80,5 @@
   parent: CMJobIconBase
   id: RMCJobIconRoyalScoutSniperPVE
   icon:
-    sprite: _RMC14/Interface/JobIcons/TSE/rcm.rsi
+    sprite: _RMC14/Interface/job_icons/TSE/RCM/pve.rsi
     state: rcm_marksman_pve
