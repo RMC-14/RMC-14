@@ -796,6 +796,9 @@
     whitelist:
       components:
       - CassetteTape
+  - type: Tag
+    tags:
+    - HelmetAccessory
 
 # Drum Pouch
 - type: entity

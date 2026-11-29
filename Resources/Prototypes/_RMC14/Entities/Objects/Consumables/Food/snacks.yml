@@ -344,6 +344,10 @@
       - id: RMCFoodSnackBurrito
     sound:
       path: /Audio/Effects/unwrap.ogg
+  - type: Tag
+    tags:
+    - FoodSnack
+    - HelmetAccessory
 
 
 - type: entity
@@ -368,6 +372,11 @@
           Quantity: 5
         - ReagentId: Protein
           Quantity: 5
+  - type: Tag
+    tags:
+    - FoodSnack
+    - HelmetAccessory
+
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -426,6 +435,10 @@
     - id: RMCFoodSnackSamosa
     sound:
       path: /Audio/Effects/unwrap.ogg
+  - type: Tag
+    tags:
+    - FoodSnack
+    - HelmetAccessory
 
 - type: entity
   parent: RMCFoodSnackBase

@@ -23,14 +23,10 @@
         components:
         - RMCFlask
         - CMScalpel
-        - CassettePlayer
-        - CassetteTape
+        - InjectableSolution
+        - ExpendableLight
         tags:
-        #       - TODO RMC14 cards
-        - Slice
-        #       - TODO RMC14 glasses (eyewear)
         - Pen
-        - Crayon
         - RMCHandful
         - Flashlight
         - Brutepack
@@ -38,6 +34,7 @@
         - CMAutoInjector
         - PillPacket
         - Syringe
+        - Dropper
         - Pill
   - type: ContainerContainer
     containers:
@@ -78,10 +75,12 @@
       - HelmetAccessory
       - CassettePlayer
       - CassetteTape
+      - PlayingCard
+      - PlayingCardHand
+      - PlayingCardDeck
       tags:
       - CigPack
       - Cigarette
-      #      - TODO RMC14 cards
       - Slice
       #      - TODO RMC14 glasses (eyewear)
       - Pen
