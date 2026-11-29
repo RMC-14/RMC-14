@@ -40,7 +40,6 @@ public sealed class XenoLungeSystem : EntitySystem
     [Dependency] private readonly ThrownItemSystem _thrownItem = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly PullingSystem _pulling = default!;
     [Dependency] private readonly StatusEffectsSystem _statusEffects = default!;
     [Dependency] private readonly SharedStunSystem _stun = default!;
@@ -67,12 +66,13 @@ public sealed class XenoLungeSystem : EntitySystem
         SubscribeLocalEvent<XenoLungeComponent, MeleeAttackAttemptEvent>(OnAttackAttempt);
 
         SubscribeLocalEvent<XenoActiveLungeComponent, ThrowDoHitEvent>(OnXenoLungeHit);
-        SubscribeLocalEvent<XenoActiveLungeComponent, PreventCollideEvent>(OnXenoLungePreventCollide);
+        SubscribeLocalEvent<XenoActiveLungeComponent, PreventCollideEvent>(OnXenoLungePreventCollisionWithUnbarbedBarricade);
         SubscribeLocalEvent<XenoActiveLungeComponent, LandEvent>(OnXenoLungeLand);
 
         SubscribeLocalEvent<RMCLungeProtectionComponent, XenoLungeHitAttempt>(OnXenoLungeHitAttempt);
 
         SubscribeLocalEvent<XenoLungeStunnedComponent, PullStoppedMessage>(OnXenoLungeStunnedPullStopped);
+        SubscribeLocalEvent<XenoLungeBarbedKnockbackEvent>(XenoLungeBarbedKnockbackEvent);
     }
 
     private void OnPredictedHit(XenoLungePredictedHitEvent msg, EntitySessionEventArgs args)
@@ -216,7 +216,7 @@ public sealed class XenoLungeSystem : EntitySystem
         ApplyLungeHitEffects(xeno.AsNullable(), args.Target, true);
     }
 
-    private void OnXenoLungePreventCollide(Entity<XenoActiveLungeComponent> xeno, ref PreventCollideEvent args)
+    private void OnXenoLungePreventCollisionWithUnbarbedBarricade(Entity<XenoActiveLungeComponent> xeno, ref PreventCollideEvent args)
     {
         if (args.Cancelled ||
             !HasComp<BarricadeComponent>(args.OtherEntity))
@@ -276,10 +276,7 @@ public sealed class XenoLungeSystem : EntitySystem
         RaiseLocalEvent(targetId, ref ev);
 
         if (ev.Cancelled)
-        {
-            StopLunge(xeno);
             return true;
-        }
 
         if (!_xeno.CanAbilityAttackTarget(xeno, targetId) ||
             (_size.TryGetSize(targetId, out var size) && size >= RMCSizes.Big) ||
@@ -315,6 +312,8 @@ public sealed class XenoLungeSystem : EntitySystem
             }
         }
 
+        StopLunge(xeno);
+
         _transform.SetMapCoordinates(targetId, xeno.Comp.TargetCoordinates);
 
         // Fixes lunges done when hugging a wall that would otherwise not move you
@@ -329,15 +328,9 @@ public sealed class XenoLungeSystem : EntitySystem
         }
 
         xeno.Comp.AllowPullThroughBarbedBarricade = true;
-        try
-        {
-            _pulling.TryStartPull(xeno, targetId);
-        }
-        finally
-        {
-            xeno.Comp.AllowPullThroughBarbedBarricade = false;
-        }
-
+        _pulling.TryStartPull(xeno, targetId);
+        xeno.Comp.AllowPullThroughBarbedBarricade = false;
+        Dirty(xeno);
         StopLunge(xeno);
         return true;
 
@@ -377,11 +370,7 @@ public sealed class XenoLungeSystem : EntitySystem
         if (!TryComp(args.Lunging, out XenoActiveLungeComponent? lunging))
             return;
 
-        if (HasComp<BarricadeComponent>(ent) &&
-            (!TryComp(ent, out BarbedComponent? barbed) || !barbed.IsBarbed))
-        {
-            return;
-        }
+        lunging.AllowPullThroughBarbedBarricade = false;
 
         _stun.TryParalyze(args.Lunging, ent.Comp.StunDuration, true);
 
@@ -390,19 +379,8 @@ public sealed class XenoLungeSystem : EntitySystem
 
         if (lunging.BarbedBarricadeStopPosition != null)
         {
-            var coordinates = _transform.GetMapCoordinates(args.Lunging);
-            var lungingUid = args.Lunging;
-            var displacement = lunging.BarbedBarricadeStopPosition.Value.Position - _transform.GetMapCoordinates(lungingUid).Position;
-            Timer.Spawn(TimeSpan.FromMilliseconds(50), () =>
-            {
-                _throwing.TryThrow(
-                    lungingUid,
-                    displacement,
-                    30,
-                    animated: false,
-                    compensateFriction: true
-                );
-            });
+            QueueLocalEvent(new XenoLungeBarbedKnockbackEvent(args.Lunging, lunging.BarbedBarricadeStopPosition.Value));
+            StopLunge(args.Lunging);
         }
         else
         {
@@ -411,18 +389,14 @@ public sealed class XenoLungeSystem : EntitySystem
 
         var selfMessage = Loc.GetString("rmc-obstacle-slam-self", ("object", Identity.Name(ent, EntityManager, args.Lunging)));
         _popup.PopupClient(selfMessage, args.Lunging, args.Lunging, PopupType.MediumCaution);
-
-        var others = Filter.PvsExcept(args.Lunging).Recipients;
-        foreach (var other in others)
-        {
-            if (other.AttachedEntity is not { } otherEnt)
-                continue;
-
-            var othersMessage = Loc.GetString("rmc-obstacle-slam-others", ("ent", Identity.Name(args.Lunging, EntityManager, otherEnt)), ("object", Identity.Name(ent, EntityManager, otherEnt)));
-            _popup.PopupEntity(othersMessage, args.Lunging, otherEnt, PopupType.MediumCaution);
-        }
-
         args.Cancelled = true;
+    }
+
+    private void XenoLungeBarbedKnockbackEvent(XenoLungeBarbedKnockbackEvent args)
+    {
+        var coordinates = _transform.GetMapCoordinates(args.Lunging);
+        var displacement = args.StopPosition.Position - coordinates.Position;
+        _throwing.TryThrow(args.Lunging, displacement, 30, animated: false, compensateFriction: true);
     }
 
     private void StopLunge(EntityUid lunging)
@@ -474,3 +448,15 @@ public sealed class XenoLungeSystem : EntitySystem
 
 [ByRefEvent]
 public record struct XenoLungeHitAttempt(EntityUid Lunging, bool Cancelled = false);
+
+public sealed class XenoLungeBarbedKnockbackEvent : EntityEventArgs
+{
+    public EntityUid Lunging { get; }
+    public MapCoordinates StopPosition { get; }
+
+    public XenoLungeBarbedKnockbackEvent(EntityUid lunging, MapCoordinates stopPosition)
+    {
+        Lunging = lunging;
+        StopPosition = stopPosition;
+    }
+}
