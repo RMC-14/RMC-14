@@ -20,13 +20,28 @@
       "name": "door_open"
     },
     {
+      "name": "heartbeat"
+    },
+    {
       "name": "home"
+    },
+    {
+      "name": "id_card"
     },
     {
       "name": "map"
     },
     {
+      "name": "medal"
+    },
+    {
       "name": "paper_plane"
+    },
+    {
+      "name": "users"
+    },
+    {
+      "name": "warning"
     }
   ]
 }

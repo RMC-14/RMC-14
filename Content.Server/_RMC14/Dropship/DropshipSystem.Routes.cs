@@ -298,6 +298,12 @@ public sealed partial class DropshipSystem
             return false;
         }
 
+        if (!CanPlayerLaunchToDestination(computer, destination, out reason) ||
+            !CanUseDestinationForShuttle(computer, destination, out reason))
+        {
+            return false;
+        }
+
         if (!requireLaunchReady)
         {
             reason = string.Empty;

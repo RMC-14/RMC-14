@@ -499,6 +499,9 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<float> RMCOverwatchConsoleUpdateEverySeconds =
         CVarDef.Create("rmc.overwatch_console_update_every_seconds", 0.5f, CVar.REPLICATED | CVar.SERVER);
 
+    public static readonly CVarDef<float> RMCGroundsideOperationsGeneralQuartersCooldownMinutes =
+        CVarDef.Create("rmc.groundside_operations_general_quarters_cooldown_minutes", 10f, CVar.REPLICATED | CVar.SERVER);
+
     /// <summary>
     ///     If the amount of resin constructs divided by the amount of buildable tiles in an area is higher than this value, the
     ///     plasma cost of new constructs in the area is increased.
@@ -548,6 +551,12 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<int> RMCDistressXenosMinimum =
         CVarDef.Create("rmc.distress_xenos_minimum", 4, CVar.REPLICATED | CVar.SERVER);
 
+    public static readonly CVarDef<float> RMCERTConsoleAutoResolveDelaySeconds =
+        CVarDef.Create("rmc.ert_console_auto_resolve_delay_seconds", 60f, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<float> RMCERTConsoleAutoApproveChance =
+        CVarDef.Create("rmc.ert_console_auto_approve_chance", 0.45f, CVar.SERVER | CVar.SERVERONLY);
+
     public static readonly CVarDef<bool> RMCDistressDisableAutoEnd =
         CVarDef.Create("rmc.distress_disable_auto_end", false, CVar.SERVER | CVar.SERVERONLY);
 
@@ -596,6 +605,12 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<bool> RMCChatSquadColorMode =
         CVarDef.Create("rmc.chat_squad_color_mode", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<bool> RMCCrtThemeEnabled =
+        CVarDef.Create("rmc.crt_theme_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCCrtEffectsEnabled =
+        CVarDef.Create("rmc.crt_effects_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<bool> RMCXenoAbilityPreviews =
         CVarDef.Create("rmc.xeno_ability_previews", true, CVar.CLIENTONLY | CVar.ARCHIVE);
     public static readonly CVarDef<bool> RMCMarineEquipmentPreviews =
@@ -603,6 +618,12 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<int> RMCNightVisionColor =
         CVarDef.Create("rmc.night_vision_color", (int) NightVisionColor.Green, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCTacticalMapXenoClickWatch =
+        CVarDef.Create("rmc.tactical_map_xeno_click_watch", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCTacticalMapGhostClickTeleport =
+        CVarDef.Create("rmc.tactical_map_ghost_click_teleport", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<int> RMCXenoDefaultNightVision =
         CVarDef.Create("rmc.xeno_default_night_vision", (int) NightVisionState.Half, CVar.CLIENT | CVar.ARCHIVE | CVar.REPLICATED);
@@ -726,12 +747,6 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<bool> RMCGhostPropCalling =
         CVarDef.Create("rmc.ghost_prop_calling", false, CVar.SERVER | CVar.SERVERONLY);
 
-    public static readonly CVarDef<bool> RMCCrtThemeEnabled =
-        CVarDef.Create("rmc.crt_theme_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
-
-    public static readonly CVarDef<bool> RMCCrtEffectsEnabled =
-        CVarDef.Create("rmc.crt_effects_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
-
     public static readonly CVarDef<float> BurrowedLarvaHiveCoreInvincibilityTimeSeconds =
         CVarDef.Create("rmc.burrowed_larva_hive_core_invincibility_time_seconds", 1f, CVar.REPLICATED | CVar.SERVER);
 
@@ -740,7 +755,6 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<float> BurrowedLarvaFallbackInvincibilityTimeSeconds =
         CVarDef.Create("rmc.burrowed_larva_fallback_invincibility_time_seconds", 5f, CVar.REPLICATED | CVar.SERVER);
-
     /// <summary>
     /// How many entities to damage/delete per tick after nukemap/scuttle.
     /// </summary>

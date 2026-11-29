@@ -89,7 +89,9 @@ public sealed partial class DropshipSystem
 
     private void OnDropshipNavigationAutopilotDisableMsg(Entity<DropshipNavigationComputerComponent> ent, ref DropshipNavigationAutopilotDisableMsg args)
     {
-        if (!TryGetGridDropship(ent, out var dropship) ||
+        if (!ent.Comp.ShowAutopilotControls ||
+            !CanUseNavigationConsole(ent, args.Actor) ||
+            !TryGetGridDropship(ent, out var dropship) ||
             !TryComp(dropship, out DropshipAutopilotComponent? autopilot))
         {
             return;
@@ -102,7 +104,7 @@ public sealed partial class DropshipSystem
 
     private void OnDropshipRemoteLaunchMsg(Entity<DropshipRemoteControlConsoleComponent> console, ref DropshipRemoteLaunchMsg args)
     {
-        if (!_ui.IsUiOpen(console.Owner, DropshipRemoteControlUiKey.Key, args.Actor))
+        if (!CanUseDropshipConsole(console, DropshipRemoteControlUiKey.Key, args.Actor))
             return;
 
         if (!TryGetAutopilotDropship(args.Computer, out var computer, out var dropship))
@@ -139,7 +141,7 @@ public sealed partial class DropshipSystem
 
     private void OnDropshipRemoteAutopilotConfigureMsg(Entity<DropshipRemoteControlConsoleComponent> console, ref DropshipRemoteAutopilotConfigureMsg args)
     {
-        if (!_ui.IsUiOpen(console.Owner, DropshipRemoteControlUiKey.Key, args.Actor))
+        if (!CanUseDropshipConsole(console, DropshipRemoteControlUiKey.Key, args.Actor))
             return;
 
         if (!TryGetAutopilotDropship(args.Computer, out var computer, out var dropship))
@@ -226,7 +228,7 @@ public sealed partial class DropshipSystem
 
     private void OnDropshipRemoteAutopilotDisableMsg(Entity<DropshipRemoteControlConsoleComponent> console, ref DropshipRemoteAutopilotDisableMsg args)
     {
-        if (!_ui.IsUiOpen(console.Owner, DropshipRemoteControlUiKey.Key, args.Actor))
+        if (!CanUseDropshipConsole(console, DropshipRemoteControlUiKey.Key, args.Actor))
             return;
 
         if (!TryGetAutopilotDropship(args.Computer, out var computer, out var dropship))
@@ -241,7 +243,7 @@ public sealed partial class DropshipSystem
 
     private void OnDropshipRemoteAutopilotLaunchNowMsg(Entity<DropshipRemoteControlConsoleComponent> console, ref DropshipRemoteAutopilotLaunchNowMsg args)
     {
-        if (!_ui.IsUiOpen(console.Owner, DropshipRemoteControlUiKey.Key, args.Actor))
+        if (!CanUseDropshipConsole(console, DropshipRemoteControlUiKey.Key, args.Actor))
             return;
 
         if (!TryGetAutopilotDropship(args.Computer, out var computer, out var dropship) ||
@@ -277,7 +279,7 @@ public sealed partial class DropshipSystem
 
     private void OnDropshipRemoteAutopilotRecallNowMsg(Entity<DropshipRemoteControlConsoleComponent> console, ref DropshipRemoteAutopilotRecallNowMsg args)
     {
-        if (!_ui.IsUiOpen(console.Owner, DropshipRemoteControlUiKey.Key, args.Actor))
+        if (!CanUseDropshipConsole(console, DropshipRemoteControlUiKey.Key, args.Actor))
             return;
 
         if (!TryGetAutopilotDropship(args.Computer, out var computer, out var dropship) ||
