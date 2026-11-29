@@ -29,7 +29,7 @@
         sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
         state: synth
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
         state: background_para
     - type: AssignSquad
       squad: SquadPara
