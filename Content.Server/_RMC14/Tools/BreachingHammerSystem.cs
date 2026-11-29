@@ -9,6 +9,8 @@ using Content.Shared.Tag;
 using Robust.Shared.Prototypes;
 using Content.Server.Destructible;
 using Content.Shared.Popups;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Audio;
 
 namespace Content.Server._RMC14.Tools;
 // TODO:
@@ -20,6 +22,7 @@ public sealed class BreachingHammerSystem : EntitySystem
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
 
     public override void Initialize()
     {
@@ -57,6 +60,7 @@ public sealed class BreachingHammerSystem : EntitySystem
                 CancelDuplicate = true,
                 DuplicateCondition = DuplicateConditions.SameTool,
             };
+            _audio.PlayPvs(hammer.Comp.DomolishSound, hammer.Owner, AudioParams.Default.WithMaxDistance(5).WithVolume(3f));
             _doAfter.TryStartDoAfter(doAfter);
         }
 
@@ -74,6 +78,7 @@ public sealed class BreachingHammerSystem : EntitySystem
                 CancelDuplicate = true,
                 DuplicateCondition = DuplicateConditions.SameTool,
             };
+            _audio.PlayPvs(hammer.Comp.DomolishSound, hammer.Owner, AudioParams.Default.WithMaxDistance(5).WithVolume(3f));
             _doAfter.TryStartDoAfter(doAfter);
         }
     }

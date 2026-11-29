@@ -117,7 +117,7 @@
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13"
   source: "https://github.com/cmss13-devs/cmss13/blob/5c1988f325c6bfa936cb697fc79bb93c5df53852/sound/effects/pop.ogg"
-  
+
 - files: ["incoming_rocket.ogg", "incoming_rocket_alt.ogg"]
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13. Length modified by kleinerstation13 (Github)"
@@ -132,3 +132,8 @@
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13"
   source: "https://github.com/cmss13-devs/cmss13/blob/f242a77be479b966217d6a33609ccafdd9ed2dca/sound/effects/heart_beat_short.ogg"
+
+- files: ["hammerhit1.ogg"]
+  license: "CC-BY-SA-4.0"
+  copyright: "Modified synthpunch1.ogg from cmss13"
+  source: "stuff3541 in github, @stuff_3541 in discord"
