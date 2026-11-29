@@ -280,8 +280,6 @@ public abstract class SharedXenoHealSystem : EntitySystem
         }
 
 
-        _flammable.Extinguish(target);
-
         FixedPoint2? targetCriticalThreshold = _mobThreshold.TryGetThresholdForState(target, MobState.Critical, out var critThres, targetThresholdsComp) ? critThres : null;
 
         FixedPoint2? userCritThreshold = _mobThreshold.TryGetIncapThreshold(target, out var healerCritThres, userThresholdsComp) ? healerCritThres : null;
@@ -298,6 +296,8 @@ public abstract class SharedXenoHealSystem : EntitySystem
 
         if (remainingHealth <= 0)
             return;
+
+        _flammable.Extinguish(target);
 
         SacrificialHealShout(ent);
         _xenoAnnounce.AnnounceSameHive(ent.Owner, Loc.GetString("rmc-xeno-sacrifice-heal-target-announcement", ("healer_xeno", ent), ("target_xeno", target)), popup:PopupType.Large);
