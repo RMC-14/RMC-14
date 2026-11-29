@@ -1,4 +1,3 @@
-
 import argparse
 
 from .analysis.compare import CM_DAMAGE_SCALE, RMC_DAMAGE_SCALE

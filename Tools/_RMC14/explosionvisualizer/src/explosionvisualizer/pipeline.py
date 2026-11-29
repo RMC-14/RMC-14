@@ -1,4 +1,3 @@
-
 from explosionvisualizer.simulation.cm import (
     FalloffShape,
     cell_explosion,

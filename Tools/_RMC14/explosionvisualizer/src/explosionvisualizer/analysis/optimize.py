@@ -1,4 +1,3 @@
-
 from itertools import product
 
 from explosionvisualizer.analysis.compare import (
