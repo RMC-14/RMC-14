@@ -1,13 +1,4 @@
 ﻿Entries:
-- author: DrSmugleaf
-  changes:
-  - message: Fixed rounds not ending automatically.
-    type: Fix
-  - message: Fixed landing zone UN-577 spaceborne gauss turrets blocking vehicles.
-    type: Fix
-  id: 3491
-  time: '2026-07-03T22:59:26.582900+00:00'
-  url: null
 - author: kleinerstation13
   changes:
   - message: Renamed the HG 37-12 to Model 12
@@ -4358,5 +4349,32 @@
   id: 3990
   time: '2026-11-28T23:57:07.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/9122
+- author: GrigoriyGalintano
+  changes:
+  - message: The Groundside Operations Console now provides command, emergency, Primary
+      LZ, High Command, medal, Overwatch, and orbital cannon status functions through
+      a dedicated interface.
+    type: Add
+  - message: Command staff can use paired Keycard Authentication Devices to engage
+      or disengage the global orbital bombardment safety.
+    type: Add
+  - message: The Command Tablet now has a dedicated interface for announcements, medals,
+      the Tactical Map, and evacuation controls.
+    type: Tweak
+  - message: Overwatch can now send a private announcement to the selected squad's
+      Squad Leader.
+    type: Tweak
+  - message: Added Accessibility settings for disabling CRT visual effects or switching
+      CRT interfaces to the standard Nano theme.
+    type: Tweak
+  - message: Official Squad Leaders now automatically replace temporary Acting Squad
+      Leaders when spawning or returning from cryostorage.
+    type: Fix
+  - message: Improved Overwatch validation, state synchronization, and role summary
+      localization.
+    type: Fix
+  id: 3991
+  time: '2026-11-29T02:45:23.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10519
 Name: RMC14
 Order: -1
