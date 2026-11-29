@@ -65,7 +65,7 @@ public sealed partial class MutinyRuleSystem : GameRuleSystem<MutinyRuleComponen
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
-        SubscribeLocalEvent<MindComponent, MindGotAddedEvent>(OnMindGotAdded);
+        SubscribeLocalEvent<MarineComponent, MindAddedMessage>(OnMarineMindAdded);
         SubscribeLocalEvent<MutinyMindComponent, MindGotRemovedEvent>(OnMindGotRemoved);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
     }

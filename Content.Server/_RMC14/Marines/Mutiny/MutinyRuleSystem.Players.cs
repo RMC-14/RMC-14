@@ -1,6 +1,6 @@
 using System.Linq;
+using Content.Shared._RMC14.Marines;
 using Content.Shared.GameTicking;
-using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Robust.Shared.Player;
 
@@ -38,9 +38,9 @@ public sealed partial class MutinyRuleSystem
         }
     }
 
-    private void OnMindGotAdded(Entity<MindComponent> mind, ref MindGotAddedEvent args)
+    private void OnMarineMindAdded(Entity<MarineComponent> body, ref MindAddedMessage args)
     {
-        HandleBodyAvailable(args.Container.Owner);
+        HandleBodyAvailable(body);
     }
 
     private void OnMindGotRemoved(Entity<MutinyMindComponent> mind, ref MindGotRemovedEvent args)

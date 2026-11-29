@@ -1564,6 +1564,7 @@ CMIV: RMCIVStand
 
 # 2026-11-09
 RMCSpawnerCorpseUNMCMilitaryPoliceRandom: RMCSpawnerCorpseUNMCVeteranRiflemanRandom
+LockerAtmospherics: RMCLockerEngineerAtmos
 
 # 2026-11-20
 WeaponSMGMP5: RMCWeaponSMGPCAC5A4
@@ -1588,3 +1589,6 @@ RMCAttachmentM16StockCollapsible: RMCAttachmentCR16StockCollapsible
 RMCCartridgeRifleM16: RMCCartridgeRifleCR16
 
 RMCSpawnPointSurvivorHalcyonDynamicsLiaison: RMCSpawnPointSurvivorHalcyonLiaison
+
+#2026-11-28
+RMCCalendarTWE: RMCCalendarTSE
