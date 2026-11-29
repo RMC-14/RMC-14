@@ -23,10 +23,10 @@
     landingTags: [ mainship ]
     roles:
     - id: teamlead
-      name: rmc-ert-role-tse-teamlead
-      job: CMRoyalMarinesTeamlead
+      name: rmc-ert-role-tse-teamleader
+      job: CMRoyalMarinesTeamLeader
       ghostRoleEntityPool:
-      - entity: RMCRandomHumanoidRoyalMarinesTeamlead
+      - entity: RMCRandomHumanoidRoyalMarinesTeamLeader
         weight: 100
       min: 1
       max: 1
