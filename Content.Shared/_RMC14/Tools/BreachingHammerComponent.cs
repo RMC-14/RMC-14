@@ -15,7 +15,4 @@ public sealed partial class BreachingHammerComponent : Component
 
     [DataField]
     public string WallPopupStart = "breaching-hammer-start";
-
-    [DataField]
-    public string WallPopupEnd = "breaching-hammer-end";
 }
