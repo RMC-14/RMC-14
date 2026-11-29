@@ -17,8 +17,6 @@
         Piercing: 0
     deleteOnCollide: true
   - type: XenoDespoilerAcidBarrageProjectile
-    lingeringAcidChance: 0.25
-    lingeringAcidProto: RMCEffectDespoilerLingeringAcid
   - type: ProjectileMaxRange
     max: 7
   - type: DeleteOnFixedDistanceStop
@@ -54,8 +52,6 @@
     outsiderSpeedModifier: 0.338
     outsiderSpeedModifierArmor: 0.4856
   - type: XenoDespoilerLingeringAcid
-    minLifetime: 15
-    maxLifetime: 20
 
 - type: entity
   id: RMCEffectDespoilerAcidSpray

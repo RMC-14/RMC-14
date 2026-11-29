@@ -35,5 +35,5 @@ public sealed partial class XenoDespoilerOozingWoundsActionComponent : Component
     public EntProtoId<XenoDespoilerLingeringAcidComponent> LingeringAcidProto = "RMCEffectDespoilerLingeringAcid";
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier? CastSound;
+    public SoundSpecifier? CastSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/acid_sizzle3.ogg");
 }

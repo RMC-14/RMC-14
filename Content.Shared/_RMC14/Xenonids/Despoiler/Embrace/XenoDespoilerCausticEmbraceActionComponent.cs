@@ -44,5 +44,5 @@ public sealed partial class XenoDespoilerCausticEmbraceActionComponent : Compone
     public EntProtoId<XenoDespoilerLingeringAcidComponent> LingeringAcidProto = "RMCEffectDespoilerLingeringAcid";
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier? PounceSound;
+    public SoundSpecifier? PounceSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/alien_roar1.ogg");
 }

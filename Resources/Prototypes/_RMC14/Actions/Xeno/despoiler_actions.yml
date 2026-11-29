@@ -39,20 +39,6 @@
   - type: WorldTargetAction
     event: !type:XenoDespoilerCausticEmbraceActionEvent
   - type: XenoDespoilerCausticEmbraceAction
-    normalRange: 1
-    empoweredRange: 5
-    splashDamage:
-      types:
-        Heat: 30
-    empoweredDamage:
-      types:
-        Heat: 30
-    lingeringAcidChance: 0.3
-    empoweredWeakenDuration: 1
-    telegraphProto: RMCEffectDespoilerCausticTelegraph
-    lingeringAcidProto: RMCEffectDespoilerLingeringAcid
-    pounceSound:
-      path: /Audio/_RMC14/Xeno/alien_roar1.ogg
   - type: XenoActionPlasma
     cost: 100
 
@@ -70,17 +56,6 @@
   - type: InstantAction
     event: !type:XenoDespoilerOozingWoundsActionEvent
   - type: XenoDespoilerOozingWoundsAction
-    baseRadius: 1
-    severityHpThreshold1: 0.7
-    severityHpThreshold2: 0.3
-    lingeringAcidChance: 0.2
-    distanceDelayPerTile: 0.2
-    telegraphProto: RMCEffectDespoilerOozingTelegraph
-    acidSprayProto: RMCEffectDespoilerAcidSpray
-    acidSprayEmpoweredProto: RMCEffectDespoilerAcidSprayEmpowered
-    lingeringAcidProto: RMCEffectDespoilerLingeringAcid
-    castSound:
-      path: /Audio/_RMC14/Xeno/acid_sizzle3.ogg
   - type: XenoActionPlasma
     cost: 100
 
