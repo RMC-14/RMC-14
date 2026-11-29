@@ -11,7 +11,7 @@
   joinNotifyCrew: false
   accessGroups:
   - RMCWeYa
-  spawnMenuRoleName: WEYA PMC Synthetic
+  spawnMenuRoleName: We-Ya PMC Synthetic
   special:
   - !type:AddComponentSpecial
     components:
@@ -32,10 +32,10 @@
         - RMCSquadPMC
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
         state: pmc_syn
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_pmc
   hidden: true
 
