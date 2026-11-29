@@ -393,11 +393,15 @@
     reagentWhitelist:
     - RMCNapalmUT
     - WeldingFuel
+  - type: RMCFlamerReagentOverride
+    intensity: 30
+    duration: 20
+    range: 6
+    reagent: RMCNapalmUT
   - type: RemoveComponents # no intense mode
     components:
     - type: UniqueAction
     - type: RMCFlamerIntenseMode
-    - type: RMCFlamerReagentOverride
 
 - type: entity
   parent: RMCAttachmentMiniFlamethrowerAdvanced
