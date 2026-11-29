@@ -265,33 +265,28 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         if (!TryComp(user, out SkillsComponent? skills))
             return 0;
 
-        if (!_skills.SkillNames.TryGetValue(SurgerySkill, out var surgerySkill))
-            return 0;
-
         Entity<SkillsComponent?> userSkills = (user, skills);
-        var skillLevel = _skills.GetSkill(userSkills, surgerySkill);
+        var skillLevel = _skills.GetSkill(userSkills, SurgerySkill);
         return skillLevel switch
         {
-            <= 0 => 0,
-            1 => 1,
-            _ => 3,
+            >= 3 => 3,
+            2 => 1,
+            _ => 0,
         };
     }
 
     private float GetSkillSpeedMultiplier(EntityUid user)
     {
-        if (!TryComp(user, out SkillsComponent? skills) ||
-            !_skills.SkillNames.TryGetValue(SurgerySkill, out var surgerySkill))
-        {
-            return 1.2f;
-        }
+        if (!TryComp(user, out SkillsComponent? skills))
+            return 1f;
 
         Entity<SkillsComponent?> userSkills = (user, skills);
-        var skillLevel = _skills.GetSkill(userSkills, surgerySkill);
+        var skillLevel = _skills.GetSkill(userSkills, SurgerySkill);
         return skillLevel switch
         {
-            <= 0 => 1.2f,
-            1 => 1f,
+            <= 0 => 1f,
+            1 => 1.2f,
+            2 => 1f,
             _ => 0.6f,
         };
     }

@@ -28,6 +28,7 @@
   description: Retracts stuff.
   components:
   - type: RMCSurgeryToolRetractor
+    quality: RMCSurgeryToolQualityIdeal
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/retractor.rsi
     state: retractor
@@ -57,6 +58,7 @@
   description: You think you have seen this before.
   components:
   - type: RMCSurgeryToolHemostat
+    quality: RMCSurgeryToolQualityIdeal
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/hemostat.rsi
     state: hemostat
@@ -86,6 +88,7 @@
   description: This stops bleeding.
   components:
   - type: RMCSurgeryToolCautery
+    quality: RMCSurgeryToolQualityIdeal
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/cautery.rsi
     state: cautery
@@ -122,6 +125,7 @@
   description: You can drill using this item. You dig?
   components:
   - type: RMCSurgeryToolDrill
+    quality: RMCSurgeryToolQualityIdeal
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/drill.rsi
     state: drill
@@ -159,6 +163,7 @@
   description: Cut, cut, and once more cut.
   components:
   - type: RMCSurgeryToolScalpel
+    quality: RMCSurgeryToolQualityIdeal
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/scalpel.rsi
     state: scalpel
@@ -206,7 +211,9 @@
   description: A scalpel augmented with a directed laser, for controlling bleeding as the incision is made. Also functions as a cautery. This one looks like an unreliable early model.
   components:
   - type: RMCSurgeryToolScalpel
+    quality: RMCSurgeryToolQualityIdeal
   - type: RMCSurgeryToolLaserScalpel
+    quality: RMCSurgeryToolQualityIdeal
     clampBleedersChance: 0.6
   - type: RMCSurgeryToolCautery
     quality: RMCSurgeryToolQualityAwful
@@ -242,7 +249,9 @@
   description: A scalpel augmented with a directed laser, for controlling bleeding as the incision is made. Also functions as a cautery. This one looks trustworthy, though it could be better.
   components:
   - type: RMCSurgeryToolScalpel
+    quality: RMCSurgeryToolQualityIdeal
   - type: RMCSurgeryToolLaserScalpel
+    quality: RMCSurgeryToolQualityIdeal
     clampBleedersChance: 0.8
   - type: RMCSurgeryToolCautery
     quality: RMCSurgeryToolQualityAwful
@@ -265,7 +274,9 @@
   description: A scalpel augmented with a directed laser, for controlling bleeding as the incision is made. Also functions as a cautery. This one looks to be the pinnacle of precision energy cutlery!
   components:
   - type: RMCSurgeryToolScalpel
+    quality: RMCSurgeryToolQualityIdeal
   - type: RMCSurgeryToolLaserScalpel
+    quality: RMCSurgeryToolQualityIdeal
     clampBleedersChance: 1.0
   - type: RMCSurgeryToolCautery
     quality: RMCSurgeryToolQualityAwful
@@ -288,6 +299,7 @@
   description: The Precision Incision and Cauterization Tool uses a high-frequency vibrating blade, laser cautery, and suction liquid control system to precisely sever target tissues while preventing all fluid leakage. Despite its troubled development program and horrifying price tag, outside of complex experimental surgeries it isn't any better than an ordinary twenty-dollar scalpel and can't create a full-length incision bloodlessly.
   components:
   - type: RMCSurgeryToolPictSystem
+    quality: RMCSurgeryToolQualityIdeal
   - type: RMCSurgeryToolScalpel
     quality: RMCSurgeryToolQualitySuboptimal
   - type: RMCSurgeryToolCautery
@@ -304,6 +316,7 @@
   description: A true extension of the surgeon's body, this marvel completely prepares an incision allowing for the efficient commencement of therapeutic steps.
   components:
   - type: RMCSurgeryToolScalpelManager
+    quality: RMCSurgeryToolQualityIdeal
   - type: Sprite
     state: scalpel_manager
 
@@ -315,6 +328,7 @@
   description: For heavy-duty cutting.
   components:
   - type: RMCSurgeryToolBoneSaw
+    quality: RMCSurgeryToolQualityIdeal
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/saw.rsi
     state: saw
@@ -417,6 +431,7 @@
   description: A container for bone gel that often needs to be refilled from a specialized machine.
   components:
   - type: RMCSurgeryToolBoneGel
+    quality: RMCSurgeryToolQualityIdeal
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/bone_gel.rsi
     state: bone-gel
