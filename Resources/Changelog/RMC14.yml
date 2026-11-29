@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: Ian321
-  changes:
-  - message: Xenos can now see small hosts with their nightvision.
-    type: Tweak
-  id: 3497
-  time: '2026-07-08T03:20:48.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10407
 - author: MoonlightHollow
   changes:
   - message: SSG Mags refilling from proper ammo box.
@@ -4395,5 +4388,12 @@
   id: 3996
   time: '2026-11-29T05:11:40.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10636
+- author: BadaBoomie
+  changes:
+  - message: Renamed the MK221 tactical stock to XM38 tactical stock.
+    type: Fix
+  id: 3997
+  time: '2026-11-29T05:16:04.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11232
 Name: RMC14
 Order: -1
