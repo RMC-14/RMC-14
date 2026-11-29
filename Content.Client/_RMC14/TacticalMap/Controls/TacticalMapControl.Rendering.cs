@@ -31,6 +31,7 @@ public sealed partial class TacticalMapControl
     private const float GlowAlpha = 1f;
     private const float CrtTexelsPerTile = 2f;
     private const float CrtStrength = 1f;
+    private const float CrtTileOffset = 0.5f / CrtTexelsPerTile;
     private const float TooltipOffset = 14f;
     private const float RouteThickness = 2.5f;
     private const float RouteGlowScale = 3.5f;
@@ -120,6 +121,7 @@ public sealed partial class TacticalMapControl
 
         _crtShader.SetParameter("overlay_texture", _crtOverlayTexture);
         _crtShader.SetParameter("overlay_scale", new Vector2(CrtTexelsPerTile / _crtOverlayTexture.Width, CrtTexelsPerTile / _crtOverlayTexture.Height));
+        _crtShader.SetParameter("overlay_offset", new Vector2(-CrtTileOffset, CrtTileOffset));
         _crtShader.SetParameter("overlay_strength", CrtStrength);
         handle.UseShader(_crtShader);
         handle.DrawTextureRect(_base.Map, rect);
