@@ -644,11 +644,16 @@ public sealed partial class TacticalMapSystem
             return;
 
         args.Handled = true;
+        if (!_map.TryGetTileRef(args.Map, grid, args.Indices, out var tile) || tile.Tile.IsEmpty)
+            return;
+
         var position = new Vector2(args.Indices.X + 0.5f, args.Indices.Y + 0.5f) * grid.TileSize;
         _transform.SetCoordinates(ent, new EntityCoordinates(args.Map, position));
         _transform.AttachToGridOrMap(ent);
 
         if (TryComp(ent, out PhysicsComponent? physics))
             _physics.SetLinearVelocity(ent, Vector2.Zero, body: physics);
+
+        _adminLog.Add(LogType.GhostWarp, $"{ToPrettyString(ent)} teleported to {args.Indices} via the tactical map");
     }
 }

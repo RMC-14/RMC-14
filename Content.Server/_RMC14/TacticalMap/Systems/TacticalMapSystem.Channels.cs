@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Marines.Squads;
+using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.TacticalMap;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Robust.Shared.Map;
@@ -48,10 +49,18 @@ public sealed partial class TacticalMapSystem
         _channelPrototypes.Sort((a, b) => a.Comp.SortOrder.CompareTo(b.Comp.SortOrder));
     }
 
+    private string GetMapDisplayName(EntityUid map)
+    {
+        if (HasComp<RMCPlanetComponent>(map) && _distressSignal.SelectedPlanetMapName is { } planet)
+            return planet;
+
+        return Name(map);
+    }
+
     private void OnTacticalMapMapInit(Entity<TacticalMapComponent> ent, ref MapInitEvent args)
     {
         if (string.IsNullOrWhiteSpace(ent.Comp.DisplayName))
-            ent.Comp.DisplayName = Name(ent);
+            ent.Comp.DisplayName = GetMapDisplayName(ent);
 
         ent.Comp.BaseDirty = true;
 

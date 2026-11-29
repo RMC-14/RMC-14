@@ -72,6 +72,7 @@ public abstract class SharedXenoWatchSystem : EntitySystem
 
     public virtual void Watch(Entity<HiveMemberComponent?, ActorComponent?, EyeComponent?> watcher, Entity<HiveMemberComponent?> toWatch)
     {
+        // TODO RMC14 check same hive?
         var watching = EnsureComp<XenoWatchingComponent>(watcher);
         watching.Watching = toWatch;
         Dirty(watcher, watching);

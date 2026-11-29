@@ -22,6 +22,8 @@
     xenoDamage:
       types:
         Slash: 300
+  - type: DamageMultiplierFlags
+    flags: Pylon
   - type: XenoWeeds
     range: 5
     spawns: XenoHiveWeedsCluster
@@ -41,7 +43,7 @@
     factions: [RMCXeno]
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
       state: cluster
   - type: RMCAlternateSprite
     normalSprite: _RMC14/Structures/Xenos/hive_cluster.rsi
@@ -80,7 +82,7 @@
     id: HiveClusterXeno
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
       state: cluster
     opacity: 0.4
   - type: WarpPoint

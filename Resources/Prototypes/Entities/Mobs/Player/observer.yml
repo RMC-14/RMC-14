@@ -83,6 +83,7 @@
         requireInputValidation: false
       enum.TacticalMapUserUi.Key:
         type: TacticalMapUserBui
+        requireInputValidation: false # RMC14
       enum.ViewIntelObjectivesUI.Key:
         type: ViewIntelObjectivesBui
         requireInputValidation: false

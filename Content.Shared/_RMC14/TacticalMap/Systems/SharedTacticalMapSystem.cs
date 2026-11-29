@@ -8,6 +8,7 @@ using Content.Shared.Inventory;
 using Content.Shared.NPC.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.GameStates;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.TacticalMap;
 
@@ -275,6 +276,38 @@ public abstract class SharedTacticalMapSystem : EntitySystem
     }
 
     public virtual void CloseViewer(EntityUid viewer, EntityUid actor)
+    {
+    }
+
+    public void SetIcon(Entity<TacticalMapIconComponent?> entity, SpriteSpecifier.Rsi? icon)
+    {
+        if (!Resolve(entity, ref entity.Comp, false) || Equals(entity.Comp.Icon, icon))
+            return;
+
+        entity.Comp.Icon = icon;
+        Dirty(entity);
+        RaiseIconChanged((entity, entity.Comp));
+    }
+
+    public void SetBackground(Entity<TacticalMapIconComponent?> entity, SpriteSpecifier.Rsi? background)
+    {
+        if (!Resolve(entity, ref entity.Comp, false) || Equals(entity.Comp.Background, background))
+            return;
+
+        entity.Comp.Background = background;
+        Dirty(entity);
+        RaiseIconChanged((entity, entity.Comp));
+    }
+
+    private void RaiseIconChanged(Entity<TacticalMapIconComponent> entity)
+    {
+        OnIconChanged(entity);
+
+        var ev = new TacticalMapIconChangedEvent();
+        RaiseLocalEvent(entity, ev);
+    }
+
+    protected virtual void OnIconChanged(Entity<TacticalMapIconComponent> ent)
     {
     }
 

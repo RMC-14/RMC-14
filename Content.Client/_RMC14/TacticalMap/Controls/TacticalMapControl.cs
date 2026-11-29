@@ -39,15 +39,16 @@ public sealed partial class TacticalMapControl : Control
     private const float ClickTolerance = 8f;
     private const float MapTileOpacity = 0.75f;
 
-    private static readonly ResPath MapBlipsRsi = new("/Textures/_RMC14/Interface/map_blips.rsi");
-    private static readonly SpriteSpecifier.Rsi BackgroundRsi = new(MapBlipsRsi, "background");
-    private static readonly SpriteSpecifier.Rsi DefibbableRsi = new(MapBlipsRsi, "defibbable");
-    private static readonly SpriteSpecifier.Rsi Defibbable2Rsi = new(MapBlipsRsi, "defibbable2");
-    private static readonly SpriteSpecifier.Rsi Defibbable3Rsi = new(MapBlipsRsi, "defibbable3");
-    private static readonly SpriteSpecifier.Rsi Defibbable4Rsi = new(MapBlipsRsi, "defibbable4");
-    private static readonly SpriteSpecifier.Rsi UndefibbableRsi = new(MapBlipsRsi, "undefibbable");
-    private static readonly SpriteSpecifier.Rsi HiveLeaderRsi = new(MapBlipsRsi, "xenoleader");
-    private static readonly SpriteSpecifier.Rsi MortarRsi = new(MapBlipsRsi, "mortar");
+    private static readonly ResPath RotStageRsi = new("/Textures/_RMC14/Interface/map_blips/Other/rot_stage.rsi");
+    private static readonly ResPath StructuresRsi = new("/Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi");
+    private static readonly SpriteSpecifier.Rsi BackgroundRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi"), "background");
+    private static readonly SpriteSpecifier.Rsi DefibbableRsi = new(RotStageRsi, "defibbable");
+    private static readonly SpriteSpecifier.Rsi Defibbable2Rsi = new(RotStageRsi, "defibbable2");
+    private static readonly SpriteSpecifier.Rsi Defibbable3Rsi = new(RotStageRsi, "defibbable3");
+    private static readonly SpriteSpecifier.Rsi Defibbable4Rsi = new(RotStageRsi, "defibbable4");
+    private static readonly SpriteSpecifier.Rsi UndefibbableRsi = new(RotStageRsi, "undefibbable");
+    private static readonly SpriteSpecifier.Rsi HiveLeaderRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi"), "xenoleader");
+    private static readonly SpriteSpecifier.Rsi MortarRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi"), "mortar");
     private static readonly ResPath CrtOverlayPath = new("/Textures/_RMC14/Interface/TacticalMap/crt_overlay.png");
     private const string HiveCoreState = "core";
     private const string HivePylonState = "pylon";
@@ -286,7 +287,7 @@ public sealed partial class TacticalMapControl : Control
     private static bool IsStructureBlip(TacticalMapBlip blip, out bool core)
     {
         core = false;
-        if (blip.Icon.RsiPath != MapBlipsRsi)
+        if (blip.Icon.RsiPath != StructuresRsi)
             return false;
 
         if (blip.Icon.RsiState == HiveCoreState)

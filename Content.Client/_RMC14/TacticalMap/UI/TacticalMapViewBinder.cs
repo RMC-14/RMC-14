@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Client._RMC14.TacticalMap.Controls;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.TacticalMap;
 using Content.Shared._RMC14.Xenonids;
@@ -9,11 +10,13 @@ using Content.Shared._RMC14.Xenonids.Eye;
 using Content.Shared._RMC14.Xenonids.Watch;
 using Content.Shared.Ghost;
 using Robust.Client.Player;
+using Robust.Shared.Configuration;
 
 namespace Content.Client._RMC14.TacticalMap.UI;
 
 public sealed class TacticalMapViewBinder : IDisposable
 {
+    [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly IEntityManager _entMan = default!;
     [Dependency] private readonly ILogManager _log = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
@@ -279,7 +282,26 @@ public sealed class TacticalMapViewBinder : IDisposable
 
     private void OnBlipActivated(NetEntity target)
     {
+        if (!_config.GetCVar(RMCCVars.RMCTacticalMapXenoClickWatch) &&
+            _player.LocalEntity == Viewer &&
+            _entMan.HasComponent<XenoComponent>(Viewer) &&
+            !IsRemotelyRemovable(target))
+        {
+            return;
+        }
+
         _send?.Invoke(new TacticalMapActivateBlipMsg(target));
+    }
+
+    private bool IsRemotelyRemovable(NetEntity target)
+    {
+        foreach (var blip in _blips)
+        {
+            if (blip.Entity == target)
+                return (blip.Blip.Flags & TacticalMapBlipFlags.RemotelyRemovable) != 0;
+        }
+
+        return false;
     }
 
     private void OnPointActivated(EntityUid map, Vector2i indices)
@@ -335,7 +357,7 @@ public sealed class TacticalMapViewBinder : IDisposable
             return false;
 
         if (_entMan.HasComponent<GhostComponent>(player))
-            return true;
+            return _config.GetCVar(RMCCVars.RMCTacticalMapGhostClickTeleport);
 
         return _entMan.TryGetComponent(player, out QueenEyeActionComponent? eye) && eye.Eye != null;
     }

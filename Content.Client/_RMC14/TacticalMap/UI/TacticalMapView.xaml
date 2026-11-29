@@ -7,6 +7,7 @@
             <controls:TacticalMapPanel Name="TitleBar" Kind="Header">
                 <BoxContainer Orientation="Horizontal" Margin="8 0 3 0" MinHeight="26" SeparationOverride="6">
                     <controls:TacticalMapLabel Name="TitleLabel" TextStyle="Title" VAlign="Center" />
+                    <controls:TacticalMapLabel Name="MapNameLabel" TextStyle="Heading" VAlign="Center" Visible="False" />
                     <controls:TacticalMapOptionButton Name="MapSelectButton" MinWidth="150" MinHeight="20"
                                                       VerticalAlignment="Center" Visible="False" />
                     <Control HorizontalExpand="True" />

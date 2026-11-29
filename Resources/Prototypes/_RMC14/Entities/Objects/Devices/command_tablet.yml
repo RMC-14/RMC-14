@@ -17,7 +17,7 @@
   - type: UserInterface
     interfaces:
       enum.MarineCommunicationsComputerUI.Key:
-        type: MarineCommunicationsComputerBui
+        type: CommandTabletBui
       enum.MarineControlComputerUi.MedalsPanel:
         type: MedalsPanelBui
       enum.TacticalMapComputerUi.Key:
@@ -71,6 +71,7 @@
   - type: MarineCommunicationsComputer
     canCreateEcho: false
     canDesignateLZ: false
+    canTransmitDistress: false
     announcementOverlay: null
     announceAuthor: rmc-announcement-author-spp
     announceFactions: [ SPP ]
@@ -88,6 +89,7 @@
   - type: MarineCommunicationsComputer
     canCreateEcho: false
     canDesignateLZ: false
+    canTransmitDistress: false
     announcementOverlay: null
     announceAuthor: rmc-announcement-author-pmc
     announceFactions: [ WeYa ]

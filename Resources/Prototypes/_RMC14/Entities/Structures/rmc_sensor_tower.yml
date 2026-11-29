@@ -52,7 +52,7 @@
     factions: [UNMC, RMCXeno]
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Other/objects.rsi
       state: sensor_tower
   - type: RMCMesonsNonviewable
   - type: FixedIdentity

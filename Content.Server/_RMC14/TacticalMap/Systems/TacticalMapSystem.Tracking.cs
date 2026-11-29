@@ -109,6 +109,12 @@ public sealed partial class TacticalMapSystem
             MarkTrackedDirty(active, ent, false, true);
     }
 
+    protected override void OnIconChanged(Entity<TacticalMapIconComponent> ent)
+    {
+        if (TryComp(ent, out ActiveTacticalMapTrackedComponent? active))
+            MarkTrackedDirty(active, ent, false, true);
+    }
+
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
     {
         if (TryComp(ev.Mob, out ActiveTacticalMapTrackedComponent? active))

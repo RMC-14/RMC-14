@@ -70,7 +70,7 @@
     factions: [RMCXeno]
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
       state: morpher
 
 - type: entity
@@ -109,7 +109,7 @@
     id: HiveEggMorpherXeno
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
       state: morpher
     opacity: 0.4
   - type: WarpPoint

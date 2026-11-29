@@ -221,6 +221,8 @@ public sealed partial class TacticalMapView : Control
         }
 
         MapSelectButton.Visible = _maps.Count > 1;
+        MapNameLabel.Visible = _maps.Count == 1;
+        MapNameLabel.Text = _maps.Count == 1 ? _maps[0].Name : string.Empty;
 
         // keep the current map, else the one the viewer is on, else the first
         EntityUid? selected = null;
