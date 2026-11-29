@@ -62,7 +62,7 @@
         layer:
         - LargeMobLayer
   - type: Sprite
-    drawdepth: Mobs
+    drawdepth: OverMobs
     sprite: _RMC14/Structures/Vehicles/van.rsi
     layers:
     - map: [ base ]
@@ -184,7 +184,7 @@
         - LargeMobLayer
   - type: Sprite
     offset: "0,0.5"
-    drawdepth: Mobs
+    drawdepth: OverMobs
     sprite: _RMC14/Structures/Vehicles/box_van.rsi
     layers:
     - map: [ base ]

@@ -1,41 +1,65 @@
 using Content.Shared._RMC14.Vehicle;
 using Robust.Client.GameObjects;
+using Robust.Client.Player;
 using RmcDrawDepth = Content.Shared.DrawDepth.DrawDepth;
 
 namespace Content.Client._RMC14.Vehicle;
 
 public sealed class VehicleSqueezeUnderVisualSystem : EntitySystem
 {
-    private const float SqueezingAlpha = 0.4f;
+    private const float UnderVehicleAlpha = 0.5f;
 
+    [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly SpriteSystem _sprite = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
+    private EntityUid? _fadedVehicle;
+    private int _fadedDrawDepth;
+    private float _fadedAlpha;
 
-        SubscribeLocalEvent<VehicleSqueezingUnderComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<VehicleSqueezingUnderComponent, ComponentShutdown>(OnShutdown);
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        RestoreVehicle();
     }
 
-    private void OnStartup(Entity<VehicleSqueezingUnderComponent> ent, ref ComponentStartup args)
+    public override void FrameUpdate(float frameTime)
     {
-        if (!TryComp(ent.Owner, out SpriteComponent? sprite))
-            return;
+        base.FrameUpdate(frameTime);
 
-        _sprite.SetDrawDepth((ent.Owner, sprite), (int) RmcDrawDepth.BelowMobs);
-        _sprite.SetColor((ent.Owner, sprite), sprite.Color.WithAlpha(SqueezingAlpha));
-    }
-
-    private void OnShutdown(Entity<VehicleSqueezingUnderComponent> ent, ref ComponentShutdown args)
-    {
-        if (MetaData(ent.Owner).EntityLifeStage >= EntityLifeStage.Terminating ||
-            !TryComp(ent.Owner, out SpriteComponent? sprite))
+        EntityUid? vehicle = null;
+        if (_player.LocalEntity is { } local &&
+            TryComp(local, out VehicleSqueezingUnderComponent? squeezing))
         {
-            return;
+            var squeezedUnder = squeezing.Vehicle;
+            if (squeezedUnder.IsValid() && !TerminatingOrDeleted(squeezedUnder))
+                vehicle = squeezedUnder;
         }
 
-        _sprite.SetDrawDepth((ent.Owner, sprite), (int) RmcDrawDepth.Mobs);
-        _sprite.SetColor((ent.Owner, sprite), sprite.Color.WithAlpha(1f));
+        if (vehicle == _fadedVehicle)
+            return;
+
+        RestoreVehicle();
+
+        if (vehicle is not { } newVehicle || !TryComp(newVehicle, out SpriteComponent? sprite))
+            return;
+
+        _fadedVehicle = newVehicle;
+        _fadedDrawDepth = sprite.DrawDepth;
+        _fadedAlpha = sprite.Color.A;
+        _sprite.SetDrawDepth((newVehicle, sprite), (int) RmcDrawDepth.BelowMobs);
+        _sprite.SetColor((newVehicle, sprite), sprite.Color.WithAlpha(UnderVehicleAlpha));
+    }
+
+    private void RestoreVehicle()
+    {
+        if (_fadedVehicle is not { } vehicle)
+            return;
+
+        _fadedVehicle = null;
+        if (TerminatingOrDeleted(vehicle) || !TryComp(vehicle, out SpriteComponent? sprite))
+            return;
+
+        _sprite.SetDrawDepth((vehicle, sprite), _fadedDrawDepth);
+        _sprite.SetColor((vehicle, sprite), sprite.Color.WithAlpha(_fadedAlpha));
     }
 }
