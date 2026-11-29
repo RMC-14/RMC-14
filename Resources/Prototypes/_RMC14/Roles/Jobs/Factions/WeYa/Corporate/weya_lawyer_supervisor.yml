@@ -10,10 +10,11 @@
   startingGear: RMCJobWeYaLawyerSupervisor
   icon: CMJobIconLiaison
   joinNotifyCrew: false
+  access: [ CMAccessERT ]
   accessGroups:
   - Colony
   - RMCWeYa
-  spawnMenuRoleName: WEYA Corporate Executive Supervisor
+  spawnMenuRoleName: We-Ya Corporate Executive Supervisor
   special:
   - !type:AddComponentSpecial
     components:
@@ -38,10 +39,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: exec_super
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
 
 - type: playTimeTracker
@@ -71,7 +72,7 @@
 - type: entity
   parent: MarkerBase
   id: RMCRandomHumanoidWeYaLawyerSupervisor
-  name: weya corporate ghost role lawyer supervisor
+  name: we-ya corporate ghost role lawyer supervisor
   suffix: Spawner, Player
   components:
   - type: Sprite
