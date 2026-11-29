@@ -62,6 +62,7 @@
   storage:
     back:
     - RMCMatebaCustomizationCaseSilver
+  groupBy: "mateba"
 
 - type: loadout
   id: MatebaRMC
@@ -71,12 +72,14 @@
   storage:
     back:
     - RMCMatebaCustomizationCase
+  groupBy: "mateba"
 
 - type: loadout
   id: HandcannonRMC
   dummyEntity: RMCWeaponPistolHandcannonCustom
   equipment:
     belt: RMCPeregrineHandcannonBeltFilled
+  groupBy: "handcannon"
 
 - type: loadout
   id: M1911CRMC
