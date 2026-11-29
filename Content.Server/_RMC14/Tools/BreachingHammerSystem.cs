@@ -63,7 +63,9 @@ public sealed class BreachingHammerSystem : EntitySystem
         // If target is a girder, goes with this doAfter
         if (TryComp<ConstructionComponent>(target, out var construction) && construction.Node == "girder")
         {
+            // Popup for starting to breach girder
             _popup.PopupEntity(Loc.GetString("breaching-hammer-start", ("target", target)), target);
+
             var doAfter = new DoAfterArgs(EntityManager, args.User, hammer.Comp.GrinderDoAfterTime, new BreachingHammerDoAfterEvent(), hammer.Owner, target: target, used: hammer.Owner)
             {
                 BreakOnMove = true,
