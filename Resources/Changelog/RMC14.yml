@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: Drazamuffin
-  changes:
-  - message: tweaked some barrel sprites
-    type: Tweak
-  id: 3495
-  time: '2026-07-06T17:32:53.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9853
 - author: Vermidia
   changes:
   - message: Fixed Xippy (Xeno Imaginary friend) not being able to speak xeno.
@@ -4388,5 +4381,13 @@
   id: 3994
   time: '2026-11-29T03:59:21.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/9907
+- author: GrigoriyGalintano
+  changes:
+  - message: Added M44 heavy speed loaders. Landing three hits before their buildup
+      decays briefly knocks down smaller xenomorphs.
+    type: Add
+  id: 3995
+  time: '2026-11-29T04:25:05.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10679
 Name: RMC14
 Order: -1
