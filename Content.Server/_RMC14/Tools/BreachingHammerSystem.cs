@@ -13,8 +13,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Audio;
 
 namespace Content.Server._RMC14.Tools;
-// TODO:
-// Sounds?
+
 public sealed class BreachingHammerSystem : EntitySystem
 {
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
