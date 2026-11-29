@@ -15,6 +15,8 @@ rmc-ui-options-post-death-chat-mute-confirmation-text = Disabling this mute mean
   By continuing, you acknowledge that you may see potentially upsetting post-death reactions and agree not to get upset at other players over in-character interactions.
 rmc-ui-options-post-death-chat-mute-confirmation-accept = I understand, disable
 rmc-ui-options-post-death-chat-mute-confirmation-deny = Keep chat mute enabled
+rmc-ui-options-tacmap-xeno-click-watch = Tactical map: watch a xeno by clicking their blip
+rmc-ui-options-tacmap-ghost-click-teleport = Tactical map: teleport as a ghost by clicking the map
 
 rmc-ui-voicelines = Voicelines
 rmc-ui-options-tab-voicelines = Voicelines
