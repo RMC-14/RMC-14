@@ -1,4 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
+using Content.Shared._RMC14.Announce;
+using Content.Shared._RMC14.ARES;
+using Content.Shared._RMC14.ARES.Logs;
+using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship.Utility.Components;
@@ -10,6 +15,7 @@ using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Thunderdome;
 using Content.Shared._RMC14.Tracker;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Announce;
 using Content.Shared._RMC14.Xenonids.Maturing;
 using Content.Shared.Access.Systems;
 using Content.Shared.Administration.Logs;
@@ -27,7 +33,10 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
+using Robust.Shared.Maths;
 using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Dropship;
@@ -36,9 +45,11 @@ public abstract class SharedDropshipSystem : EntitySystem
 {
     [Dependency] protected readonly SharedAudioSystem Audio = default!;
 
+    [Dependency] private readonly AreaSystem _areas = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private readonly ARESCoreSystem _core = default!;
     [Dependency] private readonly SharedGameTicker _gameTicker = default!;
     [Dependency] private readonly SharedMarineAnnounceSystem _marineAnnounce = default!;
     [Dependency] private readonly INetManager _net = default!;
@@ -48,9 +59,14 @@ public abstract class SharedDropshipSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SkillsSystem _skills = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly SharedXenoAnnounceSystem _xenoAnnounce = default!;
 
     private TimeSpan _dropshipInitialDelay;
     private TimeSpan _hijackInitialDelay;
+
+    private static readonly EntProtoId<ARESLogTypeComponent> LogCat = "ARESTabDropshipLogs";
+    private static readonly EntProtoId<RMCAnnouncementPresetComponent> LZDesignatedOverlay = "RMCAnnouncementMarineCommand";
+    private static readonly EntProtoId<RMCAnnouncementPresetComponent> LZDesignatedAutoOverlay = "RMCAnnouncementMarineCommandNoPortrait";
 
     public override void Initialize()
     {
@@ -251,7 +267,7 @@ public abstract class SharedDropshipSystem : EntitySystem
             return;
 
         Audio.PlayPvs(ent.Comp.LaunchAlarmForcedShutdownSound, ent);
-        _popup.PopupEntity( Loc.GetString("rmc-dropship-launch-alarm-xeno-shutdown", ("console", ent)), args.Attacker);
+        _popup.PopupEntity(Loc.GetString("rmc-dropship-launch-alarm-xeno-shutdown", ("console", ent)), args.Attacker);
     }
 
     private void OnDropshipTerminalActivateInWorld(Entity<DropshipTerminalComponent> ent, ref ActivateInWorldEvent args)
@@ -269,7 +285,7 @@ public abstract class SharedDropshipSystem : EntitySystem
 
         if (!HasComp<DropshipHijackerComponent>(user))
         {
-            _popup.PopupEntity($"You stare cluelessly at the {Name(ent.Owner)}", user, user);
+            _popup.PopupEntity(Loc.GetString("rmc-dropship-terminal-clueless", ("terminal", ent.Owner)), user, user);
             return;
         }
 
@@ -283,20 +299,20 @@ public abstract class SharedDropshipSystem : EntitySystem
         var closestDestination = FindClosestLZ(userTransform);
         if (closestDestination == null)
         {
-            _popup.PopupEntity("There are no dropship destinations near you!", user, user, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-dropship-no-destinations-nearby"), user, user, PopupType.MediumCaution);
             return;
         }
 
         if (closestDestination.Value.Comp1.Ship != null)
         {
-            _popup.PopupEntity("There's already a dropship coming here!", user, user, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-dropship-already-incoming"), user, user, PopupType.MediumCaution);
             return;
         }
 
         if (Count<PrimaryLandingZoneComponent>() > 0 &&
             !HasComp<PrimaryLandingZoneComponent>(closestDestination))
         {
-            _popup.PopupEntity("The shuttle isn't responding to prompts, it looks like this isn't the primary shuttle.", user, user, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-dropship-not-primary-shuttle"), user, user, PopupType.MediumCaution);
             return;
         }
 
@@ -318,13 +334,19 @@ public abstract class SharedDropshipSystem : EntitySystem
                 if (Transform(computerId).GridUid == uid &&
                     FlyTo((computerId, computer), closestDestination.Value, user))
                 {
-                    _popup.PopupEntity("You call down one of the dropships to your location", user, user, PopupType.LargeCaution);
+                    _popup.PopupEntity(Loc.GetString("rmc-dropship-call-to-location"), user, user, PopupType.LargeCaution);
+
+                    var locationName = "Unknown";
+                    if (_areas.TryGetArea(closestDestination.Value, out _, out var areaProto))
+                        locationName = areaProto.Name;
+
+                    _xenoAnnounce.AnnounceSameHiveDefaultSound(user, $"The Queen has commanded the metal bird to the hive at {locationName}");
                     return;
                 }
             }
         }
 
-        _popup.PopupEntity("There are no available dropships! Wait a moment.", user, user, PopupType.LargeCaution);
+        _popup.PopupEntity(Loc.GetString("rmc-dropship-none-available"), user, user, PopupType.LargeCaution);
     }
 
     private void OnTerminalOpenAttempt(Entity<DropshipTerminalComponent> terminal, ref ActivatableUIOpenAttemptEvent args)
@@ -344,7 +366,7 @@ public abstract class SharedDropshipSystem : EntitySystem
         var closestLZ = FindClosestLZ(terminal);
         if (closestLZ is not { } lz)
         {
-            var failedState = new DropshipTerminalBuiState("???", []);
+            var failedState = new DropshipTerminalBuiState(Loc.GetString("rmc-dropship-terminal-unknown-location"), []);
             _ui.SetUiState(terminal.Owner, DropshipTerminalUiKey.Key, failedState);
             return;
         }
@@ -356,7 +378,7 @@ public abstract class SharedDropshipSystem : EntitySystem
             var computerQuery = EntityQueryEnumerator<DropshipNavigationComputerComponent>();
             while (computerQuery.MoveNext(out var computerId, out var computer))
             {
-                // ERT-Ships can't be hijacked, so we can use this to filter them out.
+                // Restricted shuttles can opt out of hijacking, so this filters them out of planetside terminals.
                 if (!computer.Hijackable)
                     continue;
 
@@ -391,7 +413,7 @@ public abstract class SharedDropshipSystem : EntitySystem
         var closestDestination = FindClosestLZ(terminal);
         if (closestDestination == null)
         {
-            _popup.PopupEntity("There are no dropship destinations near you!", terminal, args.Actor, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-dropship-no-destinations-nearby"), terminal, args.Actor, PopupType.MediumCaution);
             return;
         }
 
@@ -399,18 +421,18 @@ public abstract class SharedDropshipSystem : EntitySystem
         {
             if (HasComp<FTLComponent>(ship))
             {
-                _popup.PopupEntity("There is already a dropship coming here!", terminal, args.Actor, PopupType.MediumCaution);
+                _popup.PopupEntity(Loc.GetString("rmc-dropship-already-incoming"), terminal, args.Actor, PopupType.MediumCaution);
             }
             else
             {
-                _popup.PopupEntity("There is already a dropship here!", terminal, args.Actor, PopupType.MediumCaution);
+                _popup.PopupEntity(Loc.GetString("rmc-dropship-already-here"), terminal, args.Actor, PopupType.MediumCaution);
             }
             return;
         }
 
         if (!computer.RemoteControl)
         {
-            _popup.PopupEntity("This dropship does not have remote-control enabled.", terminal, args.Actor, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-dropship-no-remote-control"), terminal, args.Actor, PopupType.MediumCaution);
             return;
         }
 
@@ -419,12 +441,12 @@ public abstract class SharedDropshipSystem : EntitySystem
 
         if (!FlyTo((computerId.Value, computer), closestDestination.Value, args.Actor))
         {
-            _popup.PopupEntity("This dropship is currently busy. Please try again later.", terminal, args.Actor, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("rmc-dropship-busy"), terminal, args.Actor, PopupType.MediumCaution);
             return;
         }
 
         _ui.CloseUi(terminal.Owner, DropshipTerminalUiKey.Key, args.Actor);
-        _popup.PopupEntity("This dropship is now on its way.", terminal, args.Actor, PopupType.Medium);
+        _popup.PopupEntity(Loc.GetString("rmc-dropship-now-on-its-way"), terminal, args.Actor, PopupType.Medium);
     }
 
     private void OnAttachmentPointMapInit<TComp, TEvent>(Entity<TComp> ent, ref TEvent args) where TComp : IComponent?
@@ -505,7 +527,29 @@ public abstract class SharedDropshipSystem : EntitySystem
             return;
         }
 
+        if (!IsDestinationAllowed(ent, destination.Value, out var reason))
+        {
+            if (!string.IsNullOrWhiteSpace(reason))
+                _popup.PopupEntity(reason, ent, args.Actor, PopupType.MediumCaution);
+
+            Log.Warning($"{ToPrettyString(args.Actor)} tried to launch {ToPrettyString(ent)} to disallowed destination {ToPrettyString(destination.Value)}");
+            return;
+        }
+
+        if (!CanPlayerLaunchToDestination(ent, destination.Value, out reason))
+        {
+            if (!string.IsNullOrWhiteSpace(reason))
+                _popup.PopupEntity(reason, ent, args.Actor, PopupType.MediumCaution);
+
+            Log.Warning($"{ToPrettyString(args.Actor)} tried to launch {ToPrettyString(ent)} to route-locked destination {ToPrettyString(destination.Value)}");
+            return;
+        }
+
         FlyTo(ent, destination.Value, user);
+
+        var grid = _transform.GetGrid((ent.Owner, Transform(ent.Owner)));
+        if (grid != null)
+            _core.CreateARESLog(ent.Comp.Faction, LogCat, (string)$"{Name(args.Actor)} launched the {Name(grid.Value)} to {Name(destination.Value)}");
     }
 
     private void OnDropshipNavigationCancelMsg(Entity<DropshipNavigationComputerComponent> ent,
@@ -654,6 +698,249 @@ public abstract class SharedDropshipSystem : EntitySystem
         return false;
     }
 
+    protected bool IsDestinationAllowed(
+        Entity<DropshipNavigationComputerComponent> computer,
+        EntityUid destination,
+        out string reason)
+    {
+        reason = string.Empty;
+
+        if (!TryComp(destination, out DropshipDestinationComponent? destinationComp))
+        {
+            reason = Loc.GetString("rmc-dropship-destination-unavailable");
+            return false;
+        }
+
+        if (computer.Comp.PlanetOnly &&
+            !IsPlanetsideDestination(destination))
+        {
+            reason = Loc.GetString("rmc-dropship-planetside-only");
+            return false;
+        }
+
+        if (destinationComp.Reserved &&
+            !computer.Comp.RequiresRestrictedDestination)
+        {
+            reason = Loc.GetString("rmc-dropship-destination-reserved");
+            return false;
+        }
+
+        if (!computer.Comp.RequiresRestrictedDestination)
+            return true;
+
+        // Restricted shuttle routing stays on the shared dropship path, but applies an extra destination filter once a console opts into it.
+        if (!destinationComp.Enabled ||
+            destinationComp.LandingClasses.Count == 0 &&
+            destinationComp.LandingTags.Count == 0)
+        {
+            reason = Loc.GetString("rmc-dropship-destination-not-configured");
+            return false;
+        }
+
+        var allowedDockClasses = RMCShuttleDocking.GetAllowedDockClasses(computer.Comp.ShuttleDockingClass);
+
+        if (allowedDockClasses.Length > 0 &&
+            !destinationComp.LandingClasses.Any(allowedDockClasses.Contains))
+        {
+            reason = Loc.GetString("rmc-dropship-destination-invalid-class");
+            return false;
+        }
+
+        if (computer.Comp.AllowedLandingTags.Count > 0 &&
+            !MatchesAny(destinationComp.LandingTags, computer.Comp.AllowedLandingTags))
+        {
+            reason = Loc.GetString("rmc-dropship-destination-invalid-tags");
+            return false;
+        }
+
+        if (MatchesAny(destinationComp.LandingTags, computer.Comp.DeniedLandingTags))
+        {
+            reason = Loc.GetString("rmc-dropship-destination-blocked-tags");
+            return false;
+        }
+
+        return true;
+    }
+
+    protected bool CanPlayerLaunchToDestination(
+        Entity<DropshipNavigationComputerComponent> computer,
+        EntityUid destination,
+        out string reason)
+    {
+        reason = string.Empty;
+        if (!computer.Comp.PlayerDestinationLockEnabled)
+            return true;
+
+        if (computer.Comp.PlayerAllowedDestination == destination)
+            return true;
+
+        reason = Loc.GetString("rmc-dropship-destination-unavailable");
+        return false;
+    }
+
+    public bool CanUseDestination(
+        Entity<DropshipNavigationComputerComponent> computer,
+        EntityUid destination,
+        out string reason)
+    {
+        // First validate routing rules, then validate transient destination state such as occupation and fit.
+        if (!IsDestinationAllowed(computer, destination, out reason))
+            return false;
+
+        if (!TryComp(destination, out DropshipDestinationComponent? destinationComp))
+        {
+            reason = Loc.GetString("rmc-dropship-destination-unavailable");
+            return false;
+        }
+
+        var shuttle = Transform(computer).GridUid;
+        if (destinationComp.Ship is { } occupiedBy &&
+            shuttle != occupiedBy)
+        {
+            reason = Loc.GetString("rmc-dropship-destination-occupied");
+            return false;
+        }
+
+        if (!TryGetDockingBounds(computer, out var shuttleBounds, out reason))
+            return false;
+
+        if (destinationComp.DockBounds is { } dockBounds &&
+            !TryValidateDockFit(dockBounds, shuttleBounds, out reason))
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    public void ConfigureRestrictedNavigationComputer(
+        Entity<DropshipNavigationComputerComponent?> computer,
+        bool hijackable,
+        bool planetOnly,
+        bool requiresRestrictedDestination,
+        IReadOnlyCollection<string>? allowedLandingTags = null,
+        IReadOnlyCollection<string>? deniedLandingTags = null)
+    {
+        if (!Resolve(computer, ref computer.Comp, false))
+            return;
+
+        // Restricted shuttle routing rules can be pushed in at load time by systems such as ERT.
+        computer.Comp.Hijackable = hijackable;
+        computer.Comp.PlanetOnly = planetOnly;
+        computer.Comp.RequiresRestrictedDestination = requiresRestrictedDestination;
+        computer.Comp.AllowedLandingTags = allowedLandingTags?.ToList() ?? [];
+        computer.Comp.DeniedLandingTags = deniedLandingTags?.ToList() ?? [];
+        Dirty(computer, computer.Comp);
+    }
+
+    public void SetDestinationShip(Entity<DropshipDestinationComponent?> destination, EntityUid? ship)
+    {
+        if (!Resolve(destination, ref destination.Comp, false))
+            return;
+
+        // Track the occupying shuttle on the destination itself so both UI and launch validation see it as reserved.
+        destination.Comp.Ship = ship;
+        Dirty(destination, destination.Comp);
+    }
+
+    protected bool IsPlanetsideDestination(EntityUid destination)
+    {
+        var xform = Transform(destination);
+        return xform.GridUid is { } grid && HasComp<RMCPlanetComponent>(grid) ||
+               HasComp<RMCPlanetComponent>(xform.MapUid);
+    }
+
+    private bool TryGetDockingBounds(
+        Entity<DropshipNavigationComputerComponent> computer,
+        out Box2 bounds,
+        out string reason)
+    {
+        if (computer.Comp.DockingBounds is { } dockingBounds)
+        {
+            bounds = dockingBounds;
+            reason = string.Empty;
+            return true;
+        }
+
+        if (Transform(computer).GridUid is not { } grid ||
+            !TryComp<MapGridComponent>(grid, out var gridComp))
+        {
+            bounds = default;
+            reason = Loc.GetString("rmc-dropship-invalid-docking-footprint");
+            return false;
+        }
+
+        bounds = gridComp.LocalAABB;
+        reason = string.Empty;
+        return true;
+    }
+
+    private static bool MatchesAny(IReadOnlyCollection<string> left, IReadOnlyCollection<string> right)
+    {
+        if (left.Count == 0 || right.Count == 0)
+            return false;
+
+        return left.Any(right.Contains);
+    }
+
+    private static bool TryValidateDockFit(Box2 destination, Box2 shuttle, out string reason)
+    {
+        var destinationSize = FormatBoundsSize(destination);
+        var shuttleSize = FormatBoundsSize(shuttle);
+
+        // Compare the shuttle footprint against each destination edge so oversized craft fail with a precise clearance reason.
+        if (shuttle.Left < destination.Left)
+        {
+            reason = Robust.Shared.Localization.Loc.GetString("rmc-dropship-clearance-port",
+                ("shuttleSize", shuttleSize),
+                ("destinationSize", destinationSize));
+            return false;
+        }
+
+        if (shuttle.Right > destination.Right)
+        {
+            reason = Robust.Shared.Localization.Loc.GetString("rmc-dropship-clearance-starboard",
+                ("shuttleSize", shuttleSize),
+                ("destinationSize", destinationSize));
+            return false;
+        }
+
+        if (shuttle.Bottom < destination.Bottom)
+        {
+            reason = Robust.Shared.Localization.Loc.GetString("rmc-dropship-clearance-aft",
+                ("shuttleSize", shuttleSize),
+                ("destinationSize", destinationSize));
+            return false;
+        }
+
+        if (shuttle.Top > destination.Top)
+        {
+            reason = Robust.Shared.Localization.Loc.GetString("rmc-dropship-clearance-forward",
+                ("shuttleSize", shuttleSize),
+                ("destinationSize", destinationSize));
+            return false;
+        }
+
+        reason = string.Empty;
+        return true;
+    }
+
+    private static string FormatBoundsSize(Box2 bounds)
+    {
+        var size = bounds.Size;
+        return $"{FormatDimension(size.X)}x{FormatDimension(size.Y)}";
+    }
+
+    private static string FormatDimension(float value)
+    {
+        var rounded = MathF.Round(value, 2);
+        var nearestInt = MathF.Round(rounded);
+        if (Math.Abs(rounded - nearestInt) < 0.01f)
+            return nearestInt.ToString("0");
+
+        return rounded.ToString("0.##");
+    }
+
     private bool TryDropshipLaunchPopup(EntityUid computer, EntityUid user, bool predicted)
     {
         var roundDuration = _gameTicker.RoundDuration();
@@ -746,8 +1033,16 @@ public abstract class SharedDropshipSystem : EntitySystem
         EnsureComp<RMCTrackableComponent>(lz);
         RefreshUI();
 
+        var changed = new PrimaryLandingZoneChangedEvent(lz, actor);
+        RaiseLocalEvent(ref changed);
+
         var message = Loc.GetString("rmc-announcement-ares-lz-designated", ("name", Name(lz)));
-        _marineAnnounce.AnnounceARESStaging(actor, message);
+        var overlayText = Loc.GetString("rmc-announcement-lz-designated-overlay", ("name", Name(lz)));
+        var overlay = Exists(actor)
+            ? new RMCAnnouncementOverlay(LZDesignatedOverlay, overlayText, actor)
+            : new RMCAnnouncementOverlay(LZDesignatedAutoOverlay, overlayText);
+
+        _marineAnnounce.AnnounceARESStaging(actor, message, overlay: overlay);
 
         return true;
     }
