@@ -106,6 +106,7 @@ public sealed class StationJobsTest
 
         await server.WaitAssertion(() =>
         {
+            // RMC14
             var fakePriorities = new Dictionary<NetUserId, Dictionary<ProtoId<JobPrototype>, JobPriority>>()
                 .AddJob("TAssistant", JobPriority.Medium, PlayerCount)
                 .AddPreference("TClown", JobPriority.Low)
@@ -117,10 +118,11 @@ public sealed class StationJobsTest
             Assert.That(fakePriorities, Is.Not.Empty);
 
             var fakePlayers = fakePriorities.ToDictionary(x => x.Key, _ => new HumanoidCharacterProfile());
+            // RMC14
 
             var start = new Stopwatch();
             start.Start();
-            var assigned = stationJobs.AssignJobs(fakePlayers, stations, jobPriorities: fakePriorities);
+            var assigned = stationJobs.AssignJobs(fakePlayers, stations, jobPriorities: fakePriorities); // RMC14
             Assert.That(assigned, Is.Not.Empty);
             var time = start.Elapsed.TotalMilliseconds;
             logmill.Info($"Took {time} ms to distribute {TotalPlayers} players.");
@@ -255,6 +257,7 @@ public sealed class StationJobsTest
 
 internal static class JobExtensions
 {
+    // RMC14 job priorities are per player, not per profile
     public static Dictionary<NetUserId, Dictionary<ProtoId<JobPrototype>, JobPriority>> AddJob(
         this Dictionary<NetUserId, Dictionary<ProtoId<JobPrototype>, JobPriority>> inp, string jobId, JobPriority prio = JobPriority.Medium,
         int amount = 1)
@@ -279,4 +282,5 @@ internal static class JobExtensions
     {
         return new[] { inp, second }.SelectMany(x => x).ToDictionary(x => x.Key, x => x.Value);
     }
+    // RMC14
 }

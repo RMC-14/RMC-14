@@ -1,0 +1,14 @@
+<lobby:RMCLateJoinStationHeader
+    xmlns="https://spacestation14.io"
+    xmlns:lobby="clr-namespace:Content.Client._RMC14.Lobby"
+    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls">
+    <controls:StripeBack>
+        <PanelContainer>
+            <Label Name="NameLabel" Access="Public" StyleClasses="LabelBig" Align="Center" />
+            <ContainerButton Name="CollapseButton" Access="Public" HorizontalAlignment="Right" ToggleMode="True">
+                <TextureRect StyleClasses="optionTriangle" Margin="8 0"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </ContainerButton>
+        </PanelContainer>
+    </controls:StripeBack>
+</lobby:RMCLateJoinStationHeader>

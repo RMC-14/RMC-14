@@ -94,10 +94,12 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public JobPrototype? JobOverride;
 
+        // RMC14
         /// <summary>
         /// Current state of the show-clothes toggle for profile previews.
         /// </summary>
         public bool ShouldShowClothes => ShowClothes.Pressed;
+        // RMC14
 
         /// <summary>
         /// The character slot for the current profile.
@@ -115,13 +117,7 @@ namespace Content.Client.Lobby.UI
 
         private List<(string JobId, OptionButton Button, List<ProtoId<RankPrototype>?> RankIds)> _rankPriorities = new();
 
-        private List<(ProtoId<JobPrototype> JobId, Action UpdateStyle)> _survivorVariantPriorityButtons = new();
-
-        private List<(string ScenarioName, Action UpdateStyle)> _survivorVariantInsertButtons = new();
-
-        private static readonly Color SurvivorInsertHeaderColor = Color.FromHex("#34374e");
-        private static readonly Color SurvivorInsertHeaderDisabledColor = Color.FromHex("#5c2f34");
-        private static readonly Color SurvivorInsertDisabledModulate = Color.FromHex("#ff9a9a");
+        private readonly List<RMCSurvivorVariantsPanel> _survivorVariantPanels = new(); // RMC14
 
         private readonly Dictionary<string, BoxContainer> _jobCategories;
 
@@ -439,6 +435,7 @@ namespace Content.Client.Lobby.UI
 
             #region SquadPreference
 
+            // RMC14
             var squad = _entManager.System<SquadSystem>();
             foreach (var squadProto in squad.SquadPrototypes)
             {
@@ -473,6 +470,7 @@ namespace Content.Client.Lobby.UI
 
                 SetOnlyUsePreferredSquads(args.Pressed);
             };
+            // RMC14
 
             #endregion SquadPreference
 
@@ -495,6 +493,23 @@ namespace Content.Client.Lobby.UI
             #region Jobs
 
             TabContainer.SetTabTitle(1, Loc.GetString("humanoid-profile-editor-jobs-tab"));
+
+            // RMC14 preference unavailable is a player setting now, see RMCJobPrioritiesWindow
+            // PreferenceUnavailableButton.AddItem(
+            //     Loc.GetString("humanoid-profile-editor-preference-unavailable-stay-in-lobby-button"),
+            //     (int) PreferenceUnavailableMode.StayInLobby);
+            // PreferenceUnavailableButton.AddItem(
+            //     Loc.GetString("humanoid-profile-editor-preference-unavailable-spawn-as-overflow-button",
+            //                   ("overflowJob", Loc.GetString(SharedGameTicker.FallbackOverflowJobName))),
+            //     (int) PreferenceUnavailableMode.SpawnAsOverflow);
+            //
+            // PreferenceUnavailableButton.OnItemSelected += args =>
+            // {
+            //     PreferenceUnavailableButton.SelectId(args.Id);
+            //     Profile = Profile?.WithPreferenceUnavailable((PreferenceUnavailableMode) args.Id);
+            //     SetDirty();
+            // };
+            // RMC14
 
             _jobCategories = new Dictionary<string, BoxContainer>();
             JobSearch.OnTextChanged += _ => FilterJobs(); // RMC14
@@ -907,6 +922,7 @@ namespace Content.Client.Lobby.UI
             SetDirty();
         }
 
+        // RMC14
         public void RefreshPreviewForPriorityUpdate()
         {
             if (Profile == null || JobOverride != null)
@@ -914,6 +930,7 @@ namespace Content.Client.Lobby.UI
 
             ReloadPreview();
         }
+        // RMC14
 
         /// <summary>
         /// Resets the profile to the defaults.
@@ -960,8 +977,16 @@ namespace Content.Client.Lobby.UI
             RefreshTraits();
             RefreshFlavorText();
             ReloadPreview();
+
+            // RMC14
+            // if (Profile != null)
+            // {
+            //     PreferenceUnavailableButton.SelectId((int) Profile.PreferenceUnavailable);
+            // }
+            // RMC14
         }
 
+        // RMC14
         public void SetProfile(int slot)
         {
             if (_preferencesManager.Preferences?.TryGetHumanoidInSlot(slot, out var humanoid) != true)
@@ -972,6 +997,7 @@ namespace Content.Client.Lobby.UI
 
             SetProfile(humanoid, slot);
         }
+        // RMC14
 
 
         /// <summary>
@@ -982,8 +1008,10 @@ namespace Content.Client.Lobby.UI
             if (Profile == null || !_entManager.EntityExists(PreviewDummy))
                 return;
 
+            // RMC14
             if (!_entManager.TryGetComponent<HumanoidAppearanceComponent>(PreviewDummy, out _))
                 return;
+            // RMC14
 
             _entManager.System<HumanoidAppearanceSystem>().LoadProfile(PreviewDummy, Profile);
 
@@ -1022,8 +1050,7 @@ namespace Content.Client.Lobby.UI
             _jobDepartments.Clear(); // RMC14
             _jobPriorities.Clear();
             _rankPriorities.Clear();
-            _survivorVariantPriorityButtons.Clear();
-            _survivorVariantInsertButtons.Clear();
+            _survivorVariantPanels.Clear(); // RMC14
             var firstCategory = true;
 
             // Get all displayed departments
@@ -1138,8 +1165,7 @@ namespace Content.Client.Lobby.UI
 
                 var departmentJobs = department.Roles.Select(jobId => _prototypeManager.Index(jobId))
                     .Where(job => job.SetPreference)
-                    .Where(job => !job.Hidden)
-                    .Where(job => !PlayerPreferences.IsCharacterlessJob(job.ID, _prototypeManager)); // RMC14
+                    .Where(job => !job.Hidden);
 
                 if (department.ID == SurvivorVariantJobPreferences.SurvivorDepartment)
                     departmentJobs = departmentJobs.Where(job => !survivorVariantJobIds.Contains(job.ID));
@@ -1165,9 +1191,18 @@ namespace Content.Client.Lobby.UI
                     var jobRow = AddJobSelector(job, jobWrapper, items, titleSize: titleSize);
 
                     if (department.ID == SurvivorVariantJobPreferences.SurvivorDepartment &&
-                        survivorVariantJobs.TryGetValue(job.ID, out var variants))
+                        survivorVariantJobs.TryGetValue(job.ID, out var variants) &&
+                        variants.Count > 0)
                     {
-                        AddSurvivorVariantJobSelectors(jobWrapper, jobRow, variants, job.ID);
+                        var variantsToggle = new RMCSurvivorVariantsToggle();
+                        jobRow.AddChild(variantsToggle);
+
+                        var variantsPanel = new RMCSurvivorVariantsPanel();
+                        variantsPanel.Setup(variantsToggle, variants, job.ID, () => Profile, () => CharacterSlot);
+                        variantsPanel.JobPreferenceToggled += OnSurvivorVariantJobToggled;
+                        variantsPanel.DisabledInsertToggled += OnSurvivorInsertToggled;
+                        jobWrapper.AddChild(variantsPanel);
+                        _survivorVariantPanels.Add(variantsPanel);
                     }
                     // RMC14 end
 
@@ -1270,446 +1305,27 @@ namespace Content.Client.Lobby.UI
         }
         // RMC14 end
 
-        private void AddSurvivorVariantJobSelectors(
-            BoxContainer category,
-            BoxContainer baseJobRow,
-            List<SurvivorVariantJobPreferences.MapVariantJobs> mapGroups,
-            string baseJobId)
+        // RMC14
+        private void OnSurvivorVariantJobToggled(JobPrototype job, bool enabled)
         {
-            if (mapGroups.Count == 0)
-                return;
-
-            var toggle = new ContainerButton
-            {
-                ToggleMode = true,
-                HorizontalAlignment = HAlignment.Right,
-                VerticalAlignment = VAlignment.Center,
-                MinSize = new Vector2(24f, 24f),
-                Margin = new Thickness(3f, 3f, 0f, 0f),
-                Children =
-                {
-                    new TextureRect
-                    {
-                        StyleClasses = { OptionButton.StyleClassOptionTriangle },
-                        Margin = new Thickness(2f, 0f),
-                        HorizontalAlignment = HAlignment.Center,
-                        VerticalAlignment = VAlignment.Center,
-                    }
-                },
-            };
-            baseJobRow.AddChild(toggle);
-
-            var search = new LineEdit
-            {
-                PlaceHolder = Loc.GetString("humanoid-profile-editor-survivor-variants-search"),
-                HorizontalExpand = true,
-                Margin = new Thickness(31f, 3f, 3f, 0f),
-            };
-
-            var variantsContainer = new BoxContainer
-            {
-                Orientation = LayoutOrientation.Vertical,
-                Margin = new Thickness(25f, 0f, 0f, 0f),
-            };
-
-            var titleSize = GetJobSelectorTitleSize(mapGroups.SelectMany(mapGroup => mapGroup.AllJobs), true);
-            var mapRows = new List<SurvivorVariantMapRows>();
-            foreach (var mapGroup in mapGroups)
-            {
-                var mapHeaderText = GetSurvivorVariantMapLabel(mapGroup);
-                var headerRow = new BoxContainer
-                {
-                    Orientation = LayoutOrientation.Horizontal,
-                    Children =
-                    {
-                        new Label
-                        {
-                            Text = mapHeaderText,
-                            ToolTip = mapHeaderText,
-                            ClipText = true,
-                            HorizontalExpand = true,
-                            Margin = new Thickness(5f, 0f, 0f, 0f),
-                            StyleClasses = { StyleBase.StyleClassLabelSubText },
-                        },
-                    },
-                };
-                var header = new PanelContainer
-                {
-                    Margin = new Thickness(3f, 4f, 3f, 1f),
-                    PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#3a3d55") },
-                    Children = { headerRow },
-                };
-                variantsContainer.AddChild(header);
-
-                var regularRows = AddSurvivorVariantJobRows(
-                    mapGroup.RegularJobs,
-                    variantsContainer,
-                    null,
-                    titleSize);
-
-                if (mapGroup.RegularJobs.Count > 0)
-                    AddSurvivorVariantBaseToggle(headerRow, regularRows, mapGroup.MapId, baseJobId);
-
-                var insertRows = new List<SurvivorVariantInsertRows>();
-                foreach (var insert in mapGroup.Inserts)
-                    insertRows.Add(AddSurvivorVariantInsertRows(insert, variantsContainer, titleSize));
-
-                mapRows.Add(new SurvivorVariantMapRows(
-                    mapGroup.MapName,
-                    mapHeaderText,
-                    header,
-                    regularRows,
-                    insertRows));
-            }
-
-            search.OnTextChanged += args =>
-            {
-                var filter = args.Text.Trim();
-                foreach (var map in mapRows)
-                {
-                    var mapMatches = IsSurvivorVariantMatch(map.SearchText, filter);
-                    var anyVisible = SetSurvivorVariantRowsVisible(map.RegularRows, filter, mapMatches);
-                    foreach (var insert in map.InsertRows)
-                    {
-                        var insertMatches = mapMatches || IsSurvivorVariantMatch(insert.SearchText, filter);
-                        var anyInsertVisible = SetSurvivorVariantRowsVisible(insert.Rows, filter, insertMatches);
-                        insert.Header.Visible = anyInsertVisible;
-                        anyVisible |= anyInsertVisible;
-                    }
-
-                    map.Header.Visible = anyVisible;
-                }
-            };
-
-            var body = new BoxContainer
-            {
-                Orientation = LayoutOrientation.Vertical,
-                Visible = false,
-                Margin = new Thickness(0f, 1f, 0f, 0f),
-                Children =
-                {
-                    search,
-                    variantsContainer,
-                },
-            };
-
-            toggle.OnToggled += args => body.Visible = args.Pressed;
-            category.AddChild(body);
+            Profile = Profile?.WithJobPreference(job.ID, enabled);
+            JobOverride = enabled ? job : null;
+            ReloadPreview();
+            UpdateJobPriorities();
+            SetDirty();
         }
 
-        private sealed record SurvivorVariantMapRows(
-            string MapName,
-            string SearchText,
-            Control Header,
-            List<SurvivorVariantJobRow> RegularRows,
-            List<SurvivorVariantInsertRows> InsertRows);
-
-        private sealed record SurvivorVariantInsertRows(
-            string SearchText,
-            Control Header,
-            List<SurvivorVariantJobRow> Rows);
-
-        private sealed record SurvivorVariantJobRow(
-            string SearchText,
-            Control Row);
-
-        private void RefreshSurvivorVariantDisableButtons(string key)
+        private void OnSurvivorInsertToggled(string key, bool disabled)
         {
-            foreach (var (scenario, updateStyle) in _survivorVariantInsertButtons)
+            Profile = Profile?.WithDisabledSurvivorInsert(key, disabled);
+            foreach (var panel in _survivorVariantPanels)
             {
-                if (scenario == key)
-                    updateStyle();
+                panel.UpdateStyles();
             }
+
+            SetDirty();
         }
-
-        private void AddSurvivorVariantBaseToggle(BoxContainer headerRow, List<SurvivorVariantJobRow> regularRows, string mapId, string baseJobId)
-        {
-            var key = HumanoidCharacterProfile.GetSurvivorBaseScenarioKey(mapId, baseJobId);
-            var disableBtn = new Button
-            {
-                Text = Loc.GetString("humanoid-profile-editor-survivor-base-disable-button"),
-                ToolTip = Loc.GetString("humanoid-profile-editor-survivor-base-disable-tooltip"),
-                VerticalAlignment = VAlignment.Center,
-                Margin = new Thickness(3f, 1f, 3f, 1f),
-                MinWidth = 90,
-            };
-            headerRow.AddChild(disableBtn);
-
-            void UpdateBaseStyle()
-            {
-                var disabled = Profile?.DisabledSurvivorInserts.Contains(key) ?? false;
-                if (disabled)
-                    disableBtn.StyleClasses.Add(StyleNano.StyleClassButtonColorRed);
-                else
-                    disableBtn.StyleClasses.Remove(StyleNano.StyleClassButtonColorRed);
-
-                var rowModulate = disabled ? SurvivorInsertDisabledModulate : Color.White;
-                foreach (var row in regularRows)
-                    row.Row.Modulate = rowModulate;
-            }
-
-            disableBtn.OnPressed += _ =>
-            {
-                var disabled = Profile?.DisabledSurvivorInserts.Contains(key) ?? false;
-                Profile = Profile?.WithDisabledSurvivorInsert(key, !disabled);
-                RefreshSurvivorVariantDisableButtons(key);
-                SetDirty();
-            };
-
-            UpdateBaseStyle();
-            _survivorVariantInsertButtons.Add((key, UpdateBaseStyle));
-        }
-
-        private SurvivorVariantInsertRows AddSurvivorVariantInsertRows(
-            SurvivorVariantJobPreferences.InsertVariantJobs insert,
-            BoxContainer variantsContainer,
-            int titleSize)
-        {
-            var insertHeaderText = GetSurvivorVariantInsertLabel(insert);
-            var disableBtn = new Button
-            {
-                Text = Loc.GetString("humanoid-profile-editor-survivor-insert-disable-button"),
-                ToolTip = Loc.GetString("humanoid-profile-editor-survivor-insert-disable-tooltip"),
-                VerticalAlignment = VAlignment.Center,
-                Margin = new Thickness(3f, 1f, 3f, 1f),
-                MinWidth = 90,
-            };
-
-            var headerStyle = new StyleBoxFlat { BackgroundColor = SurvivorInsertHeaderColor };
-            var header = new PanelContainer
-            {
-                Margin = new Thickness(19f, 4f, 3f, 1f),
-                PanelOverride = headerStyle,
-                Children =
-                {
-                    new BoxContainer
-                    {
-                        Orientation = LayoutOrientation.Horizontal,
-                        Children =
-                        {
-                            new Label
-                            {
-                                Text = insertHeaderText,
-                                ToolTip = insertHeaderText,
-                                ClipText = true,
-                                HorizontalExpand = true,
-                                Margin = new Thickness(5f, 0f, 0f, 0f),
-                                StyleClasses = { StyleBase.StyleClassLabelSubText },
-                            },
-                            disableBtn,
-                        },
-                    },
-                }
-            };
-            variantsContainer.AddChild(header);
-
-            var rows = AddSurvivorVariantJobRows(
-                insert.Jobs,
-                variantsContainer,
-                new Thickness(16f, 0f, 0f, 0f),
-                titleSize);
-
-            void UpdateDisableStyle()
-            {
-                var disabled = Profile?.DisabledSurvivorInserts.Contains(insert.ScenarioName) ?? false;
-                if (disabled)
-                    disableBtn.StyleClasses.Add(StyleNano.StyleClassButtonColorRed);
-                else
-                    disableBtn.StyleClasses.Remove(StyleNano.StyleClassButtonColorRed);
-
-                headerStyle.BackgroundColor = disabled ? SurvivorInsertHeaderDisabledColor : SurvivorInsertHeaderColor;
-
-                var rowModulate = disabled ? SurvivorInsertDisabledModulate : Color.White;
-                foreach (var row in rows)
-                    row.Row.Modulate = rowModulate;
-            }
-
-            disableBtn.OnPressed += _ =>
-            {
-                var disabled = Profile?.DisabledSurvivorInserts.Contains(insert.ScenarioName) ?? false;
-                Profile = Profile?.WithDisabledSurvivorInsert(insert.ScenarioName, !disabled);
-                RefreshSurvivorVariantDisableButtons(insert.ScenarioName);
-                SetDirty();
-            };
-
-            UpdateDisableStyle();
-            _survivorVariantInsertButtons.Add((insert.ScenarioName, UpdateDisableStyle));
-
-            return new SurvivorVariantInsertRows(
-                $"{insert.DisplayName} {insert.ScenarioName} {insertHeaderText}",
-                header,
-                rows);
-        }
-
-        private List<SurvivorVariantJobRow> AddSurvivorVariantJobRows(
-            IEnumerable<JobPrototype> jobs,
-            BoxContainer variantsContainer,
-            Thickness? margin,
-            int titleSize)
-        {
-            var rows = new List<SurvivorVariantJobRow>();
-            foreach (var job in jobs)
-            {
-                var displayName = GetJobSelectorName(job, true);
-                var row = AddSurvivorVariantJobSelector(job, variantsContainer, margin, titleSize, displayName);
-                rows.Add(new SurvivorVariantJobRow(
-                    $"{displayName} {job.LocalizedName} {job.ID}",
-                    row));
-            }
-
-            return rows;
-        }
-
-        private BoxContainer AddSurvivorVariantJobSelector(
-            JobPrototype job,
-            BoxContainer category,
-            Thickness? margin,
-            int titleSize,
-            string? titleOverride = null)
-        {
-            var jobContainer = new BoxContainer
-            {
-                Orientation = LayoutOrientation.Horizontal,
-                Margin = margin ?? new Thickness(3f, 3f, 3f, 0f),
-            };
-
-            var icon = new TextureRect
-            {
-                TextureScale = new Vector2(2, 2),
-                VerticalAlignment = VAlignment.Center,
-            };
-            var jobIcon = _prototypeManager.Index(job.Icon);
-            icon.Texture = _sprite.Frame0(jobIcon.Icon);
-            jobContainer.AddChild(icon);
-
-            var titleLabel = new Label
-            {
-                Text = titleOverride ?? job.LocalizedName,
-                ToolTip = job.LocalizedDescription,
-                MinWidth = titleSize,
-                ClipText = true,
-                Margin = new Thickness(5f, 0f, 3f, 0f),
-                VerticalAlignment = VAlignment.Center,
-                MouseFilter = MouseFilterMode.Stop,
-            };
-            jobContainer.AddChild(titleLabel);
-
-            var spriteContainer = new BoxContainer
-            {
-                Orientation = LayoutOrientation.Horizontal,
-                VerticalAlignment = VAlignment.Center,
-                Margin = new Thickness(3f, 0f, 0f, 0f),
-            };
-            jobContainer.AddChild(spriteContainer);
-
-            var prioritizeBtn = new Button
-            {
-                Text = Loc.GetString("humanoid-profile-editor-job-priority-button"),
-                VerticalAlignment = VAlignment.Center,
-                Margin = new Thickness(3f, 3f, 3f, 0f),
-                MinWidth = 90,
-            };
-            jobContainer.AddChild(prioritizeBtn);
-
-            void RefreshSprites()
-            {
-                spriteContainer.DisposeAllChildren();
-
-                var prefs = _preferencesManager.Preferences;
-                if (prefs == null)
-                    return;
-
-                var profilesToShow = new Dictionary<int, HumanoidCharacterProfile>();
-                foreach (var (slot, profile) in prefs.GetCharactersForJob(job.ID, includeDisabled: true))
-                {
-                    profilesToShow[slot] = profile;
-                }
-
-                if (CharacterSlot.HasValue)
-                {
-                    if (Profile is HumanoidCharacterProfile editedHumanoid &&
-                        editedHumanoid.JobPreferences.Contains(job.ID))
-                        profilesToShow[CharacterSlot.Value] = editedHumanoid;
-                    else
-                        profilesToShow.Remove(CharacterSlot.Value);
-                }
-
-                foreach (var profile in profilesToShow.Values)
-                {
-                    var sprite = new ProfilePreviewSpriteView
-                    {
-                        SetSize = new Vector2(48f),
-                        Scale = new Vector2(1.5f),
-                        OverrideDirection = Direction.South,
-                        VerticalAlignment = VAlignment.Center,
-                        ToolTip = profile.Name,
-                    };
-                    sprite.Initialize(_preferencesManager, _prototypeManager, _playerManager);
-                    sprite.LoadPreview(profile, job);
-                    spriteContainer.AddChild(sprite);
-                }
-            }
-
-            void UpdateStyle()
-            {
-                var active = Profile?.JobPreferences.Contains(job.ID) ?? false;
-                if (active)
-                    prioritizeBtn.StyleClasses.Add(StyleNano.StyleClassButtonColorGreen);
-                else
-                    prioritizeBtn.StyleClasses.Remove(StyleNano.StyleClassButtonColorGreen);
-            }
-
-            if (!_requirements.IsAllowed(job, Profile, out var reason)) // RMC14
-            {
-                prioritizeBtn.Disabled = true;
-                var tooltip = new Tooltip();
-                tooltip.SetMessage(reason);
-                prioritizeBtn.TooltipSupplier = _ => tooltip;
-            }
-            else
-            {
-                prioritizeBtn.OnPressed += _ =>
-                {
-                    var next = !(Profile?.JobPreferences.Contains(job.ID) ?? false);
-                    Profile = Profile?.WithJobPreference(job.ID, next);
-                    JobOverride = next ? job : null;
-
-                    UpdateStyle();
-                    RefreshSprites();
-                    ReloadPreview();
-                    UpdateJobPriorities();
-                    SetDirty();
-                };
-            }
-
-            UpdateStyle();
-            RefreshSprites();
-            _survivorVariantPriorityButtons.Add((job.ID, UpdateStyle));
-
-            category.AddChild(jobContainer);
-            return jobContainer;
-        }
-
-        private static bool SetSurvivorVariantRowsVisible(
-            List<SurvivorVariantJobRow> rows,
-            string filter,
-            bool parentMatches)
-        {
-            var anyVisible = false;
-            foreach (var row in rows)
-            {
-                row.Row.Visible = parentMatches || IsSurvivorVariantMatch(row.SearchText, filter);
-                anyVisible |= row.Row.Visible;
-            }
-
-            return anyVisible;
-        }
-
-        private static bool IsSurvivorVariantMatch(string text, string filter)
-        {
-            return string.IsNullOrEmpty(filter) ||
-                   text.Contains(filter, StringComparison.OrdinalIgnoreCase);
-        }
+        // RMC14
 
         private BoxContainer AddJobSelector(
             JobPrototype job,
@@ -1763,7 +1379,7 @@ namespace Content.Client.Lobby.UI
                         other.Select(selectedPrio);
                 }
 
-                JobOverride = enabled ? job : null;
+                JobOverride = enabled && !PlayerPreferences.IsCharacterlessJob(job.ID, _prototypeManager) ? job : null;
                 ReloadPreview();
                 UpdateJobPriorities();
                 SetDirty();
@@ -1821,7 +1437,8 @@ namespace Content.Client.Lobby.UI
             return jobContainer;
         }
 
-        private static int GetJobSelectorTitleSize(IEnumerable<JobPrototype> jobs, bool preferSpawnMenuRoleName = false)
+        // RMC14
+        private static int GetJobSelectorTitleSize(IEnumerable<JobPrototype> jobs)
         {
             const int minTitleSize = 200;
             const int characterWidth = 8;
@@ -1829,54 +1446,13 @@ namespace Content.Client.Lobby.UI
 
             var longest = 0;
             foreach (var job in jobs)
-                longest = Math.Max(longest, GetJobSelectorName(job, preferSpawnMenuRoleName).Length);
+            {
+                longest = Math.Max(longest, job.LocalizedName.Length);
+            }
 
             return Math.Max(minTitleSize, longest * characterWidth + titlePadding);
         }
-
-        private static string GetJobSelectorName(JobPrototype job, bool preferSpawnMenuRoleName)
-        {
-            var name = preferSpawnMenuRoleName && !string.IsNullOrWhiteSpace(job.SpawnMenuRoleName)
-                ? job.SpawnMenuRoleName
-                : job.LocalizedName;
-
-            return preferSpawnMenuRoleName
-                ? StripParentheticalSuffix(name)
-                : name;
-        }
-
-        private static string StripParentheticalSuffix(string name)
-        {
-            if (!name.EndsWith(")"))
-                return name;
-
-            var open = name.LastIndexOf('(');
-            if (open < 0)
-                return name;
-
-            return name.Substring(0, open).TrimEnd();
-        }
-
-        private static string GetSurvivorVariantMapLabel(SurvivorVariantJobPreferences.MapVariantJobs mapGroup)
-        {
-            if (mapGroup.RegularJobs.Count == 0)
-                return mapGroup.MapName;
-            return $"{mapGroup.MapName} ({FormatVariantChance(mapGroup.RegularChance)})";
-        }
-
-        private static string GetSurvivorVariantInsertLabel(SurvivorVariantJobPreferences.InsertVariantJobs insert)
-        {
-            return $"{insert.DisplayName} ({FormatVariantChance(insert.Chance)})";
-        }
-
-        private static string FormatVariantChance(float chance)
-        {
-            var percentage = Math.Clamp(chance, 0f, 1f) * 100f;
-            var format = percentage >= 10f || Math.Abs(MathF.Round(percentage) - percentage) < 0.01f
-                ? "0"
-                : "0.#";
-            return $"{percentage.ToString(format)}%";
-        }
+        // RMC14
 
         private void OpenLoadout(JobPrototype? jobProto, RoleLoadout roleLoadout, RoleLoadoutPrototype roleLoadoutProto)
         {
@@ -2128,6 +1704,7 @@ namespace Content.Client.Lobby.UI
             SetDirty();
         }
 
+        // RMC14
         private void SetSquadPreferences(HashSet<EntProtoId<SquadTeamComponent>>? newSquadPreferences)
         {
             Profile = Profile?.WithSquadPreferences(newSquadPreferences);
@@ -2153,6 +1730,7 @@ namespace Content.Client.Lobby.UI
             Profile = Profile?.WithOnlyUsePreferredSquads(onlyUsePreferredSquads);
             SetDirty();
         }
+        // RMC14
 
         public bool IsDirty
         {
@@ -2197,11 +1775,10 @@ namespace Content.Client.Lobby.UI
                 prioritySelector.Select((int) (enabled ? JobPriority.Low : JobPriority.Never));
             }
 
-            foreach (var (_, updateStyle) in _survivorVariantPriorityButtons)
-                updateStyle();
-
-            foreach (var (_, updateStyle) in _survivorVariantInsertButtons)
-                updateStyle();
+            foreach (var panel in _survivorVariantPanels)
+            {
+                panel.UpdateStyles();
+            }
 
             UpdateJobCounts(); // RMC14
         }
@@ -2395,6 +1972,7 @@ namespace Content.Client.Lobby.UI
                 Save?.Invoke();
         }
 
+        // RMC14
         private void UpdateSquadPreferenceControls()
         {
             if (Profile == null)
@@ -2410,6 +1988,7 @@ namespace Content.Client.Lobby.UI
             OnlyUsePreferredSquadsCheckbox.Pressed = Profile.OnlyUsePreferredSquads;
             _updatingSquadPreferenceControls = false;
         }
+        // RMC14
 
         private void UpdateHairPickers()
         {

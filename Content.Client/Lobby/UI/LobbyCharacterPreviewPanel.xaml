@@ -1,6 +1,8 @@
 <Control
     xmlns="https://spacestation14.io"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+
+
     xmlns:ui="clr-namespace:Content.Client._RMC14.Lobby">
     <BoxContainer Name="VBox" Orientation="Vertical">
 
@@ -13,14 +15,14 @@
                 <Button Name="PatronPerks" Access="Public" Text="{Loc 'rmc-ui-patron-perks'}" Visible="False" />
             </BoxContainer>
             <Control HorizontalExpand="True" />
-            <CheckBox Name="PriorityLock" Text="{Loc 'ui-lobby-lock-priorities-checkbox-label'}"
+            <CheckBox Name="PriorityLock" Text="{Loc 'rmc-lobby-lock-priorities-checkbox-label'}"
                       VerticalAlignment="Center"
-                      ToolTip="{Loc 'ui-lobby-lock-priorities-checkbox-tooltip'}"/>
+                      ToolTip="{Loc 'rmc-lobby-lock-priorities-checkbox-tooltip'}"/>
             <Button Name="TogglePrioritiesButton"
                     Text="▼"
                     StyleClasses="ButtonSquare"
                     MinSize="24 24"
-                    ToolTip="{Loc 'lobby-character-preview-panel-collapse-job-priorities-tooltip'}"/>
+                    ToolTip="{Loc 'rmc-lobby-character-preview-panel-collapse-job-priorities-tooltip'}"/>
         </BoxContainer>
 
         <!-- This is the main bit, only shows once we have preferences from the server -->

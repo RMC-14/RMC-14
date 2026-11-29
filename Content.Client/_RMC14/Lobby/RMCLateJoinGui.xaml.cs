@@ -28,14 +28,14 @@ namespace Content.Client._RMC14.Lobby
     [GenerateTypedNameReferences]
     public sealed partial class RMCLateJoinGui : DefaultWindow
     {
-        [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-        [Dependency] private readonly IClientConsoleHost _consoleHost = default!;
         [Dependency] private readonly IConfigurationManager _configManager = default!;
+        [Dependency] private readonly IClientConsoleHost _consoleHost = default!;
         [Dependency] private readonly IEntitySystemManager _entitySystem = default!;
         [Dependency] private readonly JobRequirementsManager _jobRequirements = default!;
-        [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
         [Dependency] private readonly ILogManager _logManager = default!;
         [Dependency] private readonly ISharedPlayerManager _playerManager = default!;
+        [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
+        [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
         /// <summary>
         /// Action invoked when a job is pressed
@@ -47,8 +47,8 @@ namespace Content.Client._RMC14.Lobby
         private readonly CrewManifestSystem _crewManifest;
         private readonly ISawmill _sawmill;
 
-        private readonly Dictionary<NetEntity, Dictionary<string, List<JobButton>>> _jobButtons = new();
-        private readonly Dictionary<NetEntity, Dictionary<string, BoxContainer>> _jobCategories = new();
+        private readonly Dictionary<NetEntity, Dictionary<string, List<RMCLateJoinJobButton>>> _jobButtons = new();
+        private readonly Dictionary<NetEntity, Dictionary<string, RMCLateJoinDepartment>> _jobCategories = new();
         private readonly List<ScrollContainer> _jobLists = new();
 
         private int? _selectedSlot;
@@ -152,41 +152,10 @@ namespace Content.Client._RMC14.Lobby
                     Margin = new Thickness(0, 0, 5f, 0),
                 };
 
-                var collapseButton = new ContainerButton()
-                {
-                    HorizontalAlignment = HAlignment.Right,
-                    ToggleMode = true,
-                    Children =
-                    {
-                        new TextureRect
-                        {
-                            StyleClasses = { OptionButton.StyleClassOptionTriangle },
-                            Margin = new Thickness(8, 0),
-                            HorizontalAlignment = HAlignment.Center,
-                            VerticalAlignment = VAlignment.Center,
-                        }
-                    }
-                };
-
-                JobList.AddChild(new StripeBack()
-                {
-                    Children =
-                    {
-                        new PanelContainer()
-                        {
-                            Children =
-                            {
-                                new Label()
-                                {
-                                    StyleClasses = { "LabelBig" },
-                                    Text = name,
-                                    Align = Label.AlignMode.Center,
-                                },
-                                collapseButton
-                            }
-                        }
-                    }
-                });
+                var header = new RMCLateJoinStationHeader();
+                header.NameLabel.Text = name;
+                var collapseButton = header.CollapseButton;
+                JobList.AddChild(header);
 
                 if (_configManager.GetCVar(CCVars.CrewManifestWithoutEntity))
                 {
@@ -228,12 +197,12 @@ namespace Content.Client._RMC14.Lobby
                     .ToArray();
                 Array.Sort(departments, DepartmentUIComparer.Instance);
 
-                _jobButtons[id] = new Dictionary<string, List<JobButton>>();
+                _jobButtons[id] = new Dictionary<string, List<RMCLateJoinJobButton>>();
 
                 foreach (var department in departments)
                 {
                     var departmentName = Loc.GetString(department.Name);
-                    _jobCategories[id] = new Dictionary<string, BoxContainer>();
+                    _jobCategories[id] = new Dictionary<string, RMCLateJoinDepartment>();
                     var stationAvailable = _gameTicker.JobsAvailable[id];
                     var jobsAvailable = new List<JobPrototype>();
 
@@ -255,37 +224,9 @@ namespace Content.Client._RMC14.Lobby
                     if (jobsAvailable.Count == 0)
                         continue;
 
-                    var category = new BoxContainer
-                    {
-                        Orientation = LayoutOrientation.Vertical,
-                        Name = department.ID,
-                        ToolTip = Loc.GetString("late-join-gui-jobs-amount-in-department-tooltip",
-                            ("departmentName", departmentName))
-                    };
-
-                    if (firstCategory)
-                    {
-                        firstCategory = false;
-                    }
-                    else
-                    {
-                        category.AddChild(new Control
-                        {
-                            MinSize = new Vector2(0, 23),
-                        });
-                    }
-
-                    category.AddChild(new PanelContainer
-                    {
-                        Children =
-                        {
-                            new Label
-                            {
-                                StyleClasses = { "LabelBig" },
-                                Text = Loc.GetString("late-join-gui-department-jobs-label", ("departmentName", departmentName))
-                            }
-                        }
-                    });
+                    var category = new RMCLateJoinDepartment { Name = department.ID };
+                    category.Setup(departmentName, firstCategory);
+                    firstCategory = false;
 
                     _jobCategories[id][department.ID] = category;
                     jobList.AddChild(category);
@@ -293,56 +234,18 @@ namespace Content.Client._RMC14.Lobby
                     foreach (var prototype in jobsAvailable)
                     {
                         var value = stationAvailable[prototype.ID];
-
-                        var jobLabel = new Label
-                        {
-                            Margin = new Thickness(5f, 0, 0, 0)
-                        };
-
-                        var jobButton = new JobButton(jobLabel, prototype.ID, prototype.LocalizedName, value);
-
-                        var jobSelector = new BoxContainer
-                        {
-                            Orientation = LayoutOrientation.Horizontal,
-                            HorizontalExpand = true
-                        };
-
-                        var icon = new TextureRect
-                        {
-                            TextureScale = new Vector2(2, 2),
-                            VerticalAlignment = VAlignment.Center
-                        };
-
                         var jobIcon = _prototypeManager.Index(prototype.Icon);
-                        icon.Texture = _sprites.Frame0(jobIcon.Icon);
-                        jobSelector.AddChild(icon);
 
-                        jobSelector.AddChild(jobLabel);
-                        jobButton.AddChild(jobSelector);
-                        category.AddChild(jobButton);
+                        var jobButton = new RMCLateJoinJobButton();
+                        jobButton.Setup(prototype.ID, prototype.LocalizedName, _sprites.Frame0(jobIcon.Icon), value);
+                        category.AddJob(jobButton);
 
                         // just send a -1 if there is no selected slot... catch it later
                         jobButton.OnPressed += _ => SelectedId.Invoke((id, _selectedSlot ?? -1, jobButton.JobId));
 
                         if (!_jobRequirements.IsAllowed(prototype, humanoid, out var reason))
                         {
-                            jobButton.Disabled = true;
-
-                            if (!reason.IsEmpty)
-                            {
-                                var tooltip = new Tooltip();
-                                tooltip.SetMessage(reason);
-                                jobButton.TooltipSupplier = _ => tooltip;
-                            }
-
-                            jobSelector.AddChild(new TextureRect
-                            {
-                                TextureScale = new Vector2(0.4f, 0.4f),
-                                Stretch = TextureRect.StretchMode.KeepCentered,
-                                Texture = _sprites.Frame0(new SpriteSpecifier.Texture(new ("/Textures/Interface/Nano/lock.svg.192dpi.png"))),
-                                HorizontalExpand = true,
-                                HorizontalAlignment = HAlignment.Right,
-                            });
+                            jobButton.SetLocked(reason);
                         }
                         else if (value == 0)
                         {
@@ -351,7 +254,7 @@ namespace Content.Client._RMC14.Lobby
 
                         if (!_jobButtons[id].ContainsKey(prototype.ID))
                         {
-                            _jobButtons[id][prototype.ID] = new List<JobButton>();
+                            _jobButtons[id][prototype.ID] = new List<RMCLateJoinJobButton>();
                         }
 
                         _jobButtons[id][prototype.ID].Add(jobButton);
@@ -406,38 +309,6 @@ namespace Content.Client._RMC14.Lobby
                 _jobButtons.Clear();
                 _jobCategories.Clear();
             }
-        }
-    }
-
-    sealed class JobButton : ContainerButton
-    {
-        public Label JobLabel { get; }
-        public string JobId { get; }
-        public string JobLocalisedName { get; }
-        public int? Amount { get; private set; }
-        private bool _initialised = false;
-
-        public JobButton(Label jobLabel, ProtoId<JobPrototype> jobId, string jobLocalisedName, int? amount)
-        {
-            JobLabel = jobLabel;
-            JobId = jobId;
-            JobLocalisedName = jobLocalisedName;
-            RefreshLabel(amount);
-            AddStyleClass(StyleClassButton);
-            _initialised = true;
-        }
-
-        public void RefreshLabel(int? amount)
-        {
-            if (Amount == amount && _initialised)
-            {
-                return;
-            }
-            Amount = amount;
-
-            JobLabel.Text = Amount != null ?
-                Loc.GetString("late-join-gui-job-slot-capped", ("jobName", JobLocalisedName), ("amount", Amount)) :
-                Loc.GetString("late-join-gui-job-slot-uncapped", ("jobName", JobLocalisedName));
         }
     }
 }

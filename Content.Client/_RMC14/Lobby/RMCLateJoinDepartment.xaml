@@ -1,0 +1,10 @@
+<lobby:RMCLateJoinDepartment
+    xmlns="https://spacestation14.io"
+    xmlns:lobby="clr-namespace:Content.Client._RMC14.Lobby"
+    Orientation="Vertical">
+    <Control Name="Spacer" MinSize="0 23" Visible="False" />
+    <PanelContainer>
+        <Label Name="TitleLabel" StyleClasses="LabelBig" />
+    </PanelContainer>
+    <BoxContainer Name="Jobs" Orientation="Vertical" />
+</lobby:RMCLateJoinDepartment>

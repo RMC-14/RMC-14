@@ -62,6 +62,7 @@ public sealed partial class CharacterPickerButton : ContainerButton
         Pressed = isSelected;
 
         DescriptionLabel.Text = View.FullDescription;
+        SquadPips.SetProfile(profile); // RMC14
 
         // Set up the StyleBoxTextures for the outlines...
         foreach (var panel in new List<PanelContainer>

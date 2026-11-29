@@ -1,0 +1,11 @@
+<lobby:RMCSurvivorVariantRow
+    xmlns="https://spacestation14.io"
+    xmlns:lobby="clr-namespace:Content.Client._RMC14.Lobby"
+    Orientation="Horizontal">
+    <TextureRect Name="Icon" TextureScale="2 2" VerticalAlignment="Center" />
+    <Label Name="TitleLabel" ClipText="True" Margin="5 0 3 0" VerticalAlignment="Center" MouseFilter="Stop" />
+    <BoxContainer Name="Sprites" Access="Public" Orientation="Horizontal" VerticalAlignment="Center" Margin="3 0 0 0" />
+    <Button Name="PrioritizeButton" Access="Public"
+            Text="{Loc 'rmc-humanoid-profile-editor-job-priority-button'}"
+            VerticalAlignment="Center" Margin="3 3 3 0" MinWidth="90" />
+</lobby:RMCSurvivorVariantRow>

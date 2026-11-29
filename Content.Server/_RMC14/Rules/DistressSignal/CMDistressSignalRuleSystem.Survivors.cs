@@ -156,11 +156,9 @@ public sealed partial class CMDistressSignalRuleSystem
     private Predicate<HumanoidCharacterProfile>? GetSurvivorInsertFilter(ProtoId<JobPrototype> job)
     {
         var scenario = ActiveNightmareScenario;
-        var isRegular = string.IsNullOrWhiteSpace(scenario) ||
-                        scenario.Equals("none", StringComparison.OrdinalIgnoreCase);
 
         string key;
-        if (isRegular)
+        if (RMCNightmareScenario.IsRegular(scenario))
         {
             if (SelectedPlanetMapId is not { } mapId)
                 return null;

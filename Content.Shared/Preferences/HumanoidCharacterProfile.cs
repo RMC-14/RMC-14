@@ -28,7 +28,7 @@ namespace Content.Shared.Preferences
     [Serializable, NetSerializable]
     public sealed partial class HumanoidCharacterProfile : ICharacterProfile
     {
-        private static readonly HashSet<EntProtoId<SquadTeamComponent>> EmptySquadPreferences = [];
+        private static readonly HashSet<EntProtoId<SquadTeamComponent>> EmptySquadPreferences = []; // RMC14
         private static readonly Regex RestrictedNameRegex = new(@"[^A-Za-z0-9 '\-]");
         private static readonly Regex ICNameCaseRegex = new(@"^(?<word>\w)|\b(?<word>\w)(?=\w*$)");
 
@@ -46,6 +46,7 @@ namespace Content.Shared.Preferences
 
         [DataField]
         private HashSet<string> _disabledSurvivorInserts = new();
+        // RMC14
 
         /// <summary>
         /// Antags we have opted in to.
@@ -125,20 +126,33 @@ namespace Content.Shared.Preferences
         /// </summary>
         public IReadOnlyDictionary<ProtoId<JobPrototype>, ProtoId<RankPrototype>?> RankPreferences => _rankPreferences;
 
+        // RMC14
         /// <summary>
         /// When spawning into a squad role, what squads are preferred.
         /// A null value means "no explicit restriction", which the UI presents as all squads enabled.
         /// </summary>
-        [DataField("squadPreferences")]
+        [DataField]
         private HashSet<EntProtoId<SquadTeamComponent>>? _squadPreferences;
 
         /// <summary>
-        /// Backwardscompatibility for imported/exported profiles that still store a single squad preference, probably uncessary
+        /// Backwards compatibility for imported/exported profiles that still store a single squad preference.
+        /// Returns a squad only when exactly one explicit squad is selected.
         /// </summary>
-        [DataField("squadPreference")]
-        private EntProtoId<SquadTeamComponent>? LegacySquadPreference
+        [DataField]
+        private EntProtoId<SquadTeamComponent>? SquadPreference
         {
-            get => SquadPreference;
+            get
+            {
+                if (_squadPreferences is not { Count: 1 })
+                    return default;
+
+                foreach (var squadPreference in _squadPreferences)
+                {
+                    return squadPreference;
+                }
+
+                return default;
+            }
             set
             {
                 if (_squadPreferences != null || value == null)
@@ -159,33 +173,12 @@ namespace Content.Shared.Preferences
         public bool HasExplicitSquadPreferences => _squadPreferences != null;
 
         /// <summary>
-        /// Compatibility accessor for older single squad
-        /// Returns a squad only when exactly one explicit squad is selected
-        /// </summary>
-        public EntProtoId<SquadTeamComponent>? SquadPreference
-        {
-            get
-            {
-                if (_squadPreferences is not { Count: 1 })
-                    return default;
-
-                foreach (var squadPreference in _squadPreferences)
-                {
-                    return squadPreference;
-                }
-
-                return default;
-            }
-        }
-
-        /// <summary>
         /// If true, only the selected preferred squads may be used for squad jobs
         /// Otherwise the selection is a soft preference and other squads may be chosen as fallback
         /// </summary>
         [DataField]
         public bool OnlyUsePreferredSquads { get; private set; }
 
-        // RMC14
         public IReadOnlySet<ProtoId<JobPrototype>> JobPreferences => _jobPreferences;
 
         /// <summary>
@@ -216,6 +209,7 @@ namespace Content.Shared.Preferences
         // RMC14
         [DataField]
         public bool Enabled { get; private set; } = true;
+        // RMC14
 
         public HumanoidCharacterProfile(
             string name,
@@ -228,9 +222,11 @@ namespace Content.Shared.Preferences
             SpawnPriorityPreference spawnPriority,
             ArmorPreference armorPreference,
             Dictionary<ProtoId<JobPrototype>, ProtoId<RankPrototype>?> rankPreference,
+            // RMC14
             HashSet<EntProtoId<SquadTeamComponent>>? squadPreferences,
             bool onlyUsePreferredSquads,
-            HashSet<ProtoId<JobPrototype>> jobPreferences, // RMC14
+            HashSet<ProtoId<JobPrototype>> jobPreferences,
+            // RMC14
             PreferenceUnavailableMode preferenceUnavailable,
             HashSet<ProtoId<AntagPrototype>> antagPreferences,
             HashSet<ProtoId<TraitPrototype>> traitPreferences,
@@ -239,6 +235,7 @@ namespace Content.Shared.Preferences
             // RMC14
             bool enabled = true,
             HashSet<string>? disabledSurvivorInserts = null)
+            // RMC14
         {
             Name = name;
             FlavorText = flavortext;
@@ -250,9 +247,11 @@ namespace Content.Shared.Preferences
             SpawnPriority = spawnPriority;
             ArmorPreference = armorPreference;
             _rankPreferences = rankPreference;
+            // RMC14
             _squadPreferences = squadPreferences;
             OnlyUsePreferredSquads = onlyUsePreferredSquads;
-            _jobPreferences = jobPreferences; // RMC14
+            _jobPreferences = jobPreferences;
+            // RMC14
             PreferenceUnavailable = preferenceUnavailable;
             _antagPreferences = antagPreferences;
             _traitPreferences = traitPreferences;
@@ -262,6 +261,7 @@ namespace Content.Shared.Preferences
             // RMC14
             Enabled = enabled;
             _disabledSurvivorInserts = disabledSurvivorInserts ?? new();
+            // RMC14
         }
 
         /// <summary>Copy constructor</summary>
@@ -276,16 +276,20 @@ namespace Content.Shared.Preferences
                 other.SpawnPriority,
                 other.ArmorPreference,
                 new Dictionary<ProtoId<JobPrototype>, ProtoId<RankPrototype>?>(other.RankPreferences),
+                // RMC14
                 other._squadPreferences != null ? new HashSet<EntProtoId<SquadTeamComponent>>(other._squadPreferences) : null,
                 other.OnlyUsePreferredSquads,
-                new HashSet<ProtoId<JobPrototype>>(other._jobPreferences), // RMC14
+                new HashSet<ProtoId<JobPrototype>>(other._jobPreferences),
+                // RMC14
                 other.PreferenceUnavailable,
                 new HashSet<ProtoId<AntagPrototype>>(other.AntagPreferences),
                 new HashSet<ProtoId<TraitPrototype>>(other.TraitPreferences),
                 new Dictionary<string, RoleLoadout>(other.Loadouts),
                 other.NamedItems,
+                // RMC14
                 other.Enabled,
                 new HashSet<string>(other._disabledSurvivorInserts))
+                // RMC14
         {
         }
 
@@ -426,6 +430,7 @@ namespace Content.Shared.Preferences
             return new(this) { _rankPreferences = dictionary };
         }
 
+        // RMC14
         public HumanoidCharacterProfile WithSquadPreference(EntProtoId<SquadTeamComponent>? squadPreference)
         {
             return new(this)
@@ -465,7 +470,6 @@ namespace Content.Shared.Preferences
             return new(this) { _disabledSurvivorInserts = inserts };
         }
 
-        // RMC14
         public HumanoidCharacterProfile WithJobPreference(ProtoId<JobPrototype> jobId, bool pref)
         {
             var set = new HashSet<ProtoId<JobPrototype>>(_jobPreferences);
@@ -597,10 +601,12 @@ namespace Content.Shared.Preferences
             if (Species != other.Species) return false;
             if (PreferenceUnavailable != other.PreferenceUnavailable) return false;
             if (SpawnPriority != other.SpawnPriority) return false;
+            // RMC14
             if (OnlyUsePreferredSquads != other.OnlyUsePreferredSquads) return false;
             if ((_squadPreferences == null) != (other._squadPreferences == null)) return false;
             if (_squadPreferences != null && !_squadPreferences.SetEquals(other._squadPreferences!)) return false;
-            if (!_jobPreferences.SetEquals(other._jobPreferences)) return false; // RMC14
+            if (!_jobPreferences.SetEquals(other._jobPreferences)) return false;
+            // RMC14
             if (!_antagPreferences.SequenceEqual(other._antagPreferences)) return false;
             if (!_traitPreferences.SequenceEqual(other._traitPreferences)) return false;
             if (!Loadouts.SequenceEqual(other.Loadouts)) return false;
@@ -608,8 +614,10 @@ namespace Content.Shared.Preferences
             if (NamedItems != other.NamedItems) return false;
             if (ArmorPreference != other.ArmorPreference) return false;
             if (!_rankPreferences.SequenceEqual(other._rankPreferences)) return false;
+            // RMC14
             if (Enabled != other.Enabled) return false;
             if (!_disabledSurvivorInserts.SetEquals(other._disabledSurvivorInserts)) return false;
+            // RMC14
             return Appearance.MemberwiseEquals(other.Appearance);
         }
 
@@ -713,6 +721,7 @@ namespace Content.Shared.Preferences
             var jobPreferences = _jobPreferences
                 .Where(job => prototypeManager.TryIndex(job, out var jobProto) && jobProto.SetPreference)
                 .ToList();
+            // RMC14
 
             var antags = AntagPreferences
                 .Where(id => prototypeManager.TryIndex(id, out var antag) && antag.SetPreference)
@@ -754,6 +763,7 @@ namespace Content.Shared.Preferences
                 _rankPreferences.Add(job, rank);
             }
 
+            // RMC14
             if (_squadPreferences != null)
             {
                 var validSquads = new HashSet<EntProtoId<SquadTeamComponent>>();
@@ -772,9 +782,9 @@ namespace Content.Shared.Preferences
                 _squadPreferences = validSquads;
             }
 
-            // RMC14
             _jobPreferences.Clear();
             _jobPreferences.UnionWith(jobPreferences);
+            // RMC14
 
             PreferenceUnavailable = prefsUnavailableMode;
 
@@ -895,12 +905,16 @@ namespace Content.Shared.Preferences
             hashCode.Add((int)SpawnPriority);
             hashCode.Add((int)ArmorPreference);
             hashCode.Add(_rankPreferences);
+            // RMC14
             hashCode.Add(OnlyUsePreferredSquads);
             hashCode.Add(_squadPreferences);
+            // RMC14
             hashCode.Add((int)PreferenceUnavailable);
             hashCode.Add(NamedItems);
+            // RMC14
             hashCode.Add(Enabled);
             hashCode.Add(_disabledSurvivorInserts);
+            // RMC14
             return hashCode.ToHashCode();
         }
 

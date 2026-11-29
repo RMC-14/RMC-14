@@ -97,11 +97,13 @@ public sealed partial class TestPair : IAsyncDisposable
         foreach (var user in _modifiedProfiles)
         {
             await Server.WaitPost(() => prefMan.SetProfile(user, 0, new HumanoidCharacterProfile()).Wait());
+            // RMC14
             var defaultPriorities = new Dictionary<ProtoId<JobPrototype>, JobPriority>
             {
                 { SharedGameTicker.FallbackOverflowJob, JobPriority.High },
             };
             await Server.WaitPost(() => prefMan.SetJobPriorities(user, defaultPriorities).Wait());
+            // RMC14
         }
         _modifiedProfiles.Clear();
     }

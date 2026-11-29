@@ -1,6 +1,7 @@
 using Content.Server.Antag;
 using Content.Server.GameTicking.Rules.Components;
 using Content.Server.Humanoid;
+using Content.Server.Preferences.Managers;
 using Content.Server._RMC14.Preferences;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
@@ -14,7 +15,8 @@ public sealed class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoadProfile
 {
     [Dependency] private readonly HumanoidAppearanceSystem _humanoid = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly RMCCharacterSelectionSystem _characters = default!;
+    [Dependency] private readonly IServerPreferencesManager _prefs = default!;
+    [Dependency] private readonly RMCCharacterSelectionSystem _rmcCharacters = default!;
 
     public override void Initialize()
     {
@@ -48,9 +50,9 @@ public sealed class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoadProfile
             }
 
             if (roles.Count > 0)
-                profile = _characters.ResolveAntagCharacter(args.Session.UserId, roles);
+                profile = _rmcCharacters.ResolveAntagCharacter(args.Session.UserId, roles);
 
-            profile ??= _characters.GetDefaultProfile(args.Session.UserId);
+            profile ??= _rmcCharacters.GetDefaultProfile(args.Session.UserId);
         }
 
         profile ??= HumanoidCharacterProfile.RandomWithSpecies();

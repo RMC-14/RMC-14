@@ -1,0 +1,10 @@
+<lobby:RMCJobPriorityRow
+    xmlns="https://spacestation14.io"
+    xmlns:lobby="clr-namespace:Content.Client._RMC14.Lobby"
+    EnableAllKeybinds="True">
+    <BoxContainer Orientation="Horizontal" SeparationOverride="6" Margin="4 1">
+        <TextureRect Name="Icon" VerticalAlignment="Center" />
+        <Label Name="NameLabel" ClipText="True" HorizontalExpand="True" VAlign="Center" />
+        <Label Name="PriorityLabel" MinWidth="52" Align="Right" VAlign="Center" />
+    </BoxContainer>
+</lobby:RMCJobPriorityRow>

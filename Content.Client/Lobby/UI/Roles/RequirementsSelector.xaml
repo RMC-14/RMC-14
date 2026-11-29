@@ -1,6 +1,7 @@
 <BoxContainer xmlns="https://spacestation14.io"
          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
          Orientation="Horizontal">
+    <!-- RMC14 -->
     <BoxContainer Name="TitleContainer"
                   Orientation="Vertical">
         <Label Name="TitleLabel"
@@ -13,6 +14,7 @@
                ClipText="True"
                Visible="False"/>
     </BoxContainer>
+    <!-- RMC14 -->
 
     <!--21 was the height of OptionsContainer at the time that this button was added. So I am limiting the texture to 21x21-->
     <Control SetSize="21 21">

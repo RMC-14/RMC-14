@@ -19,8 +19,8 @@ namespace Content.Client._RMC14.Lobby;
 /// </summary>
 public sealed class DraggableJobIcon : TextureRect
 {
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IEntityManager _entManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IUserInterfaceManager _uiManager = default!;
 
     private const float DefaultScale = 2f;
@@ -86,6 +86,7 @@ public sealed class DraggableJobIcon : TextureRect
     private readonly CheckCanDrag? _canDragFunc;
     private readonly DragDropHelper<DraggableJobIcon> _dragDropHelper;
     private bool _dropConsumed;
+    private bool _handlingDrop;
 
     public DraggableJobIcon(JobPrototype jobPrototype, CheckCanDrag? checkDrag = null, TooltipSupplier? tooltipSupplier = null)
     {
@@ -168,6 +169,19 @@ public sealed class DraggableJobIcon : TextureRect
         _dragDropHelper.Update(args.DeltaSeconds);
     }
 
+    protected override void ExitedTree()
+    {
+        base.ExitedTree();
+
+        if (_handlingDrop)
+            return;
+
+        if (Dragging)
+            StopDragging();
+
+        _dragDropHelper.EndDrag();
+    }
+
     protected override void KeyBindDown(GUIBoundKeyEventArgs args)
     {
         base.KeyBindDown(args);
@@ -242,7 +256,16 @@ public sealed class DraggableJobIcon : TextureRect
         if (!Dragging)
             return;
 
-        OnMouseUp?.Invoke(_uiManager.MousePositionScaled.Position);
+        _handlingDrop = true;
+        try
+        {
+            OnMouseUp?.Invoke(_uiManager.MousePositionScaled.Position);
+        }
+        finally
+        {
+            _handlingDrop = false;
+        }
+
         StopDragging();
     }
 

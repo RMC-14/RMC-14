@@ -345,7 +345,9 @@ public sealed partial class CMDistressSignalRuleSystem
 
         if (doBurst)
         {
-            var profile = SelectSpawnProfile(player, comp.XenoSurvivorCorpseJob);
+            if (!_rmcCharacters.TryPickXenoHost(player.UserId, out var profile))
+                profile = SelectSpawnProfile(player, comp.XenoSurvivorCorpseJob);
+
             var coordinates = _transform.GetMoverCoordinates(point);
             var corpseMob = _stationSpawning.SpawnPlayerMob(coordinates, comp.XenoSurvivorCorpseJob, profile, null);
 

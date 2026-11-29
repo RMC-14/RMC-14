@@ -59,6 +59,27 @@ public sealed partial record PlayerPreferences
         return false;
     }
 
+    /// <summary>
+    /// Enabled characters with a xeno job in their roster, which marks them as possible burst larva host corpses.
+    /// </summary>
+    public IEnumerable<(int Slot, HumanoidCharacterProfile Profile)> GetXenoHostCharacters(IPrototypeManager prototypes)
+    {
+        foreach (var (slot, profile) in Characters)
+        {
+            if (profile is not HumanoidCharacterProfile { Enabled: true } humanoid)
+                continue;
+
+            foreach (var job in humanoid.JobPreferences)
+            {
+                if (!IsCharacterlessJob(job, prototypes))
+                    continue;
+
+                yield return (slot, humanoid);
+                break;
+            }
+        }
+    }
+
     public Dictionary<ProtoId<JobPrototype>, JobPriority> GetPlayableJobPriorities(IPrototypeManager prototypes)
     {
         var playable = new Dictionary<ProtoId<JobPrototype>, JobPriority>();

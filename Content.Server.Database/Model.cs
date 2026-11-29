@@ -68,6 +68,7 @@ namespace Content.Server.Database
         public DbSet<RMCPlayerPreference> RMCPlayerPreferences { get; set; } = default!;
         public DbSet<RMCDisabledProfile> RMCDisabledProfiles { get; set; } = default!;
         public DbSet<RMCDisabledInsert> RMCDisabledInserts { get; set; } = default!;
+        // RMC14
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -560,6 +561,7 @@ namespace Content.Server.Database
         // RMC14
         public List<RMCPlayerJobPriority> RMCJobPriorities { get; } = new();
         public RMCPlayerPreference? RMCPreference { get; set; }
+        // RMC14
     }
 
     public class Profile
@@ -597,6 +599,7 @@ namespace Content.Server.Database
         // RMC14
         public RMCDisabledProfile? RMCDisabled { get; set; }
         public List<RMCDisabledInsert> RMCDisabledInserts { get; } = new();
+        // RMC14
     }
 
     public class Job

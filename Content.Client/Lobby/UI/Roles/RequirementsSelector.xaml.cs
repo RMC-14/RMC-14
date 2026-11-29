@@ -50,7 +50,7 @@ public sealed partial class RequirementsSelector : BoxContainer
             Text = Loc.GetString("role-timer-locked"),
             Visible = true,
             HorizontalAlignment = HAlignment.Center,
-            StyleClasses = { StyleBase.StyleClassLabelSubText },
+            StyleClasses = {StyleBase.StyleClassLabelSubText},
         };
 
         _lockStripe = new StripeBack()
@@ -92,11 +92,9 @@ public sealed partial class RequirementsSelector : BoxContainer
         _guides = guides;
 
         TitleLabel.Text = title;
-        TitleContainer.SetWidth = titleSize;
+        TitleContainer.SetWidth = titleSize; // RMC14
         TitleLabel.ToolTip = description;
-        SubtitleLabel.Visible = false;
-        SubtitleLabel.Text = string.Empty;
-        SubtitleLabel.ToolTip = null;
+        SetSubtitle(null); // RMC14
 
         if (icon != null)
         {
@@ -108,6 +106,7 @@ public sealed partial class RequirementsSelector : BoxContainer
         OptionsContainer.AddChild(_lockStripe);
     }
 
+    // RMC14
     public void SetSubtitle(string? subtitle, string? tooltip = null)
     {
         if (string.IsNullOrWhiteSpace(subtitle))
@@ -122,6 +121,7 @@ public sealed partial class RequirementsSelector : BoxContainer
         SubtitleLabel.Text = subtitle;
         SubtitleLabel.ToolTip = tooltip;
     }
+    // RMC14
 
     public void LockRequirements(FormattedMessage requirements)
     {

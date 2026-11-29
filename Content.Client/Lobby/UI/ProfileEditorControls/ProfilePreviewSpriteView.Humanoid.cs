@@ -148,6 +148,7 @@ public sealed partial class ProfilePreviewSpriteView
         IReadOnlyDictionary<ProtoId<JobPrototype>, JobPriority> globalPriorities = _preferencesManager.Preferences?.JobPriorities ?? new Dictionary<ProtoId<JobPrototype>, JobPriority>(); // RMC14
         var candidates = profile.JobPreferences
             .Where(jobId => _prototypeManager.HasIndex<JobPrototype>(jobId))
+            .Where(jobId => !PlayerPreferences.IsCharacterlessJob(jobId, _prototypeManager)) // RMC14
             .Select(jobId => _prototypeManager.Index<JobPrototype>(jobId))
             .ToList();
 

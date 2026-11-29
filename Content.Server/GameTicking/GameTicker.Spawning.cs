@@ -134,7 +134,7 @@ namespace Content.Server.GameTicking
                     var session = _playerManager.GetSessionById(player);
                     RaiseLocalEvent(new NoJobsAvailableSpawningEvent(session));
                     _chatManager.DispatchServerMessage(session,
-                        Loc.GetString("game-ticker-player-no-preferred-squads-available"));
+                        Loc.GetString("rmc-game-ticker-player-no-preferred-squads-available"));
                     continue;
                 }
 
@@ -301,7 +301,7 @@ namespace Content.Server.GameTicking
                 RaiseLocalEvent(evNoJobs);
 
                 _chatManager.DispatchServerMessage(player,
-                    Loc.GetString("game-ticker-player-no-preferred-squads-available"));
+                    Loc.GetString("rmc-game-ticker-player-no-preferred-squads-available"));
                 return;
             }
             // RMC14 end
@@ -426,15 +426,8 @@ namespace Content.Server.GameTicking
         /// <param name="station">The station they're spawning on</param>
         /// <param name="jobId">An optional job for them to spawn as</param>
         /// <param name="silent">Whether or not the player should be greeted upon joining</param>
-        /// <param name="selectedCharacterSlot">
-        /// Optional character slot to force for this join if that slot is eligible for the selected job.
-        /// </param>
-        public void MakeJoinGame(
-            ICommonSession player,
-            EntityUid station,
-            string? jobId = null,
-            bool silent = false,
-            int? selectedCharacterSlot = null)
+        /// <param name="selectedCharacterSlot">RMC14: optional character slot to force for this join, if it is eligible for the job.</param>
+        public void MakeJoinGame(ICommonSession player, EntityUid station, string? jobId = null, bool silent = false, int? selectedCharacterSlot = null) // RMC14
         {
             if (!_playerGameStatuses.ContainsKey(player.UserId))
                 return;
@@ -442,7 +435,7 @@ namespace Content.Server.GameTicking
             if (!_userDb.IsLoadComplete(player))
                 return;
 
-            SpawnPlayer(player, station, jobId, silent: silent, selectedCharacterSlot: selectedCharacterSlot);
+            SpawnPlayer(player, station, jobId, silent: silent, selectedCharacterSlot: selectedCharacterSlot); // RMC14
         }
 
         /// <summary>

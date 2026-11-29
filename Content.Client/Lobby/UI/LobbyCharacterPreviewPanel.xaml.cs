@@ -109,8 +109,8 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
         TogglePrioritiesButton.Text = collapsed ? "▶" : "▼";
         TogglePrioritiesButton.ToolTip = Loc.GetString(
             collapsed
-                ? "lobby-character-preview-panel-expand-job-priorities-tooltip"
-                : "lobby-character-preview-panel-collapse-job-priorities-tooltip");
+                ? "rmc-lobby-character-preview-panel-expand-job-priorities-tooltip"
+                : "rmc-lobby-character-preview-panel-collapse-job-priorities-tooltip");
 
         if (Loaded.Visible)
             PrioritiesSection.Visible = !collapsed;
@@ -441,6 +441,58 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
                 Text = Loc.GetString("rmc-lobby-character-preview-panel-tooltip-characterless-job"),
                 Align = Label.AlignMode.Center,
             });
+
+            var hosts = prefs.GetXenoHostCharacters(_prototypeManager).Select(h => h.Profile).ToList();
+            if (hosts.Count > 0)
+            {
+                grid.AddChild(new Label
+                {
+                    Text = Loc.GetString("rmc-lobby-character-preview-panel-tooltip-xeno-hosts"),
+                    Align = Label.AlignMode.Center,
+                });
+            }
+            else if (prefs.TryGetHumanoidInSlot(prefs.SelectedCharacterIndex, out var fallback) && fallback.Enabled)
+            {
+                hosts.Add(fallback);
+                grid.AddChild(new Label
+                {
+                    Text = Loc.GetString("rmc-lobby-character-preview-panel-tooltip-xeno-host-default"),
+                    Align = Label.AlignMode.Center,
+                });
+            }
+            else
+            {
+                grid.AddChild(new Label
+                {
+                    Text = Loc.GetString("rmc-lobby-character-preview-panel-tooltip-xeno-host-random"),
+                    Align = Label.AlignMode.Center,
+                });
+            }
+
+            foreach (var host in hosts)
+            {
+                var hostPreview = new ProfilePreviewSpriteView
+                {
+                    SetSize = new Vector2(64),
+                    Scale = new Vector2(2),
+                    HorizontalAlignment = HAlignment.Right,
+                };
+                hostPreview.Initialize(_preferences, _prototypeManager, _playerManager);
+                hostPreview.LoadPreview(host, showClothes: false);
+
+                var hostContainer = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+                hostContainer.AddChild(new Label
+                {
+                    Text = host.Name,
+                    Align = Label.AlignMode.Right,
+                    HorizontalAlignment = HAlignment.Right,
+                    HorizontalExpand = true,
+                    Margin = new Thickness(0, 0, 10, 0),
+                });
+                hostContainer.AddChild(hostPreview);
+                grid.AddChild(hostContainer);
+            }
+
             return tooltip;
         }
 
@@ -450,7 +502,7 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
         {
             var label = new Label
             {
-                Text = Loc.GetString("lobby-character-preview-panel-tooltip-no-profiles-for-job",
+                Text = Loc.GetString("rmc-lobby-character-preview-panel-tooltip-no-profiles-for-job",
                     ("job", job.LocalizedName)),
                 Align = Label.AlignMode.Center,
             };
@@ -475,7 +527,7 @@ public sealed partial class LobbyCharacterPreviewPanel : Control
             if (profilePreview.LoadoutName != null)
                 description = $"{description}\n\"{profilePreview.LoadoutName}\"";
             if (!profile.Enabled)
-                description += $"\n{Loc.GetString("character-setup-gui-character-picker-button-disabled-button")}";
+                description += $"\n{Loc.GetString("rmc-character-picker-disabled-label")}";
 
             var label = new Label
             {

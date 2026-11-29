@@ -306,8 +306,7 @@ public static class SurvivorVariantJobPreferences
 
     private static bool IsRegularScenario(string scenarioName)
     {
-        return string.IsNullOrWhiteSpace(scenarioName) ||
-               scenarioName.Equals("none", StringComparison.OrdinalIgnoreCase);
+        return RMCNightmareScenario.IsRegular(scenarioName);
     }
 
     private static HashSet<string> GetSurvivorScenarioNames(RMCPlanetMapPrototypeComponent planet)

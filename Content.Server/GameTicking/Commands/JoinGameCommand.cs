@@ -20,7 +20,7 @@ namespace Content.Server.GameTicking.Commands
 
         public string Command => "joingame";
         public string Description => "";
-        public string Help => "joingame <jobId> <stationNetId> OR joingame <slot> <jobId> <stationNetId>";
+        public string Help => "joingame <jobId> <stationNetId> OR joingame <slot> <jobId> <stationNetId>"; // RMC14
 
         public JoinGameCommand()
         {
@@ -28,7 +28,7 @@ namespace Content.Server.GameTicking.Commands
         }
         public void Execute(IConsoleShell shell, string argStr, string[] args)
         {
-            if (args.Length is not (2 or 3))
+            if (args.Length is not (2 or 3)) // RMC14
             {
                 shell.WriteError(Loc.GetString("shell-wrong-arguments-number"));
                 return;
@@ -58,6 +58,7 @@ namespace Content.Server.GameTicking.Commands
             }
             else if (ticker.RunLevel == GameRunLevel.InRound)
             {
+                // RMC14
                 // Optional first argument is character slot from the multi-slot late-join UI.
                 int? selectedCharacterSlot = null;
                 var argOffset = 0;
@@ -87,6 +88,7 @@ namespace Content.Server.GameTicking.Commands
                     shell.WriteError(Loc.GetString("shell-argument-must-be-prototype"));
                     return;
                 }
+                // RMC14
 
                 if(stationJobs.TryGetJobSlot(station, jobPrototype, out var slots) == false || slots == 0)
                 {
@@ -99,7 +101,7 @@ namespace Content.Server.GameTicking.Commands
                     _adminManager.DeAdmin(player);
                 }
 
-                ticker.MakeJoinGame(player, station, id, selectedCharacterSlot: selectedCharacterSlot);
+                ticker.MakeJoinGame(player, station, id, selectedCharacterSlot: selectedCharacterSlot); // RMC14
                 return;
             }
 

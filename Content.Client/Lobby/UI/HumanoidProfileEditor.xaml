@@ -54,13 +54,15 @@
                         <!-- appearanceList -->
                         <BoxContainer Orientation="Vertical">
                             <BoxContainer Margin="10" Orientation="Vertical" HorizontalExpand="True">
+                                <!-- RMC14 -->
                                 <BoxContainer HorizontalExpand="True" Orientation="Vertical">
-                                    <Label Text="{Loc 'humanoid-profile-editor-preferred-squad-label'}" />
+                                    <Label Text="{Loc 'rmc-humanoid-profile-editor-preferred-squads-label'}" />
                                     <BoxContainer Name="SquadPreferenceContainer" Orientation="Horizontal" HorizontalAlignment="Right" SeparationOverride="8" />
                                     <CheckBox Name="OnlyUsePreferredSquadsCheckbox"
                                               HorizontalAlignment="Right"
-                                              Text="{Loc 'humanoid-profile-editor-only-preferred-squads'}" />
+                                              Text="{Loc 'rmc-humanoid-profile-editor-only-preferred-squads'}" />
                                 </BoxContainer>
+                                <!-- RMC14 -->
                                 <!-- Armor Preference -->
                                 <BoxContainer HorizontalExpand="True">
                                     <Label Text="{Loc 'humanoid-profile-editor-preferred-armor-label'}" />
@@ -129,12 +131,15 @@
                 </BoxContainer>
                 <BoxContainer Orientation="Vertical">
                     <!-- Jobs -->
-                    <!-- RMC14 -->
+                    <!-- RMC14 preference unavailable is a player setting now
+                    <OptionButton Name="PreferenceUnavailableButton" />
+                    -->
                     <BoxContainer Orientation="Horizontal" SeparationOverride="8" Margin="3 5 3 5">
                         <LineEdit Name="JobSearch" HorizontalExpand="True"
                                   PlaceHolder="{Loc 'rmc-humanoid-profile-editor-job-search'}" />
                         <Label Name="JobCountLabel" VAlign="Center" StyleClasses="LabelSubText" />
                     </BoxContainer>
+                    <!-- RMC14 -->
                     <ScrollContainer VerticalExpand="True">
                         <BoxContainer Name="JobList" Orientation="Vertical" />
                     </ScrollContainer>

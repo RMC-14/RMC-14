@@ -15,15 +15,15 @@
                        StyleClasses="LabelHeadingBigger" />
                 <!-- RMC14 -->
                 <Button Name="JobPrioritiesButton" HorizontalExpand="True"
-                        Text="{Loc 'character-setup-gui-edit-job-priorities-button'}"
+                        Text="{Loc 'rmc-character-setup-gui-edit-job-priorities-button'}"
                         StyleClasses="ButtonBig"
                         HorizontalAlignment="Right" />
                 <Button Name="CommendationsReceivedButton"
-                        Text="{Loc 'character-setup-gui-character-setup-commendations-received-button'}"
+                        Text="{Loc 'rmc-character-setup-gui-commendations-received-button'}"
                         StyleClasses="ButtonBig"
                         HorizontalAlignment="Right" />
                 <Button Name="CommendationsGivenButton"
-                        Text="{Loc 'character-setup-gui-character-setup-commendations-given-button'}"
+                        Text="{Loc 'rmc-character-setup-gui-commendations-given-button'}"
                         StyleClasses="ButtonBig"
                         HorizontalAlignment="Right" />
                 <Button Name="StatsButton"

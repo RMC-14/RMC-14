@@ -92,6 +92,14 @@ public sealed partial class RMCPlanetMapPrototypeComponent : Component
 [Serializable, NetSerializable]
 public sealed partial record RMCNightmareScenario
 {
+    public const string NoScenario = "none";
+
+    public static bool IsRegular(string? scenarioName)
+    {
+        return string.IsNullOrWhiteSpace(scenarioName) ||
+               scenarioName.Equals(NoScenario, StringComparison.OrdinalIgnoreCase);
+    }
+
     [DataField(required: true)]
     public string ScenarioName = string.Empty;
 

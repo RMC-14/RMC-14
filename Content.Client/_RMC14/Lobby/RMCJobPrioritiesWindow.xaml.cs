@@ -30,17 +30,15 @@ public sealed partial class RMCJobPrioritiesWindow : DefaultWindow
 
     private const float MinColumnWidth = 230;
     private const float ColumnSeparation = 6;
-    private const float PriorityWidth = 52;
 
     public static readonly Color HighColor = Color.FromHex("#E0B84C");
     public static readonly Color MediumColor = Color.FromHex("#4FA3D9");
     public static readonly Color LowColor = Color.FromHex("#8A97A3");
     private static readonly Color NeverColor = Color.FromHex("#5C5C66");
     private static readonly Color LockedColor = Color.FromHex("#6B6B6B");
-    private static readonly Color HeaderBase = Color.FromHex("#1B1B1E");
 
     private readonly List<(DepartmentPrototype Department, List<JobPrototype> Jobs)> _departments = new();
-    private readonly List<Control> _departmentControls = new();
+    private readonly List<RMCJobPriorityDepartment> _departmentControls = new();
     private Dictionary<ProtoId<JobPrototype>, JobPriority> _priorities = new();
     private RMCPlayerSettings _settings = RMCPlayerSettings.Default;
     private int _columns;
@@ -210,105 +208,43 @@ public sealed partial class RMCJobPrioritiesWindow : DefaultWindow
         {
             var shortest = heights.IndexOf(heights.Min());
             columns[shortest].AddChild(department);
-            heights[shortest] += department.ChildCount + 1;
+            heights[shortest] += department.RowCount + 2;
         }
     }
 
-    private Control BuildDepartment(DepartmentPrototype department, List<JobPrototype> jobs, List<JobPrototype> shown)
+    private RMCJobPriorityDepartment BuildDepartment(DepartmentPrototype department, List<JobPrototype> jobs, List<JobPrototype> shown)
     {
         var selected = jobs.Count(job => GetPriority(job.ID) != JobPriority.Never);
-        var header = new PanelContainer
-        {
-            PanelOverride = new StyleBoxFlat(Color.InterpolateBetween(HeaderBase, department.Color, 0.45f))
-            {
-                ContentMarginLeftOverride = 6,
-                ContentMarginRightOverride = 6,
-            },
-            Children =
-            {
-                new BoxContainer
-                {
-                    Orientation = BoxContainer.LayoutOrientation.Horizontal,
-                    Children =
-                    {
-                        new Label
-                        {
-                            Text = Loc.GetString(department.Name),
-                            HorizontalExpand = true,
-                            ClipText = true,
-                        },
-                        new Label
-                        {
-                            Text = Loc.GetString("rmc-job-priorities-window-department-count",
-                                ("selected", selected),
-                                ("total", jobs.Count)),
-                            FontColorOverride = selected > 0 ? Color.White : Color.White.WithAlpha(0.5f),
-                        },
-                    },
-                },
-            },
-        };
-
-        var box = new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            HorizontalExpand = true,
-        };
-        box.AddChild(header);
+        var control = new RMCJobPriorityDepartment();
+        control.SetHeader(Loc.GetString(department.Name), department.Color, selected, jobs.Count);
 
         for (var i = 0; i < shown.Count; i++)
         {
-            box.AddChild(BuildRow(shown[i], i % 2 == 1));
+            control.AddRow(BuildRow(shown[i], i % 2 == 1));
         }
 
-        return box;
+        return control;
     }
 
-    private Control BuildRow(JobPrototype job, bool striped)
+    private RMCJobPriorityRow BuildRow(JobPrototype job, bool striped)
     {
         var priority = GetPriority(job.ID);
         var allowed = _requirements.IsAllowed(job, null, out var reason);
         var noCharacter = priority != JobPriority.Never && !HasCharacter(job.ID);
+        var nameColor = !allowed ? LockedColor : noCharacter ? Color.Salmon : (Color?) null;
 
-        var row = new JobRow(striped)
+        var row = new RMCJobPriorityRow
         {
-            Disabled = !allowed,
-            EnableAllKeybinds = true,
             TooltipSupplier = _ => CreateTooltip(job, priority, noCharacter, reason),
         };
-
-        var nameColor = !allowed ? LockedColor : noCharacter ? Color.Salmon : (Color?) null;
-        row.AddChild(new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            SeparationOverride = 6,
-            Margin = new Thickness(4, 1),
-            Children =
-            {
-                new TextureRect
-                {
-                    Texture = _entity.System<SpriteSystem>().Frame0(_prototype.Index(job.Icon).Icon),
-                    VerticalAlignment = VAlignment.Center,
-                    Modulate = allowed ? Color.White : Color.White.WithAlpha(0.4f),
-                },
-                new Label
-                {
-                    Text = noCharacter ? $"{job.LocalizedName} !" : job.LocalizedName,
-                    ClipText = true,
-                    HorizontalExpand = true,
-                    VAlign = Label.VAlignMode.Center,
-                    FontColorOverride = nameColor,
-                },
-                new Label
-                {
-                    Text = PriorityName(priority),
-                    MinWidth = PriorityWidth,
-                    Align = Label.AlignMode.Right,
-                    VAlign = Label.VAlignMode.Center,
-                    FontColorOverride = allowed ? GetPriorityColor(priority) : LockedColor,
-                },
-            },
-        });
+        row.Set(
+            _entity.System<SpriteSystem>().Frame0(_prototype.Index(job.Icon).Icon),
+            allowed,
+            noCharacter ? $"{job.LocalizedName} !" : job.LocalizedName,
+            nameColor,
+            PriorityName(priority),
+            allowed ? GetPriorityColor(priority) : LockedColor,
+            striped);
 
         row.OnPressed += args =>
         {
@@ -392,32 +328,5 @@ public sealed partial class RMCJobPrioritiesWindow : DefaultWindow
     private static string PriorityName(JobPriority priority)
     {
         return Loc.GetString($"humanoid-profile-editor-job-priority-{priority.ToString().ToLowerInvariant()}-button");
-    }
-
-    private sealed class JobRow : ContainerButton
-    {
-        private static readonly StyleBoxFlat Stripe = new(Color.White.WithAlpha(0.03f));
-        private static readonly StyleBoxFlat Hover = new(Color.White.WithAlpha(0.09f));
-        private static readonly StyleBoxFlat Pressed = new(Color.White.WithAlpha(0.15f));
-        private static readonly StyleBoxEmpty Empty = new();
-
-        private readonly bool _striped;
-
-        public JobRow(bool striped)
-        {
-            _striped = striped;
-            DrawModeChanged();
-        }
-
-        protected override void DrawModeChanged()
-        {
-            StyleBoxOverride = DrawMode switch
-            {
-                DrawModeEnum.Hover => Hover,
-                DrawModeEnum.Pressed => Pressed,
-                _ => _striped ? Stripe : Empty,
-            };
-            base.DrawModeChanged();
-        }
     }
 }

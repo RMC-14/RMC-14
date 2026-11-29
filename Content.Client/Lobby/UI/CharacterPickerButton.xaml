@@ -2,6 +2,7 @@
          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
          xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
          xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+         xmlns:rmcLobby="clr-namespace:Content.Client._RMC14.Lobby"
          HorizontalExpand="True">
     <BoxContainer Orientation="Horizontal"
                   HorizontalExpand="True"
@@ -18,6 +19,9 @@
         <!-- Name and job text -->
         <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="0 4 0 4">
             <Label Name="DescriptionLabel" HorizontalExpand="True" ClipText="True"/>
+            <!-- RMC14 -->
+            <rmcLobby:RMCSquadPips Name="SquadPips" Margin="0 2 0 0" />
+            <!-- RMC14 -->
         </BoxContainer>
 
         <!-- Vertical rule to separate the buttons -->

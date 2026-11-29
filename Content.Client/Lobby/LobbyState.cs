@@ -20,7 +20,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Client.Lobby
 {
-    public sealed class LobbyState : Robust.Client.State.State
+    public sealed class LobbyState : Robust.Client.State.State // RMC14
     {
         [Dependency] private readonly IBaseClient _baseClient = default!;
         [Dependency] private readonly IConfigurationManager _cfg = default!;
@@ -31,10 +31,11 @@ namespace Content.Client.Lobby
         [Dependency] private readonly IGameTiming _gameTiming = default!;
         [Dependency] private readonly IVoteManager _voteManager = default!;
         [Dependency] private readonly ClientsidePlaytimeTrackingManager _playtimeTracking = default!;
-        [Dependency] private readonly IPrototypeManager _protoMan = default!;
-        [Dependency] private readonly IClientPreferencesManager _preferences = default!;
+
         // RMC14
         [Dependency] private readonly LinkAccountManager _linkAccount = default!;
+        [Dependency] private readonly IClientPreferencesManager _preferences = default!;
+        [Dependency] private readonly IPrototypeManager _protoMan = default!;
 
         private ClientGameTicker _gameTicker = default!;
         private ContentAudioSystem _contentAudioSystem = default!;
@@ -42,7 +43,7 @@ namespace Content.Client.Lobby
         protected override Type? LinkedScreenType { get; } = typeof(LobbyGui);
         public LobbyGui? Lobby;
 
-        private bool _readyPossibleWithCharacters;
+        private bool _readyPossibleWithCharacters; // RMC14
 
         protected override void Startup()
         {
@@ -99,23 +100,25 @@ namespace Content.Client.Lobby
             _preferences.OnPreferencesUpdated += UpdateReadyAllowed; // RMC14
         }
 
+        // RMC14
         private string GetReadyButtonTooltipText()
         {
             if (!Lobby!.ReadyButton.ToggleMode)
-                return Loc.GetString("ui-lobby-ready-button-tooltip-join-state");
+                return Loc.GetString("rmc-lobby-ready-button-tooltip-join-state");
             if (!_preferences.ServerDataLoaded)
-                return Loc.GetString("ui-lobby-ready-button-tooltip-not-loaded");
+                return Loc.GetString("rmc-lobby-ready-button-tooltip-not-loaded");
             if (!_readyPossibleWithCharacters)
-                return Loc.GetString("ui-lobby-ready-button-tooltip-no-possible-characters");
+                return Loc.GetString("rmc-lobby-ready-button-tooltip-no-possible-characters");
             if (Lobby!.ReadyButton.Pressed)
-                return Loc.GetString("ui-lobby-ready-button-tooltip-is-ready");
-            return Loc.GetString("ui-lobby-ready-button-tooltip-is-not-ready");
+                return Loc.GetString("rmc-lobby-ready-button-tooltip-is-ready");
+            return Loc.GetString("rmc-lobby-ready-button-tooltip-is-not-ready");
         }
 
         private Control GetReadyButtonTooltip(Control sender)
         {
             return new Tooltip { Text = GetReadyButtonTooltipText() };
         }
+        // RMC14
 
         protected override void Shutdown()
         {
@@ -320,13 +323,15 @@ namespace Content.Client.Lobby
         {
             if (_gameTicker.LobbyBackground != null)
             {
-                Lobby!.Background.Texture = _resourceCache.GetResource<TextureResource>(_gameTicker.LobbyBackground);
+                Lobby!.Background.Texture = _resourceCache.GetResource<TextureResource>(_gameTicker.LobbyBackground );
+                Lobby!.LobbyBackground.SetMarkup(string.Empty); // RMC14
             }
             else
             {
                 Lobby!.Background.Texture = null;
-                Lobby!.LobbyBackground.SetMarkup(Loc.GetString("lobby-state-background-no-background-text"));
+                Lobby!.LobbyBackground.SetMarkup(Loc.GetString("rmc-lobby-state-no-background")); // RMC14
             }
+
         }
 
         private void SetReady(bool newReady)

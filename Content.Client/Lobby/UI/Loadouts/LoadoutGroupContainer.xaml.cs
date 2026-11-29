@@ -42,7 +42,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
     {
         var protoMan = collection.Resolve<IPrototypeManager>();
         var loadoutSystem = collection.Resolve<IEntityManager>().System<LoadoutSystem>();
-        RestrictionsContainer.RemoveAllChildren();
+        RestrictionsContainer.RemoveAllChildren(); // RMC14
 
         if (_groupProto.MinLimit > 0)
         {
@@ -62,18 +62,20 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
             });
         }
 
+        // RMC14
         if (protoMan.TryIndex(loadout.Role, out var roleProto) &&
             roleProto.Points is { } maxPoints &&
             loadout.Points is { } points)
+        // RMC14
         {
             RestrictionsContainer.AddChild(new Label()
             {
-                Text = Loc.GetString("loadouts-points-limit", ("count", points), ("max", maxPoints)),
+                Text = Loc.GetString("loadouts-points-limit", ("count", points), ("max", maxPoints)), // RMC14
                 Margin = new Thickness(5, 0, 5, 5),
             });
         }
 
-        LoadoutsContainer.RemoveAllChildren();
+        LoadoutsContainer.RemoveAllChildren(); // RMC14
 
         // Get all loadout prototypes for this group.
         var validProtos = _groupProto.Loadouts.Select(id => protoMan.Index(id));
@@ -221,6 +223,17 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
         var pressed = selected.Any(e => e.Prototype == proto.ID);
 
         var enabled = loadout.IsValid(profile, session, proto.ID, collection, out var reason);
+
+        // RMC14
+        // if (proto.Cost != null && loadout.Points != null)
+        // {
+        //     if (loadout.Points < proto.Cost && pressed)
+        //     {
+        //         reason = null;
+        //         enabled = true;
+        //     }
+        // }
+        // RMC14
 
         var cont = new LoadoutContainer(proto, !enabled, reason);
 

@@ -180,6 +180,22 @@ public sealed class RMCCharacterSelectionSystem : EntitySystem
         return true;
     }
 
+    public bool TryPickXenoHost(NetUserId player, [NotNullWhen(true)] out HumanoidCharacterProfile? profile)
+    {
+        profile = null;
+        if (!_preferences.TryGetCachedPreferences(player, out var prefs))
+            return false;
+
+        var pool = new List<HumanoidCharacterProfile>();
+        foreach (var (_, character) in prefs.GetXenoHostCharacters(_prototypes))
+        {
+            pool.Add(character);
+        }
+
+        profile = pool.Count == 0 ? null : _random.Pick(pool);
+        return profile != null;
+    }
+
     public HumanoidCharacterProfile? ResolveAntagCharacter(NetUserId player, ICollection<ProtoId<AntagPrototype>> antags)
     {
         if (!_preferences.TryGetCachedPreferences(player, out var prefs))
