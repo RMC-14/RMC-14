@@ -1,0 +1,12 @@
+- type: entity
+  parent: BaseItem
+  id: RMCDemolitionsScanner
+  name: demolitions scanner
+  description: A handheld scanner that detects explosive mechanisms and incendiary mixtures.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Devices/atmos_scanner.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: RMCDemolitionsScanner
