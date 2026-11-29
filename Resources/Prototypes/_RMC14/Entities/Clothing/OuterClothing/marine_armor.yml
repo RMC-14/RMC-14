@@ -855,9 +855,9 @@
     walkModifier: .725
     sprintModifier: .725
   - type: GhillieSuit
-    opacity: 0.05882 # 15/255
+    opacity: 0.05883 # 15/255, rounded up
     darkFactor: 0.45
-    addedOpacityOnShoot: 0.13725 # 35/255
+    addedOpacityOnShoot: 0.137255 # 35/255, rounded up
     whitelist:
       components:
       - SniperWhitelist
