@@ -7,6 +7,7 @@
   - type: Tag
     tags:
       - FoodSnack
+      - RMCUsesFunctionalHelmetSlot
   - type: Sprite
     sprite: _RMC14/Objects/Consumable/Food/packaged.rsi
   - type: SolutionContainerManager
@@ -393,6 +394,10 @@
       - id: RMCFoodSnackHotdog
     sound:
       path: /Audio/Effects/unwrap.ogg
+  - type: Tag
+    tags:
+    - FoodSnack
+    - HelmetAccessory
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -419,6 +424,10 @@
           Quantity: 2
         - ReagentId: TableSalt
           Quantity: 2
+  - type: Tag
+    tags:
+    - FoodSnack
+    - HelmetAccessory
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -465,6 +474,10 @@
           Quantity: 2
         - ReagentId: TableSalt
           Quantity: 2
+  - type: Tag
+    tags:
+    - FoodSnack
+    - HelmetAccessory
 
 - type: entity
   parent: RMCFoodSnackBase

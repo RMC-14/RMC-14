@@ -23,9 +23,9 @@
         components:
         - RMCFlask
         - CMScalpel
-        - InjectableSolution
         - ExpendableLight
         tags:
+        - RMCUsesFunctionalHelmetSlot
         - Pen
         - RMCHandful
         - Flashlight
@@ -79,6 +79,7 @@
       - PlayingCardHand
       - PlayingCardDeck
       tags:
+      - RMCUsesFunctionalHelmetSlot
       - CigPack
       - Cigarette
       - Slice
