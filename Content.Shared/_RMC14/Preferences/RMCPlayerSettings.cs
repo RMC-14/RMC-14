@@ -47,22 +47,27 @@ public sealed record RMCPlayerSettings(
             if (postfix.Length > postfixMax)
                 postfix = postfix[..postfixMax];
 
-            postfix = ValidateXenoName(postfix, true);
+            postfix = ValidateXenoName(postfix, true, !xenoName.AllowPostfixLetterEnding(session));
         }
 
         return new RMCPlayerSettings(preferenceUnavailable, prefix, postfix, PlaytimePerks);
     }
 
-    private static string ValidateXenoName(string xenoName, bool numberEndingAllowed)
+    private static string ValidateXenoName(string xenoName, bool numberEndingAllowed, bool onlyEndWithNumber = false)
     {
         xenoName = xenoName.ToUpperInvariant();
         for (var i = 0; i < xenoName.Length; i++)
         {
             var c = xenoName[i];
-            if (i > 0 && numberEndingAllowed && c >= '0' && c <= '9')
+
+            var end = i == xenoName.Length - 1;
+
+            // Number
+            if (end && numberEndingAllowed && c >= '0' && c <= '9')
                 continue;
 
-            if (c < 'A' || c > 'Z')
+            // Not a letter or end isn't a number
+            if ((c < 'A' || c > 'Z') || (end && onlyEndWithNumber))
                 return string.Empty;
         }
 

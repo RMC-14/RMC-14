@@ -1,5 +1,6 @@
 using Content.Client._RMC14.LinkAccount;
 using Content.Client._RMC14.Lobby;
+using Content.Shared._RMC14.CCVar;
 using Content.Client.Audio;
 using Content.Client.GameTicking.Managers;
 using Content.Client.Lobby.UI;
@@ -83,6 +84,7 @@ namespace Content.Client.Lobby
             Lobby.ReadyButton.OnToggled += OnReadyToggled;
             Lobby.ReadyButton.TooltipSupplier = GetReadyButtonTooltip;
             // RMC14
+            Lobby.JoinFaxResponderButton.OnPressed += OnJoinFaxResponderPressed;
             Lobby.JoinXenoButton.OnPressed += OnJoinXenoPressed;
             Lobby.JoinXenoButton.AddStyleClass("OpenRight");
 
@@ -98,6 +100,7 @@ namespace Content.Client.Lobby
                 UpdateReadyAllowed();
             _preferences.OnServerDataLoaded += UpdateReadyAllowed;
             _preferences.OnPreferencesUpdated += UpdateReadyAllowed; // RMC14
+            _cfg.OnValueChanged(RMCCVars.RMCFaxRespondersEnabled, OnFaxRespondersEnabledChanged); // RMC14
         }
 
         // RMC14
@@ -129,6 +132,7 @@ namespace Content.Client.Lobby
             _gameTicker.LobbyLateJoinStatusUpdated -= LobbyLateJoinStatusUpdated;
             _contentAudioSystem.LobbySoundtrackChanged -= UpdateLobbySoundtrackInfo;
             _preferences.OnPreferencesUpdated -= UpdateReadyAllowed; // RMC14
+            _cfg.UnsubValueChanged(RMCCVars.RMCFaxRespondersEnabled, OnFaxRespondersEnabledChanged); // RMC14
 
             _voteManager.ClearPopupContainer();
 
@@ -137,6 +141,7 @@ namespace Content.Client.Lobby
             Lobby!.ReadyButton.OnPressed -= OnReadyPressed;
             Lobby!.ReadyButton.OnToggled -= OnReadyToggled;
             // RMC14
+            Lobby.JoinFaxResponderButton.OnPressed -= OnJoinFaxResponderPressed;
             Lobby.JoinXenoButton.OnPressed -= OnJoinXenoPressed;
 
             Lobby = null;
@@ -157,6 +162,11 @@ namespace Content.Client.Lobby
         private void OnPatronPerksPressed(BaseButton.ButtonEventArgs args)
         {
             _userInterfaceManager.GetUIController<LinkAccountUIController>().TogglePatronPerksWindow();
+        }
+        // RMC14
+        private void OnJoinFaxResponderPressed(BaseButton.ButtonEventArgs args)
+        {
+            _userInterfaceManager.GetUIController<RMCLobbyUIController>().OpenJoinFaxResponderWindow();
         }
         // RMC14
         private void OnJoinXenoPressed(BaseButton.ButtonEventArgs args)
@@ -228,6 +238,15 @@ namespace Content.Client.Lobby
             UpdateLobbyUi();
         }
 
+        // RMC14
+        private void OnFaxRespondersEnabledChanged(bool enabled)
+        {
+            if (Lobby == null)
+                return;
+
+            Lobby.JoinFaxResponderButton.Visible = enabled && _gameTicker.IsGameStarted;
+        }
+
         private void LobbyLateJoinStatusUpdated()
         {
             Lobby!.ReadyButton.Disabled = _gameTicker.DisallowedLateJoin;
@@ -245,6 +264,7 @@ namespace Content.Client.Lobby
                 Lobby!.ReadyButton.Disabled = false;
                 Lobby!.ObserveButton.Disabled = false;
                 Lobby.ReadyButton.AddStyleClass("OpenLeft");
+                Lobby.JoinFaxResponderButton.Visible = _cfg.GetCVar(RMCCVars.RMCFaxRespondersEnabled);
                 Lobby.JoinXenoButton.Visible = true;
             }
             else
@@ -261,6 +281,7 @@ namespace Content.Client.Lobby
                 Lobby!.ReadyButton.Pressed = _gameTicker.AreWeReady;
                 Lobby!.ObserveButton.Disabled = true;
                 Lobby.ReadyButton.RemoveStyleClass("OpenLeft");
+                Lobby.JoinFaxResponderButton.Visible = false;
                 Lobby.JoinXenoButton.Visible = false;
             }
 
