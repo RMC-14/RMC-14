@@ -1,5 +1,7 @@
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Hypertension;
@@ -33,6 +35,12 @@ public sealed partial class XenoDespoilerHypertensionComponent : Component
 
     [DataField, AutoNetworkedField]
     public float BonusBurnPerStack = 5;
+
+    [DataField, AutoNetworkedField]
+    public int EnhanceStacksThreshold = 3;
+
+    [DataField, AutoNetworkedField]
+    public ProtoId<DamageTypePrototype> DamageType = "Heat";
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan LastActivityAt;

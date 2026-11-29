@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Map;
-using Content.Shared._RMC14.Xenonids.Despoiler.Acid;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Hive;
@@ -21,7 +20,6 @@ namespace Content.Shared._RMC14.Xenonids.Despoiler.Embrace;
 
 public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
 {
-    [Dependency] private readonly XenoDespoilerAcidSystem _acid = default!;
     [Dependency] private readonly XenoDespoilerCatalyzeFlagSystem _catalyze = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;

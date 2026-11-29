@@ -81,6 +81,7 @@
   - type: XenoAcid
   - type: AcidTrap
     trapLevel: 3
+    cost: 200
     spray: XenoAcidSprayTrapStrong
   - type: CMArmor
     xenoArmor: 25
@@ -105,8 +106,6 @@
     - types:
         Heat: 40
   - type: XenoDespoilerHypertension
-  - type: XenoDespoilerSlashOnHit
-    enhanceStacksThreshold: 3
   - type: Tackle
     chance: 0.25
     stunMin: 3
