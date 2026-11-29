@@ -1,4 +1,25 @@
 # Contents of bakery.rsi
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: RMCFoodBakeryBase
+  components:
+  - type: Food
+    transferAmount: 5
+  - type: Item
+    size: Small
+  - type: FlavorProfile
+    flavors:
+    - nutriment
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+
 - type: entity
   parent: CMFoodBase
   id: RMCFoodChawanmushi
@@ -23,7 +44,7 @@
           Quantity: 6
 
 - type: entity
-  parent: FoodBakedBase
+  parent: RMCFoodBakeryBase
   id: RMCFoodBakedCookie
   name: cookie
   description: COOKIE!!!
@@ -33,7 +54,7 @@
     state: COOKIE!!!
 
 - type: entity
-  parent: FoodBakedBase
+  parent: RMCFoodBakeryBase
   id: RMCFoodBakedPHelmBiscuit
   name: plump helmet biscuit
   description: This is a finely-prepared plump helmet biscuit. The ingredients are exceptionally minced plump helmet, and well-minced dwarven wheat flour.
@@ -274,7 +295,7 @@
 
 # Waffles
 - type: entity
-  parent: FoodBakedBase
+  parent: RMCFoodBakeryBase
   id: RMCFoodWaffle
   name: waffles
   description: Mmm, waffles.
