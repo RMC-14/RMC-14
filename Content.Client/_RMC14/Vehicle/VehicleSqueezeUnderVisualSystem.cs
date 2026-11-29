@@ -16,50 +16,37 @@ public sealed class VehicleSqueezeUnderVisualSystem : EntitySystem
     private int _fadedDrawDepth;
     private float _fadedAlpha;
 
-    public override void Shutdown()
-    {
-        base.Shutdown();
-        RestoreVehicle();
-    }
-
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
 
-        EntityUid? vehicle = null;
-        if (_player.LocalEntity is { } local &&
-            TryComp(local, out VehicleSqueezingUnderComponent? squeezing))
-        {
-            var squeezedUnder = squeezing.Vehicle;
-            if (squeezedUnder.IsValid() && !TerminatingOrDeleted(squeezedUnder))
-                vehicle = squeezedUnder;
-        }
+        EntityUid? vehicle = TryComp(_player.LocalEntity, out VehicleSqueezingUnderComponent? squeezing)
+            ? squeezing.Vehicle
+            : null;
 
         if (vehicle == _fadedVehicle)
             return;
 
         RestoreVehicle();
 
-        if (vehicle is not { } newVehicle || !TryComp(newVehicle, out SpriteComponent? sprite))
+        if (!TryComp(vehicle, out SpriteComponent? sprite))
             return;
 
-        _fadedVehicle = newVehicle;
+        _fadedVehicle = vehicle;
         _fadedDrawDepth = sprite.DrawDepth;
         _fadedAlpha = sprite.Color.A;
-        _sprite.SetDrawDepth((newVehicle, sprite), (int) RmcDrawDepth.BelowMobs);
-        _sprite.SetColor((newVehicle, sprite), sprite.Color.WithAlpha(UnderVehicleAlpha));
+        _sprite.SetDrawDepth((vehicle.Value, sprite), (int) RmcDrawDepth.BelowMobs);
+        _sprite.SetColor((vehicle.Value, sprite), sprite.Color.WithAlpha(UnderVehicleAlpha));
     }
 
     private void RestoreVehicle()
     {
-        if (_fadedVehicle is not { } vehicle)
-            return;
+        if (TryComp(_fadedVehicle, out SpriteComponent? sprite))
+        {
+            _sprite.SetDrawDepth((_fadedVehicle.Value, sprite), _fadedDrawDepth);
+            _sprite.SetColor((_fadedVehicle.Value, sprite), sprite.Color.WithAlpha(_fadedAlpha));
+        }
 
         _fadedVehicle = null;
-        if (TerminatingOrDeleted(vehicle) || !TryComp(vehicle, out SpriteComponent? sprite))
-            return;
-
-        _sprite.SetDrawDepth((vehicle, sprite), _fadedDrawDepth);
-        _sprite.SetColor((vehicle, sprite), sprite.Color.WithAlpha(_fadedAlpha));
     }
 }

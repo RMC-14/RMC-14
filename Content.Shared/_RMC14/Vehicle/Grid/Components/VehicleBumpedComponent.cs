@@ -21,8 +21,5 @@ public sealed partial class VehicleBumpedComponent : Component
     public bool PassedOver;
 
     [DataField, AutoNetworkedField]
-    public bool BlocksVehicle;
-
-    [DataField, AutoNetworkedField]
     public bool Reanchor;
 }

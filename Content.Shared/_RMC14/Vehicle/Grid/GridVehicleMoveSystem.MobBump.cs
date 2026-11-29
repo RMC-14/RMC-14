@@ -47,15 +47,9 @@ public sealed partial class GridVehicleMoverSystem
     private enum MobBumpKind : byte
     {
         Block,
-        Push,
         PassThrough,
-    }
-
-    private enum MobBumpPush : byte
-    {
-        None,
-        Forward,
-        Aside,
+        PushAside,
+        PushForward,
     }
 
     private enum MobBumpMessage : byte
@@ -69,7 +63,6 @@ public sealed partial class GridVehicleMoverSystem
 
     private readonly record struct MobBump(
         MobBumpKind Kind,
-        MobBumpPush Push = MobBumpPush.None,
         MobBumpMessage Message = MobBumpMessage.None,
         bool Trample = false,
         bool MomentumPenalty = false,
@@ -82,7 +75,6 @@ public sealed partial class GridVehicleMoverSystem
         float TrampleBonus);
 
     private readonly Dictionary<(EntityUid Vehicle, EntityUid Mob), TimeSpan> _lastMobBump = new();
-    private readonly List<(EntityUid Vehicle, EntityUid Mob)> _staleMobBumps = new();
     private readonly List<EntityUid> _installedHardpoints = new();
 
     private CollisionHandlingResult HandleMobBump(
@@ -105,6 +97,12 @@ public sealed partial class GridVehicleMoverSystem
         ref bool playedCollisionSound)
     {
         var vehicleMove = GetVehicleMoveDelta(grid, vehicleWorldPosition, mapId, mover);
+
+        CollisionHandlingResult Block()
+        {
+            AddBlockingCollision(vehicle, mob, collisionAabb, targetAabb, clearance, mapId, debug, blockers);
+            return CollisionHandlingResult.Blocked;
+        }
 
         // mob under the vehicle is only thrown out once its center is no longer covered
         if (TryComp(mob, out VehicleSqueezingUnderComponent? squeezing) && squeezing.Vehicle == vehicle)
@@ -133,7 +131,7 @@ public sealed partial class GridVehicleMoverSystem
                 if (!applyEffects)
                     return CollisionHandlingResult.Continue;
 
-                if (bump.Push == MobBumpPush.Forward)
+                if (bump.Kind == MobBumpKind.PushForward)
                 {
                     // fortified mobs are moved directly, throw would let vehicle drive into them
                     if (TryGetMobPush(vehicle, mob, vehicleAabb, targetAabb, vehicleMove, out var pushTarget, FortifiedPushWallSkin))
@@ -157,13 +155,12 @@ public sealed partial class GridVehicleMoverSystem
                 }
             }
 
-            AddBlockingCollision(vehicle, mob, collisionAabb, targetAabb, clearance, mapId, debug, blockers);
-            return CollisionHandlingResult.Blocked;
+            return Block();
         }
 
         // sideways movement never pushes xenos
         if (bump.Kind == MobBumpKind.Block ||
-            isXeno && bump.Kind == MobBumpKind.Push && IsLateralVehicleMove(grid, travel, vehicleMove))
+            isXeno && bump.Kind != MobBumpKind.PassThrough && IsLateralVehicleMove(grid, travel, vehicleMove))
         {
             // never block moves that back out of a mob we already overlap
             if (IsLeavingMob(vehicleAabb, targetAabb, vehicleMove))
@@ -183,8 +180,7 @@ public sealed partial class GridVehicleMoverSystem
                 }
             }
 
-            AddBlockingCollision(vehicle, mob, collisionAabb, targetAabb, clearance, mapId, debug, blockers);
-            return CollisionHandlingResult.Blocked;
+            return Block();
         }
 
         if (!applyEffects)
@@ -192,7 +188,7 @@ public sealed partial class GridVehicleMoverSystem
 
         var hardpoints = bump.Snowplow || bump.Trample ? GetRamHardpoints(vehicle) : default;
         // fortified cant be thrown by the snowplow
-        var snowplow = bump.Snowplow && bump.Push != MobBumpPush.Forward
+        var snowplow = bump.Snowplow && bump.Kind != MobBumpKind.PushForward
             ? GetSnowplowThrow(vehicle, mover, hardpoints)
             : Vector2.Zero;
 
@@ -207,7 +203,7 @@ public sealed partial class GridVehicleMoverSystem
             return CollisionHandlingResult.Continue;
         }
 
-        var pushed = bump.Push == MobBumpPush.Forward
+        var pushed = bump.Kind == MobBumpKind.PushForward
             ? TryPushFortifiedMob(vehicle, mob, travel, vehicleAabb, targetAabb)
             : TryPushBumpedMob(vehicle, mover, mob, travel, vehicleAabb, targetAabb, snowplow);
 
@@ -233,8 +229,7 @@ public sealed partial class GridVehicleMoverSystem
                 return CollisionHandlingResult.Continue;
             }
 
-            AddBlockingCollision(vehicle, mob, collisionAabb, targetAabb, clearance, mapId, debug, blockers);
-            return CollisionHandlingResult.Blocked;
+            return Block();
         }
 
         PlayMobCollisionSound(vehicle, ref playedCollisionSound);
@@ -263,7 +258,7 @@ public sealed partial class GridVehicleMoverSystem
             // humans never stop a vehicle
             return IsMobIncapacitated(mob)
                 ? new MobBump(MobBumpKind.PassThrough, Message: MobBumpMessage.Ram)
-                : new MobBump(MobBumpKind.Push, MobBumpPush.Aside, MobBumpMessage.Ram);
+                : new MobBump(MobBumpKind.PushAside, MobBumpMessage.Ram);
         }
 
         if (mover.XenoBlockMinimumSize is not { } anchorSize || !_size.TryGetSize(mob, out var size))
@@ -278,12 +273,11 @@ public sealed partial class GridVehicleMoverSystem
             {
                 VehicleWeightClass.Weak => new MobBump(MobBumpKind.Block, Message: MobBumpMessage.Halt),
                 VehicleWeightClass.Light => new MobBump(
-                    MobBumpKind.Push,
-                    MobBumpPush.Forward,
+                    MobBumpKind.PushForward,
                     MobBumpMessage.Slow,
                     SpeedMultiplier: FortifiedLightSlowFactor),
                 _ when incapacitated => new MobBump(MobBumpKind.Block),
-                _ => new MobBump(MobBumpKind.Push, MobBumpPush.Forward, MobBumpMessage.FortifiedPush, Snowplow: true),
+                _ => new MobBump(MobBumpKind.PushForward, MobBumpMessage.FortifiedPush, Snowplow: true),
             };
         }
 
@@ -296,16 +290,13 @@ public sealed partial class GridVehicleMoverSystem
                 if (weight == VehicleWeightClass.Weak)
                     return new MobBump(MobBumpKind.Block, Message: MobBumpMessage.Halt);
 
-                var travelDir = travel == Vector2i.Zero
-                    ? Direction.Invalid
-                    : new Vector2(travel.X, travel.Y).GetDir();
-                var facing = GetGridFacing(vehicle, mob);
+                var facing = GetGridFacing(vehicle, mob).ToIntVec();
 
                 // facing vehicle stops it, facing away trampled
-                if (travelDir != Direction.Invalid && facing == travelDir.GetOpposite())
+                if (facing == -travel)
                     return new MobBump(MobBumpKind.Block, Message: MobBumpMessage.Halt);
 
-                if (travelDir != Direction.Invalid && facing == travelDir)
+                if (facing == travel)
                     trample = true;
                 else if (HasComp<XenoVehicleSideAnchorComponent>(mob))
                     return new MobBump(MobBumpKind.Block, Message: MobBumpMessage.Halt);
@@ -336,7 +327,7 @@ public sealed partial class GridVehicleMoverSystem
         if (incapacitated)
             return new MobBump(MobBumpKind.PassThrough, Message: MobBumpMessage.Ram, Trample: trample, Snowplow: true);
 
-        return new MobBump(MobBumpKind.Push, MobBumpPush.Aside, MobBumpMessage.Ram, trample, momentumPenalty, Snowplow: true);
+        return new MobBump(MobBumpKind.PushAside, MobBumpMessage.Ram, trample, momentumPenalty, Snowplow: true);
     }
 
     private bool IsBumpedBy(EntityUid mob, EntityUid vehicle)
@@ -348,9 +339,7 @@ public sealed partial class GridVehicleMoverSystem
 
     private bool IsBumpedOutOfWay(EntityUid mob, EntityUid vehicle)
     {
-        return IsBumpedBy(mob, vehicle) &&
-               TryComp(mob, out VehicleBumpedComponent? bumped) &&
-               !bumped.BlocksVehicle;
+        return IsBumpedBy(mob, vehicle) && !_fortify.IsFortified(mob);
     }
 
     private static bool IsLeavingMob(Box2 vehicleAabb, Box2 mobAabb, Vector2 vehicleMove)
@@ -374,7 +363,7 @@ public sealed partial class GridVehicleMoverSystem
 
     private bool IsLateralVehicleMove(EntityUid grid, Vector2i travel, Vector2 vehicleMove)
     {
-        var direction = _transform.GetWorldRotation(grid).RotateVec(new Vector2(travel.X, travel.Y));
+        var direction = GetWorldDirection(grid, travel);
         var lateral = vehicleMove - direction * Vector2.Dot(vehicleMove, direction);
         return lateral.LengthSquared() > MinMoveDistance * MinMoveDistance;
     }
@@ -400,6 +389,19 @@ public sealed partial class GridVehicleMoverSystem
         return rotation.GetCardinalDir();
     }
 
+    private Vector2 GetWorldDirection(EntityUid grid, Vector2i gridDirection)
+    {
+        var direction = _transform.GetWorldRotation(grid).RotateVec(new Vector2(gridDirection.X, gridDirection.Y));
+
+        if (MathF.Abs(direction.X) < MinMoveDistance)
+            direction.X = 0f;
+
+        if (MathF.Abs(direction.Y) < MinMoveDistance)
+            direction.Y = 0f;
+
+        return direction;
+    }
+
     private static Vector2i GetVehicleTravelDirection(GridVehicleMoverComponent mover)
     {
         if (mover.IsPushMove)
@@ -408,7 +410,7 @@ public sealed partial class GridVehicleMoverSystem
         return mover.CurrentSpeed < 0f ? -mover.CurrentDirection : mover.CurrentDirection;
     }
 
-    private bool IsMobBumpTurn(GridVehicleMoverComponent mover, Angle? overrideRotation)
+    private static bool IsMobBumpTurn(GridVehicleMoverComponent mover, Angle? overrideRotation)
     {
         if (overrideRotation is not { } rotation)
             return false;
@@ -427,13 +429,7 @@ public sealed partial class GridVehicleMoverSystem
         if (Transform(vehicle).GridUid is not { } grid || !gridQ.TryComp(grid, out var gridComp))
             return false;
 
-        var forward = _transform.GetWorldRotation(grid).RotateVec(new Vector2(travel.X, travel.Y));
-
-        if (MathF.Abs(forward.X) < MinMoveDistance)
-            forward.X = 0f;
-
-        if (MathF.Abs(forward.Y) < MinMoveDistance)
-            forward.Y = 0f;
+        var forward = GetWorldDirection(grid, travel);
 
         // exactly how far the vehicle would overlap the mob
         var distance = GetBoxExtent(vehicleAabb, forward) +
@@ -460,7 +456,6 @@ public sealed partial class GridVehicleMoverSystem
         bumped.Until = _timing.CurTime + FortifiedPushTime;
         bumped.Reanchor |= xform.Anchored;
         bumped.PassedOver = false;
-        bumped.BlocksVehicle = true;
         Dirty(mob, bumped);
 
         if (xform.Anchored)
@@ -497,26 +492,6 @@ public sealed partial class GridVehicleMoverSystem
         Box2 targetAabb,
         Vector2 snowplow)
     {
-        if (!TryGetMobBumpPush(vehicle, mover, mob, travel, vehicleAabb, targetAabb, out var push, out var throwSpeed))
-            return false;
-
-        ThrowBumpedMob(vehicle, mover, mob, push + snowplow, true, throwSpeed);
-        return true;
-    }
-
-    private bool TryGetMobBumpPush(
-        EntityUid vehicle,
-        GridVehicleMoverComponent mover,
-        EntityUid mob,
-        Vector2i travel,
-        Box2 vehicleAabb,
-        Box2 targetAabb,
-        out Vector2 pushVector,
-        out float throwSpeed)
-    {
-        pushVector = Vector2.Zero;
-        var lateralSpeed = GetBumpThrowSpeed(mover);
-        throwSpeed = lateralSpeed;
         if (Transform(mob).Anchored)
             return false;
 
@@ -524,7 +499,7 @@ public sealed partial class GridVehicleMoverSystem
             return false;
 
         var mobAabb = GetCenteredMobAabb(mob, targetAabb);
-        var forward = _transform.GetWorldRotation(grid).RotateVec(new Vector2(travel.X, travel.Y));
+        var forward = GetWorldDirection(grid, travel);
 
         // push to whichever side the mob is already on
         var lateral = new Vector2(-forward.Y, forward.X);
@@ -532,12 +507,21 @@ public sealed partial class GridVehicleMoverSystem
         var side = MathF.Abs(offset) > BumpSideTieEpsilon ? MathF.Sign(offset) : GetMobBumpSide(vehicle, mob);
 
         // nearest side, then the other one, then straight ahead
-        return TryPushMobAside(vehicle, mover, mob, mobAabb, vehicleAabb, forward, lateral * side, lateralSpeed, out pushVector, out throwSpeed) ||
-               TryPushMobAside(vehicle, mover, mob, mobAabb, vehicleAabb, forward, -lateral * side, lateralSpeed, out pushVector, out throwSpeed) ||
-               TryStepMob(vehicle, mob, mobAabb, vehicleAabb, forward * gridComp.TileSize, out pushVector);
+        if (!TryGetMobPushAside(vehicle, mover, mob, mobAabb, vehicleAabb, forward, lateral * side, out var push, out var throwSpeed) &&
+            !TryGetMobPushAside(vehicle, mover, mob, mobAabb, vehicleAabb, forward, -lateral * side, out push, out throwSpeed))
+        {
+            push = forward * gridComp.TileSize;
+            throwSpeed = GetBumpThrowSpeed(mover);
+
+            if (!TryGetSidePushTarget(vehicle, mob, mobAabb, vehicleAabb, push, out _))
+                return false;
+        }
+
+        ThrowBumpedMob(vehicle, mover, mob, push + snowplow, true, throwSpeed);
+        return true;
     }
 
-    private bool TryPushMobAside(
+    private bool TryGetMobPushAside(
         EntityUid vehicle,
         GridVehicleMoverComponent mover,
         EntityUid mob,
@@ -545,12 +529,11 @@ public sealed partial class GridVehicleMoverSystem
         Box2 vehicleAabb,
         Vector2 forward,
         Vector2 side,
-        float lateralSpeed,
         out Vector2 push,
         out float throwSpeed)
     {
         push = Vector2.Zero;
-        throwSpeed = lateralSpeed;
+        throwSpeed = GetBumpThrowSpeed(mover);
 
         var offset = Vector2.Dot(mobAabb.Center - vehicleAabb.Center, side);
         var distance = GetBoxExtent(vehicleAabb, side) + GetBoxExtent(mobAabb, side) - offset + BumpSideMargin;
@@ -558,7 +541,7 @@ public sealed partial class GridVehicleMoverSystem
             return false;
 
         var aside = side * distance;
-        var flightTime = distance / lateralSpeed;
+        var flightTime = distance / throwSpeed;
         // also carry the mob forward so the vehicle doesnt catch up before its clear
         var carry = forward * (MathF.Abs(mover.CurrentSpeed) * flightTime * BumpCarryFactor);
 
@@ -569,19 +552,13 @@ public sealed partial class GridVehicleMoverSystem
         }
 
         push = _transform.ToMapCoordinates(target).Position - _transform.GetWorldPosition(mob);
-        throwSpeed = MathF.Max(lateralSpeed, push.Length() / flightTime);
+        throwSpeed = MathF.Max(throwSpeed, push.Length() / flightTime);
         return push.LengthSquared() > MinMoveDistance * MinMoveDistance;
     }
 
     private static float GetBoxExtent(Box2 box, Vector2 axis)
     {
         return MathF.Abs(axis.X) * box.Width / 2f + MathF.Abs(axis.Y) * box.Height / 2f;
-    }
-
-    private bool TryStepMob(EntityUid vehicle, EntityUid mob, Box2 mobAabb, Box2 vehicleAabb, Vector2 step, out Vector2 push)
-    {
-        push = step;
-        return TryGetSidePushTarget(vehicle, mob, mobAabb, vehicleAabb, push, out _);
     }
 
     private static float GetBumpThrowSpeed(GridVehicleMoverComponent mover)
@@ -612,7 +589,7 @@ public sealed partial class GridVehicleMoverSystem
     private bool TryGetMobPushOut(EntityUid vehicle, EntityUid mob, Box2 vehicleAabb, Box2 targetAabb, Vector2 vehicleMove, out Vector2 push)
     {
         push = Vector2.Zero;
-        if (Transform(mob).Anchored && !_fortify.IsFortified(mob))
+        if (Transform(mob).Anchored)
             return false;
 
         var centered = GetCenteredMobAabb(mob, targetAabb);
@@ -653,17 +630,13 @@ public sealed partial class GridVehicleMoverSystem
 
         var speed = throwSpeed ?? GetBumpThrowSpeed(mover);
         var friction = GetBumpFriction(mob);
-        var xform = Transform(mob);
-        var reanchor = xform.Anchored && _fortify.IsFortified(mob);
 
-        if (markBumped || reanchor)
+        if (markBumped)
         {
             var bumped = EnsureComp<VehicleBumpedComponent>(mob);
-            bumped.Vehicle = markBumped ? vehicle : null;
+            bumped.Vehicle = vehicle;
             bumped.Until = _timing.CurTime + GetBumpDuration(distance, speed, friction);
-            bumped.Reanchor |= reanchor;
             bumped.PassedOver = false;
-            bumped.BlocksVehicle = false;
             Dirty(mob, bumped);
         }
 
@@ -672,12 +645,6 @@ public sealed partial class GridVehicleMoverSystem
         {
             RefreshContacts(mob);
             return;
-        }
-
-        if (reanchor)
-        {
-            _transform.Unanchor(mob, xform);
-            _physics.TrySetBodyType(mob, BodyType.KinematicController);
         }
 
         if (physicsQ.TryComp(mob, out var body))
@@ -706,7 +673,6 @@ public sealed partial class GridVehicleMoverSystem
         bumped.Vehicle = vehicle;
         bumped.Until = _timing.CurTime + PassOverTime;
         bumped.PassedOver = true;
-        bumped.BlocksVehicle = false;
         Dirty(mob, bumped);
         RefreshContacts(mob);
     }
@@ -819,16 +785,10 @@ public sealed partial class GridVehicleMoverSystem
             RemCompDeferred<VehicleBumpedComponent>(uid);
         }
 
-        _staleMobBumps.Clear();
         foreach (var (bump, last) in _lastMobBump)
         {
             if (now - last > BumpHistoryLifetime)
-                _staleMobBumps.Add(bump);
-        }
-
-        foreach (var bump in _staleMobBumps)
-        {
-            _lastMobBump.Remove(bump);
+                _lastMobBump.Remove(bump);
         }
     }
 
@@ -864,9 +824,6 @@ public sealed partial class GridVehicleMoverSystem
         RamHardpoints hardpoints,
         ref bool playedCollisionSound)
     {
-        if (_net.IsClient)
-            return;
-
         if (bump.RamsVehicle && TryComp(vehicle, out VehicleRamComponent? ram))
         {
             _damageable.TryChangeDamage(vehicle, ram.DamageTaken);
@@ -933,8 +890,7 @@ public sealed partial class GridVehicleMoverSystem
             return Vector2.Zero;
         }
 
-        var facing = new Vector2(mover.CurrentDirection.X, mover.CurrentDirection.Y);
-        return _transform.GetWorldRotation(grid).RotateVec(facing) * snowplow.Comp.ThrowDistance;
+        return GetWorldDirection(grid, mover.CurrentDirection) * snowplow.Comp.ThrowDistance;
     }
 
     private void ApplySnowplowDamage(EntityUid vehicle, EntityUid mob, Entity<VehicleSnowplowAttachmentComponent> snowplow)
