@@ -36,7 +36,8 @@
     tags:
     - CMRollerItem
     - CMRollerBed
-    - RMCSurgerySurfaceAdequate
+  - type: RMCSurgerySurface
+    profile: RMCSurgerySurfaceUnsuited
   - type: Sprite
     sprite: _RMC14/Structures/Furniture/rollerbeds.rsi
     noRot: true
@@ -122,7 +123,8 @@
     tags:
     - CMRollerItem
     - CMRollerBed
-    - RMCSurgerySurfaceUnsuited
+  - type: RMCSurgerySurface
+    profile: RMCSurgerySurfaceAdequate
   - type: PhysicalComposition
     materialComposition:
       RMCPlastic: 6000
@@ -214,7 +216,8 @@
   - type: Tag
     tags:
     - CMRollerItem
-    - RMCSurgerySurfaceAwful
+  - type: RMCSurgerySurface
+    profile: RMCSurgerySurfaceAwful
   - type: ReceiverXenoClaws
     minimumClawStrength: ImpossiblySharp
   - type: PhysicalComposition

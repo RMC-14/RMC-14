@@ -31,9 +31,8 @@
   # RMC
   - type: RMCSurgeryTool
     openSurgeryMenu: true
-    toolTypes:
-    - kind: Scalpel
-      quality: Substitute
+  - type: RMCSurgeryToolScalpel
+    quality: RMCSurgeryToolQualitySubstitute
 # End RMC
 
 - type: entity

@@ -46,9 +46,8 @@
       CMSteel: 50
       CMGlass: 20
   - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Hemostat
-      quality: BadSubstitute
+  - type: RMCSurgeryToolHemostat
+    quality: RMCSurgeryToolQualityBadSubstitute
 
 - type: entity
   parent: RMCCableCoil

@@ -45,6 +45,5 @@
     materialComposition:
       CMSteel: 15000
   - type: RMCSurgeryTool
-    toolTypes:
-    - kind: BoneSaw
-      quality: BadSubstitute
+  - type: RMCSurgeryToolBoneSaw
+    quality: RMCSurgeryToolQualityBadSubstitute

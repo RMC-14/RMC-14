@@ -221,18 +221,11 @@
 
 - type: Tag
   id: RMCUsesCosmeticHelmetSlot
+- type: Tag
+  id: RMCUsesFunctionalHelmetSlot
 
 - type: Tag
-  id: RMCSurgerySurfaceIdeal
-
-- type: Tag
-  id: RMCSurgerySurfaceAdequate
-
-- type: Tag
-  id: RMCSurgerySurfaceUnsuited
-
-- type: Tag
-  id: RMCSurgerySurfaceAwful
+  id: RMCUsesCosmeticHelmetSlot
 
 - type: Tag
   id: RMCSurgeryTool

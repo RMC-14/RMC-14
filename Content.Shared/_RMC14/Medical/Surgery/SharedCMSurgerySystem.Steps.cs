@@ -14,6 +14,20 @@ namespace Content.Shared._RMC14.Medical.Surgery;
 
 public abstract partial class SharedCMSurgerySystem
 {
+    private static readonly Dictionary<Type, EntProtoId<RMCSurgeryToolComponent>> RecommendedToolPrototypes = new()
+    {
+        [typeof(RMCSurgeryToolRetractorComponent)] = "CMRetractor",
+        [typeof(RMCSurgeryToolHemostatComponent)] = "CMHemostat",
+        [typeof(RMCSurgeryToolCauteryComponent)] = "CMCautery",
+        [typeof(RMCSurgeryToolDrillComponent)] = "CMSurgicalDrill",
+        [typeof(RMCSurgeryToolScalpelComponent)] = "CMScalpel",
+        [typeof(RMCSurgeryToolBoneSawComponent)] = "CMCircularSaw",
+        [typeof(RMCSurgeryToolBoneGelComponent)] = "CMBoneGel",
+        [typeof(RMCSurgeryToolScalpelManagerComponent)] = "CMScalpelManager",
+        [typeof(RMCSurgeryToolLaserScalpelComponent)] = "CMScalpelLaserAdvanced",
+        [typeof(RMCSurgeryToolPictSystemComponent)] = "CMScalpelPICT",
+    };
+
     private void InitializeSteps()
     {
         SubscribeLocalEvent<CMSurgeryStepComponent, CMSurgeryStepEvent>(OnToolStep);
@@ -40,9 +54,9 @@ public abstract partial class SharedCMSurgerySystem
         EntityUid? firstValidTool = null;
         if (ent.Comp.Tool != null)
         {
-            foreach (var requiredKind in ent.Comp.Tool)
+            foreach (var requiredKind in ent.Comp.Tool.Values)
             {
-                if (!TryFindToolForKind(args.Tools, requiredKind, out var tool))
+                if (!TryFindToolForCapability(args.Tools, requiredKind.Component.GetType(), out var tool))
                     return;
 
                 firstValidTool ??= tool;
@@ -158,12 +172,13 @@ public abstract partial class SharedCMSurgerySystem
         {
             args.ValidTools ??= new List<EntityUid>();
 
-            foreach (var requiredKind in ent.Comp.Tool)
+            foreach (var requiredKind in ent.Comp.Tool.Values)
             {
-                if (!TryFindToolForKind(args.Tools, requiredKind, out var withComp))
+                var requiredType = requiredKind.Component.GetType();
+                if (!TryFindToolForCapability(args.Tools, requiredType, out var withComp))
                 {
                     args.Invalid = StepInvalidReason.MissingTool;
-                    args.Popup = $"You need {GetToolPopupName(requiredKind)} to perform this step!";
+                    args.Popup = $"You need {GetToolPopupName(requiredType)} to perform this step!";
 
                     return;
                 }
@@ -202,7 +217,7 @@ public abstract partial class SharedCMSurgerySystem
             return;
         }
 
-        var canonicalStep = NormalizeSurgeryStepForValidation(args.Surgery, args.Step);
+        var canonicalStep = NormalizeSurgeryStepForValidation(args.Step);
 
         if (!PreviousStepsComplete(body, part, surgery, canonicalStep) ||
             IsStepComplete(body, part, args.Step))
@@ -213,9 +228,10 @@ public abstract partial class SharedCMSurgerySystem
         if (!CanPerformStep(user, body, part.Comp.PartType, step, true, out _, out _, out var validTools))
             return;
 
-        var requiredKinds = TryComp(step, out CMSurgeryStepComponent? currentStepComp) ?
-            (IReadOnlyCollection<RMCSurgeryToolKind>) (currentStepComp.Tool ?? new List<RMCSurgeryToolKind>()) :
-            Array.Empty<RMCSurgeryToolKind>();
+        IReadOnlyCollection<Type> requiredKinds = TryComp(step, out CMSurgeryStepComponent? currentStepComp) &&
+            currentStepComp.Tool != null
+                ? currentStepComp.Tool.Values.Select(required => required.Component.GetType()).ToArray()
+                : Array.Empty<Type>();
 
         var successChance = GetStepSuccessChance(body, user, validTools, requiredKinds, args.Step);
         var durationMultiplier = GetStepDurationMultiplier(body, user, validTools, requiredKinds, args.Step);
@@ -359,13 +375,14 @@ public abstract partial class SharedCMSurgerySystem
         return !ev.Cancelled;
     }
 
-    private bool TryFindToolForKind(List<EntityUid> tools, RMCSurgeryToolKind kind, out EntityUid withComp)
+    private bool TryFindToolForCapability(List<EntityUid> tools, Type requiredType, out EntityUid withComp)
     {
         foreach (var tool in tools)
         {
-            if (TryComp(tool, out RMCSurgeryToolComponent? toolComp) &&
-                toolComp.ToolTypes.Any(toolType => toolType.Kind == kind) &&
-                (!toolComp.RequiresHotCautery || kind != RMCSurgeryToolKind.Cautery || IsHot(tool)))
+            if (HasComp<RMCSurgeryToolComponent>(tool) &&
+                EntityManager.TryGetComponent(tool, requiredType, out var capability) &&
+                capability is RMCSurgeryToolCapabilityComponent &&
+                (capability is not RMCSurgeryToolCauteryComponent { RequiresHot: true } || IsHot(tool)))
             {
                 withComp = tool;
                 return true;
@@ -376,21 +393,14 @@ public abstract partial class SharedCMSurgerySystem
         return false;
     }
 
-    private static string GetToolPopupName(RMCSurgeryToolKind kind)
+    private string GetToolPopupName(Type capabilityType)
     {
-        return kind switch
+        if (RecommendedToolPrototypes.TryGetValue(capabilityType, out var prototypeId) &&
+            _prototypes.TryIndex<EntityPrototype>(prototypeId, out var prototype))
         {
-            RMCSurgeryToolKind.Retractor => "a retractor",
-            RMCSurgeryToolKind.Hemostat => "a hemostat",
-            RMCSurgeryToolKind.Cautery => "a cautery",
-            RMCSurgeryToolKind.Drill => "a surgical drill",
-            RMCSurgeryToolKind.Scalpel => "a scalpel",
-            RMCSurgeryToolKind.BoneSaw => "a bone saw",
-            RMCSurgeryToolKind.BoneGel => "bone gel",
-            RMCSurgeryToolKind.ScalpelManager => "an incision management system",
-            RMCSurgeryToolKind.LaserScalpel => "a laser scalpel",
-            RMCSurgeryToolKind.PictSystem => "a PICT system",
-            _ => "an appropriate tool",
-        };
+            return $"the {prototype.Name}";
+        }
+
+        return "an appropriate tool";
     }
 }

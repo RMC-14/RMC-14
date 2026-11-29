@@ -18,7 +18,6 @@ using Content.Shared.Nutrition.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Standing;
-using Content.Shared.Tag;
 using Content.Shared.Temperature;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
@@ -43,14 +42,13 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     [Dependency] private readonly RotateToFaceSystem _rotateToFace = default!;
     [Dependency] private readonly SkillsSystem _skills = default!;
     [Dependency] private readonly StandingStateSystem _standing = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     private readonly Dictionary<EntProtoId, EntityUid> _surgeries = new();
-    private static readonly ProtoId<TagPrototype> SurfaceIdealTag = "RMCSurgerySurfaceIdeal";
-    private static readonly ProtoId<TagPrototype> SurfaceAdequateTag = "RMCSurgerySurfaceAdequate";
-    private static readonly ProtoId<TagPrototype> SurfaceUnsuitedTag = "RMCSurgerySurfaceUnsuited";
-    private static readonly ProtoId<TagPrototype> SurfaceAwfulTag = "RMCSurgerySurfaceAwful";
+    private static readonly EntProtoId<SkillDefinitionComponent> SurgerySkill = "RMCSkillSurgery";
+    private static readonly EntProtoId<CMSurgeryStepComponent> OpenIncisionScalpelStep = "CMSurgeryStepOpenIncisionScalpel";
+    private static readonly EntProtoId<RMCSurgerySurfaceProfileComponent> UnsuitedSurface = "RMCSurgerySurfaceUnsuited";
+    private static readonly EntProtoId<RMCSurgerySurfaceProfileComponent> AwfulSurface = "RMCSurgerySurfaceAwful";
 
     public override void Initialize()
     {
@@ -76,12 +74,12 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
 
     private void OnTargetDoAfter(Entity<CMSurgeryTargetComponent> ent, ref CMSurgeryDoAfterEvent args)
     {
-        var canonicalStep = NormalizeSurgeryStepForValidation(args.Surgery, args.Step);
+        var canonicalStep = NormalizeSurgeryStepForValidation(args.Step);
 
         if (args.Cancelled ||
             args.Handled ||
             args.Target is not { } target ||
-            !IsSurgeryValid(ent, target, args.Surgery, canonicalStep, out var surgery, out var part, out var step) ||
+            !IsSurgeryValid(ent, target, args.Surgery, args.Step, out var surgery, out var part, out var step) ||
             !PreviousStepsComplete(ent, part, surgery, canonicalStep) ||
             !CanPerformStep(args.User, ent, part.Comp.PartType, step, false, out _, out _, out var validTools))
         {
@@ -151,21 +149,22 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         part = default;
         step = default;
 
-        var canonicalStepId = NormalizeSurgeryStepForValidation(surgery, stepId);
+        var validationStepId = NormalizeSurgeryStepForValidation(stepId);
 
         if (!HasComp<CMSurgeryTargetComponent>(body) ||
             !IsLyingDown(body) ||
             !TryComp(targetPart, out BodyPartComponent? partComp) ||
             GetSingleton(surgery) is not { } surgeryEntId ||
             !TryComp(surgeryEntId, out CMSurgeryComponent? surgeryComp) ||
-            !surgeryComp.Steps.Contains(canonicalStepId) ||
-            GetSingleton(canonicalStepId) is not { } stepEnt)
+            !surgeryComp.Steps.Contains(validationStepId) ||
+            GetSingleton(validationStepId) is not { } validationStepEnt ||
+            GetSingleton(stepId) is not { } stepEnt)
         {
             return false;
         }
 
         var ev = new CMSurgeryValidEvent(body, targetPart);
-        RaiseLocalEvent(stepEnt, ref ev);
+        RaiseLocalEvent(validationStepEnt, ref ev);
         RaiseLocalEvent(surgeryEntId, ref ev);
 
         if (ev.Cancelled)
@@ -177,21 +176,13 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         return true;
     }
 
-    protected static EntProtoId NormalizeSurgeryStepForValidation(EntProtoId surgeryId, EntProtoId stepId)
+    protected EntProtoId NormalizeSurgeryStepForValidation(EntProtoId stepId)
     {
-        if (surgeryId == "CMSurgeryOpenIncision" &&
-            (stepId == "RMCSurgeryStepOpenIncisionWithIMS" || stepId == "RMCSurgeryStepOpenIncisionWithLaserScalpel"))
+        if (_prototypes.TryIndex<EntityPrototype>(stepId, out var prototype) &&
+            prototype.TryGetComponent<CMSurgeryStepComponent>(out var step, _compFactory) &&
+            step.ValidationStep is { } validationStep)
         {
-            return "CMSurgeryStepOpenIncisionScalpel";
-        }
-
-        if (surgeryId == "CMSurgeryAlienEmbryoRemoval")
-        {
-            if (stepId == "RMCSurgeryStepCutLarvaRootsWithPict")
-                return "CMSurgeryStepCutLarvaRoots";
-
-            if (stepId == "RMCSurgeryStepRemoveLarvaWithPict")
-                return "CMSurgeryStepRemoveLarva";
+            return validationStep;
         }
 
         return stepId;
@@ -238,7 +229,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     protected float GetStepSuccessChance(EntityUid body,
         EntityUid user,
         List<EntityUid>? tools,
-        IReadOnlyCollection<RMCSurgeryToolKind> requiredKinds,
+        IReadOnlyCollection<Type> requiredKinds,
         EntProtoId step)
     {
         var totalPenalty = GetToolSuitabilityScore(tools, requiredKinds, step) + GetSurfaceSuitabilityScore(body) + GetSkillCompensationScore(user);
@@ -249,7 +240,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     protected float GetStepDurationMultiplier(EntityUid body,
         EntityUid user,
         List<EntityUid>? tools,
-        IReadOnlyCollection<RMCSurgeryToolKind> requiredKinds,
+        IReadOnlyCollection<Type> requiredKinds,
         EntProtoId step)
     {
         var toolMultiplier = GetToolSpeedMultiplier(tools, requiredKinds, step);
@@ -274,7 +265,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         if (!TryComp(user, out SkillsComponent? skills))
             return 0;
 
-        if (!_skills.SkillNames.TryGetValue("RMCSkillSurgery", out var surgerySkill))
+        if (!_skills.SkillNames.TryGetValue(SurgerySkill, out var surgerySkill))
             return 0;
 
         Entity<SkillsComponent?> userSkills = (user, skills);
@@ -290,7 +281,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     private float GetSkillSpeedMultiplier(EntityUid user)
     {
         if (!TryComp(user, out SkillsComponent? skills) ||
-            !_skills.SkillNames.TryGetValue("RMCSkillSurgery", out var surgerySkill))
+            !_skills.SkillNames.TryGetValue(SurgerySkill, out var surgerySkill))
         {
             return 1.2f;
         }
@@ -308,53 +299,37 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     private int GetSurfaceSuitabilityScore(EntityUid body)
     {
         if (!TryComp(body, out BuckleComponent? buckle) || !Exists(buckle.BuckledTo))
-            return -2;
+            return GetSurfaceProfile(AwfulSurface).FailurePenalty;
 
-        if (HasComp<CMOperatingTableComponent>(buckle.BuckledTo))
-            return 0;
+        if (!TryComp(buckle.BuckledTo, out RMCSurgerySurfaceComponent? surface))
+            return GetSurfaceProfile(UnsuitedSurface).FailurePenalty;
 
-        if (!TryComp(buckle.BuckledTo, out TagComponent? tags))
-            return -1;
-
-        if (_tags.HasTag(tags, SurfaceIdealTag) || _tags.HasTag(tags, SurfaceAdequateTag))
-            return 0;
-
-        if (_tags.HasTag(tags, SurfaceUnsuitedTag))
-            return -1;
-
-        if (_tags.HasTag(tags, SurfaceAwfulTag))
-            return -2;
-
-        return -1;
+        return GetSurfaceProfile(surface.Profile).FailurePenalty;
     }
 
     private float GetSurfaceSpeedMultiplier(EntityUid body)
     {
         if (!TryComp(body, out BuckleComponent? buckle) || !Exists(buckle.BuckledTo))
-            return 2f;
+            return GetSurfaceProfile(AwfulSurface).SpeedMultiplier;
 
-        if (HasComp<CMOperatingTableComponent>(buckle.BuckledTo))
-            return 1f;
+        if (!TryComp(buckle.BuckledTo, out RMCSurgerySurfaceComponent? surface))
+            return GetSurfaceProfile(UnsuitedSurface).SpeedMultiplier;
 
-        if (!TryComp(buckle.BuckledTo, out TagComponent? tags))
-            return 1.67f;
-
-        if (_tags.HasTag(tags, SurfaceIdealTag))
-            return 1f;
-
-        if (_tags.HasTag(tags, SurfaceAdequateTag))
-            return 1.33f;
-
-        if (_tags.HasTag(tags, SurfaceUnsuitedTag))
-            return 1.67f;
-
-        if (_tags.HasTag(tags, SurfaceAwfulTag))
-            return 2f;
-
-        return 1.67f;
+        return GetSurfaceProfile(surface.Profile).SpeedMultiplier;
     }
 
-    private int GetToolSuitabilityScore(List<EntityUid>? tools, IReadOnlyCollection<RMCSurgeryToolKind> requiredKinds, EntProtoId step)
+    private RMCSurgerySurfaceProfileComponent GetSurfaceProfile(EntProtoId<RMCSurgerySurfaceProfileComponent> profile)
+    {
+        if (_prototypes.TryIndex<EntityPrototype>(profile, out var prototype) &&
+            prototype.TryGetComponent<RMCSurgerySurfaceProfileComponent>(out var profileComponent, _compFactory))
+        {
+            return profileComponent;
+        }
+
+        throw new InvalidOperationException($"Surgery surface profile prototype {profile} is missing {nameof(RMCSurgerySurfaceProfileComponent)}.");
+    }
+
+    private int GetToolSuitabilityScore(List<EntityUid>? tools, IReadOnlyCollection<Type> requiredKinds, EntProtoId step)
     {
         if (tools == null)
             return 0;
@@ -368,7 +343,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         return 0;
     }
 
-    private float GetToolSpeedMultiplier(List<EntityUid>? tools, IReadOnlyCollection<RMCSurgeryToolKind> requiredKinds, EntProtoId step)
+    private float GetToolSpeedMultiplier(List<EntityUid>? tools, IReadOnlyCollection<Type> requiredKinds, EntProtoId step)
     {
         if (tools == null)
             return 1.8f;
@@ -382,22 +357,61 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         return 1.8f;
     }
 
+    private bool TryGetToolType(
+        EntityUid tool,
+        EntProtoId step,
+        IReadOnlyCollection<Type> requiredKinds,
+        out RMCSurgeryToolCapabilityResolved resolved)
+    {
+        if (!HasComp<RMCSurgeryToolComponent>(tool))
+        {
+            resolved = default;
+            return false;
+        }
+
+        foreach (var requiredKind in requiredKinds)
+        {
+            if (!EntityManager.TryGetComponent(tool, requiredKind, out var component) ||
+                component is not RMCSurgeryToolCapabilityComponent capability)
+                continue;
+
+            var quality = GetToolQuality(capability.Quality);
+            var speedMultiplier = 1f;
+
+            foreach (var stepOverride in capability.StepOverrides)
+            {
+                if (stepOverride.Step != step)
+                    continue;
+
+                if (stepOverride.Quality is { } overrideQuality)
+                    quality = GetToolQuality(overrideQuality);
+
+                speedMultiplier *= stepOverride.SpeedMultiplier;
+                break;
+            }
+
+            resolved = new RMCSurgeryToolCapabilityResolved(capability, quality, speedMultiplier);
+            return true;
+        }
+
+        resolved = default;
+        return false;
+    }
+
     private bool TryGetToolSuitability(EntityUid tool,
-        IReadOnlyCollection<RMCSurgeryToolKind> requiredKinds,
+        IReadOnlyCollection<Type> requiredKinds,
         EntProtoId step,
         out int suitability,
         out float speedMultiplier)
     {
-        if (!TryComp(tool, out RMCSurgeryToolComponent? surgeryTool) ||
-            !surgeryTool.TryGetBestTypeForStep(step, requiredKinds, out var resolved))
+        if (!TryGetToolType(tool, step, requiredKinds, out var resolved))
         {
             suitability = default;
             speedMultiplier = default;
             return false;
         }
 
-        if (resolved.Kind == RMCSurgeryToolKind.Cautery &&
-            surgeryTool.RequiresHotCautery &&
+        if (resolved.Capability is RMCSurgeryToolCauteryComponent { RequiresHot: true } &&
             !IsHot(tool))
         {
             suitability = default;
@@ -405,27 +419,26 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
             return false;
         }
 
-        speedMultiplier = resolved.Quality switch
-        {
-            RMCSurgeryToolQuality.Ideal => 1f,
-            RMCSurgeryToolQuality.Suboptimal => 1.2f,
-            RMCSurgeryToolQuality.Substitute => 1.4f,
-            RMCSurgeryToolQuality.BadSubstitute => 1.6f,
-            _ => 1.8f,
-        };
-
-        speedMultiplier *= resolved.SpeedMultiplier;
-
-        suitability = resolved.Quality switch
-        {
-            RMCSurgeryToolQuality.Ideal => 0,
-            RMCSurgeryToolQuality.Suboptimal => 0,
-            RMCSurgeryToolQuality.Substitute => 0,
-            RMCSurgeryToolQuality.BadSubstitute => -1,
-            _ => -2,
-        };
+        speedMultiplier = resolved.Quality.SpeedMultiplier * resolved.SpeedMultiplier;
+        suitability = resolved.Quality.FailurePenalty;
 
         return true;
+    }
+
+    private readonly record struct RMCSurgeryToolCapabilityResolved(
+        RMCSurgeryToolCapabilityComponent Capability,
+        RMCSurgeryToolQualityComponent Quality,
+        float SpeedMultiplier);
+
+    private RMCSurgeryToolQualityComponent GetToolQuality(EntProtoId<RMCSurgeryToolQualityComponent> quality)
+    {
+        if (_prototypes.TryIndex<EntityPrototype>(quality, out var prototype) &&
+            prototype.TryGetComponent<RMCSurgeryToolQualityComponent>(out var qualityComponent, _compFactory))
+        {
+            return qualityComponent;
+        }
+
+        throw new InvalidOperationException($"Surgery tool quality prototype {quality} is missing {nameof(RMCSurgeryToolQualityComponent)}.");
     }
 
     private bool IsHot(EntityUid tool)

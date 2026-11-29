@@ -42,10 +42,9 @@
           Quantity: 30 # RMC14 End
 # RMC
   - type: RMCSurgeryTool
-    requiresHotCautery: true
-    toolTypes:
-    - kind: Cautery
-      quality: Awful
+  - type: RMCSurgeryToolCautery
+    quality: RMCSurgeryToolQualityAwful
+    requiresHot: true
 # End RMC
 
 - type: entity
