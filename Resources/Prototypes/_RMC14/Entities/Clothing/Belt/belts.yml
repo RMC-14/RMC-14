@@ -1243,6 +1243,7 @@
       - RMCMatebaGolden
       - RMCMatebaSilver
       - RMCMatebaSpecial
+      - RMCMatebaFesteba
       - RMCSpeedLoaderMateba
       - RMCSpeedLoaderMatebaHE
       - RMCSpeedLoaderMatebaHIAP
@@ -1657,6 +1658,7 @@
       - Crowbar
       - Wirecutter
       - CMFireExtinguisherPortable
+      - RMCMagazineLMGM60
       - RMCMagazineML66D
       - RMCMagazineM2C
       - RMCExplosiveBreachingCharge
