@@ -903,6 +903,8 @@ public sealed class SquadSystem : EntitySystem
 
         SetSquadLeader((toPromote.Owner, toPromote.Comp), icon);
 
+        NotifyMemberUpdated(toPromote);
+
         var squad = toPromote.Comp?.Squad;
         if (TryComp(toPromote, out ActorComponent? actor))
         {
