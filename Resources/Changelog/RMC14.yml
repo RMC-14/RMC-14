@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: MoonlightHollow
-  changes:
-  - message: SSG Mags refilling from proper ammo box.
-    type: Fix
-  id: 3498
-  time: '2026-07-10T14:00:07.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10433
 - author: BarteG44
   changes:
   - message: Added wheels to the clf mining insert
@@ -4395,5 +4388,12 @@
   id: 3997
   time: '2026-11-29T05:16:04.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11232
+- author: Arykh
+  changes:
+  - message: Updated the absurdly sharp katana.
+    type: Add
+  id: 3998
+  time: '2026-11-29T05:17:05.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10969
 Name: RMC14
 Order: -1
