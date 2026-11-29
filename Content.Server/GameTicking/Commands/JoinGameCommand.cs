@@ -59,7 +59,6 @@ namespace Content.Server.GameTicking.Commands
             else if (ticker.RunLevel == GameRunLevel.InRound)
             {
                 // RMC14
-                // Optional first argument is character slot from the multi-slot late-join UI.
                 int? selectedCharacterSlot = null;
                 var argOffset = 0;
                 if (args.Length == 3)

@@ -210,23 +210,26 @@ public sealed partial class CMDistressSignalRuleSystem
                priority > JobPriority.Never;
     }
 
+    /// <summary>
+    /// Picks character that plays the 1st possible job out of the given ones
+    /// </summary>
     private HumanoidCharacterProfile SelectSpawnProfile(
         ICommonSession player,
-        ProtoId<JobPrototype> primaryJob,
-        ProtoId<JobPrototype>? secondaryJob = null,
+        IEnumerable<ProtoId<JobPrototype>> jobs,
         Predicate<HumanoidCharacterProfile>? filter = null)
     {
-        if (_rmcCharacters.TryPickCharacter(player.UserId, primaryJob, out var primary, filter))
-            return primary;
-
-        if (secondaryJob is { } secondary &&
-            _rmcCharacters.TryPickCharacter(player.UserId, secondary, out var secondaryProfile, filter))
+        ProtoId<JobPrototype>? first = null;
+        foreach (var job in jobs)
         {
-            return secondaryProfile;
+            first ??= job;
+            if (_rmcCharacters.TryPickCharacter(player.UserId, job, out var picked, filter))
+                return picked;
         }
 
-        return _rmcCharacters.ResolveCharacter(player.UserId, primaryJob, filter) ??
-               _rmcCharacters.GetDefaultProfile(player.UserId);
+        if (first != null && _rmcCharacters.ResolveCharacter(player.UserId, first.Value, filter) is { } resolved)
+            return resolved;
+
+        return _rmcCharacters.GetDefaultProfile(player.UserId);
     }
 
     /// <summary>
@@ -346,7 +349,7 @@ public sealed partial class CMDistressSignalRuleSystem
         if (doBurst)
         {
             if (!_rmcCharacters.TryPickXenoHost(player.UserId, out var profile))
-                profile = SelectSpawnProfile(player, comp.XenoSurvivorCorpseJob);
+                profile = SelectSpawnProfile(player, [comp.XenoSurvivorCorpseJob]);
 
             var coordinates = _transform.GetMoverCoordinates(point);
             var corpseMob = _stationSpawning.SpawnPlayerMob(coordinates, comp.XenoSurvivorCorpseJob, profile, null);

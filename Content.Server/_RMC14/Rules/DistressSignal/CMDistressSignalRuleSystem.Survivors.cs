@@ -98,7 +98,7 @@ public sealed partial class CMDistressSignalRuleSystem
         {
             foreach (var (job, players) in candidates)
             {
-                TryAddSurvivorCandidate(player.UserId, job, players, comp, ev);
+                TryAddSurvivorCandidate(player.UserId, job, players, comp);
             }
         }
 
@@ -109,88 +109,110 @@ public sealed partial class CMDistressSignalRuleSystem
         NetUserId id,
         ProtoId<JobPrototype> job,
         List<NetUserId>[] players,
-        CMDistressSignalRuleComponent comp,
-        RulePlayerSpawningEvent ev)
+        CMDistressSignalRuleComponent comp)
     {
         if (!IsJobAllowed(id, comp.CivilianSurvivorJob) || !IsJobAllowed(id, job))
             return;
 
-        if (IsActiveSurvivorRollDisabledForPlayer(id, job, comp))
-            return;
+        var sources = GetSurvivorSources(id, job, comp);
+        if (sources.Count > 0)
+            players[(int)sources[0].Priority].Add(id);
+    }
+
+    private List<(ProtoId<JobPrototype> Job, JobPriority Priority)> GetSurvivorSources(
+        NetUserId id,
+        ProtoId<JobPrototype> job,
+        CMDistressSignalRuleComponent comp)
+    {
+        var sources = new List<(ProtoId<JobPrototype> Job, JobPriority Priority)>();
+        if (!_prefsManager.TryGetCachedPreferences(id, out var preferences))
+            return sources;
+
+        TryAddSource(job);
 
         if (comp.SurvivorJobOverrides != null)
         {
             foreach (var (originalJob, overrideJob) in comp.SurvivorJobOverrides)
             {
-                if (overrideJob != job)
-                    continue;
-
-                var hasOverridePriority = TryGetSurvivorPriority(id, originalJob, comp, ev, out var overridePrio);
-                if (TryGetPriority(id, overrideJob, ev, out var directOverridePrio) &&
-                    directOverridePrio > overridePrio)
-                {
-                    hasOverridePriority = true;
-                    overridePrio = directOverridePrio;
-                }
-
-                if (!hasOverridePriority)
-                    continue;
-
-                players[(int)overridePrio].Add(id);
-                return;
+                if (overrideJob == job && originalJob != job)
+                    TryAddSource(originalJob);
             }
         }
 
-        if (TryGetSurvivorPriority(id, job, comp, ev, out var prio))
+        return sources.OrderByDescending(source => source.Priority).ToList();
+
+        void TryAddSource(ProtoId<JobPrototype> source)
         {
-            players[(int)prio].Add(id);
+            if (preferences.JobPriorities.TryGetValue(source, out var priority) &&
+                priority > JobPriority.Never &&
+                HasSurvivorCharacter(id, job, source, comp))
+            {
+                sources.Add((source, priority));
+            }
         }
     }
 
-    private bool IsActiveSurvivorRollDisabledForPlayer(NetUserId id, ProtoId<JobPrototype> job, CMDistressSignalRuleComponent comp)
-    {
-        var filter = GetSurvivorInsertFilter(job);
-        return filter != null && !HasSurvivorProfileForJob(id, job, comp, filter);
-    }
-
-    private Predicate<HumanoidCharacterProfile>? GetSurvivorInsertFilter(ProtoId<JobPrototype> job)
-    {
-        var scenario = ActiveNightmareScenario;
-
-        string key;
-        if (RMCNightmareScenario.IsRegular(scenario))
-        {
-            if (SelectedPlanetMapId is not { } mapId)
-                return null;
-
-            key = HumanoidCharacterProfile.GetSurvivorBaseScenarioKey(mapId.Id, job.Id);
-        }
-        else
-        {
-            key = scenario!;
-        }
-
-        return profile => !profile.DisabledSurvivorInserts.Contains(key);
-    }
-
-    private bool TryGetSurvivorPriority(
+    private bool HasSurvivorCharacter(
         NetUserId id,
         ProtoId<JobPrototype> job,
-        CMDistressSignalRuleComponent comp,
-        RulePlayerSpawningEvent ev,
-        out JobPriority priority)
+        ProtoId<JobPrototype> source,
+        CMDistressSignalRuleComponent comp)
     {
-        priority = JobPriority.Never;
+        foreach (var rosterJob in GetSurvivorRosterJobs(job, source, comp))
+        {
+            if (_rmcCharacters.HasCharacterForJob(id, rosterJob, profile => IsSurvivorOptedIn(profile, source)))
+                return true;
+        }
 
-        if (TryGetPriority(id, job, ev, out priority))
+        return false;
+    }
+
+    private HashSet<ProtoId<JobPrototype>> GetSurvivorRosterJobs(
+        ProtoId<JobPrototype> job,
+        ProtoId<JobPrototype> source,
+        CMDistressSignalRuleComponent comp)
+    {
+        var jobs = new HashSet<ProtoId<JobPrototype>>();
+        AddJob(job);
+        AddJob(source);
+        return jobs;
+
+        void AddJob(ProtoId<JobPrototype> add)
+        {
+            jobs.Add(add);
+
+            if (comp.SurvivorJobVariants != null && comp.SurvivorJobVariants.TryGetValue(add, out var variants))
+                jobs.UnionWith(variants.Select(x => x.Variant));
+
+            if (comp.SurvivorJobVariantScenarios != null &&
+                comp.SurvivorJobVariantScenarios.TryGetValue(add, out var scenarioVariants))
+            {
+                jobs.UnionWith(scenarioVariants.Select(x => x.Special));
+            }
+        }
+    }
+
+    private bool IsSurvivorOptedIn(HumanoidCharacterProfile profile, ProtoId<JobPrototype> source)
+    {
+        var scenario = ActiveNightmareScenario;
+        if (!RMCNightmareScenario.IsRegular(scenario))
+            return !profile.DisabledSurvivorInserts.Contains(scenario!);
+
+        if (SelectedPlanetMapId is not { } mapId)
             return true;
 
-        if (!_prefsManager.TryGetCachedPreferences(id, out var preferences))
-            return false;
+        var key = HumanoidCharacterProfile.GetSurvivorBaseScenarioKey(mapId.Id, source.Id);
+        return !profile.DisabledSurvivorInserts.Contains(key);
+    }
 
-        return preferences.JobPriorities.TryGetValue(job, out priority) &&
-               priority > JobPriority.Never &&
-               HasSurvivorProfileForJob(id, job, comp, GetSurvivorInsertFilter(job));
+    private Predicate<HumanoidCharacterProfile> GetSurvivorFilter(
+        ProtoId<JobPrototype> job,
+        List<(ProtoId<JobPrototype> Job, JobPriority Priority)> sources,
+        CMDistressSignalRuleComponent comp)
+    {
+        var rosters = sources.Select(x => (x.Job, Roster: GetSurvivorRosterJobs(job, x.Job, comp))).ToList();
+        return profile => rosters.Any(x =>
+            IsSurvivorOptedIn(profile, x.Job) && x.Roster.Overlaps(profile.JobPreferences));
     }
 
     private void SpawnSurvivorsFromCandidates(
@@ -262,15 +284,26 @@ public sealed partial class CMDistressSignalRuleSystem
             return false;
         }
 
-        var spawnAsJob = DetermineSurvivorJob(job, playerId, comp, ev, out var scenarioSuccess, out var stop);
+        var sources = GetSurvivorSources(playerId, job, comp);
+        var filter = GetSurvivorFilter(job, sources, comp);
+        var spawnAsJob = DetermineSurvivorJob(
+            job,
+            playerId,
+            comp,
+            filter,
+            out var scenarioSuccess,
+            out var prioritized,
+            out var stop);
         if (stop)
         {
             spawnedId = default;
             return false;
         }
 
-        var selectRandomVariant = SelectedPlanetMap?.Comp.SelectRandomSurvivorVariant ?? false;
-        if (!DecrementOriginalJobSlot(job, comp, selectRandomVariant, scenarioSuccess, ref spawnAsJob))
+        var selectRandomVariant = !scenarioSuccess &&
+                                  !prioritized &&
+                                  (SelectedPlanetMap?.Comp.SelectRandomSurvivorVariant ?? false);
+        if (!DecrementOriginalJobSlot(job, comp, selectRandomVariant, ref spawnAsJob))
         {
             spawnedId = default;
             return false;
@@ -287,7 +320,8 @@ public sealed partial class CMDistressSignalRuleSystem
         ev.PlayerPool.Remove(player);
         GameTicker.PlayerJoinGame(player);
 
-        var profile = SelectSpawnProfile(player, spawnAsJob, job, GetSurvivorInsertFilter(job));
+        var profileJobs = sources.Select(source => source.Job).Prepend(job).Prepend(spawnAsJob);
+        var profile = SelectSpawnProfile(player, profileJobs, filter);
         var coordinates = _transform.GetMoverCoordinates(spawner);
         var survivorMob = _stationSpawning.SpawnPlayerMob(coordinates, spawnAsJob, profile, null);
 
@@ -309,20 +343,22 @@ public sealed partial class CMDistressSignalRuleSystem
         ProtoId<JobPrototype> job,
         NetUserId playerId,
         CMDistressSignalRuleComponent comp,
-        RulePlayerSpawningEvent ev,
+        Predicate<HumanoidCharacterProfile> filter,
         out bool scenarioSuccess,
+        out bool prioritized,
         out bool stop)
     {
         stop = false;
+        prioritized = false;
         var spawnAsJob = job;
 
-        scenarioSuccess = TryGetScenarioJob(job, playerId, comp, ev, ref spawnAsJob, ref stop);
+        scenarioSuccess = TryGetScenarioJob(job, playerId, comp, filter, ref spawnAsJob, ref stop);
         if (stop)
             return spawnAsJob;
 
         if (!scenarioSuccess)
         {
-            CheckVariantJob(job, playerId, comp, ev, ref spawnAsJob, ref stop);
+            prioritized = CheckVariantJob(job, playerId, comp, filter, ref spawnAsJob, ref stop);
         }
 
         return spawnAsJob;
@@ -332,7 +368,7 @@ public sealed partial class CMDistressSignalRuleSystem
         ProtoId<JobPrototype> job,
         NetUserId playerId,
         CMDistressSignalRuleComponent comp,
-        RulePlayerSpawningEvent ev,
+        Predicate<HumanoidCharacterProfile> filter,
         ref ProtoId<JobPrototype> spawnAsJob,
         ref bool stop)
     {
@@ -342,7 +378,7 @@ public sealed partial class CMDistressSignalRuleSystem
             return false;
         }
 
-        if (TryGetPreferredSurvivorJobIndex(playerId, scenarioJobsList, GetSurvivorInsertFilter(job), out var preferredIndex) &&
+        if (TryGetPreferredSurvivorJobIndex(playerId, job, scenarioJobsList, filter, out var preferredIndex) &&
             TryUseSurvivorJobAtIndex(playerId, scenarioJobsList, preferredIndex, ref spawnAsJob))
         {
             return true;
@@ -359,45 +395,50 @@ public sealed partial class CMDistressSignalRuleSystem
     }
 
     /// <summary>
-    /// Checks if a variant job can be assigned. Matches legacy: iterates in order, picks first allowed.
+    /// Checks if a variant job can be assigned, using one that the player has a character for if possible.
+    /// Otherwise, matches legacy: iterates in order, picks first allowed.
     /// Does NOT use random selection — selectRandomVariant only affects DecrementOriginalJobSlot.
     /// </summary>
-    private void CheckVariantJob(
+    /// <returns>True if the variant that was picked is one that the player prioritized, which should not be randomized.</returns>
+    private bool CheckVariantJob(
         ProtoId<JobPrototype> job,
         NetUserId playerId,
         CMDistressSignalRuleComponent comp,
-        RulePlayerSpawningEvent ev,
+        Predicate<HumanoidCharacterProfile> filter,
         ref ProtoId<JobPrototype> spawnAsJob,
         ref bool stop)
     {
         if (comp.SurvivorJobVariants == null ||
             !comp.SurvivorJobVariants.TryGetValue(job, out var variants))
         {
-            return;
+            return false;
         }
 
-        if (TryGetPreferredSurvivorJobIndex(playerId, variants, GetSurvivorInsertFilter(job), out var preferredIndex) &&
+        if (TryGetPreferredSurvivorJobIndex(playerId, job, variants, filter, out var preferredIndex) &&
             TryUseSurvivorJobAtIndex(playerId, variants, preferredIndex, ref spawnAsJob))
         {
-            return;
+            return spawnAsJob != job;
         }
 
         for (var i = 0; i < variants.Count; i++)
         {
             if (TryUseSurvivorJobAtIndex(playerId, variants, i, ref spawnAsJob))
-                return;
+                return false;
         }
 
         stop = true;
+        return false;
     }
 
     private bool TryGetPreferredSurvivorJobIndex(
         NetUserId playerId,
+        ProtoId<JobPrototype> baseJob,
         List<(ProtoId<JobPrototype> Job, int Amount)> jobs,
-        Predicate<HumanoidCharacterProfile>? filter,
+        Predicate<HumanoidCharacterProfile> filter,
         out int selectedIndex)
     {
         selectedIndex = -1;
+        var prioritized = new List<int>();
 
         for (var i = 0; i < jobs.Count; i++)
         {
@@ -411,49 +452,16 @@ public sealed partial class CMDistressSignalRuleSystem
             if (!_rmcCharacters.HasCharacterForJob(playerId, job, filter))
                 continue;
 
-            selectedIndex = i;
-            return true;
+            if (job != baseJob)
+                prioritized.Add(i);
+            else if (selectedIndex == -1)
+                selectedIndex = i;
         }
 
-        return false;
-    }
+        if (prioritized.Count > 0)
+            selectedIndex = _random.Pick(prioritized);
 
-    private bool HasSurvivorProfileForJob(
-        NetUserId id,
-        ProtoId<JobPrototype> job,
-        CMDistressSignalRuleComponent comp,
-        Predicate<HumanoidCharacterProfile>? filter)
-    {
-        if (_rmcCharacters.HasCharacterForJob(id, job, filter))
-            return true;
-
-        if (comp.SurvivorJobVariants != null &&
-            comp.SurvivorJobVariants.TryGetValue(job, out var variants))
-        {
-            foreach (var (variant, _) in variants)
-            {
-                if (_rmcCharacters.HasCharacterForJob(id, variant, filter))
-                    return true;
-            }
-        }
-
-        if (comp.SurvivorJobVariantScenarios != null &&
-            comp.SurvivorJobVariantScenarios.TryGetValue(job, out var scenarioVariants))
-        {
-            foreach (var (variant, _) in scenarioVariants)
-            {
-                if (_rmcCharacters.HasCharacterForJob(id, variant, filter))
-                    return true;
-            }
-        }
-
-        if (comp.SurvivorJobOverrides != null &&
-            comp.SurvivorJobOverrides.TryGetValue(job, out var overrideJob))
-        {
-            return _rmcCharacters.HasCharacterForJob(id, overrideJob, filter);
-        }
-
-        return false;
+        return selectedIndex != -1;
     }
 
     private bool TryUseSurvivorJobAtIndex(
@@ -481,14 +489,13 @@ public sealed partial class CMDistressSignalRuleSystem
     }
 
     /// <summary>
-    /// Decrements the original job's slot count. Also, handles random variant override when enabled and the scenario didn't succeed.
+    /// Decrements the original job's slot count. Also, handles random variant override when enabled.
     /// This matches legacy behavior where the decrement always targets the original job, not the variant.
     /// </summary>
     private bool DecrementOriginalJobSlot(
         ProtoId<JobPrototype> job,
         CMDistressSignalRuleComponent comp,
         bool selectRandomVariant,
-        bool scenarioSuccess,
         ref ProtoId<JobPrototype> spawnAsJob)
     {
         for (var i = 0; i < comp.SurvivorJobs.Count; i++)
@@ -497,7 +504,7 @@ public sealed partial class CMDistressSignalRuleSystem
             if (survJob != job)
                 continue;
 
-            if (!scenarioSuccess && spawnAsJob == job && selectRandomVariant &&
+            if (selectRandomVariant &&
                 comp.SurvivorJobVariants != null &&
                 comp.SurvivorJobVariants.TryGetValue(job, out var randomInsertList) &&
                 randomInsertList.Count > 0)

@@ -40,7 +40,6 @@ namespace Content.Server.Preferences.Managers
 
         // RMC14
         private readonly ConcurrentDictionary<NetUserId, SemaphoreSlim> _prefsMutationLocks = new();
-        // RMC14
 
         private ISawmill _sawmill = default!;
 

@@ -40,14 +40,8 @@ public sealed partial class RMCSurvivorVariantsPanel : BoxContainer
     private Func<HumanoidCharacterProfile?> _getProfile = () => null;
     private Func<int?> _getSlot = () => null;
 
-    /// <summary>
-    /// Raised when a variant job is toggled on or off for the edited character.
-    /// </summary>
     public event Action<JobPrototype, bool>? JobPreferenceToggled;
 
-    /// <summary>
-    /// Raised when an insert or map-base opt-out key is toggled for the edited character.
-    /// </summary>
     public event Action<string, bool>? DisabledInsertToggled;
 
     private sealed record MapSection(string SearchText, RMCSurvivorVariantHeader Header, List<RMCSurvivorVariantRow> Rows, List<InsertSection> Inserts);
@@ -116,9 +110,6 @@ public sealed partial class RMCSurvivorVariantsPanel : BoxContainer
         UpdateStyles();
     }
 
-    /// <summary>
-    /// Re-reads the edited profile and updates button and opt-out styling.
-    /// </summary>
     public void UpdateStyles()
     {
         var profile = _getProfile();

@@ -94,12 +94,7 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public JobPrototype? JobOverride;
 
-        // RMC14
-        /// <summary>
-        /// Current state of the show-clothes toggle for profile previews.
-        /// </summary>
-        public bool ShouldShowClothes => ShowClothes.Pressed;
-        // RMC14
+        public bool ShouldShowClothes => ShowClothes.Pressed; // RMC14
 
         /// <summary>
         /// The character slot for the current profile.

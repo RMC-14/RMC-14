@@ -571,7 +571,7 @@ namespace Content.Server.Database
             }
             catch (JsonException)
             {
-                // Fall back to the legacy single-squad format below.
+
             }
 
             return ([new EntProtoId<SquadTeamComponent>(serialized)], false);
