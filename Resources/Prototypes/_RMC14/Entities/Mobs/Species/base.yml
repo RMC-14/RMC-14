@@ -284,6 +284,10 @@
   - type: Spottable
   - type: ActiveInputMover
   - type: DropItemsOnRest
+  - type: DropHeldOnDeadAttacked
+    whitelist:
+      components:
+      - Xeno
   - type: UserBlockShootingInsideContainers
   - type: TacticalMapTracked
     trackDead: true
