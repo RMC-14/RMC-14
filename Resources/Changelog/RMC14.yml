@@ -1,12 +1,4 @@
 ﻿Entries:
-- author: DrSmugleaf
-  changes:
-  - message: Fix a few sources of server lag that amounted to 10% of the server's
-      performance.
-    type: Fix
-  id: 3493
-  time: '2026-07-04T04:17:01.956603+00:00'
-  url: null
 - author: Pyromaniac365
   changes:
   - message: Added '(Fax Responder)' to all Fax Responder roles in the spawn menu
@@ -4376,5 +4368,13 @@
   id: 3992
   time: '2026-11-29T02:48:33.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11280
+- author: GrigoriyGalintano
+  changes:
+  - message: Added stationary and portable crew monitors for tracking personnel with
+      active uniform sensors.
+    type: Add
+  id: 3993
+  time: '2026-11-29T03:07:47.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10758
 Name: RMC14
 Order: -1
