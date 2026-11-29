@@ -1,14 +1,4 @@
 ﻿Entries:
-- author: kleinerstation13
-  changes:
-  - message: Renamed the HG 37-12 to Model 12
-    type: Tweak
-  - message: The HG 37-12 (Now Model 12)'s description no longer erroneously mentions
-      being able to toggle the shotgun tube.
-    type: Fix
-  id: 3492
-  time: '2026-07-03T23:00:56.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10363
 - author: DrSmugleaf
   changes:
   - message: Fix a few sources of server lag that amounted to 10% of the server's
@@ -4376,5 +4366,15 @@
   id: 3991
   time: '2026-11-29T02:45:23.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10519
+- author: carccborg
+  changes:
+  - message: The HE orbital now properly fires its clearing charge first.
+    type: Fix
+  - message: HE and cluster orbitals have been adjusted to use values to produce explosions
+      which more closely resemble their intended damage.
+    type: Tweak
+  id: 3992
+  time: '2026-11-29T02:48:33.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11280
 Name: RMC14
 Order: -1
