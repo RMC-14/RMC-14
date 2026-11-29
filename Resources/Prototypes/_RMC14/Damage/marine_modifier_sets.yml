@@ -34,12 +34,21 @@
     Blunt: 0.75
     Slash: 0.75
     Piercing: 0.75
+    Heat: 1.15
 
 # Used in sandbags
 - type: damageModifierSet
   id: CMSandbag
   coefficients:
     Heat: 1.15
+    Shock: 1.15
+    Cold: 1.15
+    Caustic: 1.15
+
+- type: damageModifierSet
+  id: CMHescoBarricade
+  coefficients:
+    Heat: 1.5
     Shock: 1.15
     Cold: 1.15
     Caustic: 1.15
