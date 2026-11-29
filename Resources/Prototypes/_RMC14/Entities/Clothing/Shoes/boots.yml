@@ -340,7 +340,14 @@
     sprite: _RMC14/Objects/Clothing/Shoes/Boots/rad_boots_weya.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Shoes/Boots/rad_boots_weya.rsi
-
+  - type: CMArmor
+    bio: 100
+    melee: 25
+    bullet: 15
+    explosionArmor: 10
+    #rad: 50
+    coverage:
+    - Feet
 
 # Royal Crown Marines
 - type: entity
