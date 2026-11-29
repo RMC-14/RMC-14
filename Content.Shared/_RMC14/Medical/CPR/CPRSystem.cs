@@ -232,6 +232,7 @@ public sealed class CPRSystem : EntitySystem
         {
             BreakOnMove = true,
             NeedHand = true,
+            BreakOnHandChange = true,
             BlockDuplicate = true,
             DuplicateCondition = DuplicateConditions.SameEvent,
             TargetEffect = "RMCEffectHealBusy",
