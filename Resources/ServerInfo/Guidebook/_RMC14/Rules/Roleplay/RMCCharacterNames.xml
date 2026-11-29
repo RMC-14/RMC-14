@@ -26,7 +26,7 @@
   - Nicknames may be applied to any name format.
   - They must be written in 'single' quotes,\n[bold]'Nickname'[/bold]. (not "double"/''double'' quotes)
   - Nicknames can be at most two words.
-  - In cases of a single word character name, nicknames always go after the character's real name.\n[bold]Firstname 'Nickname'[/bold] "Ralomi 'Flamethrower'"
+  - In cases of a single word character name, nicknames must always go after the character's real name.\n[bold]Firstname 'Nickname'[/bold] "Ralomi 'Flamethrower'"
 
   ## Character Naming Formats
   [italic]Any character may use the human (standard) name format. Characters sharing naming formats with another species otherwise should have an in-character lore reasoning, such as being adopted. For species not requiring a last name, the first name should be exotic to warrant such. Information about each species can be found on the wiki.[/italic]
