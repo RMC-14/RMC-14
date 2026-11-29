@@ -334,9 +334,9 @@
 #Contents of meat.rsi
 
 - type: entity
+  abstract: true
   parent: FoodInjectableBase
   id: RMCFoodMeatBase
-  abstract: true
   components:
   - type: FlavorProfile
     flavors:
@@ -384,9 +384,9 @@
       Meaterial: 300
 
 - type: entity
+  abstract: true
   parent: FoodMeatBase
   id: RMCFoodMeatRawBase
-  abstract: true
   components:
   - type: Tag
     tags:
@@ -405,9 +405,9 @@
     stage: 1
 
 - type: entity
-  name: raw meat
   parent: RMCFoodMeatRawBase
   id: RMCFoodMeat
+  name: raw meat
   description: A slab of raw meat.
   components:
   - type: Sprite
@@ -430,9 +430,9 @@
     - Meat
 
 - type: entity
-  name: raw cutlet
   parent: RMCFoodMeatBase
   id: RMCFoodMeatCutlet
+  name: raw cutlet
   description: A raw meat cutlet.
   components:
   - type: Tag
@@ -453,9 +453,9 @@
           Quantity: 2
 
 - type: entity
-  name: meatball
-  parent: RMCFoodMeatBase #TODO: RMC-style raw meatball
+  parent: RMCFoodMeatBase
   id: RMCFoodMeatMeatball
+  name: meatball
   description: A raw ball of meat. Meat ball.
   components:
   - type: Tag
@@ -467,9 +467,9 @@
     state: rawmeatball
 
 - type: entity
-  name: meatball
   parent: RMCFoodMeatBase
   id: RMCFoodMeatMeatballCooked
+  name: meatball
   description: A cooked meatball. Perfect to add to other dishes... except fruity ones.
   components:
   - type: Tag
@@ -499,9 +499,9 @@
 
 
 - type: entity
-  name: raw bear meat
   parent: RMCFoodMeatRawBase
   id: RMCFoodMeatBear
+  name: raw bear meat
   description: A very manly slab of raw bear meat.
   components:
   - type: Sprite
@@ -516,9 +516,9 @@
           Quantity: 9
 
 - type: entity
-  name: rotten meat
   parent: RMCFoodMeatBase
   id: RMCFoodMeatRotten
+  name: rotten meat
   description: Halfway to becoming fertilizer for your garden.
   components:
   - type: Tag
@@ -541,9 +541,9 @@
           Quantity: 4
 
 - type: entity
-  name: steak
   parent: RMCFoodMeatBase
   id: RMCFoodMeatCooked
+  name: steak
   description: A cooked slab of meat. Smells primal.
   components:
   - type: Tag
@@ -574,9 +574,9 @@
       Taco: MeatSteak
 
 - type: entity
-  name: cutlet
   parent: RMCFoodMeatBase
   id: RMCFoodMeatCutletCooked
+  name: cutlet
   description: A cooked meat cutlet. Needs some seasoning.
   components:
   - type: Tag
@@ -601,10 +601,10 @@
       Taco: MeatCutlet
 
 - type: entity
-  name: raw xeno meat
-  # not raw since acid kills bacteria or something, same as xeno
   parent: RMCFoodMeatBase
   id: RMCFoodMeatXeno
+  name: raw xeno meat
+  # not raw since acid kills bacteria or something, same as xeno
   description: A slab of xeno meat, dripping with acid.
   components:
   - type: FlavorProfile
@@ -625,9 +625,9 @@
           Quantity: 20
 
 - type: entity
-  name: synthetic meat
   parent: RMCFoodMeatRawBase
   id: RMCFoodMeatSynth
+  name: synthetic meat
   description: A synthetic slab of flesh.
   components:
   - type: Sprite

@@ -1,8 +1,8 @@
 # Contents of bread.rsi
 - type: entity
+  abstract: true
   parent: FoodInjectableBase
   id: RMCFoodBreadBase
-  abstract: true
   components:
   - type: FlavorProfile
     flavors:
@@ -22,9 +22,9 @@
           Quantity: 20
 
 - type: entity
+  abstract: true
   parent: RMCFoodBreadBase
   id: RMCFoodBreadSliceBase
-  abstract: true
   components:
   - type: Item
     size: Tiny
@@ -46,9 +46,9 @@
 #Bread
 
 - type: entity
-  name: banana bread
   parent: RMCFoodBreadBase
   id: RMCFoodBreadBanana
+  name: banana bread
   description: A heavenly and filling treat.
   components:
   - type: FlavorProfile
@@ -67,9 +67,9 @@
     - Bread
 
 - type: entity
-  name: banana bread slice
   parent: RMCFoodBreadSliceBase
   id: RMCFoodBreadBananaSlice
+  name: banana bread slice
   description: A slice of delicious banana bread.
   components:
   - type: FlavorProfile
@@ -87,9 +87,9 @@
     - Slice
 
 - type: entity
-  name: cream cheese bread
   parent: RMCFoodBreadBase
   id: RMCFoodBreadCreamcheese
+  name: cream cheese bread
   description: Yum yum yum!
   components:
   - type: FlavorProfile
@@ -115,9 +115,9 @@
 # Tastes like bread, cheese.
 
 - type: entity
-  name: cream cheese bread slice
   parent: RMCFoodBreadSliceBase
   id: RMCFoodBreadCreamcheeseSlice
+  name: cream cheese bread slice
   description: A slice of yum!
   components:
   - type: FlavorProfile
@@ -140,9 +140,9 @@
           Quantity: 1.2
 
 - type: entity
-  name: bread
   parent: RMCFoodBreadBase
   id: RMCFoodBreadPlain
+  name: bread
   description: Some plain old earthen bread.
   components:
   - type: Food
@@ -153,9 +153,9 @@
     slice: FoodBreadPlainSlice
 
 - type: entity
-  name: bread slice
   parent: RMCFoodBreadSliceBase
   id: RMCFoodBreadPlainSlice
+  name: bread slice
   description: A slice of home.
   components:
   - type: Food
@@ -164,9 +164,9 @@
     - state: breadslice
 
 - type: entity
-  name: meat bread
   parent: RMCFoodBreadBase
   id: RMCFoodBreadMeat
+  name: meat bread
   description: The culinary base of every self-respecting eloquen/tg/entleman.
   components:
   - type: FlavorProfile
@@ -194,9 +194,9 @@
     - Bread
 
 - type: entity
-  name: meat bread slice
   parent: RMCFoodBreadSliceBase
   id: RMCFoodBreadMeatSlice
+  name: meat bread slice
   description: A slice of delicious meatbread.
   components:
   - type: FlavorProfile
@@ -223,9 +223,9 @@
     - Slice
 
 - type: entity
-  name: tofu bread
   parent: RMCFoodBreadBase
   id: RMCFoodBreadTofu
+  name: tofu bread
   description: Like meatbread but for vegetarians. Brag to your crewmates about how much better it is.
   components:
   - type: FlavorProfile
@@ -249,9 +249,9 @@
           Quantity: 12
 
 - type: entity
-  name: tofu bread slice
   parent: RMCFoodBreadSliceBase
   id: RMCFoodBreadTofuSlice
+  name: tofu bread slice
   description: A slice of delicious tofu bread.
   components:
   - type: FlavorProfile
@@ -273,9 +273,9 @@
           Quantity: 2.4
 
 - type: entity
-  name: xeno meat bread
   parent: RMCFoodBreadBase
   id: RMCFoodBreadMeatXeno
+  name: xeno meat bread
   description: A fitting, and filling, end to xeno scum.
   components:
   - type: FlavorProfile
@@ -304,9 +304,9 @@
 # Tastes like bread, acid.
 
 - type: entity
-  name: xeno meat bread slice
   parent: RMCFoodBreadSliceBase
   id: RMCFoodBreadMeatXenoSlice
+  name: xeno meat bread slice
   description: A slice of xeno scum.
   components:
   - type: FlavorProfile
@@ -335,9 +335,9 @@
 # Other bread dishes
 
 - type: entity
-  name: jelly toast
   parent: RMCFoodBreadSliceBase
   id: RMCFoodBreadJellySlice
+  name: jelly toast
   description: A slice of bread covered with delicious jam.
   components:
   - type: FlavorProfile
@@ -358,9 +358,9 @@
           Quantity: 4
 
 - type: entity
-  name: jelly burger
   parent: RMCFoodBreadBase
   id: RMCFoodBurgerJelly
+  name: jelly burger
   description: You wish you had some peanut butter to go with this...
   components:
   - type: FlavorProfile
@@ -380,9 +380,9 @@
           Quantity: 4
 
 - type: entity
-  name: sandwich
   parent: RMCFoodBreadBase
   id: RMCFoodSandwich
+  name: sandwich
   description: A grand creation of meat, cheese, bread, and several leaves of lettuce! Arthur Dent would be proud.
   components:
   - type: FlavorProfile
@@ -403,9 +403,9 @@
           Quantity: 4
 
 - type: entity
-  name: toasted sandwich
   parent: RMCFoodBreadBase
   id: RMCFoodSandwichToasted
+  name: toasted sandwich
   description: Now if you only had a pepper bar.
   components:
   - type: FlavorProfile
@@ -417,9 +417,9 @@
     state: toastedsandwich
 
 - type: entity
-  name: two bread
   parent: RMCFoodBreadSliceBase
   id: RMCFoodBreadTwoSlice
+  name: two bread
   description: It is very bitter and winy.
   components:
   - type: Sprite
@@ -438,9 +438,9 @@
           Quantity: 5
 
 - type: entity
-  name: baguette
   parent: RMCFoodBreadBase
   id: RMCFoodBreadBaguette
+  name: baguette
   description: Bon appétit!
   components:
   - type: Sprite

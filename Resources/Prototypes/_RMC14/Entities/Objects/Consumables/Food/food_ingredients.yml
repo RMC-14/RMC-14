@@ -20,9 +20,9 @@
     - Ingredient
 
 - type: entity
-  name: dough
   parent: RMCFoodBakingBase
   id: RMCFoodDough
+  name: dough
   description: A piece of dough.
   components:
   - type: FlavorProfile
@@ -38,9 +38,9 @@
     node: start
 
 - type: entity
-  name: dough slice
   parent: RMCFoodBakingBase
   id: RMCFoodDoughSlice
+  name: dough slice
   description: A slice of dough. Can be cooked into a bun.
   components:
   - type: FlavorProfile
@@ -60,9 +60,9 @@
           Quantity: 5
 
 - type: entity
-  name: flat dough
   parent: RMCFoodBakingBase
   id: RMCFoodDoughFlat
+  name: flat dough
   description: A flattened dough.
   components:
   - type: Sprite
@@ -72,9 +72,9 @@
     slice: FoodCroissantRaw
 
 - type: entity
-  name: flatbread
   parent: RMCFoodBakingBase
   id: RMCFoodFlatbread
+  name: flatbread
   description: Bland but filling.
   components:
   - type: FlavorProfile
@@ -91,9 +91,9 @@
           Quantity: 6
 
 - type: entity
-  name: bun
   parent: RMCFoodBakingBase
   id: RMCFoodBreadBun
+  name: bun
   description: A hamburger bun. Round and convenient to hold.
   components:
   - type: Food
