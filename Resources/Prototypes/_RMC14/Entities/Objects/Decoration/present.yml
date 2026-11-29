@@ -1,0 +1,147 @@
+# Gifts
+
+- type: entity
+  parent: [PresentBase, BaseItem]
+  id: RMCGiftBase
+  name: gift
+  description: PRESENTS!!!! eek!
+  abstract: true
+
+- type: entity
+  parent: RMCGiftBase
+  id: RMCGiftSafe
+  suffix: RMC, Present, Safe
+  components:
+    - type: SpawnItemsOnUse
+      sound:
+        path: /Audio/Effects/unwrap.ogg
+      items:
+        - id: PresentTrash
+        # Parity:
+        # /obj/item/storage/wallet,
+        # /obj/item/storage/photo_album,
+        - id: SnapPopBox
+          orGroup: GiftPool
+        - id: RMCCrayonBox
+          orGroup: GiftPool
+        - id: ClothingBeltChampion
+          orGroup: GiftPool
+        - id: CMSoapDeluxe
+          orGroup: GiftPool
+        - id: RMCPickaxeSilver
+          orGroup: GiftPool
+        # /obj/item/tool/pen/white, (white ink)
+        - id: CMGrenadeSmoke
+          orGroup: GiftPool
+        - id: FoodCornTrash
+          orGroup: GiftPool
+        # /obj/item/poster, (we currently only have static posters)
+        - id: RMCGuidebookDrinks
+          orGroup: GiftPool
+        - id: RMCGuidebookCooking
+          orGroup: GiftPool
+        - id: BikeHorn
+          orGroup: GiftPool
+        - id: BeachBall
+          orGroup: GiftPool
+        - id: RMCToyHammerSafe
+          orGroup: GiftPool
+        # /obj/item/toy/balloon, (water balloon)
+        # /obj/item/toy/blink, (portable game console)
+        - id: FoamCrossbow
+          orGroup: GiftPool
+        - id: RMCRevolverCapGunEmpty
+          orGroup: GiftPool
+        - id: RMCKatanaToy
+          orGroup: GiftPool
+        - id: ToyDeathRipley  # 3/12
+          orGroup: GiftPool
+        - id: ToyDurand       # 5/12
+          orGroup: GiftPool
+        - id: ToyFireRipley   # 2/12
+          orGroup: GiftPool
+        - id: ToyGygax        # 4/12
+          orGroup: GiftPool
+        - id: ToyHonk         # 6/12
+          orGroup: GiftPool
+        - id: ToyMarauder     # 7/12
+          orGroup: GiftPool
+        - id: ToyMauler       # 9/12
+          orGroup: GiftPool
+        - id: ToyOdysseus     #10/12
+          orGroup: GiftPool
+        - id: ToyPhazon       #11/12
+          orGroup: GiftPool
+        - id: ToyRipley       # 1/12
+          orGroup: GiftPool
+        - id: ToySeraph       # 8/12
+          orGroup: GiftPool
+        - id: SingularityToy
+          orGroup: GiftPool
+        - id: ToySword
+          orGroup: GiftPool
+        # Ambrosia is currently blacklisted.
+        # /obj/item/reagent_container/food/snacks/grown/ambrosiadeus,
+        # /obj/item/reagent_container/food/snacks/grown/ambrosiavulgaris,
+        - id: RMCTieHorrible
+          orGroup: GiftPool
+        # Extra:
+        - id: ToyReticence    #12/12 (We got one more figure than SS13!)
+          orGroup: GiftPool
+
+# Trees
+
+- type: entity
+  parent: FloraTreeChristmas02
+  id: RMCChristmasTreeSafe
+  suffix: RMC, Safe
+  components:
+  - type: LimitedItemGiver
+    spawnEntries:
+    - id: RMCGiftSafe
+    requiredHoliday: FestiveSeason
+
+# Items that needed some extra safety.
+
+- type: entity
+  parent: ToyHammer
+  id: RMCToyHammerSafe
+  suffix: RMC, Safe
+  components:
+  - type: DisarmMalus
+    malus: 0
+  - type: StaminaDamageOnHit
+    damage: 0
+  - type: WeaponRandom
+    damageBonus: {}
+
+- type: entity
+  parent: RevolverCapGun
+  id: RMCRevolverCapGunEmpty
+  suffix: RMC, Empty
+  components:
+  - type: RevolverAmmoProvider
+    proto: null
+
+- type: entity
+  parent: RMCKatana
+  id: RMCKatanaToy
+  name: toy katana
+  description: Woefully underpowered in D20.
+  components:
+  - type: RemoveComponents
+    components:
+    - type: Execution
+    - type: Prying
+    - type: Sharp
+    - type: Tool
+    - type: UsableWhileDevoured
+    - type: Utensil
+  - type: DamageOtherOnHit
+    damage: {}
+  - type: DisarmMalus
+    malus: 0
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 0
