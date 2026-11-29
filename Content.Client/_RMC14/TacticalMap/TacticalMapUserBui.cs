@@ -85,15 +85,19 @@ public sealed class TacticalMapUserBui(EntityUid owner, Enum uiKey) : RMCPopOutB
 
         if (EntMan.HasComponent<XenoComponent>(Owner))
         {
-            Window.Wrapper.Map.OnBlipEntityClicked += (_, entityId) =>
+            Window.Wrapper.Map.OnEntityBlipClicked += (entityId, _) =>
             {
                 if (!_config.GetCVar(RMCCVars.RMCTacticalMapXenoClickWatch))
-                    return;
+                    return false;
 
                 // Blips are frozen while the queen is off the ovipositor; watching from
                 // a stale blip would leak the xeno's current position.
-                if (EntMan.GetComponentOrNull<TacticalMapUserComponent>(Owner)?.LiveUpdate == true)
-                    SendPredictedMessage(new TacticalMapWatchXenoMsg(new NetEntity(entityId)));
+                if (EntMan.GetComponentOrNull<TacticalMapUserComponent>(Owner)?.LiveUpdate != true)
+                    return false;
+
+                SendPredictedMessage(new TacticalMapWatchXenoMsg(new NetEntity(entityId)));
+
+                return true;
             };
         }
 

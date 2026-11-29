@@ -108,7 +108,6 @@ public sealed partial class TacticalMapControl : TextureRect
 
     public Action<Vector2i>? OnBlipClicked;
     public Func<int, TacticalMapBlip, bool>? OnEntityBlipClicked;
-    public Action<Vector2i, int>? OnBlipEntityClicked;
     public Action<Vector2i, string>? OnBlipRightClicked;
     public Action? OnUserInteraction;
     public Action<Vector2i>? OnQueenEyeMove;
