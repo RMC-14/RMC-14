@@ -25,10 +25,10 @@
       prefix: rmc-job-prefix-rcm-medic
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/MapBlips/TSE/rcm.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
         state: rcm_medic
       background:
-        sprite: /Textures/_RMC14/Interface/MapBlips/TSE/rcm.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
         state: background_rcm
   hidden: true
 

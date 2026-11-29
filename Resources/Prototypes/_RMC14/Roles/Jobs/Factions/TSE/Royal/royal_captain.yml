@@ -33,10 +33,10 @@
         - RMCSquadRoyalMarines
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/MapBlips/tse.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/tse.rsi
         state: rcm_xo
       background:
-        sprite: /Textures/_RMC14/Interface/MapBlips/tse.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/tse.rsi
         state: background_rcm
   hidden: true
 

@@ -53,10 +53,10 @@
       squad: SquadRoyalMarinesPVE
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/MapBlips/TSE/rcm.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
         state: rcm_bombardier
       background:
-        sprite: /Textures/_RMC14/Interface/MapBlips/TSE/rcm.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
         state: background_rcm_pve
   hidden: true
 
