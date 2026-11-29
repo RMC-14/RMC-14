@@ -121,7 +121,7 @@
     unrootOnMelee: true
   - type: XenoTurnInvisible
     opacity: 0.09804 # 25/255
-    darkFactor: 0.6
+    darkFactor: 0.45
   - type: XenoCripplingStrike
     removeOnHit: true
     preventTackle: true
