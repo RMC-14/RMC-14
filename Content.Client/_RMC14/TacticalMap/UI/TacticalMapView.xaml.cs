@@ -333,7 +333,7 @@ public sealed partial class TacticalMapView : Control
 
                 entry.AddChild(new TacticalMapLabel
                 {
-                    Text = name.ToUpperInvariant(),
+                    Text = FormattedMessage.RemoveMarkupPermissive(name).ToUpperInvariant(),
                     TextStyle = TacticalMapTextStyle.Heading,
                 });
 
