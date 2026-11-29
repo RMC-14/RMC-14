@@ -34,10 +34,10 @@
       prefix: rmc-job-prefix-survivor-pilot
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: pilot # TODO RMC14: wy_pilot
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/other.rsi
+        state: wy_pilot
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_unmc
     - type: Language
       spokenLanguages:
