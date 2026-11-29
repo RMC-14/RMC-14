@@ -4,8 +4,8 @@ meta:
   engineVersion: 264.0.2
   forkId: ""
   forkVersion: ""
-  time: 11/28/2026 21:26:23
-  entityCount: 24083
+  time: 11/29/2026 11:14:33
+  entityCount: 24084
 maps:
 - 1
 grids:
@@ -187,33 +187,31 @@ entities:
       data: {}
     - type: RMCWeatherCycle
       minTimeBetweenEvents: 1200
-      minTimeBetweenChecks: 900
-      minCheckVariance: 600
       startChance: 0.3
       weatherEvents:
-      - lightningSound: !type:SoundCollectionSpecifier
-          collection: RMCThunder
-        lightningEffects:
-        - RMCColorSequenceLightningSharpPeak
-        - RMCColorSequenceLightningFlicker
-        fireSmotheringStrength: 1
-        weatherType: RMCStrataStormVeryLight
-        screenOverlay: Low
-        duration: 480
-        name: Light Rain
+      - screenOverlay: Low
         displayName: rmc-weather-name-light-rain
-      - lightningSound: !type:SoundCollectionSpecifier
-          collection: RMCThunder
+        duration: 480
+        weatherType: RMCStrataStormVeryLight
         lightningEffects:
         - RMCColorSequenceLightningSharpPeak
         - RMCColorSequenceLightningFlicker
-        lightningChance: 0.02
-        fireSmotheringStrength: 4
-        weatherType: RMCStrataStormLight
-        screenOverlay: Medium
-        duration: 720
-        name: Heavy Rain
+        lightningSound: !type:SoundCollectionSpecifier
+          collection: RMCThunder
+        fireSmotheringStrength: 1
+        name: Light Rain
+      - screenOverlay: Medium
         displayName: rmc-weather-name-heavy-rain
+        duration: 720
+        weatherType: RMCStrataStormLight
+        lightningChance: 0.02
+        lightningEffects:
+        - RMCColorSequenceLightningSharpPeak
+        - RMCColorSequenceLightningFlicker
+        lightningSound: !type:SoundCollectionSpecifier
+          collection: RMCThunder
+        fireSmotheringStrength: 4
+        name: Heavy Rain
     - type: RMCAmbientLightEffects
     - type: MapGrid
       chunks:
@@ -44812,7 +44810,7 @@ entities:
     - type: CMDoubleDoor
       lastOpeningAt: 3891.1294422
     - type: Door
-      secondsUntilStateChange: -34861.78
+      secondsUntilStateChange: -34896.848
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -44830,7 +44828,7 @@ entities:
     - type: CMDoubleDoor
       lastOpeningAt: 3891.1294422
     - type: Door
-      secondsUntilStateChange: -34861.78
+      secondsUntilStateChange: -34896.848
       state: Opening
     - type: DeviceLinkSource
       lastSignals:
@@ -156298,6 +156296,13 @@ entities:
     components:
     - type: Transform
       pos: -42.5,-92.5
+      parent: 1
+- proto: RMCMapInsertLV624CrashedShipDigsiteSwapped
+  entities:
+  - uid: 18828
+    components:
+    - type: Transform
+      pos: 31.5,18.5
       parent: 1
 - proto: RMCMapInsertLV624Gym
   entities:
