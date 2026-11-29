@@ -27,10 +27,7 @@
   name: retractor
   description: Retracts stuff.
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Retractor
-      quality: Ideal
+  - type: RMCSurgeryToolRetractor
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/retractor.rsi
     state: retractor
@@ -59,10 +56,7 @@
   name: hemostat
   description: You think you have seen this before.
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Hemostat
-      quality: Ideal
+  - type: RMCSurgeryToolHemostat
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/hemostat.rsi
     state: hemostat
@@ -91,10 +85,7 @@
   name: cautery
   description: This stops bleeding.
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Cautery
-      quality: Ideal
+  - type: RMCSurgeryToolCautery
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/cautery.rsi
     state: cautery
@@ -130,10 +121,7 @@
   name: surgical drill
   description: You can drill using this item. You dig?
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Drill
-      quality: Ideal
+  - type: RMCSurgeryToolDrill
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/drill.rsi
     state: drill
@@ -170,10 +158,7 @@
   name: scalpel
   description: Cut, cut, and once more cut.
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Scalpel
-      quality: Ideal
+  - type: RMCSurgeryToolScalpel
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/scalpel.rsi
     state: scalpel
@@ -220,17 +205,11 @@
   name: prototype laser scalpel
   description: A scalpel augmented with a directed laser, for controlling bleeding as the incision is made. Also functions as a cautery. This one looks like an unreliable early model.
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Scalpel
-      quality: Ideal
-    - kind: LaserScalpel
-      quality: Ideal
-      stepOverrides:
-      - step: RMCSurgeryStepOpenIncisionWithLaserScalpel
-        clampBleedersChance: 0.6
-    - kind: Cautery
-      quality: Awful
+  - type: RMCSurgeryToolScalpel
+  - type: RMCSurgeryToolLaserScalpel
+    clampBleedersChance: 0.6
+  - type: RMCSurgeryToolCautery
+    quality: RMCSurgeryToolQualityAwful
   - type: Sprite
     layers:
     - state: scalpel_laser
@@ -262,17 +241,11 @@
   name: laser scalpel
   description: A scalpel augmented with a directed laser, for controlling bleeding as the incision is made. Also functions as a cautery. This one looks trustworthy, though it could be better.
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Scalpel
-      quality: Ideal
-    - kind: LaserScalpel
-      quality: Ideal
-      stepOverrides:
-      - step: RMCSurgeryStepOpenIncisionWithLaserScalpel
-        clampBleedersChance: 0.8
-    - kind: Cautery
-      quality: Awful
+  - type: RMCSurgeryToolScalpel
+  - type: RMCSurgeryToolLaserScalpel
+    clampBleedersChance: 0.8
+  - type: RMCSurgeryToolCautery
+    quality: RMCSurgeryToolQualityAwful
   - type: Sprite
     layers:
     - state: scalpel_laser_2
@@ -291,17 +264,11 @@
   name: advanced laser scalpel
   description: A scalpel augmented with a directed laser, for controlling bleeding as the incision is made. Also functions as a cautery. This one looks to be the pinnacle of precision energy cutlery!
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Scalpel
-      quality: Ideal
-    - kind: LaserScalpel
-      quality: Ideal
-      stepOverrides:
-      - step: RMCSurgeryStepOpenIncisionWithLaserScalpel
-        clampBleedersChance: 1.0
-    - kind: Cautery
-      quality: Awful
+  - type: RMCSurgeryToolScalpel
+  - type: RMCSurgeryToolLaserScalpel
+    clampBleedersChance: 1.0
+  - type: RMCSurgeryToolCautery
+    quality: RMCSurgeryToolQualityAwful
   - type: Sprite
     layers:
     - state: scalpel_laser_3
@@ -320,14 +287,11 @@
   name: PICT system
   description: The Precision Incision and Cauterization Tool uses a high-frequency vibrating blade, laser cautery, and suction liquid control system to precisely sever target tissues while preventing all fluid leakage. Despite its troubled development program and horrifying price tag, outside of complex experimental surgeries it isn't any better than an ordinary twenty-dollar scalpel and can't create a full-length incision bloodlessly.
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: PictSystem
-      quality: Ideal
-    - kind: Scalpel
-      quality: Suboptimal
-    - kind: Cautery
-      quality: Awful
+  - type: RMCSurgeryToolPictSystem
+  - type: RMCSurgeryToolScalpel
+    quality: RMCSurgeryToolQualitySuboptimal
+  - type: RMCSurgeryToolCautery
+    quality: RMCSurgeryToolQualityAwful
   - type: Sprite
     state: pict_system
 
@@ -339,10 +303,7 @@
   name: incision management system
   description: A true extension of the surgeon's body, this marvel completely prepares an incision allowing for the efficient commencement of therapeutic steps.
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: ScalpelManager
-      quality: Ideal
+  - type: RMCSurgeryToolScalpelManager
   - type: Sprite
     state: scalpel_manager
 
@@ -353,10 +314,7 @@
   name: circular saw
   description: For heavy-duty cutting.
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: BoneSaw
-      quality: Ideal
+  - type: RMCSurgeryToolBoneSaw
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/saw.rsi
     state: saw
@@ -458,10 +416,7 @@
   name: bottle of bone gel
   description: A container for bone gel that often needs to be refilled from a specialized machine.
   components:
-  - type: RMCSurgeryTool
-    toolTypes:
-    - kind: BoneGel
-      quality: Ideal
+  - type: RMCSurgeryToolBoneGel
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/bone_gel.rsi
     state: bone-gel

@@ -3,6 +3,7 @@ using Content.Client._RMC14.Xenonids.UI;
 using Content.Client.Administration.UI.CustomControls;
 using Content.Client.Hands.Systems;
 using Content.Shared._RMC14.Medical.Surgery;
+using Content.Shared._RMC14.Medical.Surgery.Steps;
 using Content.Shared._RMC14.Medical.Surgery.Tools;
 using Content.Shared.Body.Part;
 using Content.Shared.Hands.Components;
@@ -200,7 +201,7 @@ public sealed class CMSurgeryBui : BoundUserInterface
 
     private void AddStep(EntProtoId stepId, NetEntity netPart, EntProtoId surgeryId)
     {
-        var effectiveStepId = GetEffectiveStepId(surgeryId, stepId);
+        var effectiveStepId = GetEffectiveStepId(stepId);
 
         if (_window == null ||
             _system.GetSingleton(effectiveStepId) is not { } step)
@@ -307,32 +308,23 @@ public sealed class CMSurgeryBui : BoundUserInterface
         View(ViewType.Surgeries);
     }
 
-    private EntProtoId GetEffectiveStepId(EntProtoId surgeryId, EntProtoId stepId)
+    private EntProtoId GetEffectiveStepId(EntProtoId stepId)
     {
-        if (surgeryId == "CMSurgeryOpenIncision" && stepId == "CMSurgeryStepOpenIncisionScalpel")
-        {
-            if (HasReplacementToolInHand(ReplacementToolType.IMS))
-                return "RMCSurgeryStepOpenIncisionWithIMS";
-
-            if (HasReplacementToolInHand(ReplacementToolType.LaserScalpel))
-                return "RMCSurgeryStepOpenIncisionWithLaserScalpel";
-
+        if (_system.GetSingleton(stepId) is not { } step ||
+            !_entities.TryGetComponent(step, out CMSurgeryStepComponent? stepComp) ||
+            stepComp.ReplacementSteps == null)
             return stepId;
-        }
 
-        if (surgeryId == "CMSurgeryAlienEmbryoRemoval")
+        foreach (var replacement in stepComp.ReplacementSteps)
         {
-            if (stepId == "CMSurgeryStepCutLarvaRoots" && HasReplacementToolInHand(ReplacementToolType.PictSystem))
-                return "RMCSurgeryStepCutLarvaRootsWithPict";
-
-            if (stepId == "CMSurgeryStepRemoveLarva" && HasReplacementToolInHand(ReplacementToolType.PictSystem))
-                return "RMCSurgeryStepRemoveLarvaWithPict";
+            if (HasReplacementToolInHand(replacement.Tool))
+                return replacement.Replacement;
         }
 
         return stepId;
     }
 
-    private bool HasReplacementToolInHand(ReplacementToolType toolType)
+    private bool HasReplacementToolInHand(ComponentRegistry requiredTool)
     {
         if (_player.LocalEntity is not { } player ||
             !_entities.TryGetComponent(player, out HandsComponent? hands))
@@ -341,19 +333,10 @@ public sealed class CMSurgeryBui : BoundUserInterface
         }
 
         var held = _hands.EnumerateHeld((player, hands));
-        return toolType switch
-        {
-            ReplacementToolType.IMS => held.Any(uid =>
-                _entities.TryGetComponent(uid, out RMCSurgeryToolComponent? toolComp) &&
-                toolComp.ToolTypes.Any(entry => entry.Kind == RMCSurgeryToolKind.ScalpelManager)),
-            ReplacementToolType.LaserScalpel => held.Any(uid =>
-                _entities.TryGetComponent(uid, out RMCSurgeryToolComponent? toolComp) &&
-                toolComp.ToolTypes.Any(entry => entry.Kind == RMCSurgeryToolKind.LaserScalpel)),
-            ReplacementToolType.PictSystem => held.Any(uid =>
-                _entities.TryGetComponent(uid, out RMCSurgeryToolComponent? toolComp) &&
-                toolComp.ToolTypes.Any(entry => entry.Kind == RMCSurgeryToolKind.PictSystem)),
-            _ => false,
-        };
+        return held.Any(uid =>
+            _entities.TryGetComponent(uid, out RMCSurgeryToolComponent? _) &&
+            requiredTool.Values.Any(required =>
+                _entities.TryGetComponent(uid, required.Component.GetType(), out IComponent? _)));
     }
 
     private void RefreshSurgeryChoicesIfToolStateChanged()
@@ -546,12 +529,5 @@ public sealed class CMSurgeryBui : BoundUserInterface
         Next,
         Complete,
         Incomplete,
-    }
-
-    private enum ReplacementToolType
-    {
-        IMS,
-        LaserScalpel,
-        PictSystem,
     }
 }

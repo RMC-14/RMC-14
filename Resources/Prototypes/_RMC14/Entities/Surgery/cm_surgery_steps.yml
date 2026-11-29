@@ -5,13 +5,60 @@
   - type: CMSurgeryStep
 
 - type: entity
+  id: RMCSurgeryToolQualityAwful
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCSurgeryToolQuality
+    speedMultiplier: 1.8
+    failurePenalty: -2
+
+- type: entity
+  id: RMCSurgeryToolQualityBadSubstitute
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCSurgeryToolQuality
+    speedMultiplier: 1.6
+    failurePenalty: -1
+
+- type: entity
+  id: RMCSurgeryToolQualitySubstitute
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCSurgeryToolQuality
+    speedMultiplier: 1.4
+    failurePenalty: 0
+
+- type: entity
+  id: RMCSurgeryToolQualitySuboptimal
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCSurgeryToolQuality
+    speedMultiplier: 1.2
+    failurePenalty: 0
+
+- type: entity
+  id: RMCSurgeryToolQualityIdeal
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCSurgeryToolQuality
+    speedMultiplier: 1
+    failurePenalty: 0
+
+- type: entity
   parent: CMSurgeryStepBase
   id: CMSurgeryStepOpenIncisionScalpel
   name: Cut with a scalpel
   components:
   - type: CMSurgeryStep
     tool:
-    - Scalpel
+    - type: RMCSurgeryToolScalpel
+    replacementSteps:
+    - replacement: RMCSurgeryStepOpenIncisionWithIMS
+      tool:
+      - type: RMCSurgeryToolScalpelManager
+    - replacement: RMCSurgeryStepOpenIncisionWithLaserScalpel
+      tool:
+      - type: RMCSurgeryToolLaserScalpel
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/scalpel1.ogg
     endSound:
@@ -35,7 +82,7 @@
   components:
   - type: CMSurgeryStep
     tool:
-    - Hemostat
+    - type: RMCSurgeryToolHemostat
     endSound:
       path: /Audio/_RMC14/Medical/Surgery/hemostat1.ogg
     add:
@@ -57,7 +104,7 @@
   components:
   - type: CMSurgeryStep
     tool:
-    - Retractor
+    - type: RMCSurgeryToolRetractor
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/retractor1.ogg
     endSound:
@@ -79,7 +126,7 @@
   components:
   - type: CMSurgeryStep
     tool:
-    - BoneSaw
+    - type: RMCSurgeryToolBoneSaw
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/saw.ogg
     add:
@@ -100,7 +147,7 @@
   components:
   - type: CMSurgeryStep
     tool:
-    - Retractor
+    - type: RMCSurgeryToolRetractor
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/retractor1.ogg
     endSound:
@@ -123,7 +170,11 @@
   - type: CMSurgeryStep
     skill: 2
     tool:
-    - Scalpel
+    - type: RMCSurgeryToolScalpel
+    replacementSteps:
+    - replacement: RMCSurgeryStepCutLarvaRootsWithPict
+      tool:
+      - type: RMCSurgeryToolPictSystem
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/scalpel1.ogg
     endSound:
@@ -155,7 +206,11 @@
   - type: CMSurgeryStep
     skill: 2
     tool:
-    - Hemostat
+    - type: RMCSurgeryToolHemostat
+    replacementSteps:
+    - replacement: RMCSurgeryStepRemoveLarvaWithPict
+      tool:
+      - type: RMCSurgeryToolPictSystem
     endSound:
       path: /Audio/_RMC14/Medical/Surgery/hemostat1.ogg
     bodyRemove:
@@ -177,7 +232,7 @@
   components:
   - type: CMSurgeryStep
     tool:
-    - Retractor
+    - type: RMCSurgeryToolRetractor
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/retractor1.ogg
     endSound:
@@ -199,7 +254,7 @@
   components:
   - type: CMSurgeryStep
     tool:
-    - BoneGel
+    - type: RMCSurgeryToolBoneGel
     remove:
     - type: CMRibcageSawed
   - type: Sprite
@@ -217,7 +272,7 @@
   components:
   - type: CMSurgeryStep
     tool:
-    - Cautery
+    - type: RMCSurgeryToolCautery
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/cautery1.ogg
     endSound:
@@ -244,7 +299,7 @@
   - type: CMSurgeryStep
     skill: 2
     tool:
-    - BoneSaw
+    - type: RMCSurgeryToolBoneSaw
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/saw.ogg
     add:
@@ -261,7 +316,7 @@
   - type: CMSurgeryStep
     skill: 2
     tool:
-    - Retractor
+    - type: RMCSurgeryToolRetractor
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/retractor1.ogg
     endSound:
@@ -280,7 +335,7 @@
   - type: CMSurgeryStep
     skill: 2
     tool:
-    - Scalpel
+    - type: RMCSurgeryToolScalpel
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/scalpel1.ogg
     endSound:
@@ -299,7 +354,7 @@
   - type: CMSurgeryStep
     skill: 2
     tool:
-    - Hemostat
+    - type: RMCSurgeryToolHemostat
     endSound:
       path: /Audio/_RMC14/Medical/Surgery/hemostat1.ogg
     add:
@@ -316,8 +371,9 @@
   components:
   - type: CMSurgeryStep
     skill: 2
+    validationStep: CMSurgeryStepOpenIncisionScalpel
     tool:
-    - ScalpelManager
+    - type: RMCSurgeryToolScalpelManager
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/scalpel1.ogg
     endSound:
@@ -343,8 +399,9 @@
   components:
   - type: CMSurgeryStep
     skill: 2
+    validationStep: CMSurgeryStepOpenIncisionScalpel
     tool:
-    - LaserScalpel
+    - type: RMCSurgeryToolLaserScalpel
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/cautery1.ogg
     endSound:
@@ -369,8 +426,9 @@
   components:
   - type: CMSurgeryStep
     skill: 2
+    validationStep: CMSurgeryStepCutLarvaRoots
     tool:
-    - PictSystem
+    - type: RMCSurgeryToolPictSystem
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/cautery1.ogg
     endSound:
@@ -392,8 +450,9 @@
   components:
   - type: CMSurgeryStep
     skill: 2
+    validationStep: CMSurgeryStepRemoveLarva
     tool:
-    - PictSystem
+    - type: RMCSurgeryToolPictSystem
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/cautery1.ogg
     endSound:

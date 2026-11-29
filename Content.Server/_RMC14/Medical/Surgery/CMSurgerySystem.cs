@@ -130,7 +130,7 @@ public sealed class CMSurgerySystem : SharedCMSurgerySystem
             ent.Comp.SuccessBleedDamage,
             ent.Comp.SuccessDirectDamage);
 
-        ApplyComplicationSplash(ent.Owner, args.Body, args.User, ent.Comp, failed: false);
+        ApplyComplicationSplash(args.Body, ent.Comp, failed: false);
     }
 
     private void OnStepBleedFailed(Entity<RMCSurgeryComplicationEffectsComponent> ent, ref CMSurgeryStepFailedEvent args)
@@ -141,12 +141,12 @@ public sealed class CMSurgerySystem : SharedCMSurgerySystem
             ent.Comp.FailureBleedDamage,
             ent.Comp.FailureDirectDamage);
 
-        ApplyComplicationSplash(ent.Owner, args.Body, args.User, ent.Comp, failed: true);
+        ApplyComplicationSplash(args.Body, ent.Comp, failed: true);
     }
 
     private void OnLaserScalpelStepComplete(Entity<RMCSurgeryLaserScalpelClampChanceEffectComponent> ent, ref CMSurgeryStepEvent args)
     {
-        if (!TryGetLaserScalpelClampChance(args.Tools, "RMCSurgeryStepOpenIncisionWithLaserScalpel", out var chance) ||
+        if (!TryGetLaserScalpelClampChance(args.Tools, out var chance) ||
             chance <= 0f ||
             !_random.Prob(chance) ||
             HasComp<CMBleedersClampedComponent>(args.Part))
@@ -172,16 +172,11 @@ public sealed class CMSurgerySystem : SharedCMSurgerySystem
             _damageable.TryChangeDamage(part, new DamageSpecifier(directDamage), ignoreResistances: true);
     }
 
-    private void ApplyComplicationSplash(EntityUid step, EntityUid body, EntityUid user, RMCSurgeryComplicationEffectsComponent effects, bool failed)
+    private void ApplyComplicationSplash(EntityUid body, RMCSurgeryComplicationEffectsComponent effects, bool failed)
     {
-        var isStandardLarvaRoots = MetaData(step).EntityPrototype?.ID == "CMSurgeryStepCutLarvaRoots";
-
         var enabled = failed
             ? effects.FailureSplashEnabled
             : effects.SuccessSplashEnabled;
-
-        if (!enabled && isStandardLarvaRoots)
-            enabled = true;
 
         if (!enabled)
         {
@@ -195,30 +190,6 @@ public sealed class CMSurgerySystem : SharedCMSurgerySystem
         var splashDamage = effects.SplashDamage;
         var splashDecalSpawner = effects.SplashDecalSpawner;
         var splashAffectsBody = effects.SplashAffectsBody;
-
-        if (isStandardLarvaRoots)
-        {
-            if (splashRadius <= 0f)
-                splashRadius = 1.5f;
-
-            splashAffectsBody = true;
-
-            splashDecalSpawner ??= "RMCDecalSpawnerAcidBloodSplash";
-
-            if (splashDamage is not { DamageDict.Count: > 0 })
-                splashDamage = effects.FailureDirectDamage;
-
-            if (splashDamage is not { DamageDict.Count: > 0 })
-            {
-                splashDamage = new DamageSpecifier
-                {
-                    DamageDict =
-                    {
-                        ["Heat"] = 12,
-                    },
-                };
-            }
-        }
 
         if (splashDecalSpawner is { } spawner)
             Spawn(spawner, xform.Coordinates);
@@ -243,37 +214,15 @@ public sealed class CMSurgerySystem : SharedCMSurgerySystem
         }
     }
 
-    private bool TryGetLaserScalpelClampChance(List<EntityUid> tools, EntProtoId stepId, out float chance)
+    private bool TryGetLaserScalpelClampChance(List<EntityUid> tools, out float chance)
     {
         foreach (var tool in tools)
         {
-            if (!TryComp(tool, out RMCSurgeryToolComponent? toolComp) || toolComp is null)
+            if (!TryComp(tool, out RMCSurgeryToolLaserScalpelComponent? laserScalpel))
                 continue;
 
-            foreach (var toolType in toolComp.ToolTypes)
-            {
-                if (toolType.Kind != RMCSurgeryToolKind.LaserScalpel)
-                    continue;
-
-                if (toolType.StepOverrides is null)
-                {
-                    chance = 0f;
-                    return false;
-                }
-
-                foreach (var stepOverride in toolType.StepOverrides)
-                {
-                    if (stepOverride.Step != stepId || stepOverride.ClampBleedersChance is not { } overrideChance)
-                        continue;
-
-                    chance = overrideChance;
-                    return true;
-                }
-
-                // We found a valid laser scalpel tool but no clamp override for this step.
-                chance = 0f;
-                return false;
-            }
+            chance = laserScalpel.ClampBleedersChance;
+            return true;
         }
 
         chance = 0f;

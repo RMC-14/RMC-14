@@ -1,5 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
+using Content.Shared._RMC14.Medical.Surgery;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Serialization.Markdown;
@@ -33,6 +35,31 @@ public sealed class PrototypeTests
         await using var pair = await PoolManager.GetServerClient();
         var context = new PrototypeSaveTest.TestEntityUidContext();
         await SaveThenValidatePrototype(pair.Client, "client", context);
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TestSurgerySurfaceProfilesAreIndexable()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var componentFactory = pair.Server.ResolveDependency<IComponentFactory>();
+        var profiles = new[]
+        {
+            "RMCSurgerySurfaceIdeal",
+            "RMCSurgerySurfaceAdequate",
+            "RMCSurgerySurfaceUnsuited",
+            "RMCSurgerySurfaceAwful",
+        };
+
+        await pair.Server.WaitPost(() =>
+        {
+            foreach (var profileId in profiles)
+            {
+                Assert.That(pair.Server.ProtoMan.TryIndex<EntityPrototype>(profileId, out var profile), Is.True, profileId);
+                Assert.That(profile!.TryGetComponent<RMCSurgerySurfaceProfileComponent>(out _, componentFactory), Is.True, profileId);
+            }
+        });
+
         await pair.CleanReturnAsync();
     }
 
