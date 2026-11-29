@@ -577,7 +577,7 @@
     RMCBeltBrowne: 10
     CMFlash: 5
     RMCFoodDonut: 12
-    # Evidence box 6
+    RMCBoxEvidence: 6
     CMArmorHelmetM10MP: 6
     # PeakedMPCap: 6
     CMHeadCapMP: 6
@@ -587,7 +587,8 @@
     CMHeadset: 6
     RMCUniversalRecorder: 3
     RMCBoxRegulationTapes: 5
-    #ClueScanner: 3
+    RMCPoliceForensicScanner: 3
+    RMCForensicSpray: 3
     #Camera: 8
     #CameraFilm: 8
     RMCWhistle: 5
