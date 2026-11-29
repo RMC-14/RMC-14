@@ -9,7 +9,7 @@
   - type: Food
     delay: 10
     forceFeedDelay: 15
-    eatMessage: "You think you're going to be sick..."
+    eatMessage: organ-nom-self
   #- type: Extractable # RMC14 disable, organs should not be grindable
   #  grindableSolutionName: organ
   - type: SolutionContainerManager
