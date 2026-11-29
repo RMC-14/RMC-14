@@ -1,5 +1,6 @@
 using Content.Server.Wires;
 using Content.Shared._RMC14.Power;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Wires;
 
 namespace Content.Server._RMC14.Power;
@@ -29,15 +30,21 @@ public sealed partial class RMCApcMainPowerWireAction : BaseWireAction
     {
         base.Cut(user, wire);
         WiresSystem.TryCancelWireAction(wire.Owner, RMCApcMainPowerWireActionKey.PulseCancel);
-        EntityManager.System<RMCPowerSystem>().SetApcMainPowerWireCut((wire.Owner, null), true);
-        EntityManager.System<RMCPowerSystem>().SetApcMainPowerWirePulsed((wire.Owner, null), false);
+        var power = EntityManager.System<RMCPowerSystem>();
+        if (!EntityManager.HasComponent<XenoComponent>(user))
+            power.TryElectrocuteApcUser((wire.Owner, null), user);
+
+        power.SetApcMainPowerWireCut((wire.Owner, null), true);
+        power.SetApcMainPowerWirePulsed((wire.Owner, null), false);
         return true;
     }
 
     public override bool Mend(EntityUid user, Wire wire)
     {
         base.Mend(user, wire);
-        EntityManager.System<RMCPowerSystem>().SetApcMainPowerWireCut((wire.Owner, null), false);
+        var power = EntityManager.System<RMCPowerSystem>();
+        power.SetApcMainPowerWireCut((wire.Owner, null), false);
+        power.TryElectrocuteApcUser((wire.Owner, null), user);
         return true;
     }
 

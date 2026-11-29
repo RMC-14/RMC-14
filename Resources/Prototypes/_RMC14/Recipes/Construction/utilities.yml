@@ -1,17 +1,18 @@
-- type: construction
-  parent: RMC
-  name: APC
-  id: CMApc
-  graph: CMApc
-  startNode: start
-  targetNode: apc
-  category: construction-category-cm-utilities
-  description: "Area Power Controller (APC). Controls power. In an area."
-  objectType: Structure
-  placementMode: SnapgridCenter
-  canRotate: true
-  canBuildInImpassable: true
-  interactionRange: 1.5
-  conditions:
-  - !type:WallmountCondition {}
-  - !type:RMCApcConstructionAreaAvailable {}
+# New APCs are built by using an APC frame on a wall.
+# - type: construction
+#   parent: RMC
+#   name: APC
+#   id: CMApc
+#   graph: CMApc
+#   startNode: start
+#   targetNode: apc
+#   category: construction-category-cm-utilities
+#   description: "Area Power Controller (APC). Controls power. In an area."
+#   objectType: Structure
+#   placementMode: SnapgridCenter
+#   canRotate: true
+#   canBuildInImpassable: true
+#   interactionRange: 1.5
+#   conditions:
+#   - !type:WallmountCondition {}
+#   - !type:RMCApcConstructionAreaAvailable {}

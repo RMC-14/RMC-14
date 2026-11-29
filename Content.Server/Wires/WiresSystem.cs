@@ -395,6 +395,11 @@ public sealed partial class WiresSystem : SharedWiresSystem // RMC14
     {
         var player = args.Actor;
 
+        // RMC14
+        if (HasApcWires(uid) && (!Equals(args.UiKey, WiresUiKey.Key) || !IsPanelOpen(uid)))
+            return;
+        // RMC14
+
         if (!TryComp(player, out HandsComponent? handsComponent))
         {
             _popupSystem.PopupEntity(Loc.GetString("wires-component-ui-on-receive-message-no-hands"), uid, player);
@@ -692,6 +697,15 @@ public sealed partial class WiresSystem : SharedWiresSystem // RMC14
 
         if (!wires.WiresQueue.Contains(id))
             return;
+
+        // RMC14
+        if (HasApcWires(used) &&
+            (!IsPanelOpen(used) || !_hands.IsHolding(user, toolEntity) || !_interactionSystem.InRangeUnobstructed(user, used)))
+        {
+            wires.WiresQueue.Remove(id);
+            return;
+        }
+        // RMC14
 
         if (!Resolve(toolEntity, ref tool))
         {
