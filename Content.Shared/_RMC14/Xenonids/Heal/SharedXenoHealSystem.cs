@@ -282,25 +282,11 @@ public abstract class SharedXenoHealSystem : EntitySystem
 
         _flammable.Extinguish(target);
 
-        FixedPoint2? targetCriticalThreshold = null;
-        foreach (var threshold in targetThresholdsComp.Thresholds)
-        {
-            if (threshold.Value == MobState.Critical)
-            {
-                targetCriticalThreshold = threshold.Key;
-            }
-        }
+        FixedPoint2? targetCriticalThreshold = _mobThreshold.TryGetThresholdForState(target, MobState.Critical, out var critThres, targetThresholdsComp) ? critThres : null;
 
-        FixedPoint2? userDeathThreshold = null;
-        foreach (var threshold in userThresholdsComp.Thresholds)
-        {
-            if (threshold.Value == MobState.Dead)
-            {
-                userDeathThreshold = threshold.Key;
-            }
-        }
+        FixedPoint2? userCritThreshold = _mobThreshold.TryGetIncapThreshold(target, out var healerCritThres, userThresholdsComp) ? healerCritThres : null;
 
-        if (userDeathThreshold is null ||
+        if (userCritThreshold is null ||
             targetCriticalThreshold is null)
         {
             return;
@@ -330,7 +316,7 @@ public abstract class SharedXenoHealSystem : EntitySystem
 
         // Use up user's health to heal target
         var userTotalDamage = userDamageComp.TotalDamage;
-        var remainingHealth = userDeathThreshold.Value - userTotalDamage;
+        var remainingHealth = userCritThreshold.Value - userTotalDamage;
         var healAmount = remainingHealth * args.TransferProportion;
 
         Heal(target, healAmount);
