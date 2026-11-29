@@ -292,6 +292,13 @@ public abstract class SharedXenoHealSystem : EntitySystem
             return;
         }
 
+        //Get our own health first so we can stop if we'd negative heal
+        var userTotalDamage = userDamageComp.TotalDamage;
+        var remainingHealth = userCritThreshold.Value - userTotalDamage;
+
+        if (remainingHealth <= 0)
+            return;
+
         SacrificialHealShout(ent);
         _xenoAnnounce.AnnounceSameHive(ent.Owner, Loc.GetString("rmc-xeno-sacrifice-heal-target-announcement", ("healer_xeno", ent), ("target_xeno", target)), popup:PopupType.Large);
 
@@ -299,7 +306,7 @@ public abstract class SharedXenoHealSystem : EntitySystem
         foreach (var other in others)
         {
             if (other.AttachedEntity is not { } otherEnt)
-            continue;
+                continue;
 
             var healerXeno = ("healer_xeno", Identity.Name(ent, EntityManager, otherEnt));
             var targetXeno = ("target_xeno", Identity.Name(target, EntityManager, otherEnt));
@@ -315,8 +322,6 @@ public abstract class SharedXenoHealSystem : EntitySystem
             Heal(target, diffToThreshold);
 
         // Use up user's health to heal target
-        var userTotalDamage = userDamageComp.TotalDamage;
-        var remainingHealth = userCritThreshold.Value - userTotalDamage;
         var healAmount = remainingHealth * args.TransferProportion;
 
         Heal(target, healAmount);
