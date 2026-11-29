@@ -10,7 +10,7 @@
     delay: 10
     forceFeedDelay: 15
     eatMessage: "You think you're going to be sick..."
-  #- type: Extractable
+  #- type: Extractable # RMC14 disable, organs should not be grindable
   #  grindableSolutionName: organ
   - type: SolutionContainerManager
     solutions:
@@ -28,7 +28,7 @@
   - type: FlavorProfile
     flavors:
       - people
-  #- type: Tag
+  #- type: Tag # RMC14 disable, organs should not be able to be placed in burgers
   #  tags:
   #    - Meat
 
@@ -55,7 +55,7 @@
   - type: Examiner
   - type: BlockMovement
   - type: BadFood
-  #- type: Tag
+  #- type: Tag # RMC14 disable, organs should not be able to be placed in burgers
   #  tags:
   #    - Meat
   - type: SolutionContainerManager
@@ -72,7 +72,7 @@
   - type: FlavorProfile
     flavors:
       - people
-  #- type: FoodSequenceElement
+  #- type: FoodSequenceElement # RMC14 disable, organs should not be able to be used in food
   #  entries:
   #    Burger: Brain
   #    Taco: Brain
