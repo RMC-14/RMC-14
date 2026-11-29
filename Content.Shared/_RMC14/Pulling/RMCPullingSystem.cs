@@ -71,13 +71,13 @@ public sealed class RMCPullingSystem : EntitySystem
     private const string PullEffect = "CMEffectGrab";
 
     private EntityQuery<FiremanCarriableComponent> _firemanQuery;
-    private bool _xenoPullBlockOverride = true;
+    private TimeSpan _xenoPullPriority;
 
     public override void Initialize()
     {
         _firemanQuery = GetEntityQuery<FiremanCarriableComponent>();
 
-        Subs.CVar(_config, RMCCVars.RMCXenoPullBlockOverride, v => _xenoPullBlockOverride = v, true);
+        Subs.CVar(_config, RMCCVars.RMCXenoPullPrioritySeconds, v => _xenoPullPriority = TimeSpan.FromSeconds(v), true);
 
         SubscribeLocalEvent<BuckleComponent, RMCGetPullTargetEvent>(OnGetPullTarget);
 
@@ -370,11 +370,10 @@ public sealed class RMCPullingSystem : EntitySystem
 
     private void OnXenoStartPullAttempt(Entity<XenoComponent> ent, ref StartPullAttemptEvent args)
     {
-        if (!_xenoPullBlockOverride)
-            return;
-
         if (!TryComp(args.Pulled, out PullableComponent? pullable) ||
-            pullable.Puller is not { } currentPuller)
+            pullable.Puller is not { } currentPuller ||
+            !TryComp(args.Pulled, out BeingPulledComponent? beingPulled) ||
+            _timing.CurTime >= beingPulled.StartedAt + _xenoPullPriority)
         {
             return;
         }
@@ -435,7 +434,11 @@ public sealed class RMCPullingSystem : EntitySystem
             return;
 
         if (!_timing.ApplyingState)
-            EnsureComp<BeingPulledComponent>(ent);
+        {
+            var beingPulled = EnsureComp<BeingPulledComponent>(ent);
+            beingPulled.StartedAt = _timing.CurTime;
+            Dirty(ent, beingPulled);
+        }
 
         PlayPullEffect(args.PullerUid, args.PulledUid);
     }
