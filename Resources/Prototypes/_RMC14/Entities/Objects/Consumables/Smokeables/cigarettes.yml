@@ -506,7 +506,7 @@
 
 
 - type: entity
-  parent: Cigarette
+  parent: RMCCigarette
   id: RMCLingxiaoCigarette
   name: Lingxiao Cigarette
   description: A high-quality roll of Yunnan Tobacco and nicotine. Experts say this is the best way to get lung cancer. They can be found anywhere affluent enough to handle the expensive import duties.
@@ -657,7 +657,7 @@
 
 
 - type: entity
-  parent: Cigarette
+  parent: RMCCigarette
   id: RMCSPPStandardCigarette
   name: SPP Filtered Cigarette
   description: A simple filtered cigarette. At least it's marginally healthier then the UN unfiltered ones!

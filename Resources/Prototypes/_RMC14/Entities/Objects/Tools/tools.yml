@@ -42,6 +42,7 @@
       CMSteel: 75
   - type: RMCSurgeryTool
   - type: RMCSurgeryToolBoneGel
+    quality: RMCSurgeryToolQualitySubstitute
 
 - type: entity
   parent: Wirecutter
@@ -85,6 +86,7 @@
       CMSteel: 80  
   - type: RMCSurgeryTool
   - type: RMCSurgeryToolHemostat
+    quality: RMCSurgeryToolQualitySubstitute
 
 - type: entity
   parent: Wrench
@@ -124,6 +126,7 @@
       CMSteel: 150
   - type: RMCSurgeryTool
   - type: RMCSurgeryToolRetractor
+    quality: RMCSurgeryToolQualitySubstitute
 
 - type: entity
   parent: Multitool
@@ -259,6 +262,7 @@
       CMSteel: 50
   - type: RMCSurgeryTool
   - type: RMCSurgeryToolRetractor
+    quality: RMCSurgeryToolQualitySubstitute
 
 - type: entity
   parent: CMCrowbar
