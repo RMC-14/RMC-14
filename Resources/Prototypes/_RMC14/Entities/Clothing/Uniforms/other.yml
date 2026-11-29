@@ -62,7 +62,11 @@
   - type: Foldable
     unfoldVerbText: rmc-sleeves-verb-unfold
     foldVerbText: rmc-sleeves-verb-fold
-
+  - type: CMArmor
+    coverage:
+    - Torso
+    - Legs
+    
 - type: entity
   parent: RMCMarineUniformBase
   id: RMCJumpsuitDutchBandolier
@@ -73,7 +77,11 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Dutch/bandolier.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Dutch/bandolier.rsi
-
+  - type: CMArmor
+    coverage:
+    - Torso
+    - Legs
+    - Arms
 # Mercenaries
 - type: entity
   parent: RMCMarineUniformBase

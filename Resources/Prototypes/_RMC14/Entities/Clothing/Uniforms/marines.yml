@@ -143,11 +143,12 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Marine/cbrnsuit.rsi
-  - type: CMArmor
+  - type: CMArmor # CM has both normal and advanced CBRN gear, this reflects the basic uniform
     bullet: 10
     melee: 10
     bio: 100
     explosionArmor: 10
+    #armor_internaldamage: 5
   - type: ToggleableClothing
     action: ActionToggleCBRNHelmet
     clothingPrototype: RMCArmorHelmetCBRN
