@@ -55,8 +55,9 @@ public sealed class BreachingHammerSystem : EntitySystem
 
         args.Handled = true;
 
+        var targetTransform = Transform(target);
         var reinforced = TryComp<ConstructionComponent>(target, out var construction) && construction.Node == "reinforcedWall";
-        Spawn(reinforced ? "CMGirderReinforced" : "CMGirder");
+        Spawn(reinforced ? "CMGirderReinforced" : "CMGirder", targetTransform.Coordinates);
 
         QueueDel(target);
     }
