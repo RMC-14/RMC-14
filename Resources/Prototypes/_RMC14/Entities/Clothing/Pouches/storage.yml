@@ -798,7 +798,7 @@
       - CassetteTape
   - type: Tag
     tags:
-    - HelmetAccessory
+    - RMCUsesCosmeticHelmetSlot
 
 # Drum Pouch
 - type: entity

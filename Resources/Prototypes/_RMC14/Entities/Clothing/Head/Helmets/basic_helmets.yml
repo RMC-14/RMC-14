@@ -80,6 +80,7 @@
       - PlayingCardDeck
       tags:
       - RMCUsesFunctionalHelmetSlot
+      - RMCUsesCosmeticHelmetSlot
       - CigPack
       - Cigarette
       - Slice

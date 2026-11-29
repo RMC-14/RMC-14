@@ -206,3 +206,6 @@
 
 - type: Tag
   id: RMCUsesFunctionalHelmetSlot
+
+- type: Tag
+  id: RMCUsesCosmeticHelmetSlot

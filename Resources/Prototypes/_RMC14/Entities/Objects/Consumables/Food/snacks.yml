@@ -348,7 +348,7 @@
   - type: Tag
     tags:
     - FoodSnack
-    - HelmetAccessory
+    - RMCUsesCosmeticHelmetSlot
 
 
 - type: entity
@@ -376,7 +376,7 @@
   - type: Tag
     tags:
     - FoodSnack
-    - HelmetAccessory
+    - RMCUsesCosmeticHelmetSlot
 
 
 - type: entity
@@ -397,7 +397,7 @@
   - type: Tag
     tags:
     - FoodSnack
-    - HelmetAccessory
+    - RMCUsesCosmeticHelmetSlot
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -427,7 +427,7 @@
   - type: Tag
     tags:
     - FoodSnack
-    - HelmetAccessory
+    - RMCUsesCosmeticHelmetSlot
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -447,7 +447,7 @@
   - type: Tag
     tags:
     - FoodSnack
-    - HelmetAccessory
+    - RMCUsesCosmeticHelmetSlot
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -477,7 +477,7 @@
   - type: Tag
     tags:
     - FoodSnack
-    - HelmetAccessory
+    - RMCUsesCosmeticHelmetSlot
 
 - type: entity
   parent: RMCFoodSnackBase
