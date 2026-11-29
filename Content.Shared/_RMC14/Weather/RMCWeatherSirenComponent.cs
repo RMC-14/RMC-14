@@ -1,4 +1,3 @@
-using System.Numerics;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
@@ -9,7 +8,7 @@ namespace Content.Shared._RMC14.Weather;
 ///     Physical map siren that plays local weather warnings instead of a map-wide fallback sound.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-[Access(typeof(RMCWeatherSystem), Other = AccessPermissions.Read)]
+[Access(typeof(RMCWeatherSystem))]
 public sealed partial class RMCWeatherSirenComponent : Component
 {
     /// <summary>
@@ -29,12 +28,6 @@ public sealed partial class RMCWeatherSirenComponent : Component
     /// </summary>
     [DataField(required: true)]
     public LocId WarningMessage;
-
-    /// <summary>
-    ///     Sprite offsets in pixels along the grid axes for each facing.
-    /// </summary>
-    [DataField]
-    public Dictionary<Direction, Vector2> SpriteOffsets = new();
 }
 
 [Serializable, NetSerializable]
