@@ -39,5 +39,8 @@ public sealed partial class XenoActiveLungeComponent : Component
     [DataField, AutoNetworkedField]
     public EntityUid? BarbedBarricade;
 
+    [DataField, AutoNetworkedField]
+    public MapCoordinates? BarbedBarricadeStopPosition;
+
     public bool AllowPullThroughBarbedBarricade;
 }

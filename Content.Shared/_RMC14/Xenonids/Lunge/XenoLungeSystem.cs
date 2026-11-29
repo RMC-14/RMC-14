@@ -20,9 +20,11 @@ using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
@@ -65,6 +67,7 @@ public sealed class XenoLungeSystem : EntitySystem
         SubscribeLocalEvent<XenoLungeComponent, MeleeAttackAttemptEvent>(OnAttackAttempt);
 
         SubscribeLocalEvent<XenoActiveLungeComponent, ThrowDoHitEvent>(OnXenoLungeHit);
+        SubscribeLocalEvent<XenoActiveLungeComponent, PreventCollideEvent>(OnXenoLungePreventCollide);
         SubscribeLocalEvent<XenoActiveLungeComponent, LandEvent>(OnXenoLungeLand);
 
         SubscribeLocalEvent<RMCLungeProtectionComponent, XenoLungeHitAttempt>(OnXenoLungeHitAttempt);
@@ -124,6 +127,7 @@ public sealed class XenoLungeSystem : EntitySystem
         var diff = targetMapCoordinates.Position - origin.Position;
         var targetDistance = diff.Length();
         var direction = diff.Normalized();
+        MapCoordinates? barbedBarricadeStopPosition = null;
         RayCastResults? nearestBarbedHit = null;
         diff = direction * xeno.Comp.Range;
 
@@ -138,19 +142,23 @@ public sealed class XenoLungeSystem : EntitySystem
             );
             foreach (var result in results)
             {
-                if (nearestBarbedHit != null && result.Distance >= nearestBarbedHit.Value.Distance ||
-                    !HasComp<BarricadeComponent>(result.HitEntity) ||
-                    !TryComp<BarbedComponent>(result.HitEntity, out var barbed) ||
+                if (!HasComp<BarricadeComponent>(result.HitEntity) ||
+                    !TryComp(result.HitEntity, out BarbedComponent? barbed) ||
                     !barbed.IsBarbed)
                     continue;
                 nearestBarbedHit = result;
+                break;
             }
             if (nearestBarbedHit != null)
             {
-                diff = nearestBarbedHit.Value.HitPos - origin.Position - direction * 0.5f;
+                barbedBarricadeStopPosition = new MapCoordinates(
+                    nearestBarbedHit.Value.HitPos - direction * 1.0f,
+                    origin.MapId
+                );
             }
         }
 
+        active.BarbedBarricadeStopPosition = barbedBarricadeStopPosition;
         active.Origin = origin;
         active.Charge = diff;
         active.Target = target;
@@ -208,9 +216,21 @@ public sealed class XenoLungeSystem : EntitySystem
         ApplyLungeHitEffects(xeno.AsNullable(), args.Target, true);
     }
 
+    private void OnXenoLungePreventCollide(Entity<XenoActiveLungeComponent> xeno, ref PreventCollideEvent args)
+    {
+        if (args.Cancelled ||
+            !HasComp<BarricadeComponent>(args.OtherEntity))
+        {
+            return;
+        }
+
+        if (!TryComp(args.OtherEntity, out BarbedComponent? barbed) || !barbed.IsBarbed)
+            args.Cancelled = true;
+    }
+
     private void OnXenoLungeLand(Entity<XenoActiveLungeComponent> ent, ref LandEvent args)
     {
-        if (!_pulling.IsPulling(ent))
+        if (!ent.Comp.LungeHasBeenBlockedByBarbedBarricade && !_pulling.IsPulling(ent))
             ApplyLungeHitEffects(ent.AsNullable(), ent.Comp.Target, false);
 
         RemCompDeferred<XenoActiveLungeComponent>(ent);
@@ -367,6 +387,27 @@ public sealed class XenoLungeSystem : EntitySystem
 
         if (_net.IsServer)
             _audio.PlayPvs(ent.Comp.BlockSound, args.Lunging);
+
+        if (lunging.BarbedBarricadeStopPosition != null)
+        {
+            var coordinates = _transform.GetMapCoordinates(args.Lunging);
+            var lungingUid = args.Lunging;
+            var displacement = lunging.BarbedBarricadeStopPosition.Value.Position - _transform.GetMapCoordinates(lungingUid).Position;
+            Timer.Spawn(TimeSpan.FromMilliseconds(50), () =>
+            {
+                _throwing.TryThrow(
+                    lungingUid,
+                    displacement,
+                    30,
+                    animated: false,
+                    compensateFriction: true
+                );
+            });
+        }
+        else
+        {
+            StopLunge(args.Lunging);
+        }
 
         var selfMessage = Loc.GetString("rmc-obstacle-slam-self", ("object", Identity.Name(ent, EntityManager, args.Lunging)));
         _popup.PopupClient(selfMessage, args.Lunging, args.Lunging, PopupType.MediumCaution);
