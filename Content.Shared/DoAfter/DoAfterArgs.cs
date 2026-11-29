@@ -251,7 +251,7 @@ public sealed partial class DoAfterArgs
         NetUsed = entManager.GetNetEntity(Used);
     }
 
-    private DoAfterArgs()
+    private DoAfterArgs(EntityManager entityManager)
     {
     }
 

@@ -19,6 +19,7 @@
     soundHit:
       collection: GenericHit
     wideAnimationRotation: 90
+  - type: BreachingHammer
   - type: WhitelistPickupBy
     whitelist:
       components:
