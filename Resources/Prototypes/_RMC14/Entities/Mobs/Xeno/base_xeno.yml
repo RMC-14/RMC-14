@@ -251,6 +251,8 @@
     - Unconscious
     - TemporaryBlindness
     - Deaf
+    - XenoFruitSpeed
+    - XenoFruitHaste
   - type: ImmuneToClothingRequiredStepTrigger
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
