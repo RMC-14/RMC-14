@@ -13,7 +13,7 @@
   accessGroups:
   - Colony
   - RMCWeYa
-  spawnMenuRoleName: WEYA PMC Site Director
+  spawnMenuRoleName: We-Ya PMC Site Director
   special:
   - !type:AddComponentSpecial
     components:
@@ -49,16 +49,16 @@
       prefix: rmc-job-prefix-pmc-director
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
         state: pmc_sd
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_pmc
   hidden: true
 
 - type: entity
   id: RMCRandomHumanoidPMCDirector
-  name: weya pmc ghost role director
+  name: we-ya pmc ghost role director
   suffix: Spawner, Player
   components:
   - type: Sprite
@@ -70,7 +70,7 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: RMCSpawnPointPMCSiteDirector
-  name: weya pmc director spawn point
+  name: we-ya pmc director spawn point
   components:
   - type: SpawnPoint
     job_id: RMCPMCDirector

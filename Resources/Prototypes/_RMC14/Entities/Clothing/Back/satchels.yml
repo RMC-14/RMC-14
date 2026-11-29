@@ -287,6 +287,9 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Back/Backpacks/SPP/scout_cloak.rsi
+  - type: Storage
+    grid:
+    - 0,0,20,1 # 21 slots
 
 - type: entity
   parent: CMSatchel
@@ -420,7 +423,7 @@
     contents:
     - id: RMCArmorProvostFlexi
     - id: RMCProvostClipboard
-    # TODO RMC14 provost office handheld beacon
+    - id: RMCHandheldDistressBeaconProvost
 
 - type: entity
   parent: CMSatchelSecurity
@@ -442,7 +445,7 @@
     contents:
     - id: RMCArmorProvostMarshal
     - id: RMCProvostClipboard
-    # TODO RMC14 provost office handheld beacon
+    - id: RMCHandheldDistressBeaconProvost
 
 - type: entity
   parent: CMSatchelSecurity
@@ -453,8 +456,8 @@
     contents:
     - id: RMCArmorProvostMarshal
     - id: RMCProvostClipboard
+    - id: RMCHandheldDistressBeaconProvost
     - id: RMCTabletCO
-    # TODO RMC14 provost office handheld beacon
 
 - type: entity
   parent: CMSatchelSecurity
@@ -465,8 +468,8 @@
     contents:
     - id: RMCArmorProvostMarshal
     - id: RMCProvostClipboard
+    - id: RMCHandheldDistressBeaconProvost
     - id: RMCTabletCO
-    # TODO RMC14 provost office handheld beacon
 
 - type: entity
   parent: CMSatchelSecurity
@@ -1106,7 +1109,7 @@
     sprite: _RMC14/Objects/Clothing/Back/Satchels/Other/lightpack.rsi
   - type: Storage
     grid:
-    - 0,0,19,1 # 20
+    - 0,0,20,1 # 21
 
 - type: entity
   parent: RMCSatchelLightpack
@@ -1231,6 +1234,9 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Back/Satchels/Other/lightpack_welder.rsi
+  - type: Storage
+    grid:
+    - 0,0,19,1 # 20
   - type: SolutionContainerManager
     solutions:
       tank:
