@@ -32,10 +32,10 @@
         preset: RMCSkillPresetParaEngineer
       - type: TacticalMapIcon
         icon:
-          sprite: /Textures/_RMC14/Interface/MapBlips/TSE/rcm.rsi
+          sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
           state: rcm_engi
         background:
-          sprite: /Textures/_RMC14/Interface/MapBlips/TSE/backgrounds.rsi
+          sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
           state: background_para
       - type: AssignSquad
         squad: SquadPara
