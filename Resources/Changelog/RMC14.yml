@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: Pyromaniac365
-  changes:
-  - message: Added '(Fax Responder)' to all Fax Responder roles in the spawn menu
-    type: Tweak
-  id: 3494
-  time: '2026-07-06T17:12:51.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10392
 - author: Drazamuffin
   changes:
   - message: tweaked some barrel sprites
@@ -4376,5 +4369,24 @@
   id: 3993
   time: '2026-11-29T03:07:47.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10758
+- author: GrigoriyGalintano
+  changes:
+  - message: Added RMC map weather cycles with warning, active weather, and cooldown
+      behavior.
+    type: Add
+  - message: Added bad-weather visibility obstruction that limits examine and click-through
+      behavior for exposed players.
+    type: Add
+  - message: Added physical weather and storm sirens for map-local weather warnings.
+    type: Add
+  - message: Bad weather can now smother exposed burning entities, campfires, and
+      tile fires, dilute exposed xeno acid, and clean exposed cleanable decals.
+    type: Add
+  - message: Added the `rmcweather` admin command for checking, starting, and ending
+      map weather events.
+    type: Add
+  id: 3994
+  time: '2026-11-29T03:59:21.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9907
 Name: RMC14
 Order: -1
