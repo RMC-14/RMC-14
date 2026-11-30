@@ -104,12 +104,14 @@ public sealed partial class TacticalMapControl : TextureRect
     public float BlipSizeMultiplier { get; set; } = 1.0f;
     public float LineThickness { get; set; } = 2.0f;
     public bool QueenEyeMode { get; set; }
+    public bool GhostTeleportMode { get; set; }
 
     public Action<Vector2i>? OnBlipClicked;
     public Func<int, TacticalMapBlip, bool>? OnEntityBlipClicked;
     public Action<Vector2i, string>? OnBlipRightClicked;
     public Action? OnUserInteraction;
     public Action<Vector2i>? OnQueenEyeMove;
+    public Action<Vector2i>? OnGhostTeleport;
     public Action<Vector2i, string>? OnCreateLabel;
     public Action<Vector2i, string>? OnEditLabel;
     public Action<Vector2i>? OnDeleteLabel;
@@ -563,13 +565,13 @@ public sealed partial class TacticalMapControl : TextureRect
 
         SpriteSystem system = IoCManager.Resolve<IEntityManager>().System<SpriteSystem>();
         TimeSpan curTime = IoCManager.Resolve<IGameTiming>().CurTime;
-        SpriteSpecifier.Rsi backgroundRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips.rsi"), "background");
-        SpriteSpecifier.Rsi defibbableRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips.rsi"), "defibbable");
-        SpriteSpecifier.Rsi defibbableRsi2 = new(new ResPath("/Textures/_RMC14/Interface/map_blips.rsi"), "defibbable2");
-        SpriteSpecifier.Rsi defibbableRsi3 = new(new ResPath("/Textures/_RMC14/Interface/map_blips.rsi"), "defibbable3");
-        SpriteSpecifier.Rsi defibbableRsi4 = new(new ResPath("/Textures/_RMC14/Interface/map_blips.rsi"), "defibbable4");
-        SpriteSpecifier.Rsi undefibbableRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips.rsi"), "undefibbable");
-        SpriteSpecifier.Rsi hiveLeaderRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips.rsi"), "xenoleader");
+        SpriteSpecifier.Rsi backgroundRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi"), "background");
+        SpriteSpecifier.Rsi defibbableRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Other/rot_stage.rsi"), "defibbable");
+        SpriteSpecifier.Rsi defibbableRsi2 = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Other/rot_stage.rsi"), "defibbable2");
+        SpriteSpecifier.Rsi defibbableRsi3 = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Other/rot_stage.rsi"), "defibbable3");
+        SpriteSpecifier.Rsi defibbableRsi4 = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Other/rot_stage.rsi"), "defibbable4");
+        SpriteSpecifier.Rsi undefibbableRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Other/rot_stage.rsi"), "undefibbable");
+        SpriteSpecifier.Rsi hiveLeaderRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi"), "xenoleader");
         Texture background = system.Frame0(backgroundRsi);
 
         (Vector2 actualSize, Vector2 actualTopLeft, float overlayScale) = GetDrawParameters();
@@ -819,6 +821,9 @@ public sealed partial class TacticalMapControl : TextureRect
             if (HandleQueenEyeClick(args))
                 return;
 
+            if (HandleGhostTeleportClick(args))
+                return;
+
             if (HandleLabelClick(args))
                 return;
 
@@ -870,6 +875,18 @@ public sealed partial class TacticalMapControl : TextureRect
         ShowLabelInputDialog(clickPosition);
         args.Handle();
         return true;
+    }
+
+    private bool HandleGhostTeleportClick(GUIBoundKeyEventArgs args)
+    {
+        if (GhostTeleportMode && !Drawing && !IsCanvas)
+        {
+            Vector2i clickPosition = PositionToIndices(args.RelativePosition);
+            OnGhostTeleport?.Invoke(clickPosition);
+            args.Handle();
+            return true;
+        }
+        return false;
     }
 
     private bool HandleBlipClick(GUIBoundKeyEventArgs args)

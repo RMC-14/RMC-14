@@ -26,6 +26,7 @@
     pushCooldown: 2
     xenoBlockMinimumSize: Immobile
     xenoPushMinimumSize: Immobile
+  - type: VehicleRam
   - type: VehicleOvercharge
     speedMultiplier: 1.6
     duration: 3

@@ -54,6 +54,9 @@ public sealed partial class GridVehicleMoverComponent : Component
     [AutoNetworkedField]
     public float CurrentSpeed;
 
+    [AutoNetworkedField]
+    public float PendingBumpSlowdown = 1f;
+
     /// <summary>
     /// maximum forward driving speed in grid units / second
     /// </summary>
@@ -128,18 +131,6 @@ public sealed partial class GridVehicleMoverComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float MovementCollisionInset = 0.05f;
-
-    /// <summary>
-    /// maximum sideways nudge distance used to bypass blocking mobs
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float BlockingMobBypassNudgeLimit = 1.75f;
-
-    /// <summary>
-    /// sideways sampling step used to find a bypass around blocking mobs
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float BlockingMobBypassNudgeStep = 0.1f;
 
     /// <summary>
     /// delay before the vehicle can be pushed again

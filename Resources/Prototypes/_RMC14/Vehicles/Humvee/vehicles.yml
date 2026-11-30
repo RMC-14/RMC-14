@@ -26,6 +26,8 @@
     weightClass: Light
     xenoBlockMinimumSize: Immobile
     xenoPushMinimumSize: Immobile
+  - type: VehicleRam
+    blockedCooldown: 0.4
   - type: VehicleOvercharge
     speedMultiplier: 1.5
     duration: 3

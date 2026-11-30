@@ -215,6 +215,16 @@
 
 - type: entity
   parent: RMCPouchShotgunLarge
+  id: RMCPouchShotgunLargeFilledBuckshot
+  suffix: Filled, Buckshot
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMShellShotgunBuckshot
+      amount: 7
+
+- type: entity
+  parent: RMCPouchShotgunLarge
   id: RMCPouchShotgunLargeSlugs
   suffix: Filled, Slugs
   components:

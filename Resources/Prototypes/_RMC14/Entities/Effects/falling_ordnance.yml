@@ -38,6 +38,13 @@
 
 - type: entity
   parent: RMCMortarShellFallingBase
+  id: RMCMortarShellFallingFrag
+  components:
+  - type: Sprite
+    state: mortar_ammo_frag
+
+- type: entity
+  parent: RMCMortarShellFallingBase
   id: RMCMortarShellFallingIncendiary
   components:
   - type: Sprite

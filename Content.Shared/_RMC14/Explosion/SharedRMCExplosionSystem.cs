@@ -31,6 +31,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -78,6 +79,8 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
 
         SubscribeLocalEvent<ExplosionRandomResistanceComponent, GetExplosionResistanceEvent>(OnExplosionRandomResistanceGet);
 
+        SubscribeLocalEvent<RMCExplosionResistanceWhenNotCollidableComponent, GetExplosionResistanceEvent>(OnExplosionResistanceWhenNotCollidableGet);
+
         SubscribeLocalEvent<StunOnExplosionReceivedComponent, ExplosionReceivedEvent>(OnStunOnExplosionReceivedBeforeExplode);
 
         SubscribeLocalEvent<DestroyedByExplosionTypeComponent, ExplosionReceivedEvent>(OnDestroyedByExplosionReceived);
@@ -123,6 +126,20 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
         args.DamageCoefficient *= resistance;
     }
 
+    private void OnExplosionResistanceWhenNotCollidableGet(
+        Entity<RMCExplosionResistanceWhenNotCollidableComponent> ent,
+        ref GetExplosionResistanceEvent args)
+    {
+        if (!TryComp(ent, out PhysicsComponent? physics) ||
+            physics.CanCollide ||
+            !ent.Comp.Modifiers.TryGetValue(args.ExplosionPrototype, out var modifier))
+        {
+            return;
+        }
+
+        args.DamageCoefficient *= modifier;
+    }
+
     public void ChangeExplosionStunResistance(EntityUid ent, StunOnExplosionReceivedComponent? comp, bool isStunnable)
     {
         if (!Resolve(ent, ref comp, false))
@@ -141,7 +158,13 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
 
         // TODO RMC14 size-based throw ranges and speeds
         var pos = _transform.GetWorldPosition(ent);
-        var dir = pos - args.Epicenter.Position;
+        var dir = args.ThrowDirection ?? pos - args.Epicenter.Position;
+        if (dir.IsLengthZero())
+            dir = _random.NextVector2().Normalized();
+
+        var knockBackOrigin = args.ThrowDirection == null
+            ? args.Epicenter
+            : new MapCoordinates(pos - dir.Normalized(), args.Epicenter.MapId);
 
         // Humanoid calcuations
         if (size == RMCSizes.Humanoid)
@@ -163,10 +186,10 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
             // TODO RMC14 ear damage, cm13 adds severity * 0.15
             _deafness.TryDeafen(ent, TimeSpan.FromSeconds(severity * 0.5), true);
 
-            var knockBackDistance = (float) Math.Clamp(severity / 5 / dir.Length(), 0.5, Math.Max(severity / 10, 0.5));
+            var knockBackDistance = (float)Math.Clamp(severity / 5 / dir.Length(), 0.5, Math.Max(severity / 10, 0.5));
 
             if (!HasComp<XenoNestedComponent>(ent))
-                _sizeStun.KnockBack(ent, args.Epicenter, knockBackDistance, knockBackDistance, knockBackSpeed: (float) severity);
+                _sizeStun.KnockBack(ent, knockBackOrigin, knockBackDistance, knockBackDistance, knockBackSpeed: (float)severity);
 
             var knockdownValue = severity * 0.1;
             var knockoutValue = damage.Double() * 0.1;
@@ -180,7 +203,7 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
 
             foreach (var held in _heldItems)
             {
-                ExplosionThrowItem(ent.Comp, held, args.Epicenter, damage.Double());
+                ExplosionThrowItem(ent.Comp, held, args.Epicenter, damage.Double(), args.ThrowDirection);
             }
 
             var knockoutMinusArmor = Math.Max(knockoutValue * bombArmorMult * 0.5, 0.5);
@@ -206,7 +229,7 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
             else
                 _slow.TrySlowdown(ent, TimeSpan.FromSeconds(factor / 3));
 
-            _sizeStun.KnockBack(ent, args.Epicenter, knockBackSpeed: 5, ignoreSize: true);
+            _sizeStun.KnockBack(ent, knockBackOrigin, knockBackSpeed: 5, ignoreSize: true);
         }
         else if (factor > 10)
         {
@@ -248,7 +271,7 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
         var damage = args.Damage.GetTotal();
         var destroyChance =
             damage > ent.Comp.HighIntensityDamageThreshold ? ent.Comp.HighIntensityDestroyChance :
-            damage > ent.Comp.LowIntensityDamageThreshold  ? ent.Comp.MediumIntensityDestroyChance :
+            damage > ent.Comp.LowIntensityDamageThreshold ? ent.Comp.MediumIntensityDestroyChance :
             ent.Comp.LowIntensityDestroyChance;
 
         if (_random.NextFloat() < destroyChance)
@@ -294,7 +317,7 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
             _body.GibBody(ent, true);
     }
 
-    private void ExplosionThrowItem(StunOnExplosionReceivedComponent holder, EntityUid item, MapCoordinates epicenter, double severity)
+    private void ExplosionThrowItem(StunOnExplosionReceivedComponent holder, EntityUid item, MapCoordinates epicenter, double severity, Vector2? throwDirection)
     {
         if (TerminatingOrDeleted(item) ||
             !TryComp(item, out ItemComponent? itemComp) ||
@@ -310,8 +333,8 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
         var weightClass = Math.Log2(_item.GetSizePrototype(itemComp.Size).Weight) + 1;
         var range = Math.Min(Math.Round(severity / weightClass * holder.HeldThrowRangePerSeverity, MidpointRounding.AwayFromZero), holder.HeldThrowMaxRange);
 
-        var direction = _transform.GetWorldPosition(xform) - epicenter.Position;
-        if (IsOnEpicenterTile(item, epicenter) || direction.LengthSquared() == 0)
+        var direction = throwDirection ?? _transform.GetWorldPosition(xform) - epicenter.Position;
+        if (throwDirection == null && IsOnEpicenterTile(item, epicenter) || direction.LengthSquared() == 0)
         {
             direction = _random.NextAngle().ToVec();
             range = Math.Round(range / 2, MidpointRounding.AwayFromZero);
@@ -456,7 +479,8 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
         float tileBreakScale = 1f,
         int maxTileBreak = int.MaxValue,
         bool canCreateVacuum = true,
-        bool addLog = true)
+        bool addLog = true,
+        Vector2? throwDirection = null)
     {
     }
 
@@ -465,7 +489,8 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
         bool delete = true,
         float? totalIntensity = null,
         float? radius = null,
-        EntityUid? user = null)
+        EntityUid? user = null,
+        Vector2? throwDirection = null)
     {
     }
 }

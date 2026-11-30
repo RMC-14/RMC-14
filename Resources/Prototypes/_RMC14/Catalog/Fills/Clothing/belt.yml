@@ -671,6 +671,17 @@
 
 - type: entity
   parent: RMCMatebaBeltLuxurious
+  id: RMCMatebaBeltLuxuriousFilledSanta
+  suffix: Filled, Festeba, Santa
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCSpeedLoaderMatebaHE
+      amount: 5
+    - id: RMCWeaponRevolverMatebaFesteba
+
+- type: entity
+  parent: RMCMatebaBeltLuxurious
   id: RMCMatebaBeltLuxuriousFilledWEYA
   suffix: Filled, Golden, WEYA Director
   components:
@@ -870,14 +881,14 @@
 
 - type: entity
   parent: RMCBeltHolsterPistol
-  id: RMCM1911BeltFilledNVCommander
-  suffix: Filled, NV Commander
+  id: RMCM1911SOCOMBeltFilledContractor
+  suffix: Filled, M1911 SOCOM, Contractor
   components:
   - type: StorageFill
     contents:
     - id: CMMagazinePistolM1911
       amount: 6
-    - id: CMWeaponPistolM1911
+    - id: CMWeaponPistolM48A4
 
 - type: entity
   parent: RMCBeltHolsterPistol
