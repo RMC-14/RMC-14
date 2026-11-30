@@ -266,8 +266,8 @@
       - RMCScoutArmor
     denyReason: rmc-wear-scout-armor-required
   - type: ThermalCloak
-    opacity: 0.03922 # 10/255
-    darkFactor: 0.6
+    opacity: 0.03922 # 10/255, rounded up
+    darkFactor: 0.45
     restrictWeapons: true
     cloakedHideLayers:
     - Hair
