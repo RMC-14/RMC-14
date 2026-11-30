@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added a van to the clf ship insert
-    type: Add
-  id: 3500
-  time: '2026-07-13T19:42:13.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10264
-- author: BarteG44
-  changes:
   - message: Added a van to the shivas clf raid insert
     type: Add
   id: 3501
@@ -4396,5 +4389,13 @@
   id: 3999
   time: '2026-11-30T05:39:24.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11292
+- author: GrigoriyGalintano
+  changes:
+  - message: Command can now request ERT from the groundside operations console and
+      command tablet.
+    type: Add
+  id: 4000
+  time: '2026-11-30T05:42:56.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11286
 Name: RMC14
 Order: -1
