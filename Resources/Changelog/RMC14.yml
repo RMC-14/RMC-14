@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added a van to solaris ridge
-    type: Add
-  id: 3504
-  time: '2026-07-13T19:44:38.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10262
-- author: BarteG44
-  changes:
   - message: Added a van to the LV corporate dome insert
     type: Add
   id: 3505
@@ -4401,5 +4394,12 @@
   id: 4003
   time: '2026-11-30T06:11:10.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/9508
+- author: Vermidia
+  changes:
+  - message: Spore and alacrit fruit effects are now shown as alerts.
+    type: Tweak
+  id: 4004
+  time: '2026-11-30T06:13:50.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11296
 Name: RMC14
 Order: -1
