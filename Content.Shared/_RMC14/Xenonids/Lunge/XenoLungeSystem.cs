@@ -10,6 +10,7 @@ using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Physics;
@@ -66,7 +67,7 @@ public sealed class XenoLungeSystem : EntitySystem
         SubscribeLocalEvent<XenoLungeComponent, MeleeAttackAttemptEvent>(OnAttackAttempt);
 
         SubscribeLocalEvent<XenoActiveLungeComponent, ThrowDoHitEvent>(OnXenoLungeHit);
-        SubscribeLocalEvent<XenoActiveLungeComponent, PreventCollideEvent>(OnXenoLungePreventCollisionWithUnbarbedBarricade);
+        SubscribeLocalEvent<XenoActiveLungeComponent, PreventCollideEvent>(OnXenoLungePreventCollision);
         SubscribeLocalEvent<XenoActiveLungeComponent, LandEvent>(OnXenoLungeLand);
 
         SubscribeLocalEvent<RMCLungeProtectionComponent, XenoLungeHitAttempt>(OnXenoLungeHitAttempt);
@@ -216,16 +217,15 @@ public sealed class XenoLungeSystem : EntitySystem
         ApplyLungeHitEffects(xeno.AsNullable(), args.Target, true);
     }
 
-    private void OnXenoLungePreventCollisionWithUnbarbedBarricade(Entity<XenoActiveLungeComponent> xeno, ref PreventCollideEvent args)
+    private void OnXenoLungePreventCollision(Entity<XenoActiveLungeComponent> xeno, ref PreventCollideEvent args)
     {
-        if (args.Cancelled ||
-            !HasComp<BarricadeComponent>(args.OtherEntity))
+        if (!TryComp(args.OtherEntity, out BarbedComponent? barbed) || !barbed.IsBarbed || HasComp<MobStateComponent>(args.OtherEntity))
+            args.Cancelled = true;
+
+        if (args.Cancelled || !HasComp<BarricadeComponent>(args.OtherEntity))
         {
             return;
         }
-
-        if (!TryComp(args.OtherEntity, out BarbedComponent? barbed) || !barbed.IsBarbed)
-            args.Cancelled = true;
     }
 
     private void OnXenoLungeLand(Entity<XenoActiveLungeComponent> ent, ref LandEvent args)
@@ -331,7 +331,7 @@ public sealed class XenoLungeSystem : EntitySystem
         _pulling.TryStartPull(xeno, targetId);
         xeno.Comp.AllowPullThroughBarbedBarricade = false;
         Dirty(xeno);
-        StopLunge(xeno);
+        RemCompDeferred<XenoActiveLungeComponent>(xeno);
         return true;
 
         var player = IoCManager.Resolve<ISharedPlayerManager>().Sessions.Select(e => e.Ping).Order();
