@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
@@ -21,7 +22,6 @@ namespace Content.Shared._RMC14.Xenonids.Despoiler.Embrace;
 public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
 {
     [Dependency] private readonly XenoDespoilerCatalyzeFlagSystem _catalyze = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
@@ -29,6 +29,7 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
     [Dependency] private readonly RMCMapSystem _rmcMap = default!;
     [Dependency] private readonly SharedStunSystem _stun = default!;
     [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
@@ -101,8 +102,7 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
 
         _xform.SetCoordinates(ent, landing);
 
-        if (action.PounceSound is { } sound)
-            _audio.PlayPvs(sound, ent);
+        _rmcEmote.TryEmoteWithChat(ent, action.Emote);
 
         SpawnSplashAroundExceptBack(ent, action, landing, step);
     }
@@ -205,8 +205,7 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
     {
         _xform.SetCoordinates(ent, Transform(victim).Coordinates);
 
-        if (action.PounceSound is { } sound)
-            _audio.PlayPredicted(sound, ent, ent);
+        _rmcEmote.TryEmoteWithChat(ent, action.Emote);
 
         _damageable.TryChangeDamage(victim, action.EmpoweredDamage, ignoreResistances: false, origin: ent);
 

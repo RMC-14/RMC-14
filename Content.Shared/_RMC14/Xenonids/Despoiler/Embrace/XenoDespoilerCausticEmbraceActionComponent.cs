@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
+using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -44,5 +45,5 @@ public sealed partial class XenoDespoilerCausticEmbraceActionComponent : Compone
     public EntProtoId<XenoDespoilerLingeringAcidComponent> LingeringAcidProto = "RMCEffectDespoilerLingeringAcid";
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier? PounceSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/alien_roar1.ogg");
+    public ProtoId<EmotePrototype> Emote = "XenoRoar";
 }

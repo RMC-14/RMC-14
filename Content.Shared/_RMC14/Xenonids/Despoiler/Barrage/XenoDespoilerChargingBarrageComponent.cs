@@ -30,7 +30,4 @@ public sealed partial class XenoDespoilerChargingBarrageComponent : Component
 
     [DataField, AutoNetworkedField]
     public ProtoId<EmotePrototype> Emote = "XenoRoar";
-
-    [DataField, AutoNetworkedField]
-    public AudioParams EmoteSoundParams = AudioParams.Default.WithVolume(-4);
 }
