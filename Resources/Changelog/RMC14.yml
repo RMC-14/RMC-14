@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added a van and wheels to trijent dam
-    type: Add
-  id: 3503
-  time: '2026-07-13T19:45:48.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10259
-- author: BarteG44
-  changes:
   - message: Added a van to solaris ridge
     type: Add
   id: 3504
@@ -4400,5 +4393,13 @@
   id: 4002
   time: '2026-11-30T06:09:38.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11297
+- author: Vixting
+  changes:
+  - message: Xenos can no longer override another xeno from pulling if they are in
+      the same hive & are not the queen or a hiveleader for 2s.
+    type: Tweak
+  id: 4003
+  time: '2026-11-30T06:11:10.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9508
 Name: RMC14
 Order: -1
