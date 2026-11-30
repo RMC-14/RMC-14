@@ -1,6 +1,6 @@
-using Content.Shared._RMC14.Xenonids.Despoiler;
 using Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
 using Content.Shared.ActionBlocker;
+using Content.Shared.GameTicking;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -8,6 +8,8 @@ using Robust.Client.Player;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Systems;
+using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Xenonids.Despoiler;
 
@@ -19,19 +21,32 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
     [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly MapSystem _map = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
 
     private EntityQuery<XenoDespoilerArmedBarrageComponent> _armedQuery;
     private EntityQuery<XenoDespoilerChargingBarrageComponent> _chargingQuery;
+
+    private Queue<(XenoDespoilerBarrageStartChargeRequest? ChargeRequest, XenoDespoilerBarrageFireRequest? FireRequest)> _queuedRequests = [];
 
     public override void Initialize()
     {
         _armedQuery = GetEntityQuery<XenoDespoilerArmedBarrageComponent>();
         _chargingQuery = GetEntityQuery<XenoDespoilerChargingBarrageComponent>();
 
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
+
         CommandBinds.Builder
             .Bind(EngineKeyFunctions.Use, new PointerInputCmdHandler(OnUse, ignoreUp: false, outsidePrediction: true))
             .Register<XenoDespoilerBarrageInputSystem>();
+
+        UpdatesOutsidePrediction = true;
+        UpdatesBefore.Add(typeof(SharedPhysicsSystem));
+    }
+
+    private void OnCleanup(RoundRestartCleanupEvent ev)
+    {
+        _queuedRequests.Clear();
     }
 
     public override void Shutdown()
@@ -55,7 +70,7 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
             if (!TryGetCursorCoords(out var coords))
                 return false;
 
-            RaisePredictiveEvent(new XenoDespoilerBarrageStartChargeRequest(GetNetCoordinates(coords)));
+            _queuedRequests.Enqueue((new XenoDespoilerBarrageStartChargeRequest(GetNetCoordinates(coords)), null));
             return true;
         }
 
@@ -67,7 +82,7 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
             if (!TryGetCursorCoords(out var coords))
                 return false;
 
-            RaisePredictiveEvent(new XenoDespoilerBarrageFireRequest(GetNetCoordinates(coords)));
+            _queuedRequests.Enqueue((null, new XenoDespoilerBarrageFireRequest(GetNetCoordinates(coords))));
             return true;
         }
 
@@ -89,5 +104,22 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
 
         coords = _transform.ToCoordinates(grid, mousePos);
         return true;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (!_timing.IsFirstTimePredicted)
+            return;
+
+        // Try to process input events in the same order they were given
+        while (_queuedRequests.TryDequeue(out var request))
+        {
+            if (request.ChargeRequest is { } chargeRequest)
+                RaisePredictiveEvent(chargeRequest);
+            if (request.FireRequest is { } fireRequest)
+                RaisePredictiveEvent(fireRequest);
+        }
     }
 }
