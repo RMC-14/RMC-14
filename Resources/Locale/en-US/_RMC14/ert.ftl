@@ -302,7 +302,7 @@ rmc-ert-announcement-cbrn-failed = High Command reports that {$team} deployment 
 rmc-ert-announcement-cbrn-denied = High Command has denied the distress request.
 
 rmc-ert-announcement-pmc-dispatch = A corporate emergency contract has been accepted. {$team} is preparing to deploy.
-rmc-ert-announcement-pmc-arrival = {$ship}, this is USCSS Royce responding to your distress call. We are boarding. Any hostile actions will be met with lethal force.
+rmc-ert-announcement-pmc-arrival = {$ship}, this is CSS Royce responding to your distress call. We are boarding. Any hostile actions will be met with lethal force.
 rmc-ert-announcement-pmc-denied = Corporate response channels have declined the request.
 
 rmc-ert-announcement-bodyguard-dispatch = {$ship}, this is a We-Ya Corporate Security Protection Detail shuttle inbound to the Liaison's Beacon.
@@ -331,12 +331,12 @@ rmc-ert-announcement-tse-arrival-thunderchild = {$ship}, this is HMS Thunderchil
 
 rmc-ert-announcement-provost-request = A Provost investigation has been requested!
 
-rmc-ert-announcement-clf-arrival = 'Attention, you are trespassing on our sovereign territory. Expect no forgiveness.'
+rmc-ert-announcement-clf-arrival = Attention, you are trespassing on our sovereign territory. Expect no forgiveness.
 rmc-ert-announcement-contractors-arrival = {$ship}, this is UNCSS Inheritor with AEGIS Primary Operations; we are responding to your distress call and boarding in accordance with the Stellar Accords, authentication code Lima-18153.
 rmc-ert-announcement-contractors-covert-arrival = {$ship}, this is UNCSS Samburan with AEGIS Special Operations; we are boarding in accordance with the Stellar Accords, authorization code X-Ray 19601.
 rmc-ert-announcement-freelancers-friendly-arrival = {$ship}, this is a Freelancer shuttle responding to your distress call. Prepare for boarding.
 rmc-ert-announcement-freelancers-hostile-arrival = {$ship}, this is a Freelancer shuttle. We are boarding; anyone in the way is fair game.
-rmc-ert-announcement-wy-commando-arrival = {$ship}, this is UNCSS Nisshoku responding to your distress call. We are boarding. Any hostile actions will be met with lethal force.
+rmc-ert-announcement-wy-commando-arrival = {$ship}, this is CSS Nisshoku responding to your distress call. We are boarding. Any hostile actions will be met with lethal force.
 rmc-ert-announcement-xenos-arrival = Unidentified hostile life-signs have breached the warship.
 rmc-ert-announcement-feral-xenos-arrival = Unidentified feral life-signs have breached the warship.
 
