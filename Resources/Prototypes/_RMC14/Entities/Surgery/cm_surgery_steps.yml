@@ -370,7 +370,7 @@
   name: Open incision with an Incision Management System
   components:
   - type: CMSurgeryStep
-    skill: 2
+    skill: 1
     validationStep: CMSurgeryStepOpenIncisionScalpel
     tool:
     - type: RMCSurgeryToolScalpelManager

@@ -21,7 +21,22 @@
       - Xeno
 
 - type: entity
-  parent: [ RMCBaseMeleeWeapon, BaseKnife, RMCAttachableBase ]
+  abstract: true
+  parent: BaseKnife
+  id: RMCBaseKnife
+
+- type: entity
+  abstract: true
+  parent: RMCBaseKnife
+  id: RMCBaseKnifeScalpel
+  components:
+  - type: RMCSurgeryTool
+    openSurgeryMenu: true
+  - type: RMCSurgeryToolScalpel
+    quality: RMCSurgeryToolQualitySubstitute
+
+- type: entity
+  parent: [ RMCBaseMeleeWeapon, RMCBaseKnifeScalpel, RMCAttachableBase ]
   id: RMCM5Bayonet # bayonet
   name: "M5 'Night Raider' bayonet"
   description: The standard-issue bayonet of the Marines. You can slide this knife into your boots, or attach it to the end of a rifle.
@@ -220,7 +235,7 @@
 
 - type: entity
   name: M11 throwing knife
-  parent: [ RMCBaseMeleeWeapon, BaseKnife ]
+  parent: [ RMCBaseMeleeWeapon, RMCBaseKnifeScalpel ]
   id: CMM11Knife
   description: A military knife designed to be thrown at the enemy.
   components:
@@ -260,7 +275,7 @@
 
 - type: entity
   name: Fairbairn-Sykes fighting knife
-  parent: [ RMCBaseMeleeWeapon, BaseKnife ]
+  parent: [ RMCBaseMeleeWeapon, RMCBaseKnifeScalpel ]
   id: RMCFSKnife
   suffix: RCM
   description: The legendary standard-issue knife of the Royal Crown Marines' Commando regiments. Even in the shifting landscape of modern warfare, the timeless design of the F-S fighting knife finds use.
@@ -296,7 +311,7 @@
   - type: DeleteOnExplosion
 
 - type: entity
-  parent: [ RMCBaseMeleeWeapon, BaseKnife ]
+  parent: [ RMCBaseMeleeWeapon, RMCBaseKnife ]
   id: CMM2132Machete
   name: M2132 machete
   description: Latest issue of the Marine Machete.
@@ -396,7 +411,7 @@
     sprite: _RMC14/Objects/Weapons/Melee/kukri.rsi
 
 - type: entity
-  parent: [ RMCBaseMeleeWeapon, BaseKnife ]
+  parent: [ RMCBaseMeleeWeapon, RMCBaseKnifeScalpel ]
   id: RMCStraightRazor
   name: straight razor
   description: The commandant's favorite weapon against marines who dare break the grooming standards.
