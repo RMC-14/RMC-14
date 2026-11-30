@@ -106,3 +106,5 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorScientist
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetScientist
