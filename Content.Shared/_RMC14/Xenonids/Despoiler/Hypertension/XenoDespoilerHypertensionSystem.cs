@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared._RMC14.Xenonids.Stab;
@@ -35,21 +36,7 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
         _userAcidedQuery = GetEntityQuery<UserAcidedComponent>();
 
         SubscribeLocalEvent<XenoDespoilerHypertensionComponent, MeleeHitEvent>(OnMeleeHit);
-        SubscribeLocalEvent<XenoDespoilerHypertensionComponent, GetMeleeDamageEvent>(OnGetMeleeDamage);
-        SubscribeLocalEvent<XenoDespoilerHypertensionComponent, RMCGetTailStabBonusDamageEvent>(OnGetTailStabBonusDamage);
         SubscribeLocalEvent<XenoDespoilerHypertensionComponent, DamageChangedEvent>(OnDamageTaken);
-    }
-
-    private void OnGetMeleeDamage(Entity<XenoDespoilerHypertensionComponent> ent, ref GetMeleeDamageEvent args)
-    {
-        if (TryGetHyperBurn(ent, out var burn))
-            args.Damage += burn;
-    }
-
-    private void OnGetTailStabBonusDamage(Entity<XenoDespoilerHypertensionComponent> ent, ref RMCGetTailStabBonusDamageEvent args)
-    {
-        if (TryGetHyperBurn(ent, out var burn))
-            args.Damage += burn;
     }
 
     private void OnDamageTaken(Entity<XenoDespoilerHypertensionComponent> ent, ref DamageChangedEvent args)
@@ -113,6 +100,20 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
             if (hyper != null && _marineQuery.HasComp(hit))
                 _hyper.AddSlashPoints((ent, hyper));
         }
+
+        // Extra damage is calculated after the hypertension increase
+        if (!TryGetHyperBurn(ent, out var burn))
+            return;
+
+        if (TryComp(ent, out XenoFrenzyPheromonesComponent? frenzy))
+        {
+            burn += new DamageSpecifier
+            {
+                DamageDict = { [ent.Comp.DamageType] = frenzy.AttackDamageAddPerMult * frenzy.Multiplier },
+            };
+        }
+
+        args.BonusDamage += burn;
     }
 
     public void AddSlashPoints(Entity<XenoDespoilerHypertensionComponent> ent)
