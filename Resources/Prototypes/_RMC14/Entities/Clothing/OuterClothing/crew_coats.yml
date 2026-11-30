@@ -189,6 +189,8 @@
   name: labcoat
   description: A suit that protects against minor chemical spills.
   components:
+  - type: RMCAllowSuitStorageUserWhitelist
+    allowedWhitelist: RMCAllowSuitStorageClothingLabcoat
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Labcoats/labcoat.rsi
   - type: Clothing

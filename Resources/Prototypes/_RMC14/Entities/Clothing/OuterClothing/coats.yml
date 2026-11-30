@@ -185,8 +185,8 @@
       - RMCDetector
 
 - type: entity
-  abstract: true
   id: RMCAllowSuitStorageClothingLabcoat
+  categories: [ HideSpawnMenu ]
   components:
   - type: AllowSuitStorage
     whitelist:
