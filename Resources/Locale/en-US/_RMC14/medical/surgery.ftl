@@ -1,2 +1,2 @@
-rmc-surgery-step-failed-self = You fumble the procedure and injure the patient.
-rmc-surgery-step-failed-others = {$user} fumbles the procedure and injures the patient.
+rmc-surgery-step-failed-self = You are struggling to perform the surgery with these tools and conditions!
+rmc-surgery-step-failed-others = {$user} is struggling to perform surgery.
