@@ -47,7 +47,7 @@
         RMCSkillLeadership: 2
         RMCSkillOverwatch: 1
         RMCSkillPolice: 1 # RMC14 disallow use of flashbangs
-    - type: EquipSurvivorPreset
+    - type: EquipEntityPreset
       preset: RMCSurvivorPresetFreelancerOutfits
     - type: MarineOrders
     - type: SquadArmorWearer
