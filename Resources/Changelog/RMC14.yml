@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added a van to new varadero
-    type: Add
-  id: 3506
-  time: '2026-07-13T19:46:09.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10260
-- author: BarteG44
-  changes:
   - message: Added a van to the clf smugglers insert
     type: Add
   id: 3507
@@ -4401,5 +4394,17 @@
   id: 4005
   time: '2026-11-30T06:15:57.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11283
+- author: SurfinNinja1
+  changes:
+  - message: The majority of CM13's food sprites have been ported over to RMC, but
+      are not yet implimented.
+    type: Add
+  - message: Chocolate Syrup has been added.
+    type: Add
+  - message: fixed some broken recipes
+    type: Fix
+  id: 4006
+  time: '2026-11-30T09:06:28.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11259
 Name: RMC14
 Order: -1
