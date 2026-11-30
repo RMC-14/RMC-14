@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added wheels to chances claim
-    type: Add
-  id: 3508
-  time: '2026-07-13T19:46:41.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10257
-- author: BarteG44
-  changes:
   - message: Added a van to the Rocinante insert
     type: Add
   id: 3509
@@ -4406,5 +4399,12 @@
   id: 4007
   time: '2026-11-30T21:14:34.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11304
+- author: noctyrnal
+  changes:
+  - message: Changed the sprites for the round start invincible resin
+    type: Tweak
+  id: 4008
+  time: '2026-11-30T21:57:30.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11310
 Name: RMC14
 Order: -1
