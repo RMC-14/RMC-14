@@ -49,14 +49,14 @@
     - WEYA
 
 - type: entity
-  id: FactionVAI
+  id: FactionAEGIS
   categories: [ HideSpawnMenu ]
   components:
   - type: IFFFaction
   - type: FactionFrequencies
     channels:
     - Colony
-    - WEYA
+    - AEGIS
 
 - type: entity
   id: FactionTSE

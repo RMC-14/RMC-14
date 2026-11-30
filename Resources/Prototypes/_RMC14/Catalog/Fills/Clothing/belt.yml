@@ -881,14 +881,14 @@
 
 - type: entity
   parent: RMCBeltHolsterPistol
-  id: RMCM1911BeltFilledNVCommander
-  suffix: Filled, NV Commander
+  id: RMCM1911SOCOMBeltFilledContractor
+  suffix: Filled, M1911 SOCOM, Contractor
   components:
   - type: StorageFill
     contents:
     - id: CMMagazinePistolM1911
       amount: 6
-    - id: CMWeaponPistolM1911
+    - id: CMWeaponPistolM48A4
 
 - type: entity
   parent: RMCBeltHolsterPistol
