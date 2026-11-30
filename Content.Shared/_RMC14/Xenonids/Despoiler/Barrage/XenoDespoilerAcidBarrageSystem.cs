@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Emote;
+using Content.Shared._RMC14.Projectiles;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 using Content.Shared._RMC14.Xenonids.Projectile;
 using Content.Shared.ActionBlocker;
