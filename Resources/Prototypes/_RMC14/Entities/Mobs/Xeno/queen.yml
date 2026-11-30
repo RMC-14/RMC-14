@@ -235,7 +235,6 @@
   - type: RMCXenoDamageVisuals
     prefix: queen
   - type: TacticalMapUser
-    xenos: true
     canDraw: true
     liveUpdate: true
   - type: TacticalMapIcon

@@ -68,6 +68,7 @@
     noTunnel: true
     unweedable: true
     weatherEnabled: false
+    excludeFromTacticalMap: true
     alwaysPowered: true
 
 - type: entity

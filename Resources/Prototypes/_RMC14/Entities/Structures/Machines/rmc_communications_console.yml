@@ -79,6 +79,7 @@
     canMessageSquad: true
   - type: SupplyDropComputer
   - type: TacticalMapComputer
+    canDraw: true
   - type: GuideHelp
     guides:
     - RMCGuideMarineCommunications
@@ -138,6 +139,7 @@
       RMCSkillOverwatch: 1
   - type: OverwatchConsole
   - type: TacticalMapComputer
+    canDraw: true
   - type: SupplyDropComputer
   - type: GuideHelp
     guides:

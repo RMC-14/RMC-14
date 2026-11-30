@@ -17,6 +17,7 @@ using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.Ghost;
 using Content.Shared.Interaction;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Radio;
@@ -42,6 +43,7 @@ public abstract class SharedMarineAnnounceSystem : EntitySystem
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly SharedMarineControlComputerSystem _marineControlComputer = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedPowerReceiverSystem _powerReceiver = default!;
     [Dependency] private readonly SharedRankSystem _rankSystem = default!;
@@ -189,7 +191,17 @@ public abstract class SharedMarineAnnounceSystem : EntitySystem
 
         if (closeCommunicationsUi)
             _ui.CloseUi(ent.Owner, MarineCommunicationsComputerUI.Key);
-        AnnounceSigned(actor, message, name: ent.Comp.AnnounceName, overlay: ent.Comp.AnnouncementOverlay);
+
+        Filter? filter = null;
+        if (ent.Comp.AnnounceFactions.Count > 0)
+        {
+            var factions = ent.Comp.AnnounceFactions;
+            filter = Filter.Empty().AddWhereAttachedEntity(e =>
+                HasComp<GhostComponent>(e) || _npcFaction.IsMemberOfAny(e, factions));
+        }
+
+        var author = ent.Comp.AnnounceAuthor is { } authorId ? Loc.GetString(authorId) : null;
+        AnnounceSigned(actor, message, author: author, name: ent.Comp.AnnounceName, filter: filter, overlay: ent.Comp.AnnouncementOverlay);
 
         ent.Comp.LastAnnouncement = _timing.CurTime;
         Dirty(ent);
