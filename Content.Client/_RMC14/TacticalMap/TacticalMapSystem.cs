@@ -16,6 +16,11 @@ public sealed class TacticalMapSystem : SharedTacticalMapSystem
     private EntityQuery<TacticalMapComponent> _tacticalMapQuery;
     private EntityQuery<MapGridComponent> _mapGridQuery;
 
+    public void RequestGhostTeleport(Vector2i position)
+    {
+        RaiseNetworkEvent(new TacticalMapGhostTeleportRequestEvent(position));
+    }
+
     public override void Initialize()
     {
         base.Initialize();

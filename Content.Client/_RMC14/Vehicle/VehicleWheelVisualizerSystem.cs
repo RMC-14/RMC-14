@@ -101,7 +101,7 @@ public sealed class VehicleWheelVisualizerSystem : VisualizerSystem<VehicleWheel
         }
 
         _sprite.LayerSetAutoAnimated((uid, sprite), layer, isMoving && !destroyed);
-        _sprite.LayerSetColor((uid, sprite), layer, new Color(brightness, brightness, brightness, sprite.Color.A));
+        _sprite.LayerSetColor((uid, sprite), layer, new Color(brightness, brightness, brightness));
         _sprite.LayerSetVisible((uid, sprite), layer, true);
     }
 }
