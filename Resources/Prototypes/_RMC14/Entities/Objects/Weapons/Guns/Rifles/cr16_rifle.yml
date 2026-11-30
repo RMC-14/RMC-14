@@ -298,7 +298,7 @@
         - RMCAttachmentLaserSight
   - type: AttachableHolderVisuals
     offsets:
-      rmc-aslot-rail: -0.25, 0.125
+      rmc-aslot-rail: -0.285, 0.185
       rmc-aslot-stock: -0.5625, 0
       rmc-aslot-underbarrel: 0.125, -0.275
 
