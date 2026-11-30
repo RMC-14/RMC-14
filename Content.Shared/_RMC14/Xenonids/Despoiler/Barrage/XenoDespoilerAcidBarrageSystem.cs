@@ -167,7 +167,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         var heldFor = _timing.CurTime - ent.Comp.StartedAt;
         var chargeFrac = Math.Clamp(heldFor / action.MaxChargeTime, 0f, 1f);
 
-        var count = (int) Math.Max(action.MinProjectiles, Math.Round(chargeFrac) * action.MaxProjectiles);
+        var count = (int) Math.Max(action.MinProjectiles, Math.Round(chargeFrac * action.MaxProjectiles));
         if (ent.Comp.Empowered)
             count += action.EmpowerBonusProjectiles;
 
