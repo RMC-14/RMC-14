@@ -23,7 +23,7 @@
     cost: 100
 
 - type: entity
-  parent: ActionXenoBase
+  parent: ActionXenoLeap
   id: RMCActionXenoDespoilerCausticEmbrace
   name: Caustic Embrace (100)
   description: Leap toward the click with an acid splash. Empowered lets you strike a chosen target up to 5 tiles away and applies an acid DoT.
@@ -34,13 +34,9 @@
       state: caustic_embrace
     useDelay: 12
   - type: TargetAction
-    range: 5
     checkCanAccess: false
   - type: WorldTargetAction
-    event: !type:XenoDespoilerCausticEmbraceActionEvent
-  - type: XenoDespoilerCausticEmbraceAction
-  - type: XenoActionPlasma
-    cost: 100
+    event: !type:XenoLeapActionEvent
 
 - type: entity
   parent: ActionXenoBase

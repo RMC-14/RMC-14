@@ -26,10 +26,10 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (!TryComp<XenoDespoilerHypertensionComponent>(ent, out var hyper))
+        if (!TryComp(ent, out XenoDespoilerHypertensionComponent? hyper))
             return;
 
-        if (!TryComp<XenoDespoilerCatalyzeActionComponent>(args.Action, out var action))
+        if (!TryComp(args.Action, out XenoDespoilerCatalyzeActionComponent? action))
             return;
 
         if (!_hyper.TrySpendStacks((ent, hyper), action.HypertensionCost))
@@ -43,9 +43,7 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
 
         args.Handled = true;
 
-        ent.Comp.NextAbilityEmpowered = true;
-        ent.Comp.EmpowerExpiresAt = _timing.CurTime + action.BuffDuration;
-        Dirty(ent);
+        Empower(ent.AsNullable(), action.BuffDuration);
 
         var server = EnsureComp<XenoDespoilerVisualComponent>(ent);
         DespawnVisual((ent, server));
@@ -60,7 +58,7 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
 
     private void OnShutdown(Entity<XenoDespoilerComponent> ent, ref ComponentShutdown args)
     {
-        if (TryComp<XenoDespoilerVisualComponent>(ent, out var server))
+        if (TryComp(ent, out XenoDespoilerVisualComponent? server))
             DespawnVisual((ent, server));
     }
 
@@ -74,6 +72,46 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
 
         ent.Comp.CatalyzeVisual = null;
         Dirty(ent);
+    }
+
+    public bool IsEmpowered(Entity<XenoDespoilerComponent?> ent)
+    {
+        return Resolve(ent, ref ent.Comp, false) &&
+               ent.Comp.NextAbilityEmpowered &&
+               _timing.CurTime <= ent.Comp.EmpowerExpiresAt;
+    }
+
+    public bool Empower(Entity<XenoDespoilerComponent?> ent, TimeSpan duration)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        ent.Comp.NextAbilityEmpowered = true;
+        ent.Comp.EmpowerExpiresAt = _timing.CurTime + duration;
+        Dirty(ent);
+
+        var ev = new XenoDespoilerEmpoweredEvent();
+        RaiseLocalEvent(ent, ref ev);
+        return true;
+    }
+
+    public bool TakeEmpowerment(Entity<XenoDespoilerComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        var wasActive = IsEmpowered(ent);
+
+        if (!ent.Comp.NextAbilityEmpowered)
+            return wasActive;
+
+        ent.Comp.NextAbilityEmpowered = false;
+        Dirty(ent);
+
+        var ev = new XenoDespoilerUnempoweredEvent();
+        RaiseLocalEvent(ent, ref ev);
+
+        return wasActive;
     }
 
     public override void Update(float frameTime)

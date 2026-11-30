@@ -4,7 +4,6 @@ using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
-using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Systems;
@@ -91,7 +90,7 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
             if (hyper != null && hyper.Stacks >= ent.Comp.EnhanceStacksThreshold)
             {
                 if (!_userAcidedQuery.HasComp(hit))
-                    _xenoSpit.ApplyOrExtendAcid(hit, despoilerComp.Acid, despoilerComp.AcidDuration);
+                    _xenoSpit.ApplyOrExtendAcid(hit, despoilerComp.Acid);
 
                 if (_userAcidedQuery.TryComp(hit, out var acided))
                     _xenoSpit.ReduceNextMultiplierTime((hit, acided), TimeSpan.FromSeconds((hyper.Stacks - 2) * 5));

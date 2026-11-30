@@ -56,5 +56,5 @@ public sealed partial class XenoDespoilerAcidBarrageActionComponent : Component
     public SoundSpecifier? ChargeSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/acid_sizzle1.ogg");
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier? FireSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/alien_spitacid2.ogg");
+    public SoundSpecifier? FireSound = new SoundCollectionSpecifier("XenoSpitAcid");
 }

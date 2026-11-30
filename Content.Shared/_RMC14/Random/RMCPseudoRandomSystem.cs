@@ -1,5 +1,4 @@
-﻿using Robust.Shared.GameStates;
-using Robust.Shared.Timing;
+﻿using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Random;
 
@@ -28,5 +27,10 @@ public sealed partial class RMCPseudoRandomSystem : EntitySystem
     public Angle NextAngle(ref Xoroshiro64S xoroshiro, Angle minValue, Angle maxValue)
     {
         return NextFloat(ref xoroshiro) * (maxValue - minValue) + minValue;
+    }
+
+    public bool Prob(ref Xoroshiro64S xoroshiro, float chance)
+    {
+        return NextFloat(ref xoroshiro) < chance;
     }
 }

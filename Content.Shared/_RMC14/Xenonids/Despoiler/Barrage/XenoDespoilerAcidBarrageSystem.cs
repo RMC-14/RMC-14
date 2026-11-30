@@ -2,19 +2,15 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Emote;
-using Content.Shared._RMC14.Projectiles;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
-using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Projectile;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
-using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
-using Robust.Shared.Network;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -25,7 +21,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
     [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly XenoDespoilerCatalyzeFlagSystem _catalyze = default!;
+    [Dependency] private readonly XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
@@ -90,7 +86,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         var charging = EnsureComp<XenoDespoilerChargingBarrageComponent>(uid);
         charging.StartedAt = _timing.CurTime;
         charging.ExpiresAt = _timing.CurTime + action.MaxChargeTime;
-        charging.Empowered = _catalyze.IsEmpowered((uid, despoilerComp));
+        charging.Empowered = _despoilerCatalyze.IsEmpowered((uid, despoilerComp));
         charging.Target = msg.Target;
         charging.SpeedMultiplier = action.ChargingSpeedMultiplier;
         Dirty(uid, charging);
@@ -104,7 +100,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not { } uid)
             return;
 
-        if (!TryComp<XenoDespoilerComponent>(uid, out var comp))
+        if (!TryComp(uid, out XenoDespoilerComponent? comp))
             return;
 
         if (!_chargingQuery.TryComp(uid, out var charge))
@@ -125,7 +121,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         {
             FireVolley((uid, charge), action, coords);
             _actions.SetCooldown((actionEnt.Owner, null), action.PostFireCooldown);
-            _catalyze.TakeEmpowerment((uid, comp));
+            _despoilerCatalyze.TakeEmpowerment((uid, comp));
         }
 
         ResetBarrage(uid);

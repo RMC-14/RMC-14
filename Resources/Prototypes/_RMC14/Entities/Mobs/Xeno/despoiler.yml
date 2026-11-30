@@ -86,6 +86,12 @@
   - type: CMArmor
     xenoArmor: 25
     explosionArmor: 20
+  - type: XenoLeap
+    plasmaCost: 100
+    delay: 0
+    knockdownTime: 0
+    range: 1
+    moveDelayTime: 0
   - type: XenoDevour
   - type: XenoTailStab
     tailDamage:
@@ -106,6 +112,7 @@
     - types:
         Heat: 40
   - type: XenoDespoilerHypertension
+  - type: XenoDespoilerCausticEmbrace
   - type: Tackle
     chance: 0.25
     stunMin: 3

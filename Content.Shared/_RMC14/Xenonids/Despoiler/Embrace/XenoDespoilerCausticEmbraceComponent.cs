@@ -1,7 +1,7 @@
-using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
+﻿using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
+using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
-using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
@@ -9,7 +9,8 @@ using Robust.Shared.Spawners;
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Embrace;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class XenoDespoilerCausticEmbraceActionComponent : Component
+[Access(typeof(XenoDespoilerCausticEmbraceSystem))]
+public sealed partial class XenoDespoilerCausticEmbraceComponent : Component
 {
     [DataField, AutoNetworkedField]
     public int NormalRange = 1;
@@ -26,14 +27,14 @@ public sealed partial class XenoDespoilerCausticEmbraceActionComponent : Compone
     [DataField]
     public DamageSpecifier EmpoweredDamage = new()
     {
-        DamageDict = { ["Heat"] = 30 },
+        DamageDict = { ["Slash"] = 25 },
     };
 
     [DataField, AutoNetworkedField]
     public float LingeringAcidChance = 0.3f;
 
     [DataField, AutoNetworkedField]
-    public TimeSpan EmpoweredWeakenDuration = TimeSpan.FromSeconds(1);
+    public TimeSpan EmpoweredParalyzeDuration = TimeSpan.FromSeconds(1);
 
     [DataField, AutoNetworkedField]
     public float SplashScanSize = 3f;
@@ -46,4 +47,7 @@ public sealed partial class XenoDespoilerCausticEmbraceActionComponent : Compone
 
     [DataField, AutoNetworkedField]
     public ProtoId<EmotePrototype> Emote = "XenoRoar";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId<XenoAcidTypeComponent> Acid = "RMCWeakLingeringAcid";
 }

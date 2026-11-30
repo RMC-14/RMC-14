@@ -1,223 +1,131 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Emote;
-using Content.Shared._RMC14.Map;
+using Content.Shared._RMC14.Random;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
+using Content.Shared.Coordinates;
 using Content.Shared.Damage;
-using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Popups;
 using Content.Shared.Stunnable;
-using Robust.Shared.Audio.Systems;
-using Robust.Shared.Map;
-using Robust.Shared.Random;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Embrace;
 
 public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
 {
-    [Dependency] private readonly XenoDespoilerCatalyzeFlagSystem _catalyze = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
     [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
+    [Dependency] private readonly RMCPseudoRandomSystem _rmcPseudoRandom = default!;
     [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private readonly XenoLeapSystem _xenoLeap = default!;
     [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
 
-    private const float TileHalfExtent = 0.5f;
-
     private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
+
+    private readonly HashSet<Entity<MobStateComponent>> _hit = new();
 
     public override void Initialize()
     {
         _lingeringQuery = GetEntityQuery<XenoDespoilerLingeringAcidComponent>();
         _userAcidedQuery = GetEntityQuery<UserAcidedComponent>();
 
-        SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerCausticEmbraceActionEvent>(OnUse);
+        SubscribeLocalEvent<XenoDespoilerCausticEmbraceComponent, XenoLeapStoppedEvent>(OnLeapStopped);
+        SubscribeLocalEvent<XenoDespoilerCausticEmbraceComponent, XenoLeapHitEvent>(OnLeapHit);
+        SubscribeLocalEvent<XenoDespoilerCausticEmbraceComponent, XenoDespoilerEmpoweredEvent>(OnEmpowered);
+        SubscribeLocalEvent<XenoDespoilerCausticEmbraceComponent, XenoDespoilerUnempoweredEvent>(OnUnempowered);
     }
 
-    private void OnUse(Entity<XenoDespoilerComponent> ent, ref XenoDespoilerCausticEmbraceActionEvent args)
+    private void OnLeapStopped(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoLeapStoppedEvent args)
     {
-        if (args.Handled)
+        _rmcEmote.TryEmoteWithChat(ent, ent.Comp.Emote);
+    }
+
+    private void OnLeapHit(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoLeapHitEvent args)
+    {
+        var target = args.Hit;
+        if (_hive.FromSameHiveOrAlly(ent.Owner, target))
             return;
 
-        if (!TryComp(args.Action, out XenoDespoilerCausticEmbraceActionComponent? action))
-            return;
-
-        var ownerXform = Transform(ent);
-        var ownerMap = _xform.ToMapCoordinates(ownerXform.Coordinates);
-        var targetMap = _xform.ToMapCoordinates(args.Target);
-        if (ownerMap.MapId != targetMap.MapId)
-            return;
-
-        var approach = targetMap.Position - ownerMap.Position;
-        var dist = approach.Length();
-        if (dist < 0.01f)
-            return;
-
-        var step = SnapDirectionToTile(approach / dist);
-        if (step == Vector2.Zero)
-            return;
-
-        if (_catalyze.IsEmpowered(ent))
+        if (!_despoilerCatalyze.TakeEmpowerment(ent.Owner))
         {
-            if (!CanEmpoweredLunge(ent, action, args, dist, out var victim))
-                return;
-
-            if (!_rmcActions.TryUseAction(args))
-                return;
-
-            args.Handled = true;
-            ExecuteEmpoweredLunge(ent, action, victim.Value);
-            _catalyze.TakeEmpowerment(ent);
+            DamageAndSplash(ent);
             return;
         }
 
-        var landing = ownerXform.Coordinates.Offset(step);
-        if (!_rmcActions.TryUseAction(args))
-            return;
+        _damageable.TryChangeDamage(target, ent.Comp.EmpoweredDamage, ignoreResistances: false, origin: ent);
 
-        args.Handled = true;
-        _rmcEmote.TryEmoteWithChat(ent, action.Emote);
-        SpawnSplashAroundExceptBack(ent, action, landing, step);
+        if (!_userAcidedQuery.HasComp(target))
+            _xenoSpit.ApplyOrExtendAcid(target, ent.Comp.Acid);
+
+        _xenoSpit.EnhanceAcid(target, 2);
+        _xenoSpit.EnhanceAcid(target, 3);
+
+        _stun.TryParalyze(target, ent.Comp.EmpoweredParalyzeDuration, true);
     }
 
-    private static Vector2 SnapDirectionToTile(Vector2 dir)
+    private void OnEmpowered(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoDespoilerEmpoweredEvent args)
     {
-        return new Vector2(Math.Sign(MathF.Round(dir.X)), Math.Sign(MathF.Round(dir.Y)));
+        _xenoLeap.SetRange(ent.Owner, ent.Comp.EmpoweredRange);
     }
 
-    private void SpawnSplashAroundExceptBack(EntityUid caster,
-        XenoDespoilerCausticEmbraceActionComponent action,
-        EntityCoordinates center,
-        Vector2 forward)
+    private void OnUnempowered(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoDespoilerUnempoweredEvent args)
     {
-        var backX = -(int)forward.X;
-        var backY = -(int)forward.Y;
+        _xenoLeap.SetRange(ent.Owner, ent.Comp.NormalRange);
+    }
 
-        var centerMap = _xform.ToMapCoordinates(center);
-        var hits = _lookup.GetEntitiesIntersecting(centerMap.MapId,
-            Box2.CenteredAround(centerMap.Position, new Vector2(action.SplashScanSize, action.SplashScanSize)));
+    private void DamageAndSplash(Entity<XenoDespoilerCausticEmbraceComponent> xeno)
+    {
+        var center = _xform.GetMoverCoordinates(xeno.Owner);
 
+        _hit.Clear();
+        _lookup.GetEntitiesInRange(xeno.Owner.ToCoordinates(), 1.5f, _hit);
+        foreach (var ent in _hit)
+        {
+            if (!IsValidVictim(ent, xeno))
+                continue;
+
+            _damageable.TryChangeDamage(ent, xeno.Comp.SplashDamage, origin: xeno);
+        }
+
+        var xoroshiro = _rmcPseudoRandom.GetXoroshiro64S(xeno);
         for (var dx = -1; dx <= 1; dx++)
         {
             for (var dy = -1; dy <= 1; dy++)
             {
                 if (dx == 0 && dy == 0)
                     continue;
-                if (dx == backX && dy == backY)
-                    continue;
 
                 var tile = center.Offset(new Vector2(dx, dy));
-                var tileMap = _xform.ToMapCoordinates(tile);
+                var telegraph = PredictedSpawnAtPosition(xeno.Comp.TelegraphProto, tile);
+                _hive.SetSameHive(xeno.Owner, telegraph);
 
-                var telegraph = PredictedSpawnAtPosition(action.TelegraphProto, tile);
-                _hive.SetSameHive(caster, telegraph);
+                if (!_rmcPseudoRandom.Prob(ref xoroshiro, xeno.Comp.LingeringAcidChance))
+                    continue;
 
-                foreach (var ent in hits)
-                {
-                    if (!IsValidVictim(ent, caster))
-                        continue;
+                var puddle = PredictedSpawnAtPosition(xeno.Comp.LingeringAcidProto, tile);
+                _hive.SetSameHive(xeno.Owner, puddle);
 
-                    var entPos = _xform.ToMapCoordinates(Transform(ent).Coordinates).Position;
-                    if (Math.Abs(entPos.X - tileMap.Position.X) > TileHalfExtent)
-                        continue;
+                if (!_lingeringQuery.TryComp(puddle, out var puddleComp))
+                    continue;
 
-                    if (Math.Abs(entPos.Y - tileMap.Position.Y) > TileHalfExtent)
-                        continue;
-
-                    _damageable.TryChangeDamage(ent, action.SplashDamage, ignoreResistances: false, origin: caster);
-                }
-
-                if (_random.Prob(action.LingeringAcidChance))
-                {
-                    var puddle = PredictedSpawnAtPosition(action.LingeringAcidProto, tile);
-                    _hive.SetSameHive(caster, puddle);
-
-                    if (!_lingeringQuery.TryComp(puddle, out var puddleComp))
-                        continue;
-
-                    puddleComp.Caster = caster;
-                    Dirty(puddle, puddleComp);
-                }
+                puddleComp.Caster = xeno;
+                Dirty(puddle, puddleComp);
             }
         }
-    }
-
-    private bool CanEmpoweredLunge(EntityUid uid,
-        XenoDespoilerCausticEmbraceActionComponent action,
-        XenoDespoilerCausticEmbraceActionEvent args,
-        float dist,
-        [NotNullWhen(true)] out EntityUid? victim)
-    {
-        victim = null;
-        if (dist > action.EmpoweredRange)
-        {
-            _popup.PopupClient(Loc.GetString("rmc-despoiler-pounce-out-of-range"), uid, uid);
-            return false;
-        }
-
-        victim = FindEmpoweredVictim(uid, args);
-        if (victim == null)
-        {
-            _popup.PopupClient(Loc.GetString("rmc-despoiler-caustic-no-target"), uid, uid);
-            return false;
-        }
-
-        return true;
-    }
-
-    private void ExecuteEmpoweredLunge(Entity<XenoDespoilerComponent> ent,
-        XenoDespoilerCausticEmbraceActionComponent action,
-        EntityUid victim)
-    {
-        _xform.SetCoordinates(ent, Transform(victim).Coordinates);
-
-        _rmcEmote.TryEmoteWithChat(ent, action.Emote);
-
-        _damageable.TryChangeDamage(victim, action.EmpoweredDamage, ignoreResistances: false, origin: ent);
-
-        if (!_userAcidedQuery.HasComp(victim))
-            _xenoSpit.ApplyOrExtendAcid(victim, ent.Comp.Acid, ent.Comp.AcidDuration);
-
-        _xenoSpit.EnhanceAcid(victim, 2);
-        _xenoSpit.EnhanceAcid(victim, 3);
-
-        _stun.TryParalyze(victim, action.EmpoweredWeakenDuration, true);
-    }
-
-    private EntityUid? FindEmpoweredVictim(EntityUid caster, XenoDespoilerCausticEmbraceActionEvent args)
-    {
-        if (args.Entity is { } target && IsValidVictim(target, caster))
-            return target;
-
-        var landingMap = _xform.ToMapCoordinates(args.Target);
-        foreach (var ent in _lookup.GetEntitiesIntersecting(landingMap.MapId,
-                     Box2.CenteredAround(landingMap.Position, new Vector2(1f, 1f))))
-        {
-            if (IsValidVictim(ent, caster))
-                return ent;
-        }
-
-        return null;
     }
 
     private bool IsValidVictim(EntityUid victim, EntityUid caster)
     {
         return victim != caster &&
                HasComp<MobStateComponent>(victim) &&
-               !HasComp<XenoComponent>(victim);
+               !_hive.FromSameHiveOrAlly(caster, victim);
     }
 }

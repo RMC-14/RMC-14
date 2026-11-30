@@ -1,10 +1,9 @@
 using System.Numerics;
 using Content.Shared._RMC14.Actions;
-using Content.Shared._RMC14.Xenonids.Hive;
-using Content.Shared._RMC14.Xenonids.Despoiler;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Despoiler.Spray;
+using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
 using Content.Shared.Mobs;
@@ -18,13 +17,13 @@ namespace Content.Shared._RMC14.Xenonids.Despoiler.OozingWounds;
 
 public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly MobThresholdSystem _mobThresholds = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private readonly XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
     [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly XenoDespoilerCatalyzeFlagSystem _catalyze = default!;
+    [Dependency] private readonly MobThresholdSystem _mobThresholds = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     private EntityQuery<XenoDespoilerAcidSprayComponent> _sprayQuery;
     private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
@@ -42,13 +41,13 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (!TryComp<XenoDespoilerOozingWoundsActionComponent>(args.Action, out var action))
+        if (!TryComp(args.Action, out XenoDespoilerOozingWoundsActionComponent? action))
             return;
 
         if (!_rmcActions.TryUseAction(args))
             return;
 
-        var empowered = _catalyze.TakeEmpowerment(ent);
+        var empowered = _despoilerCatalyze.TakeEmpowerment(ent.AsNullable());
 
         var severity = ComputeSeverity(ent, action);
         var radius = action.BaseRadius + severity;
@@ -98,7 +97,7 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
 
     private int ComputeSeverity(EntityUid uid, XenoDespoilerOozingWoundsActionComponent action)
     {
-        if (!TryComp<DamageableComponent>(uid, out var dmg))
+        if (!TryComp(uid, out DamageableComponent? dmg))
             return 0;
 
         if (!_mobThresholds.TryGetThresholdForState(uid, MobState.Dead, out var deadThreshold) ||

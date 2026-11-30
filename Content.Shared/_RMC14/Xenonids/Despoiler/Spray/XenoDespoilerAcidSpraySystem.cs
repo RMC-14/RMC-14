@@ -46,7 +46,7 @@ public sealed class XenoDespoilerAcidSpraySystem : EntitySystem
             TryComp(despoiler, out XenoDespoilerComponent? despoilerComp))
         {
             if (!_userAcidedQuery.HasComp(target))
-                _xenoSpit.ApplyOrExtendAcid(target, despoilerComp.Acid, despoilerComp.AcidDuration);
+                _xenoSpit.ApplyOrExtendAcid(target, despoilerComp.Acid);
 
             if (ent.Comp.EnhancesAcid && _userAcidedQuery.TryComp(target, out var acided))
                 _xenoSpit.EnhanceAcid((target, acided), 2);

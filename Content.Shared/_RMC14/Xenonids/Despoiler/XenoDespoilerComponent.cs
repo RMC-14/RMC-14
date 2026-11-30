@@ -13,14 +13,11 @@ public sealed partial class XenoDespoilerComponent : Component
     public bool NextAbilityEmpowered;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
-    public TimeSpan EmpowerExpiresAt;
+    public TimeSpan? EmpowerExpiresAt;
 
     [DataField]
     public List<DamageSpecifier> FinishingStabBonusByTier = new();
 
     [DataField, AutoNetworkedField]
     public EntProtoId<XenoAcidTypeComponent> Acid = "RMCWeakLingeringAcid";
-
-    [DataField, AutoNetworkedField]
-    public TimeSpan AcidDuration = TimeSpan.FromSeconds(12);
 }
