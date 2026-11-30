@@ -11,11 +11,28 @@ public sealed class TacticalMapReplayHeaderEvent(int requestId, List<TacticalMap
 }
 
 [Serializable, NetSerializable]
-public sealed class TacticalMapReplayChunkEvent(int requestId, int mapIndex, List<TacticalMapReplayFrame> frames) : EntityEventArgs
+public sealed class TacticalMapReplayChunkEvent(
+    int requestId,
+    int mapIndex,
+    List<TacticalMapReplayFrame> frames,
+    List<TacticalMapReplayCanvas> canvases) : EntityEventArgs
 {
     public readonly int RequestId = requestId;
     public readonly int MapIndex = mapIndex;
     public readonly List<TacticalMapReplayFrame> Frames = frames;
+    public readonly List<TacticalMapReplayCanvas> Canvases = canvases;
+}
+
+[Serializable, NetSerializable]
+public sealed class TacticalMapReplayAckEvent(int requestId) : EntityEventArgs
+{
+    public readonly int RequestId = requestId;
+}
+
+[Serializable, NetSerializable]
+public sealed class TacticalMapReplayCancelEvent(int requestId) : EntityEventArgs
+{
+    public readonly int RequestId = requestId;
 }
 
 [Serializable, NetSerializable]
@@ -24,15 +41,15 @@ public sealed class TacticalMapReplayMap(
     string name,
     List<TacticalMapReplayChannel> channels,
     List<SpriteSpecifier.Rsi> icons,
-    List<TacticalMapReplayCanvas> canvases,
-    int frameCount)
+    int frameCount,
+    int canvasCount)
 {
     public readonly NetEntity Map = map;
     public readonly string Name = name;
     public readonly List<TacticalMapReplayChannel> Channels = channels;
     public readonly List<SpriteSpecifier.Rsi> Icons = icons;
-    public readonly List<TacticalMapReplayCanvas> Canvases = canvases;
     public readonly int FrameCount = frameCount;
+    public readonly int CanvasCount = canvasCount;
 }
 
 [Serializable, NetSerializable]

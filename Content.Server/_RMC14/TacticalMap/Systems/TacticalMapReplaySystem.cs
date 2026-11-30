@@ -9,6 +9,7 @@ using Content.Shared.GameTicking;
 using Robust.Shared.Configuration;
 using Robust.Shared.CPUJob.JobQueues;
 using Robust.Shared.CPUJob.JobQueues.Queues;
+using Robust.Shared.Enums;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -22,8 +23,14 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     [Dependency] private readonly GameTicker _gameTicker = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
-    private const int FramesPerChunk = 40;
     private const double SampleJobTime = 0.001;
+
+    // estimations
+    private const int FrameBytes = 8;
+    private const int BlipBytes = 16;
+    private const int StrokeBytes = 24;
+    private const int PointBytes = 8;
+    private const int LabelBytes = 32;
 
     // frames store indices into the channel and icon tables to stay small
     private sealed class Recording
@@ -97,8 +104,23 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         }
     }
 
+    // recordings only ever grow, so counts taken at the request keep newer frames out of the transfer
+    private readonly record struct TransferMap(int Index, Recording Recording, int FrameCount, int CanvasCount);
+
+    private sealed class Transfer(ICommonSession session, int requestId)
+    {
+        public readonly ICommonSession Session = session;
+        public readonly int RequestId = requestId;
+        public readonly Queue<TransferMap> Maps = new();
+        public int FrameIndex;
+        public int CanvasIndex;
+        public int InFlight;
+    }
+
     private readonly Dictionary<EntityUid, Recording> _recordings = new();
     private readonly Dictionary<ICommonSession, TimeSpan> _nextRequest = new();
+    private readonly Dictionary<ICommonSession, Transfer> _transfers = new();
+    private readonly Queue<Transfer> _transferQueue = new();
     private readonly JobQueue _sampleQueue = new(SampleJobTime);
     private CancellationTokenSource _sampleCancel = new();
     private SampleJob? _sampleJob;
@@ -106,15 +128,23 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     private TimeSpan _sampleEvery;
     private TimeSpan _requestCooldown;
     private TimeSpan _nextSample;
+    private int _chunkBytes;
+    private int _chunksInFlight;
+    private int _chunksPerTick;
     private int _nextRequestId;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        SubscribeNetworkEvent<TacticalMapReplayAckEvent>(OnAck);
+        SubscribeNetworkEvent<TacticalMapReplayCancelEvent>(OnCancel);
 
         Subs.CVar(_config, RMCCVars.RMCTacticalMapReplayPublicAfterRound, v => _publicAfterRound = v, true);
         Subs.CVar(_config, RMCCVars.RMCTacticalMapReplaySampleSeconds, v => _sampleEvery = TimeSpan.FromSeconds(v), true);
         Subs.CVar(_config, RMCCVars.RMCTacticalMapReplayRequestCooldownSeconds, v => _requestCooldown = TimeSpan.FromSeconds(v), true);
+        Subs.CVar(_config, RMCCVars.RMCTacticalMapReplayChunkBytes, v => _chunkBytes = v, true);
+        Subs.CVar(_config, RMCCVars.RMCTacticalMapReplayChunksInFlight, v => _chunksInFlight = v, true);
+        Subs.CVar(_config, RMCCVars.RMCTacticalMapReplayChunksPerTick, v => _chunksPerTick = v, true);
     }
 
     public override void Shutdown()
@@ -129,7 +159,21 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         _sampleJob = null;
         _recordings.Clear();
         _nextRequest.Clear();
+        _transfers.Clear();
+        _transferQueue.Clear();
         _nextSample = TimeSpan.Zero;
+    }
+
+    private void OnAck(TacticalMapReplayAckEvent ev, EntitySessionEventArgs args)
+    {
+        if (_transfers.TryGetValue(args.SenderSession, out var transfer) && transfer.RequestId == ev.RequestId)
+            transfer.InFlight = Math.Max(0, transfer.InFlight - 1);
+    }
+
+    private void OnCancel(TacticalMapReplayCancelEvent ev, EntitySessionEventArgs args)
+    {
+        if (_transfers.TryGetValue(args.SenderSession, out var transfer) && transfer.RequestId == ev.RequestId)
+            _transfers.Remove(args.SenderSession);
     }
 
     public override void Update(float frameTime)
@@ -143,6 +187,7 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         }
 
         _sampleQueue.Process();
+        UpdateTransfers();
     }
 
     private List<EntityUid> GetMaps()
@@ -221,8 +266,8 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     private void SendReplay(ICommonSession session, string? mapName)
     {
         var requestId = ++_nextRequestId;
+        var transfer = new Transfer(session, requestId);
         var maps = new List<TacticalMapReplayMap>();
-        var recordings = new List<Recording>();
         foreach (var (mapId, recording) in _recordings)
         {
             if (!string.IsNullOrWhiteSpace(mapName) &&
@@ -231,29 +276,110 @@ public sealed class TacticalMapReplaySystem : EntitySystem
                 continue;
             }
 
+            var frameCount = recording.Frames.Count;
+            var canvasCount = recording.Canvases.Count;
+            if (frameCount > 0 || canvasCount > 0)
+                transfer.Maps.Enqueue(new TransferMap(maps.Count, recording, frameCount, canvasCount));
+
             maps.Add(new TacticalMapReplayMap(
                 GetNetEntity(mapId),
                 recording.Name,
                 new List<TacticalMapReplayChannel>(recording.Channels),
                 new List<SpriteSpecifier.Rsi>(recording.Icons),
-                new List<TacticalMapReplayCanvas>(recording.Canvases),
-                recording.Frames.Count));
-            recordings.Add(recording);
+                frameCount,
+                canvasCount));
         }
 
         RaiseNetworkEvent(new TacticalMapReplayHeaderEvent(requestId, maps), session);
 
-        // frames go out in chunks so a long round isnt one huge message
+        // replaces any transfer still going to this session
+        _transfers[session] = transfer;
+        _transferQueue.Enqueue(transfer);
+    }
 
-        for (var mapIndex = 0; mapIndex < recordings.Count; mapIndex++)
+    private void UpdateTransfers()
+    {
+        var budget = _chunksPerTick;
+        for (var i = _transferQueue.Count; i > 0 && budget > 0; i--)
         {
-            var frames = recordings[mapIndex].Frames;
-            for (var start = 0; start < frames.Count; start += FramesPerChunk)
+            var transfer = _transferQueue.Dequeue();
+            if (!_transfers.TryGetValue(transfer.Session, out var current) || current != transfer)
+                continue;
+
+            if (transfer.Maps.Count == 0 || transfer.Session.Status == SessionStatus.Disconnected)
             {
-                var count = Math.Min(FramesPerChunk, frames.Count - start);
-                RaiseNetworkEvent(new TacticalMapReplayChunkEvent(requestId, mapIndex, frames.GetRange(start, count)), session);
+                _transfers.Remove(transfer.Session);
+                continue;
             }
+
+            if (transfer.InFlight < Math.Max(1, _chunksInFlight))
+            {
+                SendChunk(transfer);
+                budget--;
+            }
+
+            _transferQueue.Enqueue(transfer);
         }
+    }
+
+    private void SendChunk(Transfer transfer)
+    {
+        var map = transfer.Maps.Peek();
+        var recording = map.Recording;
+        var frames = new List<TacticalMapReplayFrame>();
+        var canvases = new List<TacticalMapReplayCanvas>();
+        var size = 0;
+        var done = false;
+
+        // frames & canvases go out in time order so whats arrived so far can already be played
+        do
+        {
+            var hasFrame = transfer.FrameIndex < map.FrameCount;
+            var hasCanvas = transfer.CanvasIndex < map.CanvasCount;
+            if (hasCanvas &&
+                (!hasFrame || recording.Canvases[transfer.CanvasIndex].Time <= recording.Frames[transfer.FrameIndex].Time))
+            {
+                var canvas = recording.Canvases[transfer.CanvasIndex++];
+                canvases.Add(canvas);
+                size += EstimateSize(canvas);
+            }
+            else if (hasFrame)
+            {
+                var frame = recording.Frames[transfer.FrameIndex++];
+                frames.Add(frame);
+                size += FrameBytes + frame.Blips.Count * BlipBytes;
+            }
+            else
+            {
+                done = true;
+            }
+        } while (!done && size < _chunkBytes);
+
+        transfer.InFlight++;
+        RaiseNetworkEvent(new TacticalMapReplayChunkEvent(transfer.RequestId, map.Index, frames, canvases), transfer.Session);
+
+        if (transfer.FrameIndex < map.FrameCount || transfer.CanvasIndex < map.CanvasCount)
+            return;
+
+        transfer.Maps.Dequeue();
+        transfer.FrameIndex = 0;
+        transfer.CanvasIndex = 0;
+    }
+
+    private static int EstimateSize(TacticalMapReplayCanvas canvas)
+    {
+        var size = FrameBytes;
+        foreach (var stroke in canvas.Strokes)
+        {
+            size += StrokeBytes + stroke.Points.Count * PointBytes;
+        }
+
+        foreach (var label in canvas.Labels.Values)
+        {
+            size += LabelBytes + label.Text.Length;
+        }
+
+        return size;
     }
 
     private Recording GetRecording(EntityUid map, TacticalMapComponent mapComp)

@@ -21,6 +21,7 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
 
     private readonly List<TacticalMapReplayMap> _maps = new();
     private readonly List<List<TacticalMapReplayFrame>> _frames = new();
+    private readonly List<List<TacticalMapReplayCanvas>> _canvases = new();
     private readonly HashSet<int> _hiddenChannels = new();
     private readonly HashSet<int> _seenEntities = new();
     private readonly Dictionary<int, TacticalMapReplayCanvas> _latestCanvases = new();
@@ -35,6 +36,8 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
     private int _shownFrame = -2;
     private int _shownCanvases = -1;
     private bool _dirty;
+    private int _received;
+    private int _expected;
 
     public TacticalMapReplayWindow()
     {
@@ -47,7 +50,7 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
         if (Children.FirstOrDefault(child => child.StyleClasses.Contains(StyleClassWindowPanel)) is { } panel)
             RemoveChild(panel);
 
-        HeaderTitle.Text = "TACTICAL MAP REPLAY";
+        UpdateTitle();
         HeaderCloseButton.OnPressed += _ => Close();
         TacticalMapStyle.ApplyTheme(this, TacticalMapTheme.Marine);
         TacticalMapStyle.StyleSlider(Timeline, TacticalMapTheme.Marine);
@@ -90,10 +93,17 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
         _maps.Clear();
         _maps.AddRange(maps);
         _frames.Clear();
+        _canvases.Clear();
+        _received = 0;
+        _expected = 0;
         foreach (var map in _maps)
         {
             _frames.Add(new List<TacticalMapReplayFrame>(map.FrameCount));
+            _canvases.Add(new List<TacticalMapReplayCanvas>(map.CanvasCount));
+            _expected += map.FrameCount + map.CanvasCount;
         }
+
+        UpdateTitle();
 
         MapSelect.Clear();
         for (var i = 0; i < _maps.Count; i++)
@@ -106,12 +116,15 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
         SelectMap(_maps.Count > 0 ? 0 : -1);
     }
 
-    public void AddFrames(int mapIndex, List<TacticalMapReplayFrame> frames)
+    public void AddChunk(int mapIndex, List<TacticalMapReplayFrame> frames, List<TacticalMapReplayCanvas> canvases)
     {
         if (mapIndex < 0 || mapIndex >= _frames.Count)
             return;
 
         _frames[mapIndex].AddRange(frames);
+        _canvases[mapIndex].AddRange(canvases);
+        _received += frames.Count + canvases.Count;
+        UpdateTitle();
         if (mapIndex != _mapIndex)
             return;
 
@@ -199,10 +212,11 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
             end = frames[^1].Time;
         }
 
-        foreach (var canvas in _maps[_mapIndex].Canvases)
+        var canvases = _canvases[_mapIndex];
+        if (canvases.Count > 0)
         {
-            start = MathF.Min(start, canvas.Time);
-            end = MathF.Max(end, canvas.Time);
+            start = MathF.Min(start, canvases[0].Time);
+            end = MathF.Max(end, canvases[^1].Time);
         }
 
         if (start > end)
@@ -230,8 +244,13 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
             if (_time >= _end)
             {
                 _time = _end;
-                _playing = false;
-                UpdateControls();
+
+                // keeps playing as the rest comes in
+                if (_received >= _expected)
+                {
+                    _playing = false;
+                    UpdateControls();
+                }
             }
 
             Timeline.SetValueWithoutEvent(_time - _start);
@@ -275,7 +294,7 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
 
     private int CountCanvases(float time)
     {
-        var canvases = _maps[_mapIndex].Canvases;
+        var canvases = _canvases[_mapIndex];
         var low = 0;
         var high = canvases.Count - 1;
         var count = 0;
@@ -334,7 +353,7 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
         _latestCanvases.Clear();
         for (var i = 0; i < canvasCount; i++)
         {
-            var canvas = map.Canvases[i];
+            var canvas = _canvases[_mapIndex][i];
             _latestCanvases[canvas.Channel] = canvas;
         }
 
@@ -357,6 +376,13 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
 
         _layers.Sort(static (a, b) => a.SortOrder.CompareTo(b.SortOrder));
         Map.SetLayers(_layers);
+    }
+
+    private void UpdateTitle()
+    {
+        HeaderTitle.Text = _received < _expected
+            ? $"TACTICAL MAP REPLAY (LOADING {100 * (long) _received / _expected}%)"
+            : "TACTICAL MAP REPLAY";
     }
 
     private void UpdateControls()

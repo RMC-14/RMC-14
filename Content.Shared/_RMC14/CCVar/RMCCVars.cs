@@ -231,7 +231,16 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.tactical_map_replay_sample_seconds", 5f, CVar.SERVER | CVar.SERVERONLY);
 
     public static readonly CVarDef<float> RMCTacticalMapReplayRequestCooldownSeconds =
-        CVarDef.Create("rmc.tactical_map_replay_request_cooldown_seconds", 30f, CVar.SERVER | CVar.SERVERONLY);
+        CVarDef.Create("rmc.tactical_map_replay_request_cooldown_seconds", 60f, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> RMCTacticalMapReplayChunkBytes =
+        CVarDef.Create("rmc.tactical_map_replay_chunk_bytes", 16384, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> RMCTacticalMapReplayChunksInFlight =
+        CVarDef.Create("rmc.tactical_map_replay_chunks_in_flight", 2, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> RMCTacticalMapReplayChunksPerTick =
+        CVarDef.Create("rmc.tactical_map_replay_chunks_per_tick", 16, CVar.SERVER | CVar.SERVERONLY);
 
     public static readonly CVarDef<float> RMCTacticalMapBlipSize =
         CVarDef.Create("rmc.tactical_map_blip_size", 0.9f, CVar.CLIENTONLY | CVar.ARCHIVE);

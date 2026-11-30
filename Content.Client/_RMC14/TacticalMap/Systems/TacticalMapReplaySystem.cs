@@ -41,7 +41,8 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         if (ev.RequestId != _requestId || _window == null || _window.Disposed)
             return;
 
-        _window.AddFrames(ev.MapIndex, ev.Frames);
+        _window.AddChunk(ev.MapIndex, ev.Frames, ev.Canvases);
+        RaiseNetworkEvent(new TacticalMapReplayAckEvent(ev.RequestId));
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
@@ -53,6 +54,9 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     {
         _window?.Orphan();
         _window = null;
+        if (_requestId != -1)
+            RaiseNetworkEvent(new TacticalMapReplayCancelEvent(_requestId));
+
         _requestId = -1;
     }
 
