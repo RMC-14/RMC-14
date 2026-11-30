@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added a van to the Rocinante insert
-    type: Add
-  id: 3509
-  time: '2026-07-13T19:47:03.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10255
-- author: BarteG44
-  changes:
   - message: Added a van to lv624
     type: Add
   id: 3510
@@ -4406,5 +4399,13 @@
   id: 4008
   time: '2026-11-30T21:57:30.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11310
+- author: ShepardToTheStars
+  changes:
+  - message: Intel documents and items now properly spawn inside filing cabinets instead
+      of outside.
+    type: Fix
+  id: 4009
+  time: '2026-11-30T22:02:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11306
 Name: RMC14
 Order: -1
