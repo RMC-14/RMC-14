@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added a van to the shivas clf raid insert
-    type: Add
-  id: 3501
-  time: '2026-07-13T19:42:04.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10265
-- author: BarteG44
-  changes:
   - message: Added a van to the Trijent CLF pods insert
     type: Add
   id: 3502
@@ -4397,5 +4390,15 @@
   id: 4000
   time: '2026-11-30T05:42:56.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11286
+- author: Vermidia
+  changes:
+  - message: Fixed helmet functional limited slots whitelist. Cassette tapes + pouches
+      now use up cosmetic slots, most packaged snacks use a functional slot except
+      a few, and you can now fit cards, card hands, and decks into cosmetic slots.
+      Single flares, droppers, slices, bars use up functional slots now.
+    type: Fix
+  id: 4001
+  time: '2026-11-30T05:45:16.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11281
 Name: RMC14
 Order: -1
