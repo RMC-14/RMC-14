@@ -682,7 +682,7 @@
 - type: entity
   parent: RMCArmoredUniformBase
   id: RMCJumpsuitContractor
-  name: AEGIS perations uniform
+  name: AEGIS operations uniform
   description: Standard-issue uniform for AEGIS operators in the field. They have shards of light Kevlar to help protect against stabbing weapons and bullets.
   components:
   - type: Sprite
