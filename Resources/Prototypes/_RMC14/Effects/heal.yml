@@ -41,7 +41,6 @@
       color: "#1EC5FFE6"
     - state: heal_overlay
       color: "#1EC5FF80"
-    state: busy_medical
 
 - type: entity
   parent: RMCEffectHeal
