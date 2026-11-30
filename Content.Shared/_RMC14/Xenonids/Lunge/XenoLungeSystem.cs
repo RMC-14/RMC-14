@@ -173,7 +173,7 @@ public sealed class XenoLungeSystem : EntitySystem
         Dirty(xeno);
 
         _rmcObstacleSlamming.MakeImmune(xeno, 0.5f);
-        _throwing.TryThrow(xeno, diff, 30, animated: false);
+        _throwing.TryThrow(xeno, diff, 30, animated: false, compensateFriction: true);
 
         if (!_physicsQuery.TryGetComponent(xeno, out var physics))
             return;
@@ -219,13 +219,9 @@ public sealed class XenoLungeSystem : EntitySystem
 
     private void OnXenoLungePreventCollision(Entity<XenoActiveLungeComponent> xeno, ref PreventCollideEvent args)
     {
-        if (!TryComp(args.OtherEntity, out BarbedComponent? barbed) || !barbed.IsBarbed || HasComp<MobStateComponent>(args.OtherEntity))
+        if (!TryComp(args.OtherEntity, out BarbedComponent? barbed) || !barbed.IsBarbed || HasComp<XenoComponent>(args.OtherEntity))
             args.Cancelled = true;
-
-        if (args.Cancelled || !HasComp<BarricadeComponent>(args.OtherEntity))
-        {
-            return;
-        }
+        return;
     }
 
     private void OnXenoLungeLand(Entity<XenoActiveLungeComponent> ent, ref LandEvent args)
