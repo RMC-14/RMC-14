@@ -8,6 +8,7 @@ using Robust.Client.Player;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
+using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Xenonids.Despoiler;
 
@@ -19,10 +20,14 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
     [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly MapSystem _map = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
 
     private EntityQuery<XenoDespoilerArmedBarrageComponent> _armedQuery;
     private EntityQuery<XenoDespoilerChargingBarrageComponent> _chargingQuery;
+
+    private Queue<(TimeSpan Time, XenoDespoilerBarrageStartChargeRequest Request)> _startChargeRequests = [];
+    private Queue<(TimeSpan Time, XenoDespoilerBarrageFireRequest Request)> _fireRequests = [];
 
     public override void Initialize()
     {
@@ -55,7 +60,7 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
             if (!TryGetCursorCoords(out var coords))
                 return false;
 
-            RaisePredictiveEvent(new XenoDespoilerBarrageStartChargeRequest(GetNetCoordinates(coords)));
+            _startChargeRequests.Enqueue((_timing.CurTime, new XenoDespoilerBarrageStartChargeRequest(GetNetCoordinates(coords))));
             return true;
         }
 
@@ -67,7 +72,7 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
             if (!TryGetCursorCoords(out var coords))
                 return false;
 
-            RaisePredictiveEvent(new XenoDespoilerBarrageFireRequest(GetNetCoordinates(coords)));
+            _fireRequests.Enqueue((_timing.CurTime, new XenoDespoilerBarrageFireRequest(GetNetCoordinates(coords))));
             return true;
         }
 
@@ -89,5 +94,27 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
 
         coords = _transform.ToCoordinates(grid, mousePos);
         return true;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (!_timing.IsFirstTimePredicted)
+            return;
+
+        // Try to process input events in the same order they were given
+        while (_fireRequests.Count > 0 || _startChargeRequests.Count > 0)
+        {
+            var processFireRequest = (
+                _startChargeRequests.Count == 0
+                || _fireRequests.Count > 0 && _fireRequests.Peek().Time <= _startChargeRequests.Peek().Time
+                );
+
+            if (processFireRequest)
+                RaisePredictiveEvent(_fireRequests.Dequeue().Request);
+            else
+                RaisePredictiveEvent(_startChargeRequests.Dequeue().Request);
+        }
     }
 }

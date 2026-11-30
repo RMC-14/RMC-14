@@ -28,11 +28,14 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
     [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
+    [Dependency] private readonly SharedTransformSystem _xform = default!;
 
     private EntityQuery<XenoDespoilerComponent> _despoilerQuery;
     private EntityQuery<XenoDespoilerArmedBarrageComponent> _armedQuery;
     private EntityQuery<XenoDespoilerChargingBarrageComponent> _chargingQuery;
     private EntityQuery<XenoDespoilerAcidBarrageProjectileComponent> _projectileQuery;
+
+    private bool _logPrediction = false;
 
     public override void Initialize()
     {
@@ -192,6 +195,23 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
             var scaleFactor = action.MinProjectileScale + (float)_random.NextDouble() * scaleSpan;
             projComp.Scale = new Vector2(scaleFactor, scaleFactor);
             Dirty(projectile, projComp);
+
+            if (_logPrediction)
+            {
+                var projData = CompOrNull<XenoProjectileShotComponent>(projectile);
+                var rangeData = CompOrNull<ProjectileMaxRangeComponent>(projectile);
+                Log.Debug($"""
+                    Acid Barrage Shot.
+                      Shooter:  {ent}
+                      ShotId:   {projData?.Id}
+                      InSim?    {_timing.InSimulation}
+                      CurTick:  {_timing.CurTick}
+                      ShotTick: {projData?.ShotAtTick}
+                      Angle:    {_xform.GetWorldRotation(projectile).Degrees}
+                      Range:    {rangeData?.Max}
+                      Scale:    {projComp?.Scale.X}
+                    """);
+            }
         }
 
         _rmcEmote.TryEmoteWithChat(ent, ent.Comp.Emote);
