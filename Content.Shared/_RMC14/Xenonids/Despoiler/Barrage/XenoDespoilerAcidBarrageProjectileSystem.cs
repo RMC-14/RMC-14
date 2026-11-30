@@ -1,7 +1,6 @@
-using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Map;
-using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
+using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Coordinates;
@@ -9,7 +8,6 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Projectiles;
 using Robust.Shared.Network;
-using Robust.Shared.Random;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
 
@@ -61,7 +59,7 @@ public sealed class XenoDespoilerAcidBarrageProjectileSystem : EntitySystem
             if (nearby.Owner == args.Target)
                 continue;
 
-            if (_hive.FromSameHiveOrAlly(ent.Owner, args.Target))
+            if (_hive.FromSameHiveOrAlly(ent.Owner, nearby.Owner))
                 continue;
 
             if (!_userAcidedQuery.HasComp(nearby))
