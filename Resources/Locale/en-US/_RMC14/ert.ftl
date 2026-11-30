@@ -314,11 +314,11 @@ rmc-ert-announcement-lawyers-arrival = {$team} has docked aboard the warship and
 rmc-ert-announcement-lawyers-denied = Corporate Affairs declined the legal assistance request.
 
 rmc-ert-announcement-cmb-inspection-request = A Colony Marshal investigation has been requested!
-rmc-ert-announcement-cmb-inspection-arrival = {$ship}, this is Anchorpoint Station with the Colony Marshal Bureau. Be advised, a CMB transport vessel is preparing to board you, submitting UN docking clearances now. Standby.
+rmc-ert-announcement-cmb-inspection-arrival = {$ship}, this is Anchor Station with the Colony Marshal Bureau. Be advised, a CMB transport vessel is preparing to board you, submitting UN docking clearances now. Standby.
 rmc-ert-announcement-cmb-black-market-request = A blackmarket investigation has been requested!
 rmc-ert-announcement-cmb-black-market-dispatch = Third Fleet High Command to {$ship}, we have received inconsistent supply manifests and irregularities on the ASRS system aboard your ship, and have requested a CMB Investigation Team to board and clear you of any wrongdoing.
-rmc-ert-announcement-cmb-black-market-arrival = Incoming Transmission: {$ship}, this is Anchorpoint Station with the Colony Marshal Bureau. Be advised, we are dispatching a team of Deputies to board with you by request of GSO-91. Submitting authorized docking clearances, over.
-rmc-ert-announcement-cmb-riot-arrival = Incoming Transmission: {$ship}, this is Anchorpoint Station with the Colony Marshal Bureau. We are receiving your distress signal and are dispatching a nearby Riot Control team to board with you now. Standby.
+rmc-ert-announcement-cmb-black-market-arrival = Incoming Transmission: {$ship}, this is Anchor Station with the Colony Marshal Bureau. Be advised, we are dispatching a team of Deputies to board with you by request of GSO-91. Submitting authorized docking clearances, over.
+rmc-ert-announcement-cmb-riot-arrival = Incoming Transmission: {$ship}, this is Anchor Station with the Colony Marshal Bureau. We are receiving your distress signal and are dispatching a nearby Riot Control team to board with you now. Standby.
 
 rmc-ert-announcement-spp-dispatch = Foreign response traffic has been detected. {$team} is preparing to deploy.
 rmc-ert-announcement-spp-arrival = This is SPP dispatch. {$ship}, we are responding to your distress call, we will render aid as able, do not fire.
