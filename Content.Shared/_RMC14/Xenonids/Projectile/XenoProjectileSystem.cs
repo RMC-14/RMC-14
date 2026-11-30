@@ -551,7 +551,6 @@ public sealed class XenoProjectileSystem : EntitySystem
 
             if (randomMaxRange is { Min: var randomRangeMin, Max: var randomRangeMax })
             {
-                var maxRangeComp = EnsureComp<ProjectileMaxRangeComponent>(projectile);
                 var randomRange = _rmcPseudoRandom.Next(ref xoroshiro, randomRangeMin, randomRangeMax);
                 _rmcProjectile.SetMaxRange(projectile, randomRange);
             }
