@@ -126,8 +126,8 @@
   components:
   - type: Transform
   - type: Sprite
-#    sprite: _RMC14/Effects/despoiler_catalyze.rsi # TODO RMC14
-#    state: bubbles
+    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_catalyze.rsi
+    state: bubbles
     drawdepth: BelowMobs
     noRot: true
   - type: TimedDespawn
