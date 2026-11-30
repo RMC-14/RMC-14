@@ -27,8 +27,7 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
     private EntityQuery<XenoDespoilerArmedBarrageComponent> _armedQuery;
     private EntityQuery<XenoDespoilerChargingBarrageComponent> _chargingQuery;
 
-    private Queue<(TimeSpan Time, XenoDespoilerBarrageStartChargeRequest Request)> _startChargeRequests = [];
-    private Queue<(TimeSpan Time, XenoDespoilerBarrageFireRequest Request)> _fireRequests = [];
+    private Queue<(XenoDespoilerBarrageStartChargeRequest? ChargeRequest, XenoDespoilerBarrageFireRequest? FireRequest)> _queuedRequests = [];
 
     public override void Initialize()
     {
@@ -47,8 +46,7 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
 
     private void OnCleanup(RoundRestartCleanupEvent ev)
     {
-        _startChargeRequests.Clear();
-        _fireRequests.Clear();
+        _queuedRequests.Clear();
     }
 
     public override void Shutdown()
@@ -72,7 +70,7 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
             if (!TryGetCursorCoords(out var coords))
                 return false;
 
-            _startChargeRequests.Enqueue((_timing.CurTime, new XenoDespoilerBarrageStartChargeRequest(GetNetCoordinates(coords))));
+            _queuedRequests.Enqueue((new XenoDespoilerBarrageStartChargeRequest(GetNetCoordinates(coords)), null));
             return true;
         }
 
@@ -84,7 +82,7 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
             if (!TryGetCursorCoords(out var coords))
                 return false;
 
-            _fireRequests.Enqueue((_timing.CurTime, new XenoDespoilerBarrageFireRequest(GetNetCoordinates(coords))));
+            _queuedRequests.Enqueue((null, new XenoDespoilerBarrageFireRequest(GetNetCoordinates(coords))));
             return true;
         }
 
@@ -116,17 +114,12 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
             return;
 
         // Try to process input events in the same order they were given
-        while (_fireRequests.Count > 0 || _startChargeRequests.Count > 0)
+        while (_queuedRequests.TryDequeue(out var request))
         {
-            var processFireRequest = (
-                _startChargeRequests.Count == 0
-                || _fireRequests.Count > 0 && _fireRequests.Peek().Time <= _startChargeRequests.Peek().Time
-                );
-
-            if (processFireRequest)
-                RaisePredictiveEvent(_fireRequests.Dequeue().Request);
-            else
-                RaisePredictiveEvent(_startChargeRequests.Dequeue().Request);
+            if (request.ChargeRequest is { } chargeRequest)
+                RaisePredictiveEvent(chargeRequest);
+            if (request.FireRequest is { } fireRequest)
+                RaisePredictiveEvent(fireRequest);
         }
     }
 }
