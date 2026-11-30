@@ -1,11 +1,13 @@
 using System.Linq;
 using Content.Shared._RMC14.Storage;
+using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -14,6 +16,7 @@ using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Utility;
@@ -24,6 +27,7 @@ public abstract class RMCHandsSystem : EntitySystem
 {
     private static readonly SpriteSpecifier.Texture PickupIcon = new(new ResPath("/Textures/Interface/VerbIcons/pickup.svg.192dpi.png"));
 
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly InventorySystem _inventory = default!;
@@ -40,6 +44,7 @@ public abstract class RMCHandsSystem : EntitySystem
         SubscribeLocalEvent<WhitelistPickupByComponent, GettingPickedUpAttemptEvent>(OnWhitelistGettingPickedUpAttempt);
         SubscribeLocalEvent<WhitelistPickupComponent, PickupAttemptEvent>(OnWhitelistPickUpAttempt);
         SubscribeLocalEvent<DropHeldOnIncapacitateComponent, MobStateChangedEvent>(OnDropMobStateChanged);
+        SubscribeLocalEvent<DropHeldOnDeadAttackedComponent, RMCMeleeHitOverrideEvent>(OnDropDeadMeleeHitOverride);
         SubscribeLocalEvent<RMCStorageEjectHandComponent, GetVerbsEvent<AlternativeVerb>>(OnStorageEjectHandVerbs);
         SubscribeLocalEvent<DropOnUseInHandComponent, UseInHandEvent>(OnDropOnUseInHand);
         SubscribeLocalEvent<ClothingComponent, GetVerbsEvent<InteractionVerb>>(OnClothingGetInteractionVerbs, after: [typeof(SharedItemSystem)]);
@@ -87,13 +92,17 @@ public abstract class RMCHandsSystem : EntitySystem
             return;
         }
 
-        if (!TryComp(ent, out HandsComponent? handsComp))
+        DropAllHeld(ent.Owner);
+    }
+
+    private void OnDropDeadMeleeHitOverride(Entity<DropHeldOnDeadAttackedComponent> ent, ref RMCMeleeHitOverrideEvent args)
+    {
+        if (args.Handled || !CanDropHeldOnDeadAttacked(ent.AsNullable(), args.User))
             return;
 
-        foreach (var hand in handsComp.Hands.Keys)
-        {
-            _hands.TryDrop((ent, handsComp), hand, checkActionBlocker: false);
-        }
+        args.Handled = true;
+        DropAllHeld(ent.Owner);
+        _audio.PlayPredicted(ent.Comp.Sound, ent, args.User);
     }
 
     private void OnStorageEjectHandVerbs(Entity<RMCStorageEjectHandComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
@@ -251,6 +260,40 @@ public abstract class RMCHandsSystem : EntitySystem
 
         slot = slotDefinition.Name;
         return true;
+    }
+
+    private void DropAllHeld(Entity<HandsComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        foreach (var hand in ent.Comp.Hands.Keys)
+        {
+            _hands.TryDrop(ent, hand, checkActionBlocker: false);
+        }
+    }
+
+    public bool CanDropHeldOnDeadAttacked(Entity<DropHeldOnDeadAttackedComponent?> target, EntityUid attacker)
+    {
+        if (!Resolve(target, ref target.Comp, false) ||
+            !_mobState.IsDead(target) ||
+            !_whitelist.IsWhitelistPassOrNull(target.Comp.Whitelist, attacker) ||
+            !TryComp(target, out HandsComponent? hands))
+        {
+            return false;
+        }
+
+        foreach (var hand in hands.Hands.Keys)
+        {
+            if (_hands.TryGetHeldItem((target, hands), hand, out var held) &&
+                !HasComp<VirtualItemComponent>(held) &&
+                _hands.CanDropHeld(target, hand, false))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public bool IsPickupByAllowed(Entity<WhitelistPickupByComponent?> item, Entity<WhitelistPickupComponent?> user)

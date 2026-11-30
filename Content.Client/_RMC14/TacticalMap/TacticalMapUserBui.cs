@@ -4,8 +4,14 @@ using Robust.Client.Player;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Localization;
 using Robust.Shared.Maths;
+using Robust.Shared.Configuration;
+using Robust.Shared.Prototypes;
 using Content.Shared._RMC14.Areas;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.TacticalMap;
+using Content.Shared._RMC14.Xenonids.Egg;
+using Content.Shared._RMC14.Xenonids;
+using Content.Shared.Ghost;
 using JetBrains.Annotations;
 
 namespace Content.Client._RMC14.TacticalMap;
@@ -13,12 +19,15 @@ namespace Content.Client._RMC14.TacticalMap;
 [UsedImplicitly]
 public sealed class TacticalMapUserBui(EntityUid owner, Enum uiKey) : RMCPopOutBui<TacticalMapWindow>(owner, uiKey)
 {
+    [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
     private static readonly ISawmill _logger = Logger.GetSawmill("tactical_map_settings");
 
     protected override TacticalMapWindow? Window { get; set; }
     private bool _refreshed;
     private string? _currentMapName;
+    private bool _ghostTeleportCVarSubscribed;
 
     protected override void Open()
     {
@@ -69,7 +78,52 @@ public sealed class TacticalMapUserBui(EntityUid owner, Enum uiKey) : RMCPopOutB
         Refresh();
 
         Window.Wrapper.SetupUpdateButton(msg => SendPredictedMessage(msg));
+        if (EntMan.HasComponent<XenoOvipositorCapableComponent>(Owner))
+            Window.Wrapper.Map.OnEntityBlipClicked = OnEntityBlipClicked;
+
         Window.Wrapper.Map.OnQueenEyeMove += position => SendPredictedMessage(new TacticalMapQueenEyeMoveMsg(position));
+
+        if (EntMan.HasComponent<XenoComponent>(Owner))
+        {
+            Window.Wrapper.Map.OnEntityBlipClicked += (entityId, _) =>
+            {
+                if (!_config.GetCVar(RMCCVars.RMCTacticalMapXenoClickWatch))
+                    return false;
+
+                // Blips are frozen while the queen is off the ovipositor; watching from
+                // a stale blip would leak the xeno's current position.
+                if (EntMan.GetComponentOrNull<TacticalMapUserComponent>(Owner)?.LiveUpdate != true)
+                    return false;
+
+                SendPredictedMessage(new TacticalMapWatchXenoMsg(new NetEntity(entityId)));
+
+                return true;
+            };
+        }
+
+        if (EntMan.HasComponent<GhostComponent>(Owner))
+        {
+            Window.Wrapper.Map.GhostTeleportMode = _config.GetCVar(RMCCVars.RMCTacticalMapGhostClickTeleport);
+            _config.OnValueChanged(RMCCVars.RMCTacticalMapGhostClickTeleport, OnGhostTeleportCVarChanged);
+            _ghostTeleportCVarSubscribed = true;
+            Window.Wrapper.Map.OnGhostTeleport += position =>
+                EntMan.System<TacticalMapSystem>().RequestGhostTeleport(position);
+        }
+    }
+
+    private void OnGhostTeleportCVarChanged(bool enabled)
+    {
+        if (Window?.Wrapper.Map is { } map)
+            map.GhostTeleportMode = enabled;
+    }
+
+    private bool OnEntityBlipClicked(int entityId, TacticalMapBlip blip)
+    {
+        if (!blip.RemotelyRemovable)
+            return false;
+
+        SendMessage(new XenoRemoteStructureRemovalBuiMsg(new NetEntity(entityId)));
+        return true;
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
@@ -80,11 +134,26 @@ public sealed class TacticalMapUserBui(EntityUid owner, Enum uiKey) : RMCPopOutB
             Window?.SetMapEntity(_currentMapName);
             Window?.Wrapper.SetMapEntity(_currentMapName);
             Window?.Wrapper.UpdateSquadObjectivesFromState(tacticalState.SquadObjectives);
+            Window?.Wrapper.SetPlanetName(GetLocalizedMapName(tacticalState, _prototype));
         }
+    }
+
+    internal static string? GetLocalizedMapName(TacticalMapBuiState state, IPrototypeManager prototype)
+    {
+        if (state.MapId != null && prototype.TryIndex<EntityPrototype>(state.MapId, out var proto))
+            return proto.Name;
+
+        return string.IsNullOrWhiteSpace(state.MapName) ? null : state.MapName;
     }
 
     protected override void Dispose(bool disposing)
     {
+        if (disposing && _ghostTeleportCVarSubscribed)
+        {
+            _config.UnsubValueChanged(RMCCVars.RMCTacticalMapGhostClickTeleport, OnGhostTeleportCVarChanged);
+            _ghostTeleportCVarSubscribed = false;
+        }
+
         if (disposing && Window?.Wrapper != null)
         {
             try
@@ -106,14 +175,14 @@ public sealed class TacticalMapUserBui(EntityUid owner, Enum uiKey) : RMCPopOutB
         base.Dispose(disposing);
     }
 
-    public void Refresh()
+    public void Refresh(EntityUid? watchTargetUid = null, bool? liveUpdate = null)
     {
         if (Window == null)
             return;
 
         var lineLimit = EntMan.System<TacticalMapSystem>().LineLimit;
         Window.Wrapper.SetLineLimit(lineLimit);
-        UpdateBlips();
+        UpdateBlips(watchTargetUid, liveUpdate);
         UpdateLabels();
         UpdateTimestamps();
 
@@ -151,7 +220,7 @@ public sealed class TacticalMapUserBui(EntityUid owner, Enum uiKey) : RMCPopOutB
         _refreshed = true;
     }
 
-    private void UpdateBlips()
+    private void UpdateBlips(EntityUid? watchTargetUid = null, bool? liveUpdate = null)
     {
         if (Window == null)
             return;
@@ -190,11 +259,46 @@ public sealed class TacticalMapUserBui(EntityUid owner, Enum uiKey) : RMCPopOutB
 
         Window.Wrapper.UpdateBlips(blips, entityIds);
 
-        int? localPlayerId = _player.LocalEntity != null
-            ? (int?)EntMan.GetNetEntity(_player.LocalEntity.Value)
+        UpdateLocationPings(watchTargetUid, liveUpdate);
+    }
+
+    private void UpdateLocationPings(EntityUid? watchTargetUid = null, bool? liveUpdate = null)
+    {
+        if (Window == null)
+            return;
+
+        NetEntity? localPlayerNetEntity = _player.LocalEntity != null
+            ? EntMan.GetNetEntity(_player.LocalEntity.Value)
             : null;
+        var localPlayerId = (int?)localPlayerNetEntity ?? null;
+
         Window.Wrapper.Map.SetLocalPlayerEntityId(localPlayerId);
         Window.Wrapper.Canvas.SetLocalPlayerEntityId(localPlayerId);
+
+        // EntityUid.Invalid is used to denote an Unwatch event, non-null means a Watch event
+        if (watchTargetUid == null)
+            return;
+
+        int? targetId = watchTargetUid != EntityUid.Invalid
+            ? (int?)EntMan.GetNetEntity(watchTargetUid)
+            : null;
+
+        Vector2i? indices = targetId != null
+            ? GetWatchingIndices(watchTargetUid.Value)
+            : null;
+
+        Window.Wrapper.Map.SetWatchingData(targetId, liveUpdate, indices);
+        Window.Wrapper.Canvas.SetWatchingData(targetId, liveUpdate, indices);
+    }
+
+    private Vector2i? GetWatchingIndices(EntityUid ent)
+    {
+        Vector2i indices = Vector2i.Zero;
+
+        EntMan.System<TacticalMapSystem>().HasValidPosition(
+            ent, ref indices);
+
+        return indices == Vector2i.Zero ? null : indices;
     }
 
     private void UpdateLabels()

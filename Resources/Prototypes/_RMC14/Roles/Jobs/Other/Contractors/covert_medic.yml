@@ -1,0 +1,53 @@
+- type: job
+  parent: RMCContractorMedic
+  id: RMCContractorCovertMedic
+  access: [ CMAccessERT ]
+  name: rmc-job-name-contractor-covert-medic
+  playTimeTracker: RMCJobContractorCovertMedic
+  startingGear: RMCGearContractorCovertMedic
+  spawnMenuRoleName: AEGIS Covert Contractor Medical Specialist
+
+- type: entity
+  parent: RMCRandomHumanoidContractorMedic
+  id: RMCRandomHumanoidContractorCovertMedic
+  name: covert contractor ghost role medic
+  suffix: Spawner, Player, Friendly, Covert
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertMedic
+
+- type: randomHumanoidSettings
+  parent: RMCContractorMedic
+  id: RMCContractorCovertMedic
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-covert-medic
+    job: RMCContractorCovertMedic
+
+- type: startingGear
+  parent: RMCGearContractorCovertBase
+  id: RMCGearContractorCovertMedic
+  equipment:
+    jumpsuit: RMCJumpsuitContractorMedicCovert
+    eyes: RMCGlassesMedicalHUDGlasses
+    belt: CMBeltMedicBagFilled # TODO RMC14: dutch verison
+    suitstorage: RMCWeaponRifleMAR30Tactical
+    pocket1: RMCPouchMedkitFillAdvanced
+    pocket2: RMCPouchMagazineLarge
+  storage:
+    back:
+    - CMDefibrillator
+    - CMHealthAnalyzer
+    - CMAdvFirstAidKitFilled
+    - CMRollerBedSpawnFolded
+    - CMPortableSurgicalBedSpawnFolded
+    - RMCPacketGrenadeSmokeFilled
+    - RMCMagazineRifleMAR40Ext
+    pocket2:
+    - RMCMagazineRifleMAR40Ext
+    - RMCMagazineRifleMAR40Ext
+    - RMCMagazineRifleMAR40
+    - RMCMagazineRifleMAR40
+
+- type: playTimeTracker
+  id: RMCJobContractorCovertMedic

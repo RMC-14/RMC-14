@@ -37,10 +37,10 @@
     - type: PyroWhitelist
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
         state: pmc_sd
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_pmc
   hidden: true
 
@@ -63,7 +63,7 @@
     jumpsuit: RMCJumpsuitVeteranPMCNoWebbing
     shoes: RMCBootsPMC
     head: ArmorHelmetPMC
-    ears: RMCHeadsetDistressPMCPVE
+    ears: RMCHeadsetPMCLeaderPVE
     pocket1: RMCPouchGeneralLarge
     pocket2: RMCPouchGeneralLarge
 
