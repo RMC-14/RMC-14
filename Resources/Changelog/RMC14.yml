@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added a van to the Trijent CLF pods insert
-    type: Add
-  id: 3502
-  time: '2026-07-13T19:41:23.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10267
-- author: BarteG44
-  changes:
   - message: Added a van and wheels to trijent dam
     type: Add
   id: 3503
@@ -4400,5 +4393,12 @@
   id: 4001
   time: '2026-11-30T05:45:16.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11281
+- author: MidZik
+  changes:
+  - message: Fixed lurkers briefly becoming completely visible when taking damage.
+    type: Fix
+  id: 4002
+  time: '2026-11-30T06:09:38.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11297
 Name: RMC14
 Order: -1
