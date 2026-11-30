@@ -1,76 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added wheels to the clf mining insert
-    type: Add
-  id: 3499
-  time: '2026-07-13T19:41:47.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10266
-- author: BarteG44
-  changes:
-  - message: Added a van to the clf ship insert
-    type: Add
-  id: 3500
-  time: '2026-07-13T19:42:13.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10264
-- author: BarteG44
-  changes:
-  - message: Added a van to the shivas clf raid insert
-    type: Add
-  id: 3501
-  time: '2026-07-13T19:42:04.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10265
-- author: BarteG44
-  changes:
-  - message: Added a van to the Trijent CLF pods insert
-    type: Add
-  id: 3502
-  time: '2026-07-13T19:41:23.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10267
-- author: BarteG44
-  changes:
-  - message: Added a van and wheels to trijent dam
-    type: Add
-  id: 3503
-  time: '2026-07-13T19:45:48.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10259
-- author: BarteG44
-  changes:
-  - message: Added a van to solaris ridge
-    type: Add
-  id: 3504
-  time: '2026-07-13T19:44:38.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10262
-- author: BarteG44
-  changes:
-  - message: Added a van to the LV corporate dome insert
-    type: Add
-  id: 3505
-  time: '2026-07-13T19:44:02.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10263
-- author: BarteG44
-  changes:
-  - message: Added a van to new varadero
-    type: Add
-  id: 3506
-  time: '2026-07-13T19:46:09.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10260
-- author: BarteG44
-  changes:
-  - message: Added a van to the clf smugglers insert
-    type: Add
-  id: 3507
-  time: '2026-07-13T19:46:52.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10256
-- author: BarteG44
-  changes:
-  - message: Added wheels to chances claim
-    type: Add
-  id: 3508
-  time: '2026-07-13T19:46:41.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10257
-- author: BarteG44
-  changes:
   - message: Added a van to the Rocinante insert
     type: Add
   id: 3509
@@ -4395,5 +4325,86 @@
   id: 3998
   time: '2026-11-29T05:17:05.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10969
+- author: Vermidia
+  changes:
+  - message: Fixed healer drone sacrifice adding their own crit health to the amount
+      healed. Healer drones sacrifice no longer works if they're crit.
+    type: Fix
+  id: 3999
+  time: '2026-11-30T05:39:24.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11292
+- author: GrigoriyGalintano
+  changes:
+  - message: Command can now request ERT from the groundside operations console and
+      command tablet.
+    type: Add
+  id: 4000
+  time: '2026-11-30T05:42:56.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11286
+- author: Vermidia
+  changes:
+  - message: Fixed helmet functional limited slots whitelist. Cassette tapes + pouches
+      now use up cosmetic slots, most packaged snacks use a functional slot except
+      a few, and you can now fit cards, card hands, and decks into cosmetic slots.
+      Single flares, droppers, slices, bars use up functional slots now.
+    type: Fix
+  id: 4001
+  time: '2026-11-30T05:45:16.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11281
+- author: MidZik
+  changes:
+  - message: Fixed lurkers briefly becoming completely visible when taking damage.
+    type: Fix
+  id: 4002
+  time: '2026-11-30T06:09:38.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11297
+- author: Vixting
+  changes:
+  - message: Xenos can no longer override another xeno from pulling if they are in
+      the same hive & are not the queen or a hiveleader for 2s.
+    type: Tweak
+  id: 4003
+  time: '2026-11-30T06:11:10.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9508
+- author: Vermidia
+  changes:
+  - message: Spore and alacrit fruit effects are now shown as alerts.
+    type: Tweak
+  id: 4004
+  time: '2026-11-30T06:13:50.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11296
+- author: Vermidia
+  changes:
+  - message: Fixed CPR not breaking if you had no empty hands.
+    type: Fix
+  id: 4005
+  time: '2026-11-30T06:15:57.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11283
+- author: SurfinNinja1
+  changes:
+  - message: The majority of CM13's food sprites have been ported over to RMC, but
+      are not yet implimented.
+    type: Add
+  - message: Chocolate Syrup has been added.
+    type: Add
+  - message: fixed some broken recipes
+    type: Fix
+  id: 4006
+  time: '2026-11-30T09:06:28.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11259
+- author: DrSmugleaf
+  changes:
+  - message: Fixed getting damaged by covered toxic water when first approaching it.
+    type: Fix
+  id: 4007
+  time: '2026-11-30T21:14:34.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11304
+- author: noctyrnal
+  changes:
+  - message: Changed the sprites for the round start invincible resin
+    type: Tweak
+  id: 4008
+  time: '2026-11-30T21:57:30.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11310
 Name: RMC14
 Order: -1

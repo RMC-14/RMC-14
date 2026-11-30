@@ -658,6 +658,6 @@
     fillPrototype: XenoSpitProjectileDissolverAcidBlobSmall
     capacity: 4
     spreadAngle: 40
-    directHitProjectiles: 5
+    directHitChance: 1.00
     projectileSpeed: 30
   - type: DeleteOnTrigger

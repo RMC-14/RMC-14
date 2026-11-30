@@ -199,6 +199,15 @@
   tower: true
 
 - type: radioChannel
+  id: AEGIS
+  name: chat-radio-AEGIS
+  keycode: "2"
+  frequency: 1220
+  color: "#7d7d3f"
+  longRange: true
+  tower: true
+
+- type: radioChannel
   id: Provost
   name: chat-radio-provost
   keycode: "r"

@@ -43,6 +43,8 @@ public sealed class GroundsideOperationsConsoleBui(EntityUid owner, Enum uiKey) 
         _window.HighCommandButton.OnPressed += _ => SendPredictedMessage(new GroundsideOperationsHighCommandMsg());
         _window.RedAlertButton.OnPressed += _ => ConfirmRedAlert();
         _window.GeneralQuartersButton.OnPressed += _ => ConfirmGeneralQuarters();
+        _window.DistressButton.OnPressed += _ =>
+            SendPredictedMessage(new MarineCommunicationsDistressBeaconMsg());
         _window.EvacuationButton.OnPressed += _ => ConfirmEvacuation();
         Refresh();
     }
@@ -205,6 +207,8 @@ public sealed class GroundsideOperationsConsoleBui(EntityUid owner, Enum uiKey) 
         }
 
         _window.SetButtonState(_window.EchoButton, !communications.CanCreateEcho);
+        _window.DistressButton.Visible = communications.CanTransmitDistress;
+        _window.SetButtonState(_window.DistressButton, !communications.DistressBeaconEnabled);
 
         var groundAnnouncementLeft = Remaining(communications.LastAnnouncement, communications.Cooldown);
         SetCooldownButton(
