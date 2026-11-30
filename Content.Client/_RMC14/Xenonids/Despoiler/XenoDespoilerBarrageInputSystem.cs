@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
 using Content.Shared.ActionBlocker;
+using Content.Shared.GameTicking;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -7,6 +8,7 @@ using Robust.Client.Player;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Xenonids.Despoiler;
@@ -33,9 +35,20 @@ public sealed class XenoDespoilerBarrageInputSystem : EntitySystem
         _armedQuery = GetEntityQuery<XenoDespoilerArmedBarrageComponent>();
         _chargingQuery = GetEntityQuery<XenoDespoilerChargingBarrageComponent>();
 
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
+
         CommandBinds.Builder
             .Bind(EngineKeyFunctions.Use, new PointerInputCmdHandler(OnUse, ignoreUp: false, outsidePrediction: true))
             .Register<XenoDespoilerBarrageInputSystem>();
+
+        UpdatesOutsidePrediction = true;
+        UpdatesBefore.Add(typeof(SharedPhysicsSystem));
+    }
+
+    private void OnCleanup(RoundRestartCleanupEvent ev)
+    {
+        _startChargeRequests.Clear();
+        _fireRequests.Clear();
     }
 
     public override void Shutdown()
