@@ -110,6 +110,10 @@
       "directions": 4
     },
     {
+      "name": "plain-inhand-right",
+      "directions": 4
+    },
+    {
       "name": "birthday-slice-inhand-right",
       "directions": 4
     },
@@ -119,6 +123,18 @@
     },
     {
       "name": "birthday-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "birthday-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "plain-slice-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "plain-slice-inhand-right",
       "directions": 4
     },
     {
