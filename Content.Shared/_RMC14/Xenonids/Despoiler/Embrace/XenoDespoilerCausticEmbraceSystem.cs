@@ -36,7 +36,6 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _xform = default!;
 
     private const float TileHalfExtent = 0.5f;
-    private const float UnobstructedRangeBuffer = 1f;
 
     private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
@@ -54,7 +53,7 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (!TryComp<XenoDespoilerCausticEmbraceActionComponent>(args.Action, out var action))
+        if (!TryComp(args.Action, out XenoDespoilerCausticEmbraceActionComponent? action))
             return;
 
         var ownerXform = Transform(ent);
@@ -80,30 +79,18 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
             if (!_rmcActions.TryUseAction(args))
                 return;
 
+            args.Handled = true;
             ExecuteEmpoweredLunge(ent, action, victim.Value);
             _catalyze.TakeEmpowerment(ent);
-            args.Handled = true;
             return;
         }
 
         var landing = ownerXform.Coordinates.Offset(step);
-
-        if (_rmcMap.IsTileBlocked(landing) ||
-            !_interaction.InRangeUnobstructed(ent, landing, range: action.NormalRange + UnobstructedRangeBuffer))
-        {
-            _popup.PopupClient(Loc.GetString("rmc-despoiler-pounce-blocked"), ent, ent);
-            return;
-        }
-
         if (!_rmcActions.TryUseAction(args))
             return;
 
         args.Handled = true;
-
-        _xform.SetCoordinates(ent, landing);
-
         _rmcEmote.TryEmoteWithChat(ent, action.Emote);
-
         SpawnSplashAroundExceptBack(ent, action, landing, step);
     }
 
@@ -183,16 +170,9 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
         }
 
         victim = FindEmpoweredVictim(uid, args);
-        if (victim is null)
+        if (victim == null)
         {
             _popup.PopupClient(Loc.GetString("rmc-despoiler-caustic-no-target"), uid, uid);
-            return false;
-        }
-
-        if (!_interaction.InRangeUnobstructed(uid, victim.Value, range: action.EmpoweredRange + UnobstructedRangeBuffer))
-        {
-            _popup.PopupClient(Loc.GetString("rmc-despoiler-pounce-blocked"), uid, uid);
-            victim = null;
             return false;
         }
 
