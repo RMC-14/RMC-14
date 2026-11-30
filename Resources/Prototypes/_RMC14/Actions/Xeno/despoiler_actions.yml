@@ -73,6 +73,3 @@
   - type: InstantAction
     event: !type:XenoDespoilerCatalyzeActionEvent
   - type: XenoDespoilerCatalyzeAction
-    hypertensionCost: 1
-    buffDuration: 10
-    visualProto: RMCEffectDespoilerCatalyze
