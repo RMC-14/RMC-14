@@ -187,7 +187,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
             randomMaxRange: (action.RandomMinRange, action.RandomMaxRange)
         );
 
-        var scaleSpan = _random.NextFloat(action.MaxProjectileScale, action.MinProjectileScale);
+        var scaleSpan = _random.NextFloat(action.MinProjectileScale, action.MaxProjectileScale);
         foreach (var projectile in projectiles)
         {
             if (!_projectileQuery.TryComp(projectile, out var projComp))
