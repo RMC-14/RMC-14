@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: RMCBaseEffect
   id: RMCEffectHeal
   categories: [ HideSpawnMenu ]
@@ -25,6 +25,20 @@
     lifetime: 1.5
   - type: Sprite
     color: "#FFFFFF"
+    state: busy_medical
+
+- type: entity
+  parent: RMCEffectHealBusy
+  id: RMCEffectHealBusyCPR
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Effects/cpr_effect.rsi
+      state: cpr_overlay
+      color: "#00BE6FC0"
+    - state: heal_overlay
+      color: "#00B80080"
     state: busy_medical
 
 - type: entity
