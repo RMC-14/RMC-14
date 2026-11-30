@@ -14,7 +14,7 @@
   - SPP
   - Halcyon
   - WeYa
-  - VAI
+  - AEGIS
   - Civilian
   - CLF
   - TSE
@@ -28,7 +28,7 @@
   - SPP
   - Halcyon
   - WeYa
-  - VAI
+  - AEGIS
   - Civilian
   - CLF
   - TSE
@@ -65,7 +65,7 @@
   - RMCXeno
 
 - type: npcFaction
-  id: VAI
+  id: AEGIS
   hostile:
   - RMCXeno
 

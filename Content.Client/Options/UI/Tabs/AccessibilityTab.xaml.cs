@@ -52,6 +52,9 @@ public sealed partial class AccessibilityTab : Control
                 new OptionDropDownCVar<int>.ValueOption((int) NightVisionColor.Blue, Loc.GetString("rmc-ui-options-night-vision-color-blue")),
             ]);
 
+        Control.AddOptionCheckBox(RMCCVars.RMCTacticalMapXenoClickWatch, RMCTacMapXenoClickWatchCheckBox); // RMC14
+        Control.AddOptionCheckBox(RMCCVars.RMCTacticalMapGhostClickTeleport, RMCTacMapGhostClickTeleportCheckBox); // RMC14
+
         Control.AddOptionCheckBox(CCVars.AccessibilityClientCensorNudity, CensorNudityCheckBox);
 
         // RMC14

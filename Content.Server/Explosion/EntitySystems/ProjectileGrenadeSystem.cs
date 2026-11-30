@@ -100,6 +100,11 @@ public sealed class ProjectileGrenadeSystem : EntitySystem
             var consumed = totalCount - remainingIndices.Count;
             if (consumed > 0)
             {
+                if (TryComp<ProjectileComponent>(sample, out var proj))
+                {
+                    proj.ProjectileSpent = true;
+                    Dirty(sample, proj);
+                }
                 QueueDel(sample);
                 ConsumeContents(component, consumed - 1);
             }

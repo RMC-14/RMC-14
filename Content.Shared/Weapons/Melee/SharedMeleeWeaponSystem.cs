@@ -597,6 +597,10 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
 
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
 
+        // RMC14
+        if (_rmcMelee.TryOverrideHit(user, target.Value))
+            return;
+
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null);
         RaiseLocalEvent(meleeUid, hitEvent);
@@ -770,6 +774,13 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             // the potential target (such as for pacifism), they need to be made aware of the target here.
             // In that case, just continue.
             if (!Blocker.CanAttack(user, entity, (weapon, component)))
+            {
+                targets.RemoveAt(i);
+                continue;
+            }
+
+            // RMC14
+            if (_rmcMelee.TryOverrideHit(user, entity))
             {
                 targets.RemoveAt(i);
                 continue;

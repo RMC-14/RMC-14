@@ -238,17 +238,23 @@
 
 - type: entity
   parent: RMCHeadsetDistressDukes
-  id: RMCHeadsetDistressVAI
-  name: VAI contractor headset
-  description: A corporate contractor headset used by Vanguard's Arrow Incorporated response teams.
+  id: RMCHeadsetDistressAEGIS
+  name: AEGIS contractor headset
+  description: A corporate contractor headset used by AEGIS Operations teams.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
-    state: vai_headset
+    state: vai_headset # todo rmc14: remove reference to vai and replace with aegis
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - RMCEncryptionKeyContractor
 
 - type: entity
-  parent: RMCHeadsetDistressVAI
-  id: RMCHeadsetDistressVAILeader
+  parent: RMCHeadsetDistressAEGIS
+  id: RMCHeadsetDistressAEGISLeader
+  name: AEGIS contractor leader headset
+  suffix: Leader
   components:
   - type: RMCHeadset
     radioTextIncrease: 3
