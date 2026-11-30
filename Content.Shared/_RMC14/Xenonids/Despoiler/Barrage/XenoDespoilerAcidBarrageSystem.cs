@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Projectiles;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 using Content.Shared._RMC14.Xenonids.Hive;
@@ -28,6 +29,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
 
@@ -195,6 +197,8 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
             projComp.Scale = new Vector2(scaleFactor, scaleFactor);
             Dirty(projectile, projComp);
         }
+
+        _rmcEmote.TryEmoteWithChat(ent, ent.Comp.Emote);
     }
 
     public override void Update(float frameTime)
