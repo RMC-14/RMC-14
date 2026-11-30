@@ -88,6 +88,8 @@ public sealed class SharedXenoFruitSystem : EntitySystem
 
     private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
+    private static readonly ProtoId<StatusEffectPrototype> StatusFruitHaste = "XenoFruitHaste";
+    private static readonly ProtoId<StatusEffectPrototype> StatusFruitSpeed = "XenoFruitSpeed";
 
     private EntityQuery<MobStateComponent> _mobStateQuery;
 
@@ -963,7 +965,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
     // Movement speed
     private void ApplyFruitSpeed(Entity<XenoFruitSpeedComponent> fruit, EntityUid target)
     {
-        _status.TryAddStatusEffect<XenoFruitEffectSpeedComponent>(target, "XenoFruitSpeed", fruit.Comp.Duration, true);
+        _status.TryAddStatusEffect<XenoFruitEffectSpeedComponent>(target, StatusFruitSpeed, fruit.Comp.Duration, true);
         // Add the speed effect component from the fruit to the xeno
         var comp = EnsureComp<XenoFruitEffectSpeedComponent>(target);
 
@@ -1013,7 +1015,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
     // Cooldown reduction (spore fruit)
     public void ApplyFruitHaste(Entity<XenoFruitHasteComponent> fruit, EntityUid target)
     {
-        _status.TryAddStatusEffect<XenoFruitEffectHasteComponent>(target, "XenoFruitHaste", fruit.Comp.Duration, true);
+        _status.TryAddStatusEffect<XenoFruitEffectHasteComponent>(target, StatusFruitHaste, fruit.Comp.Duration, true);
         var result = EnsureComp<XenoFruitEffectHasteComponent>(target, out var comp);
 
         comp.ReductionMax = fruit.Comp.ReductionMax;
