@@ -80,7 +80,7 @@
       ghostRoleEntityPool:
       - entity: RMCRandomHumanoidContractorHeavyMAR50
         weight: 66
-      - entity: RMCRandomHumanoidContractorHeavyM60
+      - entity: RMCRandomHumanoidContractorHeavyHAR
         weight: 33
       min: 0
       max: 1
