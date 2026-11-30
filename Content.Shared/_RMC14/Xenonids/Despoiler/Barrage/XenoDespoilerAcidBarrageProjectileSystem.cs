@@ -61,8 +61,11 @@ public sealed class XenoDespoilerAcidBarrageProjectileSystem : EntitySystem
             if (nearby.Owner == args.Target)
                 continue;
 
-            if (!_userAcidedQuery.HasComp(args.Target))
-                _spit.ApplyOrExtendAcid(args.Target, ent.Comp.Acid);
+            if (_hive.FromSameHiveOrAlly(ent.Owner, args.Target))
+                continue;
+
+            if (!_userAcidedQuery.HasComp(nearby))
+                _spit.ApplyOrExtendAcid(nearby, ent.Comp.Acid);
         }
     }
 

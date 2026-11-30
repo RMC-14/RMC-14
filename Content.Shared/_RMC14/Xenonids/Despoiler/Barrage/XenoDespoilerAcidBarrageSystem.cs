@@ -181,7 +181,8 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
             count,
             action.ScatterDegrees,
             action.ProjectileSpeed,
-            projectiles: projectiles
+            projectiles: projectiles,
+            randomMaxRange: (action.RandomMinRange, action.RandomMaxRange)
         );
 
         var scaleSpan = _random.NextFloat(action.MaxProjectileScale, action.MinProjectileScale);

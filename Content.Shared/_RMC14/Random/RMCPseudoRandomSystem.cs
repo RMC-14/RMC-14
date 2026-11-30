@@ -15,19 +15,14 @@ public sealed partial class RMCPseudoRandomSystem : EntitySystem
         return new Xoroshiro64S(tick);
     }
 
-    public float NextFloat(EntityUid ent)
+    public float Next(ref Xoroshiro64S xoroshiro, int min, int max)
     {
-        return GetXoroshiro64S(ent).NextFloat();
+        return xoroshiro.Next(min, max);
     }
 
     public float NextFloat(ref Xoroshiro64S xoroshiro)
     {
         return xoroshiro.NextFloat();
-    }
-
-    public Angle NextAngle(EntityUid ent, Angle minValue, Angle maxValue)
-    {
-        return NextFloat(ent) * (maxValue - minValue) + minValue;
     }
 
     public Angle NextAngle(ref Xoroshiro64S xoroshiro, Angle minValue, Angle maxValue)

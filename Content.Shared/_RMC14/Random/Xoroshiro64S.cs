@@ -48,6 +48,11 @@ public record struct Xoroshiro64S
         return Math.Abs((int) result);
     }
 
+    public int Next(int min, int max)
+    {
+        return min + (int) ((uint) Next() % (uint) (max - min));
+    }
+
     public float NextFloat()
     {
         return Next() * 4.6566128752458E-10f;

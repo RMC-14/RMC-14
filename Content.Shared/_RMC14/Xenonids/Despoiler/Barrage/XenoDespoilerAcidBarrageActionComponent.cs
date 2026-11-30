@@ -35,6 +35,12 @@ public sealed partial class XenoDespoilerAcidBarrageActionComponent : Component
     public float ProjectileSpeed = 12f;
 
     [DataField, AutoNetworkedField]
+    public int RandomMinRange = 1;
+
+    [DataField, AutoNetworkedField]
+    public int RandomMaxRange = 6;
+
+    [DataField, AutoNetworkedField]
     public float MinProjectileScale = 0.9f;
 
     [DataField, AutoNetworkedField]
