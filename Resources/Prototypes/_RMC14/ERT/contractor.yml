@@ -4,17 +4,17 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: RMCERTCall
-    organization: rmc-ert-organization-vai
-    npcFactions: [ VAI ]
+    organization: rmc-ert-organization-contractor
+    npcFactions: [ AEGIS ]
     accessGroups: [ ShipMasterAccess, RMCERT ]
-    iffFaction: FactionVAI
+    iffFaction: FactionAEGIS
     category: rmc-ert-category-corporate
     enabled: true
     adminSelectable: true
     adminButtonLabel: rmc-ert-admin-button-contractors
     randomWeight: 10
     allowedSources: [ Console, Admin ]
-    # TODO RMC14 replace with a dedicated Vanguard's Arrow contractor shuttle once ported.
+    # TODO RMC14 replace with a dedicated AEGIS (VAI on CM) contractor shuttle once ported.
     shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_response_shuttle.yml
     shuttleSpawner: RMCSpawnerERTShuttle
     shuttleSpawnMarker: RMCERTShuttleStartPadFreelancers
@@ -78,7 +78,7 @@
       name: rmc-ert-role-contractor-heavy
       job: RMCContractorHeavy
       ghostRoleEntityPool:
-      - entity: RMCRandomHumanoidContractorHeavyMAR40LMG
+      - entity: RMCRandomHumanoidContractorHeavyMAR50
         weight: 66
       - entity: RMCRandomHumanoidContractorHeavyM60
         weight: 33
@@ -104,10 +104,10 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: RMCERTCall
-    organization: rmc-ert-organization-vai
-    npcFactions: [ VAI ]
+    organization: rmc-ert-organization-contractor
+    npcFactions: [ AEGIS ]
     accessGroups: [ ShipMasterAccess, RMCERT ]
-    iffFaction: FactionVAI
+    iffFaction: FactionAEGIS
     category: rmc-ert-category-corporate
     enabled: true
     adminSelectable: true
@@ -180,7 +180,7 @@
       ghostRoleEntityPool:
       - entity: RMCRandomHumanoidContractorCovertHeavyMAR40LMG
         weight: 66
-      - entity: RMCRandomHumanoidContractorCovertHeavyM60
+      - entity: RMCRandomHumanoidContractorCovertHeavyHAR
         weight: 33
       min: 0
       max: 1

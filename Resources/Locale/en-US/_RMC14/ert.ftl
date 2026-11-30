@@ -142,7 +142,7 @@ rmc-ert-organization-spp = SPP
 rmc-ert-organization-tse = TSE
 rmc-ert-organization-provost = Provost
 rmc-ert-organization-clf = CLF
-rmc-ert-organization-vai = Vanguard's Arrow Incorporated
+rmc-ert-organization-contractor = AEGIS Contractor
 rmc-ert-organization-freelancers = Freelancers
 rmc-ert-organization-xenos = Xenonids
 rmc-ert-organization-pizza = Pizza Galaxy
@@ -313,12 +313,12 @@ rmc-ert-announcement-lawyers-dispatch = Corporate Affairs has acknowledged the d
 rmc-ert-announcement-lawyers-arrival = {$team} has docked aboard the warship and is preparing to review contractual violations.
 rmc-ert-announcement-lawyers-denied = Corporate Affairs declined the legal assistance request.
 
-rmc-ert-announcement-cmb-inspection-request = A Colonial Marshal investigation has been requested!
-rmc-ert-announcement-cmb-inspection-arrival = {$ship}, this is Anchorpoint Station with the Colonial Marshal Bureau. Be advised, a CMB transport vessel is preparing to board you, submitting Federal docking clearances now. Standby.
+rmc-ert-announcement-cmb-inspection-request = A Colony Marshal investigation has been requested!
+rmc-ert-announcement-cmb-inspection-arrival = {$ship}, this is Anchorpoint Station with the Colony Marshal Bureau. Be advised, a CMB transport vessel is preparing to board you, submitting UN docking clearances now. Standby.
 rmc-ert-announcement-cmb-black-market-request = A blackmarket investigation has been requested!
 rmc-ert-announcement-cmb-black-market-dispatch = Third Fleet High Command to {$ship}, we have received inconsistent supply manifests and irregularities on the ASRS system aboard your ship, and have requested a CMB Investigation Team to board and clear you of any wrongdoing.
-rmc-ert-announcement-cmb-black-market-arrival = Incoming Transmission: {$ship}, this is Anchorpoint Station with the Colonial Marshal Bureau. Be advised, we are dispatching a team of Marshals to board with you by request of GSO-91. Submitting authorized docking clearances, over.
-rmc-ert-announcement-cmb-riot-arrival = Incoming Transmission: {$ship}, this is Anchorpoint Station with the Colonial Marshal Bureau. We are receiving your distress signal and are dispatching a nearby riot control team to board with you now. Standby.
+rmc-ert-announcement-cmb-black-market-arrival = Incoming Transmission: {$ship}, this is Anchorpoint Station with the Colony Marshal Bureau. Be advised, we are dispatching a team of Deputies to board with you by request of GSO-91. Submitting authorized docking clearances, over.
+rmc-ert-announcement-cmb-riot-arrival = Incoming Transmission: {$ship}, this is Anchorpoint Station with the Colony Marshal Bureau. We are receiving your distress signal and are dispatching a nearby Riot Control team to board with you now. Standby.
 
 rmc-ert-announcement-spp-dispatch = Foreign response traffic has been detected. {$team} is preparing to deploy.
 rmc-ert-announcement-spp-arrival = This is SPP dispatch. {$ship}, we are responding to your distress call, we will render aid as able, do not fire.
@@ -326,17 +326,17 @@ rmc-ert-announcement-spp-hostile-arrival = This is an SPP boarding force. {$ship
 
 rmc-ert-announcement-tse-dispatch = {$team} has accepted the distress request.
 rmc-ert-announcement-tse-arrival = {$team} has docked aboard the warship and is entering the operation area.
-rmc-ert-announcement-tse-arrival-patna = {$ship}, this is HMS Patna; we are responding to your distress call and boarding in accordance with the Military Aid Act of 2177, Authentication code Lima-18153.
-rmc-ert-announcement-tse-arrival-thunderchild = {$ship}, this is HMS Thunderchild; we are responding to your distress call and boarding in accordance with the Military Aid Act of 2177, Authentication code Lima-18153.
+rmc-ert-announcement-tse-arrival-patna = {$ship}, this is HMS Patna; we are responding to your distress call and boarding in accordance with the Stellar Accorsd, Authentication code Lima-18153.
+rmc-ert-announcement-tse-arrival-thunderchild = {$ship}, this is HMS Thunderchild; we are responding to your distress call and boarding in accordance with the Stellar Accords, Authentication code Lima-18153.
 
 rmc-ert-announcement-provost-request = A Provost investigation has been requested!
 
 rmc-ert-announcement-clf-arrival = 'Attention, you are trespassing on our sovereign territory. Expect no forgiveness.'
-rmc-ert-announcement-contractors-arrival = {$ship}, this is USCSS Inheritor with Vanguard's Arrow Incorporated, Primary Operations; we are responding to your distress call and boarding in accordance with the Military Aid Act of 2177, authentication code Lima-18153.
-rmc-ert-announcement-contractors-covert-arrival = {$ship}, this is USCSS Samburan with Vanguard's Arrow Incorporated, Special Operations; we are boarding in accordance with the 2177 Military Aid Act, authorization code X-Ray 19601.
+rmc-ert-announcement-contractors-arrival = {$ship}, this is UNCSS Inheritor with AEGIS Primary Operations; we are responding to your distress call and boarding in accordance with the Stellar Accords, authentication code Lima-18153.
+rmc-ert-announcement-contractors-covert-arrival = {$ship}, this is UNCSS Samburan with AEGIS Special Operations; we are boarding in accordance with the Stellar Accords, authorization code X-Ray 19601.
 rmc-ert-announcement-freelancers-friendly-arrival = {$ship}, this is a Freelancer shuttle responding to your distress call. Prepare for boarding.
 rmc-ert-announcement-freelancers-hostile-arrival = {$ship}, this is a Freelancer shuttle. We are boarding; anyone in the way is fair game.
-rmc-ert-announcement-wy-commando-arrival = {$ship}, this is USCSS Nisshoku responding to your distress call. We are boarding. Any hostile actions will be met with lethal force.
+rmc-ert-announcement-wy-commando-arrival = {$ship}, this is UNCSS Nisshoku responding to your distress call. We are boarding. Any hostile actions will be met with lethal force.
 rmc-ert-announcement-xenos-arrival = Unidentified hostile life-signs have breached the warship.
 rmc-ert-announcement-feral-xenos-arrival = Unidentified feral life-signs have breached the warship.
 
