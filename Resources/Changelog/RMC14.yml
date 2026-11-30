@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added wheels to the clf mining insert
-    type: Add
-  id: 3499
-  time: '2026-07-13T19:41:47.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10266
-- author: BarteG44
-  changes:
   - message: Added a van to the clf ship insert
     type: Add
   id: 3500
@@ -4395,5 +4388,13 @@
   id: 3998
   time: '2026-11-29T05:17:05.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10969
+- author: Vermidia
+  changes:
+  - message: Fixed healer drone sacrifice adding their own crit health to the amount
+      healed. Healer drones sacrifice no longer works if they're crit.
+    type: Fix
+  id: 3999
+  time: '2026-11-30T05:39:24.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11292
 Name: RMC14
 Order: -1
