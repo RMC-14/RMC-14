@@ -225,7 +225,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.tactical_map_label_max_length", 64, CVar.SERVER | CVar.REPLICATED);
 
     public static readonly CVarDef<bool> RMCTacticalMapReplayPublicAfterRound =
-        CVarDef.Create("rmc.tactical_map_replay_public_after_round", false, CVar.SERVER | CVar.SERVERONLY);
+        CVarDef.Create("rmc.tactical_map_replay_public_after_round", true, CVar.SERVER | CVar.SERVERONLY);
 
     public static readonly CVarDef<float> RMCTacticalMapReplaySampleSeconds =
         CVarDef.Create("rmc.tactical_map_replay_sample_seconds", 5f, CVar.SERVER | CVar.SERVERONLY);
