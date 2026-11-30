@@ -7,6 +7,10 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/cmo.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    bio: 15
 
 # Research
 - type: entity
@@ -28,6 +32,10 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/research_director.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    bio: 15
 
 # Scrubs
 - type: entity
