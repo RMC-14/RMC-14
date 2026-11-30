@@ -135,5 +135,4 @@
 
 - files: ["hammerhit1.ogg"]
   license: "CC-BY-SA-4.0"
-  copyright: "Modified synthpunch1.ogg from cmss13"
-  source: "stuff3541 in github, @stuff_3541 in discord"
+  copyright: "synthpunch1.ogg Modified from cmss13 by stuff3541 in github, @stuff_3541 in discord " # need proper check
