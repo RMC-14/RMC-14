@@ -134,6 +134,7 @@ public sealed partial class TacticalMapControl
                 _panLast = pixel;
                 ClampView();
                 UserInteraction?.Invoke();
+                Panned?.Invoke();
             }
         }
 

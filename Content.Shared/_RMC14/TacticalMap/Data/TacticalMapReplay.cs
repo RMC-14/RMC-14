@@ -41,6 +41,8 @@ public sealed class TacticalMapReplayMap(
     string name,
     List<TacticalMapReplayChannel> channels,
     List<SpriteSpecifier.Rsi> icons,
+    List<TacticalMapReplayEntity> entities,
+    List<TacticalMapReplayDeath> deaths,
     int frameCount,
     int canvasCount)
 {
@@ -48,12 +50,27 @@ public sealed class TacticalMapReplayMap(
     public readonly string Name = name;
     public readonly List<TacticalMapReplayChannel> Channels = channels;
     public readonly List<SpriteSpecifier.Rsi> Icons = icons;
+    public readonly List<TacticalMapReplayEntity> Entities = entities;
+    public readonly List<TacticalMapReplayDeath> Deaths = deaths;
     public readonly int FrameCount = frameCount;
     public readonly int CanvasCount = canvasCount;
 }
 
 [Serializable, NetSerializable]
 public readonly record struct TacticalMapReplayChannel(string Name, Color Color, bool HasBlips);
+
+[Serializable, NetSerializable]
+public readonly record struct TacticalMapReplayEntity(int Entity, string? Name, string? Role, bool Mob, bool Xeno);
+
+[Serializable, NetSerializable]
+public readonly record struct TacticalMapReplayDeath(
+    float Time,
+    int Entity,
+    short X,
+    short Y,
+    ushort Background,
+    uint Color,
+    byte Channel);
 
 [Serializable, NetSerializable]
 public readonly record struct TacticalMapReplayCanvas(

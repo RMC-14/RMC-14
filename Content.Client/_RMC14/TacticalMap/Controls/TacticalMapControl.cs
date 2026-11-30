@@ -6,6 +6,7 @@ using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -47,6 +48,7 @@ public sealed partial class TacticalMapControl : Control
     private static readonly SpriteSpecifier.Rsi Defibbable3Rsi = new(RotStageRsi, "defibbable3");
     private static readonly SpriteSpecifier.Rsi Defibbable4Rsi = new(RotStageRsi, "defibbable4");
     private static readonly SpriteSpecifier.Rsi UndefibbableRsi = new(RotStageRsi, "undefibbable");
+    private static readonly SpriteSpecifier.Rsi MissingIconRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Other/other.rsi"), "unknown");
     private static readonly SpriteSpecifier.Rsi HiveLeaderRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi"), "xenoleader");
     private static readonly SpriteSpecifier.Rsi MortarRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi"), "mortar");
     private static readonly ResPath CrtOverlayPath = new("/Textures/_RMC14/Interface/TacticalMap/crt_overlay.png");
@@ -65,6 +67,7 @@ public sealed partial class TacticalMapControl : Control
     private readonly ShaderInstance _crtShader;
     private readonly Texture? _crtOverlayTexture;
 
+    private readonly Dictionary<SpriteSpecifier.Rsi, SpriteSpecifier.Rsi> _icons = new();
     private readonly List<TacticalMapBlipView> _blips = new();
     private readonly List<int> _structureBlips = new();
     private readonly List<(Vector2i Tile, Color Color)> _structureTiles = new();
@@ -99,6 +102,7 @@ public sealed partial class TacticalMapControl : Control
     public float HiveCoreRange { get; set; } = 11.848f;
     public float HivePylonRange { get; set; } = 8.463f;
     public bool PointMode { get; set; }
+    public NetEntity? HighlightedTrail { get; set; }
     public bool CrtOverlay { get; set; } = true;
     public TacticalMapTheme MapTheme { get; set; } = TacticalMapTheme.Marine;
     public bool AllowBlipClicks { get; set; } = true;
@@ -115,6 +119,7 @@ public sealed partial class TacticalMapControl : Control
     public event Action<Vector2i?>? HoverChanged;
     public event Action? DraftChanged;
     public event Action? UserInteraction;
+    public event Action? Panned;
 
     public TacticalMapControl()
     {
@@ -442,6 +447,24 @@ public sealed partial class TacticalMapControl : Control
 
     private Texture GetFrame(SpriteSpecifier.Rsi rsi, TimeSpan time)
     {
-        return _sprite.GetFrame(rsi, time);
+        if (!_icons.TryGetValue(rsi, out var icon))
+        {
+            icon = ResolveIcon(rsi);
+            _icons[rsi] = icon;
+        }
+
+        return _sprite.GetFrame(icon, time);
+    }
+
+    private SpriteSpecifier.Rsi ResolveIcon(SpriteSpecifier.Rsi rsi)
+    {
+        var icon = new SpriteSpecifier.Rsi(SpriteSpecifierSerializer.TextureRoot / rsi.RsiPath, rsi.RsiState);
+        if (_resourceCache.TryGetResource<RSIResource>(icon.RsiPath, out var resource) &&
+            resource.RSI.TryGetState(icon.RsiState, out _))
+        {
+            return icon;
+        }
+
+        return MissingIconRsi;
     }
 }

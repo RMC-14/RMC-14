@@ -46,6 +46,8 @@ public sealed partial class TacticalMapControl
     private const float TrailAlpha = 0.75f;
     private const float TrailMinSpacing = 1.5f;
     private const int TrailMaxRun = 512;
+    private const float TrailDimmedAlpha = 0.15f;
+    private const float TrailHighlightThickness = 1.8f;
     private const float TooltipPadding = 5f;
     private const float TooltipLineSpacing = 2f;
 
@@ -57,8 +59,6 @@ public sealed partial class TacticalMapControl
     private static readonly Color GridColor = Color.FromHex("#88C7FA").WithAlpha(0.06f);
     private static readonly Color PingColor = Color.FromHex("#00FFFF");
     private static readonly Color WatchedPingColor = Color.Orange;
-    private static readonly Color LabelToolBorderColor = Color.Green.WithAlpha(0.3f);
-    private static readonly Color PointModeBorderColor = Color.Purple.WithAlpha(0.3f);
     private static readonly ResPath LabelFontPath = new("/Fonts/NotoSans/NotoSans-Bold.ttf");
 
     private readonly Dictionary<int, VectorFont> _labelFonts = new();
@@ -87,12 +87,12 @@ public sealed partial class TacticalMapControl
         // back to front, the order matters
         DrawBase(handle, topLeft, rect, scale);
         DrawOverlays(handle, rect);
+        DrawHeatmap(handle, rect);
         DrawTiles(handle, _mortarTiles, MortarRangeColor.WithAlpha(MortarOverlayFillAlpha));
 
         if (!CrtOverlay)
             DrawGrid(handle, rect, scale);
 
-        DrawModeBorder(handle, rect);
         DrawStrokes(handle);
         _tool?.DrawPreview(this, handle);
         DrawTrails(handle);
@@ -100,6 +100,7 @@ public sealed partial class TacticalMapControl
         DrawRoute(handle, time);
         DrawStructures(handle, time);
         DrawBlips(handle, time);
+        DrawDeaths(handle);
         DrawRouteTarget(handle, time);
         DrawSelf(handle, time);
         DrawWatched(handle, time);
@@ -179,23 +180,6 @@ public sealed partial class TacticalMapControl
         handle.UseShader(_gridShader);
         handle.DrawTextureRect(_base!.Map, rect);
         handle.UseShader(null);
-    }
-
-    private void DrawModeBorder(DrawingHandleScreen handle, UIBox2 rect)
-    {
-        Color color;
-        if (_tool is TacticalMapLabelTool)
-            color = LabelToolBorderColor;
-        else if (_tool == null && PointMode)
-            color = PointModeBorderColor;
-        else
-            return;
-
-        var width = 3f * GetOverlayScale();
-        handle.DrawRect(new UIBox2(rect.Left, rect.Top, rect.Right, rect.Top + width), color);
-        handle.DrawRect(new UIBox2(rect.Left, rect.Bottom - width, rect.Right, rect.Bottom), color);
-        handle.DrawRect(new UIBox2(rect.Left, rect.Top, rect.Left + width, rect.Bottom), color);
-        handle.DrawRect(new UIBox2(rect.Right - width, rect.Top, rect.Right, rect.Bottom), color);
     }
 
     private void DrawStrokes(DrawingHandleScreen handle)
@@ -364,54 +348,70 @@ public sealed partial class TacticalMapControl
             handle.DrawCircle(position, radius, color);
     }
 
-    // no caps or joins, there can be thousands of corners & they dont show at this thickness
     private void DrawTrails(DrawingHandleScreen handle)
     {
         if (_trails.Count == 0)
             return;
 
-        var scale = PixelsPerTile;
-        var origin = IndicesToPixelCenter(Vector2i.Zero);
         var thickness = MathF.Max(TrailMinThickness * UIScale, TrailThickness * GetOverlayScale());
+        var alpha = HighlightedTrail == null ? TrailAlpha : TrailDimmedAlpha;
         foreach (var trail in _trails)
         {
-            var end = FindTrailIndex(trail.Times, _trailsTo, true);
-
-            // one point before the range so the 1st move in it has somewhere to start from
-            var start = Math.Max(0, FindTrailIndex(trail.Times, _trailsFrom, false) - 1);
-            if (end - start < 2)
-                continue;
-
-            // DrawPrimitives treats colours as linear
-            var color = Color.ToSrgb(trail.Color).WithAlpha(trail.Color.A * TrailAlpha);
-            var last = ToPixel(trail.Positions[start]);
-            _pathBuffer.Clear();
-            _pathBuffer.Add(last);
-            for (var i = start + 1; i < end; i++)
-            {
-                var point = ToPixel(trail.Positions[i]);
-                if (i < end - 1 && (point - last).LengthSquared() < TrailMinSpacing * TrailMinSpacing)
-                    continue;
-
-                if (IsOffscreen(last, point))
-                {
-                    FlushTrail(handle, thickness, color);
-                    _pathBuffer.Clear();
-                }
-                else if (_pathBuffer.Count >= TrailMaxRun)
-                {
-                    FlushTrail(handle, thickness, color);
-                    _pathBuffer.Clear();
-                    _pathBuffer.Add(last);
-                }
-
-                _pathBuffer.Add(point);
-                last = point;
-            }
-
-            FlushTrail(handle, thickness, color);
+            if (trail.Entity != HighlightedTrail)
+                DrawTrail(handle, trail, thickness, alpha);
         }
 
+        if (HighlightedTrail == null)
+            return;
+
+        // last so nothing covers it
+        foreach (var trail in _trails)
+        {
+            if (trail.Entity == HighlightedTrail)
+                DrawTrail(handle, trail, thickness * TrailHighlightThickness, 1f);
+        }
+    }
+
+    private void DrawTrail(DrawingHandleScreen handle, TacticalMapTrail trail, float thickness, float alpha)
+    {
+        var end = FindTrailIndex(trail.Times, _trailsTo, true);
+
+        // one point before the range so the 1st move in it has somewhere to start from
+        var start = Math.Max(0, FindTrailIndex(trail.Times, _trailsFrom, false) - 1);
+        if (end - start < 2)
+            return;
+
+        var scale = PixelsPerTile;
+        var origin = IndicesToPixelCenter(Vector2i.Zero);
+
+        // DrawPrimitives treats colours as linear
+        var color = Color.ToSrgb(trail.Color).WithAlpha(trail.Color.A * alpha);
+        var last = ToPixel(trail.Positions[start]);
+        _pathBuffer.Clear();
+        _pathBuffer.Add(last);
+        for (var i = start + 1; i < end; i++)
+        {
+            var point = ToPixel(trail.Positions[i]);
+            if (i < end - 1 && (point - last).LengthSquared() < TrailMinSpacing * TrailMinSpacing)
+                continue;
+
+            if (IsOffscreen(last, point))
+            {
+                FlushTrail(handle, thickness, color);
+                _pathBuffer.Clear();
+            }
+            else if (_pathBuffer.Count >= TrailMaxRun)
+            {
+                FlushTrail(handle, thickness, color);
+                _pathBuffer.Clear();
+                _pathBuffer.Add(last);
+            }
+
+            _pathBuffer.Add(point);
+            last = point;
+        }
+
+        FlushTrail(handle, thickness, color);
         return;
 
         Vector2 ToPixel(Vector2i position)
@@ -651,8 +651,10 @@ public sealed partial class TacticalMapControl
         var overlay = Color.White.WithAlpha(alpha);
 
         // only the background takes the squad tint, icon & status stay white
-        handle.DrawTextureRect(GetFrame(blip.Background ?? BackgroundRsi, time), rect, color);
-        handle.DrawTextureRect(GetFrame(blip.Icon, time), rect, overlay);
+        var background = blip.Background ?? BackgroundRsi;
+        handle.DrawTextureRect(GetFrame(background, time), GetIconRect(background, rect), color);
+        if (!blip.Icon.Equals(background))
+            handle.DrawTextureRect(GetFrame(blip.Icon, time), GetIconRect(blip.Icon, rect), overlay);
 
         if ((blip.Flags & TacticalMapBlipFlags.HiveLeader) != 0)
             handle.DrawTextureRect(GetFrame(HiveLeaderRsi, time), rect, overlay);
@@ -675,6 +677,21 @@ public sealed partial class TacticalMapControl
 
         if (status != null)
             handle.DrawTextureRect(GetFrame(status, time), rect, overlay);
+    }
+
+    // job icons only fill the middle half of their sprite
+    private static UIBox2 GetIconRect(SpriteSpecifier.Rsi icon, UIBox2 rect)
+    {
+        if (!IsJobIcon(icon))
+            return rect;
+
+        var margin = rect.Size / 2f;
+        return new UIBox2(rect.TopLeft - margin, rect.BottomRight + margin);
+    }
+
+    public static bool IsJobIcon(SpriteSpecifier.Rsi icon)
+    {
+        return icon.RsiPath.CanonPath.Contains("/job_icons/");
     }
 
     // expanding, fading ring. built from quads since DrawCircle cant do hollow rings with a thickness

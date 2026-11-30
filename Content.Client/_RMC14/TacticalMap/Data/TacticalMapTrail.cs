@@ -1,7 +1,8 @@
 namespace Content.Client._RMC14.TacticalMap;
 
-public sealed class TacticalMapTrail(Color color)
+public sealed class TacticalMapTrail(NetEntity entity, Color color)
 {
+    public readonly NetEntity Entity = entity;
     public readonly Color Color = color;
     public readonly List<float> Times = new();
     public readonly List<Vector2i> Positions = new();

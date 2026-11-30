@@ -8,6 +8,7 @@ using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.HiveLeader;
 using Content.Shared.Atmos.Rotting;
+using Content.Shared.Body.Events;
 using Content.Shared.GameTicking;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mind.Components;
@@ -23,7 +24,22 @@ namespace Content.Server._RMC14.TacticalMap;
 
 public sealed partial class TacticalMapSystem
 {
+    private readonly record struct Appearance(
+        SpriteSpecifier.Rsi? Icon,
+        SpriteSpecifier.Rsi? Background,
+        Color Color,
+        float Opacity,
+        TacticalMapBlipFlags Flags,
+        TimeSpan UnrevivableStart,
+        TimeSpan UnrevivableEnd,
+        string Name,
+        string? Role);
+
     private HashSet<EntityUid> _dirtyTracked = new();
+    private const string EmptyJobIconState = "empty";
+
+    private static readonly SpriteSpecifier.Rsi UnknownIcon = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Other/other.rsi"), "unknown");
+
     private readonly HashSet<EntityUid> _channelBuffer = new();
     private readonly List<NetEntity> _revealRemoveBuffer = new();
 
@@ -38,6 +54,7 @@ public sealed partial class TacticalMapSystem
 
         SubscribeLocalEvent<ActiveTacticalMapTrackedComponent, MoveEvent>(OnActiveMove);
         SubscribeLocalEvent<ActiveTacticalMapTrackedComponent, EntityRenamedEvent>(OnActiveRenamed);
+        SubscribeLocalEvent<ActiveTacticalMapTrackedComponent, BeingGibbedEvent>(OnActiveGibbed);
         SubscribeLocalEvent<ActiveTacticalMapTrackedComponent, ComponentRemove>(OnActiveRemoved);
         SubscribeLocalEvent<ActiveTacticalMapTrackedComponent, EntityTerminatingEvent>(OnActiveRemoved);
 
@@ -60,6 +77,9 @@ public sealed partial class TacticalMapSystem
 
     private void OnTrackedMobStateChanged(Entity<TacticalMapTrackedComponent> ent, ref MobStateChangedEvent args)
     {
+        if (args.NewMobState == MobState.Dead && TryComp(ent, out ActiveTacticalMapTrackedComponent? active))
+            _replay.RecordDeath(ent, active);
+
         if (args.NewMobState == MobState.Dead && !ent.Comp.TrackDead)
         {
             RemCompDeferred<ActiveTacticalMapTrackedComponent>(ent);
@@ -92,6 +112,12 @@ public sealed partial class TacticalMapSystem
     private void OnActiveRenamed(Entity<ActiveTacticalMapTrackedComponent> ent, ref EntityRenamedEvent args)
     {
         MarkTrackedDirty(ent.Comp, ent, false, true);
+    }
+
+    private void OnActiveGibbed(Entity<ActiveTacticalMapTrackedComponent> ent, ref BeingGibbedEvent args)
+    {
+        if (!_mobState.IsDead(ent))
+            _replay.RecordDeath(ent, ent.Comp);
     }
 
     private void OnActiveRemoved<T>(Entity<ActiveTacticalMapTrackedComponent> ent, ref T args)
@@ -229,6 +255,21 @@ public sealed partial class TacticalMapSystem
 
     private void UpdateAppearance(Entity<ActiveTacticalMapTrackedComponent> ent)
     {
+        var appearance = GetAppearance(ent);
+        var comp = ent.Comp;
+        comp.Icon = appearance.Icon;
+        comp.Background = appearance.Background;
+        comp.Color = appearance.Color;
+        comp.Opacity = appearance.Opacity;
+        comp.Flags = appearance.Flags;
+        comp.UnrevivableStart = appearance.UnrevivableStart;
+        comp.UnrevivableEnd = appearance.UnrevivableEnd;
+        comp.Name = appearance.Name;
+        comp.Role = appearance.Role;
+    }
+
+    private Appearance GetAppearance(EntityUid ent)
+    {
         SpriteSpecifier.Rsi? icon = null;
         SpriteSpecifier.Rsi? background = null;
         var opacity = 1f;
@@ -244,7 +285,7 @@ public sealed partial class TacticalMapSystem
 
         // a squad background replaces the colour tint
         var color = Color.White;
-        if (_squad.TryGetMemberSquad(ent.Owner, out var squad))
+        if (_squad.TryGetMemberSquad(ent, out var squad))
         {
             if (squad.Comp.MinimapBackground != null)
                 background = squad.Comp.MinimapBackground;
@@ -274,16 +315,81 @@ public sealed partial class TacticalMapSystem
             }
         }
 
-        var comp = ent.Comp;
-        comp.Icon = icon;
-        comp.Background = background;
-        comp.Color = color;
-        comp.Opacity = opacity;
-        comp.Flags = flags;
-        comp.UnrevivableStart = start;
-        comp.UnrevivableEnd = end;
-        comp.Name = Name(ent);
-        comp.Role = HasComp<XenoComponent>(ent) ? null : GetRoleName(ent);
+        var role = HasComp<XenoComponent>(ent) ? null : GetRoleName(ent);
+        return new Appearance(icon, background, color, opacity, flags, start, end, Name(ent), role);
+    }
+
+    // for things no channel shows, so they can still be recorded
+    public bool TryCreateUntrackedBlip(EntityUid uid, Color fallbackColor, out EntityUid mapId, out TacticalMapBlip blip)
+    {
+        mapId = default;
+        blip = default;
+
+        // same rule as the live map, these go away when they die
+        if (TryComp(uid, out TacticalMapTrackedComponent? tracked) && !tracked.TrackDead && _mobState.IsDead(uid))
+            return false;
+
+        if (!TryGetTrackedPosition(uid, out var map, out var indices))
+            return false;
+
+        mapId = map;
+        var appearance = GetAppearance(uid);
+        var icon = appearance.Icon;
+        var background = appearance.Background;
+        var color = appearance.Color;
+        if (icon == null)
+        {
+            icon = GetJobIcon(uid);
+
+            // job icons have their own background drawn in
+            background ??= icon;
+        }
+
+        if (background == null && color == Color.White)
+            color = fallbackColor;
+
+        blip = new TacticalMapBlip(indices,
+            icon ?? UnknownIcon,
+            background,
+            color,
+            appearance.Flags,
+            appearance.UnrevivableStart,
+            appearance.UnrevivableEnd,
+            appearance.Opacity,
+            appearance.Name,
+            appearance.Role);
+        return true;
+    }
+
+    public bool HasFactionChannel(ProtoId<NpcFactionPrototype> faction)
+    {
+        foreach (var (_, channel) in _channelPrototypes)
+        {
+            if (channel.Faction == faction)
+                return true;
+        }
+
+        return false;
+    }
+
+    private SpriteSpecifier.Rsi? GetJobIcon(EntityUid uid)
+    {
+        if (_marine.GetMarineIcon(uid).Icon is SpriteSpecifier.Rsi marineIcon &&
+            marineIcon.RsiState != EmptyJobIconState)
+        {
+            return marineIcon;
+        }
+
+        if (!TryComp(uid, out OriginalRoleComponent? original) ||
+            !_prototypes.TryIndex(original.Job, out var job) ||
+            !_prototypes.TryIndex(job.Icon, out var jobIcon) ||
+            jobIcon.Icon is not SpriteSpecifier.Rsi icon ||
+            icon.RsiState == EmptyJobIconState)
+        {
+            return null;
+        }
+
+        return icon;
     }
 
     private string? GetRevealedName(EntityUid uid)

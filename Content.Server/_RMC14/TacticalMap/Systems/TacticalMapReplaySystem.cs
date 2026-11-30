@@ -3,14 +3,24 @@ using System.Threading.Tasks;
 using Content.Server.Administration.Managers;
 using Content.Server.GameTicking;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Survivor;
 using Content.Shared._RMC14.TacticalMap;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Administration;
+using Content.Shared.Body.Events;
 using Content.Shared.GameTicking;
+using Content.Shared.Mind.Components;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Components;
+using Content.Shared.NPC.Prototypes;
 using Robust.Shared.Configuration;
 using Robust.Shared.CPUJob.JobQueues;
 using Robust.Shared.CPUJob.JobQueues.Queues;
 using Robust.Shared.Enums;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -21,9 +31,16 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     [Dependency] private readonly IAdminManager _admin = default!;
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly TacticalMapSystem _tacticalMap = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private const double SampleJobTime = 0.001;
+
+    private static readonly Color SurvivorColor = Color.FromHex("#4E9120");
+    private static readonly Color UntrackedXenoColor = Color.FromHex("#9B59B6");
+    private static readonly Color OtherColor = Color.FromHex("#696969");
 
     // estimations
     private const int FrameBytes = 8;
@@ -32,14 +49,22 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     private const int PointBytes = 8;
     private const int LabelBytes = 32;
 
+    // a replay only channel for people no real channel shows
+    private readonly record struct Group(string Name, Color Color);
+
+    private readonly record struct UntrackedBlip(EntityUid Map, NetEntity Entity, TacticalMapBlip Blip, Group Group);
+
     // frames store indices into the channel and icon tables to stay small
     private sealed class Recording
     {
         public string Name = string.Empty;
         public readonly List<TacticalMapReplayChannel> Channels = new();
         public readonly Dictionary<EntityUid, int> ChannelIndices = new();
+        public readonly Dictionary<string, int> GroupIndices = new();
         public readonly List<SpriteSpecifier.Rsi> Icons = new();
         public readonly Dictionary<SpriteSpecifier.Rsi, int> IconIndices = new();
+        public readonly Dictionary<int, TacticalMapReplayEntity> Entities = new();
+        public readonly List<TacticalMapReplayDeath> Deaths = new();
         public readonly List<TacticalMapReplayCanvas> Canvases = new();
         public readonly List<TacticalMapReplayFrame> Frames = new();
     }
@@ -52,9 +77,19 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     {
         private readonly List<EntityUid> _channels = new();
         private readonly List<KeyValuePair<NetEntity, TacticalMapBlip>> _blips = new();
+        private readonly List<UntrackedBlip> _untracked = new();
+        private readonly HashSet<NetEntity> _tracked = new();
 
         protected override async Task<bool> Process()
         {
+            foreach (var uid in system.GetBodies())
+            {
+                if (system.TryGetUntracked(uid, out var untracked))
+                    _untracked.Add(untracked);
+
+                await SuspendIfOutOfTime();
+            }
+
             foreach (var map in system.GetMaps())
             {
                 await SampleMap(map);
@@ -72,6 +107,7 @@ public sealed class TacticalMapReplaySystem : EntitySystem
             var frame = new List<TacticalMapReplayBlip>();
 
             // channels & blips copied since they can change while job paused
+            _tracked.Clear();
             _channels.Clear();
             _channels.AddRange(map.Channels.Values);
             foreach (var channelId in _channels)
@@ -92,9 +128,22 @@ public sealed class TacticalMapReplaySystem : EntitySystem
                     if ((blip.Flags & TacticalMapBlipFlags.Revealed) != 0)
                         continue;
 
+                    _tracked.Add(net);
+                    system.RecordEntity(recording, net, blip.Name, blip.Role);
                     frame.Add(CreateReplayBlip(recording, net, blip, channelIndex));
                     await SuspendIfOutOfTime();
                 }
+            }
+
+            foreach (var untracked in _untracked)
+            {
+                if (untracked.Map != mapId || !_tracked.Add(untracked.Entity))
+                    continue;
+
+                var blip = untracked.Blip;
+                system.RecordEntity(recording, untracked.Entity, blip.Name, blip.Role);
+                frame.Add(CreateReplayBlip(recording, untracked.Entity, blip, GetGroupIndex(recording, untracked.Group)));
+                await SuspendIfOutOfTime();
             }
 
             if (system.TerminatingOrDeleted(mapId))
@@ -121,6 +170,9 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     private readonly Dictionary<ICommonSession, TimeSpan> _nextRequest = new();
     private readonly Dictionary<ICommonSession, Transfer> _transfers = new();
     private readonly Queue<Transfer> _transferQueue = new();
+
+    // bodies players have been in, kept after they ghost
+    private readonly HashSet<EntityUid> _bodies = new();
     private readonly JobQueue _sampleQueue = new(SampleJobTime);
     private CancellationTokenSource _sampleCancel = new();
     private SampleJob? _sampleJob;
@@ -136,6 +188,8 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<MindContainerComponent, BeingGibbedEvent>(OnGibbed);
         SubscribeNetworkEvent<TacticalMapReplayAckEvent>(OnAck);
         SubscribeNetworkEvent<TacticalMapReplayCancelEvent>(OnCancel);
 
@@ -158,10 +212,23 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         _sampleCancel = new CancellationTokenSource();
         _sampleJob = null;
         _recordings.Clear();
+        _bodies.Clear();
         _nextRequest.Clear();
         _transfers.Clear();
         _transferQueue.Clear();
         _nextSample = TimeSpan.Zero;
+    }
+
+    private void OnMobStateChanged(MobStateChangedEvent ev)
+    {
+        if (ev.NewMobState == MobState.Dead)
+            RecordUntrackedDeath(ev.Target);
+    }
+
+    private void OnGibbed(Entity<MindContainerComponent> ent, ref BeingGibbedEvent args)
+    {
+        if (!_mobState.IsDead(ent))
+            RecordUntrackedDeath(ent);
     }
 
     private void OnAck(TacticalMapReplayAckEvent ev, EntitySessionEventArgs args)
@@ -202,6 +269,84 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         return result;
     }
 
+    private List<EntityUid> GetBodies()
+    {
+        var bodies = EntityQueryEnumerator<MindContainerComponent, MobStateComponent>();
+        while (bodies.MoveNext(out var uid, out var mind, out _))
+        {
+            if (mind.HasMind)
+                _bodies.Add(uid);
+        }
+
+        _bodies.RemoveWhere(uid => TerminatingOrDeleted(uid));
+        return new List<EntityUid>(_bodies);
+    }
+
+    private bool TryGetUntracked(EntityUid uid, out UntrackedBlip untracked)
+    {
+        untracked = default;
+        if (TerminatingOrDeleted(uid))
+            return false;
+
+        // on a channel already or about to be put on one
+        if (TryComp(uid, out ActiveTacticalMapTrackedComponent? tracked) &&
+            (tracked.Channels.Count > 0 || tracked.AppearanceDirty || tracked.MembershipDirty && tracked.Icon != null))
+        {
+            return false;
+        }
+
+        var group = GetGroup(uid);
+        if (!_tacticalMap.TryCreateUntrackedBlip(uid, group.Color, out var map, out var blip))
+            return false;
+
+        untracked = new UntrackedBlip(map, GetNetEntity(uid), blip, group);
+        return true;
+    }
+
+    private Group GetGroup(EntityUid uid)
+    {
+        if (HasComp<RMCSurvivorComponent>(uid))
+            return new Group("Survivors", SurvivorColor);
+
+        if (HasComp<XenoComponent>(uid))
+            return new Group("Xenonids (untracked)", UntrackedXenoColor);
+
+        if (!TryComp(uid, out NpcFactionMemberComponent? member))
+            return new Group("Other", OtherColor);
+
+        foreach (var factionId in member.Factions)
+        {
+            if (!_prototypes.TryIndex(factionId, out NpcFactionPrototype? faction))
+                continue;
+
+            if (_tacticalMap.HasFactionChannel(factionId))
+                return new Group($"{faction.ID} (untracked)", faction.Color);
+
+            return new Group(faction.Name is { } name ? Loc.GetString(name) : faction.ID, faction.Color);
+        }
+
+        return new Group("Other", OtherColor);
+    }
+
+    private void RecordUntrackedDeath(EntityUid uid)
+    {
+        if (!_bodies.Contains(uid) || !TryGetUntracked(uid, out var untracked))
+            return;
+
+        if (!TryComp(untracked.Map, out TacticalMapComponent? map))
+            return;
+
+        var recording = GetRecording(untracked.Map, map);
+        var blip = untracked.Blip;
+        RecordEntity(recording, untracked.Entity, blip.Name, blip.Role);
+        AddDeath(recording,
+            untracked.Entity,
+            blip.Indices,
+            blip.Background,
+            blip.Color,
+            GetGroupIndex(recording, untracked.Group));
+    }
+
     public void RecordCanvas(
         EntityUid map,
         EntityUid channelId,
@@ -220,6 +365,56 @@ public sealed class TacticalMapReplaySystem : EntitySystem
             GetChannelIndex(recording, channelId, channel),
             new List<TacticalMapStroke>(strokes),
             new Dictionary<Vector2i, TacticalMapLabelData>(labels)));
+    }
+
+    public void RecordDeath(EntityUid uid, ActiveTacticalMapTrackedComponent tracked)
+    {
+        if (tracked.Map is not { } mapId || !TryComp(mapId, out TacticalMapComponent? map))
+            return;
+
+        foreach (var channelId in tracked.Channels)
+        {
+            if (!TryComp(channelId, out TacticalMapChannelComponent? channel))
+                continue;
+
+            var recording = GetRecording(mapId, map);
+            var net = GetNetEntity(uid);
+            RecordEntity(recording, net, tracked.Name, tracked.Role);
+            AddDeath(recording,
+                net,
+                tracked.Indices,
+                tracked.Background,
+                tracked.Color,
+                GetChannelIndex(recording, channelId, channel));
+            return;
+        }
+    }
+
+    private void AddDeath(
+        Recording recording,
+        NetEntity net,
+        Vector2i indices,
+        SpriteSpecifier.Rsi? background,
+        Color color,
+        int channelIndex)
+    {
+        var time = (float) _timing.CurTime.TotalSeconds;
+
+        // the same damage can gib & kill
+        for (var i = recording.Deaths.Count - 1; i >= 0 && recording.Deaths[i].Time >= time; i--)
+        {
+            if (recording.Deaths[i].Entity == net.Id)
+                return;
+        }
+
+        recording.Deaths.Add(new TacticalMapReplayDeath(
+            time,
+            net.Id,
+            (short) indices.X,
+            (short) indices.Y,
+            GetBackgroundIndex(recording, background),
+            PackColor(color),
+            (byte) channelIndex));
     }
 
     public bool TryRequestReplay(ICommonSession session, string? mapName, out string? reason)
@@ -286,6 +481,8 @@ public sealed class TacticalMapReplaySystem : EntitySystem
                 recording.Name,
                 new List<TacticalMapReplayChannel>(recording.Channels),
                 new List<SpriteSpecifier.Rsi>(recording.Icons),
+                new List<TacticalMapReplayEntity>(recording.Entities.Values),
+                new List<TacticalMapReplayDeath>(recording.Deaths),
                 frameCount,
                 canvasCount));
         }
@@ -394,6 +591,25 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         return recording;
     }
 
+    private void RecordEntity(Recording recording, NetEntity net, string? name, string? role)
+    {
+        if (recording.Entities.TryGetValue(net.Id, out var existing))
+        {
+            if (existing.Name != name || existing.Role != role)
+                recording.Entities[net.Id] = existing with { Name = name, Role = role };
+
+            return;
+        }
+
+        var uid = GetEntity(net);
+        recording.Entities[net.Id] = new TacticalMapReplayEntity(
+            net.Id,
+            name,
+            role,
+            HasComp<MobStateComponent>(uid),
+            HasComp<XenoComponent>(uid));
+    }
+
     private int GetChannelIndex(Recording recording, EntityUid channelId, TacticalMapChannelComponent channel)
     {
         if (recording.ChannelIndices.TryGetValue(channelId, out var index))
@@ -402,6 +618,17 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         index = recording.Channels.Count;
         recording.Channels.Add(new TacticalMapReplayChannel(Name(channelId), channel.Color, channel.LiveFeed != null));
         recording.ChannelIndices[channelId] = index;
+        return index;
+    }
+
+    private static int GetGroupIndex(Recording recording, Group group)
+    {
+        if (recording.GroupIndices.TryGetValue(group.Name, out var index))
+            return index;
+
+        index = recording.Channels.Count;
+        recording.Channels.Add(new TacticalMapReplayChannel(group.Name, group.Color, true));
+        recording.GroupIndices[group.Name] = index;
         return index;
     }
 
@@ -416,6 +643,13 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         return index;
     }
 
+    private static ushort GetBackgroundIndex(Recording recording, SpriteSpecifier.Rsi? background)
+    {
+        return background == null
+            ? TacticalMapReplayBlip.NoBackground
+            : (ushort) GetIconIndex(recording, background);
+    }
+
     private static TacticalMapReplayBlip CreateReplayBlip(
         Recording recording,
         NetEntity net,
@@ -427,9 +661,7 @@ public sealed class TacticalMapReplaySystem : EntitySystem
             (short) blip.Indices.X,
             (short) blip.Indices.Y,
             (ushort) GetIconIndex(recording, blip.Icon),
-            blip.Background is { } background
-                ? (ushort) GetIconIndex(recording, background)
-                : TacticalMapReplayBlip.NoBackground,
+            GetBackgroundIndex(recording, blip.Background),
             PackColor(blip.Color),
             (byte) blip.Flags,
             (byte) channelIndex);

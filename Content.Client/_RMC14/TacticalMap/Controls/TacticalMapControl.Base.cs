@@ -80,6 +80,7 @@ public sealed partial class TacticalMapControl
     {
         base.ExitedTree();
         _tacticalMapSystem.BaseMapChanged -= OnBaseMapChanged;
+        ClearHeatTexture();
     }
 
     private void OnBaseMapChanged(EntityUid map, bool removed)
@@ -186,6 +187,7 @@ public sealed partial class TacticalMapControl
         ClampView();
         RebuildStructureOverlays();
         RebuildMortarTiles();
+        ClearHeatTexture();
     }
 
     private BaseMapCache BuildBase(EntityUid map, TacticalMapComponent comp)
