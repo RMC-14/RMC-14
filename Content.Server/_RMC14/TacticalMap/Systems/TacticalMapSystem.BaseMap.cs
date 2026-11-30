@@ -171,7 +171,7 @@ public sealed partial class TacticalMapSystem
         var labels = new Dictionary<Vector2i, string>(areaGrid.Labels.Count);
         foreach (var (tile, label) in areaGrid.Labels)
         {
-            if (TryGetBakeArea(areaGrid, areas, tile, out var area) && area.Exclude)
+            if (!TryGetBakeArea(areaGrid, areas, tile, out var area) || area.Exclude)
                 continue;
 
             labels[tile] = label;
@@ -291,14 +291,9 @@ public sealed partial class TacticalMapSystem
                     await SuspendIfOutOfTime();
                 }
 
-                var flags = TacticalMapTileFlags.None;
-                if (system.TryGetBakeArea(areaGrid, areas, tile, out var area))
-                {
-                    if (area.Exclude)
-                        continue;
-
-                    flags = area.Flags;
-                }
+                // tiles with no area are skipped
+                if (!system.TryGetBakeArea(areaGrid, areas, tile, out var area) || area.Exclude)
+                    continue;
 
                 var chunkIndex = TacticalMapChunk.ToChunk(tile);
                 if (!_chunks.TryGetValue(chunkIndex, out var chunk))
@@ -312,7 +307,7 @@ public sealed partial class TacticalMapSystem
 
                 // 0 means no tile
                 chunk.Colors[index] = packed == 0 ? 1u : packed;
-                chunk.Flags[index] = TacticalMapChunk.PackFlags(flags, _roofBlocked.GetValueOrDefault(tile));
+                chunk.Flags[index] = TacticalMapChunk.PackFlags(area.Flags, _roofBlocked.GetValueOrDefault(tile));
 
                 if (!hasBounds)
                 {
