@@ -20,6 +20,18 @@
   - type: AllowSuitStorage
     whitelist: { }
   - type: RMCAllowSuitStorageUserWhitelist
+    defaultWhitelist:
+      components:
+      - RMCLighter
+      tags:
+      - Handcuffs
+      - GasTank
+      - Flashlight
+      - CigPack
+      - Crowbar
+      - DiscreteHealthAnalyzer
+      - Pen
+      - Radio
     allowedWhitelist: RMCAllowSuitStorageClothingJacket
     user:
       components:
@@ -122,11 +134,11 @@
       - RMCLighter
       - Stunbaton
       - CrewMonitoringConsole
+      - TrayScanner
       tags:
       #TODO any analyzer - plant etc
       - Multitool
       - Radio
-      # TODO CM t-ray scanner
       - Crowbar
       - Screwdriver
       - Wirecutter
@@ -214,7 +226,7 @@
       - CMSynthGraft
       - CMRollerItem
       - CMBloodPack
-      # TODO RMC14 spray bottle
+      - Spray
       - Handcuffs
       - GasTank
       - Flashlight
@@ -224,9 +236,7 @@
       - Binoculars
       - RMCMacheteScabbard
       - Crowbar
-      - DiscreteHealthAnalyzer
       - Pen
-      - Crowbar
       - Radio
       - RMCDetector
 

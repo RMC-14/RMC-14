@@ -89,6 +89,29 @@
   name: orange hazard vest
   description: An orange high-visibility vest used in work zones.
   components:
+  - type: RMCAllowSuitStorageUserWhitelist
+    defaultWhitelist:
+      components:
+      - Blowtorch
+      - RMCLighter
+      - CrewMonitoringConsole
+      - TrayScanner
+      tags:
+      #TODO any analyzer - plant etc
+      - Multitool
+      - Radio
+      - Crowbar
+      - Screwdriver
+      - Wirecutter
+      - Wrench
+      - GasMask
+      - CigPack
+      - Handcuffs
+      - Flashlight
+      - DiscreteHealthAnalyzer
+      - GasTank
+      - Pen
+    allowedWhitelist: RMCAllowSuitStorageClothingHazardVest
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/HazardVests/orange.rsi
   - type: Clothing
@@ -190,6 +213,37 @@
   description: A suit that protects against minor chemical spills.
   components:
   - type: RMCAllowSuitStorageUserWhitelist
+    defaultWhitelist:
+      components:
+      - CMSurgeryTool
+      - RMCLighter
+      tags:
+      - DiscreteHealthAnalyzer
+      - CMOintment
+      - CMTraumaKit
+      - CMBurnKit
+      - Gauze
+      - Brutepack
+      # TODO RMC14 splints
+      - Dropper
+      - Syringe
+      - Hypospray
+      - GlassBeaker
+      - Pill
+      - PillCanister
+      - Paper
+      - CMSurgicalLine
+      - CMSynthGraft
+      - CMRollerItem
+      - CMBloodPack
+      - Spray
+      - Handcuffs
+      - GasTank
+      - Flashlight
+      - CigPack
+      - Crowbar
+      - Pen
+      - Radio
     allowedWhitelist: RMCAllowSuitStorageClothingLabcoat
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Labcoats/labcoat.rsi
