@@ -22,8 +22,6 @@
             - RMCMagazineRifleCR16Ext
   - type: Clothing
     sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16.rsi
-  - type: RMCLoreExaminable
-    content: rmc-lore-examinable-cr16-rifle
   - type: Gun
     selectedMode: SemiAuto
     availableModes:
@@ -236,8 +234,6 @@
       map: [ "enum.GunVisualLayers.Base" ]
   - type: Clothing
     sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16commando.rsi
-  - type: RMCLoreExaminable
-    content: rmc-lore-examinable-cr16-commando-rifle
   - type: Gun
     soundGunshot:
       path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_cr16.ogg
