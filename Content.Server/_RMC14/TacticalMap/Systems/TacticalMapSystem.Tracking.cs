@@ -24,10 +24,7 @@ namespace Content.Server._RMC14.TacticalMap;
 public sealed partial class TacticalMapSystem
 {
     private HashSet<EntityUid> _dirtyTracked = new();
-    private HashSet<EntityUid> _flushingTracked = new();
     private readonly HashSet<EntityUid> _channelBuffer = new();
-    private readonly List<TacticalMapReveal> _revealBuffer = new();
-    private readonly Dictionary<EntityUid, Dictionary<NetEntity, TacticalMapBlip>> _revealDesired = new();
     private readonly List<NetEntity> _revealRemoveBuffer = new();
 
     private void InitializeTracking()
@@ -130,26 +127,12 @@ public sealed partial class TacticalMapSystem
         _dirtyTracked.Add(uid);
     }
 
-    private void FlushTracked()
+    private void UpdateTracked(EntityUid uid)
     {
-        // swap so anything marked dirty during the flush waits for the next one
-        (_flushingTracked, _dirtyTracked) = (_dirtyTracked, _flushingTracked);
-        foreach (var uid in _flushingTracked)
-        {
-            if (TryComp(uid, out ActiveTacticalMapTrackedComponent? active))
-                UpdateTracked((uid, active));
-        }
-
-        _flushingTracked.Clear();
-        UpdateReveals();
-    }
-
-    private void UpdateTracked(Entity<ActiveTacticalMapTrackedComponent> ent)
-    {
-        if (TerminatingOrDeleted(ent))
+        if (TerminatingOrDeleted(uid) || !TryComp(uid, out ActiveTacticalMapTrackedComponent? comp))
             return;
 
-        var comp = ent.Comp;
+        var ent = new Entity<ActiveTacticalMapTrackedComponent>(uid, comp);
         if (!TryGetTrackedPosition(ent, out var map, out var indices))
         {
             RemoveFromChannels(ent);
@@ -453,76 +436,51 @@ public sealed partial class TacticalMapSystem
         ent.Comp.MembershipDirty = true;
     }
 
-    // copies another factions blips into a channels feed
-    private void UpdateReveals()
+    private List<TacticalMapReveal> CollectReveals(EntityUid map)
     {
-        var maps = EntityQueryEnumerator<TacticalMapComponent>();
-        while (maps.MoveNext(out var mapUid, out var mapComp))
+        var reveals = new List<TacticalMapReveal>();
+        var ev = new TacticalMapCollectRevealsEvent(map, reveals);
+        RaiseLocalEvent(ref ev);
+        return reveals;
+    }
+
+    // copies another factions blip into a channels feed
+    private void AddReveal(
+        TacticalMapReveal reveal,
+        SideChannel source,
+        SideChannel receiver,
+        NetEntity net,
+        Dictionary<NetEntity, TacticalMapBlip> desired)
+    {
+        // no chaining reveals
+        if (!source.Feed.Blips.TryGetValue(net, out var blip) || source.Feed.Revealed.Contains(net))
+            return;
+
+        // the receiver already tracks it for real
+        if (receiver.Feed.Blips.ContainsKey(net) && !receiver.Feed.Revealed.Contains(net))
+            return;
+
+        if (reveal.Center is { } center)
         {
-            _revealBuffer.Clear();
-            var ev = new TacticalMapCollectRevealsEvent(mapUid, _revealBuffer);
-            RaiseLocalEvent(ref ev);
-
-            var sides = GetSideChannels(mapComp);
-            _revealDesired.Clear();
-
-            foreach (var reveal in _revealBuffer)
-            {
-                var rangeSquared = reveal.Range * reveal.Range;
-                foreach (var receiver in sides)
-                {
-                    if (receiver.Comp.Faction != reveal.To)
-                        continue;
-
-                    if (!_revealDesired.TryGetValue(receiver.FeedUid, out var desired))
-                    {
-                        desired = new Dictionary<NetEntity, TacticalMapBlip>();
-                        _revealDesired[receiver.FeedUid] = desired;
-                    }
-
-                    foreach (var source in sides)
-                    {
-                        if (source.Channel == receiver.Channel || source.Comp.Faction != reveal.From)
-                            continue;
-
-                        foreach (var (net, blip) in source.Feed.Blips)
-                        {
-                            // no chaining reveals
-                            if (source.Feed.Revealed.Contains(net))
-                                continue;
-
-                            // the receiver already tracks it for real
-                            if (receiver.Feed.Blips.ContainsKey(net) && !receiver.Feed.Revealed.Contains(net))
-                                continue;
-
-                            if (reveal.Center is { } center)
-                            {
-                                var dx = blip.Indices.X - center.X;
-                                var dy = blip.Indices.Y - center.Y;
-                                if (dx * dx + dy * dy > rangeSquared)
-                                    continue;
-                            }
-
-                            desired[net] = blip with
-                            {
-                                Flags = blip.Flags | TacticalMapBlipFlags.Revealed,
-                                Name = GetRevealedName(GetEntity(net)),
-                                Role = null,
-                            };
-                        }
-                    }
-                }
-            }
-
-            foreach (var side in sides)
-            {
-                ApplyReveals(side, _revealDesired.GetValueOrDefault(side.FeedUid));
-            }
+            var dx = blip.Indices.X - center.X;
+            var dy = blip.Indices.Y - center.Y;
+            if (dx * dx + dy * dy > reveal.Range * reveal.Range)
+                return;
         }
+
+        desired[net] = blip with
+        {
+            Flags = blip.Flags | TacticalMapBlipFlags.Revealed,
+            Name = GetRevealedName(GetEntity(net)),
+            Role = null,
+        };
     }
 
     private void ApplyReveals(SideChannel side, Dictionary<NetEntity, TacticalMapBlip>? desired)
     {
+        if (TerminatingOrDeleted(side.FeedUid))
+            return;
+
         var feed = side.Feed;
         var dirty = false;
 
@@ -546,6 +504,10 @@ public sealed partial class TacticalMapSystem
             foreach (var (net, blip) in desired)
             {
                 if (feed.Blips.TryGetValue(net, out var existing) && existing == blip)
+                    continue;
+
+                // stopped being tracked while the job was paused
+                if (!HasComp<ActiveTacticalMapTrackedComponent>(GetEntity(net)))
                     continue;
 
                 feed.Blips[net] = blip;

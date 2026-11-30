@@ -1,3 +1,4 @@
+using System.Threading;
 using Content.Server._RMC14.Rules.DistressSignal;
 using Content.Server.Administration.Logs;
 using Content.Shared._RMC14.Areas;
@@ -14,6 +15,8 @@ using Robust.Server.GameObjects;
 using Robust.Server.GameStates;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
+using Robust.Shared.CPUJob.JobQueues;
+using Robust.Shared.CPUJob.JobQueues.Queues;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -22,6 +25,8 @@ namespace Content.Server._RMC14.TacticalMap;
 
 public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
 {
+    private const double JobTime = 0.002;
+
     private static readonly EntProtoId LiveFeedPrototype = "RMCTacticalMapLiveFeed";
 
     [Dependency] private readonly SharedActionsSystem _actions = default!;
@@ -45,6 +50,9 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
 
+    // shared by every job so together they stay within the 1 time limit
+    private readonly JobQueue _jobQueue = new(JobTime);
+    private CancellationTokenSource _jobCancel = new();
     private TimeSpan _announceCooldown;
     private TimeSpan _updateEvery;
     private TimeSpan _forceUpdateEvery;
@@ -83,10 +91,12 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
     {
         base.Shutdown();
         ShutdownViewers();
+        CancelJobs();
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
+        CancelJobs();
         _dirtyTracked.Clear();
         _selfTracked.Clear();
         _viewerSessions.Clear();
@@ -107,14 +117,36 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
             ForceRefresh();
         }
 
-        // blip moves are batched to this interval
-        if (time >= _nextUpdate)
+        // blip moves are batched to this interval, a batch can take several ticks
+        if (time >= _nextUpdate && _updateJob is not { Status: not JobStatus.Finished })
         {
             _nextUpdate = time + _updateEvery;
-            FlushTracked();
+            StartUpdate();
         }
 
+        _jobQueue.Process();
+
         RefreshDirtySessions();
+    }
+
+    private void CancelJobs()
+    {
+        _jobCancel.Cancel();
+        _jobCancel = new CancellationTokenSource();
+        _updateJob = null;
+        _bakeJob = null;
+    }
+
+    private List<EntityUid> GetMaps()
+    {
+        var result = new List<EntityUid>();
+        var maps = EntityQueryEnumerator<TacticalMapComponent>();
+        while (maps.MoveNext(out var uid, out _))
+        {
+            result.Add(uid);
+        }
+
+        return result;
     }
 
     private void ForceRefresh()

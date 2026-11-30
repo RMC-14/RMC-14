@@ -1,3 +1,5 @@
+using System.Threading;
+using System.Threading.Tasks;
 using Content.Server.Administration.Managers;
 using Content.Server.GameTicking;
 using Content.Shared._RMC14.CCVar;
@@ -5,6 +7,8 @@ using Content.Shared._RMC14.TacticalMap;
 using Content.Shared.Administration;
 using Content.Shared.GameTicking;
 using Robust.Shared.Configuration;
+using Robust.Shared.CPUJob.JobQueues;
+using Robust.Shared.CPUJob.JobQueues.Queues;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -19,6 +23,7 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private const int FramesPerChunk = 40;
+    private const double SampleJobTime = 0.001;
 
     // frames store indices into the channel and icon tables to stay small
     private sealed class Recording
@@ -32,8 +37,71 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         public readonly List<TacticalMapReplayFrame> Frames = new();
     }
 
+    // await job suspend methods in here, anything else can resume off the main thread
+    private sealed class SampleJob(
+        TacticalMapReplaySystem system,
+        TimeSpan time,
+        CancellationToken cancellation) : Job<bool>(SampleJobTime, cancellation)
+    {
+        private readonly List<EntityUid> _channels = new();
+        private readonly List<KeyValuePair<NetEntity, TacticalMapBlip>> _blips = new();
+
+        protected override async Task<bool> Process()
+        {
+            foreach (var map in system.GetMaps())
+            {
+                await SampleMap(map);
+            }
+
+            return true;
+        }
+
+        private async Task SampleMap(EntityUid mapId)
+        {
+            if (!system.TryComp(mapId, out TacticalMapComponent? map))
+                return;
+
+            var recording = system.GetRecording(mapId, map);
+            var frame = new List<TacticalMapReplayBlip>();
+
+            // channels & blips copied since they can change while job paused
+            _channels.Clear();
+            _channels.AddRange(map.Channels.Values);
+            foreach (var channelId in _channels)
+            {
+                if (!system.TryComp(channelId, out TacticalMapChannelComponent? channel) ||
+                    channel.LiveFeed is not { } feedId ||
+                    !system.TryComp(feedId, out TacticalMapLiveFeedComponent? feed))
+                {
+                    continue;
+                }
+
+                var channelIndex = system.GetChannelIndex(recording, channelId, channel);
+                _blips.Clear();
+                _blips.AddRange(feed.Blips);
+                foreach (var (net, blip) in _blips)
+                {
+                    // real blip is already recorded on its own channel
+                    if ((blip.Flags & TacticalMapBlipFlags.Revealed) != 0)
+                        continue;
+
+                    frame.Add(CreateReplayBlip(recording, net, blip, channelIndex));
+                    await SuspendIfOutOfTime();
+                }
+            }
+
+            if (system.TerminatingOrDeleted(mapId))
+                return;
+
+            recording.Frames.Add(new TacticalMapReplayFrame((float) time.TotalSeconds, frame));
+        }
+    }
+
     private readonly Dictionary<EntityUid, Recording> _recordings = new();
     private readonly Dictionary<ICommonSession, TimeSpan> _nextRequest = new();
+    private readonly JobQueue _sampleQueue = new(SampleJobTime);
+    private CancellationTokenSource _sampleCancel = new();
+    private SampleJob? _sampleJob;
     private bool _publicAfterRound;
     private TimeSpan _sampleEvery;
     private TimeSpan _requestCooldown;
@@ -49,8 +117,16 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         Subs.CVar(_config, RMCCVars.RMCTacticalMapReplayRequestCooldownSeconds, v => _requestCooldown = TimeSpan.FromSeconds(v), true);
     }
 
+    public override void Shutdown()
+    {
+        _sampleCancel.Cancel();
+    }
+
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
+        _sampleCancel.Cancel();
+        _sampleCancel = new CancellationTokenSource();
+        _sampleJob = null;
         _recordings.Clear();
         _nextRequest.Clear();
         _nextSample = TimeSpan.Zero;
@@ -59,47 +135,26 @@ public sealed class TacticalMapReplaySystem : EntitySystem
     public override void Update(float frameTime)
     {
         var time = _timing.CurTime;
-        if (time < _nextSample)
-            return;
-
-        _nextSample = time + _sampleEvery;
-        var maps = EntityQueryEnumerator<TacticalMapComponent>();
-        while (maps.MoveNext(out var mapId, out var map))
+        if (time >= _nextSample && _sampleJob is not { Status: not JobStatus.Finished })
         {
-            var recording = GetRecording(mapId, map);
-            var blips = new List<TacticalMapReplayBlip>();
-            foreach (var channelId in map.Channels.Values)
-            {
-                if (!TryComp(channelId, out TacticalMapChannelComponent? channel) ||
-                    channel.LiveFeed is not { } feedId ||
-                    !TryComp(feedId, out TacticalMapLiveFeedComponent? feed))
-                {
-                    continue;
-                }
-
-                var channelIndex = GetChannelIndex(recording, channelId, channel);
-                foreach (var (net, blip) in feed.Blips)
-                {
-                    // the real blip is already recorded on its own channel
-                    if (SharedTacticalMapSystem.IsRevealed(feed, net))
-                        continue;
-
-                    blips.Add(new TacticalMapReplayBlip(
-                        net.Id,
-                        (short) blip.Indices.X,
-                        (short) blip.Indices.Y,
-                        (ushort) GetIconIndex(recording, blip.Icon),
-                        blip.Background is { } background
-                            ? (ushort) GetIconIndex(recording, background)
-                            : TacticalMapReplayBlip.NoBackground,
-                        PackColor(blip.Color),
-                        (byte) blip.Flags,
-                        (byte) channelIndex));
-                }
-            }
-
-            recording.Frames.Add(new TacticalMapReplayFrame((float) time.TotalSeconds, blips));
+            _nextSample = time + _sampleEvery;
+            _sampleJob = new SampleJob(this, time, _sampleCancel.Token);
+            _sampleQueue.EnqueueJob(_sampleJob);
         }
+
+        _sampleQueue.Process();
+    }
+
+    private List<EntityUid> GetMaps()
+    {
+        var result = new List<EntityUid>();
+        var maps = EntityQueryEnumerator<TacticalMapComponent>();
+        while (maps.MoveNext(out var uid, out _))
+        {
+            result.Add(uid);
+        }
+
+        return result;
     }
 
     public void RecordCanvas(
@@ -233,6 +288,25 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         recording.Icons.Add(icon);
         recording.IconIndices[icon] = index;
         return index;
+    }
+
+    private static TacticalMapReplayBlip CreateReplayBlip(
+        Recording recording,
+        NetEntity net,
+        TacticalMapBlip blip,
+        int channelIndex)
+    {
+        return new TacticalMapReplayBlip(
+            net.Id,
+            (short) blip.Indices.X,
+            (short) blip.Indices.Y,
+            (ushort) GetIconIndex(recording, blip.Icon),
+            blip.Background is { } background
+                ? (ushort) GetIconIndex(recording, background)
+                : TacticalMapReplayBlip.NoBackground,
+            PackColor(blip.Color),
+            (byte) blip.Flags,
+            (byte) channelIndex);
     }
 
     private static uint PackColor(Color color)

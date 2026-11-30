@@ -32,9 +32,6 @@ public sealed partial class TacticalMapComponent : Component
     public bool RoofsDirty = true;
 
     [ViewVariables]
-    public Dictionary<Vector2i, TacticalMapTileFlags> RoofBlocked = new();
-
-    [ViewVariables]
     public Dictionary<TacticalMapChannelKey, EntityUid> Channels = new();
 
     [ViewVariables]

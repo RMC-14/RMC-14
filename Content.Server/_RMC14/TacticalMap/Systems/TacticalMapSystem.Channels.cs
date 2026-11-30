@@ -17,7 +17,6 @@ public sealed partial class TacticalMapSystem
 
     private readonly List<(EntProtoId Id, TacticalMapChannelComponent Comp)> _channelPrototypes = new();
     private readonly List<TacticalMapChannelKey> _channelKeyBuffer = new();
-    private readonly List<SideChannel> _sideChannelBuffer = new();
 
     private void InitializeChannels()
     {
@@ -189,7 +188,7 @@ public sealed partial class TacticalMapSystem
 
     private List<SideChannel> GetSideChannels(TacticalMapComponent map)
     {
-        _sideChannelBuffer.Clear();
+        var sides = new List<SideChannel>();
         foreach (var channel in map.Channels.Values)
         {
             if (!TryComp(channel, out TacticalMapChannelComponent? comp) ||
@@ -199,9 +198,9 @@ public sealed partial class TacticalMapSystem
                 continue;
             }
 
-            _sideChannelBuffer.Add(new SideChannel(channel, comp, feedUid, feed));
+            sides.Add(new SideChannel(channel, comp, feedUid, feed));
         }
 
-        return _sideChannelBuffer;
+        return sides;
     }
 }

@@ -322,11 +322,6 @@ public abstract class SharedTacticalMapSystem : EntitySystem
         UI.TryOpenUi(user.Owner, TacticalMapUserUi.Key, user);
     }
 
-    public static bool IsRevealed(TacticalMapLiveFeedComponent feed, NetEntity blip)
-    {
-        return feed.Revealed.Contains(blip);
-    }
-
     public static uint PackColor(Color color)
     {
         return unchecked((uint) color.ToArgb());

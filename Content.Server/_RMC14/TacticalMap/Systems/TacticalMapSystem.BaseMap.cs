@@ -1,5 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
+using System.Threading;
+using System.Threading.Tasks;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.TacticalMap;
+using Robust.Shared.CPUJob.JobQueues;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 
@@ -7,9 +12,14 @@ namespace Content.Server._RMC14.TacticalMap;
 
 public sealed partial class TacticalMapSystem
 {
-    private readonly Dictionary<EntProtoId<AreaComponent>, (TacticalMapTileFlags Flags, bool Exclude)> _areaFlagsBuffer = new();
-    private readonly Dictionary<Vector2i, (uint[] Colors, uint[] Flags)> _bakeBuffer = new();
+    private readonly record struct BakeArea(TacticalMapTileFlags Flags, bool Exclude);
+
+    private readonly record struct BakeRoof(Vector2 Center, float Range, TacticalMapTileFlags Blocked);
+
+    private readonly record struct BakeChunk(uint[] Colors, uint[] Flags);
+
     private readonly List<Vector2i> _chunkRemoveBuffer = new();
+    private BakeJob? _bakeJob;
 
     private void InitializeBaseMap()
     {
@@ -34,74 +44,92 @@ public sealed partial class TacticalMapSystem
 
     private void UpdateBaseMaps()
     {
+        if (_bakeJob is { Status: not JobStatus.Finished })
+            return;
+
         var query = EntityQueryEnumerator<TacticalMapComponent>();
-        while (query.MoveNext(out var uid, out var comp))
+        while (query.MoveNext(out var comp))
         {
             if (!comp.BaseDirty && !comp.RoofsDirty)
                 continue;
 
-            comp.BaseDirty = false;
-            comp.RoofsDirty = false;
-            BakeMap((uid, comp));
+            _bakeJob = new BakeJob(this, _jobCancel.Token);
+            _jobQueue.EnqueueJob(_bakeJob);
+            return;
         }
     }
 
-    private void BakeMap(Entity<TacticalMapComponent> map)
+    // cleared before the bake so a change during it bakes the map again after
+    private bool TryStartBake(EntityUid map, [NotNullWhen(true)] out AreaGridComponent? areaGrid)
     {
-        var comp = map.Comp;
-        if (!TryComp(map, out AreaGridComponent? areaGrid))
-            return;
+        areaGrid = null;
+        if (!TryComp(map, out TacticalMapComponent? comp) || !comp.BaseDirty && !comp.RoofsDirty)
+            return false;
 
-        _areaFlagsBuffer.Clear();
+        comp.BaseDirty = false;
+        comp.RoofsDirty = false;
+        return TryComp(map, out areaGrid);
+    }
+
+    private Dictionary<EntProtoId<AreaComponent>, BakeArea> GetBakeAreas(AreaGridComponent areaGrid)
+    {
+        var areas = new Dictionary<EntProtoId<AreaComponent>, BakeArea>();
         foreach (var (areaId, areaEnt) in areaGrid.AreaEntities)
         {
             if (TryComp(areaEnt, out AreaComponent? area))
-                _areaFlagsBuffer[areaId] = (GetAreaFlags(area), area.ExcludeFromTacticalMap);
+                areas[areaId] = new BakeArea(GetAreaFlags(area), area.ExcludeFromTacticalMap);
         }
 
-        RecomputeRoofs(map);
+        return areas;
+    }
 
-        _bakeBuffer.Clear();
-        var hasBounds = false;
-        var min = Vector2i.Zero;
-        var max = Vector2i.Zero;
-        foreach (var (tile, color) in areaGrid.Colors)
+    private List<BakeRoof> GetBakeRoofs(EntityUid map)
+    {
+        var result = new List<BakeRoof>();
+        if (!TryComp(map, out MapGridComponent? grid))
+            return result;
+
+        var roofs = EntityQueryEnumerator<RoofingEntityComponent, TransformComponent>();
+        while (roofs.MoveNext(out var uid, out var roof, out var xform))
         {
-            var flags = TacticalMapTileFlags.None;
-            if (_area.TryGetAreaId(areaGrid, tile, out var areaId) &&
-                _areaFlagsBuffer.TryGetValue(areaId, out var info))
-            {
-                if (info.Exclude)
-                    continue;
+            if (xform.GridUid != map || TerminatingOrDeleted(uid))
+                continue;
 
-                flags = info.Flags;
-            }
+            var blocked = GetRoofBlocked(roof);
+            if (blocked == TacticalMapTileFlags.None)
+                continue;
 
-            var chunkIndex = TacticalMapChunk.ToChunk(tile);
-            if (!_bakeBuffer.TryGetValue(chunkIndex, out var data))
-            {
-                data = (new uint[TacticalMapChunk.TileCount], new uint[TacticalMapChunk.TileCount]);
-                _bakeBuffer[chunkIndex] = data;
-            }
+            var center = _transform.WithEntityId(xform.Coordinates, map).Position / grid.TileSize;
+            result.Add(new BakeRoof(center, roof.Range / grid.TileSize, blocked));
+        }
 
-            var index = TacticalMapChunk.GetIndex(tile);
-            var packed = PackColor(color);
+        return result;
+    }
 
-            // 0 means no tile
-            data.Colors[index] = packed == 0 ? 1u : packed;
-            data.Flags[index] = TacticalMapChunk.PackFlags(flags, comp.RoofBlocked.GetValueOrDefault(tile));
+    private bool TryGetBakeArea(
+        AreaGridComponent areaGrid,
+        Dictionary<EntProtoId<AreaComponent>, BakeArea> areas,
+        Vector2i tile,
+        out BakeArea area)
+    {
+        area = default;
+        return _area.TryGetAreaId(areaGrid, tile, out var areaId) && areas.TryGetValue(areaId, out area);
+    }
 
-            if (!hasBounds)
-            {
-                min = tile;
-                max = tile;
-                hasBounds = true;
-            }
-            else
-            {
-                min = Vector2i.ComponentMin(min, tile);
-                max = Vector2i.ComponentMax(max, tile);
-            }
+    private void ApplyBake(
+        EntityUid mapId,
+        Dictionary<Vector2i, BakeChunk> chunks,
+        Dictionary<EntProtoId<AreaComponent>, BakeArea> areas,
+        bool hasBounds,
+        Vector2i min,
+        Vector2i max)
+    {
+
+        if (TerminatingOrDeleted(mapId) ||
+            !TryComp(mapId, out TacticalMapComponent? comp) ||
+            !TryComp(mapId, out AreaGridComponent? areaGrid))
+        {
+            return;
         }
 
         var changed = false;
@@ -110,7 +138,7 @@ public sealed partial class TacticalMapSystem
         _chunkRemoveBuffer.Clear();
         foreach (var key in comp.Chunks.Keys)
         {
-            if (!_bakeBuffer.ContainsKey(key))
+            if (!chunks.ContainsKey(key))
                 _chunkRemoveBuffer.Add(key);
         }
 
@@ -120,7 +148,7 @@ public sealed partial class TacticalMapSystem
             changed = true;
         }
 
-        foreach (var (key, data) in _bakeBuffer)
+        foreach (var (key, data) in chunks)
         {
             if (!comp.Chunks.TryGetValue(key, out var chunk))
             {
@@ -143,12 +171,8 @@ public sealed partial class TacticalMapSystem
         var labels = new Dictionary<Vector2i, string>(areaGrid.Labels.Count);
         foreach (var (tile, label) in areaGrid.Labels)
         {
-            if (_area.TryGetAreaId(areaGrid, tile, out var areaId) &&
-                _areaFlagsBuffer.TryGetValue(areaId, out var info) &&
-                info.Exclude)
-            {
+            if (TryGetBakeArea(areaGrid, areas, tile, out var area) && area.Exclude)
                 continue;
-            }
 
             labels[tile] = label;
             if (!comp.AreaLabels.TryGetValue(tile, out var existing) || existing != label)
@@ -170,48 +194,7 @@ public sealed partial class TacticalMapSystem
         }
 
         if (changed)
-            Dirty(map);
-    }
-
-    // roofing entities block fire support in a circle around them
-    private void RecomputeRoofs(Entity<TacticalMapComponent> map)
-    {
-        var blockedTiles = map.Comp.RoofBlocked;
-        blockedTiles.Clear();
-        if (!TryComp(map, out MapGridComponent? grid))
-            return;
-
-        var roofs = EntityQueryEnumerator<RoofingEntityComponent, TransformComponent>();
-        while (roofs.MoveNext(out var uid, out var roof, out var xform))
-        {
-            if (xform.GridUid != map.Owner || TerminatingOrDeleted(uid))
-                continue;
-
-            var blocked = GetRoofBlocked(roof);
-            if (blocked == TacticalMapTileFlags.None)
-                continue;
-
-            var center = _transform.WithEntityId(xform.Coordinates, map.Owner).Position / grid.TileSize;
-            var range = roof.Range / grid.TileSize;
-            var rangeSquared = range * range;
-            var minX = (int) MathF.Floor(center.X - range);
-            var maxX = (int) MathF.Ceiling(center.X + range);
-            var minY = (int) MathF.Floor(center.Y - range);
-            var maxY = (int) MathF.Ceiling(center.Y + range);
-            for (var x = minX; x <= maxX; x++)
-            {
-                for (var y = minY; y <= maxY; y++)
-                {
-                    var dx = x + 0.5f - center.X;
-                    var dy = y + 0.5f - center.Y;
-                    if (dx * dx + dy * dy > rangeSquared)
-                        continue;
-
-                    var tile = new Vector2i(x, y);
-                    blockedTiles[tile] = blockedTiles.GetValueOrDefault(tile) | blocked;
-                }
-            }
-        }
+            Dirty(mapId, comp);
     }
 
     private static TacticalMapTileFlags GetAreaFlags(AreaComponent area)
@@ -264,5 +247,118 @@ public sealed partial class TacticalMapSystem
             blocked |= TacticalMapTileFlags.Fulton;
 
         return blocked;
+    }
+
+    // only await the job suspend methods in here, anything else can resume off the main thread
+    private sealed class BakeJob(
+        TacticalMapSystem system,
+        CancellationToken cancellation) : Job<bool>(JobTime, cancellation)
+    {
+        private const int TilesPerTimeCheck = 64;
+
+        private readonly Dictionary<Vector2i, TacticalMapTileFlags> _roofBlocked = new();
+        private readonly Dictionary<Vector2i, BakeChunk> _chunks = new();
+
+        protected override async Task<bool> Process()
+        {
+            foreach (var map in system.GetMaps())
+            {
+                if (system.TryStartBake(map, out var areaGrid))
+                    await BakeMap(map, areaGrid);
+            }
+
+            return true;
+        }
+
+        private async Task BakeMap(EntityUid map, AreaGridComponent areaGrid)
+        {
+            var areas = system.GetBakeAreas(areaGrid);
+
+            // copied since the area grid can be rendered again while the job is paused
+            var tiles = new List<KeyValuePair<Vector2i, Color>>(areaGrid.Colors);
+            await BakeRoofs(map);
+
+            _chunks.Clear();
+            var hasBounds = false;
+            var min = Vector2i.Zero;
+            var max = Vector2i.Zero;
+            var untilTimeCheck = TilesPerTimeCheck;
+            foreach (var (tile, color) in tiles)
+            {
+                if (--untilTimeCheck <= 0)
+                {
+                    untilTimeCheck = TilesPerTimeCheck;
+                    await SuspendIfOutOfTime();
+                }
+
+                var flags = TacticalMapTileFlags.None;
+                if (system.TryGetBakeArea(areaGrid, areas, tile, out var area))
+                {
+                    if (area.Exclude)
+                        continue;
+
+                    flags = area.Flags;
+                }
+
+                var chunkIndex = TacticalMapChunk.ToChunk(tile);
+                if (!_chunks.TryGetValue(chunkIndex, out var chunk))
+                {
+                    chunk = new BakeChunk(new uint[TacticalMapChunk.TileCount], new uint[TacticalMapChunk.TileCount]);
+                    _chunks[chunkIndex] = chunk;
+                }
+
+                var index = TacticalMapChunk.GetIndex(tile);
+                var packed = PackColor(color);
+
+                // 0 means no tile
+                chunk.Colors[index] = packed == 0 ? 1u : packed;
+                chunk.Flags[index] = TacticalMapChunk.PackFlags(flags, _roofBlocked.GetValueOrDefault(tile));
+
+                if (!hasBounds)
+                {
+                    min = tile;
+                    max = tile;
+                    hasBounds = true;
+                }
+                else
+                {
+                    min = Vector2i.ComponentMin(min, tile);
+                    max = Vector2i.ComponentMax(max, tile);
+                }
+            }
+
+            await SuspendIfOutOfTime();
+
+            // applied all at once so viewers never get a half baked map
+            system.ApplyBake(map, _chunks, areas, hasBounds, min, max);
+        }
+
+        private async Task BakeRoofs(EntityUid map)
+        {
+            _roofBlocked.Clear();
+            foreach (var (center, range, blocked) in system.GetBakeRoofs(map))
+            {
+                var rangeSquared = range * range;
+                var minX = (int) MathF.Floor(center.X - range);
+                var maxX = (int) MathF.Ceiling(center.X + range);
+                var minY = (int) MathF.Floor(center.Y - range);
+                var maxY = (int) MathF.Ceiling(center.Y + range);
+                for (var x = minX; x <= maxX; x++)
+                {
+                    for (var y = minY; y <= maxY; y++)
+                    {
+                        var dx = x + 0.5f - center.X;
+                        var dy = y + 0.5f - center.Y;
+                        if (dx * dx + dy * dy > rangeSquared)
+                            continue;
+
+                        var tile = new Vector2i(x, y);
+                        _roofBlocked[tile] = _roofBlocked.GetValueOrDefault(tile) | blocked;
+                    }
+
+                    await SuspendIfOutOfTime();
+                }
+            }
+        }
     }
 }
