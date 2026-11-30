@@ -326,7 +326,7 @@ rmc-ert-announcement-spp-hostile-arrival = This is an SPP boarding force. {$ship
 
 rmc-ert-announcement-tse-dispatch = {$team} has accepted the distress request.
 rmc-ert-announcement-tse-arrival = {$team} has docked aboard the warship and is entering the operation area.
-rmc-ert-announcement-tse-arrival-patna = {$ship}, this is HMS Patna; we are responding to your distress call and boarding in accordance with the Stellar Accorsd, Authentication code Lima-18153.
+rmc-ert-announcement-tse-arrival-patna = {$ship}, this is HMS Patna; we are responding to your distress call and boarding in accordance with the Stellar Accords, Authentication code Lima-18153.
 rmc-ert-announcement-tse-arrival-thunderchild = {$ship}, this is HMS Thunderchild; we are responding to your distress call and boarding in accordance with the Stellar Accords, Authentication code Lima-18153.
 
 rmc-ert-announcement-provost-request = A Provost investigation has been requested!
