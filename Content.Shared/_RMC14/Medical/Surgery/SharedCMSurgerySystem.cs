@@ -93,7 +93,9 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
             var failEvent = new CMSurgeryStepFailedEvent(args.User, ent, part, GetTools(args.User));
             RaiseLocalEvent(step, ref failEvent);
 
-            _popup.PopupEntity(Loc.GetString("rmc-surgery-step-failed"), args.User, PopupType.MediumCaution);
+            var selfMessage = Loc.GetString("rmc-surgery-step-failed-self");
+            var othersMessage = Loc.GetString("rmc-surgery-step-failed-others", ("user", args.User));
+            _popup.PopupPredicted(selfMessage, othersMessage, args.User, args.User, PopupType.MediumCaution);
             RefreshUI(ent);
             return;
         }

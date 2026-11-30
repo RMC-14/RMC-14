@@ -28,12 +28,6 @@
     useSound:
       path: /Audio/Items/Culinary/chop.ogg
   - type: DeleteOnExplosion
-  # RMC
-  - type: RMCSurgeryTool
-    openSurgeryMenu: true
-  - type: RMCSurgeryToolScalpel
-    quality: RMCSurgeryToolQualitySubstitute
-# End RMC
 
 - type: entity
   name: kitchen knife

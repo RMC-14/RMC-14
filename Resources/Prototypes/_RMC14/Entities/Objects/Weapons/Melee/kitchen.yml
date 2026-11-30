@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ RMCBaseMeleeWeapon, BaseKnife ]
+  parent: [ RMCBaseMeleeWeapon, RMCBaseKnifeScalpel ]
   id: RMCKitchenKnife
   name: knife
   description: Can cut through any food.
