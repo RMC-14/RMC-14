@@ -32,13 +32,15 @@
   id: RMCEffectHealBusyCPR
   categories: [ HideSpawnMenu ]
   components:
+  - type: TimedDespawn
+    lifetime: 1
   - type: Sprite
     layers:
     - sprite: _RMC14/Effects/cpr_effect.rsi
       state: cpr_overlay
-      color: "#00BE6FC0"
+      color: "#1EC5FFE6"
     - state: heal_overlay
-      color: "#00B80080"
+      color: "#1EC5FF80"
     state: busy_medical
 
 - type: entity
