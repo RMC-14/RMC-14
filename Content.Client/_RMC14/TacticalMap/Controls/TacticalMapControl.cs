@@ -41,7 +41,7 @@ public sealed partial class TacticalMapControl : Control
 
     private static readonly ResPath RotStageRsi = new("/Textures/_RMC14/Interface/map_blips/Other/rot_stage.rsi");
     private static readonly ResPath StructuresRsi = new("/Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi");
-    private static readonly SpriteSpecifier.Rsi BackgroundRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi"), "background");
+    public static readonly SpriteSpecifier.Rsi BackgroundRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi"), "background");
     private static readonly SpriteSpecifier.Rsi DefibbableRsi = new(RotStageRsi, "defibbable");
     private static readonly SpriteSpecifier.Rsi Defibbable2Rsi = new(RotStageRsi, "defibbable2");
     private static readonly SpriteSpecifier.Rsi Defibbable3Rsi = new(RotStageRsi, "defibbable3");
@@ -69,6 +69,9 @@ public sealed partial class TacticalMapControl : Control
     private readonly List<int> _structureBlips = new();
     private readonly List<(Vector2i Tile, Color Color)> _structureTiles = new();
     private readonly List<TacticalMapCanvasLayer> _layers = new();
+    private IReadOnlyList<TacticalMapTrail> _trails = Array.Empty<TacticalMapTrail>();
+    private float _trailsFrom;
+    private float _trailsTo;
     private NetEntity? _selfEntity;
     private Vector2i? _selfIndices;
     private TacticalMapBlip? _selfBlip;
@@ -202,6 +205,13 @@ public sealed partial class TacticalMapControl : Control
     {
         _layers.Clear();
         _layers.AddRange(layers);
+    }
+
+    public void SetTrails(IReadOnlyList<TacticalMapTrail> trails, float from, float to)
+    {
+        _trails = trails;
+        _trailsFrom = from;
+        _trailsTo = to;
     }
 
     public void SetMortarMarker(Vector2i center, int minRange, int maxRange)

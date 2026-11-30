@@ -41,6 +41,11 @@ public sealed partial class TacticalMapControl
     private const float RouteChevronSize = 4f;
     private const float RouteArrowLength = 10f;
     private const float RouteArrowWidth = 6f;
+    private const float TrailThickness = 1.25f;
+    private const float TrailMinThickness = 1f;
+    private const float TrailAlpha = 0.75f;
+    private const float TrailMinSpacing = 1.5f;
+    private const int TrailMaxRun = 512;
     private const float TooltipPadding = 5f;
     private const float TooltipLineSpacing = 2f;
 
@@ -90,6 +95,7 @@ public sealed partial class TacticalMapControl
         DrawModeBorder(handle, rect);
         DrawStrokes(handle);
         _tool?.DrawPreview(this, handle);
+        DrawTrails(handle);
         DrawLabels(handle);
         DrawRoute(handle, time);
         DrawStructures(handle, time);
@@ -293,6 +299,19 @@ public sealed partial class TacticalMapControl
     // one triangle strip with mitered joins. corners too sharp to miter get capped & covered with a circle
     private void DrawPath(DrawingHandleScreen handle, List<Vector2> path, float thickness, Color color)
     {
+        DrawStrip(handle, path, thickness, color);
+
+        foreach (var join in _joinBuffer)
+        {
+            DrawCap(handle, join, thickness, color);
+        }
+
+        DrawCap(handle, path[0], thickness, color);
+        DrawCap(handle, path[^1], thickness, color);
+    }
+
+    private void DrawStrip(DrawingHandleScreen handle, List<Vector2> path, float thickness, Color color)
+    {
         var half = thickness / 2f;
         var maxMiter = half * MiterLimit;
         _stripBuffer.Clear();
@@ -319,14 +338,6 @@ public sealed partial class TacticalMapControl
         }
 
         handle.DrawPrimitives(DrawPrimitiveTopology.TriangleStrip, CollectionsMarshal.AsSpan(_stripBuffer), color);
-
-        foreach (var join in _joinBuffer)
-        {
-            DrawCap(handle, join, thickness, color);
-        }
-
-        DrawCap(handle, path[0], thickness, color);
-        DrawCap(handle, path[^1], thickness, color);
     }
 
     private static Vector2 Direction(Vector2 from, Vector2 to)
@@ -351,6 +362,85 @@ public sealed partial class TacticalMapControl
         var radius = thickness / 2f;
         if (radius > 0.01f)
             handle.DrawCircle(position, radius, color);
+    }
+
+    // no caps or joins, there can be thousands of corners & they dont show at this thickness
+    private void DrawTrails(DrawingHandleScreen handle)
+    {
+        if (_trails.Count == 0)
+            return;
+
+        var scale = PixelsPerTile;
+        var origin = IndicesToPixelCenter(Vector2i.Zero);
+        var thickness = MathF.Max(TrailMinThickness * UIScale, TrailThickness * GetOverlayScale());
+        foreach (var trail in _trails)
+        {
+            var end = FindTrailIndex(trail.Times, _trailsTo, true);
+
+            // one point before the range so the 1st move in it has somewhere to start from
+            var start = Math.Max(0, FindTrailIndex(trail.Times, _trailsFrom, false) - 1);
+            if (end - start < 2)
+                continue;
+
+            // DrawPrimitives treats colours as linear
+            var color = Color.ToSrgb(trail.Color).WithAlpha(trail.Color.A * TrailAlpha);
+            var last = ToPixel(trail.Positions[start]);
+            _pathBuffer.Clear();
+            _pathBuffer.Add(last);
+            for (var i = start + 1; i < end; i++)
+            {
+                var point = ToPixel(trail.Positions[i]);
+                if (i < end - 1 && (point - last).LengthSquared() < TrailMinSpacing * TrailMinSpacing)
+                    continue;
+
+                if (IsOffscreen(last, point))
+                {
+                    FlushTrail(handle, thickness, color);
+                    _pathBuffer.Clear();
+                }
+                else if (_pathBuffer.Count >= TrailMaxRun)
+                {
+                    FlushTrail(handle, thickness, color);
+                    _pathBuffer.Clear();
+                    _pathBuffer.Add(last);
+                }
+
+                _pathBuffer.Add(point);
+                last = point;
+            }
+
+            FlushTrail(handle, thickness, color);
+        }
+
+        return;
+
+        Vector2 ToPixel(Vector2i position)
+        {
+            return new Vector2(origin.X + position.X * scale, origin.Y - position.Y * scale);
+        }
+    }
+
+    private void FlushTrail(DrawingHandleScreen handle, float thickness, Color color)
+    {
+        if (_pathBuffer.Count >= 2)
+            DrawStrip(handle, _pathBuffer, thickness, color);
+    }
+
+    private bool IsOffscreen(Vector2 from, Vector2 to)
+    {
+        return MathF.Max(from.X, to.X) < 0 ||
+               MathF.Max(from.Y, to.Y) < 0 ||
+               MathF.Min(from.X, to.X) > PixelWidth ||
+               MathF.Min(from.Y, to.Y) > PixelHeight;
+    }
+
+    private static int FindTrailIndex(List<float> times, float time, bool after)
+    {
+        var index = times.BinarySearch(time);
+        if (index < 0)
+            return ~index;
+
+        return after ? index + 1 : index;
     }
 
     private void DrawLabels(DrawingHandleScreen handle)

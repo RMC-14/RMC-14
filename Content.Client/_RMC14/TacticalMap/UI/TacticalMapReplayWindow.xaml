@@ -33,6 +33,7 @@
                 <BoxContainer Orientation="Horizontal" Margin="6 4" SeparationOverride="4">
                     <controls:TacticalMapButton Name="PlayButton" Kind="Primary" MinWidth="64" MinHeight="22" />
                     <controls:TacticalMapButton Name="SpeedButton" MinWidth="52" MinHeight="22" />
+                    <controls:TacticalMapButton Name="LinesButton" MinWidth="80" MinHeight="22" />
                     <Slider Name="Timeline" HorizontalExpand="True" MinValue="0" MaxValue="1" Margin="6 0"
                             MinHeight="14" VerticalAlignment="Center" />
                     <controls:TacticalMapLabel Name="TimeLabel" TextStyle="Small" MinWidth="130" VAlign="Center" />
