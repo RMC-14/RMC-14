@@ -11,7 +11,7 @@ namespace Content.Shared.Preferences
     /// </summary>
     [Serializable]
     [NetSerializable]
-    public sealed class PlayerPreferences
+    public sealed partial record PlayerPreferences // RMC14 record, partial
     {
         private Dictionary<int, ICharacterProfile> _characters;
 
@@ -26,7 +26,12 @@ namespace Content.Shared.Preferences
         /// <summary>
         ///     All player characters.
         /// </summary>
-        public IReadOnlyDictionary<int, ICharacterProfile> Characters => _characters;
+        public IReadOnlyDictionary<int, ICharacterProfile> Characters
+        {
+            get => _characters;
+            // RMC14
+            init => _characters = new Dictionary<int, ICharacterProfile>(value);
+        }
 
         public ICharacterProfile GetProfile(int index)
         {
@@ -36,7 +41,7 @@ namespace Content.Shared.Preferences
         /// <summary>
         ///     Index of the currently selected character.
         /// </summary>
-        public int SelectedCharacterIndex { get; }
+        public int SelectedCharacterIndex { get; init; } // RMC14 init
 
         /// <summary>
         ///     The currently selected character.

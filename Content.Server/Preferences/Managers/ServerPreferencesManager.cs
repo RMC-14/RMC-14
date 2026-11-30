@@ -1,11 +1,15 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Collections.Concurrent;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Database;
+using Content.Shared._RMC14.Preferences;
 using Content.Shared.CCVar;
 using Content.Shared.Construction.Prototypes;
+using Content.Shared.GameTicking;
 using Content.Shared.Preferences;
+using Content.Shared.Roles;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
@@ -34,6 +38,9 @@ namespace Content.Server.Preferences.Managers
         private readonly Dictionary<NetUserId, PlayerPrefData> _cachedPlayerPrefs =
             new();
 
+        // RMC14
+        private readonly ConcurrentDictionary<NetUserId, SemaphoreSlim> _prefsMutationLocks = new();
+
         private ISawmill _sawmill = default!;
 
         private int MaxCharacterSlots => _cfg.GetCVar(CCVars.GameMaxCharacterSlots);
@@ -45,39 +52,80 @@ namespace Content.Server.Preferences.Managers
             _netManager.RegisterNetMessage<MsgUpdateCharacter>(HandleUpdateCharacterMessage);
             _netManager.RegisterNetMessage<MsgDeleteCharacter>(HandleDeleteCharacterMessage);
             _netManager.RegisterNetMessage<MsgUpdateConstructionFavorites>(HandleUpdateConstructionFavoritesMessage);
+            // RMC14
+            _netManager.RegisterNetMessage<MsgSetCharacterEnable>(HandleSetCharacterEnableMessage);
+            _netManager.RegisterNetMessage<MsgUpdateJobPriorities>(HandleUpdateJobPrioritiesMessage);
+            _netManager.RegisterNetMessage<MsgUpdatePlayerSettings>(HandleUpdatePlayerSettingsMessage);
+            _netManager.RegisterNetMessage<MsgPreferencesSync>();
+            // RMC14
+
             _sawmill = _log.GetSawmill("prefs");
         }
 
+        // RMC14 begin
+        private async Task WithPrefsMutationLock(NetUserId userId, Func<Task> action)
+        {
+            var semaphore = _prefsMutationLocks.GetOrAdd(userId, _ => new SemaphoreSlim(1, 1));
+            await semaphore.WaitAsync();
+            try
+            {
+                await action();
+            }
+            finally
+            {
+                semaphore.Release();
+            }
+        }
+
+        private bool TryGetLoadedPrefs(NetUserId userId, [NotNullWhen(true)] out PlayerPrefData? prefsData)
+        {
+            if (_cachedPlayerPrefs.TryGetValue(userId, out prefsData) && prefsData.PrefsLoaded)
+                return true;
+
+            _sawmill.Warning($"User {userId} tried to modify preferences before they loaded.");
+            prefsData = null;
+            return false;
+        }
+
+        private void SetAndSync(NetUserId userId, PlayerPrefData prefsData, PlayerPreferences prefs)
+        {
+            prefsData.Prefs = prefs;
+            if (!_playerManager.TryGetSessionById(userId, out var session))
+                return;
+
+            _netManager.ServerSendMessage(new MsgPreferencesSync { Preferences = prefs }, session.Channel);
+        }
+
+        private bool ShouldStorePrefs(NetUserId userId)
+        {
+            return _playerManager.TryGetSessionById(userId, out var session) &&
+                   ShouldStorePrefs(session.Channel.AuthType);
+        }
+        // RMC14 end
+
         private async void HandleSelectCharacterMessage(MsgSelectCharacter message)
         {
-            var index = message.SelectedCharacterIndex;
             var userId = message.MsgChannel.UserId;
-
-            if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
+            // RMC14 begin
+            await WithPrefsMutationLock(userId, async () =>
             {
-                _sawmill.Warning($"User {userId} tried to modify preferences before they loaded.");
-                return;
-            }
+                var index = message.SelectedCharacterIndex;
+                if (!TryGetLoadedPrefs(userId, out var prefsData))
+                    return;
 
-            if (index < 0 || index >= MaxCharacterSlots)
-            {
-                return;
-            }
+                if (index < 0 || index >= MaxCharacterSlots)
+                    return;
 
-            var curPrefs = prefsData.Prefs!;
+                var curPrefs = prefsData.Prefs!;
+                if (!curPrefs.Characters.ContainsKey(index))
+                    return;
 
-            if (!curPrefs.Characters.ContainsKey(index))
-            {
-                // Non-existent slot.
-                return;
-            }
+                SetAndSync(userId, prefsData, curPrefs with { SelectedCharacterIndex = index });
 
-            prefsData.Prefs = new PlayerPreferences(curPrefs.Characters, index, curPrefs.AdminOOCColor, curPrefs.ConstructionFavorites);
-
-            if (ShouldStorePrefs(message.MsgChannel.AuthType))
-            {
-                await _db.SaveSelectedCharacterIndexAsync(message.MsgChannel.UserId, message.SelectedCharacterIndex);
-            }
+                if (ShouldStorePrefs(message.MsgChannel.AuthType))
+                    await _db.SaveSelectedCharacterIndexAsync(userId, index);
+            });
+            // RMC14 end
         }
 
         private async void HandleUpdateCharacterMessage(MsgUpdateCharacter message)
@@ -91,109 +139,220 @@ namespace Content.Server.Preferences.Managers
                 await SetProfile(userId, message.Slot, message.Profile);
         }
 
-        public async Task SetProfile(NetUserId userId, int slot, ICharacterProfile profile)
+        public Task SetProfile(NetUserId userId, int slot, ICharacterProfile profile)
         {
-            if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
+            // RMC14 begin
+            return WithPrefsMutationLock(userId, async () =>
             {
-                _sawmill.Error($"Tried to modify user {userId} preferences before they loaded.");
-                return;
-            }
+                if (!TryGetLoadedPrefs(userId, out var prefsData))
+                    return;
 
-            if (slot < 0 || slot >= MaxCharacterSlots)
-                return;
+                if (slot < 0 || slot >= MaxCharacterSlots)
+                    return;
 
-            var curPrefs = prefsData.Prefs!;
-            var session = _playerManager.GetSessionById(userId);
+                var curPrefs = prefsData.Prefs!;
+                var session = _playerManager.GetSessionById(userId);
 
-            profile.EnsureValid(session, _dependencies);
+                profile.EnsureValid(session, _dependencies);
 
-            var profiles = new Dictionary<int, ICharacterProfile>(curPrefs.Characters)
-            {
-                [slot] = profile
-            };
-
-            prefsData.Prefs = new PlayerPreferences(profiles, slot, curPrefs.AdminOOCColor, curPrefs.ConstructionFavorites);
-
-            if (ShouldStorePrefs(session.Channel.AuthType))
-                await _db.SaveCharacterSlotAsync(userId, profile, slot);
-        }
-
-        public async Task SetConstructionFavorites(NetUserId userId, List<ProtoId<ConstructionPrototype>> favorites)
-        {
-            if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
-            {
-                _sawmill.Error($"Tried to modify user {userId} preferences before they loaded.");
-                return;
-            }
-
-            var curPrefs = prefsData.Prefs!;
-            prefsData.Prefs = new PlayerPreferences(curPrefs.Characters, curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor, favorites);
-
-            var session = _playerManager.GetSessionById(userId);
-            if (ShouldStorePrefs(session.Channel.AuthType))
-                await _db.SaveConstructionFavoritesAsync(userId, favorites);
-        }
-
-        private async void HandleDeleteCharacterMessage(MsgDeleteCharacter message)
-        {
-            var slot = message.Slot;
-            var userId = message.MsgChannel.UserId;
-
-            if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
-            {
-                _sawmill.Warning($"User {userId} tried to modify preferences before they loaded.");
-                return;
-            }
-
-            if (slot < 0 || slot >= MaxCharacterSlots)
-            {
-                return;
-            }
-
-            var curPrefs = prefsData.Prefs!;
-
-            // If they try to delete the slot they have selected then we switch to another one.
-            // Of course, that's only if they HAVE another slot.
-            int? nextSlot = null;
-            if (curPrefs.SelectedCharacterIndex == slot)
-            {
-                // That ! on the end is because Rider doesn't like .NET 5.
-                var (ns, profile) = curPrefs.Characters.FirstOrDefault(p => p.Key != message.Slot)!;
-                if (profile == null)
+                if (profile is HumanoidCharacterProfile humanoid &&
+                    curPrefs.TryGetHumanoidInSlot(slot, out var existing))
                 {
-                    // Only slot left, can't delete.
+                    profile = humanoid.WithEnabled(existing.Enabled);
+                }
+
+                var profiles = new Dictionary<int, ICharacterProfile>(curPrefs.Characters)
+                {
+                    [slot] = profile
+                };
+
+                SetAndSync(userId, prefsData, curPrefs with { Characters = profiles });
+
+                if (ShouldStorePrefs(session.Channel.AuthType))
+                    await _db.SaveCharacterSlotAsync(userId, profile, slot);
+            });
+            // RMC14 end
+        }
+
+        public Task SetConstructionFavorites(NetUserId userId, List<ProtoId<ConstructionPrototype>> favorites)
+        {
+            // RMC14 begin
+            return WithPrefsMutationLock(userId, async () =>
+            {
+                if (!TryGetLoadedPrefs(userId, out var prefsData))
+                    return;
+
+                SetAndSync(userId, prefsData, prefsData.Prefs! with { ConstructionFavorites = favorites });
+
+                if (ShouldStorePrefs(userId))
+                    await _db.SaveConstructionFavoritesAsync(userId, favorites);
+            });
+            // RMC14 end
+        }
+
+        // RMC14 begin
+        public Task SetJobPriorities(NetUserId userId, IReadOnlyDictionary<ProtoId<JobPrototype>, JobPriority> jobPriorities)
+        {
+            return WithPrefsMutationLock(userId, async () =>
+            {
+                if (!TryGetLoadedPrefs(userId, out var prefsData))
+                    return;
+
+                var newPrefs = prefsData.Prefs! with { JobPriorities = SanitizeJobPriorities(jobPriorities) };
+                SetAndSync(userId, prefsData, newPrefs);
+
+                if (ShouldStorePrefs(userId))
+                    await _db.SaveJobPrioritiesAsync(userId, newPrefs.JobPriorities);
+            });
+        }
+
+        public Task SetPlayerSettings(NetUserId userId, RMCPlayerSettings settings)
+        {
+            return WithPrefsMutationLock(userId, async () =>
+            {
+                if (!TryGetLoadedPrefs(userId, out var prefsData))
+                    return;
+
+                var session = _playerManager.GetSessionById(userId);
+                var validated = settings.Validated(session, _dependencies);
+                SetAndSync(userId, prefsData, prefsData.Prefs! with { PlayerSettings = validated });
+
+                if (ShouldStorePrefs(session.Channel.AuthType))
+                    await _db.SavePlayerSettingsAsync(userId, validated);
+            });
+        }
+
+        public Task SetCharacterEnabled(NetUserId userId, int slot, bool enabled)
+        {
+            return WithPrefsMutationLock(userId, async () =>
+            {
+                if (!TryGetLoadedPrefs(userId, out var prefsData))
+                    return;
+
+                var curPrefs = prefsData.Prefs!;
+                if (!curPrefs.TryGetHumanoidInSlot(slot, out var humanoid) || humanoid.Enabled == enabled)
+                    return;
+
+                if (!enabled && !curPrefs.Characters.Any(c => c.Key != slot && c.Value is HumanoidCharacterProfile { Enabled: true }))
+                {
+                    SetAndSync(userId, prefsData, curPrefs);
                     return;
                 }
 
-                nextSlot = ns;
-            }
+                var updated = humanoid.WithEnabled(enabled);
+                var profiles = new Dictionary<int, ICharacterProfile>(curPrefs.Characters)
+                {
+                    [slot] = updated,
+                };
 
-            var arr = new Dictionary<int, ICharacterProfile>(curPrefs.Characters);
-            arr.Remove(slot);
+                SetAndSync(userId, prefsData, curPrefs with { Characters = profiles });
 
-            prefsData.Prefs = new PlayerPreferences(arr, nextSlot ?? curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor, curPrefs.ConstructionFavorites);
+                if (ShouldStorePrefs(userId))
+                    await _db.SaveCharacterSlotAsync(userId, updated, slot);
+            });
+        }
 
-            if (ShouldStorePrefs(message.MsgChannel.AuthType))
+        private Dictionary<ProtoId<JobPrototype>, JobPriority> SanitizeJobPriorities(
+            IEnumerable<KeyValuePair<ProtoId<JobPrototype>, JobPriority>> priorities)
+        {
+            return PlayerPreferences.SanitizeJobPriorities(priorities.Where(p =>
+                _prototypeManager.TryIndex(p.Key, out var job) && job.SetPreference));
+        }
+
+        private async void HandleSetCharacterEnableMessage(MsgSetCharacterEnable message)
+        {
+            await SetCharacterEnabled(message.MsgChannel.UserId, message.CharacterIndex, message.EnabledValue);
+        }
+
+        private async void HandleUpdateJobPrioritiesMessage(MsgUpdateJobPriorities message)
+        {
+            await SetJobPriorities(message.MsgChannel.UserId, message.JobPriorities);
+        }
+
+        private async void HandleUpdatePlayerSettingsMessage(MsgUpdatePlayerSettings message)
+        {
+            await SetPlayerSettings(message.MsgChannel.UserId, message.Settings);
+        }
+        // RMC14 end
+
+        private async void HandleDeleteCharacterMessage(MsgDeleteCharacter message)
+        {
+            await DeleteProfile(message.MsgChannel.UserId, message.Slot); // RMC14
+        }
+
+        // RMC14
+        public Task DeleteProfile(NetUserId userId, int slot)
+        {
+            // RMC14 begin
+            return WithPrefsMutationLock(userId, async () =>
             {
+                if (!TryGetLoadedPrefs(userId, out var prefsData))
+                    return;
+
+                if (slot < 0 || slot >= MaxCharacterSlots)
+                    return;
+
+                var curPrefs = prefsData.Prefs!;
+                if (!curPrefs.Characters.ContainsKey(slot))
+                    return;
+
+                // If they try to delete the slot they have selected then we switch to another one.
+                // Of course, that's only if they HAVE another slot.
+                int? nextSlot = null;
+                if (curPrefs.SelectedCharacterIndex == slot)
+                {
+                    if (curPrefs.Characters.Count <= 1)
+                    {
+                        // Only slot left, can't delete.
+                        return;
+                    }
+
+                    nextSlot = curPrefs.Characters.First(p => p.Key != slot).Key;
+                }
+
+                var profiles = new Dictionary<int, ICharacterProfile>(curPrefs.Characters);
+                profiles.Remove(slot);
+
+                var selectedSlot = nextSlot ?? curPrefs.SelectedCharacterIndex;
+                HumanoidCharacterProfile? reEnabled = null;
+                if (!profiles.Values.Any(p => p is HumanoidCharacterProfile { Enabled: true }) &&
+                    profiles.TryGetValue(selectedSlot, out var fallback) &&
+                    fallback is HumanoidCharacterProfile fallbackHumanoid)
+                {
+                    reEnabled = fallbackHumanoid.WithEnabled(true);
+                    profiles[selectedSlot] = reEnabled;
+                }
+
+                SetAndSync(userId, prefsData, curPrefs with
+                {
+                    Characters = profiles,
+                    SelectedCharacterIndex = selectedSlot,
+                });
+
+                if (!ShouldStorePrefs(userId))
+                    return;
+
                 if (nextSlot != null)
-                {
                     await _db.DeleteSlotAndSetSelectedIndex(userId, slot, nextSlot.Value);
-                }
                 else
-                {
                     await _db.SaveCharacterSlotAsync(userId, null, slot);
-                }
-            }
+
+                if (reEnabled != null)
+                    await _db.SaveCharacterSlotAsync(userId, reEnabled, selectedSlot);
+            });
+            // RMC14 end
         }
 
         private async void HandleUpdateConstructionFavoritesMessage(MsgUpdateConstructionFavorites message)
         {
             var userId = message.MsgChannel.UserId;
-            if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
-            {
-                _sawmill.Warning($"User {userId} tried to modify preferences before they loaded.");
-                return;
-            }
+            // RMC14 loaded check moved into SetConstructionFavorites
+            // if (!_cachedPlayerPrefs.TryGetValue(userId, out var prefsData) || !prefsData.PrefsLoaded)
+            // {
+            //     _sawmill.Warning($"User {userId} tried to modify preferences before they loaded.");
+            //     return;
+            // }
+            // RMC14
 
             // Validate items in the message so that a modified client cannot freely store a gigabyte of arbitrary data.
             var validatedSet = new HashSet<ProtoId<ConstructionPrototype>>();
@@ -211,13 +370,7 @@ namespace Content.Server.Preferences.Managers
                 validatedList = validatedSet.ToList();
             }
 
-            var curPrefs = prefsData.Prefs!;
-            prefsData.Prefs = new PlayerPreferences(curPrefs.Characters, curPrefs.SelectedCharacterIndex, curPrefs.AdminOOCColor, validatedList);
-
-            if (ShouldStorePrefs(message.MsgChannel.AuthType))
-            {
-                await _db.SaveConstructionFavoritesAsync(userId, validatedList);
-            }
+            await SetConstructionFavorites(userId, validatedList); // RMC14
         }
 
         // Should only be called via UserDbDataManager.
@@ -232,6 +385,14 @@ namespace Content.Server.Preferences.Managers
                     Prefs = new PlayerPreferences(
                         new[] { new KeyValuePair<int, ICharacterProfile>(0, HumanoidCharacterProfile.Random()) },
                         0, Color.Transparent, [])
+                    // RMC14
+                    {
+                        JobPriorities = new Dictionary<ProtoId<JobPrototype>, JobPriority>
+                        {
+                            { SharedGameTicker.FallbackOverflowJob, JobPriority.High },
+                        },
+                    },
+                    // RMC14
                 };
 
                 _cachedPlayerPrefs[session.UserId] = prefsData;
@@ -275,6 +436,10 @@ namespace Content.Server.Preferences.Managers
         public void OnClientDisconnected(ICommonSession session)
         {
             _cachedPlayerPrefs.Remove(session.UserId);
+            // RMC14
+            if (_prefsMutationLocks.TryRemove(session.UserId, out var semaphore))
+                semaphore.Dispose();
+            // RMC14
         }
 
         public bool HavePreferencesLoaded(ICommonSession session)
@@ -348,7 +513,13 @@ namespace Content.Server.Preferences.Managers
             return new PlayerPreferences(prefs.Characters.Select(p =>
             {
                 return new KeyValuePair<int, ICharacterProfile>(p.Key, p.Value.Validated(session, collection));
-            }), prefs.SelectedCharacterIndex, prefs.AdminOOCColor, prefs.ConstructionFavorites);
+            }), prefs.SelectedCharacterIndex, prefs.AdminOOCColor, prefs.ConstructionFavorites)
+            // RMC14
+            {
+                JobPriorities = SanitizeJobPriorities(prefs.JobPriorities),
+                PlayerSettings = prefs.PlayerSettings.Validated(session, collection),
+            };
+            // RMC14
         }
 
         public IEnumerable<KeyValuePair<NetUserId, ICharacterProfile>> GetSelectedProfilesForPlayers(

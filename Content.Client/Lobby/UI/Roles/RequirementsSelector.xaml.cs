@@ -92,8 +92,9 @@ public sealed partial class RequirementsSelector : BoxContainer
         _guides = guides;
 
         TitleLabel.Text = title;
-        TitleLabel.MinSize = new Vector2(titleSize, 0f);
+        TitleContainer.SetWidth = titleSize; // RMC14
         TitleLabel.ToolTip = description;
+        SetSubtitle(null); // RMC14
 
         if (icon != null)
         {
@@ -104,6 +105,23 @@ public sealed partial class RequirementsSelector : BoxContainer
         OptionsContainer.AddChild(_options);
         OptionsContainer.AddChild(_lockStripe);
     }
+
+    // RMC14
+    public void SetSubtitle(string? subtitle, string? tooltip = null)
+    {
+        if (string.IsNullOrWhiteSpace(subtitle))
+        {
+            SubtitleLabel.Visible = false;
+            SubtitleLabel.Text = string.Empty;
+            SubtitleLabel.ToolTip = null;
+            return;
+        }
+
+        SubtitleLabel.Visible = true;
+        SubtitleLabel.Text = subtitle;
+        SubtitleLabel.ToolTip = tooltip;
+    }
+    // RMC14
 
     public void LockRequirements(FormattedMessage requirements)
     {

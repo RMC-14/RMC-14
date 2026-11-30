@@ -1,0 +1,10 @@
+<lobby:RMCSurvivorVariantsPanel
+    xmlns="https://spacestation14.io"
+    xmlns:lobby="clr-namespace:Content.Client._RMC14.Lobby"
+    Orientation="Vertical"
+    Visible="False"
+    Margin="0 1 0 0">
+    <LineEdit Name="Search" HorizontalExpand="True" Margin="31 3 3 0"
+              PlaceHolder="{Loc 'rmc-humanoid-profile-editor-survivor-variants-search'}" />
+    <BoxContainer Name="Variants" Orientation="Vertical" Margin="25 0 0 0" />
+</lobby:RMCSurvivorVariantsPanel>

@@ -1,0 +1,15 @@
+<lobby:RMCSquadPips
+    xmlns="https://spacestation14.io"
+    xmlns:lobby="clr-namespace:Content.Client._RMC14.Lobby"
+    Orientation="Horizontal"
+    SeparationOverride="3"
+    MouseFilter="Pass"
+    Visible="False">
+    <BoxContainer Name="PipBox" Orientation="Horizontal" SeparationOverride="3" VerticalAlignment="Center" />
+    <TextureRect Name="LockIcon"
+                 TexturePath="/Textures/Interface/VerbIcons/lock.svg.192dpi.png"
+                 TextureScale="0.2 0.2"
+                 Stretch="KeepCentered"
+                 VerticalAlignment="Center"
+                 Visible="False" />
+</lobby:RMCSquadPips>

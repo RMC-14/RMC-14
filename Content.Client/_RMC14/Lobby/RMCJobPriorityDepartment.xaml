@@ -1,0 +1,13 @@
+<lobby:RMCJobPriorityDepartment
+    xmlns="https://spacestation14.io"
+    xmlns:lobby="clr-namespace:Content.Client._RMC14.Lobby"
+    Orientation="Vertical"
+    HorizontalExpand="True">
+    <PanelContainer Name="Header">
+        <BoxContainer Orientation="Horizontal">
+            <Label Name="NameLabel" HorizontalExpand="True" ClipText="True" />
+            <Label Name="CountLabel" />
+        </BoxContainer>
+    </PanelContainer>
+    <BoxContainer Name="Rows" Orientation="Vertical" HorizontalExpand="True" />
+</lobby:RMCJobPriorityDepartment>

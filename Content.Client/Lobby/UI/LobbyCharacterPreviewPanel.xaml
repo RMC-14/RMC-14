@@ -1,24 +1,63 @@
 <Control
     xmlns="https://spacestation14.io"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls">
+
+
+    xmlns:ui="clr-namespace:Content.Client._RMC14.Lobby">
     <BoxContainer Name="VBox" Orientation="Vertical">
-        <controls:NanoHeading Name="Header" Text="{Loc 'lobby-character-preview-panel-header'}">
 
-        </controls:NanoHeading>
-        <BoxContainer Name="Loaded" Orientation="Vertical"
-                      Visible="False">
-            <Label Name="Summary" HorizontalAlignment="Center" Margin="3 3"/>
-            <BoxContainer Name="ViewBox" Orientation="Horizontal" HorizontalAlignment="Center">
-
+        <!-- Header and the checkbox for locking/unlocking priority icons -->
+        <!-- RMC14 -->
+        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+            <BoxContainer Name="ButtonRow" Orientation="Horizontal" SeparationOverride="4" Visible="False">
+                <Button Name="CharacterSetup" Text="{Loc 'lobby-character-preview-panel-character-setup-button'}" />
+                <Button Name="JobPriorities" Text="{Loc 'rmc-lobby-job-priorities-button'}" />
+                <Button Name="PatronPerks" Access="Public" Text="{Loc 'rmc-ui-patron-perks'}" Visible="False" />
             </BoxContainer>
-            <controls:VSpacer/>
-            <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center">
-                <Button Name="CharacterSetup" Text="{Loc 'lobby-character-preview-panel-character-setup-button'}"
-                        HorizontalAlignment="Center"
-                        Margin="0 5 0 0" />
-                <Button Name="PatronPerks" Access="Public" Text="{Loc 'rmc-ui-patron-perks'}"
-                        Margin="0 5 0 0" Visible="False" />
+            <Control HorizontalExpand="True" />
+            <CheckBox Name="PriorityLock" Text="{Loc 'rmc-lobby-lock-priorities-checkbox-label'}"
+                      VerticalAlignment="Center"
+                      ToolTip="{Loc 'rmc-lobby-lock-priorities-checkbox-tooltip'}"/>
+            <Button Name="TogglePrioritiesButton"
+                    Text="▼"
+                    StyleClasses="ButtonSquare"
+                    MinSize="24 24"
+                    ToolTip="{Loc 'rmc-lobby-character-preview-panel-collapse-job-priorities-tooltip'}"/>
+        </BoxContainer>
+
+        <!-- This is the main bit, only shows once we have preferences from the server -->
+        <BoxContainer Name="Loaded" Orientation="Vertical" Visible="False">
+            <BoxContainer Name="PrioritiesSection" Orientation="Vertical">
+
+                <!-- Where we show ALL the jobs, separated into priorities -->
+                <BoxContainer Name="JobGrid"
+                              VerticalExpand="True"
+                              HorizontalExpand="True"
+                              HorizontalAlignment="Center"
+                              SeparationOverride="2">
+
+                    <!-- Jobs with "Never" priority -->
+                    <ui:DraggableJobTarget Name="NeverBox" Priority="Never" />
+
+                    <!-- Vertical rule -->
+                    <PanelContainer MinSize="1 0" StyleClasses="LowDivider" /> <!-- RMC14 -->
+
+                    <!-- Jobs with "Low" priority -->
+                    <ui:DraggableJobTarget Name="LowBox" Priority="Low" />
+
+                    <!-- Vertical rule -->
+                    <PanelContainer MinSize="1 0" StyleClasses="LowDivider" /> <!-- RMC14 -->
+
+                    <!-- Jobs with "Medium" priority -->
+                    <ui:DraggableJobTarget Name="MediumBox" Priority="Medium" />
+
+                    <!-- Vertical rule -->
+                    <PanelContainer MinSize="1 0" StyleClasses="LowDivider" /> <!-- RMC14 -->
+
+                    <!-- THE job with "HIGH" priority -->
+                    <ui:DraggableJobTarget Name="HighBox" Priority="High" />
+
+                </BoxContainer> <!-- End job grids -->
             </BoxContainer>
         </BoxContainer>
         <Label Name="Unloaded" Text="{Loc 'lobby-character-preview-panel-unloaded-preferences-label'}"/>

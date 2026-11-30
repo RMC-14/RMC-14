@@ -11,7 +11,11 @@ using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.IP;
+using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.NamedItems;
+using Content.Shared._RMC14.Preferences;
+using Content.Shared._RMC14.Rules;
+using Content.Shared.GameTicking;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Database;
@@ -31,6 +35,14 @@ namespace Content.Server.Database
 {
     public abstract class ServerDbBase
     {
+        // RMC14
+        private sealed class SerializedSquadPreferences
+        {
+            public bool OnlyUsePreferredSquads { get; set; }
+            public List<string> Squads { get; set; } = [];
+        }
+        // RMC14
+
         private readonly ISawmill _opsLog;
 
         public event Action<DatabaseNotification>? OnNotificationReceived;
@@ -60,6 +72,12 @@ namespace Content.Server.Database
                 .Include(p => p.Profiles).ThenInclude(p => p.NamedItems)
                 .Include(p => p.Profiles).ThenInclude(h => h.Ranks)
                 .Include(p => p.Profiles).ThenInclude(p => p.SquadPreference)
+                // RMC14
+                .Include(p => p.Profiles).ThenInclude(p => p.RMCDisabled)
+                .Include(p => p.Profiles).ThenInclude(p => p.RMCDisabledInserts)
+                .Include(p => p.RMCJobPriorities)
+                .Include(p => p.RMCPreference)
+                // RMC14
                 .AsSplitQuery()
                 .SingleOrDefaultAsync(p => p.UserId == userId.UserId, cancel);
 
@@ -77,7 +95,15 @@ namespace Content.Server.Database
             foreach (var favorite in prefs.ConstructionFavorites)
                 constructionFavorites.Add(new ProtoId<ConstructionPrototype>(favorite));
 
-            return new PlayerPreferences(profiles, prefs.SelectedCharacterSlot, Color.FromHex(prefs.AdminOOCColor), constructionFavorites);
+            // RMC14
+            return new PlayerPreferences(profiles, prefs.SelectedCharacterSlot, Color.FromHex(prefs.AdminOOCColor), constructionFavorites)
+            {
+                JobPriorities = prefs.RMCJobPriorities.ToDictionary(
+                    j => new ProtoId<JobPrototype>(j.JobName),
+                    j => (JobPriority) j.Priority),
+                PlayerSettings = ConvertPlayerSettings(prefs.RMCPreference),
+            };
+            // RMC14
         }
 
         public async Task SaveSelectedCharacterIndexAsync(NetUserId userId, int index)
@@ -118,6 +144,8 @@ namespace Content.Server.Database
                 .Include(p => p.Ranks)
                 .Include(p => p.NamedItems)
                 .Include(p => p.SquadPreference)
+                .Include(p => p.RMCDisabled) // RMC14
+                .Include(p => p.RMCDisabledInserts) // RMC14
                 .AsSplitQuery()
                 .SingleOrDefault(h => h.Slot == slot);
 
@@ -137,6 +165,66 @@ namespace Content.Server.Database
 
             await db.DbContext.SaveChangesAsync();
         }
+
+        // RMC14 begin
+        public async Task SaveJobPrioritiesAsync(NetUserId userId, IReadOnlyDictionary<ProtoId<JobPrototype>, JobPriority> newJobPriorities)
+        {
+            await using var db = await GetDb();
+
+            var prefs = await db.DbContext
+                .Preference
+                .Include(p => p.RMCJobPriorities)
+                .SingleOrDefaultAsync(p => p.UserId == userId.UserId);
+
+            if (prefs == null)
+                return;
+
+            prefs.RMCJobPriorities.Clear();
+            foreach (var (job, priority) in PlayerPreferences.SanitizeJobPriorities(newJobPriorities))
+            {
+                prefs.RMCJobPriorities.Add(new RMCPlayerJobPriority
+                {
+                    JobName = job,
+                    Priority = (DbJobPriority) priority,
+                });
+            }
+
+            await db.DbContext.SaveChangesAsync();
+        }
+
+        public async Task SavePlayerSettingsAsync(NetUserId userId, RMCPlayerSettings settings)
+        {
+            await using var db = await GetDb();
+
+            var prefs = await db.DbContext
+                .Preference
+                .Include(p => p.RMCPreference)
+                .SingleOrDefaultAsync(p => p.UserId == userId.UserId);
+
+            if (prefs == null)
+                return;
+
+            prefs.RMCPreference ??= new RMCPlayerPreference();
+            prefs.RMCPreference.PreferenceUnavailable = (DbPreferenceUnavailableMode) settings.PreferenceUnavailable;
+            prefs.RMCPreference.XenoPrefix = settings.XenoPrefix;
+            prefs.RMCPreference.XenoPostfix = settings.XenoPostfix;
+            prefs.RMCPreference.PlaytimePerks = settings.PlaytimePerks;
+
+            await db.DbContext.SaveChangesAsync();
+        }
+
+        private static RMCPlayerSettings ConvertPlayerSettings(RMCPlayerPreference? preference)
+        {
+            if (preference == null)
+                return RMCPlayerSettings.Default;
+
+            return new RMCPlayerSettings(
+                (PreferenceUnavailableMode) preference.PreferenceUnavailable,
+                preference.XenoPrefix,
+                preference.XenoPostfix,
+                preference.PlaytimePerks);
+        }
+        // RMC14 end
 
         private static async Task DeleteCharacterSlot(ServerDbContext db, NetUserId userId, int slot)
         {
@@ -167,11 +255,32 @@ namespace Content.Server.Database
 
             prefs.Profiles.Add(profile);
 
+            // RMC14 begin
+            var defaultPriorities = new Dictionary<ProtoId<JobPrototype>, JobPriority>
+            {
+                { SharedGameTicker.FallbackOverflowJob, JobPriority.High },
+            };
+
+            foreach (var (job, priority) in defaultPriorities)
+            {
+                prefs.RMCJobPriorities.Add(new RMCPlayerJobPriority
+                {
+                    JobName = job,
+                    Priority = (DbJobPriority) priority,
+                });
+            }
+            // RMC14 end
+
             db.DbContext.Preference.Add(prefs);
 
             await db.DbContext.SaveChangesAsync();
 
-            return new PlayerPreferences(new[] { new KeyValuePair<int, ICharacterProfile>(0, defaultProfile) }, 0, Color.FromHex(prefs.AdminOOCColor), []);
+            // RMC14
+            return new PlayerPreferences(new[] { new KeyValuePair<int, ICharacterProfile>(0, defaultProfile) }, 0, Color.FromHex(prefs.AdminOOCColor), [])
+            {
+                JobPriorities = defaultPriorities,
+            };
+            // RMC14
         }
 
         public async Task DeleteSlotAndSetSelectedIndex(NetUserId userId, int deleteSlot, int newSlot)
@@ -218,7 +327,7 @@ namespace Content.Server.Database
 
         private static HumanoidCharacterProfile ConvertProfiles(Profile profile)
         {
-            var jobs = profile.Jobs.ToDictionary(j => new ProtoId<JobPrototype>(j.JobName), j => (JobPriority) j.Priority);
+            var jobs = profile.Jobs.Select(j => new ProtoId<JobPrototype>(j.JobName)).ToHashSet(); // RMC14
             var antags = profile.Antags.Select(a => new ProtoId<AntagPrototype>(a.AntagName));
             var traits = profile.Traits.Select(t => new ProtoId<TraitPrototype>(t.TraitName));
             var ranks = profile.Ranks.ToDictionary(
@@ -230,7 +339,7 @@ namespace Content.Server.Database
                 sex = sexVal;
 
             var spawnPriority = (SpawnPriorityPreference) profile.SpawnPriority;
-            var squadPreference = profile.SquadPreference?.Squad;
+            var (squadPreferences, onlyUsePreferredSquads) = DeserializeSquadPreferences(profile.SquadPreference?.Squad); // RMC14
 
             var armorPreference = ArmorPreference.Random;
             if (Enum.TryParse<ArmorPreference>(profile.ArmorPreference, true, out var armorVal))
@@ -300,7 +409,10 @@ namespace Content.Server.Database
                 spawnPriority,
                 armorPreference,
                 ranks,
-                squadPreference,
+                // RMC14
+                squadPreferences,
+                onlyUsePreferredSquads,
+                // RMC14
                 jobs,
                 (PreferenceUnavailableMode)profile.PreferenceUnavailable,
                 antags.ToHashSet(),
@@ -314,9 +426,10 @@ namespace Content.Server.Database
                     ArmorName = profile.NamedItems?.ArmorName,
                     SentryName = profile.NamedItems?.SentryName,
                 },
-                profile.PlaytimePerks,
-                profile.XenoPrefix,
-                profile.XenoPostfix
+                // RMC14
+                enabled: profile.RMCDisabled == null,
+                disabledSurvivorInserts: profile.RMCDisabledInserts.Select(i => i.InsertName).ToHashSet()
+                // RMC14
             );
         }
 
@@ -345,17 +458,21 @@ namespace Content.Server.Database
             profile.SkinColor = appearance.SkinColor.ToHex();
             profile.SpawnPriority = (int) humanoid.SpawnPriority;
             profile.ArmorPreference = humanoid.ArmorPreference.ToString();
-            profile.SquadPreference = new RMCSquadPreference { Squad = humanoid.SquadPreference };
+            // RMC14
+            profile.SquadPreference ??= new RMCSquadPreference();
+            profile.SquadPreference.Squad = SerializeSquadPreferences(humanoid);
+            // RMC14
             profile.Markings = markings;
             profile.Slot = slot;
             profile.PreferenceUnavailable = (DbPreferenceUnavailableMode) humanoid.PreferenceUnavailable;
 
             profile.Jobs.Clear();
+            // RMC14
             profile.Jobs.AddRange(
-                humanoid.JobPriorities
-                    .Where(j => j.Value != JobPriority.Never)
-                    .Select(j => new Job {JobName = j.Key, Priority = (DbJobPriority) j.Value})
+                humanoid.JobPreferences
+                    .Select(j => new Job {JobName = j, Priority = DbJobPriority.Low})
             );
+            // RMC14
 
             profile.Antags.Clear();
             profile.Antags.AddRange(
@@ -368,6 +485,14 @@ namespace Content.Server.Database
                 humanoid.TraitPreferences
                         .Select(t => new Trait {TraitName = t})
             );
+
+            // RMC14
+            profile.RMCDisabledInserts.Clear();
+            profile.RMCDisabledInserts.AddRange(
+                humanoid.DisabledSurvivorInserts
+                        .Select(i => new RMCDisabledInsert {InsertName = i})
+            );
+            // RMC14
 
             profile.Ranks.Clear();
             profile.Ranks.AddRange(
@@ -416,12 +541,59 @@ namespace Content.Server.Database
                 SentryName = humanoid.NamedItems.SentryName,
             };
 
-            profile.PlaytimePerks = humanoid.PlaytimePerks;
-            profile.XenoPrefix = humanoid.XenoPrefix;
-            profile.XenoPostfix = humanoid.XenoPostfix;
+            // RMC14
+            if (humanoid.Enabled)
+                profile.RMCDisabled = null;
+            else
+                profile.RMCDisabled ??= new RMCDisabledProfile();
+            // RMC14
 
             return profile;
         }
+
+        // RMC14
+        private static (HashSet<EntProtoId<SquadTeamComponent>>? Squads, bool OnlyUsePreferredSquads) DeserializeSquadPreferences(string? serialized)
+        {
+            if (string.IsNullOrWhiteSpace(serialized))
+                return (null, false);
+
+            try
+            {
+                if (serialized.TrimStart().StartsWith('{'))
+                {
+                    var data = JsonSerializer.Deserialize<SerializedSquadPreferences>(serialized);
+                    if (data == null)
+                        return (null, false);
+
+                    return (data.Squads.Select(id => new EntProtoId<SquadTeamComponent>(id)).ToHashSet(),
+                        data.OnlyUsePreferredSquads);
+                }
+            }
+            catch (JsonException)
+            {
+
+            }
+
+            return ([new EntProtoId<SquadTeamComponent>(serialized)], false);
+        }
+
+        private static string? SerializeSquadPreferences(HumanoidCharacterProfile humanoid)
+        {
+            if (!humanoid.HasExplicitSquadPreferences)
+                return null;
+
+            var data = new SerializedSquadPreferences
+            {
+                OnlyUsePreferredSquads = humanoid.OnlyUsePreferredSquads,
+                Squads = humanoid.SquadPreferences
+                    .Select(squad => squad.Id)
+                    .OrderBy(id => id)
+                    .ToList(),
+            };
+
+            return JsonSerializer.Serialize(data);
+        }
+        // RMC14
         #endregion
 
         #region User Ids

@@ -46,7 +46,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
     {
         var protoMan = collection.Resolve<IPrototypeManager>();
         var loadoutSystem = collection.Resolve<IEntityManager>().System<LoadoutSystem>();
-        RestrictionsContainer.DisposeAllChildren();
+        RestrictionsContainer.RemoveAllChildren(); // RMC14
 
         if (_groupProto.MinLimit > 0)
         {
@@ -94,7 +94,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
         }
         // End RMC14
 
-        LoadoutsContainer.DisposeAllChildren();
+        LoadoutsContainer.RemoveAllChildren(); // RMC14
 
         // Get all loadout prototypes for this group.
         var validProtos = _groupProto.Loadouts.Select(id => protoMan.Index(id));
@@ -243,14 +243,16 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
 
         var enabled = loadout.IsValid(profile, session, proto.ID, collection, out var reason);
 
-        if (proto.Cost != null && loadout.Points != null)
-        {
-            if (loadout.Points < proto.Cost && pressed)
-            {
-                reason = null;
-                enabled = true;
-            }
-        }
+        // RMC14
+        // if (proto.Cost != null && loadout.Points != null)
+        // {
+        //     if (loadout.Points < proto.Cost && pressed)
+        //     {
+        //         reason = null;
+        //         enabled = true;
+        //     }
+        // }
+        // RMC14
 
         if (_groupProto.MaxLimit > 0 && selected.Count >= _groupProto.MaxLimit && !pressed)
         {

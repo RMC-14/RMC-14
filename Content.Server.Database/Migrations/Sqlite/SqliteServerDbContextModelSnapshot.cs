@@ -831,12 +831,6 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("jsonb")
                         .HasColumnName("markings");
 
-                    b.Property<bool>("PlaytimePerks")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER")
-                        .HasDefaultValue(true)
-                        .HasColumnName("playtime_perks");
-
                     b.Property<int>("PreferenceId")
                         .HasColumnType("INTEGER")
                         .HasColumnName("preference_id");
@@ -867,20 +861,6 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .IsRequired()
                         .HasColumnType("TEXT")
                         .HasColumnName("species");
-
-                    b.Property<string>("XenoPostfix")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT")
-                        .HasDefaultValue("")
-                        .HasColumnName("xeno_postfix");
-
-                    b.Property<string>("XenoPrefix")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT")
-                        .HasDefaultValue("")
-                        .HasColumnName("xeno_prefix");
 
                     b.HasKey("Id")
                         .HasName("PK_profile");
@@ -1116,6 +1096,34 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasDatabaseName("IX_rmc_commendations_round_id");
 
                     b.ToTable("rmc_commendations", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.RMCDisabledInsert", b =>
+                {
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("profile_id");
+
+                    b.Property<string>("InsertName")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("insert_name");
+
+                    b.HasKey("ProfileId", "InsertName")
+                        .HasName("PK_rmc_disabled_inserts");
+
+                    b.ToTable("rmc_disabled_inserts", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.RMCDisabledProfile", b =>
+                {
+                    b.Property<int>("ProfileId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("profile_id");
+
+                    b.HasKey("ProfileId")
+                        .HasName("PK_rmc_disabled_profiles");
+
+                    b.ToTable("rmc_disabled_profiles", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.RMCDiscordAccount", b =>
@@ -1393,6 +1401,56 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasName("PK_rmc_player_action_order");
 
                     b.ToTable("rmc_player_action_order", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.RMCPlayerJobPriority", b =>
+                {
+                    b.Property<int>("PreferenceId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("preference_id");
+
+                    b.Property<string>("JobName")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("job_name");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("priority");
+
+                    b.HasKey("PreferenceId", "JobName")
+                        .HasName("PK_rmc_player_job_priorities");
+
+                    b.ToTable("rmc_player_job_priorities", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.RMCPlayerPreference", b =>
+                {
+                    b.Property<int>("PreferenceId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("preference_id");
+
+                    b.Property<bool>("PlaytimePerks")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("playtime_perks");
+
+                    b.Property<int>("PreferenceUnavailable")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("preference_unavailable");
+
+                    b.Property<string>("XenoPostfix")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("xeno_postfix");
+
+                    b.Property<string>("XenoPrefix")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("xeno_prefix");
+
+                    b.HasKey("PreferenceId")
+                        .HasName("PK_rmc_player_preferences");
+
+                    b.ToTable("rmc_player_preferences", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.RMCPlayerStats", b =>
@@ -2356,6 +2414,30 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.Navigation("Round");
                 });
 
+            modelBuilder.Entity("Content.Server.Database.RMCDisabledInsert", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", "Profile")
+                        .WithMany("RMCDisabledInserts")
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_rmc_disabled_inserts_profile_profile_id");
+
+                    b.Navigation("Profile");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.RMCDisabledProfile", b =>
+                {
+                    b.HasOne("Content.Server.Database.Profile", "Profile")
+                        .WithOne("RMCDisabled")
+                        .HasForeignKey("Content.Server.Database.RMCDisabledProfile", "ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_rmc_disabled_profiles_profile_profile_id");
+
+                    b.Navigation("Profile");
+                });
+
             modelBuilder.Entity("Content.Server.Database.RMCLinkedAccount", b =>
                 {
                     b.HasOne("Content.Server.Database.RMCDiscordAccount", "Discord")
@@ -2494,6 +2576,30 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasConstraintName("FK_rmc_player_action_order_player_player_id");
 
                     b.Navigation("Player");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.RMCPlayerJobPriority", b =>
+                {
+                    b.HasOne("Content.Server.Database.Preference", "Preference")
+                        .WithMany("RMCJobPriorities")
+                        .HasForeignKey("PreferenceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_rmc_player_job_priorities_preference_preference_id");
+
+                    b.Navigation("Preference");
+                });
+
+            modelBuilder.Entity("Content.Server.Database.RMCPlayerPreference", b =>
+                {
+                    b.HasOne("Content.Server.Database.Preference", "Preference")
+                        .WithOne("RMCPreference")
+                        .HasForeignKey("Content.Server.Database.RMCPlayerPreference", "PreferenceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_rmc_player_preferences_preference_preference_id");
+
+                    b.Navigation("Preference");
                 });
 
             modelBuilder.Entity("Content.Server.Database.RMCPlayerStats", b =>
@@ -2850,6 +2956,10 @@ namespace Content.Server.Database.Migrations.Sqlite
             modelBuilder.Entity("Content.Server.Database.Preference", b =>
                 {
                     b.Navigation("Profiles");
+
+                    b.Navigation("RMCJobPriorities");
+
+                    b.Navigation("RMCPreference");
                 });
 
             modelBuilder.Entity("Content.Server.Database.Profile", b =>
@@ -2861,6 +2971,10 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.Navigation("Loadouts");
 
                     b.Navigation("NamedItems");
+
+                    b.Navigation("RMCDisabled");
+
+                    b.Navigation("RMCDisabledInserts");
 
                     b.Navigation("Ranks");
 

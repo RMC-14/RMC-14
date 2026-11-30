@@ -3,7 +3,6 @@ using Content.Client._RMC14.Lobby;
 using Content.Shared._RMC14.CCVar;
 using Content.Client.Audio;
 using Content.Client.GameTicking.Managers;
-using Content.Client.LateJoin;
 using Content.Client.Lobby.UI;
 using Content.Client.Message;
 using Content.Client.Playtime;
@@ -13,15 +12,16 @@ using Content.Shared.CCVar;
 using Robust.Client;
 using Robust.Client.Console;
 using Robust.Client.ResourceManagement;
-using Robust.Client.State;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Configuration;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Client.Lobby
 {
-    public sealed class LobbyState : State
+    public sealed class LobbyState : Robust.Client.State.State // RMC14
     {
         [Dependency] private readonly IBaseClient _baseClient = default!;
         [Dependency] private readonly IConfigurationManager _cfg = default!;
@@ -35,12 +35,16 @@ namespace Content.Client.Lobby
 
         // RMC14
         [Dependency] private readonly LinkAccountManager _linkAccount = default!;
+        [Dependency] private readonly IClientPreferencesManager _preferences = default!;
+        [Dependency] private readonly IPrototypeManager _protoMan = default!;
 
         private ClientGameTicker _gameTicker = default!;
         private ContentAudioSystem _contentAudioSystem = default!;
 
         protected override Type? LinkedScreenType { get; } = typeof(LobbyGui);
         public LobbyGui? Lobby;
+
+        private bool _readyPossibleWithCharacters; // RMC14
 
         protected override void Startup()
         {
@@ -70,6 +74,7 @@ namespace Content.Client.Lobby
 
             var width = _cfg.GetCVar(CCVars.ServerLobbyRightPanelWidth);
             Lobby.RightSide.SetWidth = width;
+            Lobby.UpdateLeftColumnWidth(); // RMC14
 
             UpdateLobbyUi();
 
@@ -77,19 +82,46 @@ namespace Content.Client.Lobby
             Lobby.CharacterPreview.PatronPerks.OnPressed += OnPatronPerksPressed;
             Lobby.ReadyButton.OnPressed += OnReadyPressed;
             Lobby.ReadyButton.OnToggled += OnReadyToggled;
+            Lobby.ReadyButton.TooltipSupplier = GetReadyButtonTooltip;
+            // RMC14
+            Lobby.JoinFaxResponderButton.OnPressed += OnJoinFaxResponderPressed;
+            Lobby.JoinXenoButton.OnPressed += OnJoinXenoPressed;
+            Lobby.JoinXenoButton.AddStyleClass("OpenRight");
 
             _gameTicker.InfoBlobUpdated += UpdateLobbyUi;
             _gameTicker.LobbyStatusUpdated += LobbyStatusUpdated;
             _gameTicker.LobbyLateJoinStatusUpdated += LobbyLateJoinStatusUpdated;
 
-            // RMC14
-            Lobby.JoinFaxResponderButton.OnPressed += _ =>
-                _userInterfaceManager.GetUIController<RMCLobbyUIController>().OpenJoinFaxResponderWindow();
-            Lobby.JoinXenoButton.OnPressed += _ =>
-                _userInterfaceManager.GetUIController<RMCLobbyUIController>().OpenJoinXenoWindow();
-            Lobby.JoinXenoButton.AddStyleClass("OpenRight");
-            _cfg.OnValueChanged(RMCCVars.RMCFaxRespondersEnabled, OnFaxRespondersEnabledChanged);
+            _userInterfaceManager.GetUIController<LobbyUIController>().OnAnyCharacterOrJobChange += UpdateReadyAllowed;
+
+            // We need to set the disabled state of the ready button when the preferences are loaded...
+            // Check for the case that they're already loaded!
+            if(_preferences.ServerDataLoaded)
+                UpdateReadyAllowed();
+            _preferences.OnServerDataLoaded += UpdateReadyAllowed;
+            _preferences.OnPreferencesUpdated += UpdateReadyAllowed; // RMC14
+            _cfg.OnValueChanged(RMCCVars.RMCFaxRespondersEnabled, OnFaxRespondersEnabledChanged); // RMC14
         }
+
+        // RMC14
+        private string GetReadyButtonTooltipText()
+        {
+            if (!Lobby!.ReadyButton.ToggleMode)
+                return Loc.GetString("rmc-lobby-ready-button-tooltip-join-state");
+            if (!_preferences.ServerDataLoaded)
+                return Loc.GetString("rmc-lobby-ready-button-tooltip-not-loaded");
+            if (!_readyPossibleWithCharacters)
+                return Loc.GetString("rmc-lobby-ready-button-tooltip-no-possible-characters");
+            if (Lobby!.ReadyButton.Pressed)
+                return Loc.GetString("rmc-lobby-ready-button-tooltip-is-ready");
+            return Loc.GetString("rmc-lobby-ready-button-tooltip-is-not-ready");
+        }
+
+        private Control GetReadyButtonTooltip(Control sender)
+        {
+            return new Tooltip { Text = GetReadyButtonTooltipText() };
+        }
+        // RMC14
 
         protected override void Shutdown()
         {
@@ -99,6 +131,7 @@ namespace Content.Client.Lobby
             _gameTicker.LobbyStatusUpdated -= LobbyStatusUpdated;
             _gameTicker.LobbyLateJoinStatusUpdated -= LobbyLateJoinStatusUpdated;
             _contentAudioSystem.LobbySoundtrackChanged -= UpdateLobbySoundtrackInfo;
+            _preferences.OnPreferencesUpdated -= UpdateReadyAllowed; // RMC14
             _cfg.UnsubValueChanged(RMCCVars.RMCFaxRespondersEnabled, OnFaxRespondersEnabledChanged); // RMC14
 
             _voteManager.ClearPopupContainer();
@@ -107,6 +140,9 @@ namespace Content.Client.Lobby
             Lobby.CharacterPreview.PatronPerks.OnPressed -= OnPatronPerksPressed;
             Lobby!.ReadyButton.OnPressed -= OnReadyPressed;
             Lobby!.ReadyButton.OnToggled -= OnReadyToggled;
+            // RMC14
+            Lobby.JoinFaxResponderButton.OnPressed -= OnJoinFaxResponderPressed;
+            Lobby.JoinXenoButton.OnPressed -= OnJoinXenoPressed;
 
             Lobby = null;
         }
@@ -122,10 +158,20 @@ namespace Content.Client.Lobby
             SetReady(false);
             Lobby?.SwitchState(LobbyGui.LobbyGuiState.CharacterSetup);
         }
-
-        private void OnPatronPerksPressed(BaseButton.ButtonEventArgs obj)
+        // RMC14
+        private void OnPatronPerksPressed(BaseButton.ButtonEventArgs args)
         {
             _userInterfaceManager.GetUIController<LinkAccountUIController>().TogglePatronPerksWindow();
+        }
+        // RMC14
+        private void OnJoinFaxResponderPressed(BaseButton.ButtonEventArgs args)
+        {
+            _userInterfaceManager.GetUIController<RMCLobbyUIController>().OpenJoinFaxResponderWindow();
+        }
+        // RMC14
+        private void OnJoinXenoPressed(BaseButton.ButtonEventArgs args)
+        {
+            _userInterfaceManager.GetUIController<RMCLobbyUIController>().OpenJoinXenoWindow();
         }
 
         private void OnReadyPressed(BaseButton.ButtonEventArgs args)
@@ -135,7 +181,7 @@ namespace Content.Client.Lobby
                 return;
             }
 
-            new LateJoinGui().OpenCentered();
+            new RMCLateJoinGui().OpenCentered(); // RMC14
         }
 
         private void OnReadyToggled(BaseButton.ButtonToggledEventArgs args)
@@ -215,9 +261,8 @@ namespace Content.Client.Lobby
                 Lobby!.ReadyButton.Text = Loc.GetString("lobby-state-ready-button-join-state");
                 Lobby!.ReadyButton.ToggleMode = false;
                 Lobby!.ReadyButton.Pressed = false;
+                Lobby!.ReadyButton.Disabled = false;
                 Lobby!.ObserveButton.Disabled = false;
-
-                // RMC14
                 Lobby.ReadyButton.AddStyleClass("OpenLeft");
                 Lobby.JoinFaxResponderButton.Visible = _cfg.GetCVar(RMCCVars.RMCFaxRespondersEnabled);
                 Lobby.JoinXenoButton.Visible = true;
@@ -226,12 +271,15 @@ namespace Content.Client.Lobby
             {
                 Lobby!.StartTime.Text = string.Empty;
                 Lobby!.ReadyButton.Text = Loc.GetString(Lobby!.ReadyButton.Pressed ? "lobby-state-player-status-ready": "lobby-state-player-status-not-ready");
+                // If there is a tooltip showing, make sure to update the text in it as well!
+                if (Lobby!.ReadyButton.SuppliedTooltip is Tooltip tooltip)
+                {
+                    tooltip.Text = GetReadyButtonTooltipText();
+                }
                 Lobby!.ReadyButton.ToggleMode = true;
-                Lobby!.ReadyButton.Disabled = false;
+                Lobby!.ReadyButton.Disabled = !_readyPossibleWithCharacters;
                 Lobby!.ReadyButton.Pressed = _gameTicker.AreWeReady;
                 Lobby!.ObserveButton.Disabled = true;
-
-                // RMC14
                 Lobby.ReadyButton.RemoveStyleClass("OpenLeft");
                 Lobby.JoinFaxResponderButton.Visible = false;
                 Lobby.JoinXenoButton.Visible = false;
@@ -297,10 +345,12 @@ namespace Content.Client.Lobby
             if (_gameTicker.LobbyBackground != null)
             {
                 Lobby!.Background.Texture = _resourceCache.GetResource<TextureResource>(_gameTicker.LobbyBackground );
+                Lobby!.LobbyBackground.SetMarkup(string.Empty); // RMC14
             }
             else
             {
                 Lobby!.Background.Texture = null;
+                Lobby!.LobbyBackground.SetMarkup(Loc.GetString("rmc-lobby-state-no-background")); // RMC14
             }
 
         }
@@ -313,6 +363,38 @@ namespace Content.Client.Lobby
             }
 
             _consoleHost.ExecuteCommand($"toggleready {newReady}");
+        }
+
+        /// <summary>
+        /// Check the client preferences to make sure that it's possible to be considered for any round start jobs
+        /// given the player's character selections and job priorities.
+        /// Save and cache this result, and set the disable status and unready if appropriate.
+        /// </summary>
+        private void UpdateReadyAllowed()
+        {
+            if (!_preferences.ServerDataLoaded)
+                return;
+
+            _readyPossibleWithCharacters = (_preferences.Preferences?.GetPlayableJobPriorities(_protoMan).Count ?? 0) != 0; // RMC14
+
+            if (Lobby is null)
+                return;
+
+            // If the button is not in "Toggle Mode", the button is being used as a late join button instead, so bail.
+            if (!Lobby.ReadyButton.ToggleMode)
+                return;
+
+            Lobby.ReadyButton.Disabled = !_readyPossibleWithCharacters;
+
+            var sendNotReady = false;
+            if (!_readyPossibleWithCharacters)
+            {
+                sendNotReady = true;
+                Lobby.ReadyButton.Pressed = false;
+            }
+
+            if (sendNotReady && !_gameTicker.IsGameStarted)
+                SetReady(Lobby.ReadyButton.Pressed);
         }
     }
 }

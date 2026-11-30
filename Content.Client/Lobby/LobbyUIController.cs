@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client._RMC14.LinkAccount;
+using Content.Client._RMC14.Lobby;
 using Content.Client.Guidebook;
 using Content.Client.Humanoid;
 using Content.Client.Inventory;
@@ -22,6 +23,7 @@ using Robust.Client.ResourceManagement;
 using Robust.Client.State;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -49,7 +51,16 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
 
     private CharacterSetupGui? _characterSetup;
     private HumanoidProfileEditor? _profileEditor;
+    private RMCJobPrioritiesWindow? _jobPrioritiesWindow; // RMC14
     private CharacterSetupGuiSavePanel? _savePanel;
+
+    // RMC14
+    /// <summary>
+    /// Event invoked when any character or job selection or job priority is changed.
+    /// Basically anything that might change round start character/job selection.
+    /// </summary>
+    public event Action? OnAnyCharacterOrJobChange;
+    // RMC14
 
     /// <summary>
     /// This is the characher preview panel in the chat. This should only update if their character updates.
@@ -68,7 +79,9 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         base.Initialize();
         _prototypeManager.PrototypesReloaded += OnProtoReload;
         _preferencesManager.OnServerDataLoaded += PreferencesDataLoaded;
+        _preferencesManager.OnPreferencesUpdated += PreferencesUpdated; // RMC14
         _requirements.Updated += OnRequirementsUpdated;
+        OnAnyCharacterOrJobChange += RefreshLobbyPreview; // RMC14
 
         _configurationManager.OnValueChanged(CCVars.FlavorText, args =>
         {
@@ -99,6 +112,8 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
             _profileEditor.RefreshAntags();
             _profileEditor.RefreshJobs();
         }
+
+        _jobPrioritiesWindow?.Refresh(); // RMC14
     }
 
     private void OnProtoReload(PrototypesReloadedEventArgs obj)
@@ -133,7 +148,19 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
                 _profileEditor.RefreshTraits();
             }
         }
+        OnAnyCharacterOrJobChange?.Invoke(); // RMC14
     }
+
+    // RMC14
+    private void PreferencesUpdated()
+    {
+        if (_stateManager.CurrentState is not LobbyState)
+            return;
+
+        RefreshLobbyPreview();
+        _characterSetup?.ReloadCharacterPickers();
+    }
+    // RMC14
 
     private void PreferencesDataLoaded()
     {
@@ -142,23 +169,47 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         if (_stateManager.CurrentState is not LobbyState)
             return;
 
+        // RMC14
+        if (_characterSetup != null)
+            _characterSetup.SelectedCharacterSlot = null;
+        // RMC14
         ReloadCharacterSetup();
     }
 
     public void OnStateEntered(LobbyState state)
     {
-        PreviewPanel?.SetLoaded(_preferencesManager.ServerDataLoaded);
+        // RMC14
+        var previewPanel = state.Lobby?.CharacterPreview;
+        if (previewPanel != null)
+        {
+            previewPanel.JobPrioritiesButton.OnPressed -= OnJobPrioritiesPressed;
+            previewPanel.JobPrioritiesButton.OnPressed += OnJobPrioritiesPressed;
+            previewPanel.SetLoaded(_preferencesManager.ServerDataLoaded);
+        }
+
+        if (_characterSetup != null)
+            _characterSetup.SelectedCharacterSlot = null;
+        // RMC14
         ReloadCharacterSetup();
     }
 
     public void OnStateExited(LobbyState state)
     {
-        PreviewPanel?.SetLoaded(false);
-        _profileEditor?.Dispose();
-        _characterSetup?.Dispose();
+        // RMC14
+        var previewPanel = state.Lobby?.CharacterPreview;
+        if (previewPanel != null)
+        {
+            previewPanel.JobPrioritiesButton.OnPressed -= OnJobPrioritiesPressed;
+            previewPanel.SetLoaded(false);
+        }
 
-        _characterSetup = null;
-        _profileEditor = null;
+        _jobPrioritiesWindow?.Close();
+
+        if (_stateManager.CurrentState is LobbyState lobby)
+        {
+            lobby.Lobby?.CharacterSetupState.RemoveAllChildren();
+        }
+        // RMC14
     }
 
     /// <summary>
@@ -169,9 +220,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         RefreshLobbyPreview();
         var (characterGui, profileEditor) = EnsureGui();
         characterGui.ReloadCharacterPickers();
-        profileEditor.SetProfile(
-            (HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter,
-            _preferencesManager.Preferences?.SelectedCharacterIndex);
+        profileEditor.ResetToDefault(); // RMC14
     }
 
     /// <summary>
@@ -179,22 +228,10 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
     /// </summary>
     private void RefreshLobbyPreview()
     {
-        if (PreviewPanel == null)
-            return;
-
-        // Get selected character, load it, then set it
-        var character = _preferencesManager.Preferences?.SelectedCharacter;
-
-        if (character is not HumanoidCharacterProfile humanoid)
-        {
-            PreviewPanel.SetSprite(EntityUid.Invalid);
-            PreviewPanel.SetSummaryText(string.Empty);
-            return;
-        }
-
-        var dummy = LoadProfileEntity(humanoid, null, true);
-        PreviewPanel.SetSprite(dummy);
-        PreviewPanel.SetSummaryText(humanoid.Summary);
+        // RMC14
+        PreviewPanel?.Refresh();
+        _jobPrioritiesWindow?.Refresh();
+        // RMC14
     }
 
     private void RefreshProfileEditor()
@@ -203,7 +240,38 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         _profileEditor?.RefreshJobs();
         _profileEditor?.RefreshLoadouts();
         _profileEditor?.RefreshRMC(_linkAccount.Tier);
+        _jobPrioritiesWindow?.Refresh(); // RMC14
     }
+
+    // RMC14 start
+    public void SetJobPriorities(Dictionary<ProtoId<JobPrototype>, JobPriority> priorities)
+    {
+        _preferencesManager.UpdateJobPriorities(priorities);
+        _profileEditor?.RefreshPreviewForPriorityUpdate();
+        _characterSetup?.ReloadCharacterPickers();
+        OnAnyCharacterOrJobChange?.Invoke();
+    }
+
+    public void OpenJobPrioritiesWindow()
+    {
+        if (_jobPrioritiesWindow != null)
+        {
+            _jobPrioritiesWindow.MoveToFront();
+            return;
+        }
+
+        _jobPrioritiesWindow = new RMCJobPrioritiesWindow();
+        _jobPrioritiesWindow.PrioritiesChanged += SetJobPriorities;
+        _jobPrioritiesWindow.SettingsChanged += _preferencesManager.UpdatePlayerSettings;
+        _jobPrioritiesWindow.OnClose += () => _jobPrioritiesWindow = null;
+        _jobPrioritiesWindow.OpenCentered();
+    }
+
+    private void OnJobPrioritiesPressed(BaseButton.ButtonEventArgs args)
+    {
+        OpenJobPrioritiesWindow();
+    }
+    // RMC14 end
 
     private void SaveProfile()
     {
@@ -212,12 +280,15 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         if (EditedProfile == null || EditedSlot == null)
             return;
 
-        var selected = _preferencesManager.Preferences?.SelectedCharacterIndex;
+        // RMC14
+        var fixedProfile = EditedProfile.Clone();
+        if (_preferencesManager.Preferences!.TryGetHumanoidInSlot(EditedSlot.Value, out var humanoid))
+            fixedProfile = EditedProfile.WithEnabled(humanoid?.Enabled ?? true);
 
-        if (selected == null)
-            return;
-
-        _preferencesManager.UpdateCharacter(EditedProfile, EditedSlot.Value);
+        _preferencesManager.UpdateCharacter(fixedProfile, EditedSlot.Value);
+        OnAnyCharacterOrJobChange?.Invoke();
+        _profileEditor?.SetProfile(EditedSlot.Value);
+        // RMC14
         ReloadCharacterSetup();
     }
 
@@ -233,9 +304,10 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         {
             lobbyGui.SwitchState(LobbyGui.LobbyGuiState.Default);
         }
+        RefreshLobbyPreview(); // RMC14
     }
 
-    private void OpenSavePanel()
+    private void OpenSavePanel(Action saveAction) // RMC14
     {
         if (_savePanel is { IsOpen: true })
             return;
@@ -244,7 +316,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
 
         _savePanel.SaveButton.OnPressed += _ =>
         {
-            SaveProfile();
+            saveAction?.Invoke(); // RMC14
 
             _savePanel.Close();
 
@@ -289,9 +361,9 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         _characterSetup.CloseButton.OnPressed += _ =>
         {
             // Open the save panel if we have unsaved changes.
-            if (_profileEditor.Profile != null && _profileEditor.IsDirty)
+            if (_profileEditor.Visible && _profileEditor.Profile != null && _profileEditor.IsDirty) // RMC14
             {
-                OpenSavePanel();
+                OpenSavePanel(SaveProfile); // RMC14
 
                 return;
             }
@@ -305,6 +377,11 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         _characterSetup.SelectCharacter += args =>
         {
             _preferencesManager.SelectCharacter(args);
+            // RMC14
+            _profileEditor.SetProfile(args);
+            if (_characterSetup != null)
+                _characterSetup.SelectedCharacterSlot = args;
+            // RMC14
             ReloadCharacterSetup();
         };
 
@@ -322,7 +399,18 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
                 // Only need to reload character pickers
                 _characterSetup?.ReloadCharacterPickers();
             }
+
+            OnAnyCharacterOrJobChange?.Invoke(); // RMC14
         };
+
+        // RMC14
+        _characterSetup.SetCharacterEnable += args =>
+        {
+            _preferencesManager.SetCharacterEnable(args.Item1, args.Item2);
+            OnAnyCharacterOrJobChange?.Invoke();
+            _characterSetup?.ReloadCharacterPickers();
+        };
+        // RMC14
 
         if (_stateManager.CurrentState is LobbyState lobby)
         {
@@ -340,11 +428,17 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
     public void GiveDummyJobClothesLoadout(EntityUid dummy, JobPrototype? jobProto, HumanoidCharacterProfile profile)
     {
         var job = jobProto ?? GetPreferredJob(profile);
+        // RMC14
+        if (job == null)
+            return;
+        // RMC14
+
         GiveDummyJobClothes(dummy, profile, job);
 
-        if (_prototypeManager.HasIndex<RoleLoadoutPrototype>(LoadoutSystem.GetJobPrototype(job.ID)))
+        var loadoutRoleId = ResolveLoadoutRoleId(job); // RMC14
+        if (_prototypeManager.HasIndex<RoleLoadoutPrototype>(loadoutRoleId))
         {
-            var loadout = profile.GetLoadoutOrDefault(LoadoutSystem.GetJobPrototype(job.ID), _playerManager.LocalSession, profile.Species, EntityManager, _prototypeManager);
+            var loadout = profile.GetLoadoutOrDefault(loadoutRoleId, _playerManager.LocalSession, profile.Species, EntityManager, _prototypeManager);
             GiveDummyLoadout(dummy, loadout);
         }
     }
@@ -352,12 +446,64 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
     /// <summary>
     /// Gets the highest priority job for the profile.
     /// </summary>
-    public JobPrototype GetPreferredJob(HumanoidCharacterProfile profile)
+    public JobPrototype? GetPreferredJob(HumanoidCharacterProfile profile)
     {
-        var highPriorityJob = profile.JobPriorities.FirstOrDefault(p => p.Value == JobPriority.High).Key;
-        // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract (what is resharper smoking?)
-        return _prototypeManager.Index<JobPrototype>(highPriorityJob.Id ?? SharedGameTicker.FallbackOverflowJob);
+        // RMC14
+        IReadOnlyDictionary<ProtoId<JobPrototype>, JobPriority> globalPriorities = _preferencesManager.Preferences?.JobPriorities ?? new Dictionary<ProtoId<JobPrototype>, JobPriority>();
+        var candidates = profile.JobPreferences
+            .Where(jobId => _prototypeManager.HasIndex<JobPrototype>(jobId))
+            .Where(jobId => !PlayerPreferences.IsCharacterlessJob(jobId, _prototypeManager))
+            .Select(jobId => _prototypeManager.Index<JobPrototype>(jobId))
+            .ToList();
+
+        if (candidates.Count == 0)
+            return null;
+
+        JobPriority GetEffectivePriority(JobPrototype job)
+        {
+            return globalPriorities.GetValueOrDefault(job.ID, JobPriority.Never);
+        }
+
+        candidates.Sort((a, b) =>
+        {
+            var priorityCompare = GetEffectivePriority(b).CompareTo(GetEffectivePriority(a));
+            if (priorityCompare != 0)
+                return priorityCompare;
+
+            return string.CompareOrdinal(a.ID, b.ID);
+        });
+
+        return candidates[0];
+        // RMC14
     }
+
+    // RMC14
+    private string ResolveLoadoutRoleId(JobPrototype job)
+    {
+        var sourceJob = ResolveLoadoutSourceJob(job) ?? job;
+        return LoadoutSystem.GetJobPrototype(sourceJob.ID);
+    }
+
+    private JobPrototype? ResolveLoadoutSourceJob(JobPrototype job)
+    {
+        var visited = new HashSet<string>();
+        var current = job;
+
+        while (visited.Add(current.ID))
+        {
+            if (_prototypeManager.HasIndex<RoleLoadoutPrototype>(LoadoutSystem.GetJobPrototype(current.ID)))
+                return current;
+
+            if (current.UseLoadoutOfJob is not { } parentId ||
+                !_prototypeManager.TryIndex(parentId, out current))
+            {
+                break;
+            }
+        }
+
+        return null;
+    }
+    // RMC14
 
     public void GiveDummyLoadout(EntityUid uid, RoleLoadout? roleLoadout)
     {
@@ -385,7 +531,11 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
             return;
 
         // Apply loadout
-        if (profile.Loadouts.TryGetValue(job.ID, out var jobLoadout))
+        // RMC14
+        if (profile.Loadouts.TryGetValue(ResolveLoadoutRoleId(job), out var jobLoadout) ||
+            profile.Loadouts.TryGetValue(LoadoutSystem.GetJobPrototype(job.ID), out jobLoadout) ||
+            profile.Loadouts.TryGetValue(job.ID, out jobLoadout))
+        // RMC14
         {
             foreach (var loadouts in jobLoadout.SelectedLoadouts.Values)
             {
@@ -481,7 +631,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
         {
             job ??= GetPreferredJob(humanoid);
 
-            previewEntity = job.JobPreviewEntity ?? (EntProtoId?)job?.JobEntity;
+            previewEntity = job?.JobPreviewEntity ?? (EntProtoId?)job?.JobEntity; // RMC14
         }
 
         if (previewEntity != null)
@@ -504,15 +654,7 @@ public sealed class LobbyUIController : UIController, IOnStateEntered<LobbyState
 
         if (humanoid != null && jobClothes)
         {
-            DebugTools.Assert(job != null);
-
-            GiveDummyJobClothes(dummyEnt, humanoid, job);
-
-            if (_prototypeManager.HasIndex<RoleLoadoutPrototype>(LoadoutSystem.GetJobPrototype(job.ID)))
-            {
-                var loadout = humanoid.GetLoadoutOrDefault(LoadoutSystem.GetJobPrototype(job.ID), _playerManager.LocalSession, humanoid.Species, EntityManager, _prototypeManager);
-                GiveDummyLoadout(dummyEnt, loadout);
-            }
+            GiveDummyJobClothesLoadout(dummyEnt, job, humanoid); // RMC14
         }
 
         return dummyEnt;

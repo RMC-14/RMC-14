@@ -28,6 +28,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 using Content.Server._RMC14.Announce;
+using Content.Server._RMC14.Preferences;
 
 namespace Content.Server.GameTicking
 {
@@ -37,6 +38,7 @@ namespace Content.Server.GameTicking
         [Dependency] private readonly SharedJobSystem _jobs = default!;
         [Dependency] private readonly AdminSystem _admin = default!;
         [Dependency] private readonly MarinePresenceAnnounceSystem _marinePresenceAnnounce = default!;
+        [Dependency] private readonly RMCCharacterSelectionSystem _rmcCharacters = default!;
 
         public static readonly EntProtoId ObserverPrototypeName = "MobObserver";
         public static readonly EntProtoId AdminObserverPrototypeName = "RMCAdminObserver";
@@ -122,7 +124,22 @@ namespace Content.Server.GameTicking
                 if (job == null)
                     continue;
 
-                SpawnPlayer(_playerManager.GetSessionById(player), profiles[player], station, job, false);
+                // RMC14 begin
+                var jobId = job.Value;
+                var profile = _rmcCharacters.ResolveCharacter(player, jobId, p => _distressSignal!.CanSpawnForJob(jobId, p)) ??
+                              profiles[player];
+
+                if (profile.OnlyUsePreferredSquads && !_distressSignal!.CanSpawnForJob(jobId, profile))
+                {
+                    var session = _playerManager.GetSessionById(player);
+                    RaiseLocalEvent(new NoJobsAvailableSpawningEvent(session));
+                    _chatManager.DispatchServerMessage(session,
+                        Loc.GetString("rmc-game-ticker-player-no-preferred-squads-available"));
+                    continue;
+                }
+
+                SpawnPlayer(_playerManager.GetSessionById(player), profile, station, job, false);
+                // RMC14 end
             }
 
             RefreshLateJoinAllowed();
@@ -138,10 +155,9 @@ namespace Content.Server.GameTicking
             EntityUid station,
             string? jobId = null,
             bool lateJoin = true,
-            bool silent = false)
+            bool silent = false,
+            int? selectedCharacterSlot = null) // RMC14
         {
-            var character = GetPlayerProfile(player);
-
             var jobBans = _banManager.GetJobBans(player.UserId);
             if (jobBans == null || jobId != null && jobBans.Contains(jobId))
                 return;
@@ -154,15 +170,16 @@ namespace Content.Server.GameTicking
                     return;
             }
 
-            SpawnPlayer(player, character, station, jobId, lateJoin, silent);
+            SpawnPlayer(player, null, station, jobId, lateJoin, silent, selectedCharacterSlot); // RMC14
         }
 
         private void SpawnPlayer(ICommonSession player,
-            HumanoidCharacterProfile character,
+            HumanoidCharacterProfile? character, // RMC14 nullable, resolved once the job is known
             EntityUid station,
             string? jobId = null,
             bool lateJoin = true,
-            bool silent = false)
+            bool silent = false,
+            int? selectedCharacterSlot = null) // RMC14
         {
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
@@ -215,7 +232,7 @@ namespace Content.Server.GameTicking
             }
 
             // We raise this event to allow other systems to handle spawning this player themselves. (e.g. late-join wizard, etc)
-            var bev = new PlayerBeforeSpawnEvent(player, character, jobId, lateJoin, station);
+            var bev = new PlayerBeforeSpawnEvent(player, character ?? _rmcCharacters.GetDefaultProfile(player.UserId), jobId, lateJoin, station); // RMC14
             RaiseLocalEvent(bev);
 
             // Do nothing, something else has handled spawning this player for us!
@@ -236,7 +253,7 @@ namespace Content.Server.GameTicking
 
             // Pick best job best on prefs.
             jobId ??= _stationJobs.PickBestAvailableJobWithPriority(station,
-                character.JobPriorities,
+                _rmcCharacters.GetPlayableJobPriorities(player.UserId), // RMC14
                 true,
                 restrictedRoles);
             // If no job available, stay in lobby, or if no lobby spawn as observer
@@ -254,6 +271,40 @@ namespace Content.Server.GameTicking
                     Loc.GetString("game-ticker-player-no-jobs-available-when-joining"));
                 return;
             }
+
+            // RMC14 begin
+            var finalJobId = new ProtoId<JobPrototype>(jobId);
+            if (character == null && selectedCharacterSlot != null)
+            {
+                if (!_rmcCharacters.TryGetRequestedCharacter(player.UserId, selectedCharacterSlot.Value, finalJobId, out character))
+                {
+                    if (!LobbyEnabled)
+                        JoinAsObserver(player);
+
+                    RaiseLocalEvent(new NoJobsAvailableSpawningEvent(player));
+                    _chatManager.DispatchServerMessage(player,
+                        Loc.GetString("rmc-game-ticker-character-cannot-play-job"));
+                    return;
+                }
+            }
+
+            character ??= _rmcCharacters.ResolveCharacter(player.UserId, finalJobId, p => _distressSignal!.CanSpawnForJob(finalJobId, p)) ??
+                          HumanoidCharacterProfile.Random();
+
+            if (character.OnlyUsePreferredSquads &&
+                !_distressSignal!.CanSpawnForJob(finalJobId, character))
+            {
+                if (!LobbyEnabled)
+                    JoinAsObserver(player);
+
+                var evNoJobs = new NoJobsAvailableSpawningEvent(player);
+                RaiseLocalEvent(evNoJobs);
+
+                _chatManager.DispatchServerMessage(player,
+                    Loc.GetString("rmc-game-ticker-player-no-preferred-squads-available"));
+                return;
+            }
+            // RMC14 end
 
             PlayerJoinGame(player, silent);
 
@@ -375,7 +426,8 @@ namespace Content.Server.GameTicking
         /// <param name="station">The station they're spawning on</param>
         /// <param name="jobId">An optional job for them to spawn as</param>
         /// <param name="silent">Whether or not the player should be greeted upon joining</param>
-        public void MakeJoinGame(ICommonSession player, EntityUid station, string? jobId = null, bool silent = false)
+        /// <param name="selectedCharacterSlot">RMC14: optional character slot to force for this join, if it is eligible for the job.</param>
+        public void MakeJoinGame(ICommonSession player, EntityUid station, string? jobId = null, bool silent = false, int? selectedCharacterSlot = null) // RMC14
         {
             if (!_playerGameStatuses.ContainsKey(player.UserId))
                 return;
@@ -383,7 +435,7 @@ namespace Content.Server.GameTicking
             if (!_userDb.IsLoadComplete(player))
                 return;
 
-            SpawnPlayer(player, station, jobId, silent: silent);
+            SpawnPlayer(player, station, jobId, silent: silent, selectedCharacterSlot: selectedCharacterSlot); // RMC14
         }
 
         /// <summary>

@@ -1,0 +1,15 @@
+<lobby:RMCLateJoinJobButton
+    xmlns="https://spacestation14.io"
+    xmlns:lobby="clr-namespace:Content.Client._RMC14.Lobby">
+    <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
+        <TextureRect Name="Icon" TextureScale="2 2" VerticalAlignment="Center" />
+        <Label Name="JobLabel" Margin="5 0 0 0" />
+        <TextureRect Name="LockIcon"
+                     TexturePath="/Textures/Interface/Nano/lock.svg.192dpi.png"
+                     TextureScale="0.4 0.4"
+                     Stretch="KeepCentered"
+                     HorizontalExpand="True"
+                     HorizontalAlignment="Right"
+                     Visible="False" />
+    </BoxContainer>
+</lobby:RMCLateJoinJobButton>

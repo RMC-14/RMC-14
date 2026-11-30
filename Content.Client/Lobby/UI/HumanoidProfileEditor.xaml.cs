@@ -1,9 +1,11 @@
+using Content.Client._RMC14.Lobby;
 using System.IO;
 using System.Linq;
 using System.Numerics;
 using Content.Client._RMC14.NamedItems;
 using Content.Client.Humanoid;
 using Content.Client.Lobby.UI.Loadouts;
+using Content.Client.Lobby.UI.ProfileEditorControls;
 using Content.Client.Lobby.UI.Roles;
 using Content.Client.Message;
 using Content.Client.Players.PlayTimeTracking;
@@ -15,6 +17,7 @@ using Content.Shared._RMC14.LinkAccount;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.NamedItems;
+using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Prototypes;
 using Content.Shared.CCVar;
 using Content.Shared.Clothing;
@@ -38,9 +41,12 @@ using Robust.Client.Utility;
 using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Enums;
+using Robust.Shared.GameObjects;
+using Robust.Shared.IoC;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Direction = Robust.Shared.Maths.Direction;
+using Robust.Client.UserInterface.CustomControls;
 
 namespace Content.Client.Lobby.UI
 {
@@ -90,6 +96,8 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public JobPrototype? JobOverride;
 
+        public bool ShouldShowClothes => ShowClothes.Pressed; // RMC14
+
         /// <summary>
         /// The character slot for the current profile.
         /// </summary>
@@ -102,17 +110,37 @@ namespace Content.Client.Lobby.UI
 
         private List<SpeciesPrototype> _species = new();
 
-        private List<(string, RequirementsSelector)> _jobPriorities = new();
+        private List<(ProtoId<JobPrototype> JobId, RequirementsSelector PrioritySelector)> _jobPriorities = new(); // RMC14
 
         private List<(string JobId, OptionButton Button, List<ProtoId<RankPrototype>?> RankIds)> _rankPriorities = new();
 
+        private readonly List<RMCSurvivorVariantsPanel> _survivorVariantPanels = new(); // RMC14
+
         private readonly Dictionary<string, BoxContainer> _jobCategories;
+
+        // RMC14 start
+        private readonly Dictionary<string, JobDepartmentEntry> _jobDepartments = new();
+        private readonly HashSet<string> _collapsedJobDepartments = new();
+
+        private sealed class JobDepartmentEntry(string name, BoxContainer category, BoxContainer entries, Label stats, Label expand)
+        {
+            public readonly string Name = name;
+            public readonly BoxContainer Category = category;
+            public readonly BoxContainer Entries = entries;
+            public readonly Label Stats = stats;
+            public readonly Label Expand = expand;
+            public readonly List<(JobPrototype Job, Control Row)> Jobs = new();
+            public bool Shown;
+        }
+        // RMC14 end
 
         private Direction _previewRotation = Direction.North;
 
         private ColorSelectorSliders _rgbSkinColorSelector;
 
         private bool _isDirty;
+        private bool _updatingSquadPreferenceControls;
+        private readonly Dictionary<EntProtoId<SquadTeamComponent>, CheckBox> _squadPreferenceCheckboxes = [];
 
         private static readonly ProtoId<GuideEntryPrototype> DefaultSpeciesGuidebook = "Species";
         // RMC14
@@ -175,7 +203,12 @@ namespace Content.Client.Lobby.UI
 
             ResetButton.OnPressed += args =>
             {
-                SetProfile((HumanoidCharacterProfile?) _preferencesManager.Preferences?.SelectedCharacter, _preferencesManager.Preferences?.SelectedCharacterIndex);
+                // RMC14
+                if (CharacterSlot is { } slot)
+                    SetProfile(slot);
+                else
+                    ResetToDefault();
+                // RMC14
             };
 
             SaveButton.OnPressed += args =>
@@ -400,62 +433,44 @@ namespace Content.Client.Lobby.UI
 
             #region SquadPreference
 
-            SquadPreferenceButton.AddItem(Loc.GetString("loadout-none"), 0);
+            // RMC14
             var squad = _entManager.System<SquadSystem>();
-            for (var i = 0; i < squad.SquadPrototypes.Length; i++)
+            foreach (var squadProto in squad.SquadPrototypes)
             {
-                var squadProto = squad.SquadPrototypes[i];
                 if (!squadProto.TryGetComponent(out SquadTeamComponent? team) ||
                     !team.RoundStart)
                 {
                     continue;
                 }
 
-                SquadPreferenceButton.AddItem(squadProto.Name, i + 1);
+                var checkbox = new CheckBox
+                {
+                    Text = squadProto.Name,
+                    Pressed = true,
+                };
+
+                checkbox.OnToggled += _ =>
+                {
+                    if (_updatingSquadPreferenceControls)
+                        return;
+
+                    SetSquadPreferencesFromControls();
+                };
+
+                _squadPreferenceCheckboxes[squadProto.ID] = checkbox;
+                SquadPreferenceContainer.AddChild(checkbox);
             }
 
-            SquadPreferenceButton.OnItemSelected += args =>
+            OnlyUsePreferredSquadsCheckbox.OnToggled += args =>
             {
-                SquadPreferenceButton.SelectId(args.Id);
-
-                if (args.Id == 0)
-                {
-                    SetSquadPreference(null);
+                if (_updatingSquadPreferenceControls)
                     return;
-                }
 
-                if (squad.SquadPrototypes.TryGetValue(args.Id - 1, out var proto))
-                    SetSquadPreference(proto.ID);
+                SetOnlyUsePreferredSquads(args.Pressed);
             };
+            // RMC14
 
             #endregion SquadPreference
-
-            #region PlaytimePerks
-
-            PlaytimePerksButton.OnPressed += args =>
-            {
-                SetPlaytimePerks(args.Button.Pressed);
-            };
-
-            #endregion
-
-            #region Xeno Prefix
-
-            XenoPrefix.OnTextChanged += args =>
-            {
-                SetXenoPrefix(args.Text);
-            };
-
-            #endregion
-
-            #region Xeno Postfix
-
-            XenoPostfix.OnTextChanged += args =>
-            {
-                SetXenoPostfix(args.Text);
-            };
-
-            #endregion
 
             #region Eyes
 
@@ -477,22 +492,25 @@ namespace Content.Client.Lobby.UI
 
             TabContainer.SetTabTitle(1, Loc.GetString("humanoid-profile-editor-jobs-tab"));
 
-            PreferenceUnavailableButton.AddItem(
-                Loc.GetString("humanoid-profile-editor-preference-unavailable-stay-in-lobby-button"),
-                (int) PreferenceUnavailableMode.StayInLobby);
-            PreferenceUnavailableButton.AddItem(
-                Loc.GetString("humanoid-profile-editor-preference-unavailable-spawn-as-overflow-button",
-                              ("overflowJob", Loc.GetString(SharedGameTicker.FallbackOverflowJobName))),
-                (int) PreferenceUnavailableMode.SpawnAsOverflow);
-
-            PreferenceUnavailableButton.OnItemSelected += args =>
-            {
-                PreferenceUnavailableButton.SelectId(args.Id);
-                Profile = Profile?.WithPreferenceUnavailable((PreferenceUnavailableMode) args.Id);
-                SetDirty();
-            };
+            // RMC14 preference unavailable is a player setting now, see RMCJobPrioritiesWindow
+            // PreferenceUnavailableButton.AddItem(
+            //     Loc.GetString("humanoid-profile-editor-preference-unavailable-stay-in-lobby-button"),
+            //     (int) PreferenceUnavailableMode.StayInLobby);
+            // PreferenceUnavailableButton.AddItem(
+            //     Loc.GetString("humanoid-profile-editor-preference-unavailable-spawn-as-overflow-button",
+            //                   ("overflowJob", Loc.GetString(SharedGameTicker.FallbackOverflowJobName))),
+            //     (int) PreferenceUnavailableMode.SpawnAsOverflow);
+            //
+            // PreferenceUnavailableButton.OnItemSelected += args =>
+            // {
+            //     PreferenceUnavailableButton.SelectId(args.Id);
+            //     Profile = Profile?.WithPreferenceUnavailable((PreferenceUnavailableMode) args.Id);
+            //     SetDirty();
+            // };
+            // RMC14
 
             _jobCategories = new Dictionary<string, BoxContainer>();
+            JobSearch.OnTextChanged += _ => FilterJobs(); // RMC14
 
             RefreshAntags();
             RefreshJobs();
@@ -819,7 +837,7 @@ namespace Content.Client.Lobby.UI
                 selector.Select(Profile?.AntagPreferences.Contains(antag.ID) == true ? 0 : 1);
 
                 var requirements = _entManager.System<SharedRoleSystem>().GetAntagRequirement(antag);
-                if (!_requirements.CheckRoleRequirements(requirements, (HumanoidCharacterProfile?)_preferencesManager.Preferences?.SelectedCharacter, out var reason))
+                if (!_requirements.CheckRoleRequirements(requirements, Profile, out var reason)) // RMC14
                 {
                     selector.LockRequirements(reason);
                     Profile = Profile?.WithAntagPreference(antag.ID, false);
@@ -853,7 +871,11 @@ namespace Content.Client.Lobby.UI
         private void SetDirty()
         {
             // If it equals default then reset the button.
-            if (Profile == null || _preferencesManager.Preferences?.SelectedCharacter.MemberwiseEquals(Profile) == true)
+            // RMC14
+            if (Profile == null ||
+                CharacterSlot is { } slot &&
+                _preferencesManager.Preferences?.TryGetHumanoidInSlot(slot, out var saved) == true &&
+                saved.MemberwiseEquals(Profile))
             {
                 IsDirty = false;
                 return;
@@ -898,6 +920,16 @@ namespace Content.Client.Lobby.UI
             SetDirty();
         }
 
+        // RMC14
+        public void RefreshPreviewForPriorityUpdate()
+        {
+            if (Profile == null || JobOverride != null)
+                return;
+
+            ReloadPreview();
+        }
+        // RMC14
+
         /// <summary>
         /// Resets the profile to the defaults.
         /// </summary>
@@ -935,9 +967,6 @@ namespace Content.Client.Lobby.UI
             UpdateCMarkingsHair();
             UpdateCMarkingsFacialHair();
             UpdateNamedItems();
-            UpdatePlaytimePerks();
-            UpdateXenoPrefix();
-            UpdateXenoPostfix();
 
             RefreshAntags();
             RefreshJobs();
@@ -947,11 +976,26 @@ namespace Content.Client.Lobby.UI
             RefreshFlavorText();
             ReloadPreview();
 
-            if (Profile != null)
-            {
-                PreferenceUnavailableButton.SelectId((int) Profile.PreferenceUnavailable);
-            }
+            // RMC14
+            // if (Profile != null)
+            // {
+            //     PreferenceUnavailableButton.SelectId((int) Profile.PreferenceUnavailable);
+            // }
+            // RMC14
         }
+
+        // RMC14
+        public void SetProfile(int slot)
+        {
+            if (_preferencesManager.Preferences?.TryGetHumanoidInSlot(slot, out var humanoid) != true)
+            {
+                SetProfile(null, null);
+                return;
+            }
+
+            SetProfile(humanoid, slot);
+        }
+        // RMC14
 
 
         /// <summary>
@@ -961,6 +1005,11 @@ namespace Content.Client.Lobby.UI
         {
             if (Profile == null || !_entManager.EntityExists(PreviewDummy))
                 return;
+
+            // RMC14
+            if (!_entManager.TryGetComponent<HumanoidAppearanceComponent>(PreviewDummy, out _))
+                return;
+            // RMC14
 
             _entManager.System<HumanoidAppearanceSystem>().LoadProfile(PreviewDummy, Profile);
 
@@ -996,8 +1045,10 @@ namespace Content.Client.Lobby.UI
         {
             JobList.DisposeAllChildren();
             _jobCategories.Clear();
+            _jobDepartments.Clear(); // RMC14
             _jobPriorities.Clear();
             _rankPriorities.Clear();
+            _survivorVariantPanels.Clear(); // RMC14
             var firstCategory = true;
 
             // Get all displayed departments
@@ -1012,13 +1063,22 @@ namespace Content.Client.Lobby.UI
 
             departments.Sort(DepartmentUIComparer.Instance);
 
+            // RMC14
             var items = new[]
             {
-                ("humanoid-profile-editor-job-priority-never-button", (int) JobPriority.Never),
-                ("humanoid-profile-editor-job-priority-low-button", (int) JobPriority.Low),
-                ("humanoid-profile-editor-job-priority-medium-button", (int) JobPriority.Medium),
-                ("humanoid-profile-editor-job-priority-high-button", (int) JobPriority.High),
+                ("rmc-humanoid-profile-editor-job-no-button", (int) JobPriority.Never),
+                ("rmc-humanoid-profile-editor-job-yes-button", (int) JobPriority.Low),
             };
+            // RMC14
+            var survivorVariantJobs = new Dictionary<ProtoId<JobPrototype>, List<SurvivorVariantJobPreferences.MapVariantJobs>>();
+            var compFactory = IoCManager.Resolve<IComponentFactory>();
+            if (_prototypeManager.HasIndex(SurvivorVariantJobPreferences.SurvivorDepartment))
+                survivorVariantJobs = SurvivorVariantJobPreferences.GetVariantJobsByBase(_prototypeManager, compFactory);
+            var survivorVariantJobIds = survivorVariantJobs.Values
+                .SelectMany(mapGroups => mapGroups)
+                .SelectMany(mapGroup => mapGroup.AllJobs)
+                .Select(job => job.ID)
+                .ToHashSet();
 
             foreach (var department in departments)
             {
@@ -1048,140 +1108,101 @@ namespace Content.Client.Lobby.UI
                         });
                     }
 
+                    // RMC14 start
+                    var headerText = department.CustomName ?? Loc.GetString("humanoid-profile-editor-department-jobs-label", ("departmentName", departmentName));
+                    var expand = new Label { Margin = new Thickness(5f, 0, 5f, 0) };
+                    var stats = new Label { StyleClasses = { StyleBase.StyleClassLabelSubText }, Margin = new Thickness(0, 0, 5f, 0) };
+                    var header = new ContainerButton
+                    {
+                        Children =
+                        {
+                            new BoxContainer
+                            {
+                                Orientation = LayoutOrientation.Horizontal,
+                                Children =
+                                {
+                                    expand,
+                                    new Label { Text = headerText, HorizontalExpand = true },
+                                    stats,
+                                },
+                            },
+                        },
+                    };
+
                     category.AddChild(new PanelContainer
                     {
                         PanelOverride = new StyleBoxFlat {BackgroundColor = Color.FromHex("#464966")},
-                        Children =
-                        {
-                            new Label
-                            {
-                                Text = department.CustomName ?? Loc.GetString("humanoid-profile-editor-department-jobs-label", ("departmentName", departmentName)),
-                                Margin = new Thickness(5f, 0, 0, 0)
-                            }
-                        }
+                        Children = { header },
                     });
+
+                    var entries = new BoxContainer { Orientation = LayoutOrientation.Vertical };
+                    category.AddChild(entries);
+
+                    var departmentId = department.ID;
+                    header.OnPressed += _ =>
+                    {
+                        if (!_collapsedJobDepartments.Add(departmentId))
+                            _collapsedJobDepartments.Remove(departmentId);
+
+                        FilterJobs();
+                    };
+
+                    _jobDepartments[department.ID] = new JobDepartmentEntry(
+                        $"{departmentName} {headerText}",
+                        category,
+                        entries,
+                        stats,
+                        expand);
+                    // RMC14 end
 
                     _jobCategories[department.ID] = category;
                     JobList.AddChild(category);
                 }
 
-                var jobs = department.Roles.Select(jobId => _prototypeManager.Index(jobId))
+                var departmentEntry = _jobDepartments[department.ID]; // RMC14
+
+                var departmentJobs = department.Roles.Select(jobId => _prototypeManager.Index(jobId))
                     .Where(job => job.SetPreference)
-                    .Where(job => !job.Hidden)
-                    .ToArray();
+                    .Where(job => !job.Hidden);
+
+                if (department.ID == SurvivorVariantJobPreferences.SurvivorDepartment)
+                    departmentJobs = departmentJobs.Where(job => !survivorVariantJobIds.Contains(job.ID));
+
+                var jobs = departmentJobs.ToArray();
+
+                // RMC14
+                if (jobs.Length == 0)
+                    category.Visible = false;
+
+                departmentEntry.Shown = category.Visible;
+                // RMC14
 
                 Array.Sort(jobs, JobUIComparer.Instance);
+                var titleSize = GetJobSelectorTitleSize(jobs);
 
                 foreach (var job in jobs)
                 {
-                    var jobContainer = new BoxContainer()
-                    {
-                        Orientation = LayoutOrientation.Horizontal,
-                    };
+                    // RMC14 start
+                    var jobWrapper = new BoxContainer { Orientation = LayoutOrientation.Vertical };
+                    departmentEntry.Entries.AddChild(jobWrapper);
+                    departmentEntry.Jobs.Add((job, jobWrapper));
+                    var jobRow = AddJobSelector(job, jobWrapper, items, titleSize: titleSize);
 
-                    var selector = new RequirementsSelector()
+                    if (department.ID == SurvivorVariantJobPreferences.SurvivorDepartment &&
+                        survivorVariantJobs.TryGetValue(job.ID, out var variants) &&
+                        variants.Count > 0)
                     {
-                        Margin = new Thickness(3f, 3f, 3f, 0f),
-                    };
-                    selector.OnOpenGuidebook += OnOpenGuidebook;
+                        var variantsToggle = new RMCSurvivorVariantsToggle();
+                        jobRow.AddChild(variantsToggle);
 
-                    var icon = new TextureRect
-                    {
-                        TextureScale = new Vector2(2, 2),
-                        VerticalAlignment = VAlignment.Center
-                    };
-                    var jobIcon = _prototypeManager.Index(job.Icon);
-                    icon.Texture = _sprite.Frame0(jobIcon.Icon);
-                    selector.Setup(items, job.LocalizedName, 200, job.LocalizedDescription, icon, job.Guides);
-
-                    if (!_requirements.IsAllowed(job, (HumanoidCharacterProfile?)_preferencesManager.Preferences?.SelectedCharacter, out var reason))
-                    {
-                        selector.LockRequirements(reason);
+                        var variantsPanel = new RMCSurvivorVariantsPanel();
+                        variantsPanel.Setup(variantsToggle, variants, job.ID, () => Profile, () => CharacterSlot);
+                        variantsPanel.JobPreferenceToggled += OnSurvivorVariantJobToggled;
+                        variantsPanel.DisabledInsertToggled += OnSurvivorInsertToggled;
+                        jobWrapper.AddChild(variantsPanel);
+                        _survivorVariantPanels.Add(variantsPanel);
                     }
-                    else
-                    {
-                        selector.UnlockRequirements();
-                    }
-
-                    selector.OnSelected += selectedPrio =>
-                    {
-                        var selectedJobPrio = (JobPriority) selectedPrio;
-                        Profile = Profile?.WithJobPriority(job.ID, selectedJobPrio);
-
-                        foreach (var (jobId, other) in _jobPriorities)
-                        {
-                            // Sync other selectors with the same job in case of multiple department jobs
-                            if (jobId == job.ID)
-                            {
-                                other.Select(selectedPrio);
-                                continue;
-                            }
-
-                            if (selectedJobPrio != JobPriority.High || (JobPriority) other.Selected != JobPriority.High)
-                                continue;
-
-                            // Lower any other high priorities to medium.
-                            other.Select((int)JobPriority.Medium);
-                            Profile = Profile?.WithJobPriority(jobId, JobPriority.Medium);
-                        }
-
-                        // TODO: Only reload on high change (either to or from).
-                        ReloadPreview();
-
-                        UpdateJobPriorities();
-                        SetDirty();
-                    };
-
-                    var loadoutWindowBtn = new Button()
-                    {
-                        Text = Loc.GetString("loadout-window"),
-                        HorizontalAlignment = HAlignment.Right,
-                        VerticalAlignment = VAlignment.Center,
-                        Margin = new Thickness(3f, 3f, 0f, 0f),
-                    };
-
-                    var collection = IoCManager.Instance!;
-                    var protoManager = collection.Resolve<IPrototypeManager>();
-
-                    // If no loadout found then disabled button
-                    if (!protoManager.TryIndex<RoleLoadoutPrototype>(LoadoutSystem.GetJobPrototype(job.ID), out var roleLoadoutProto))
-                    {
-                        loadoutWindowBtn.Disabled = true;
-                    }
-                    // else
-                    else
-                    {
-                        loadoutWindowBtn.OnPressed += args =>
-                        {
-                            RoleLoadout? loadout = null;
-
-                            // Clone so we don't modify the underlying loadout.
-                            Profile?.Loadouts.TryGetValue(LoadoutSystem.GetJobPrototype(job.ID), out loadout);
-                            loadout = loadout?.Clone();
-
-                            // RMC14
-                            if (loadout == null)
-                            {
-                                loadout = new RoleLoadout(roleLoadoutProto.ID);
-                                loadout.SetDefault(Profile, _playerManager.LocalSession, _prototypeManager);
-                            }
-                            else
-                            {
-                                // Recalculate points from playtime and existing selections.
-                                if (Profile != null && _playerManager.LocalSession != null)
-                                {
-                                    loadout.EnsureValid(Profile, _playerManager.LocalSession, collection);
-                                }
-                                else
-                                {
-                                    _sawmill.Warning("Skipping RoleLoadout.EnsureValid because Profile or LocalSession is null");
-                                }
-                            }
-
-                            OpenLoadout(job, loadout, roleLoadoutProto);
-                            // End RMC14
-                        };
-                    }
+                    // RMC14 end
 
                     // RMC14
                     var rankOptions = new OptionButton()
@@ -1232,18 +1253,220 @@ namespace Content.Client.Lobby.UI
                     }
                     // RMC14
 
-                    _jobPriorities.Add((job.ID, selector));
                     _rankPriorities.Add((job.ID, rankOptions, rankProtoIds));
-                    jobContainer.AddChild(selector);
-                    jobContainer.AddChild(loadoutWindowBtn);
-                    jobContainer.AddChild(rankOptions);
-                    category.AddChild(jobContainer);
+                    jobRow.AddChild(rankOptions);
                 }
             }
 
             UpdateJobPriorities();
             UpdatePlaytimeRankPreferenceControls();
+            FilterJobs(); // RMC14
         }
+
+        // RMC14 start
+        private void FilterJobs()
+        {
+            var search = JobSearch.Text.Trim();
+            foreach (var (id, department) in _jobDepartments)
+            {
+                if (!department.Shown)
+                    continue;
+
+                var departmentMatches = search.Length == 0 ||
+                                        department.Name.Contains(search, StringComparison.CurrentCultureIgnoreCase);
+                var any = false;
+                foreach (var (job, row) in department.Jobs)
+                {
+                    var visible = departmentMatches ||
+                                  job.LocalizedName.Contains(search, StringComparison.CurrentCultureIgnoreCase);
+                    row.Visible = visible;
+                    any |= visible;
+                }
+
+                var collapsed = search.Length == 0 && _collapsedJobDepartments.Contains(id);
+                department.Category.Visible = any;
+                department.Entries.Visible = !collapsed;
+                department.Expand.Text = collapsed ? "▶" : "▼";
+            }
+        }
+
+        private void UpdateJobCounts()
+        {
+            foreach (var department in _jobDepartments.Values)
+            {
+                var selected = department.Jobs.Count(j => Profile?.JobPreferences.Contains(j.Job.ID) == true);
+                department.Stats.Text = Loc.GetString("rmc-humanoid-profile-editor-department-count",
+                    ("selected", selected),
+                    ("total", department.Jobs.Count));
+            }
+
+            var count = Profile?.JobPreferences.Count(job => _prototypeManager.HasIndex(job)) ?? 0;
+            JobCountLabel.Text = Loc.GetString("rmc-humanoid-profile-editor-job-count", ("count", count));
+        }
+        // RMC14 end
+
+        // RMC14
+        private void OnSurvivorVariantJobToggled(JobPrototype job, bool enabled)
+        {
+            Profile = Profile?.WithJobPreference(job.ID, enabled);
+            JobOverride = enabled ? job : null;
+            ReloadPreview();
+            UpdateJobPriorities();
+            SetDirty();
+        }
+
+        private void OnSurvivorInsertToggled(string key, bool disabled)
+        {
+            Profile = Profile?.WithDisabledSurvivorInsert(key, disabled);
+            foreach (var panel in _survivorVariantPanels)
+            {
+                panel.UpdateStyles();
+            }
+
+            SetDirty();
+        }
+        // RMC14
+
+        private BoxContainer AddJobSelector(
+            JobPrototype job,
+            BoxContainer category,
+            (string, int)[] items,
+            Thickness? margin = null,
+            int titleSize = 200,
+            bool showLoadout = true,
+            string? titleOverride = null)
+        {
+            var jobContainer = new BoxContainer
+            {
+                Orientation = LayoutOrientation.Horizontal,
+                Margin = margin ?? new Thickness(),
+            };
+
+            var selector = new RequirementsSelector
+            {
+                Margin = new Thickness(3f, 3f, 3f, 0f),
+            };
+            selector.OnOpenGuidebook += OnOpenGuidebook;
+
+            var icon = new TextureRect
+            {
+                TextureScale = new Vector2(2, 2),
+                VerticalAlignment = VAlignment.Center
+            };
+            var jobIcon = _prototypeManager.Index(job.Icon);
+            icon.Texture = _sprite.Frame0(jobIcon.Icon);
+            selector.Setup(items, titleOverride ?? job.LocalizedName, titleSize, job.LocalizedDescription, icon, job.Guides);
+
+            if (!_requirements.IsAllowed(job, Profile, out var reason)) // RMC14
+            {
+                selector.LockRequirements(reason);
+            }
+            else
+            {
+                selector.UnlockRequirements();
+            }
+
+            // RMC14 begin
+            selector.OnSelected += selectedPrio =>
+            {
+                var enabled = selectedPrio != (int) JobPriority.Never;
+                Profile = Profile?.WithJobPreference(job.ID, enabled);
+
+                foreach (var (jobId, other) in _jobPriorities)
+                {
+                    // Sync other selectors with the same job in case of multiple department jobs
+                    if (jobId == job.ID)
+                        other.Select(selectedPrio);
+                }
+
+                JobOverride = enabled && !PlayerPreferences.IsCharacterlessJob(job.ID, _prototypeManager) ? job : null;
+                ReloadPreview();
+                UpdateJobPriorities();
+                SetDirty();
+            };
+            // RMC14 end
+
+            _jobPriorities.Add((job.ID, selector));
+            jobContainer.AddChild(selector);
+
+            if (!showLoadout)
+            {
+                category.AddChild(jobContainer);
+                return jobContainer;
+            }
+
+            var loadoutWindowBtn = new Button
+            {
+                Text = Loc.GetString("loadout-window"),
+                HorizontalAlignment = HAlignment.Right,
+                VerticalAlignment = VAlignment.Center,
+                Margin = new Thickness(3f, 3f, 0f, 0f),
+            };
+
+            var collection = IoCManager.Instance!;
+            var protoManager = collection.Resolve<IPrototypeManager>();
+
+            // If no loadout found then disabled button
+            if (!protoManager.TryIndex<RoleLoadoutPrototype>(LoadoutSystem.GetJobPrototype(job.ID), out var roleLoadoutProto))
+            {
+                loadoutWindowBtn.Disabled = true;
+            }
+            // else
+            else
+            {
+                loadoutWindowBtn.OnPressed += args =>
+                {
+                    RoleLoadout? loadout = null;
+
+                    // Clone so we don't modify the underlying loadout.
+                    Profile?.Loadouts.TryGetValue(LoadoutSystem.GetJobPrototype(job.ID), out loadout);
+                    loadout = loadout?.Clone();
+
+                    // RMC14
+                    if (loadout == null)
+                    {
+                        loadout = new RoleLoadout(roleLoadoutProto.ID);
+                        loadout.SetDefault(Profile, _playerManager.LocalSession, _prototypeManager);
+                    }
+                    else
+                    {
+                        // Recalculate points from playtime and existing selections.
+                        if (Profile != null && _playerManager.LocalSession != null)
+                        {
+                            loadout.EnsureValid(Profile, _playerManager.LocalSession, collection);
+                        }
+                        else
+                        {
+                            _sawmill.Warning("Skipping RoleLoadout.EnsureValid because Profile or LocalSession is null");
+                        }
+                    }
+
+                    OpenLoadout(job, loadout, roleLoadoutProto);
+                    // End RMC14
+                };
+            }
+
+            jobContainer.AddChild(loadoutWindowBtn);
+            category.AddChild(jobContainer);
+            return jobContainer;
+        }
+
+        // RMC14
+        private static int GetJobSelectorTitleSize(IEnumerable<JobPrototype> jobs)
+        {
+            const int minTitleSize = 200;
+            const int characterWidth = 8;
+            const int titlePadding = 16;
+
+            var longest = 0;
+            foreach (var job in jobs)
+            {
+                longest = Math.Max(longest, job.LocalizedName.Length);
+            }
+
+            return Math.Max(minTitleSize, longest * characterWidth + titlePadding);
+        }
+        // RMC14
 
         private void OpenLoadout(JobPrototype? jobProto, RoleLoadout roleLoadout, RoleLoadoutPrototype roleLoadoutProto)
         {
@@ -1501,23 +1724,33 @@ namespace Content.Client.Lobby.UI
             SetDirty();
         }
 
-        private void SetPlaytimePerks(bool playtimePerks)
+        // RMC14
+        private void SetSquadPreferences(HashSet<EntProtoId<SquadTeamComponent>>? newSquadPreferences)
         {
-            Profile = Profile?.WithPlaytimePerks(playtimePerks);
+            Profile = Profile?.WithSquadPreferences(newSquadPreferences);
             SetDirty();
         }
 
-        private void SetXenoPrefix(string prefix)
+        private void SetSquadPreferencesFromControls()
         {
-            Profile = Profile?.WithXenoPrefix(prefix);
-            SetDirty();
+            var selectedSquads = new HashSet<EntProtoId<SquadTeamComponent>>();
+            foreach (var (squadId, checkbox) in _squadPreferenceCheckboxes)
+            {
+                if (checkbox.Pressed)
+                    selectedSquads.Add(squadId);
+            }
+
+            SetSquadPreferences(selectedSquads.Count == _squadPreferenceCheckboxes.Count
+                ? null
+                : selectedSquads);
         }
 
-        private void SetXenoPostfix(string postfix)
+        private void SetOnlyUsePreferredSquads(bool onlyUsePreferredSquads)
         {
-            Profile = Profile?.WithXenoPostfix(postfix);
+            Profile = Profile?.WithOnlyUsePreferredSquads(onlyUsePreferredSquads);
             SetDirty();
         }
+        // RMC14
 
         public bool IsDirty
         {
@@ -1555,11 +1788,19 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         private void UpdateJobPriorities()
         {
+            // RMC14
             foreach (var (jobId, prioritySelector) in _jobPriorities)
             {
-                var priority = Profile?.JobPriorities.GetValueOrDefault(jobId, JobPriority.Never) ?? JobPriority.Never;
-                prioritySelector.Select((int) priority);
+                var enabled = Profile?.JobPreferences.Contains(jobId) ?? false;
+                prioritySelector.Select((int) (enabled ? JobPriority.Low : JobPriority.Never));
             }
+
+            foreach (var panel in _survivorVariantPanels)
+            {
+                panel.UpdateStyles();
+            }
+
+            UpdateJobCounts(); // RMC14
         }
 
         private void UpdateSexControls()
@@ -1751,24 +1992,23 @@ namespace Content.Client.Lobby.UI
                 Save?.Invoke();
         }
 
+        // RMC14
         private void UpdateSquadPreferenceControls()
         {
             if (Profile == null)
-            {
                 return;
-            }
 
-            var index = 0;
-            if (Profile.SquadPreference is { } preference)
+            _updatingSquadPreferenceControls = true;
+            foreach (var (squadId, checkbox) in _squadPreferenceCheckboxes)
             {
-                var squads = new List<EntityPrototype>(_entManager.System<SquadSystem>().SquadPrototypes)
-                    .Select(s => s.ID)
-                    .ToList();
-                index = squads.IndexOf(preference.Id) + 1;
+                checkbox.Pressed = !Profile.HasExplicitSquadPreferences ||
+                                   Profile.SquadPreferences.Contains(squadId);
             }
 
-            SquadPreferenceButton.SelectId(index);
+            OnlyUsePreferredSquadsCheckbox.Pressed = Profile.OnlyUsePreferredSquads;
+            _updatingSquadPreferenceControls = false;
         }
+        // RMC14
 
         private void UpdateHairPickers()
         {
@@ -1881,21 +2121,6 @@ namespace Content.Client.Lobby.UI
             NamedItems.Helmet.Text = Profile?.NamedItems.HelmetName ?? string.Empty;
             NamedItems.Armor.Text = Profile?.NamedItems.ArmorName ?? string.Empty;
             NamedItems.Sentry.Text = Profile?.NamedItems.SentryName ?? string.Empty;
-        }
-
-        private void UpdatePlaytimePerks()
-        {
-            PlaytimePerksButton.Pressed = Profile?.PlaytimePerks ?? true;
-        }
-
-        private void UpdateXenoPrefix()
-        {
-            XenoPrefix.Text = Profile?.XenoPrefix ?? string.Empty;
-        }
-
-        private void UpdateXenoPostfix()
-        {
-            XenoPostfix.Text = Profile?.XenoPostfix ?? string.Empty;
         }
 
         private void UpdateSaveButton()

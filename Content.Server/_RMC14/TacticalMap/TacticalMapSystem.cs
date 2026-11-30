@@ -400,14 +400,14 @@ public sealed class TacticalMapSystem : SharedTacticalMapSystem
             squadObjectives = _squad.GetSquadObjectives((squad.Owner, squad.Comp));
         }
 
-        var state = new TacticalMapBuiState(mapName, squadObjectives, _distressSignal.SelectedPlanetMapId);
+        var state = new TacticalMapBuiState(mapName, squadObjectives, _distressSignal.SelectedPlanetMapId?.Id);
         _ui.SetUiState(ent.Owner, TacticalMapUserUi.Key, state);
     }
 
     private void UpdateTacticalMapComputerState(Entity<TacticalMapComputerComponent> computer)
     {
         var mapName = _distressSignal.SelectedPlanetMapName ?? string.Empty;
-        var state = new TacticalMapBuiState(mapName, null, _distressSignal.SelectedPlanetMapId);
+        var state = new TacticalMapBuiState(mapName, null, _distressSignal.SelectedPlanetMapId?.Id);
         _ui.SetUiState(computer.Owner, TacticalMapComputerUi.Key, state);
     }
 

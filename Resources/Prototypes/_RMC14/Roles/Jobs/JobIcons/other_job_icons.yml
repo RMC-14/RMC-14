@@ -98,6 +98,13 @@
 
 - type: jobIcon
   parent: CMJobIconBase
+  id: RMCJobIconSurvivor
+  icon:
+    sprite: _RMC14/Interface/map_blips/Other/objects.rsi
+    state: surv
+
+- type: jobIcon
+  parent: CMJobIconBase
   id: RMCJobIconSPPSynth
   icon:
     sprite: _RMC14/Interface/job_icons/SPP/standard.rsi
