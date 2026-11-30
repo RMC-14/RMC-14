@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: BarteG44
   changes:
-  - message: Added a van to the clf smugglers insert
-    type: Add
-  id: 3507
-  time: '2026-07-13T19:46:52.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10256
-- author: BarteG44
-  changes:
   - message: Added wheels to chances claim
     type: Add
   id: 3508
@@ -4406,5 +4399,12 @@
   id: 4006
   time: '2026-11-30T09:06:28.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11259
+- author: DrSmugleaf
+  changes:
+  - message: Fixed getting damaged by covered toxic water when first approaching it.
+    type: Fix
+  id: 4007
+  time: '2026-11-30T21:14:34.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11304
 Name: RMC14
 Order: -1
