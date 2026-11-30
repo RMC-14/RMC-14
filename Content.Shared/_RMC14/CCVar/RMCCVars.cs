@@ -116,6 +116,9 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<bool> RMCFTLCrashLand =
         CVarDef.Create("rmc.ftl_crash_land", true, CVar.REPLICATED | CVar.SERVER);
 
+    public static readonly CVarDef<float> RMCXenoPullPrioritySeconds =
+        CVarDef.Create("rmc.xeno_pull_priority_seconds", 2f, CVar.REPLICATED | CVar.SERVER);
+
     public static readonly CVarDef<float> RMCDropshipInitialDelayMinutes =
         CVarDef.Create("rmc.dropship_initial_delay_minutes", 15f, CVar.REPLICATED | CVar.SERVER);
 
