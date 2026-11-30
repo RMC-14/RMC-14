@@ -218,11 +218,11 @@
     blockerId: RMCBlockerMarine
   - type: Icon
     sprite: _RMC14/Structures/Xenos/bone_resin_door.rsi
-    state: "weedbound_resin"
+    state: "bone_resin"
   - type: Sprite
     sprite: _RMC14/Structures/Xenos/bone_resin_door.rsi
     layers:
-    - state: "weedbound_resin"
+    - state: "bone_resin"
       map: ["enum.DoorVisualLayers.Base"]
     - state: "closed_unlit"
       map: ["enum.DoorVisualLayers.BaseUnlit"]

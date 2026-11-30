@@ -134,6 +134,7 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
         if (ent.Comp.BlockerId != null)
             ent.Comp.Blocker = Spawn(ent.Comp.BlockerId, ent.Owner.ToCoordinates());
 
+        _rmcSprite.SetColor(ent.Owner, ent.Comp.Color);
     }
 
     /// <summary>
@@ -298,6 +299,8 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
 
                 RemCompDeferred<InvincibleHiveStructureComponent>(ent);
                 QueueDel(ent.Comp.Blocker);
+
+                _rmcSprite.SetColor(ent.Owner, Color.White);
 
                 if (!_prototypes.TryIndex(ent.Comp.Replace, out var replace))
                     continue;
