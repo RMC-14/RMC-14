@@ -81,6 +81,8 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
             }
         }
 
+        Dirty(ent, pending);
+
         if (args.CastSound is { } sound)
             _audio.PlayPredicted(sound, ent, ent);
 
@@ -152,6 +154,8 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
                 var puddle = PredictedSpawnAtPosition(entry.PuddleProto, coords);
                 _hive.SetSameHive(caster, puddle);
             }
+
+            Dirty(caster, pending);
 
             if (pending.Pending.Count == 0)
                 RemCompDeferred<XenoDespoilerOozingWoundsPendingComponent>(caster);
