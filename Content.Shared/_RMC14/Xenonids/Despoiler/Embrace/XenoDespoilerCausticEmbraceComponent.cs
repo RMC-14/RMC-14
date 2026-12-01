@@ -56,7 +56,7 @@ public sealed partial class XenoDespoilerCausticEmbraceComponent : Component
     public EntProtoId Effect = "RMCEffectExtraSlash";
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier AcidDamageSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/acid_impact1.ogg", AudioParams.Default.WithVolume(-10f));
+    public SoundSpecifier AcidDamageSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/acid_impact1.ogg", AudioParams.Default.WithVolume(-1f));
 
     [DataField, AutoNetworkedField]
     public SoundSpecifier EmpoweredDamageSound = new SoundCollectionSpecifier("RCMXenoClaw");
