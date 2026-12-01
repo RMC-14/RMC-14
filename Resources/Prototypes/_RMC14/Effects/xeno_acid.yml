@@ -126,6 +126,87 @@
 
 - type: entity
   parent: XenoAcidSprayWeak
+  id: RMCEffectDespoilerAcidSpray
+  name: acid spray
+  description: A hissing burst of acid.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    drawdepth: BelowMobs
+    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
+    layers:
+    - state: puddle
+  - type: DamageOnCollide
+    acidic: true
+    acidComboParalyze: 2
+    damage:
+      types:
+        Heat: 30
+  - type: XenoDespoilerAcidSpray
+  - type: TimedDespawn
+    lifetime: 2
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        hard: false
+        layer:
+        - SlipLayer
+        mask:
+        - MobMask
+
+- type: entity
+  parent: RMCEffectDespoilerAcidSpray
+  id: RMCEffectDespoilerAcidSprayEmpowered
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoDespoilerAcidSpray
+    enhancesAcid: true
+  - type: DamageOnCollide
+    paralyze: 1
+
+- type: entity
+  id: RMCEffectDespoilerLingeringAcid
+  name: lingering acid
+  description: A bubbling pool of corrosive acid.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
+    state: puddle
+    drawdepth: BelowMobs
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        hard: false
+        layer:
+        - SlipLayer
+        mask:
+        - MobMask
+  - type: ResinSlowdownModifier # Equal to weak resin
+    outsiderSpeedModifier: 0.338
+    outsiderSpeedModifierArmor: 0.4856
+  - type: XenoDespoilerLingeringAcid
+
+- type: entity
+  parent: XenoAcidSprayWeak
   id: XenoAcidSprayTrap
   name: splatter
   description: It burns! It burns like hygiene!

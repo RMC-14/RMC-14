@@ -661,3 +661,29 @@
     directHitChance: 1.00
     projectileSpeed: 30
   - type: DeleteOnTrigger
+
+- type: entity
+  parent: XenoBaseProjectile
+  id: RMCProjectileDespoilerAcidShot
+  name: acid shot
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
+    drawdepth: Effects
+    layers:
+    - state: xeno_acid_lingering
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Heat: 20
+        Piercing: 0
+    deleteOnCollide: true
+  - type: RMCProjectileAccuracy
+    accuracy: 85.25
+    minimumRange: 3.5
+  - type: XenoDespoilerAcidBarrageProjectile
+  - type: ProjectileMaxRange
+    max: 7
+  - type: DeleteOnFixedDistanceStop
