@@ -6,7 +6,6 @@ using Content.IntegrationTests.Pair;
 using Content.IntegrationTests.Tests.DeviceNetwork;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Shared.DeviceNetwork;
-using Robust.Shared;
 using Robust.Shared.Analyzers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -58,7 +57,7 @@ public class DeviceNetworkingBenchmark
     [GlobalSetup]
     public async Task SetupAsync()
     {
-        ProgramShared.PathOffset = "../../../../";
+        // ProgramShared.PathOffset = "../../../../"; TODO RMC14
         PoolManager.Startup(typeof(DeviceNetworkingBenchmark).Assembly);
         _pair = await PoolManager.GetServerClient();
         var server = _pair.Server;

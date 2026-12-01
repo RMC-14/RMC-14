@@ -67,6 +67,8 @@ namespace Content.Client.Lobby.UI
         private FlavorText.FlavorText? _flavorText;
         private TextEdit? _flavorTextEdit;
 
+        private bool _lowestRankSelectable; //RMC14
+
         // One at a time.
         private LoadoutWindow? _loadoutWindow;
 
@@ -149,6 +151,7 @@ namespace Content.Client.Lobby.UI
 
             _maxNameLength = _cfgManager.GetCVar(CCVars.MaxNameLength);
             _allowFlavorText = _cfgManager.GetCVar(CCVars.FlavorText);
+            _lowestRankSelectable = _cfgManager.GetCVar(RMCCVars.RMCLoadoutLowestRankSelectable);
 
             ImportButton.OnPressed += args =>
             {
@@ -1156,13 +1159,27 @@ namespace Content.Client.Lobby.UI
                             Profile?.Loadouts.TryGetValue(LoadoutSystem.GetJobPrototype(job.ID), out loadout);
                             loadout = loadout?.Clone();
 
+                            // RMC14
                             if (loadout == null)
                             {
                                 loadout = new RoleLoadout(roleLoadoutProto.ID);
                                 loadout.SetDefault(Profile, _playerManager.LocalSession, _prototypeManager);
                             }
+                            else
+                            {
+                                // Recalculate points from playtime and existing selections.
+                                if (Profile != null && _playerManager.LocalSession != null)
+                                {
+                                    loadout.EnsureValid(Profile, _playerManager.LocalSession, collection);
+                                }
+                                else
+                                {
+                                    _sawmill.Warning("Skipping RoleLoadout.EnsureValid because Profile or LocalSession is null");
+                                }
+                            }
 
                             OpenLoadout(job, loadout, roleLoadoutProto);
+                            // End RMC14
                         };
                     }
 
@@ -1195,7 +1212,9 @@ namespace Content.Client.Lobby.UI
                             }
                         }
 
-                        rankOptions.SetItemDisabled(rankOptions.ItemCount - 1, true);
+                        if (!_lowestRankSelectable)
+                            rankOptions.SetItemDisabled(rankOptions.ItemCount - 1, true);
+
                         // If the job only has 1 rank there is nothing to choose.
                         if (rankProtoIds.Count <= 2)
                             rankOptions.Disabled = true;
@@ -1257,6 +1276,9 @@ namespace Content.Client.Lobby.UI
             _loadoutWindow.OnLoadoutPressed += (loadoutGroup, loadoutProto) =>
             {
                 roleLoadout.AddLoadout(loadoutGroup, loadoutProto, _prototypeManager);
+                //RMC14 - Re-validate and recalculate points after changing the selected loadouts
+                roleLoadout.EnsureValid(Profile, session, collection);
+                //end RMC14 
                 _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
                 Profile = Profile?.WithLoadout(roleLoadout);
                 ReloadPreview();
@@ -1265,6 +1287,9 @@ namespace Content.Client.Lobby.UI
             _loadoutWindow.OnLoadoutUnpressed += (loadoutGroup, loadoutProto) =>
             {
                 roleLoadout.RemoveLoadout(loadoutGroup, loadoutProto, _prototypeManager);
+                //RMC14 - Re-validate and recalculate points after changing the selected loadouts
+                roleLoadout.EnsureValid(Profile, session, collection);
+                //end RMC14 
                 _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
                 Profile = Profile?.WithLoadout(roleLoadout);
                 ReloadPreview();
@@ -1713,7 +1738,7 @@ namespace Content.Client.Lobby.UI
                 if (selectedIndex < 0)
                     selectedIndex = 0;
 
-                if (preferredRank is { } rank && rank == rankIds.Last())
+                if (!_lowestRankSelectable && preferredRank is { } rank && rank == rankIds.Last())
                 {
                     Profile = Profile?.WithRankPreference(jobID, null);
                     preferenceAdjusted = true;

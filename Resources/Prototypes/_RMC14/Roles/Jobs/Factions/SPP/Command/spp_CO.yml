@@ -80,10 +80,11 @@
     pocket2: RMCPouchGeneralLargeFilledSPPCommand
   storage:
     back:
+    - RMCTabletSPP
     - RMCMegaphone
     - RMCMotionDetector
     - CMFireExtinguisher
-    - CMMRE
+    - RMCMRESPP
 
 - type: playTimeTracker
   id: CMJobSPPCO

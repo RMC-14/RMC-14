@@ -3,16 +3,22 @@ using Content.Client._RMC14.Medical.HUD;
 using Content.Client._RMC14.NightVision;
 using Content.Shared._RMC14.Mobs;
 using Content.Shared._RMC14.Shields;
+using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stealth;
+using Content.Shared._RMC14.Synth;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Despoiler.Hypertension;
 using Content.Shared._RMC14.Xenonids.Energy;
+using Content.Shared._RMC14.Xenonids.Finesse;
 using Content.Shared._RMC14.Xenonids.HiveTeam;
 using Content.Shared._RMC14.Xenonids.Maturing;
 using Content.Shared._RMC14.Xenonids.Parasite;
+using Content.Shared._RMC14.Xenonids.Paratoxin;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Stacks;
 using Content.Shared._RMC14.Xenonids.Rank;
 using Content.Shared.Damage;
+using Content.Shared.FixedPoint;
 using Content.Shared.Ghost;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -26,12 +32,7 @@ using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
-using Content.Shared._RMC14.Xenonids.Finesse;
 using static Robust.Shared.Utility.SpriteSpecifier;
-using Content.Shared._RMC14.Slow;
-using Content.Shared._RMC14.Synth;
-using Content.Shared._RMC14.Xenonids.Hedgehog;
-using Content.Shared.FixedPoint;
 
 namespace Content.Client._RMC14.Xenonids.Hud;
 
@@ -50,6 +51,7 @@ public sealed class XenoHudOverlay : Overlay
     private readonly MobThresholdSystem _mobThresholds;
     private readonly SpriteSystem _sprite;
     private readonly TransformSystem _transform;
+    private readonly XenoShieldSystem _shield;
 
     private readonly EntityQuery<DamageableComponent> _damageableQuery;
     private readonly EntityQuery<XenoParasiteComponent> _xenoParasiteQuery;
@@ -63,6 +65,7 @@ public sealed class XenoHudOverlay : Overlay
     private readonly EntityQuery<EntityActiveInvisibleComponent> _invisQuery;
     private readonly EntityQuery<XenoComponent> _xenoQuery;
     private readonly EntityQuery<HiveTeamMemberComponent> _hiveTeamMemberQuery;
+    private readonly EntityQuery<XenoDespoilerHypertensionComponent> _hyperQuery;
 
     private readonly ShaderInstance _shader;
 
@@ -73,6 +76,10 @@ public sealed class XenoHudOverlay : Overlay
     private readonly ResPath _rsiPath = new("/Textures/_RMC14/Interface/xeno_hud.rsi");
     private readonly ResPath _rsiPathSlow = new("/Textures/_RMC14/Effects/xeno_stomp.rsi");
     private readonly ResPath _rsiPathFreeze = new("/Textures/_RMC14/Effects/xeno_freeze.rsi");
+    private readonly ResPath _rsiPathParatoxin = new("/Textures/_RMC14/Interface/paratoxin_hud.rsi");
+    private readonly ResPath _rsiPathHypertension = new("/Textures/_RMC14/Interface/Alerts/hypertension.rsi");
+
+    private readonly int _maxDisplayRank = 9;
 
     public XenoHudOverlay()
     {
@@ -84,6 +91,7 @@ public sealed class XenoHudOverlay : Overlay
         _mobThresholds = _entity.System<MobThresholdSystem>();
         _sprite = _entity.System<SpriteSystem>();
         _transform = _entity.System<TransformSystem>();
+        _shield = _entity.System<XenoShieldSystem>();
 
         _damageableQuery = _entity.GetEntityQuery<DamageableComponent>();
         _xenoParasiteQuery = _entity.GetEntityQuery<XenoParasiteComponent>();
@@ -97,6 +105,7 @@ public sealed class XenoHudOverlay : Overlay
         _invisQuery = _entity.GetEntityQuery<EntityActiveInvisibleComponent>();
         _xenoQuery = _entity.GetEntityQuery<XenoComponent>();
         _hiveTeamMemberQuery = _entity.GetEntityQuery<HiveTeamMemberComponent>();
+        _hyperQuery = _entity.GetEntityQuery<XenoDespoilerHypertensionComponent>();
 
         _shader = _prototype.Index<ShaderPrototype>("unshaded").Instance();
         ZIndex = 1;
@@ -136,6 +145,7 @@ public sealed class XenoHudOverlay : Overlay
 
             DrawAcidStacks(in args, scaleMatrix, rotationMatrix);
             DrawMarkedIcons(in args, scaleMatrix, rotationMatrix);
+            DrawParatoxinStacks(in args, scaleMatrix, rotationMatrix);
             DrawRank(in args, scaleMatrix, rotationMatrix);
             DrawHiveTeamNumbers(in args, scaleMatrix, rotationMatrix);
 
@@ -221,6 +231,7 @@ public sealed class XenoHudOverlay : Overlay
             UpdatePlasma((uid, xeno, sprite), handle);
             UpdateShields((uid, xeno, sprite), handle);
             UpdateEnergy((uid, xeno, sprite), handle);
+            UpdateHypertension((uid, xeno, sprite), handle);
         }
     }
 
@@ -309,10 +320,10 @@ public sealed class XenoHudOverlay : Overlay
     private void DrawRank(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
     {
         var handle = args.WorldHandle;
-        var ranks = _entity.EntityQueryEnumerator<XenoRankComponent, SpriteComponent, TransformComponent>();
-        while (ranks.MoveNext(out var uid, out var comp, out var sprite, out var xform))
+        var ranks = _entity.EntityQueryEnumerator<XenoRankComponent, XenoComponent, SpriteComponent, TransformComponent>();
+        while (ranks.MoveNext(out var uid, out var comp, out var xeno, out var sprite, out var xform))
         {
-            if (comp.Rank < 2 || comp.Rank > 6 || _xenoMaturingQuery.HasComp(uid))
+            if (comp.Rank < 2 || _xenoMaturingQuery.HasComp(uid))
                 continue;
 
             if (xform.MapID != args.MapId)
@@ -335,14 +346,21 @@ public sealed class XenoHudOverlay : Overlay
             var matrix = Matrix3x2.Multiply(rotationMatrix, scaledWorld);
             handle.SetTransform(matrix);
 
-            var icon = new Rsi(_rsiPath, $"hudxenoupgrade{comp.Rank}");
+            var displayRank = Math.Min(comp.Rank, _maxDisplayRank);
+
+            var icon = new Rsi(_rsiPath, $"hudxenoupgrade{displayRank}");
             var texture = _sprite.GetFrame(icon, _timing.CurTime);
 
-            var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height;
-            var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width;
+            var texW = (float)texture.Width / EyeManager.PixelsPerMeter;
+            var texH = (float)texture.Height / EyeManager.PixelsPerMeter;
+            var scale = xeno.HudRankIconScale;
+            var scaledW = texW * scale;
+            var scaledH = texH * scale;
 
-            var position = new Vector2(xOffset, yOffset);
-            handle.DrawTexture(texture, position);
+            var xLeft = (bounds.Width + sprite.Offset.X) / 2f - texW * bounds.Width + xeno.HudOffset.X + xeno.HudRankIconOffset.X;
+            var yTop = (bounds.Height + sprite.Offset.Y) / 2f - texH * bounds.Height + xeno.HudOffset.Y + texH + xeno.HudRankIconOffset.Y;
+
+            handle.DrawTextureRect(texture, new Box2(xLeft, yTop - scaledH, xLeft + scaledW, yTop));
         }
     }
 
@@ -382,6 +400,61 @@ public sealed class XenoHudOverlay : Overlay
 
             var position = new Vector2(xOffset, yOffset);
             handle.DrawTexture(texture, position);
+        }
+    }
+
+    private void DrawParatoxinStacks(in OverlayDrawArgs args, Matrix3x2 scaleMatrix, Matrix3x2 rotationMatrix)
+    {
+        var handle = args.WorldHandle;
+        var stacks = _entity
+            .AllEntityQueryEnumerator<ParatoxinAffectedComponent, SpriteComponent, TransformComponent>();
+
+        while (stacks.MoveNext(out var uid, out var comp, out var sprite, out var xform))
+        {
+            if (xform.MapID != args.MapId)
+                continue;
+
+            if (_container.IsEntityOrParentInContainer(uid, xform: xform))
+                continue;
+
+            if (_invisQuery.HasComp(uid))
+                continue;
+
+            var bounds = sprite.Bounds;
+            var worldPos = _transform.GetWorldPosition(xform, _xformQuery);
+
+            if (!bounds.Translated(worldPos).Intersects(args.WorldAABB))
+                continue;
+
+            var worldMatrix = Matrix3x2.CreateTranslation(worldPos);
+            var scaledWorld = Matrix3x2.Multiply(scaleMatrix, worldMatrix);
+            var matrix = Matrix3x2.Multiply(rotationMatrix, scaledWorld);
+            handle.SetTransform(matrix);
+
+            var paraStacks = comp.Stacks;
+
+            if (paraStacks < 0)
+                paraStacks = 0;
+            else if (paraStacks > comp.MaxStacks)
+                paraStacks = comp.MaxStacks;
+
+            var icon1 = new Rsi(_rsiPathParatoxin, $"bubble{Math.Min(2, paraStacks / 10) + 1}");
+            var texture1 = _sprite.GetFrame(icon1, _timing.CurTime);
+
+            var icon2 = new Rsi(_rsiPathParatoxin, $"{paraStacks}");
+            var texture2 = _sprite.GetFrame(icon2, _timing.CurTime);
+
+            var yOffset1 = (bounds.Height + sprite.Offset.Y) / 2f - (float)texture1.Height / EyeManager.PixelsPerMeter * bounds.Height;
+            var xOffset1 = (bounds.Width + sprite.Offset.X) / 2f - (float)texture1.Width / EyeManager.PixelsPerMeter * bounds.Width;
+
+            var yOffset2 = (bounds.Height + sprite.Offset.Y) / 2f - (float)texture2.Height / EyeManager.PixelsPerMeter * bounds.Height;
+            var xOffset2 = (bounds.Width + sprite.Offset.X) / 2f - (float)texture2.Width / EyeManager.PixelsPerMeter * bounds.Width;
+
+            var position1 = new Vector2(xOffset1, yOffset1);
+            handle.DrawTexture(texture1, position1);
+
+            var position2 = new Vector2(xOffset2, yOffset2);
+            handle.DrawTexture(texture2, position2);
         }
     }
 
@@ -626,6 +699,23 @@ public sealed class XenoHudOverlay : Overlay
         handle.DrawTexture(texture, position);
     }
 
+    private void UpdateHypertension(Entity<XenoComponent, SpriteComponent> ent, DrawingHandleWorld handle)
+    {
+        var (uid, xeno, sprite) = ent;
+        if (!_hyperQuery.TryComp(uid, out var hyper))
+            return;
+
+        var level = Math.Clamp(hyper.Stacks, 0, hyper.MaxStacks);
+        var icon = new Rsi(_rsiPathHypertension, $"hypertension_{level}");
+        var texture = _sprite.GetFrame(icon, _timing.CurTime);
+
+        var bounds = sprite.Bounds;
+        var yOffset = (bounds.Height + sprite.Offset.Y) / 2f - (float) texture.Height / EyeManager.PixelsPerMeter * bounds.Height + xeno.HudOffset.Y - 0.25f;
+        var xOffset = (bounds.Width + sprite.Offset.X) / 2f - (float) texture.Width / EyeManager.PixelsPerMeter * bounds.Width + xeno.HudOffset.X + (float) texture.Width / EyeManager.PixelsPerMeter + 0.15f;
+
+        handle.DrawTexture(texture, new Vector2(xOffset, yOffset));
+    }
+
     private void UpdateShields(Entity<XenoComponent, SpriteComponent> ent, DrawingHandleWorld handle)
     {
         var (uid, xeno, sprite) = ent;
@@ -648,7 +738,7 @@ public sealed class XenoHudOverlay : Overlay
         if (critThresholdNullable == null)
             return;
 
-        var shield = xenoShield.ShieldAmount;
+        var shield = _shield.GetTotalShieldValue((uid, xenoShield));
         var max = critThresholdNullable.Value.Double();
         var level = ContentHelpers.RoundToLevels(shield.Double(), max, 11);
         var name = level > 0 ? $"{level * 10}" : "0";

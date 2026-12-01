@@ -5,6 +5,14 @@
   name: van
   description: A rugged transport van.
   components:
+  - type: VehicleSafety
+    icon:
+      sprite: _RMC14/Interface/map_blips_large.rsi
+      state: van
+  - type: VehicleLock
+    access: []
+  - type: RequireProjectileTarget
+  - type: VehicleWeak
   - type: WarpPoint
     follow: true
     location: Van
@@ -55,7 +63,7 @@
         layer:
         - LargeMobLayer
   - type: Sprite
-    drawdepth: Mobs
+    drawdepth: OverMobs
     sprite: _RMC14/Structures/Vehicles/van.rsi
     layers:
     - map: [ base ]
@@ -177,7 +185,7 @@
         - LargeMobLayer
   - type: Sprite
     offset: "0,0.5"
-    drawdepth: Mobs
+    drawdepth: OverMobs
     sprite: _RMC14/Structures/Vehicles/box_van.rsi
     layers:
     - map: [ base ]

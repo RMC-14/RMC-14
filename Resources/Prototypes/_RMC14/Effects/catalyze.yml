@@ -1,0 +1,13 @@
+- type: entity
+  id: RMCEffectDespoilerCatalyze
+  name: hypertension burst
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: Sprite
+    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_catalyze.rsi
+    state: bubbles
+    drawdepth: BelowMobs
+    noRot: true
+  - type: TimedDespawn
+    lifetime: 10
