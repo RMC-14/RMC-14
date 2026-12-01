@@ -1888,7 +1888,7 @@
   parent: ActionXenoBase
   id: RMCActionXenoDespoilerOozingWounds
   name: Oozing Wounds (100)
-  description: Creates a ring of acid spray around you, that has a chance of leaving behind lingering acid. The radius grows as your HP drops. The empowered version stuns and covers foes in acid.
+  description: Creates a ring of acid spray around you, that has a chance of leaving behind lingering acid. The radius grows under when you're under 70% health, and even more under 30%. The empowered version stuns and covers foes in acid.
   components:
   - type: Action
     icon:

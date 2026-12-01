@@ -18,13 +18,13 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerCatalyzeActionEvent>(OnCatalyze);
+        SubscribeLocalEvent<XenoCatalyzeComponent, XenoDespoilerCatalyzeActionEvent>(OnCatalyze);
 
-        SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerUnempoweredEvent>(OnUnempowered);
-        SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerEmpoweredEvent>(OnEmpowered);
+        SubscribeLocalEvent<XenoCatalyzeComponent, XenoDespoilerUnempoweredEvent>(OnUnempowered);
+        SubscribeLocalEvent<XenoCatalyzeComponent, XenoDespoilerEmpoweredEvent>(OnEmpowered);
     }
 
-    private void OnCatalyze(Entity<XenoDespoilerComponent> ent, ref XenoDespoilerCatalyzeActionEvent args)
+    private void OnCatalyze(Entity<XenoCatalyzeComponent> ent, ref XenoDespoilerCatalyzeActionEvent args)
     {
         if (args.Handled)
             return;
@@ -37,7 +37,7 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
 
         if (!_hyper.TrySpendStacks((ent, hyper), action.HypertensionCost))
         {
-            _popup.PopupClient(Loc.GetString("rmc-despoiler-no-hypertension"), ent, ent);
+            _popup.PopupClient(Loc.GetString("rmc-despoiler-no-hypertension"), ent, ent, PopupType.SmallCaution);
             return;
         }
 
@@ -51,24 +51,24 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
         _popup.PopupClient(Loc.GetString("rmc-despoiler-catalyze-active"), ent, ent);
     }
 
-    private void OnUnempowered(Entity<XenoDespoilerComponent> ent, ref XenoDespoilerUnempoweredEvent args)
+    private void OnUnempowered(Entity<XenoCatalyzeComponent> ent, ref XenoDespoilerUnempoweredEvent args)
     {
         _appearance.SetData(ent, CatalyzeVisuals.Bubbles, false);
     }
 
-    private void OnEmpowered(Entity<XenoDespoilerComponent> ent, ref XenoDespoilerEmpoweredEvent args)
+    private void OnEmpowered(Entity<XenoCatalyzeComponent> ent, ref XenoDespoilerEmpoweredEvent args)
     {
         _appearance.SetData(ent, CatalyzeVisuals.Bubbles, true);
     }
 
-    public bool IsEmpowered(Entity<XenoDespoilerComponent?> ent)
+    public bool IsEmpowered(Entity<XenoCatalyzeComponent?> ent)
     {
         return Resolve(ent, ref ent.Comp, false) &&
                ent.Comp.NextAbilityEmpowered &&
                _timing.CurTime <= ent.Comp.EmpowerExpiresAt;
     }
 
-    public bool Empower(Entity<XenoDespoilerComponent?> ent, TimeSpan duration)
+    public bool Empower(Entity<XenoCatalyzeComponent?> ent, TimeSpan duration)
     {
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
@@ -82,7 +82,7 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
         return true;
     }
 
-    public bool TakeEmpowerment(Entity<XenoDespoilerComponent?> ent)
+    public bool TakeEmpowerment(Entity<XenoCatalyzeComponent?> ent)
     {
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
@@ -104,7 +104,7 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
     public override void Update(float frameTime)
     {
         var time = _timing.CurTime;
-        var query = EntityQueryEnumerator<XenoDespoilerComponent>();
+        var query = EntityQueryEnumerator<XenoCatalyzeComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
             if (comp.NextAbilityEmpowered && time >

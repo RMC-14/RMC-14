@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Damage.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -38,6 +39,9 @@ public sealed partial class XenoDespoilerHypertensionComponent : Component
 
     [DataField, AutoNetworkedField]
     public ProtoId<DamageTypePrototype> DamageType = "Heat";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId<XenoAcidTypeComponent> Acid = "RMCWeakLingeringAcid";
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan LastCombatAt;

@@ -33,10 +33,10 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
         _sprayQuery = GetEntityQuery<XenoDespoilerAcidSprayComponent>();
         _lingeringQuery = GetEntityQuery<XenoDespoilerLingeringAcidComponent>();
 
-        SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerOozingWoundsActionEvent>(OnUse);
+        SubscribeLocalEvent<XenoOozingWoundsComponent, XenoDespoilerOozingWoundsActionEvent>(OnUse);
     }
 
-    private void OnUse(Entity<XenoDespoilerComponent> ent, ref XenoDespoilerOozingWoundsActionEvent args)
+    private void OnUse(Entity<XenoOozingWoundsComponent> ent, ref XenoDespoilerOozingWoundsActionEvent args)
     {
         if (args.Handled)
             return;
@@ -47,7 +47,7 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
         if (!_rmcActions.TryUseAction(args))
             return;
 
-        var empowered = _despoilerCatalyze.TakeEmpowerment(ent.AsNullable());
+        var empowered = _despoilerCatalyze.TakeEmpowerment(ent.Owner);
 
         var severity = ComputeSeverity(ent, action);
         var radius = action.BaseRadius + severity;
@@ -100,16 +100,19 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
         if (!TryComp(uid, out DamageableComponent? dmg))
             return 0;
 
-        if (!_mobThresholds.TryGetThresholdForState(uid, MobState.Dead, out var deadThreshold) ||
-            deadThreshold <= 0)
+        if (!_mobThresholds.TryGetIncapThreshold(uid, out var critThreshold) ||
+            critThreshold <= 0)
         {
             return 0;
         }
 
-        var hpFrac = 1f - Math.Clamp((float)(dmg.TotalDamage / deadThreshold.Value), 0f, 1f);
+        var hpFrac = 1f - Math.Clamp((float)(dmg.TotalDamage / critThreshold.Value), 0f, 1f);
 
         var severity = 0;
-        if (hpFrac <= action.SeverityHpThreshold)
+        if (hpFrac <= action.FirstSeverityHpThreshold)
+            severity++;
+
+        if (hpFrac <= action.SecondSeverityHpThreshold)
             severity++;
 
         return severity;

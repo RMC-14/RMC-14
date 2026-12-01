@@ -105,9 +105,12 @@
     damage:
       types:
         Slash: 25
-  - type: XenoDespoiler
+  - type: XenoDespoilerBarrage
+  - type: XenoCatalyze
+  - type: XenoFinishingTailStab
   - type: XenoDespoilerHypertension
   - type: XenoDespoilerCausticEmbrace
+  - type: XenoOozingWounds
   - type: Tackle
     chance: 0.25
     stunMin: 3

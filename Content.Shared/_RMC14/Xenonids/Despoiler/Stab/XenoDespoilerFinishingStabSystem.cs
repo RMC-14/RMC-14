@@ -15,10 +15,10 @@ public sealed class XenoDespoilerFinishingStabSystem : EntitySystem
     {
         _acidQuery = GetEntityQuery<UserAcidedComponent>();
 
-        SubscribeLocalEvent<XenoDespoilerComponent, XenoAfterTailStabEvent>(OnTailstabHit);
+        SubscribeLocalEvent<XenoFinishingTailStabComponent, XenoAfterTailStabEvent>(OnTailstabHit);
     }
 
-    private void OnTailstabHit(Entity<XenoDespoilerComponent> ent, ref XenoAfterTailStabEvent args)
+    private void OnTailstabHit(Entity<XenoFinishingTailStabComponent> ent, ref XenoAfterTailStabEvent args)
     {
         if (!_acidQuery.TryComp(args.Hit, out var acidComp))
             return;

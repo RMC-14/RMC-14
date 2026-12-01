@@ -14,7 +14,10 @@ public sealed partial class XenoDespoilerOozingWoundsActionComponent : Component
     public int BaseRadius = 1;
 
     [DataField, AutoNetworkedField]
-    public float SeverityHpThreshold = 0.7f;
+    public float FirstSeverityHpThreshold = 0.7f;
+
+    [DataField, AutoNetworkedField]
+    public float SecondSeverityHpThreshold = 0.3f;
 
     [DataField, AutoNetworkedField]
     public float LingeringAcidChance = 0.2f;
