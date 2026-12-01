@@ -1,6 +1,5 @@
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Movement.Pulling.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Random;
 using Robust.Shared.Spawners;
@@ -14,19 +13,17 @@ public sealed class XenoDespoilerLingeringAcidSystem : EntitySystem
 
     private EntityQuery<MobStateComponent> _mobStateQuery;
     private EntityQuery<XenoComponent> _xenoQuery;
-    private EntityQuery<PullableComponent> _pullableQuery;
 
     public override void Initialize()
     {
         _mobStateQuery = GetEntityQuery<MobStateComponent>();
         _xenoQuery = GetEntityQuery<XenoComponent>();
-        _pullableQuery = GetEntityQuery<PullableComponent>();
 
-        SubscribeLocalEvent<XenoDespoilerLingeringAcidComponent, MapInitEvent>(OnInit);
+        SubscribeLocalEvent<XenoDespoilerLingeringAcidComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<XenoDespoilerLingeringAcidComponent, StartCollideEvent>(OnCollide);
     }
 
-    private void OnInit(Entity<XenoDespoilerLingeringAcidComponent> ent, ref MapInitEvent args)
+    private void OnMapInit(Entity<XenoDespoilerLingeringAcidComponent> ent, ref MapInitEvent args)
     {
         var min = (float)ent.Comp.MinLifetime.TotalSeconds;
         var max = (float)ent.Comp.MaxLifetime.TotalSeconds;
@@ -41,9 +38,6 @@ public sealed class XenoDespoilerLingeringAcidSystem : EntitySystem
 
         var target = args.OtherEntity;
         if (!_mobStateQuery.HasComp(target) || _xenoQuery.HasComp(target))
-            return;
-
-        if (_pullableQuery.TryComp(target, out var pull) && pull.BeingPulled)
             return;
 
         var dmg = new DamageSpecifier(ent.Comp.CrossBurnDamage);
