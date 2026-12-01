@@ -186,6 +186,9 @@
   name: tech tree console
   description: A console used to make tech purchases.
   components:
+  - type: Physics
+    bodyType: Static
+    canCollide: true
   - type: Sprite
     sprite: _RMC14/Structures/Machines/computer.rsi
     layers:
