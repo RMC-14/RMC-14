@@ -102,15 +102,6 @@
       types:
         Slash: 25
   - type: XenoDespoiler
-    finishingStabBonusByTier:
-    - types:
-        Heat: 10
-    - types:
-        Heat: 20
-    - types:
-        Heat: 30
-    - types:
-        Heat: 40
   - type: XenoDespoilerHypertension
   - type: XenoDespoilerCausticEmbrace
   - type: Tackle

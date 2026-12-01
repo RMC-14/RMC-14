@@ -43,7 +43,7 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
         if (!args.DamageIncreased || args.DamageDelta is not { } delta)
             return;
 
-        _hyper.AddPoints(ent, (float) delta.GetTotal() * ent.Comp.PointsPerDamageTaken);
+        _hyper.AddPoints(ent, (float) delta.GetTotal());
     }
 
     private bool TryGetHyperBurn(Entity<XenoDespoilerHypertensionComponent, XenoDespoilerHypertensionComponent?> ent, [NotNullWhen(true)] out DamageSpecifier? burn)
@@ -126,7 +126,7 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
             return;
 
         ent.Comp.Points += amount;
-        ent.Comp.LastActivityAt = _timing.CurTime;
+        ent.Comp.LastCombatAt = _timing.CurTime;
 
         while (ent.Comp.Points >= ent.Comp.PointsPerStack && ent.Comp.Stacks < ent.Comp.MaxStacks)
         {
@@ -152,26 +152,21 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
-        var now = _timing.CurTime;
+        var time = _timing.CurTime;
         var query = EntityQueryEnumerator<XenoDespoilerHypertensionComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (comp.Stacks <= 0 && comp.Points <= 0)
+            if (comp.Stacks <= 0)
                 continue;
 
-            if (now - comp.LastActivityAt < comp.DecayDelay)
+            if (time < comp.LastDecayAt + comp.DecayEvery)
                 continue;
 
-            comp.Points -= comp.DecayPerSecond * frameTime;
-            while (comp.Points < 0 && comp.Stacks > 0)
-            {
-                comp.Stacks--;
-                comp.Points += comp.PointsPerStack;
-            }
+            if (time < comp.LastCombatAt + comp.DecayDelay)
+                continue;
 
-            if (comp.Stacks <= 0 && comp.Points < 0)
-                comp.Points = 0;
-
+            comp.Stacks = Math.Max(0, comp.Stacks - 1);
+            comp.LastDecayAt = time;
             Dirty(uid, comp);
         }
     }

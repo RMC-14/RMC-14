@@ -1,4 +1,3 @@
-using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -24,14 +23,11 @@ public sealed partial class XenoDespoilerHypertensionComponent : Component
     [DataField]
     public float PointsPerSlash = 100;
 
-    [DataField]
-    public float PointsPerDamageTaken = 0.5f;
-
     [DataField, AutoNetworkedField]
     public TimeSpan DecayDelay = TimeSpan.FromSeconds(10);
 
     [DataField, AutoNetworkedField]
-    public float DecayPerSecond = 200;
+    public TimeSpan DecayEvery = TimeSpan.FromSeconds(2);
 
     [DataField, AutoNetworkedField]
     public float BonusBurnPerStack = 5;
@@ -43,5 +39,8 @@ public sealed partial class XenoDespoilerHypertensionComponent : Component
     public ProtoId<DamageTypePrototype> DamageType = "Heat";
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
-    public TimeSpan LastActivityAt;
+    public TimeSpan LastCombatAt;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan LastDecayAt;
 }

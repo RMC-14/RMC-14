@@ -54,6 +54,7 @@
   - type: XenoDespoilerLingeringAcid
 
 - type: entity
+  parent: XenoAcidSprayWeak
   id: RMCEffectDespoilerAcidSpray
   name: acid spray
   description: A hissing burst of acid.
@@ -67,10 +68,13 @@
     sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
     state: puddle
     drawdepth: BelowMobs
-  - type: XenoDespoilerAcidSpray
+  - type: DamageOnCollide
+    acidic: true
+    acidComboParalyze: 2
     damage:
       types:
         Heat: 30
+  - type: XenoDespoilerAcidSpray
   - type: TimedDespawn
     lifetime: 2
   - type: Physics
@@ -98,6 +102,8 @@
         Heat: 30
     stuns: true
     enhancesAcid: true
+  - type: DamageOnCollide
+    paralyze: 1
 
 - type: entity
   parent: RMCEffectXenoTelegraphGreen

@@ -1,7 +1,4 @@
-using Content.Shared._RMC14.Xenonids;
-using Content.Shared._RMC14.Xenonids.Despoiler;
 using Content.Shared.Damage;
-using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Robust.Shared.Physics.Events;
@@ -39,6 +36,9 @@ public sealed class XenoDespoilerLingeringAcidSystem : EntitySystem
 
     private void OnCollide(Entity<XenoDespoilerLingeringAcidComponent> ent, ref StartCollideEvent args)
     {
+        if (!args.OtherFixture.Hard)
+            return;
+
         var target = args.OtherEntity;
         if (!_mobStateQuery.HasComp(target) || _xenoQuery.HasComp(target))
             return;

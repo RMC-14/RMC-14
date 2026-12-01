@@ -1,5 +1,5 @@
-using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
+using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared.Damage;
 using Content.Shared.Weapons.Melee.Events;
 
@@ -31,10 +31,6 @@ public sealed class XenoDespoilerFinishingStabSystem : EntitySystem
         if (!RemComp<XenoDespoilerTailStabPendingComponent>(ent))
             return;
 
-        var table = ent.Comp.FinishingStabBonusByTier;
-        if (table.Count == 0)
-            return;
-
         foreach (var target in args.HitEntities)
         {
             if (!_acidQuery.HasComp(target))
@@ -44,8 +40,7 @@ public sealed class XenoDespoilerFinishingStabSystem : EntitySystem
             if (tier <= 0)
                 continue;
 
-            var idx = Math.Clamp(tier - 1, 0, table.Count - 1);
-            var bonus = table[idx];
+            var bonus = ent.Comp.TailStabDamage * tier;
             if (bonus.GetTotal() <= 0)
                 continue;
 

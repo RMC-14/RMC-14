@@ -16,7 +16,7 @@ public sealed partial class XenoDespoilerComponent : Component
     public TimeSpan? EmpowerExpiresAt;
 
     [DataField]
-    public List<DamageSpecifier> FinishingStabBonusByTier = new();
+    public DamageSpecifier TailStabDamage = new() { DamageDict = { ["Heat"] = 15 } };
 
     [DataField, AutoNetworkedField]
     public EntProtoId<XenoAcidTypeComponent> Acid = "RMCWeakLingeringAcid";
