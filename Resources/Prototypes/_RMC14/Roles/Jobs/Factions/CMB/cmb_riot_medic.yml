@@ -30,8 +30,8 @@
     - type: RMCAllowSuitStorage
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
-        state: deputy
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+        state: medic
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
