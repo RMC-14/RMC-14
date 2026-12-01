@@ -16,6 +16,7 @@
     sprayDistance: 5
     sprayVelocity: 5
     pushbackAmount: 0
+  - type: RMCSprayPropellant
   - type: SolutionContainerManager
     solutions:
       spray:

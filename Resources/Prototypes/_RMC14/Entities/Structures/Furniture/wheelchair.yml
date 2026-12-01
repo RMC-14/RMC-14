@@ -49,6 +49,7 @@
         layer: # not Opaque, so wide swings pass through it
         - BulletImpassable
   - type: RequireProjectileTarget
+  - type: RMCSprayPropellable
   - type: InteractedBlacklist
     blacklist:
       components:

@@ -97,6 +97,10 @@ public sealed class WheelchairSystem : EntitySystem
         if (HasComp<ProjectileComponent>(args.OtherEntity))
             return;
 
+        // the component is removed deferred, a pilot that just got thrown out should not go through walls
+        if (!_buckle.IsBuckled(ent))
+            return;
+
         args.Cancelled = true;
     }
 

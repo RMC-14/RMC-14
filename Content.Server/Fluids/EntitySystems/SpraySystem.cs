@@ -6,6 +6,7 @@ using Content.Server.Gravity;
 using Content.Server.Popups;
 using Content.Shared.CCVar;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared._RMC14.Fluids;
 using Content.Shared._RMC14.Throwing;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
@@ -194,5 +195,10 @@ public sealed class SpraySystem : EntitySystem
 
         if (useDelay != null)
             _useDelay.TryResetDelay((entity, useDelay));
+
+        // RMC14
+        var sprayedEv = new RMCSprayedEvent(user, diffNorm, hitUser);
+        RaiseLocalEvent(entity, ref sprayedEv);
+        // RMC14
     }
 }
