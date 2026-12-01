@@ -11,7 +11,7 @@
     shoes: RMCBootsPMCFilled
     eyes: RMCSunglassesBig
     back: RMCSatchelLightpack
-    suitstorage: RMCM1911SOCOMBeltFilledContractor
+    belt: RMCM1911SOCOMBeltFilledContractor
     pocket1: RMCPouchFirstAidERTFill
     pocket2: RMCPouchMagazineLarge
   storage:
