@@ -15,8 +15,11 @@ public sealed partial class XenoDespoilerComponent : Component
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan? EmpowerExpiresAt;
 
-    [DataField]
-    public DamageSpecifier TailStabDamage = new() { DamageDict = { ["Heat"] = 15 } };
+    [DataField, AutoNetworkedField]
+    public DamageSpecifier TailStabDamagePerAcidTier = new() { DamageDict = { ["Heat"] = 15 } };
+
+    [DataField, AutoNetworkedField]
+    public int APPerAcidTier = 10;
 
     [DataField, AutoNetworkedField]
     public EntProtoId<XenoAcidTypeComponent> Acid = "RMCWeakLingeringAcid";
