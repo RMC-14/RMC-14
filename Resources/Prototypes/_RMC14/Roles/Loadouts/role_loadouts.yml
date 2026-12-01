@@ -102,7 +102,6 @@
   - MiscellaneousRMC
   - MeleeWeaponsRMC
 
-
 - type: roleLoadout
   id: JobCMIntelOfficer
   points: 7
