@@ -136,13 +136,10 @@
   - type: Transform
     anchored: true
   - type: Sprite
-    drawdepth: BelowMobs
-    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
     layers:
-    - state: puddle
+    - state: acid2
   - type: DamageOnCollide
     acidic: true
-    acidComboParalyze: 2
     damage:
       types:
         Heat: 30
@@ -171,7 +168,7 @@
   - type: XenoDespoilerAcidSpray
     enhancesAcid: true
   - type: DamageOnCollide
-    paralyze: 1
+    paralyze: 2
 
 - type: entity
   id: RMCEffectDespoilerLingeringAcid

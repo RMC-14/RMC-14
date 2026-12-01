@@ -21,6 +21,10 @@
       visible: false
     - map: [ "enum.XenoInhandVisualLayers.Right" ]
       visible: false
+    - map: [ "catalyzeBubbles" ]
+      sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_catalyze.rsi
+      state: bubbles
+      visible: false
     - map: [ "enum.RMCShieldVisuals.Base" ]
       sprite: _RMC14/Effects/xeno_shields.rsi
       visible: false
@@ -126,16 +130,16 @@
       whitelist:
         components:
         - XenoHeavy
-  - type: PointLight
-    enabled: true
-    radius: 1.7
-    softness: 1
-    color: "#83ff66"
-    autoRot: true
   - type: RMCSize
     size: Big
   - type: RMCXenoDamageVisuals
     prefix: despoiler
+  - type: GenericVisualizer
+    visuals:
+      enum.CatalyzeVisuals.Bubbles:
+        catalyzeBubbles:
+          True: {visible: true}
+          False: {visible: false}
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi

@@ -14,11 +14,14 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerCatalyzeActionEvent>(OnCatalyze);
-        SubscribeLocalEvent<XenoDespoilerComponent, ComponentShutdown>(OnShutdown);
+
+        SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerUnempoweredEvent>(OnUnempowered);
+        SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerEmpoweredEvent>(OnEmpowered);
     }
 
     private void OnCatalyze(Entity<XenoDespoilerComponent> ent, ref XenoDespoilerCatalyzeActionEvent args)
@@ -45,33 +48,17 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
 
         Empower(ent.AsNullable(), action.BuffDuration);
 
-        var server = EnsureComp<XenoDespoilerVisualComponent>(ent);
-        DespawnVisual((ent, server));
-
-        var burst = PredictedSpawnAtPosition(action.VisualProto, Transform(ent).Coordinates);
-        _xform.SetParent(burst, ent);
-        _hive.SetSameHive(ent.Owner, burst);
-        server.CatalyzeVisual = burst;
-
         _popup.PopupClient(Loc.GetString("rmc-despoiler-catalyze-active"), ent, ent);
     }
 
-    private void OnShutdown(Entity<XenoDespoilerComponent> ent, ref ComponentShutdown args)
+    private void OnUnempowered(Entity<XenoDespoilerComponent> ent, ref XenoDespoilerUnempoweredEvent args)
     {
-        if (TryComp(ent, out XenoDespoilerVisualComponent? server))
-            DespawnVisual((ent, server));
+        _appearance.SetData(ent, CatalyzeVisuals.Bubbles, false);
     }
 
-    private void DespawnVisual(Entity<XenoDespoilerVisualComponent> ent)
+    private void OnEmpowered(Entity<XenoDespoilerComponent> ent, ref XenoDespoilerEmpoweredEvent args)
     {
-        if (ent.Comp.CatalyzeVisual is not { } visualEnt)
-            return;
-
-        if (Exists(visualEnt) && !TerminatingOrDeleted(visualEnt))
-            PredictedQueueDel(visualEnt);
-
-        ent.Comp.CatalyzeVisual = null;
-        Dirty(ent);
+        _appearance.SetData(ent, CatalyzeVisuals.Bubbles, true);
     }
 
     public bool IsEmpowered(Entity<XenoDespoilerComponent?> ent)
@@ -116,18 +103,15 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
-        var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<XenoDespoilerComponent, XenoDespoilerVisualComponent>();
-        while (query.MoveNext(out var uid, out var comp, out var server))
+        var time = _timing.CurTime;
+        var query = EntityQueryEnumerator<XenoDespoilerComponent>();
+        while (query.MoveNext(out var uid, out var comp))
         {
-            if (comp.NextAbilityEmpowered && now >
+            if (comp.NextAbilityEmpowered && time >
                 comp.EmpowerExpiresAt)
             {
                 TakeEmpowerment((uid, comp));
             }
-
-            if (!comp.NextAbilityEmpowered && server.CatalyzeVisual is not null)
-                DespawnVisual((uid, server));
         }
     }
 }

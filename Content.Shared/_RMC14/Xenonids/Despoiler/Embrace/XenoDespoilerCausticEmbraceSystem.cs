@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Random;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
@@ -9,9 +8,15 @@ using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
+using Content.Shared.Effects;
+using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Stunnable;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
+using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Embrace;
 
@@ -28,6 +33,9 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
     [Dependency] private readonly XenoLeapSystem _xenoLeap = default!;
     [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly INetManager _net = default!;
 
     private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
@@ -66,7 +74,15 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
             return;
         }
 
-        _damageable.TryChangeDamage(target, ent.Comp.EmpoweredDamage, ignoreResistances: false, origin: ent);
+        _audio.PlayPredicted(ent.Comp.EmpoweredDamageSound, ent, ent);
+
+        var damage = _damageable.TryChangeDamage(target, ent.Comp.EmpoweredDamage, ignoreResistances: false, origin: ent);
+
+        if (damage?.GetTotal() > FixedPoint2.Zero)
+        {
+            var filter = Filter.Pvs(ent, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == ent.Owner);
+            _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { ent }, filter);
+        }
 
         if (!_userAcidedQuery.HasComp(target))
             _xenoSpit.ApplyOrExtendAcid(target, ent.Comp.Acid);
@@ -75,6 +91,9 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
         _xenoSpit.EnhanceAcid(target, 3);
 
         _stun.TryParalyze(target, ent.Comp.EmpoweredParalyzeDuration, true);
+
+        if (_net.IsServer)
+            SpawnAttachedTo(ent.Comp.Effect, target.ToCoordinates());
     }
 
     private void OnEmpowered(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoDespoilerEmpoweredEvent args)
@@ -98,7 +117,15 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
             if (!IsValidVictim(ent, xeno))
                 continue;
 
-            _damageable.TryChangeDamage(ent, xeno.Comp.SplashDamage, origin: xeno);
+            _audio.PlayPredicted(xeno.Comp.AcidDamageSound, xeno, xeno);
+
+            var damage = _damageable.TryChangeDamage(ent, xeno.Comp.SplashDamage, origin: xeno);
+
+            if (damage?.GetTotal() > FixedPoint2.Zero)
+            {
+                var filter = Filter.Pvs(ent, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == ent.Owner);
+                _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { ent }, filter);
+            }
         }
 
         var xoroshiro = _rmcPseudoRandom.GetXoroshiro64S(xeno);
