@@ -1,0 +1,137 @@
+using System.Numerics;
+using Content.Shared._RMC14.Emote;
+using Content.Shared._RMC14.Random;
+using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
+using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
+using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Leap;
+using Content.Shared._RMC14.Xenonids.Projectile.Spit;
+using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
+using Content.Shared.Coordinates;
+using Content.Shared.Damage;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Stunnable;
+using Robust.Shared.Timing;
+
+namespace Content.Shared._RMC14.Xenonids.Despoiler.Embrace;
+
+public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
+{
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
+    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
+    [Dependency] private readonly RMCPseudoRandomSystem _rmcPseudoRandom = default!;
+    [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly XenoLeapSystem _xenoLeap = default!;
+    [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
+    [Dependency] private readonly SharedTransformSystem _xform = default!;
+
+    private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
+    private EntityQuery<UserAcidedComponent> _userAcidedQuery;
+
+    private readonly HashSet<Entity<MobStateComponent>> _hit = new();
+
+    public override void Initialize()
+    {
+        _lingeringQuery = GetEntityQuery<XenoDespoilerLingeringAcidComponent>();
+        _userAcidedQuery = GetEntityQuery<UserAcidedComponent>();
+
+        SubscribeLocalEvent<XenoDespoilerCausticEmbraceComponent, XenoLeapStoppedEvent>(OnLeapStopped);
+        SubscribeLocalEvent<XenoDespoilerCausticEmbraceComponent, XenoLeapHitEvent>(OnLeapHit);
+        SubscribeLocalEvent<XenoDespoilerCausticEmbraceComponent, XenoDespoilerEmpoweredEvent>(OnEmpowered);
+        SubscribeLocalEvent<XenoDespoilerCausticEmbraceComponent, XenoDespoilerUnempoweredEvent>(OnUnempowered);
+    }
+
+    private void OnLeapStopped(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoLeapStoppedEvent args)
+    {
+        if (_timing.ApplyingState)
+            return;
+
+        _rmcEmote.TryEmoteWithChat(ent, ent.Comp.Emote);
+        _despoilerCatalyze.TakeEmpowerment(ent.Owner);
+    }
+
+    private void OnLeapHit(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoLeapHitEvent args)
+    {
+        var target = args.Hit;
+        if (_hive.FromSameHiveOrAlly(ent.Owner, target))
+            return;
+
+        if (!_despoilerCatalyze.TakeEmpowerment(ent.Owner))
+        {
+            DamageAndSplash(ent);
+            return;
+        }
+
+        _damageable.TryChangeDamage(target, ent.Comp.EmpoweredDamage, ignoreResistances: false, origin: ent);
+
+        if (!_userAcidedQuery.HasComp(target))
+            _xenoSpit.ApplyOrExtendAcid(target, ent.Comp.Acid);
+
+        _xenoSpit.EnhanceAcid(target, 2);
+        _xenoSpit.EnhanceAcid(target, 3);
+
+        _stun.TryParalyze(target, ent.Comp.EmpoweredParalyzeDuration, true);
+    }
+
+    private void OnEmpowered(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoDespoilerEmpoweredEvent args)
+    {
+        _xenoLeap.SetRange(ent.Owner, ent.Comp.EmpoweredRange);
+    }
+
+    private void OnUnempowered(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoDespoilerUnempoweredEvent args)
+    {
+        _xenoLeap.SetRange(ent.Owner, ent.Comp.NormalRange);
+    }
+
+    private void DamageAndSplash(Entity<XenoDespoilerCausticEmbraceComponent> xeno)
+    {
+        var center = _xform.GetMoverCoordinates(xeno.Owner);
+
+        _hit.Clear();
+        _lookup.GetEntitiesInRange(xeno.Owner.ToCoordinates(), 1.5f, _hit);
+        foreach (var ent in _hit)
+        {
+            if (!IsValidVictim(ent, xeno))
+                continue;
+
+            _damageable.TryChangeDamage(ent, xeno.Comp.SplashDamage, origin: xeno);
+        }
+
+        var xoroshiro = _rmcPseudoRandom.GetXoroshiro64S(xeno);
+        for (var dx = -1; dx <= 1; dx++)
+        {
+            for (var dy = -1; dy <= 1; dy++)
+            {
+                if (dx == 0 && dy == 0)
+                    continue;
+
+                var tile = center.Offset(new Vector2(dx, dy));
+                var telegraph = PredictedSpawnAtPosition(xeno.Comp.TelegraphProto, tile);
+                _hive.SetSameHive(xeno.Owner, telegraph);
+
+                if (!_rmcPseudoRandom.Prob(ref xoroshiro, xeno.Comp.LingeringAcidChance))
+                    continue;
+
+                var puddle = PredictedSpawnAtPosition(xeno.Comp.LingeringAcidProto, tile);
+                _hive.SetSameHive(xeno.Owner, puddle);
+
+                if (!_lingeringQuery.TryComp(puddle, out var puddleComp))
+                    continue;
+
+                puddleComp.Caster = xeno;
+                Dirty(puddle, puddleComp);
+            }
+        }
+    }
+
+    private bool IsValidVictim(EntityUid victim, EntityUid caster)
+    {
+        return victim != caster &&
+               HasComp<MobStateComponent>(victim) &&
+               !_hive.FromSameHiveOrAlly(caster, victim);
+    }
+}

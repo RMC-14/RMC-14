@@ -217,7 +217,7 @@ public sealed partial class XenoSpitSystem : EntitySystem
         }
     }
 
-    private void ReduceNextMultiplierTime(Entity<UserAcidedComponent> ent, TimeSpan timeToReduceBy)
+    public void ReduceNextMultiplierTime(Entity<UserAcidedComponent> ent, TimeSpan timeToReduceBy)
     {
         if (ent.Comp.NextMultThreshold == null)
             return;
