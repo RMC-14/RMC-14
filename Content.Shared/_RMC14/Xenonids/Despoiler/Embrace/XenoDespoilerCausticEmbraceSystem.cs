@@ -11,6 +11,7 @@ using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Stunnable;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Embrace;
 
@@ -23,6 +24,7 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
     [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
     [Dependency] private readonly RMCPseudoRandomSystem _rmcPseudoRandom = default!;
     [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly XenoLeapSystem _xenoLeap = default!;
     [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
     [Dependency] private readonly SharedTransformSystem _xform = default!;
@@ -45,7 +47,11 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
 
     private void OnLeapStopped(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoLeapStoppedEvent args)
     {
+        if (_timing.ApplyingState)
+            return;
+
         _rmcEmote.TryEmoteWithChat(ent, ent.Comp.Emote);
+        _despoilerCatalyze.TakeEmpowerment(ent.Owner);
     }
 
     private void OnLeapHit(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoLeapHitEvent args)

@@ -120,10 +120,10 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
         var query = EntityQueryEnumerator<XenoDespoilerComponent, XenoDespoilerVisualComponent>();
         while (query.MoveNext(out var uid, out var comp, out var server))
         {
-            if (comp.NextAbilityEmpowered && now > comp.EmpowerExpiresAt)
+            if (comp.NextAbilityEmpowered && now >
+                comp.EmpowerExpiresAt)
             {
-                comp.NextAbilityEmpowered = false;
-                Dirty(uid, comp);
+                TakeEmpowerment((uid, comp));
             }
 
             if (!comp.NextAbilityEmpowered && server.CatalyzeVisual is not null)
