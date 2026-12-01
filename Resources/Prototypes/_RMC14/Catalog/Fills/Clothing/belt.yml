@@ -271,6 +271,56 @@
 
 - type: entity
   parent: CMBeltMarine
+  id: RMCBeltMarineFilledSlug
+  suffix: Filled, Slugs
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMShellShotgunSlugs
+      amount: 5
+
+- type: entity
+  parent: CMBeltMarine
+  id: RMCBeltMarineFilledIncendiarySlug
+  suffix: Filled, Incendiary Slugs
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMShellShotgunIncendiary
+      amount: 5
+
+- type: entity
+  parent: CMBeltMarine
+  id: RMCBeltMarineFilledFP9000
+  suffix: Filled, FP9000
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGFP9000
+      amount: 5
+
+- type: entity
+  parent: CMBeltMarine
+  id: RMCBeltMarineFilledType64
+  suffix: Filled, Type 64
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGType64
+      amount: 5
+
+- type: entity
+  parent: CMBeltMarine
+  id: RMCBeltMarineFilledM20
+  suffix: Filled, M20
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM20
+      amount: 5
+
+- type: entity
+  parent: CMBeltMarine
   id: RMCBeltMarineUZI
   suffix: Filled, UZI
   components:
@@ -586,6 +636,22 @@
 
 - type: entity
   parent: RMCM276ShotgunShellLoadingRig
+  id: RMCM276ShotgunShellLoadingRigFillHeavy
+  suffix: Filled, Heavy
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCShellShotgunHeavyBuckshot
+      amount: 2
+    - id: RMCShellShotgunHeavySlugs
+      amount: 3
+    - id: RMCShellShotgunHeavyFlechette
+      amount: 3
+    - id: RMCShellShotgunIncendiaryHeavyBuckshot
+      amount: 3
+
+- type: entity
+  parent: RMCM276ShotgunShellLoadingRig
   id: RMCM276ShotgunShellLoadingRigFillNV
   suffix: Filled, NV
   components:
@@ -889,6 +955,39 @@
     - id: CMMagazinePistolM1911
       amount: 6
     - id: CMWeaponPistolM48A4
+
+- type: entity
+  parent: RMCBeltHolsterPistol
+  id: RMCM1911BeltFilled
+  suffix: Filled, M1911
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazinePistolM1911
+      amount: 6
+    - id: CMWeaponPistolM1911
+
+- type: entity
+  parent: RMCBeltHolsterPistol
+  id: RMCKT42BeltFilled
+  suffix: Filled, KT42
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazinePistolKT42
+      amount: 6
+    - id: RMCWeaponPistolKT42
+
+- type: entity
+  parent: RMCBeltHolsterPistol
+  id: RMCMK45BeltFilled
+  suffix: Filled, MK45
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazinePistolMK45
+      amount: 6
+    - id: RMCWeaponPistolMK45
 
 - type: entity
   parent: RMCBeltHolsterPistol
