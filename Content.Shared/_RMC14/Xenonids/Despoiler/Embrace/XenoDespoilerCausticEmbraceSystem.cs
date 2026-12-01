@@ -59,7 +59,11 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
             return;
 
         _rmcEmote.TryEmoteWithChat(ent, ent.Comp.Emote);
-        _despoilerCatalyze.TakeEmpowerment(ent.Owner);
+        if (!_despoilerCatalyze.TakeEmpowerment(ent.Owner))
+        {
+            DamageAndSplash(ent);
+            return;
+        }
     }
 
     private void OnLeapHit(Entity<XenoDespoilerCausticEmbraceComponent> ent, ref XenoLeapHitEvent args)
@@ -68,11 +72,8 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
         if (_hive.FromSameHiveOrAlly(ent.Owner, target))
             return;
 
-        if (!_despoilerCatalyze.TakeEmpowerment(ent.Owner))
-        {
-            DamageAndSplash(ent);
+        if (!_despoilerCatalyze.IsEmpowered(ent.Owner))
             return;
-        }
 
         _audio.PlayPredicted(ent.Comp.EmpoweredDamageSound, ent, ent);
 
@@ -127,6 +128,9 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
                 _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { ent }, filter);
             }
         }
+
+        if (!_timing.IsFirstTimePredicted)
+            return;
 
         var xoroshiro = _rmcPseudoRandom.GetXoroshiro64S(xeno);
         for (var dx = -1; dx <= 1; dx++)
