@@ -452,12 +452,10 @@ public sealed class XenoLeapSystem : EntitySystem
 
     private void OnXenoLeapingRemove(Entity<XenoLeapingComponent> ent, ref ComponentRemove args)
     {
-        var ev = new XenoLeapStoppedEvent();
-        RaiseLocalEvent(ent, ref ev);
+        if (_timing.ApplyingState)
+            return;
 
-        if (_fixturesQuery.TryGetComponent(ent, out var fixtures))
-            _fixtures.DestroyFixture(ent, LeapSensorFixtureId, manager: fixtures);
-
+        Log.Debug($"LeapStop OnXenoLeapingRemove tick {_timing.CurTick}, applying state? {_timing.ApplyingState}");
         StopLeap(ent);
     }
 
@@ -805,8 +803,14 @@ public sealed class XenoLeapSystem : EntitySystem
 
     private void StopLeap(Entity<XenoLeapingComponent> leaping)
     {
-        if (_physicsQuery.TryGetComponent(leaping, out var physics)
-            && physics.BodyStatus != BodyStatus.OnGround)
+        if (leaping.Comp.Stopped)
+            return;
+
+        leaping.Comp.Stopped = true; // doesn't have to be dirtied, comp will be removed
+
+        Log.Debug($"====== Leap stopped on tick {_timing.CurTick}");
+
+        if (_physicsQuery.TryGetComponent(leaping, out var physics))
         {
             _physics.SetLinearVelocity(leaping, Vector2.Zero, body: physics);
             _physics.SetBodyStatus(leaping, physics, BodyStatus.OnGround);
@@ -823,9 +827,14 @@ public sealed class XenoLeapSystem : EntitySystem
                 var fixture = fixtures.Fixtures.First();
                 _physics.SetCollisionMask(leaping, fixture.Key, fixture.Value, fixture.Value.CollisionMask | collisionGroup);
             }
+
+            _fixtures.DestroyFixture(leaping, LeapSensorFixtureId, manager: fixtures);
         }
 
         RemCompDeferred<XenoLeapingComponent>(leaping);
+
+        var ev = new XenoLeapStoppedEvent();
+        RaiseLocalEvent(leaping, ref ev);
     }
 
     public void SetRange(Entity<XenoLeapComponent?> ent, int range)
@@ -843,9 +852,10 @@ public sealed class XenoLeapSystem : EntitySystem
         var leaping = EntityQueryEnumerator<XenoLeapingComponent>();
         while (leaping.MoveNext(out var uid, out var comp))
         {
-            if (time < comp.LeapEndTime)
+            if (!comp.Running || time < comp.LeapEndTime)
                 continue;
 
+            Log.Debug($"LeapStop Update tick {_timing.CurTick}");
             StopLeap((uid, comp));
         }
 
@@ -855,7 +865,7 @@ public sealed class XenoLeapSystem : EntitySystem
         var incapacitated = EntityQueryEnumerator<LeapIncapacitatedComponent>();
         while (incapacitated.MoveNext(out var uid, out var victim))
         {
-            if (victim.RecoverAt > time)
+            if (!victim.Running || victim.RecoverAt > time)
                 continue;
 
             RemCompDeferred<LeapIncapacitatedComponent>(uid);
