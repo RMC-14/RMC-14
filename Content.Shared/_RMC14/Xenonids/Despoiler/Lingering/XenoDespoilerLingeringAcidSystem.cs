@@ -1,5 +1,7 @@
+using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Random;
 using Robust.Shared.Spawners;
@@ -8,16 +10,16 @@ namespace Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 
 public sealed class XenoDespoilerLingeringAcidSystem : EntitySystem
 {
+    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
 
     private EntityQuery<MobStateComponent> _mobStateQuery;
-    private EntityQuery<XenoComponent> _xenoQuery;
 
     public override void Initialize()
     {
         _mobStateQuery = GetEntityQuery<MobStateComponent>();
-        _xenoQuery = GetEntityQuery<XenoComponent>();
 
         SubscribeLocalEvent<XenoDespoilerLingeringAcidComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<XenoDespoilerLingeringAcidComponent, StartCollideEvent>(OnCollide);
@@ -37,7 +39,10 @@ public sealed class XenoDespoilerLingeringAcidSystem : EntitySystem
             return;
 
         var target = args.OtherEntity;
-        if (!_mobStateQuery.HasComp(target) || _xenoQuery.HasComp(target))
+        if (!_mobStateQuery.TryComp(target, out var mobState) || _mobState.IsDead(target, mobState))
+            return;
+
+        if (_hive.FromSameHiveOrAlly(ent.Owner, target))
             return;
 
         var dmg = new DamageSpecifier(ent.Comp.CrossBurnDamage);
