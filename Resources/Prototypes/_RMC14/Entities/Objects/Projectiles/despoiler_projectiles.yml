@@ -98,10 +98,6 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: XenoDespoilerAcidSpray
-    damage:
-      types:
-        Heat: 30
-    stuns: true
     enhancesAcid: true
   - type: DamageOnCollide
     paralyze: 1
