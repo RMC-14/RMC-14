@@ -137,7 +137,7 @@
     anchored: true
   - type: Sprite
     layers:
-    - state: acid2
+    - state: acid2-strong
   - type: DamageOnCollide
     acidic: true
     damage:
