@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared._RMC14.ARES;
 using Content.Shared._RMC14.ARES.Logs;
 using Content.Shared._RMC14.CCVar;
@@ -20,7 +21,6 @@ using Robust.Shared.GameStates;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using System.Linq;
 
 namespace Content.Shared._RMC14.Chemistry;
 
@@ -42,7 +42,7 @@ public abstract class SharedRMCChemistrySystem : EntitySystem
 
     private readonly List<Entity<RMCChemicalDispenserComponent>> _dispensers = new();
     private static readonly EntProtoId<ARESLogTypeComponent> LogCat = "ARESTabMedicalLogs";
-    private List<string> _reagentWatchlist = RMCCVars.RMCReagentWatchList.DefaultValue.Split(",").ToList();
+    private HashSet<string> _reagentWatchlist = RMCCVars.RMCReagentWatchList.DefaultValue.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 
     public override void Initialize()
     {
@@ -309,16 +309,17 @@ public abstract class SharedRMCChemistrySystem : EntitySystem
             return;
 
         ChangeStorageEnergy(storage, storage.Comp.Energy - cost);
-        _solution.TryAddReagent(solutionEnt.Value, args.Reagent, ent.Comp.DispenseSetting);
-
-        foreach (string watchedReagent in _reagentWatchlist)
+        if (_solution.TryAddReagent(solutionEnt.Value, args.Reagent, ent.Comp.DispenseSetting))
         {
-            if (string.Equals(args.Reagent, watchedReagent))
+            foreach (string watchedReagent in _reagentWatchlist)
             {
-                var name = args.Reagent;
-                if (_rmcReagent.TryIndex(args.Reagent, out var rmcReagentProto))
-                    name = rmcReagentProto.LocalizedName;
-                _core.CreateARESLog(ent, LogCat, (string)$"{Name(args.Actor)} dispensed {dispense}u of {name}.");
+                if (string.Equals(args.Reagent, watchedReagent))
+                {
+                    var name = args.Reagent;
+                    if (_rmcReagent.TryIndex(args.Reagent, out var rmcReagentProto))
+                        name = rmcReagentProto.LocalizedName;
+                    _core.CreateARESLog(ent, LogCat, (string)$"{Name(args.Actor)} dispensed {dispense}u of {name}.");
+                }
             }
         }
     }
@@ -522,7 +523,7 @@ public abstract class SharedRMCChemistrySystem : EntitySystem
 
     private void OnReagentWatchListChange(string value, in CVarChangeInfo info)
     {
-        List<string> newWatchList = value.Split(",").ToList();
+        HashSet<string> newWatchList = value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToHashSet();
 
         _reagentWatchlist = newWatchList;
     }
