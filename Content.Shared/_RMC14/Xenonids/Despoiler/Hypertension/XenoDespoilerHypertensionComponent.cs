@@ -38,6 +38,9 @@ public sealed partial class XenoDespoilerHypertensionComponent : Component
     [DataField, AutoNetworkedField]
     public ProtoId<DamageTypePrototype> DamageType = "Heat";
 
+    [DataField, AutoNetworkedField]
+    public Color EmpoweredColor = Color.FromHex("#CF4040");
+
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan LastCombatAt;
 

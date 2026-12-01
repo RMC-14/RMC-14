@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Aura;
 using Content.Shared._RMC14.Xenonids.Despoiler.Hypertension;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Popups;
@@ -10,6 +11,7 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
 {
     [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
     [Dependency] private readonly XenoDespoilerHypertensionSystem _hyper = default!;
+    [Dependency] private readonly SharedAuraSystem _aura = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
@@ -86,8 +88,12 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
+        if (!TryComp(ent, out XenoDespoilerHypertensionComponent? hyper))
+            return false;
+
         ent.Comp.NextAbilityEmpowered = true;
         ent.Comp.EmpowerExpiresAt = _timing.CurTime + duration;
+        _aura.GiveAura(ent, hyper.EmpoweredColor, ent.Comp.EmpowerExpiresAt, 1);
         Dirty(ent);
 
         var ev = new XenoDespoilerEmpoweredEvent();
@@ -107,6 +113,9 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
 
         ent.Comp.NextAbilityEmpowered = false;
         Dirty(ent);
+
+        if (HasComp<AuraComponent>(ent))
+            RemCompDeferred<AuraComponent>(ent.Owner);
 
         var ev = new XenoDespoilerUnempoweredEvent();
         RaiseLocalEvent(ent, ref ev);
