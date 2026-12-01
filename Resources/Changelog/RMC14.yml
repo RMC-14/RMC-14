@@ -1,13 +1,4 @@
 ﻿Entries:
-- author: kleinerstation13
-  changes:
-  - message: Fixed TSEPA support synthetic survivor missing their HUD icon
-    type: Fix
-  - message: Fixed FORECON synth only knowing English
-    type: Fix
-  id: 3514
-  time: '2026-07-17T12:46:13.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10440
 - author: IceNoobXD
   changes:
   - message: Hybrisa Prospera (LV-759) has recived a whole map passover, adding numerous
@@ -4449,5 +4440,12 @@
   id: 4013
   time: '2026-12-01T01:23:29.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11184
+- author: kleinerstation13
+  changes:
+  - message: Added a CO Survivor variant on Trijent Dam for the SPP Airborne insert
+    type: Add
+  id: 4014
+  time: '2026-12-01T03:02:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10747
 Name: RMC14
 Order: -1
