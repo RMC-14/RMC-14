@@ -41,7 +41,7 @@
         RMCSkillEngineer: 2
         RMCSkillEndurance: 2
         RMCSkillFirearms: 1
-    - type: EquipSurvivorPreset
+    - type: EquipEntityPreset
       preset: RMCSurvivorPresetFreelancerOutfits
     - type: SquadArmorWearer
     - type: JobPrefix

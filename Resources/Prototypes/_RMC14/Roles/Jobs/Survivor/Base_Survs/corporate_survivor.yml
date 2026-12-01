@@ -103,3 +103,5 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorCorporate
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetCorporate
