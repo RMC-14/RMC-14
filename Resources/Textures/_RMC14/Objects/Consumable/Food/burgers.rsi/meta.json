@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/a47b72167f7a181776cc0d23282d1225e232b321/icons/obj/items/food/burgers.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "hamburger"
+    },
+    {
+      "name": "hburger"
+    },
+    {
+      "name": "burger"
+    },
+    {
+      "name": "hburger2"
+    },
+    {
+      "name": "xburger"
+    },
+    {
+      "name": "brainburger"
+    },
+    {
+      "name": "clownburger"
+    },
+    {
+      "name": "mimeburger"
+    },
+    {
+      "name": "fishburger"
+    },
+    {
+      "name": "tofuburger"
+    },
+    {
+      "name": "spellburger"
+    },
+    {
+      "name": "bigbiteburger"
+    },
+    {
+      "name": "superbiteburger"
+    },
+    {
+      "name": "ghostburger"
+    },
+    {
+      "name": "cheeseburger"
+    },
+    {
+      "name": "legacy_bay"
+    },
+    {
+      "name": "roburger"
+    },
+    {
+      "name": "jellyburger"
+    }
+  ]
+}

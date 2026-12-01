@@ -1,0 +1,373 @@
+
+- type: entity
+  abstract: true
+  parent: FoodInjectableBase
+  id: RMCFoodBurgerBase
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - meaty
+  - type: Food
+    transferAmount: 5
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/burgers.rsi
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 15
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 7
+        - ReagentId: Vitamin
+          Quantity: 3
+  - type: Item
+    sprite: _RMC14/Objects/Consumable/Food/burgers.rsi
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerPlain
+  name: plain burger
+  description: A boring, dry burger.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - meaty
+  - type: Sprite
+    state: hamburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 25
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: Protein
+          Quantity: 6
+        - ReagentId: Vitamin
+          Quantity: 3
+  - type: Tag
+    tags:
+    - Meat
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerBig
+  name: big bite burger
+  description: Forget the Big Mac. THIS is the future!
+  components:
+  - type: FlavorProfile
+    flavors: # What bun?
+    - meaty
+    - oily
+    - cheesy
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 45
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 18
+        - ReagentId: Protein
+          Quantity: 18
+        - ReagentId: Vitamin
+          Quantity: 6
+  - type: Sprite
+    state: bigbiteburger
+  - type: Tag
+    tags:
+    - Meat
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerBrain
+  name: brain burger
+  description: A strange looking burger. It looks almost sentient.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - meaty
+  - type: Sprite
+    state: brainburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 6
+        - ReagentId: Protein
+          Quantity: 6
+        - ReagentId: Vitamin
+          Quantity: 5
+  - type: Tag
+    tags:
+    - Meat
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerCheese
+  name: cheese burger
+  description: This noble burger stands proudly clad in golden cheese.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - meaty
+    - cheesy
+  - type: Sprite
+    state: cheeseburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 26
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 7
+        - ReagentId: Vitamin
+          Quantity: 7
+        - ReagentId: Protein
+          Quantity: 10
+  - type: Tag
+    tags:
+    - Meat
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerClown
+  name: clown burger
+  description: This tastes funny...
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - funny
+  - type: Sprite
+    state: clownburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: Protein
+          Quantity: 6
+        - ReagentId: Vitamin
+          Quantity: 6
+  - type: Tag
+    tags:
+    - Meat
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerCarp
+  name: fillet-o-carp burger
+  description: Almost like a carp is yelling somewhere... Give me back that fillet -o- carp, give me that carp.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - fishy
+  - type: Sprite
+    state: fishburger
+  - type: Tag
+    tags:
+    - Meat
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerGhost
+  name: ghost burger
+  description: Spooky! It doesn't look very filling.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - spooky
+  - type: Sprite
+    state: ghostburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 25
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 7
+        - ReagentId: Vitamin
+          Quantity: 12
+  - type: Tag
+    tags:
+    - ClothMade
+    - Meat
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerJelly
+  name: jelly burger
+  description: Culinary delight..?
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - jelly
+  - type: Sprite
+    state: jellyburger
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerMime
+  name: mime burger
+  description: Its taste defies language.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - nothing
+  - type: Sprite
+    state: mimeburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 25
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 6
+        - ReagentId: Protein
+          Quantity: 9
+        - ReagentId: Vitamin
+          Quantity: 4
+        - ReagentId: Nothing
+          Quantity: 1
+
+- type: entity
+  name: roburger
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerRobot
+  description: The lettuce is the only organic component. Beep.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - leafy
+    - metallic
+  - type: Sprite
+    state: roburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 15
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+        - ReagentId: SulfuricAcid
+          Quantity: 5
+  - type: Tag
+    tags:
+    - Meat
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerSpell
+  name: spell burger
+  description: This is absolutely Ei Nath.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - magical
+  - type: Sprite
+    state: spellburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: Protein
+          Quantity: 5
+        - ReagentId: Vitamin
+          Quantity: 10
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerSuper
+  name: super bite burger
+  description: This is a mountain of a burger. FOOD!
+  components:
+  - type: FlavorProfile
+    flavors: # What bun?
+    - meaty
+    - oily
+    - cheesy
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 90
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 44
+        - ReagentId: Vitamin
+          Quantity: 24
+        - ReagentId: TableSalt
+          Quantity: 5
+        - ReagentId: Blackpepper
+          Quantity: 5
+  - type: Sprite
+    state: superbiteburger
+  - type: Tag
+    tags:
+    - Meat
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerTofu
+  name: tofu burger
+  description: What... is that meat?
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - tofu
+  - type: Sprite
+    state: tofuburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 15
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 8
+        - ReagentId: Protein
+          Quantity: 3
+
+- type: entity
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerXeno
+  name: xenoburger
+  description: Smells caustic. Tastes like heresy.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - bun
+    - meaty
+    - acid
+  - type: Sprite
+    state: xburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 15
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 3
+        - ReagentId: Protein
+          Quantity: 6
+        - ReagentId: Vitamin
+          Quantity: 5
+  - type: Tag
+    tags:
+    - Meat
