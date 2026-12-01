@@ -126,9 +126,9 @@
     damage:
       types:
         Heat: 12
-      chainDamage:
-        types:
-          Heat: 4
+    chainDamage:
+      types:
+        Heat: 4
     acidComboDamage: null
     acidComboDamageChain: null
   - type: TimedDespawn
