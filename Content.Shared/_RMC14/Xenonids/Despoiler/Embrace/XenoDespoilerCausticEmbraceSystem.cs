@@ -113,12 +113,13 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
 
         _hit.Clear();
         _lookup.GetEntitiesInRange(xeno.Owner.ToCoordinates(), 1.5f, _hit);
+        bool hit = false;
         foreach (var ent in _hit)
         {
             if (!IsValidVictim(ent, xeno))
                 continue;
 
-            _audio.PlayPredicted(xeno.Comp.AcidDamageSound, xeno, xeno);
+            hit = true;
 
             var damage = _damageable.TryChangeDamage(ent, xeno.Comp.SplashDamage, origin: xeno, tool: xeno);
 
@@ -129,8 +130,8 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
             }
         }
 
-        if (!_timing.IsFirstTimePredicted)
-            return;
+        if (hit && _net.IsServer)
+            _audio.PlayEntity(xeno.Comp.AcidDamageSound, xeno, xeno);
 
         var xoroshiro = _rmcPseudoRandom.GetXoroshiro64S(xeno);
         for (var dx = -1; dx <= 1; dx++)
@@ -143,6 +144,10 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
                 var tile = center.Offset(new Vector2(dx, dy));
                 var telegraph = PredictedSpawnAtPosition(xeno.Comp.TelegraphProto, tile);
                 _hive.SetSameHive(xeno.Owner, telegraph);
+
+                // TODO RMC14 make stopleap stop mispredicting so bad
+                if (_net.IsClient)
+                    continue;
 
                 if (!_rmcPseudoRandom.Prob(ref xoroshiro, xeno.Comp.LingeringAcidChance))
                     continue;
