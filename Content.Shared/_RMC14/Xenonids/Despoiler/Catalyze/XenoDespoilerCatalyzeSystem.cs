@@ -32,10 +32,7 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
         if (!TryComp(ent, out XenoDespoilerHypertensionComponent? hyper))
             return;
 
-        if (!TryComp(args.Action, out XenoDespoilerCatalyzeActionComponent? action))
-            return;
-
-        if (!_hyper.TrySpendStacks((ent, hyper), action.HypertensionCost))
+        if (!_hyper.TrySpendStacks((ent, hyper), args.Action.HypertensionCost))
         {
             _popup.PopupClient(Loc.GetString("rmc-despoiler-no-hypertension"), ent, ent, PopupType.SmallCaution);
             return;
@@ -46,7 +43,7 @@ public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
 
         args.Handled = true;
 
-        Empower(ent.AsNullable(), action.BuffDuration);
+        Empower(ent.AsNullable(), args.Action.BuffDuration);
 
         _popup.PopupClient(Loc.GetString("rmc-despoiler-catalyze-active"), ent, ent);
     }

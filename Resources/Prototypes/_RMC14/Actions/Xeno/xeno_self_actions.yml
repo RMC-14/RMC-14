@@ -562,4 +562,3 @@
     useDelay: 20
   - type: InstantAction
     event: !type:XenoDespoilerCatalyzeActionEvent
-  - type: XenoDespoilerCatalyzeAction

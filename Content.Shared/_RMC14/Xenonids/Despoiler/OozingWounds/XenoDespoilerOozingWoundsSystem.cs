@@ -41,18 +41,15 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (!TryComp(args.Action, out XenoDespoilerOozingWoundsActionComponent? action))
-            return;
-
         if (!_rmcActions.TryUseAction(args))
             return;
 
         var empowered = _despoilerCatalyze.TakeEmpowerment(ent.Owner);
 
-        var severity = ComputeSeverity(ent, action);
-        var radius = action.BaseRadius + severity;
+        var severity = ComputeSeverity(ent, args);
+        var radius = args.BaseRadius + severity;
         var origin = Transform(ent).Coordinates;
-        var sprayProto = empowered ? action.AcidSprayEmpoweredProto : action.AcidSprayProto;
+        var sprayProto = empowered ? args.AcidSprayEmpoweredProto : args.AcidSprayProto;
         var now = _timing.CurTime;
 
         var pending = EnsureComp<XenoDespoilerOozingWoundsPendingComponent>(ent);
@@ -70,9 +67,9 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
 
                 var cheby = Math.Max(Math.Abs(dx), Math.Abs(dy));
                 var tile = origin.Offset(new Vector2(dx, dy)).SnapToGrid(EntityManager);
-                var spawnDelay = action.DistanceDelayPerTile * cheby;
+                var spawnDelay = args.DistanceDelayPerTile * cheby;
 
-                var telegraph = PredictedSpawnAtPosition(action.TelegraphProto, tile);
+                var telegraph = PredictedSpawnAtPosition(args.TelegraphProto, tile);
                 _hive.SetSameHive(ent.Owner, telegraph);
 
                 if (spawnDelay > TimeSpan.Zero)
@@ -83,19 +80,19 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
                     SpawnAt = now + spawnDelay,
                     Tile = GetNetCoordinates(tile),
                     SprayProto = sprayProto,
-                    PuddleProto = action.LingeringAcidProto,
-                    PuddleChance = action.LingeringAcidChance,
+                    PuddleProto = args.LingeringAcidProto,
+                    PuddleChance = args.LingeringAcidChance,
                 });
             }
         }
 
-        if (action.CastSound is { } sound)
+        if (args.CastSound is { } sound)
             _audio.PlayPredicted(sound, ent, ent);
 
         args.Handled = true;
     }
 
-    private int ComputeSeverity(EntityUid uid, XenoDespoilerOozingWoundsActionComponent action)
+    private int ComputeSeverity(EntityUid uid, XenoDespoilerOozingWoundsActionEvent action)
     {
         if (!TryComp(uid, out DamageableComponent? dmg))
             return 0;

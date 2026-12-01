@@ -53,7 +53,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
 
     private void OnAction(Entity<XenoDespoilerBarrageComponent> ent, ref XenoDespoilerAcidBarrageActionEvent args)
     {
-        if (args.Handled || !HasComp<XenoDespoilerAcidBarrageActionComponent>(args.Action))
+        if (args.Handled)
             return;
 
         if (_armedQuery.HasComp(ent))
@@ -142,13 +142,12 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
 
     private bool TryGetBarrageAction(EntityUid xeno,
         out Entity<ActionComponent> actionEnt,
-        [NotNullWhen(true)] out XenoDespoilerAcidBarrageActionComponent? action)
+        [NotNullWhen(true)] out XenoDespoilerAcidBarrageActionEvent? action)
     {
-        foreach (var entry in _rmcActions.GetActionsWithEvent<XenoDespoilerAcidBarrageActionEvent>(xeno))
+        foreach (var entry in _actions.GetActions(xeno))
         {
-            if (!TryComp(entry.Owner, out XenoDespoilerAcidBarrageActionComponent? barrage))
+            if (_actions.GetEvent(entry) is not XenoDespoilerAcidBarrageActionEvent { } barrage)
                 continue;
-
             actionEnt = entry;
             action = barrage;
             return true;
@@ -160,7 +159,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
     }
 
     private void FireVolley(Entity<XenoDespoilerChargingBarrageComponent> ent,
-        XenoDespoilerAcidBarrageActionComponent action,
+        XenoDespoilerAcidBarrageActionEvent action,
         EntityCoordinates target)
     {
         var heldFor = _timing.CurTime - ent.Comp.StartedAt;

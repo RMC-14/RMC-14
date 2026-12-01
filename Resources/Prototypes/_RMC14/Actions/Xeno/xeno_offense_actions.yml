@@ -1864,7 +1864,6 @@
       state: acid_barrage
   - type: InstantAction
     event: !type:XenoDespoilerAcidBarrageActionEvent
-  - type: XenoDespoilerAcidBarrageAction
   - type: XenoActionPlasma
     cost: 100
 
@@ -1897,7 +1896,6 @@
     useDelay: 25
   - type: InstantAction
     event: !type:XenoDespoilerOozingWoundsActionEvent
-  - type: XenoDespoilerOozingWoundsAction
   - type: XenoActionPlasma
     cost: 100
 
