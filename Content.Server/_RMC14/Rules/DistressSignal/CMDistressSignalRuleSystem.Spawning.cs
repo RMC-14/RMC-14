@@ -109,6 +109,7 @@ public sealed partial class CMDistressSignalRuleSystem
 
                 marineCount += 1;
                 marineTotalRoleWeight += proto.RoleWeight;
+                break;
             }
         }
 
