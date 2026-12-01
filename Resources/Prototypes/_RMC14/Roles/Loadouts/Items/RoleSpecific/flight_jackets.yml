@@ -1,0 +1,53 @@
+# Flight Crew
+
+- type: loadout
+  id: RMCCoatBomberKhaki
+  cost: 4
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:TotalJobsTimeRequirement
+      group: CMJobsDropship
+      time: 180000 # 50 hours
+  storage:
+    back:
+    - RMCCoatBomberKhaki
+
+- type: loadout
+  id: RMCCoatBomberGrey
+  cost: 4
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:TotalJobsTimeRequirement
+      group: CMJobsDropship
+      time: 180000 # 50 hours
+  storage:
+    back:
+    - RMCCoatBomberGrey
+
+- type: loadout
+  id: RMCCoatBomber
+  cost: 4
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:TotalJobsTimeRequirement
+      group: CMJobsDropship
+      time: 432000 # 120 hrs
+  storage:
+    back:
+    - RMCCoatBomber
+
+- type: loadout
+  id: RMCCoatBomberBlack
+  cost: 4
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:TotalJobsTimeRequirement
+      group: CMJobsDropship
+      time: 432000 # 120 hrs
+  storage:
+    back:
+    - RMCCoatBomberBlack
