@@ -253,8 +253,7 @@ public sealed class DrinkSystem : SharedDrinkSystem
         _forensics.TransferDna(entity, args.Target.Value);
 
         //RMC14
-        if (TryComp<ActorComponent>(args.User, out var actor))
-            args.Repeat = !forceDrink && solution.Volume > 0 && _netConfig.GetClientCVar(actor.PlayerSession.Channel, RMCCVars.RMCRepeatingFoodDoAfter);
-        //RMC14
+        args.Repeat = !forceDrink && solution.Volume > 0 &&
+        (TryComp<ActorComponent>(args.User, out var actor) ? _netConfig.GetClientCVar(actor.PlayerSession.Channel, RMCCVars.RMCRepeatingFoodDoAfter) : true);
     }
 }

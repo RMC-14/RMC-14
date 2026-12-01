@@ -303,9 +303,8 @@ public sealed class FoodSystem : EntitySystem
         }
 
         //RMC14
-        if (TryComp<ActorComponent>(args.User, out var actor))
-            args.Repeat = !forceFeed && _netConfig.GetClientCVar(actor.PlayerSession.Channel,RMCCVars.RMCRepeatingFoodDoAfter);
-        //RMC14
+        args.Repeat = !forceFeed &&
+        (TryComp<ActorComponent>(args.User, out var actor) ? _netConfig.GetClientCVar(actor.PlayerSession.Channel, RMCCVars.RMCRepeatingFoodDoAfter) : true);
 
         if (TryComp<StackComponent>(entity, out var stack))
         {
