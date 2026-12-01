@@ -3882,7 +3882,7 @@
   id: 3954
   time: '2026-11-24T06:31:11.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/8290
-- author: Arykh
+- author: Arykh, DrSmugleaf
   changes:
   - message: 'Added the following chemical properties for a future medical update:
       cardiotoxic, hemolytic, hemorrhaging, hemositic, hepatotoxic, hypermetabolic,
@@ -4447,5 +4447,19 @@
   id: 4011
   time: '2026-12-01T01:23:29.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11317
+- author: GrigoriyGalintano, to4no_fix
+  changes:
+  - message: Added a new ghost target window with grouped targets, search, status information, and follower counts.
+    type: Fix
+  id: 4012
+  time: '2026-12-01T01:23:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10602
+- author: NikidodikYT, TheFairyKings, DrSmugleaf
+  changes:
+  - message: Added the Despoiler, a new Tier 3 xeno that evolves from Spitter. Sprites by TheFairyKings.
+    type: Add
+  id: 4013
+  time: '2026-12-01T01:23:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11184
 Name: RMC14
 Order: -1
