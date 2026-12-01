@@ -43,9 +43,7 @@ using Content.Shared._RMC14.Xenonids.Flurry;
 using System.Linq;
 using System.Numerics;
 using Content.Shared._RMC14.Xenonids.Leap;
-using Content.Shared._RMC14.Xenonids.Headbite;
 using Content.Shared._RMC14.Xenonids.Headbutt;
-using Content.Shared._RMC14.Xenonids.Crest;
 using Content.Shared._RMC14.Xenonids.Charge;
 
 namespace Content.Client._RMC14.Xenonids.Targeting;
@@ -120,8 +118,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly EntityQuery<XenoFlurryComponent> _flurryQ;
     private readonly EntityQuery<XenoLeapComponent> _leapQ;
     private readonly EntityQuery<XenoChargeComponent> _chargeQ;
-    private readonly EntityQuery<XenoHeadbuttComponent> _headbuttQ;
-    private readonly EntityQuery<XenoCrestComponent> _crestQ;
     private readonly EntityQuery<TransformComponent> _xformQ;
 
     private Box2Rotated? _lastWorldBounds;
@@ -168,8 +164,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _flurryQ = ents.GetEntityQuery<XenoFlurryComponent>();
         _leapQ = ents.GetEntityQuery<XenoLeapComponent>();
         _chargeQ = ents.GetEntityQuery<XenoChargeComponent>();
-        _headbuttQ = ents.GetEntityQuery<XenoHeadbuttComponent>();
-        _crestQ = ents.GetEntityQuery<XenoCrestComponent>();
         _xformQ = ents.GetEntityQuery<TransformComponent>();
     }
 
@@ -770,19 +764,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     {
         var color = ChargeOutlineColor.WithAlpha(OutlineAlpha);
         DrawBorderFromCircleRadius(args, xform.Coordinates.Position, charge.Range, color);
-    }
-
-    private void DrawHeadbutt(
-    in OverlayDrawArgs args,
-    EntityUid player,
-    TransformComponent xform,
-    MapCoordinates originMap,
-    MapCoordinates mousePos,
-    XenoHeadbuttComponent headbutt)
-    {
-        var color = HeadbuttOutlineColor.WithAlpha(OutlineAlpha);
-        var range = _crestQ.TryComp(player, out var crest) && crest.Lowered ? 1.5f : headbutt.Range;
-        DrawBorderFromCircleRadius(args, xform.Coordinates.Position, range, color);
     }
 
     private void DrawLinePreview(

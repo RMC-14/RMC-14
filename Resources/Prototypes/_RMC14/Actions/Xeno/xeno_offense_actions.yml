@@ -883,7 +883,7 @@
       state: ready_charge
     useDelay: 14
   - type: TargetAction
-    range: 7
+    range: 15
     checkCanAccess: false
   - type: WorldTargetAction
     event: !type:XenoChargeActionEvent
