@@ -6,7 +6,7 @@
   - type: WallMount
     arc: 360
   - type: Sprite
-    drawdepth: WallMountedItems    
+    drawdepth: WallMountedItems
     sprite: _RMC14/Structures/Wallmounts/posters.rsi
     snapCardinals: true
   - type: Destructible
@@ -125,8 +125,8 @@
 - type: entity
   parent: CMPosterBase
   id: CMPosterSilicon2
-  name: "Silicon"
-  description: "Hey, Silicons! That's a blast from the past. They got bought out by We-Ya around the time one of their space stations de-orbited and fell into a planet's gravity well after a systems failure."
+  name: "Novaris Industries"
+  description: "Hey, Novaris! These guys might not always be the most elegant company on the market, but they've got themselves a rep for decent-ish quality tech and consumer goods at cheap prices, and state-of-the-art AI at astounding prices."
   components:
   - type: Sprite
     state: android
@@ -143,8 +143,8 @@
 - type: entity
   parent: CMPosterBase
   id: CMPosterSilicon
-  name: "YOU ALWAYS KNOW A SILICON."
-  description: "YOU ALWAYS KNOW A SILICON. YOU ALWAYS KNOW A SILICON. YOU ALWAYS KNOW A SILICON. YOU ALWAYS KNOW A SILICON. YOU ALWAYS KNOW A SILICON."
+  name: "YOU ALWAYS KNOW AN AVERAGE JOE."
+  description: "YOU ALWAYS KNOW AN AVERAGE JOE. YOU ALWAYS KNOW AN AVERAGE JOE. YOU ALWAYS KNOW AN AVERAGE JOE. YOU ALWAYS KNOW AN AVERAGE JOE. YOU ALWAYS KNOW AN AVERAGE JOE."
   components:
   - type: Sprite
     state: silicon
