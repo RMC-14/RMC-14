@@ -140,6 +140,8 @@
     - state: acid2-strong
   - type: DamageOnCollide
     acidic: true
+    acidComboDamage: null
+    acidComboDamageChain: null
     damage:
       types:
         Heat: 30
