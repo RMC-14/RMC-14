@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Damage;
 using Content.Shared.Alert;
 using Content.Shared.Damage;
@@ -8,6 +9,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Events;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Rejuvenate;
+using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -19,12 +21,21 @@ namespace Content.Shared._RMC14.Medical.Pain;
 
 public sealed partial class PainSystem : EntitySystem
 {
+    [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly AlertsSystem _alerts = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
+
+    /// <summary>
+    /// Toggle for the pain system as a whole. Set by the <see cref="RMCCVars.RMCPainEnabled"/> CVar.<br/>
+    /// If <see langword="false"/>, the system will reset the fields of all existing <see cref="PainComponent"/>s
+    /// and stop processing any future changes unless re-enabled.
+    /// </summary>
+    /// <seealso cref="SetPainEnabled(bool)"/>
+    public bool PainEnabled { get; private set; }
 
     public override void Initialize()
     {
@@ -34,6 +45,8 @@ public sealed partial class PainSystem : EntitySystem
         SubscribeLocalEvent<PainComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<PainComponent, BeforeAlertSeverityCheckEvent>(OnAlertSeverityCheck);
         SubscribeLocalEvent<PainComponent, RejuvenateEvent>(OnRejuvenate);
+
+        Subs.CVar(_config, RMCCVars.RMCPainEnabled, SetPainEnabled);
     }
 
     /// <summary>
@@ -42,6 +55,8 @@ public sealed partial class PainSystem : EntitySystem
     /// </summary>
     public void AddPainModifier(Entity<PainComponent?> ent, PainModifier mod)
     {
+        if (!PainEnabled)
+            return;
         if (!Resolve(ent, ref ent.Comp, false))
             return;
 
@@ -109,6 +124,29 @@ public sealed partial class PainSystem : EntitySystem
             $"Assert failed for {ToPrettyString(ent)}: {nameof(PainComponent)}.{nameof(PainComponent.PainLevels)} entries must be written in order of their `Threshold`s. (Low -> High)");
     }
 
+    private void SetPainEnabled(bool painEnabled)
+    {
+        PainEnabled = painEnabled;
+
+        // If it's being disabled, remove any existing pain from everyone so that it doesn't linger.
+        if (!painEnabled)
+        {
+            var query = EntityQueryEnumerator<PainComponent>();
+            while (query.MoveNext(out var uid, out var pain))
+            {
+                ResetPainFields((uid, pain));
+            }
+        }
+    }
+
+    private void ResetPainFields(Entity<PainComponent> ent)
+    {
+        SetPerceivedPain(ent, 0);
+        SetCurrentPainLevelIdx(ent, 0);
+        ent.Comp.PainModifiers.Clear();
+        DirtyField(ent, ent.Comp, nameof(PainComponent.PainModifiers));
+    }
+
     /// <summary>
     /// Used to force an update of the client-side damage overlay if the server overrides the client's component state with different values,<br/>
     /// specifically the <see cref="PainComponent.PerceivedPain"/> and <see cref="PainComponent.CurrentPainLevelIdx"/> datafields.
@@ -140,14 +178,13 @@ public sealed partial class PainSystem : EntitySystem
 
     private void OnRejuvenate(Entity<PainComponent> ent, ref RejuvenateEvent args)
     {
-        SetPerceivedPain(ent, 0);
-        SetCurrentPainLevelIdx(ent, 0);
-        ent.Comp.PainModifiers.Clear();
-        DirtyField(ent, ent.Comp, nameof(PainComponent.PainModifiers));
+        ResetPainFields(ent);
     }
 
     private void OnAlertSeverityCheck(Entity<PainComponent> ent, ref BeforeAlertSeverityCheckEvent args)
     {
+        if (!PainEnabled)
+            return;
         if (args.CurrentAlert == ent.Comp.Alert)
         {
             args.Severity = Math.Min((short)ent.Comp.CurrentPainLevelIdx, _alerts.GetMaxSeverity(ent.Comp.Alert));
@@ -184,16 +221,16 @@ public sealed partial class PainSystem : EntitySystem
 
     private void OnMobStateChanged(Entity<PainComponent> ent, ref MobStateChangedEvent args)
     {
+        if (!PainEnabled)
+            return;
+
         // Going from *not* dead to dead.
         if (args.NewMobState == MobState.Dead)
         {
             // Clear out all of their (relevant) `PainComponent` vars, just for the sake of preventing weird edge case behaviour while they're dead.
             // (shouldn't be feeling pain anyway if you're dead)
             // If the user gets revived then they all get set back to normal below.
-            SetPerceivedPain(ent, 0);
-            SetCurrentPainLevelIdx(ent, 0);
-            ent.Comp.PainModifiers.Clear();
-            DirtyField(ent, ent.Comp, nameof(PainComponent.PainModifiers));
+            ResetPainFields(ent);
         }
         // Going from dead to *not* dead.
         else if (args.OldMobState == MobState.Dead)
@@ -301,6 +338,11 @@ public sealed partial class PainSystem : EntitySystem
             // (expire timings get messy on client due to the `EntityEffect` problem mentioned below, so server only here)
             if (_net.IsServer && pain.PainModifiers.RemoveAll(mod => time > mod.ExpireAt) != 0)
                 DirtyField(uid, pain, nameof(PainComponent.PainModifiers));
+
+            // If the pain system is disabled by CVAR, stop here.
+            // The stuff above can run regardless since it's just clearing expired modifiers.
+            if (!PainEnabled)
+                return;
 
             // Update the pain felt by the player.
             var uidEntity = new Entity<PainComponent>(uid, pain);

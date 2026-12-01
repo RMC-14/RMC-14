@@ -23,6 +23,7 @@ public sealed class DamageOverlayUiController : UIController
     [Dependency] private readonly IPlayerManager _playerManager = default!;
 
     [UISystemDependency] private readonly MobThresholdSystem _mobThresholdSystem = default!;
+    [UISystemDependency] private readonly PainSystem _painSystem = default!; // RMC14
     private Overlays.DamageOverlay _overlay = default!;
 
     public override void Initialize()
@@ -112,7 +113,7 @@ public sealed class DamageOverlayUiController : UIController
                 _overlay.PainLevel = 0;
 
                 // RMC14 Start
-                if (EntityManager.TryGetComponent<PainComponent>(entity, out var painComp))
+                if (_painSystem.PainEnabled && EntityManager.TryGetComponent<PainComponent>(entity, out var painComp))
                 {
                     // Clamp the value between the currently active level's threshold and the next level's threshold, so that the pain overlay
                     // updates per-level rather that independently of it by just using `PerceivedPain`.
