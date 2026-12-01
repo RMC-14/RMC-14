@@ -10,7 +10,7 @@
   parent: ActionXenoBase
   id: RMCActionXenoDespoilerAcidBarrage
   name: Acid Barrage (100)
-  description: "Activate to arm - the icon lights up green. Hold LMB to charge the volley: the longer you hold, the more projectiles. Release LMB to fire at the cursor."
+  description: "Activate to arm - the icon lights up green. Hold LMB to charge the volley: the longer you hold, the more projectiles. Release LMB to fire at the cursor. [color=red]This cannot hit anyone within a 3.5 tile range![/color]"
   components:
   - type: Action
     icon:
