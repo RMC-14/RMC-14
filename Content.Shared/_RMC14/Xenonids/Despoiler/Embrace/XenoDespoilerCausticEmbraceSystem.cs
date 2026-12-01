@@ -1,7 +1,6 @@
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Random;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
-using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
@@ -36,15 +35,12 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
     [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly INetManager _net = default!;
-
-    private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
 
     private readonly HashSet<Entity<MobStateComponent>> _hit = new();
 
     public override void Initialize()
     {
-        _lingeringQuery = GetEntityQuery<XenoDespoilerLingeringAcidComponent>();
         _userAcidedQuery = GetEntityQuery<UserAcidedComponent>();
 
         SubscribeLocalEvent<XenoDespoilerCausticEmbraceComponent, XenoLeapStoppedEvent>(OnLeapStopped);
@@ -130,8 +126,8 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
             }
         }
 
-        if (hit && _net.IsServer)
-            _audio.PlayEntity(xeno.Comp.AcidDamageSound, xeno, xeno);
+        if (hit)
+            _audio.PlayPredicted(xeno.Comp.AcidDamageSound, xeno, xeno);
 
         var xoroshiro = _rmcPseudoRandom.GetXoroshiro64S(xeno);
         for (var dx = -1; dx <= 1; dx++)
@@ -145,21 +141,11 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
                 var telegraph = PredictedSpawnAtPosition(xeno.Comp.TelegraphProto, tile);
                 _hive.SetSameHive(xeno.Owner, telegraph);
 
-                // TODO RMC14 make stopleap stop mispredicting so bad
-                if (_net.IsClient)
-                    continue;
-
                 if (!_rmcPseudoRandom.Prob(ref xoroshiro, xeno.Comp.LingeringAcidChance))
                     continue;
 
                 var puddle = PredictedSpawnAtPosition(xeno.Comp.LingeringAcidProto, tile);
                 _hive.SetSameHive(xeno.Owner, puddle);
-
-                if (!_lingeringQuery.TryComp(puddle, out var puddleComp))
-                    continue;
-
-                puddleComp.Caster = xeno;
-                Dirty(puddle, puddleComp);
             }
         }
     }

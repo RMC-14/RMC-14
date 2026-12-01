@@ -1,10 +1,10 @@
-using System.Numerics;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.OnCollide;
+using Content.Shared._RMC14.Random;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
-using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Despoiler.Spray;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Spray;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Systems;
@@ -12,6 +12,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Random;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
+using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.OozingWounds;
 
@@ -25,14 +26,13 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedOnCollideSystem _collide = default!;
+    [Dependency] private readonly RMCPseudoRandomSystem _rmcPseudoRandom = default!;
 
     private EntityQuery<XenoDespoilerAcidSprayComponent> _sprayQuery;
-    private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
 
     public override void Initialize()
     {
         _sprayQuery = GetEntityQuery<XenoDespoilerAcidSprayComponent>();
-        _lingeringQuery = GetEntityQuery<XenoDespoilerLingeringAcidComponent>();
 
         SubscribeLocalEvent<XenoOozingWoundsComponent, XenoDespoilerOozingWoundsActionEvent>(OnUse);
     }
@@ -116,6 +116,7 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
         var query = EntityQueryEnumerator<XenoDespoilerOozingWoundsPendingComponent>();
         while (query.MoveNext(out var caster, out var pending))
         {
+            var xoroshiro = _rmcPseudoRandom.GetXoroshiro64S(caster);
             pending.Chain ??= _collide.SpawnChain();
             for (var i = pending.Pending.Count - 1; i >= 0; i--)
             {
@@ -134,6 +135,9 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
 
                 var spray = PredictedSpawnAtPosition(entry.SprayProto, coords);
                 _hive.SetSameHive(caster, spray);
+                var splatter = EnsureComp<XenoAcidSplatterComponent>(spray);
+                splatter.Xeno = caster;
+                Dirty(spawned, splatter);
                 _collide.SetChain(spray, pending.Chain.Value);
 
                 if (_sprayQuery.TryComp(spray, out var sprayComp))
@@ -142,16 +146,11 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
                     Dirty(spray, sprayComp);
                 }
 
-                if (!_random.Prob(entry.PuddleChance))
+                if (!_rmcPseudoRandom.Prob(ref xoroshiro, entry.PuddleChance))
                     continue;
 
                 var puddle = PredictedSpawnAtPosition(entry.PuddleProto, coords);
                 _hive.SetSameHive(caster, puddle);
-                if (!_lingeringQuery.TryComp(puddle, out var puddleComp))
-                    continue;
-
-                puddleComp.Caster = caster;
-                Dirty(puddle, puddleComp);
             }
 
             if (pending.Pending.Count == 0)

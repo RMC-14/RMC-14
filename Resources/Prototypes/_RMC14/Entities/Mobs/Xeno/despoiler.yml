@@ -28,26 +28,6 @@
     - map: [ "enum.RMCShieldVisuals.Base" ]
       sprite: _RMC14/Effects/xeno_shields.rsi
       visible: false
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeCircle
-          radius: 0.35
-        density: 200
-        mask:
-        - MobMask
-        - BarbedBarricade
-        - BarricadeImpassable
-        layer:
-        - MobLayer
-      fix2:
-        shape:
-          !type:PhysShapeCircle
-          radius: 0.45
-        density: 200
-        layer:
-        - BulletImpassable
   - type: MobState
     allowedStates:
     - Alive

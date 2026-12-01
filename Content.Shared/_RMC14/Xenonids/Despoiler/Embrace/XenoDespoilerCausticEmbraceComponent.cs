@@ -1,4 +1,3 @@
-using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
@@ -44,7 +43,7 @@ public sealed partial class XenoDespoilerCausticEmbraceComponent : Component
     public EntProtoId<TimedDespawnComponent> TelegraphProto = "RMCEffectDespoilerCausticTelegraph";
 
     [DataField, AutoNetworkedField]
-    public EntProtoId<XenoDespoilerLingeringAcidComponent> LingeringAcidProto = "RMCEffectDespoilerLingeringAcid";
+    public EntProtoId LingeringAcidProto = "RMCEffectDespoilerLingeringAcid";
 
     [DataField, AutoNetworkedField]
     public ProtoId<EmotePrototype> Emote = "XenoRoar";

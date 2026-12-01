@@ -1,5 +1,4 @@
 using Content.Shared._RMC14.Map;
-using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
@@ -19,15 +18,12 @@ public sealed class XenoDespoilerAcidBarrageProjectileSystem : EntitySystem
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly RMCMapSystem _rmcMap = default!;
     [Dependency] private readonly XenoSpitSystem _spit = default!;
-
-    private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
 
     private readonly HashSet<Entity<MobStateComponent>> _mobsNearby = new();
 
     public override void Initialize()
     {
-        _lingeringQuery = GetEntityQuery<XenoDespoilerLingeringAcidComponent>();
         _userAcidedQuery = GetEntityQuery<UserAcidedComponent>();
 
         SubscribeLocalEvent<XenoDespoilerAcidBarrageProjectileComponent, ProjectileHitEvent>(OnHit);
@@ -86,11 +82,5 @@ public sealed class XenoDespoilerAcidBarrageProjectileSystem : EntitySystem
             return;
 
         _hive.SetSameHive(shooter, puddle);
-
-        if (!_lingeringQuery.TryComp(puddle, out var puddleComp))
-            return;
-
-        puddleComp.Caster = shooter;
-        Dirty(puddle, puddleComp);
     }
 }
