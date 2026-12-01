@@ -746,6 +746,15 @@ public sealed class XenoLeapSystem : EntitySystem
         RemCompDeferred<XenoLeapingComponent>(leaping);
     }
 
+    public void SetRange(Entity<XenoLeapComponent?> ent, int range)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        ent.Comp.Range = range;
+        Dirty(ent);
+    }
+
     public override void Update(float frameTime)
     {
         var time = _timing.CurTime;

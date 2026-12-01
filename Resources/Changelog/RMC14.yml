@@ -1,35 +1,4 @@
 ﻿Entries:
-- author: BarteG44
-  changes:
-  - message: Added wheels to chances claim
-    type: Add
-  id: 3508
-  time: '2026-07-13T19:46:41.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10257
-- author: BarteG44
-  changes:
-  - message: Added a van to the Rocinante insert
-    type: Add
-  id: 3509
-  time: '2026-07-13T19:47:03.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10255
-- author: BarteG44
-  changes:
-  - message: Added a van to lv624
-    type: Add
-  id: 3510
-  time: '2026-07-13T19:45:18.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10261
-- author: MidZik
-  changes:
-  - message: Xenos now rest when they disconnect or ghost.
-    type: Add
-  - message: Defenders now unfortify and raise their crest when they disconnect or
-      ghost (after which they rest).
-    type: Add
-  id: 3511
-  time: '2026-07-16T21:05:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9938
 - author: carccborg
   changes:
   - message: Vehicle Crewmen and Provost Inspectors now have watches in their loadouts
@@ -3913,7 +3882,7 @@
   id: 3954
   time: '2026-11-24T06:31:11.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/8290
-- author: Arykh
+- author: Arykh, DrSmugleaf
   changes:
   - message: 'Added the following chemical properties for a future medical update:
       cardiotoxic, hemolytic, hemorrhaging, hemositic, hepatotoxic, hypermetabolic,
@@ -4406,5 +4375,91 @@
   id: 4007
   time: '2026-11-30T21:14:34.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11304
+- author: noctyrnal
+  changes:
+  - message: Changed the sprites for the round start invincible resin
+    type: Tweak
+  id: 4008
+  time: '2026-11-30T21:57:30.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11310
+- author: ShepardToTheStars
+  changes:
+  - message: Intel documents and items now properly spawn inside filing cabinets instead
+      of outside.
+    type: Fix
+  id: 4009
+  time: '2026-11-30T22:02:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11306
+- author: Vixting
+  changes:
+  - message: New tacmap design
+    type: Add
+  - message: Each squad now has its own layer on the tacmap, these can be drawn on,
+      labels, ect. Will be separated for each squad. Current squad being overwatched
+      can be drawn for, ground side operations console can select individual layers
+      to drawn on. Updating a layer other than global marine layer will have no cooldown
+      but will not update blip locations.
+    type: Add
+  - message: Tacmap replay system, at the end of the round you can access this replay
+      system to view a replay of the round.
+    type: Add
+  - message: You can now click on a blip whilst overwatching to overwatch that marine.
+    type: Add
+  - message: Xenos can spectate sisters by clicking on their blip provided the tacmap
+      is live (queen in ovi), queen can do this whenever she wants.
+    type: Add
+  - message: Hovering over a blip will now display what it is
+    type: Add
+  - message: Focus mode, which will hide all UI other than the map itself whilst the
+      cursor is not on the tacmap.
+    type: Add
+  - message: Eraser tool, can erase drawn lines.
+    type: Add
+  - message: Square tool, drawn squares.
+    type: Add
+  - message: Labels & map labels are now shown together by default.
+    type: Add
+  - message: Overlays - show radius of weedkiller & corresponding roof levels.
+    type: Add
+  - message: Are name is now displayed of where you hove over on the tacmap.
+    type: Add
+  - message: Right click context menu. Can place down mortar markers to show mortar
+      radius.
+    type: Add
+  - message: Visibility layers can be toggled.
+    type: Add
+  - message: Marine tacmap can be granted using the identification console.
+    type: Add
+  - message: Senior command headsets now provide a live tacmap.
+    type: Add
+  - message: Can now change color with map popped out.
+    type: Fix
+  - message: tacmap access is now based on your headset
+    type: Tweak
+  id: 4010
+  time: '2026-11-30T22:23:45.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9194
+- author: GNUtopia
+  changes:
+  - message: Advanced and Type 71-F integrated UBFs now fire the same flame irrespective
+      of fuel.
+    type: Fix
+  id: 4011
+  time: '2026-12-01T01:23:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11317
+- author: GrigoriyGalintano, to4no_fix
+  changes:
+  - message: Added a new ghost target window with grouped targets, search, status information, and follower counts.
+    type: Fix
+  id: 4012
+  time: '2026-12-01T01:23:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10602
+- author: NikidodikYT, TheFairyKings, DrSmugleaf
+  changes:
+  - message: Added the Despoiler, a new Tier 3 xeno that evolves from Spitter. Sprites by TheFairyKings.
+    type: Add
+  id: 4013
+  time: '2026-12-01T01:23:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11184
 Name: RMC14
 Order: -1

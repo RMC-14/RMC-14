@@ -923,6 +923,9 @@ public sealed class RMCGhostTargetSystem : EntitySystem
             ? (icon.Icon, icon.Background)
             : (null, null);
 
+        if (icon != null && _squad.TryGetMemberSquad(uid, out var squad) && squad.Comp.MinimapBackground is { } background)
+            tactical.Background = background;
+
         if (!HasComp<MarineComponent>(uid))
             return tactical;
 

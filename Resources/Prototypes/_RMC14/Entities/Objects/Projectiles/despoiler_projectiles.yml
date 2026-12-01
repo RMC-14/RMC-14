@@ -1,0 +1,140 @@
+- type: entity
+  parent: XenoBaseProjectile
+  id: RMCProjectileDespoilerAcidShot
+  name: acid shot
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
+    drawdepth: Effects
+    layers:
+    - state: xeno_acid_lingering
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Heat: 20
+        Piercing: 0
+    deleteOnCollide: true
+  - type: RMCProjectileAccuracy
+    accuracy: 75
+    minimumRange: 3.5
+  - type: XenoDespoilerAcidBarrageProjectile
+  - type: ProjectileMaxRange
+    max: 7
+  - type: DeleteOnFixedDistanceStop
+
+- type: entity
+  id: RMCEffectDespoilerLingeringAcid
+  name: lingering acid
+  description: A bubbling pool of corrosive acid.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
+    state: puddle
+    drawdepth: BelowMobs
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        hard: false
+        layer:
+        - SlipLayer
+        mask:
+        - MobMask
+  - type: ResinSlowdownModifier # Equal to weak resin
+    outsiderSpeedModifier: 0.338
+    outsiderSpeedModifierArmor: 0.4856
+  - type: XenoDespoilerLingeringAcid
+
+- type: entity
+  parent: XenoAcidSprayWeak
+  id: RMCEffectDespoilerAcidSpray
+  name: acid spray
+  description: A hissing burst of acid.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    drawdepth: BelowMobs
+    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
+    layers:
+    - state: puddle
+  - type: DamageOnCollide
+    acidic: true
+    acidComboParalyze: 2
+    damage:
+      types:
+        Heat: 30
+  - type: XenoDespoilerAcidSpray
+  - type: TimedDespawn
+    lifetime: 2
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        hard: false
+        layer:
+        - SlipLayer
+        mask:
+        - MobMask
+
+- type: entity
+  parent: RMCEffectDespoilerAcidSpray
+  id: RMCEffectDespoilerAcidSprayEmpowered
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoDespoilerAcidSpray
+    enhancesAcid: true
+  - type: DamageOnCollide
+    paralyze: 1
+
+- type: entity
+  parent: RMCEffectXenoTelegraphGreen
+  id: RMCEffectDespoilerCausticTelegraph
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.25
+  - type: Sprite
+    color: "#799657"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphGreen
+  id: RMCEffectDespoilerOozingTelegraph
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.4
+  - type: Sprite
+    color: "#c4a23d"
+
+- type: entity
+  id: RMCEffectDespoilerCatalyze
+  name: hypertension burst
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: Sprite
+    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_catalyze.rsi
+    state: bubbles
+    drawdepth: BelowMobs
+    noRot: true
+  - type: TimedDespawn
+    lifetime: 10

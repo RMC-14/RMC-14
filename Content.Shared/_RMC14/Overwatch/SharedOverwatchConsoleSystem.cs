@@ -109,6 +109,8 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
         SubscribeLocalEvent<OverwatchConsoleComponent, BoundUIClosedEvent>(OnBUIClosed);
         SubscribeLocalEvent<OverwatchConsoleComponent, OverwatchTransferMarineSelectedEvent>(OnTransferMarineSelected);
         SubscribeLocalEvent<OverwatchConsoleComponent, OverwatchTransferMarineSquadEvent>(OnTransferMarineSquad);
+        SubscribeLocalEvent<OverwatchConsoleComponent, TacticalMapCanDrawEvent>(OnTacticalMapCanDraw);
+        SubscribeLocalEvent<OverwatchConsoleComponent, TacticalMapBlipActivatedEvent>(OnTacticalMapBlipActivated);
 
         SubscribeLocalEvent<OverwatchWatchingComponent, MoveInputEvent>(OnWatchingMoveInput);
         SubscribeLocalEvent<OverwatchWatchingComponent, DamageChangedEvent>(OnWatchingDamageChanged);
@@ -489,6 +491,47 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
             TryComp(args.Actor, out EyeComponent? eye))
         {
             Unwatch((args.Actor, eye), actor.PlayerSession);
+            return;
+        }
+
+        Watch(args.Actor, camera);
+    }
+
+    private void OnTacticalMapCanDraw(Entity<OverwatchConsoleComponent> ent, ref TacticalMapCanDrawEvent args)
+    {
+        if (HasComp<MarineCommunicationsComputerComponent>(ent))
+            return;
+
+        if (!TryComp(args.Channel, out TacticalMapChannelComponent? channel) ||
+            channel.Scope != TacticalMapChannelScope.Squad ||
+            channel.OwnerId is not { } squad ||
+            squad != ent.Comp.Squad)
+        {
+            args.Cancelled = true;
+        }
+    }
+
+    private void OnTacticalMapBlipActivated(Entity<OverwatchConsoleComponent> ent, ref TacticalMapBlipActivatedEvent args)
+    {
+        if (args.Handled || _net.IsClient)
+            return;
+
+        args.Handled = true;
+        if (!ent.Comp.ShowHidden && IsHidden(ent, GetNetEntity(args.Target)))
+        {
+            _popup.PopupCursor("That marine is hidden from overwatch.", args.Actor, PopupType.MediumCaution);
+            return;
+        }
+
+        if (!_inventory.TryGetInventoryEntity<OverwatchCameraComponent>(args.Target, out var camera))
+        {
+            _popup.PopupCursor("That marine has no camera to watch.", args.Actor, PopupType.MediumCaution);
+            return;
+        }
+
+        if (HasComp<ScopingComponent>(args.Actor))
+        {
+            _popup.PopupCursor("You're too busy peering through optics.", args.Actor, PopupType.MediumCaution);
             return;
         }
 
