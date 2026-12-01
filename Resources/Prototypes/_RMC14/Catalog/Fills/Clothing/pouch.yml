@@ -139,6 +139,16 @@
 
 - type: entity
   parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineLargeCR16
+  suffix: Filled, CR16
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleCR16
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
   id: RMCPouchMagazineType64
   suffix: Filled, Type 64
   components:
