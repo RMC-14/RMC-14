@@ -4,8 +4,6 @@
   name: rmc-job-name-santa
   description: rmc-job-description-santa
   playTimeTracker: RMCJobSanta
-  ranks:
-    RMCRankOperative: []
   startingGear: RMCGearSanta
   icon: "CMJobIconEmpty"
   joinNotifyCrew: false
@@ -68,7 +66,7 @@
     pocket2: CMFlash
     gloves: RMCHandsBlackFireResistance
   storage:
-    back: 
+    back:
     - RMCMarinePresent
     - RMCMarinePresent
     - RMCMarinePresent
