@@ -31,9 +31,6 @@ public sealed class XenoScreechSystem : EntitySystem
     [Dependency] private readonly SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _mobs = new();
-    private readonly HashSet<Entity<MobStateComponent>> _closeMobs = new();
-    private readonly HashSet<EntityUid> _closeStunned = new();
-    private readonly HashSet<Entity<XenoParasiteComponent>> _parasites = new();
 
     public override void Initialize()
     {
@@ -66,53 +63,40 @@ public sealed class XenoScreechSystem : EntitySystem
 
         var session = CompOrNull<ActorComponent>(xeno)?.PlayerSession;
 
-        _closeMobs.Clear();
-        _closeStunned.Clear();
-        // Range widened by lagcomp margin to include entities that have moved.
-        _entityLookup.GetEntitiesInRange(xform.Coordinates, xeno.Comp.ParalyzeRange + xeno.Comp.LagCompensationLookupMargin, _closeMobs);
-
-        foreach (var receiver in _closeMobs)
-        {
-            if (!_xeno.CanAbilityAttackTarget(xeno, receiver))
-                continue;
-
-            if (!Stun(xeno, receiver, xeno.Comp.ParalyzeTime, false, xeno.Comp.ParalyzeRange, session))
-                continue;
-
-            // Track who was actually stunned here so we don't skip over
-            // targets beyond the paralyze range but still within stun range
-            _closeStunned.Add(receiver);
-            _cameraShake.ShakeCamera(receiver, xeno.Comp.CloseScreenShakeShakes, xeno.Comp.CloseScreenShakeStrength);
-            Deafen(xeno, receiver, xeno.Comp.CloseDeafTime, session);
-        }
+        // Catches both marines and parasites
+        var lookupRange = MathF.Max(xeno.Comp.ParasiteStunRange, MathF.Max(xeno.Comp.StunRange, xeno.Comp.ParalyzeRange));
 
         _mobs.Clear();
-        _entityLookup.GetEntitiesInRange(xform.Coordinates, xeno.Comp.StunRange + xeno.Comp.LagCompensationLookupMargin, _mobs);
+        // Range widened by lagcomp margin to include entities that have moved
+        _entityLookup.GetEntitiesInRange(xform.Coordinates, lookupRange + xeno.Comp.LagCompensationLookupMargin, _mobs,
+            LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate);
 
+        // Single loop to handle all targets
         foreach (var receiver in _mobs)
         {
+            // Parasites are always stunned
+            if (HasComp<XenoParasiteComponent>(receiver))
+            {
+                if (Stun(xeno, receiver, xeno.Comp.ParasiteStunTime, true, xeno.Comp.ParasiteStunRange, session, false))
+                    _cameraShake.ShakeCamera(receiver, xeno.Comp.CloseScreenShakeShakes, xeno.Comp.CloseScreenShakeStrength);
+
+                continue;
+            }
+
             if (!_xeno.CanAbilityAttackTarget(xeno, receiver))
                 continue;
 
-            if (_closeStunned.Contains(receiver))
-                continue;
-
-            if (!Stun(xeno, receiver, xeno.Comp.StunTime, true, xeno.Comp.StunRange, session))
-                continue;
-
-            _cameraShake.ShakeCamera(receiver, xeno.Comp.FarScreenShakeShakes, xeno.Comp.FarScreenShakeStrength);
-            Deafen(xeno, receiver, xeno.Comp.FarDeafTime, session);
-        }
-
-        _parasites.Clear();
-        _entityLookup.GetEntitiesInRange(xform.Coordinates, xeno.Comp.ParasiteStunRange + xeno.Comp.LagCompensationLookupMargin, _parasites);
-
-        foreach (var receiver in _parasites)
-        {
-            if (!Stun(xeno, receiver, xeno.Comp.ParasiteStunTime, true, xeno.Comp.ParasiteStunRange, session, false))
-                continue;
-
-            _cameraShake.ShakeCamera(receiver, xeno.Comp.CloseScreenShakeShakes, xeno.Comp.CloseScreenShakeStrength);
+            // Check for paralyze first, then for stun
+            if (Stun(xeno, receiver, xeno.Comp.ParalyzeTime, false, xeno.Comp.ParalyzeRange, session))
+            {
+                _cameraShake.ShakeCamera(receiver, xeno.Comp.CloseScreenShakeShakes, xeno.Comp.CloseScreenShakeStrength);
+                Deafen(xeno, receiver, xeno.Comp.CloseDeafTime, session);
+            }
+            else if (Stun(xeno, receiver, xeno.Comp.StunTime, true, xeno.Comp.StunRange, session))
+            {
+                _cameraShake.ShakeCamera(receiver, xeno.Comp.FarScreenShakeShakes, xeno.Comp.FarScreenShakeStrength);
+                Deafen(xeno, receiver, xeno.Comp.FarDeafTime, session);
+            }
         }
 
         if (_net.IsServer)
