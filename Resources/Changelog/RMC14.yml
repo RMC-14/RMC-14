@@ -1,14 +1,4 @@
 ﻿Entries:
-- author: MidZik
-  changes:
-  - message: Xenos now rest when they disconnect or ghost.
-    type: Add
-  - message: Defenders now unfortify and raise their crest when they disconnect or
-      ghost (after which they rest).
-    type: Add
-  id: 3511
-  time: '2026-07-16T21:05:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9938
 - author: carccborg
   changes:
   - message: Vehicle Crewmen and Provost Inspectors now have watches in their loadouts
@@ -4449,5 +4439,13 @@
   id: 4010
   time: '2026-11-30T22:23:45.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/9194
+- author: GNUtopia
+  changes:
+  - message: Advanced and Type 71-F integrated UBFs now fire the same flame irrespective
+      of fuel.
+    type: Fix
+  id: 4011
+  time: '2026-12-01T01:23:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11317
 Name: RMC14
 Order: -1
