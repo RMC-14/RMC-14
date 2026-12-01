@@ -1,18 +1,19 @@
 using Content.Shared.Damage;
 using Robust.Shared.Audio;
+using Robust.Shared.GameStates;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Fluids.Propulsion;
 
 /// <summary>
-///     A strap that is propelled when someone buckled to it uses a <see cref="RMCSprayPropellantComponent"/>.
+///     something you sit on that goes flying when you spray a <see cref="RMCSprayPropellantComponent"/>
 /// </summary>
-[RegisterComponent, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 [Access(typeof(RMCSprayPropulsionSystem))]
 public sealed partial class RMCSprayPropellableComponent : Component
 {
     /// <summary>
-    ///     How far to throw the strap, friction takes about one tile off of this.
+    ///     how far it gets thrown but friction eats about a tile of it
     /// </summary>
     [DataField]
     public float Distance = 10;
@@ -23,11 +24,11 @@ public sealed partial class RMCSprayPropellableComponent : Component
     [DataField]
     public TimeSpan Cooldown = TimeSpan.FromSeconds(2);
 
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan NextPropel;
 
     /// <summary>
-    ///     Hitting an obstacle within this distance makes the rider crash.
+    ///     hit something within this distance and you crash
     /// </summary>
     [DataField]
     public float CrashDistance = 6;

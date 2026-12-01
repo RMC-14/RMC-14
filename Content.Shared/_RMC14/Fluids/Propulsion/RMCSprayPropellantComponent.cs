@@ -1,8 +1,10 @@
+using Robust.Shared.GameStates;
+
 namespace Content.Shared._RMC14.Fluids.Propulsion;
 
 /// <summary>
-///     Spraying this while buckled to something with <see cref="RMCSprayPropellableComponent"/> propels it in the opposite direction.
+///     spray this while sat on a <see cref="RMCSprayPropellableComponent"/> and it flies the other way
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent]
 [Access(typeof(RMCSprayPropulsionSystem))]
 public sealed partial class RMCSprayPropellantComponent : Component;

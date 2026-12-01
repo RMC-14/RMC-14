@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._RMC14.Pulling;
+using Content.Shared._RMC14.Weapons.Ranged.Flamer;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Buckle;
@@ -15,14 +16,15 @@ using Content.Shared.Standing;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Fluids.Propulsion;
 
-// sprays are not predicted, so all of this only ever runs on the server
 public sealed class RMCSprayPropulsionSystem : EntitySystem
 {
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
@@ -31,7 +33,9 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly ISharedPlayerManager _player = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
     [Dependency] private readonly StandingStateSystem _standing = default!;
@@ -42,7 +46,7 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     /// <summary>
-    ///     Obstacles further than 60 degrees from straight ahead are grazed instead of crashed into.
+    ///     anything more than 60 degrees off from straight ahead just gets grazed
     /// </summary>
     private const float CrashAngleCos = 0.5f;
 
@@ -55,7 +59,8 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
 
     private void OnSprayed(Entity<RMCSprayPropellantComponent> ent, ref RMCSprayedEvent args)
     {
-        if (args.HitUser)
+        // guns always say they hit the user so for them it doesnt mean you sprayed yourself
+        if (args.HitUser && !HasComp<RMCSprayAmmoProviderComponent>(ent))
             return;
 
         if (!TryComp(args.User, out BuckleComponent? buckle) ||
@@ -71,16 +76,18 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
             return;
 
         propellable.NextPropel = time + propellable.Cooldown;
+        Dirty(strap, propellable);
 
-        var direction = -args.Direction;
         var active = EnsureComp<RMCActiveSprayPropelledComponent>(strap);
         active.Rider = args.User;
-        active.Direction = direction;
+        active.Direction = -args.Direction;
         active.CrashUntil = time + TimeSpan.FromSeconds(propellable.CrashDistance / propellable.Speed);
+        active.Predicted = args.Predicted;
+        Dirty(strap, active);
 
         _rmcPulling.TryStopPullsOn(strap);
         _physics.SetLinearVelocity(strap, Vector2.Zero, body: physics);
-        _throwing.TryThrow(strap, direction * propellable.Distance, propellable.Speed, animated: false, playSound: false, doSpin: false);
+        _throwing.TryThrow(strap, active.Direction * propellable.Distance, propellable.Speed, animated: false, playSound: false, doSpin: false);
     }
 
     private void OnPropelledHit(Entity<RMCActiveSprayPropelledComponent> ent, ref ThrowDoHitEvent args)
@@ -95,10 +102,15 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         if (!TryComp(rider, out BuckleComponent? buckle) || buckle.BuckledTo != ent.Owner)
             return;
 
+        // you see other mobs a bit in the past so let the server decide if you hit them
+        var predicted = ent.Comp.Predicted && !HasComp<MobStateComponent>(args.Target);
+        if (_net.IsClient && (!predicted || rider != _player.LocalEntity))
+            return;
+
         if (!CanCrashInto(ent, args.Target))
             return;
 
-        Crash((ent, propellable), rider, args.Target, ent.Comp.Direction);
+        Crash((ent, propellable), rider, args.Target, ent.Comp.Direction, predicted);
     }
 
     private void OnPropelledStop(Entity<RMCActiveSprayPropelledComponent> ent, ref StopThrowEvent args)
@@ -119,19 +131,19 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         }
         else
         {
-            // thrown entities also hit things that would not actually stop them
+            // thrown stuff also hits things that wouldnt actually stop it
             if (!_physics.IsHardCollidable(ent.Owner, target))
                 return false;
 
             point = _lookup.GetWorldAABB(target).ClosestPoint(position);
         }
 
-        // walls that it starts next to or slides along should not count
+        // walls you start next to or slide along dont count
         var offset = point - position;
         return offset == Vector2.Zero || Vector2.Dot(Vector2.Normalize(offset), ent.Comp.Direction) > CrashAngleCos;
     }
 
-    private void Crash(Entity<RMCSprayPropellableComponent> strap, EntityUid rider, EntityUid target, Vector2 direction)
+    private void Crash(Entity<RMCSprayPropellableComponent> strap, EntityUid rider, EntityUid target, Vector2 direction, bool predicted)
     {
         RemCompDeferred<RMCActiveSprayPropelledComponent>(strap);
 
@@ -141,20 +153,27 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
             _physics.SetBodyStatus(strap, physics, BodyStatus.OnGround);
         }
 
-        _buckle.Unbuckle(rider, null);
-
-        var msg = Loc.GetString("rmc-spray-propulsion-crash",
-            ("rider", Identity.Entity(rider, EntityManager)),
-            ("target", Identity.Entity(target, EntityManager)));
-        _popup.PopupEntity(msg, rider, PopupType.MediumCaution);
-        _audio.PlayPvs(strap.Comp.CrashSound, strap);
+        // null means the server plays these for the rider too
+        EntityUid? predictedBy = predicted ? rider : null;
+        _buckle.Unbuckle(rider, predictedBy);
+        _audio.PlayPredicted(strap.Comp.CrashSound, strap, predictedBy);
         _adminLog.Add(LogType.ThrowHit,
             LogImpact.Medium,
             $"{ToPrettyString(rider):rider} crashed {ToPrettyString(strap):strap} into {ToPrettyString(target):target}");
 
         ApplyCrashEffects(strap, rider, rider);
-        if (HasComp<MobStateComponent>(target) && !HasComp<XenoComponent>(target))
-            ApplyCrashEffects(strap, target, rider);
+
+        // walls and stuff already get a popup from slamming into them
+        if (HasComp<MobStateComponent>(target))
+        {
+            var msg = Loc.GetString("rmc-spray-propulsion-crash",
+                ("rider", Identity.Entity(rider, EntityManager)),
+                ("target", Identity.Entity(target, EntityManager)));
+            _popup.PopupEntity(msg, rider, PopupType.MediumCaution);
+
+            if (!HasComp<XenoComponent>(target))
+                ApplyCrashEffects(strap, target, rider);
+        }
 
         _throwing.TryThrow(rider,
             direction * strap.Comp.CrashThrowDistance,
@@ -167,7 +186,9 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
 
     private void ApplyCrashEffects(Entity<RMCSprayPropellableComponent> strap, EntityUid target, EntityUid rider)
     {
-        _damageable.TryChangeDamage(target, strap.Comp.CrashDamage, true, origin: rider, tool: strap);
+        if (_net.IsServer)
+            _damageable.TryChangeDamage(target, strap.Comp.CrashDamage, true, origin: rider, tool: strap);
+
         _stun.TryParalyze(target, strap.Comp.CrashStun, true);
         _stuttering.DoStutter(target, strap.Comp.CrashStutter, true);
     }

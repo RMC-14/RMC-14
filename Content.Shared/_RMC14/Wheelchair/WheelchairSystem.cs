@@ -93,11 +93,11 @@ public sealed class WheelchairSystem : EntitySystem
 
     private void OnActivePilotPreventCollide(Entity<ActiveWheelchairPilotComponent> ent, ref PreventCollideEvent args)
     {
-        // projectiles pass through the wheelchair, so they need to be able to hit the pilot
+        // bullets go through the wheelchair so they need to be able to hit the pilot
         if (HasComp<ProjectileComponent>(args.OtherEntity))
             return;
 
-        // the component is removed deferred, a pilot that just got thrown out should not go through walls
+        // this gets removed a bit late so dont let someone who just got thrown out go through walls
         if (!_buckle.IsBuckled(ent))
             return;
 

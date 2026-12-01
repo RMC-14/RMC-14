@@ -46,9 +46,10 @@
         density: 500
         mask:
         - MobMask
-        layer: # not Opaque, so wide swings pass through it
+        layer: # not opaque so wide swings go through it
         - BulletImpassable
   - type: RequireProjectileTarget
+  - type: RMCObstacleSlamCauserImmune
   - type: RMCSprayPropellable
   - type: InteractedBlacklist
     blacklist:
@@ -63,7 +64,7 @@
           South: { state: wheelchair, drawdepth: Mobs }
           East: { state: wheelchair, drawdepth: Objects }
           West: { state: wheelchair, drawdepth: Objects }
-      enum.FoldedVisuals.State: # Copypasta from BaseFoldable b/c collections don't merge when overriding component prototypes.
+      enum.FoldedVisuals.State: # copypasted from the base foldable since these dont merge
         foldedLayer:
           True: { visible: true }
           False: { visible: false }

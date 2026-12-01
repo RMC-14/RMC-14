@@ -1,21 +1,28 @@
 using System.Numerics;
+using Robust.Shared.GameStates;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Fluids.Propulsion;
 
 /// <summary>
-///     Added to a <see cref="RMCSprayPropellableComponent"/> while it is being propelled.
+///     put on a <see cref="RMCSprayPropellableComponent"/> while its flying
 /// </summary>
-[RegisterComponent, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 [Access(typeof(RMCSprayPropulsionSystem))]
 public sealed partial class RMCActiveSprayPropelledComponent : Component
 {
-    [DataField]
+    [DataField, AutoNetworkedField]
     public EntityUid Rider;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public Vector2 Direction;
 
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan CrashUntil;
+
+    /// <summary>
+    ///     did the riders client predict the launch
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool Predicted;
 }
