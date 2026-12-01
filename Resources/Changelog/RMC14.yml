@@ -1,18 +1,4 @@
 ﻿Entries:
-- author: carccborg
-  changes:
-  - message: Vehicle Crewmen and Provost Inspectors now have watches in their loadouts
-    type: Add
-  id: 3512
-  time: '2026-07-17T12:40:03.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10477
-- author: SharkSnake98
-  changes:
-  - message: Changed the name of the People's Armed Police to the People's Civil Gendarmes
-    type: Tweak
-  id: 3513
-  time: '2026-07-17T12:44:38.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10457
 - author: kleinerstation13
   changes:
   - message: Fixed TSEPA support synthetic survivor missing their HUD icon
@@ -4449,14 +4435,16 @@
   url: https://github.com/RMC-14/RMC-14/pull/11317
 - author: GrigoriyGalintano, to4no_fix
   changes:
-  - message: Added a new ghost target window with grouped targets, search, status information, and follower counts.
+  - message: Added a new ghost target window with grouped targets, search, status
+      information, and follower counts.
     type: Fix
   id: 4012
   time: '2026-12-01T01:23:29.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10602
 - author: NikidodikYT, TheFairyKings, DrSmugleaf
   changes:
-  - message: Added the Despoiler, a new Tier 3 xeno that evolves from Spitter. Sprites by TheFairyKings.
+  - message: Added the Despoiler, a new Tier 3 xeno that evolves from Spitter. Sprites
+      by TheFairyKings.
     type: Add
   id: 4013
   time: '2026-12-01T01:23:29.0000000+00:00'
