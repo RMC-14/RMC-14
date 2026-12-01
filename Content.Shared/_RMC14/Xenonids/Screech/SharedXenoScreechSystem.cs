@@ -126,11 +126,12 @@ public sealed class XenoScreechSystem : EntitySystem
             return false;
 
         // Non-expanded range check against the target's lag-compensated position
-        if (!_rmcLagCompensation.IsWithinMargin(xeno, receiver, session, range))
+        var receiverCoords = _rmcLagCompensation.GetCoordinates(receiver, session);
+        if (!_transform.InRange(xeno.ToCoordinates(), receiverCoords, range))
             return false;
 
         // Check line of sight against the target's lag-compensated position
-        if (occlusionCheck && !_examineSystem.InRangeUnOccluded(xeno, _rmcLagCompensation.GetCoordinates(receiver, session)))
+        if (occlusionCheck && !_examineSystem.InRangeUnOccluded(xeno, receiverCoords, range))
             return false;
 
         if (stun)
