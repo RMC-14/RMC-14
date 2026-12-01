@@ -25,9 +25,6 @@ public sealed partial class XenoDespoilerOozingWoundsActionEvent : InstantAction
     public TimeSpan DistanceDelayPerTile = TimeSpan.FromSeconds(0.2);
 
     [DataField]
-    public EntProtoId<TimedDespawnComponent> TelegraphProto = "RMCEffectDespoilerOozingTelegraph";
-
-    [DataField]
     public EntProtoId<XenoDespoilerAcidSprayComponent> AcidSprayProto = "RMCEffectDespoilerAcidSpray";
 
     [DataField]

@@ -59,10 +59,10 @@
     acidComboParalyze: 2
     damage:
       types:
-        Heat: 30
+        Heat: 20
     chainDamage:
       types:
-        Heat: 10
+        Heat: 6.667
     acidComboDamage:
       types:
         Heat: 25
@@ -80,7 +80,7 @@
 
 - type: entity
   parent: XenoAcidSprayWeak
-  id: XenoAcidSprayStrong
+  id: XenoAcidSprayStrong #Normal spray - used by boiler
   name: splatter
   description: It burns! It burns like hygiene!
   components:
@@ -91,7 +91,10 @@
     paralyze: 2
     damage:
       types:
-        Heat: 36
+        Heat: 20
+    chainDamage:
+      types:
+        Heat: 6.667
     acidComboDamage: null
     acidComboDamageChain: null
   - type: TimedDespawn
@@ -116,7 +119,10 @@
   - type: DamageOnCollide
     damage:
       types:
-        Heat: 24
+        Heat: 12
+      chainDamage:
+        types:
+          Heat: 4
     acidComboDamage: null
     acidComboDamageChain: null
   - type: TimedDespawn
@@ -145,6 +151,9 @@
     damage:
       types:
         Heat: 30
+    chainDamage:
+      types:
+        Heat: 10
   - type: XenoDespoilerAcidSpray
   - type: TimedDespawn
     lifetime: 2
@@ -171,6 +180,9 @@
     enhancesAcid: true
   - type: DamageOnCollide
     paralyze: 2
+    chainDamage:
+      types:
+        Heat: 0
 
 - type: entity
   id: RMCEffectDespoilerLingeringAcid

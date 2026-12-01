@@ -1,12 +1,12 @@
 using System.Numerics;
 using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.OnCollide;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Despoiler.Spray;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
-using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Random;
@@ -24,6 +24,7 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedOnCollideSystem _collide = default!;
 
     private EntityQuery<XenoDespoilerAcidSprayComponent> _sprayQuery;
     private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
@@ -68,12 +69,6 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
                 var cheby = Math.Max(Math.Abs(dx), Math.Abs(dy));
                 var tile = origin.Offset(new Vector2(dx, dy)).SnapToGrid(EntityManager);
                 var spawnDelay = args.DistanceDelayPerTile * cheby;
-
-                var telegraph = PredictedSpawnAtPosition(args.TelegraphProto, tile);
-                _hive.SetSameHive(ent.Owner, telegraph);
-
-                if (spawnDelay > TimeSpan.Zero)
-                    EnsureComp<TimedDespawnComponent>(telegraph).Lifetime = (float)spawnDelay.TotalSeconds;
 
                 pending.Pending.Add(new XenoDespoilerOozingWoundsPendingTile
                 {
@@ -121,6 +116,7 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
         var query = EntityQueryEnumerator<XenoDespoilerOozingWoundsPendingComponent>();
         while (query.MoveNext(out var caster, out var pending))
         {
+            pending.Chain ??= _collide.SpawnChain();
             for (var i = pending.Pending.Count - 1; i >= 0; i--)
             {
                 var entry = pending.Pending[i];
@@ -138,6 +134,7 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
 
                 var spray = PredictedSpawnAtPosition(entry.SprayProto, coords);
                 _hive.SetSameHive(caster, spray);
+                _collide.SetChain(spray, pending.Chain.Value);
 
                 if (_sprayQuery.TryComp(spray, out var sprayComp))
                 {
