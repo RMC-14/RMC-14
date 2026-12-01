@@ -20,7 +20,7 @@ public sealed partial class XenoDespoilerAcidBarrageActionComponent : Component
     public int EmpowerBonusProjectiles = 6;
 
     [DataField, AutoNetworkedField]
-    public Angle ScatterDegrees = Angle.FromDegrees(30f);
+    public Angle ScatterDegrees = Angle.FromDegrees(60f);
 
     [DataField, AutoNetworkedField]
     public float ChargingSpeedMultiplier = 0.5f;
@@ -53,8 +53,8 @@ public sealed partial class XenoDespoilerAcidBarrageActionComponent : Component
     public TimeSpan ChargeGracePeriod = TimeSpan.FromSeconds(30);
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier? ChargeSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/acid_sizzle1.ogg");
+    public SoundSpecifier? ChargeSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/acid_sizzle1.ogg", AudioParams.Default.WithVolume(-5f));
 
     [DataField, AutoNetworkedField]
-    public SoundSpecifier? FireSound = new SoundCollectionSpecifier("XenoSpitAcid");
+    public SoundSpecifier? FireSound = new SoundCollectionSpecifier("XenoSpitAcid", AudioParams.Default.WithVolume(-5f));
 }

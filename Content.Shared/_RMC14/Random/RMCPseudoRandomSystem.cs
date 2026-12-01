@@ -14,7 +14,7 @@ public sealed partial class RMCPseudoRandomSystem : EntitySystem
         return new Xoroshiro64S(tick);
     }
 
-    public float Next(ref Xoroshiro64S xoroshiro, int min, int max)
+    public int Next(ref Xoroshiro64S xoroshiro, int min, int max)
     {
         return xoroshiro.Next(min, max);
     }
