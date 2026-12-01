@@ -1,5 +1,6 @@
 - type: entity
   abstract: true
+  parent: BaseDeployFoldable
   id: RMCWheelchairBase
   components:
   - type: Corrodible
@@ -10,6 +11,17 @@
     sprite: _RMC14/Structures/Furniture/chairs.rsi
     layers:
     - state: wheelchair
+      map: [ "unfoldedLayer" ]
+    - state: wheelchair_folded
+      map: [ "foldedLayer" ]
+      visible: false
+  - type: Item
+    size: Huge
+    inhandVisuals:
+      left:
+      - state: wheelchair-inhand-left
+      right:
+      - state: wheelchair-inhand-right
   - type: MobMover
   - type: Puller
     needsHands: false
@@ -34,8 +46,13 @@
         density: 500
         mask:
         - MobMask
-        layer:
-        - MobLayer
+        layer: # not Opaque, so wide swings pass through it
+        - BulletImpassable
+  - type: RequireProjectileTarget
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -45,6 +62,13 @@
           South: { state: wheelchair, drawdepth: Mobs }
           East: { state: wheelchair, drawdepth: Objects }
           West: { state: wheelchair, drawdepth: Objects }
+      enum.FoldedVisuals.State: # Copypasta from BaseFoldable b/c collections don't merge when overriding component prototypes.
+        foldedLayer:
+          True: { visible: true }
+          False: { visible: false }
+        unfoldedLayer:
+          True: { visible: false }
+          False: { visible: true }
   - type: ContainerContainer
     containers:
       rmc-vehicle-pilot: !type:ContainerSlot
@@ -77,6 +101,16 @@
     speedMultiplier: 0.75
 
 - type: entity
+  parent: RMCWheelchair
+  id: RMCWheelchairSpawnFolded
+  suffix: folded
+  components:
+  - type: Foldable
+    folded: true
+  - type: Strap
+    enabled: false
+
+- type: entity
   parent: RMCWheelchairBase
   id: RMCWheelchairBell
   name: wheelchair with bell
@@ -91,3 +125,13 @@
       rmc-vehicle-pilot: !type:ContainerSlot
       actions: !type:Container
   - type: ActionsContainer
+
+- type: entity
+  parent: RMCWheelchairBell
+  id: RMCWheelchairBellSpawnFolded
+  suffix: folded
+  components:
+  - type: Foldable
+    folded: true
+  - type: Strap
+    enabled: false

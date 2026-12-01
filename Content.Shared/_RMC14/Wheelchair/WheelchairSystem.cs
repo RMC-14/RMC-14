@@ -5,6 +5,7 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Projectiles;
 using Content.Shared.Stunnable;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -92,6 +93,10 @@ public sealed class WheelchairSystem : EntitySystem
 
     private void OnActivePilotPreventCollide(Entity<ActiveWheelchairPilotComponent> ent, ref PreventCollideEvent args)
     {
+        // projectiles pass through the wheelchair, so they need to be able to hit the pilot
+        if (HasComp<ProjectileComponent>(args.OtherEntity))
+            return;
+
         args.Cancelled = true;
     }
 
