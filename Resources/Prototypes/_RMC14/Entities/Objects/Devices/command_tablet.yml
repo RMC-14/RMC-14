@@ -56,7 +56,7 @@
     canGiveMedals: false
     canInitiateEvac: false
     canTransmitDistress: false
-    announcementOverlay: null
+    announcementOverlay: RMCAnnouncementSPPCommand
     announceAuthor: rmc-announcement-author-spp
     announceFactions: [ SPP ]
   - type: TacticalMapComputer
@@ -75,7 +75,7 @@
     canGiveMedals: false
     canInitiateEvac: false
     canTransmitDistress: false
-    announcementOverlay: null
+    announcementOverlay: RMCAnnouncementPMCCommand
     announceAuthor: rmc-announcement-author-pmc
     announceFactions: [ WeYa ]
   - type: TacticalMapComputer
