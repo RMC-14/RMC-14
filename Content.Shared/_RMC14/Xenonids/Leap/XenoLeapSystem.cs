@@ -90,6 +90,7 @@ public sealed class XenoLeapSystem : EntitySystem
     private Vector2[] _points = new Vector2[16];
 
     private readonly List<(GameTick Tick, int Substep, XenoLeapPredictedHitEvent Message, EntitySessionEventArgs Args)> _predictedHits = [];
+    private bool _processingHits;
 
     private const string LeapSensorFixtureId = "leap-sensor";
 
@@ -131,6 +132,7 @@ public sealed class XenoLeapSystem : EntitySystem
         var substep = _rmcLagCompensation.GetClientSubstep();
         var tick = _timing.CurTick;
 
+        _processingHits = true;
         var write = 0;
         for (var read = 0; read < _predictedHits.Count; ++read)
         {
@@ -159,6 +161,7 @@ public sealed class XenoLeapSystem : EntitySystem
         }
 
         _predictedHits.RemoveRange(write, _predictedHits.Count - write);
+        _processingHits = false;
     }
 
     private void OnPredictedHit(XenoLeapPredictedHitEvent msg, EntitySessionEventArgs args)
@@ -186,6 +189,11 @@ public sealed class XenoLeapSystem : EntitySystem
                   Substep:  {msg.Substep}
                 """);
 
+        if (_processingHits)
+        {
+            Log.Error("Trying to add more predicted hits while processing predicted hits!");
+            return;
+        }
         _predictedHits.Add((msg.HitTick, msg.Substep, msg, args));
     }
 
