@@ -17,7 +17,7 @@
         Piercing: 0
     deleteOnCollide: true
   - type: RMCProjectileAccuracy
-    accuracy: 75
+    accuracy: 85.25
     minimumRange: 3.5
   - type: XenoDespoilerAcidBarrageProjectile
   - type: ProjectileMaxRange
