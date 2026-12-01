@@ -16,6 +16,9 @@
         Heat: 20
         Piercing: 0
     deleteOnCollide: true
+  - type: RMCProjectileAccuracy
+    accuracy: 75
+    minimumRange: 3.5
   - type: XenoDespoilerAcidBarrageProjectile
   - type: ProjectileMaxRange
     max: 7
