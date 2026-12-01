@@ -76,11 +76,11 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
 
         _audio.PlayPredicted(ent.Comp.EmpoweredDamageSound, ent, ent);
 
-        var damage = _damageable.TryChangeDamage(target, ent.Comp.EmpoweredDamage, ignoreResistances: false, origin: ent);
+        var damage = _damageable.TryChangeDamage(target, ent.Comp.EmpoweredDamage, origin: ent, tool: ent);
 
         if (damage?.GetTotal() > FixedPoint2.Zero)
         {
-            var filter = Filter.Pvs(ent, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == ent.Owner);
+            var filter = Filter.Pvs(target, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == ent.Owner);
             _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { ent }, filter);
         }
 
@@ -119,11 +119,11 @@ public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
 
             _audio.PlayPredicted(xeno.Comp.AcidDamageSound, xeno, xeno);
 
-            var damage = _damageable.TryChangeDamage(ent, xeno.Comp.SplashDamage, origin: xeno);
+            var damage = _damageable.TryChangeDamage(ent, xeno.Comp.SplashDamage, origin: xeno, tool: xeno);
 
             if (damage?.GetTotal() > FixedPoint2.Zero)
             {
-                var filter = Filter.Pvs(ent, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == ent.Owner);
+                var filter = Filter.Pvs(ent, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == xeno.Owner);
                 _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { ent }, filter);
             }
         }
