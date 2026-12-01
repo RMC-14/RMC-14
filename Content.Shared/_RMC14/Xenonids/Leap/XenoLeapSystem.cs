@@ -203,10 +203,27 @@ public sealed class XenoLeapSystem : EntitySystem
         if (!HasComp<XenoLeapComponent>(ent) || !leaping.Running)
             return true;
 
+        var substep = msg.Substep;
+        if (substep < 0 || substep > _rmcLagCompensation.GetSubsteps())
+        {
+            Log.Warning($"Predicted leap hit from '{args.SenderSession}' contained out-of-range substep {substep}. Sanitizing it.");
+            substep = Math.Clamp(substep, 0, _rmcLagCompensation.GetSubsteps());
+        }
+
+        var substepAdjustment = 0;
+        // predicted hit message processed late, adjust the hit backwards to try and hit
+        // note that late hits are always processed on substep 0, so we add the predicted substep to reduce how far back we have to go
+        if (_timing.CurTick > msg.HitTick)
+        {
+            substepAdjustment = -_rmcLagCompensation.GetSubsteps() + substep;
+            if (_logPrediction)
+                Log.Debug($"Predicted leap hit from '{args.SenderSession}' on tick {msg.HitTick} substep {substep} but it's currently {_timing.CurTick}. Adjusting by {substepAdjustment}.");
+        }
+
         if (_net.IsServer)
         {
             _rmcLagCompensation.SetLastRealTick(args.SenderSession.UserId, msg.LastRealTick);
-            if (!_rmcLagCompensation.Collides(target, ent, args.SenderSession, msg.Substep))
+            if (!_rmcLagCompensation.Collides(target, ent, args.SenderSession, substepAdjustment))
                 return true;
         }
 
