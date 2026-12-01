@@ -278,7 +278,7 @@
         Heat: 20
     chainDamage:
       types:
-        Heat: 6.667
+        Heat: 6.6
     acidComboDamage:
       types:
         Heat: 25
@@ -307,7 +307,7 @@
         Heat: 30
     chainDamage:
       types:
-        Heat: 3
+        Heat: 10
   - type: TimedDespawn
     lifetime: 3.0
   - type: SprayExtinguishTileFire
