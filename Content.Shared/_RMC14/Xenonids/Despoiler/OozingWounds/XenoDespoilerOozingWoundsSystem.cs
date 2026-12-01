@@ -137,7 +137,7 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
                 _hive.SetSameHive(caster, spray);
                 var splatter = EnsureComp<XenoAcidSplatterComponent>(spray);
                 splatter.Xeno = caster;
-                Dirty(spawned, splatter);
+                Dirty(spray, splatter);
                 _collide.SetChain(spray, pending.Chain.Value);
 
                 if (_sprayQuery.TryComp(spray, out var sprayComp))
