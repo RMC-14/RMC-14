@@ -47,9 +47,8 @@
     sprite: _RMC14/Objects/Misc/business_card_holder.rsi
     layers:
     - state: cardholder_open
-      map: ["openLayer", "emptyLayer"]
     - state: cardholder_card
-      map: ["card"]
+      map: ["openLayer"]
       visible: false
     - state: cardholder
       map: ["closedLayer"]
@@ -57,13 +56,6 @@
   - type: CMStorageVisualizer
     storageClosed: closedLayer
     storageOpen: openLayer
-    storageEmpty: emptyLayer
-  - type: ItemCounter
-    count:
-      tags: [RMCBusinessCard]
-    composite: true
-    layerStates:
-    - card
   - type: Appearance
   - type: Item
     size: Tiny
