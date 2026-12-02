@@ -2772,7 +2772,7 @@
   parent: RMCBaseFigurinePatron
   id: RMCFigurinePatronBethanyAWXiphos
   name: Bethany AW Xiphos figurine
-  description: "Peak!"
+  description: "It yearns to be called Lieutenant Xiphos..."
   components:
   - type: Sprite
     state: bethany_aw_xiphos
