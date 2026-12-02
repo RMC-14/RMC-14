@@ -31,7 +31,7 @@
       id: RMCJobSynthetic
       points: 45
       extraPoints:
-        ExperimentalTools: 30
+        ExperimentalTools: 45
     - type: JobPrefix
       prefix: rmc-job-prefix-synth
     - type: TacticalMapIcon
