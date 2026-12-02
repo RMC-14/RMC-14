@@ -80,6 +80,9 @@ public sealed partial class AreaComponent : Component
     public Color MinimapColor;
 
     [DataField, AutoNetworkedField]
+    public bool ExcludeFromTacticalMap;
+
+    [DataField, AutoNetworkedField]
     public int ZLevel;
 
     [DataField, AutoNetworkedField]

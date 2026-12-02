@@ -102,9 +102,8 @@
           SeventyFive: { state: "on-75" }
           Hundred: { state: "on-100" }
           Empty: { state: "cell_missing" }
-  - type: MarineMapTracked
-  - type: XenoMapTracked
   - type: TacticalMapTracked
+    factions: [UNMC, RMCXeno]
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips/Other/objects.rsi
@@ -117,8 +116,6 @@
   components:
   - type: RemoveComponents
     components:
-    - type: MarineMapTracked
-    - type: XenoMapTracked
     - type: TacticalMapTracked
     - type: TacticalMapIcon
       icon:

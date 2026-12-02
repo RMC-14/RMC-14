@@ -938,6 +938,26 @@
 
 - type: entity
   parent: CMWebbing
+  id: RMCWebbingCMBCR16
+  suffix: Filled, CMB, CR16
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleCR16
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingCMBPCAC5
+  suffix: Filled, CMB, PCAC5
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGPCAC5
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
   id: RMCWebbingCLFBuckshot
   suffix: Filled
   components:
@@ -992,6 +1012,76 @@
     contents:
       - id: CMM11Knife
         amount: 5
+
+- type: entity
+  parent: CMWebbingBlack
+  id: RMCWebbingContractorGrenade
+  suffix: Filled, Contractor, Grenades
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMGrenadeHighExplosive
+      amount: 5
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorMAR50
+  suffix: Filled, Contractor, MAR50
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineMar50LMG
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorMAR40
+  suffix: Filled, Contractor, MAR40
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleMAR40Ext
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorL42AAP
+  suffix: Filled, Contractor, L42A AP
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleL42AAP
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorM54Ext
+  suffix: Filled, Contractor, M54 Ext
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM54CExt
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorHAR
+  suffix: Filled, Contractor, HAR
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM54CE2
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorHARAP
+  suffix: Filled, Contractor, HAR AP
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM54CE2AP
+      amount: 3
 
 - type: entity
   parent: CMWebbingBlack

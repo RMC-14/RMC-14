@@ -6,7 +6,6 @@ using BenchmarkDotNet.Attributes;
 using Content.IntegrationTests;
 using Content.IntegrationTests.Pair;
 using Content.Server.Mind;
-using Content.Server.Warps;
 using Content.Shared.Warps;
 using Robust.Shared;
 using Robust.Shared.Analyzers;
@@ -47,7 +46,7 @@ public class PvsBenchmark
     public void Setup()
     {
 #if !DEBUG
-        ProgramShared.PathOffset = "../../../../";
+        // ProgramShared.PathOffset = "../../../../";
 #endif
         PoolManager.Startup();
 

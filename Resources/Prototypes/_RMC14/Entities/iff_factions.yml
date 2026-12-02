@@ -49,6 +49,16 @@
     - WEYA
 
 - type: entity
+  id: FactionAEGIS
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: IFFFaction
+  - type: FactionFrequencies
+    channels:
+    - Colony
+    - AEGIS
+
+- type: entity
   id: FactionTSE
   categories: [ HideSpawnMenu ]
   components:

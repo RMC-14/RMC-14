@@ -25,6 +25,15 @@
   - type: Construction
     graph: smokeableCigarette
     node: cigarette
+  - type: Smokable # RMC14 Start
+    inhaleAmount: 0.02 # lasts 10 minutes
+  - type: SolutionContainerManager
+    solutions:
+      smokable:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nicotine
+          Quantity: 12 # RMC14 End
 
 - type: entity
   id: SoakedCigarette
