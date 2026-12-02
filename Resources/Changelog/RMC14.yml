@@ -1,12 +1,4 @@
 ﻿Entries:
-- author: SharkSnake98
-  changes:
-  - message: Put the PK7 and it's magazines in the CL's safe inside of the shoulder
-      holster
-    type: Tweak
-  id: 3521
-  time: '2026-07-23T18:50:53.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9590
 - author: monomethylhydrazine
   changes:
   - message: Changed the timelock of Executive Officer from 10 hours of command and
@@ -4441,5 +4433,12 @@
   id: 4020
   time: '2026-12-02T00:58:18.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10920
+- author: SharkSnake98
+  changes:
+  - message: Added new sprites for Business Cards and Cardholders
+    type: Add
+  id: 4021
+  time: '2026-12-02T07:30:23.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11344
 Name: RMC14
 Order: -1
