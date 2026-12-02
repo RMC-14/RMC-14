@@ -3300,3 +3300,14 @@
     state: tabula_aw_morningstar
   - type: PatronFigurine
     id: 4b990ba8-b949-4217-ac41-aaf44b6ea726
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronRaniaPasiphae
+  name: Rania Pasiphae figurine
+  description: "Dont look away from it for too long, it has a habit of stealing boots..."
+  components:
+  - type: Sprite
+    state: rania_pasiphae
+  - type: PatronFigurine
+    id: 73a3a0cf-a9c4-430e-b17d-d4ae6d9919a3
