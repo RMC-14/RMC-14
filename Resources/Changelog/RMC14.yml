@@ -1,12 +1,4 @@
 ﻿Entries:
-- author: kleinerstation13
-  changes:
-  - message: Handheld sources of light like lanterns and flashlights are no longer
-      melee weapons
-    type: Tweak
-  id: 3520
-  time: '2026-07-23T18:45:52.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10527
 - author: SharkSnake98
   changes:
   - message: Put the PK7 and it's magazines in the CL's safe inside of the shoulder
@@ -4442,5 +4434,12 @@
   id: 4019
   time: '2026-12-02T00:56:09.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11343
+- author: MrFish-100
+  changes:
+  - message: Added option to disable repeating do-after for eating/drinking.
+    type: Add
+  id: 4020
+  time: '2026-12-02T00:58:18.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10920
 Name: RMC14
 Order: -1
