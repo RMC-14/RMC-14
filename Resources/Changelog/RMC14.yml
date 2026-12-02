@@ -1,14 +1,4 @@
 ﻿Entries:
-- author: Whisper
-  changes:
-  - message: Updated language rules to clarify mechanical languages are allowed.
-    type: Tweak
-  - message: Updated roleplay rules to account for UNMC Marine correspondent. They
-      are not restricted in any way from combat.
-    type: Tweak
-  id: 3516
-  time: '2026-07-22T14:53:04.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10283
 - author: IceNoobXD
   changes:
   - message: Fixed reflective resin being able to be upgraded into thick resin!
@@ -4445,5 +4435,13 @@
   id: 4015
   time: '2026-12-02T00:22:34.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11327
+- author: MidZik
+  changes:
+  - message: Fixed some more rubberbanding that sometimes occurred when leaping (Leap,
+      Pounce, Dash, Rush, Assault).
+    type: Fix
+  id: 4016
+  time: '2026-12-02T00:25:28.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11330
 Name: RMC14
 Order: -1
