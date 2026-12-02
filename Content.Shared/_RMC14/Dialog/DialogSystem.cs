@@ -165,6 +165,9 @@ public sealed class DialogSystem : EntitySystem
         if (actor != dialog.Owner || !Exists(dialog.Comp.EventTarget))
             return false;
 
+        if (dialog.Comp.EventTarget == actor)
+            return true;
+
         var attempt = new BoundUserInterfaceMessageAttempt(
             actor,
             dialog.Comp.EventTarget,

@@ -1,41 +1,52 @@
 using Content.Shared._RMC14.Vehicle;
 using Robust.Client.GameObjects;
+using Robust.Client.Player;
 using RmcDrawDepth = Content.Shared.DrawDepth.DrawDepth;
 
 namespace Content.Client._RMC14.Vehicle;
 
 public sealed class VehicleSqueezeUnderVisualSystem : EntitySystem
 {
-    private const float SqueezingAlpha = 0.4f;
+    private const float UnderVehicleAlpha = 0.5f;
 
+    [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly SpriteSystem _sprite = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
+    private EntityUid? _fadedVehicle;
+    private int _fadedDrawDepth;
+    private float _fadedAlpha;
 
-        SubscribeLocalEvent<VehicleSqueezingUnderComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<VehicleSqueezingUnderComponent, ComponentShutdown>(OnShutdown);
-    }
-
-    private void OnStartup(Entity<VehicleSqueezingUnderComponent> ent, ref ComponentStartup args)
+    public override void FrameUpdate(float frameTime)
     {
-        if (!TryComp(ent.Owner, out SpriteComponent? sprite))
+        base.FrameUpdate(frameTime);
+
+        EntityUid? vehicle = TryComp(_player.LocalEntity, out VehicleSqueezingUnderComponent? squeezing)
+            ? squeezing.Vehicle
+            : null;
+
+        if (vehicle == _fadedVehicle)
             return;
 
-        _sprite.SetDrawDepth((ent.Owner, sprite), (int) RmcDrawDepth.BelowMobs);
-        _sprite.SetColor((ent.Owner, sprite), sprite.Color.WithAlpha(SqueezingAlpha));
+        RestoreVehicle();
+
+        if (!TryComp(vehicle, out SpriteComponent? sprite))
+            return;
+
+        _fadedVehicle = vehicle;
+        _fadedDrawDepth = sprite.DrawDepth;
+        _fadedAlpha = sprite.Color.A;
+        _sprite.SetDrawDepth((vehicle.Value, sprite), (int) RmcDrawDepth.BelowMobs);
+        _sprite.SetColor((vehicle.Value, sprite), sprite.Color.WithAlpha(UnderVehicleAlpha));
     }
 
-    private void OnShutdown(Entity<VehicleSqueezingUnderComponent> ent, ref ComponentShutdown args)
+    private void RestoreVehicle()
     {
-        if (MetaData(ent.Owner).EntityLifeStage >= EntityLifeStage.Terminating ||
-            !TryComp(ent.Owner, out SpriteComponent? sprite))
+        if (TryComp(_fadedVehicle, out SpriteComponent? sprite))
         {
-            return;
+            _sprite.SetDrawDepth((_fadedVehicle.Value, sprite), _fadedDrawDepth);
+            _sprite.SetColor((_fadedVehicle.Value, sprite), sprite.Color.WithAlpha(_fadedAlpha));
         }
 
-        _sprite.SetDrawDepth((ent.Owner, sprite), (int) RmcDrawDepth.Mobs);
-        _sprite.SetColor((ent.Owner, sprite), sprite.Color.WithAlpha(1f));
+        _fadedVehicle = null;
     }
 }

@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
-using Content.Server._RMC14.Admin;
 using Content.Server._RMC14.Chat.Chat;
 using Content.Server._RMC14.Emote;
 using Content.Server._RMC14.Language.Systems;
@@ -9,22 +8,17 @@ using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Body.Components;
 using Content.Server.Chat.Managers;
-using Content.Server.Database;
 using Content.Server.GameTicking;
-using Content.Server.Players.RateLimiting;
-using Content.Server.Speech.Components;
 using Content.Server.Speech.EntitySystems;
 using Content.Server.Speech.Prototypes;
 using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Chat;
-using Content.Shared._RMC14.Language;
 using Content.Shared._RMC14.Language.Prototypes;
 using Content.Shared._RMC14.Language.Systems;
 using Content.Shared._RMC14.Mentor.ImaginaryFriend;
 using Content.Shared._RMC14.Stun;
-using Content.Shared._RMC14.Xenonids;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
@@ -75,13 +69,12 @@ public sealed partial class ChatSystem : SharedChatSystem
     [Dependency] private readonly ReplacementAccentSystem _wordreplacement = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private readonly ExamineSystemShared _examineSystem = default!;
-    [Dependency] private readonly CMChatSystem _cmChat = default!;
-    [Dependency] private readonly RMCEmoteSystem _rmcEmote = default!;
     [Dependency] private readonly INetConfigurationManager _netConfigManager = default!;
 
     // RMC14
     [Dependency] private readonly LanguageSystem _language = default!;
-    [Dependency] private readonly RMCChatBansManager _rmcChatBans = default!;
+    [Dependency] private readonly RMCChatSystem _rmcChat = default!;
+    [Dependency] private readonly RMCEmoteSystem _rmcEmote = default!;
     // RMC14
 
     public const int VoiceRange = 10; // how far voice goes in world units
@@ -278,7 +271,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         // This message may have a radio prefix, and should then be whispered to the resolved radio channel
         if (checkRadioPrefix)
         {
-            var messages = _cmChat.TryMultiBroadcast(source, message);
+            var messages = _rmcChat.TryMultiBroadcast(source, message);
             if (messages != null)
             {
                 var channelsSent = new HashSet<ProtoId<RadioChannelPrototype>>();
@@ -537,10 +530,9 @@ public sealed partial class ChatSystem : SharedChatSystem
         else if (!_loocEnabled) return;
 
         // RMC14
-        if (_rmcChatBans.IsChatBanned(player.UserId, ChatType.Looc))
+        if (!_rmcChat.CanChat(player, ChatChannel.LOOC, out var popup))
         {
-            var bannedMsg = Loc.GetString("rmc-chat-bans-banned");
-            _chatManager.ChatMessageToOne(ChatChannel.Server, bannedMsg, bannedMsg, default, false, player.Channel);
+            _chatManager.ChatMessageToOne(ChatChannel.Server, popup, popup, default, false, player.Channel);
             return;
         }
         // RMC14
@@ -571,10 +563,9 @@ public sealed partial class ChatSystem : SharedChatSystem
         // RMC14
 
         // RMC14
-        if (_rmcChatBans.IsChatBanned(player.UserId, ChatType.Dead))
+        if (!_rmcChat.CanChat(player, ChatChannel.Dead, out var popup))
         {
-            var bannedMsg = Loc.GetString("rmc-chat-bans-banned");
-            _chatManager.ChatMessageToOne(ChatChannel.Server, bannedMsg, bannedMsg, default, false, player.Channel);
+            _chatManager.ChatMessageToOne(ChatChannel.Server, popup, popup, default, false, player.Channel);
             return;
         }
 
@@ -785,7 +776,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         // RMC14
         msg = _wordreplacement.ApplyReplacements(msg, ChatSanitize_Accent);
-        msg = _cmChat.SanitizeMessageReplaceWords(source, msg);
+        msg = _rmcChat.SanitizeMessageReplaceWords(source, msg);
         // RMC14
 
         return msg;

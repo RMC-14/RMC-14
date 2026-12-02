@@ -2,6 +2,7 @@ using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Standing;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 
@@ -9,6 +10,7 @@ namespace Content.Shared._RMC14.Vehicle;
 
 public sealed class VehicleSqueezeUnderSystem : EntitySystem
 {
+    [Dependency] private readonly SharedBroadphaseSystem _broadphase = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly RMCSizeStunSystem _size = default!;
     [Dependency] private readonly StandingStateSystem _standing = default!;
@@ -40,6 +42,9 @@ public sealed class VehicleSqueezeUnderSystem : EntitySystem
         if (!CanSqueezeUnder(ent, args.OtherEntity))
             return;
 
+        if (TryComp(ent, out GridVehicleMoverComponent? mover) && mover.IsMoving)
+            return;
+
         args.Cancelled = true;
         TryMarkUnder(args.OtherEntity, ent);
     }
@@ -68,6 +73,16 @@ public sealed class VehicleSqueezeUnderSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        var vehicles = EntityQueryEnumerator<VehicleSqueezeUnderComponent, GridVehicleMoverComponent, PhysicsComponent>();
+        while (vehicles.MoveNext(out var uid, out var squeezeUnder, out var mover, out var body))
+        {
+            var stopped = squeezeUnder.WasMoving && !mover.IsMoving;
+            squeezeUnder.WasMoving = mover.IsMoving;
+
+            if (stopped && body.CanCollide)
+                _broadphase.RegenerateContacts((uid, body));
+        }
 
         var query = EntityQueryEnumerator<VehicleSqueezingUnderComponent>();
         while (query.MoveNext(out var uid, out var squeezing))

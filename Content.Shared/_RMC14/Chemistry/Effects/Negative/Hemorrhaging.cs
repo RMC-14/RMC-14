@@ -30,7 +30,7 @@ public sealed partial class Hemorrhaging : RMCChemicalEffect
 
         if (ProbHundred(potency.Float() * 5f))
         {
-            var chat = System<SharedCMChatSystem>(args);
+            var chat = System<SharedRMCChatSystem>(args);
             chat.Emote(args.TargetEntity, "coughs up blood!");
 
             var bloodstream = System<SharedBloodstreamSystem>(args);

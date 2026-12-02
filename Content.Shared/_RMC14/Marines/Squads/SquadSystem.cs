@@ -1,15 +1,13 @@
-﻿using System.Collections.Generic;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Content.Shared._RMC14.Admin;
 using Content.Shared._RMC14.Chat;
-using Content.Shared._RMC14.Commendations;
-using Content.Shared._RMC14.Recommendation;
 using Content.Shared._RMC14.Cryostorage;
 using Content.Shared._RMC14.Inventory;
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.Marines.Orders;
 using Content.Shared._RMC14.Pointing;
+using Content.Shared._RMC14.Recommendation;
 using Content.Shared._RMC14.Roles;
 using Content.Shared._RMC14.Tracker;
 using Content.Shared.Access.Components;
@@ -20,6 +18,7 @@ using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Dataset;
+using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Mind;
@@ -33,7 +32,6 @@ using Content.Shared.Radio.EntitySystems;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.Storage;
-using Content.Shared.GameTicking;
 using Content.Shared.Whitelist;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -64,7 +62,7 @@ public sealed class SquadSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly SharedAwardRecommendationSystem _awardRecommendation = default!;
     [Dependency] private readonly SharedRMCBanSystem _rmcBan = default!;
-    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private readonly SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private static readonly ProtoId<JobPrototype> SquadLeaderJob = "CMSquadLeader";
@@ -636,18 +634,19 @@ public sealed class SquadSystem : EntitySystem
 
     public void UpdateSquadTitle(EntityUid marine)
     {
+        var title = GetSquadTitle(marine);
+        if (title != string.Empty)
+            MarineSetTitle(marine, title);
+    }
+
+    public string GetSquadTitle(EntityUid marine)
+    {
         if (TryComp<SquadNameOverrideComponent>(marine, out var overrideComp))
-        {
-            MarineSetTitle(marine, Loc.GetString(overrideComp.Name));
-            return;
-        }
+            return Loc.GetString(overrideComp.Name);
 
         var ev = new GetMarineSquadNameEvent();
         RaiseLocalEvent(marine, ref ev);
-
-        var title = $"{ev.SquadName} {ev.RoleName}".Trim();
-        if (title != string.Empty)
-            MarineSetTitle(marine, title);
+        return $"{ev.SquadName} {ev.RoleName}".Trim();
     }
 
     public void MarineSetTitle(EntityUid marine, string title)
@@ -1091,7 +1090,7 @@ public sealed class SquadSystem : EntitySystem
         Dirty(squad);
 
         var ev = new SquadObjectivesChangedEvent((squad.Owner, squad.Comp));
-        RaiseLocalEvent(squad, ref ev);
+        RaiseLocalEvent(squad, ref ev, true);
     }
 
     /// <summary>
@@ -1106,7 +1105,7 @@ public sealed class SquadSystem : EntitySystem
         Dirty(squad);
 
         var ev = new SquadObjectivesChangedEvent((squad.Owner, squad.Comp));
-        RaiseLocalEvent(squad, ref ev);
+        RaiseLocalEvent(squad, ref ev, true);
     }
 
     public override void Update(float frameTime)

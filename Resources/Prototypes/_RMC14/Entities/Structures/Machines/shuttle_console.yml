@@ -229,6 +229,9 @@
         type: DropshipWeaponsBui
   - type: DropshipTerminalWeapons
   - type: TacticalMapComputer
+    allSquads: false
+    uiKeys:
+    - enum.DropshipTerminalWeaponsUi.Key
   - type: RequiresSkill
     skills:
       RMCSkillPilot: 1
@@ -336,6 +339,9 @@
         type: DropshipWeaponsBui
   - type: DropshipTerminalWeapons
   - type: TacticalMapComputer
+    allSquads: false
+    uiKeys:
+    - enum.DropshipTerminalWeaponsUi.Key
 
 - type: entity
   parent: MarkerBase
@@ -352,6 +358,19 @@
   - type: FTLSmashImmune
   - type: NoFTL
   - type: CrashLandingBlocked
+
+- type: entity
+  parent: CMDropshipDestination
+  id: RMCDropshipDestinationERTDebug
+  name: dropship ERT destination
+  description: Defines a location for ERT to land.
+  suffix: Debug, ERT
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: DropshipDestination
+    landingClasses: [ Internal, ExternalSide ]
+    landingTags: [ mainship, ert, internal, external_side ]
 
 - type: entity
   parent: CMDropshipDestination
@@ -387,7 +406,7 @@
   suffix: Shuttle, Internal
   components:
   - type: DropshipDestination
-    dockBounds: "-4,-8.5,4,6.5"
+    dockBounds: "-4,-8.5,4,7"
     reserved: true
     landingClasses: [ Internal ]
     landingTags: [ mainship, ert, internal ]

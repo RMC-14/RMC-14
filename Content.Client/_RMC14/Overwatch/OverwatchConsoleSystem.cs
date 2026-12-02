@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using Content.Client._RMC14.TacticalMap;
 using Content.Shared._RMC14.Overwatch;
 using Robust.Client.Audio;
 using Robust.Client.Graphics;
@@ -22,6 +23,7 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
     [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly IEyeManager _eye = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly TacticalMapSystem _tacticalMap = default!;
     [Dependency] private readonly IInputManager _input = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
@@ -84,6 +86,7 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
     {
         try
         {
+            _tacticalMap.InvalidateViews();
             if (!TryComp(ent, out UserInterfaceComponent? ui))
                 return;
 

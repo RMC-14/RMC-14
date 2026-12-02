@@ -796,6 +796,9 @@
     whitelist:
       components:
       - CassetteTape
+  - type: Tag
+    tags:
+    - RMCUsesCosmeticHelmetSlot
 
 # Drum Pouch
 - type: entity

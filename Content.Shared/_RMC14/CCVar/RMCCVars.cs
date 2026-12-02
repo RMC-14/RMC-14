@@ -1,4 +1,3 @@
-using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.NightVision;
 using Content.Shared._RMC14.Weapons.Ranged;
 using Robust.Shared;
@@ -26,6 +25,9 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<bool> RMCAutoEjectMagazines =
         CVarDef.Create("rmc.auto_eject_magazines", true, CVar.REPLICATED | CVar.CLIENT | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCRepeatingFoodDoAfter =
+        CVarDef.Create("rmc.repeat_food_doafter", true, CVar.REPLICATED | CVar.CLIENT | CVar.ARCHIVE);
 
     public static readonly CVarDef<bool> RMCShowNewPlayerIcons =
         CVarDef.Create("rmc.show_new_player_icons", true, CVar.REPLICATED | CVar.CLIENT | CVar.ARCHIVE);
@@ -116,6 +118,9 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<bool> RMCFTLCrashLand =
         CVarDef.Create("rmc.ftl_crash_land", true, CVar.REPLICATED | CVar.SERVER);
 
+    public static readonly CVarDef<float> RMCXenoPullPrioritySeconds =
+        CVarDef.Create("rmc.xeno_pull_priority_seconds", 2f, CVar.REPLICATED | CVar.SERVER);
+
     public static readonly CVarDef<float> RMCDropshipInitialDelayMinutes =
         CVarDef.Create("rmc.dropship_initial_delay_minutes", 15f, CVar.REPLICATED | CVar.SERVER);
 
@@ -204,7 +209,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.tactical_map_announce_cooldown_seconds", 240, CVar.SERVER | CVar.SERVERONLY);
 
     public static readonly CVarDef<int> RMCTacticalMapLineLimit =
-        CVarDef.Create("rmc.tactical_map_line_limit", 1000, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("rmc.tactical_map_line_limit", 4000, CVar.SERVER | CVar.REPLICATED);
 
     public static readonly CVarDef<int> RMCTacticalMapAdminHistorySize =
         CVarDef.Create("rmc.tactical_map_admin_history_size", 100, CVar.SERVER | CVar.REPLICATED);
@@ -217,6 +222,75 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<bool> RMCTacticalMapShowAreaLabels =
         CVarDef.Create("rmc.tactical_map_show_area_labels", true, CVar.ARCHIVE | CVar.CLIENT | CVar.REPLICATED);
+
+    public static readonly CVarDef<int> RMCTacticalMapLabelLimit =
+        CVarDef.Create("rmc.tactical_map_label_limit", 100, CVar.SERVER | CVar.REPLICATED);
+
+    public static readonly CVarDef<int> RMCTacticalMapLabelMaxLength =
+        CVarDef.Create("rmc.tactical_map_label_max_length", 64, CVar.SERVER | CVar.REPLICATED);
+
+    public static readonly CVarDef<bool> RMCTacticalMapReplayPublicAfterRound =
+        CVarDef.Create("rmc.tactical_map_replay_public_after_round", true, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<float> RMCTacticalMapReplaySampleSeconds =
+        CVarDef.Create("rmc.tactical_map_replay_sample_seconds", 5f, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<float> RMCTacticalMapReplayRequestCooldownSeconds =
+        CVarDef.Create("rmc.tactical_map_replay_request_cooldown_seconds", 60f, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> RMCTacticalMapReplayChunkBytes =
+        CVarDef.Create("rmc.tactical_map_replay_chunk_bytes", 16384, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> RMCTacticalMapReplayChunksInFlight =
+        CVarDef.Create("rmc.tactical_map_replay_chunks_in_flight", 2, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> RMCTacticalMapReplayChunksPerTick =
+        CVarDef.Create("rmc.tactical_map_replay_chunks_per_tick", 16, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<float> RMCTacticalMapBlipSize =
+        CVarDef.Create("rmc.tactical_map_blip_size", 0.9f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> RMCTacticalMapLineThickness =
+        CVarDef.Create("rmc.tactical_map_line_thickness", 2f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<int> RMCTacticalMapColorIndex =
+        CVarDef.Create("rmc.tactical_map_color_index", 0, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<int> RMCTacticalMapLabelMode =
+        CVarDef.Create("rmc.tactical_map_label_mode", 0, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCTacticalMapLabelsEnabled =
+        CVarDef.Create("rmc.tactical_map_labels_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCTacticalMapObjectivesVisible =
+        CVarDef.Create("rmc.tactical_map_objectives_visible", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCTacticalMapOverlaysVisible =
+        CVarDef.Create("rmc.tactical_map_overlays_visible", false, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCTacticalMapSettingsVisible =
+        CVarDef.Create("rmc.tactical_map_settings_visible", false, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCTacticalMapCrtEffect =
+        CVarDef.Create("rmc.tactical_map_crt_effect", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCTacticalMapBackground =
+        CVarDef.Create("rmc.tactical_map_background", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<string> RMCTacticalMapViewStates =
+        CVarDef.Create("rmc.tactical_map_view_states", string.Empty, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<int> RMCTacticalMapWindowWidth =
+        CVarDef.Create("rmc.tactical_map_window_width", 1000, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<int> RMCTacticalMapWindowHeight =
+        CVarDef.Create("rmc.tactical_map_window_height", 800, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> RMCTacticalMapWindowX =
+        CVarDef.Create("rmc.tactical_map_window_x", -1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> RMCTacticalMapWindowY =
+        CVarDef.Create("rmc.tactical_map_window_y", -1f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<bool> RMCGunPrediction =
         CVarDef.Create("rmc.gun_prediction", true, CVar.SERVER | CVar.REPLICATED);
@@ -637,7 +711,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.ghosts_can_boo", false, CVar.SERVER | CVar.SERVERONLY);
 
     public static readonly CVarDef<bool> RMCPostDeathChatMute =
-        CVarDef.Create("rmc.post_death_chat_mute", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("rmc.post_death_chat_mute", true, CVar.SERVER | CVar.REPLICATED);
 
     public static readonly CVarDef<int> RMCPostDeathChatMuteTimeSeconds =
         CVarDef.Create("rmc.post_death_chat_mute_time_seconds", 10, CVar.SERVER | CVar.SERVERONLY);
