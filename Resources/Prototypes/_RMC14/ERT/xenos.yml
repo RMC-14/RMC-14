@@ -254,7 +254,7 @@
   id: RMCXenoLurkerERTFeralHive
   categories: [ HideSpawnMenu ]
   components:
-  - type: Sprite
+  - type: XenoTurnInvisible
     baseColor: "#828296"
 
 - type: entity
