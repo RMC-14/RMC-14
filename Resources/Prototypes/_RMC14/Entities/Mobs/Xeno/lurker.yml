@@ -11,13 +11,6 @@
   name: Lurker
   description: A beefy, fast alien with sharp claws.
   components:
-  - type: XenoAdaptability
-    evolvesTo:
-    - CMXenoCarrier
-    - CMXenoBurrower
-    - CMXenoHivelord
-    - CMXenoSpitter
-    - CMXenoWarrior
   - type: Sprite
     sprite: _RMC14/Mobs/Xenonids/Lurker/lurker.rsi
   - type: MobState

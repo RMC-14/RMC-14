@@ -11,12 +11,6 @@
   name: Boiler
   description: A huge, grotesque xenonid covered in glowing, oozing acid slime.
   components:
-  - type: XenoAdaptability
-    evolvesTo:
-    - CMXenoPraetorian
-    - RMCXenoDespoiler
-    - RMCXenoCrusher
-    - CMXenoRavager
   - type: GuideHelp
     guides:
     - RMCGuideRoleBoiler

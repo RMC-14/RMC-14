@@ -351,15 +351,23 @@ public sealed class XenoEvolutionSystem : EntitySystem
 
     private void OnBoonAdaptability(HiveBoonActivateAdaptabilityEvent ev)
     {
-        var xenos = EntityQueryEnumerator<XenoAdaptabilityComponent, XenoEvolutionComponent>();
-        while (xenos.MoveNext(out var uid, out var adaptability, out var comp))
-        {
-            if (_mobState.IsDead(uid) || !_xenoHive.FromSameHive(uid, ev.Boon))
-                continue;
+        if (!TryComp(ev.Boon, out HiveBoonAdaptabilityComponent? boon))
+            return;
 
-            foreach (var id in adaptability.EvolvesTo)
+        var xenos = EntityQueryEnumerator<XenoComponent, XenoEvolutionComponent>();
+        while (xenos.MoveNext(out var uid, out var xeno, out var comp))
+        {
+            if (_mobState.IsDead(uid) ||
+                !_xenoHive.FromSameHive(uid, ev.Boon) ||
+                !boon.Castes.TryGetValue(xeno.Tier, out var castes))
             {
-                if (!comp.EvolvesToWithoutPoints.Contains(id))
+                continue;
+            }
+
+            var self = Prototype(uid)?.ID;
+            foreach (var id in castes)
+            {
+                if (id.Id != self && !comp.EvolvesToWithoutPoints.Contains(id))
                     comp.EvolvesToWithoutPoints.Add(id);
             }
 

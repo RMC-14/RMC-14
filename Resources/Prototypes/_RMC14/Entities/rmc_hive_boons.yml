@@ -88,6 +88,26 @@
     unlockAt: 60m
     duplicateId: RMCHiveBoonAdaptability
     event: !type:HiveBoonActivateAdaptabilityEvent
+  - type: HiveBoonAdaptability
+    castes:
+      1:
+      - CMXenoDrone
+      - CMXenoDefender
+      - CMXenoSentinel
+      - CMXenoRunner
+      2:
+      - CMXenoCarrier
+      - CMXenoBurrower
+      - CMXenoHivelord
+      - CMXenoLurker
+      - CMXenoSpitter
+      - CMXenoWarrior
+      3:
+      - RMCXenoBoiler
+      - CMXenoPraetorian
+      - RMCXenoDespoiler
+      - RMCXenoCrusher
+      - CMXenoRavager
 
 - type: entity
   parent: RMCHiveBoonBase

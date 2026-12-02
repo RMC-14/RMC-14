@@ -10,12 +10,6 @@
   name: Despoiler
   description: An emaciated acidic terror, barely alive and constantly leaking acid.
   components:
-  - type: XenoAdaptability
-    evolvesTo:
-    - RMCXenoBoiler
-    - CMXenoPraetorian
-    - RMCXenoCrusher
-    - CMXenoRavager
   - type: Sprite
     sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler.rsi
     layers:
