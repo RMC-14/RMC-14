@@ -4,7 +4,7 @@
   name: cm-job-name-survivor-corporate
   description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorCorporate
-  icon: "CMJobIconLiaison"
+  icon: "RMCJobIconGenericColonistCorporate"
   hasIcon: true
   ranks:
     RMCRankWeYaExecutiveSpecialist:
@@ -41,10 +41,10 @@
     - type: RMCAllowSuitStorage
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: cl
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
   useLoadoutOfJob: CMSurvivorCorporate # for inheritance
 
@@ -59,6 +59,9 @@
     id: CMIDCardLiaisonColony
     pocket1: RMCPouchSurvivalFill
     pocket2: CMClipboard # RMC14, replace with document pouch when fixed
+  storage:
+    back:
+    - RMCBusinessCardHolderFilled
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -100,3 +103,5 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorCorporate
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetCorporate

@@ -58,6 +58,11 @@
   copyright: "Taken from cmss13"
   source: "https://github.com/cmss13-devs/cmss13/blob/695fa4980c03c4398575b5f92413d7f70374ce9b/sound/effects/radiostatic.ogg"
 
+- files: ["sos-morse-code.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/effects/sos-morse-code.ogg"
+
 - files: ["tick.ogg"]
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13"
@@ -73,6 +78,26 @@
   copyright: "Taken from cmss13"
   source: "https://github.com/cmss13-devs/cmss13/blob/30a083c72320b6cc3c724f98d795385b1080fe6a/sound/soundscape/thunderclap2.ogg"
 
+- files: ["weather_warning.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/effects/weather_warning.ogg"
+
+- files: ["weather_warning.wav"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13, converted to mono PCM WAV for positional audio"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/effects/weather_warning.ogg"
+
+- files: ["weather_warning_varadero.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/effects/weather_warning_varadero.ogg"
+
+- files: ["weather_warning_varadero.wav"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13, converted to mono PCM WAV for positional audio"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/effects/weather_warning_varadero.ogg"
+
 - files: ["gibbed.ogg"]
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13"
@@ -87,3 +112,23 @@
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13"
   source: "https://github.com/cmss13-devs/cmss13/blob/1f56b68258df6c17f460c1e7777f2f0e50c236f0/sound/effects/metal_crash.ogg"
+
+- files: ["pop.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/5c1988f325c6bfa936cb697fc79bb93c5df53852/sound/effects/pop.ogg"
+  
+- files: ["incoming_rocket.ogg", "incoming_rocket_alt.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13. Length modified by kleinerstation13 (Github)"
+  source: "https://github.com/cmss13-devs/cmss13/blob/8c4eecb1d4ad42c95b3fb0348732b3f8a0efe758/sound/effects/IncomingRocket.ogg"
+
+- files: ["heart_beat.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13. Audio normalized by Arykh (Github)"
+  source: "https://github.com/cmss13-devs/cmss13/blob/f242a77be479b966217d6a33609ccafdd9ed2dca/sound/effects/Heart%20Beat.ogg"
+
+- files: ["heart_beat_short.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/f242a77be479b966217d6a33609ccafdd9ed2dca/sound/effects/heart_beat_short.ogg"

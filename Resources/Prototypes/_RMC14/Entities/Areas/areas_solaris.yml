@@ -531,6 +531,7 @@
     supplyDrop: false
     minimapColor: '#812DA2EE'
     weatherEnabled: false
+    excludeFromTacticalMap: false
 
 - type: entity
   parent: RMCAreaBigredv2CavesLambda
@@ -637,6 +638,7 @@
     buildSpecial: false
     weatherEnabled: false
     alwaysPowered: true
+    excludeFromTacticalMap: true
 
 - type: entity
   parent: RMCAreaBigredv2
@@ -769,6 +771,7 @@
     supplyDrop: false
     minimapColor: '#3F3C3CEF'
     weatherEnabled: false
+    excludeFromTacticalMap: true
 
 - type: entity
   parent: RMCAreaBigredv2Caves
@@ -779,6 +782,7 @@
     state: bluenew
   - type: Area
     xenoHiveSetupRestriction: null
+    excludeFromTacticalMap: false
 
 - type: entity
   parent: RMCAreaBigredv2Caves
@@ -795,6 +799,7 @@
     paradropping: false
     OB: true
     supplyDrop: false
+    excludeFromTacticalMap: false
 
 - type: entity
   parent: RMCAreaBigredv2Outside

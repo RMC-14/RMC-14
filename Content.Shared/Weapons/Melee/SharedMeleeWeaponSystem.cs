@@ -483,7 +483,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         var swings = 0;
 
         // TODO: If we get autoattacks then probably need a shotcounter like guns so we can do timing properly.
-        if (weapon.NextAttack < curTime)
+        if (curTime - weapon.NextAttack >= Timing.TickPeriod) // RMC14 changed to resolve above TODO
             weapon.NextAttack = curTime;
 
         while (weapon.NextAttack <= curTime)
@@ -596,6 +596,10 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         }
 
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
+
+        // RMC14
+        if (_rmcMelee.TryOverrideHit(user, target.Value))
+            return;
 
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null);
@@ -775,6 +779,13 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
                 continue;
             }
 
+            // RMC14
+            if (_rmcMelee.TryOverrideHit(user, entity))
+            {
+                targets.RemoveAt(i);
+                continue;
+            }
+
             var attackedEvent = new AttackedEvent(meleeUid, user, GetCoordinates(ev.Coordinates));
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
@@ -847,37 +858,49 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             if (res.Count != 0)
             {
                 // RMC14 start
-                // Ignore dead mobs, mobs from the same hive, and open entity containers (lockers, crates, etc).
-                var filteredResults = res.Where(x => !MobState.IsDead(x.HitEntity))
-                    .Where(x => !(_mobStateQuery.HasComp(x.HitEntity) && _hive.FromSameHive(ignore, x.HitEntity)))
-                    .Where(x => !_storage.IsOpen(x.HitEntity));
+                RayCastResults? firstValidResult = null;
+                RayCastResults? priorityResult = null;
 
-                if (filteredResults.Count() <= 0)
+                foreach (var item in res)
                 {
-                    continue;
+                    // Ignore dead mobs, mobs from the same hive, and open entity containers (lockers, crates, etc).
+                    if (MobState.IsDead(item.HitEntity)
+                        || _mobStateQuery.HasComp(item.HitEntity) && _hive.FromSameHive(ignore, item.HitEntity)
+                        || _storage.IsOpen(item.HitEntity))
+                    {
+                        continue;
+                    }
+
+                    firstValidResult ??= item;
+
+                    // We prioritize non-dead mobs, but we also have to make sure we don't hit past barricades or entities
+                    // that block interactions over them, such as walls, windows, windoors, closed airlocks, etc.
+                    // In short, we should hit the closest entity, UNLESS we can hit a mob, in which case we hit the mob.
+                    // To accomplish this, we have to find the first object that either is a mob or would block our attack.
+                    if (_mobStateQuery.HasComp(item.HitEntity)  // mobs
+                        || ((_physicsQuery.CompOrNull(item.HitEntity)?.CollisionLayer ?? 0) & (int)CollisionGroup.InteractImpassable) != 0  // walls, windows, etc
+                        || _directionalAttackBlockerQuery.HasComp(item.HitEntity))  // barricades
+                    {
+                        priorityResult = item;
+                        break;
+                    }
                 }
 
-                // We prioritize non-dead mobs, but we also have to make sure we don't hit past barricades or entities
-                // that block interactions over them, such as walls, windows, windoors, closed airlocks, etc.
-                // In short, we should hit the closest entity, UNLESS we can hit a mob, in which case we hit the mob.
-                // To accomplish this, we find the first object that either is a mob or would block our attack.
-                var firstPriorityResult = filteredResults.FirstOrNull(
-                    x => _mobStateQuery.HasComp(x.HitEntity)  // mobs
-                      || ((_physicsQuery.CompOrNull(x.HitEntity)?.CollisionLayer ?? 0) & (int)CollisionGroup.InteractImpassable) != 0  // walls, windows, etc
-                      || _directionalAttackBlockerQuery.HasComp(x.HitEntity)  // barricades
-                );
+                if (firstValidResult is null)
+                    continue;
 
-                // If the found object is a mob, we target it. Otherwise we target the first object we found.
-                var target = filteredResults.First();
-                if (firstPriorityResult is { } result &&
+                // If the priority entity is a mob, we target it. Otherwise we target the first entity we found.
+                var target = firstValidResult.Value;
+                if (priorityResult is { } result &&
                     _mobStateQuery.HasComp(result.HitEntity))
                 {
                     target = result;
                 }
+                var targetDistance = target.Distance;
                 // RMC14 end
 
                 // If there's exact distance overlap, we simply have to deal with all overlapping objects to avoid selecting randomly.
-                var resChecked = filteredResults.Where(x => x.Distance.Equals(target.Distance));
+                var resChecked = res.Where(x => x.Distance.Equals(targetDistance));
                 foreach (var r in resChecked)
                 {
                     if (Interaction.InRangeUnobstructed(ignore, r.HitEntity, range + 0.1f, overlapCheck: false))
@@ -986,7 +1009,8 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             }
         }
 
-        if (!InRange(user, target.Value, component.Range, session))
+        // RMC14 range disarm distance
+        if (!InRange(user, target.Value, _rmcMelee.GetUserDisarmRange(user, target, component), session))
         {
             return false;
         }

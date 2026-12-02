@@ -1,0 +1,392 @@
+# Freelancer Rifleman
+- type: job
+  parent: CMJobBase
+  id: CMFreelancerRiflemanBase
+  name: rmc-job-name-freelancer-standard
+  description: rmc-ghost-role-information-freelancer-friendly-description
+  playTimeTracker: RMCJobFreelancerStandard
+  ranks:
+    RMCRankFLFreelancer: []
+  startingGear: RMCGearFreelancerStandard
+  icon: RMCJobIconFreelancerStandard
+  joinNotifyCrew: false
+  access: [ CMAccessERT ]
+  accessGroups:
+  - Colony
+  - RMCWeYa
+  spawnMenuRoleName: Freelancer Mercenary (Base)
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+    - type: Language
+      spokenLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      understoodLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetFreelancerRifleman
+    - type: EquipEntityPreset
+      preset: RMCSurvivorPresetFreelancerOutfits
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-freelancer-standard
+  hidden: true
+
+- type: job
+  parent: CMFreelancerRiflemanBase
+  id: CMFreelancerRiflemanShotgunner
+  startingGear: RMCGearFreelancerStandardShotgunner
+  playTimeTracker: RMCJobFreelancerStandard
+  spawnMenuRoleName: Freelancer Mercenary (Shotgunner)
+
+- type: job
+  parent: CMFreelancerRiflemanBase
+  id: CMFreelancerRifleman
+  startingGear: RMCGearFreelancerStandardRifleman
+  playTimeTracker: RMCJobFreelancerStandard
+  spawnMenuRoleName: Freelancer Mercenary (Rifleman)
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+    - type: Language
+      spokenLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      understoodLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetFreelancerRifleman
+    - type: EquipEntityPreset
+      preset: RMCSurvivorPresetFreelancerRifleman
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-freelancer-standard
+  hidden: true
+
+- type: job
+  parent: CMFreelancerRiflemanBase
+  id: CMFreelancerRiflemanMachinegunner
+  startingGear: RMCGearFreelancerStandardMachinegunner
+  playTimeTracker: RMCJobFreelancerStandard
+  spawnMenuRoleName: Freelancer Mercenary (Machinegunner)
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+    - type: Language
+      spokenLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      understoodLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetFreelancerRifleman
+    - type: EquipEntityPreset
+      preset: RMCSurvivorPresetFreelancerMachinegunner
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-freelancer-standard
+  hidden: true
+
+- type: entity
+  id: RMCRandomHumanoidFreelancerStandardHostile
+  name: freelancer ghost role rifleman
+  suffix: Spawner, Player, Hostile
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_freelancer.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerStandard
+
+- type: entity
+  parent: RMCRandomHumanoidFreelancerStandardHostile
+  id: RMCRandomHumanoidFreelancerRiflemanHostile
+  suffix: Spawner, Player, Hostile, Rifleman
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerRifleman
+
+- type: entity
+  parent: RMCRandomHumanoidFreelancerStandardHostile
+  id: RMCRandomHumanoidFreelancerShotgunnerHostile
+  suffix: Spawner, Player, Hostile, Shotgunner
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerShotgunner
+
+- type: entity
+  parent: RMCRandomHumanoidFreelancerStandardHostile
+  id: RMCRandomHumanoidFreelancerMachinegunnerHostile
+  suffix: Spawner, Player, Hostile, Machinegunner
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerMachinegunner
+
+- type: randomHumanoidSettings
+  parent: RMCEventHumanoid
+  id: RMCFreelancerStandard
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-freelancer-hostile-standard
+    description: rmc-ghost-role-information-freelancer-hostile-description
+    rules: rmc-ghost-role-information-freelancer-rules
+    reregister: false
+    job: CMFreelancerRiflemanBase
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobRifleman
+      time: 18000 # 5 Hours
+  - type: GhostRoleApplySpecial
+    squad: SquadFreelancer
+
+- type: randomHumanoidSettings
+  parent: RMCFreelancerStandard
+  id: RMCFreelancerRifleman
+  components:
+  - type: GhostRole
+    job: CMFreelancerRifleman
+
+- type: randomHumanoidSettings
+  parent: RMCFreelancerStandard
+  id: RMCFreelancerShotgunner
+  components:
+  - type: GhostRole
+    job: CMFreelancerRiflemanShotgunner
+
+- type: randomHumanoidSettings
+  parent: RMCFreelancerStandard
+  id: RMCFreelancerMachinegunner
+  components:
+  - type: GhostRole
+    job: CMFreelancerRiflemanMachinegunner
+
+- type: randomHumanoidSettings
+  parent: RMCEventHumanoid
+  id: RMCFreelancerStandardFriendly
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-freelancer-friendly-standard
+    description: rmc-ghost-role-information-freelancer-friendly-description
+    rules: rmc-ghost-role-information-freelancer-rules
+    reregister: false
+    job: CMFreelancerRiflemanBase
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobRifleman
+      time: 18000 # 5 Hours
+  - type: GhostRoleApplySpecial
+    squad: SquadFreelancer
+
+- type: randomHumanoidSettings
+  parent: RMCFreelancerStandardFriendly
+  id: RMCFreelancerRiflemanFriendly
+  components:
+  - type: GhostRole
+    job: CMFreelancerRifleman
+
+- type: randomHumanoidSettings
+  parent: RMCFreelancerStandardFriendly
+  id: RMCFreelancerShotgunnerFriendly
+  components:
+  - type: GhostRole
+    job: CMFreelancerRiflemanShotgunner
+
+- type: randomHumanoidSettings
+  parent: RMCFreelancerStandardFriendly
+  id: RMCFreelancerMachinegunnerFriendly
+  components:
+  - type: GhostRole
+    job: CMFreelancerRiflemanMachinegunner
+
+- type: entity
+  id: RMCRandomHumanoidFreelancerStandardFriendly
+  name: freelancer ghost role rifleman
+  categories: [ HideSpawnMenu ]
+  suffix: Spawner, Player, Friendly
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_freelancer.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerStandardFriendly
+
+- type: entity
+  parent: RMCRandomHumanoidFreelancerStandardFriendly
+  id: RMCRandomHumanoidFreelancerRiflemanFriendly
+  suffix: Spawner, Player, Friendly, Rifleman
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerRiflemanFriendly
+
+- type: entity
+  parent: RMCRandomHumanoidFreelancerStandardFriendly
+  id: RMCRandomHumanoidFreelancerShotgunnerFriendly
+  suffix: Spawner, Player, Friendly, Shotgunner
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerShotgunnerFriendly
+
+- type: entity
+  parent: RMCRandomHumanoidFreelancerStandardFriendly
+  id: RMCRandomHumanoidFreelancerMachinegunnerFriendly
+  suffix: Spawner, Player, Friendly, Machinegunner
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerMachinegunnerFriendly
+
+- type: startingGear
+  id: RMCGearFreelancerStandard
+  equipment:
+    back: RMCSatchelLightpackFreelancerStandard
+    gloves: RMCHandsVeteran
+    shoes: RMCBootsSPPBlackFilled
+    id: RMCIDCardFreelancer
+    ears: RMCHeadsetDistressDukes
+    pocket1: RMCPouchFirstAidERTFill
+
+- type: startingGear
+  parent: RMCGearFreelancerStandard
+  id: RMCGearFreelancerStandardRifleman
+  equipment:
+    pocket2: RMCPouchExplosiveFilledC4SPP
+    back: RMCSatchelLightpackFreelancerRifleman
+
+- type: startingGear
+  parent: RMCGearFreelancerStandard
+  id: RMCGearFreelancerStandardShotgunner
+  equipment:
+    pocket2: RMCPouchExplosiveFilledPlasticExplosives
+    back: RMCSatchelLightpackFreelancerShotgunner
+    belt: RMCM276ShotgunShellLoadingRigFillHeavy
+    suitstorage: RMCWeaponShotgunType23
+
+- type: startingGear
+  parent: RMCGearFreelancerStandard
+  id: RMCGearFreelancerStandardMachinegunner
+  equipment:
+    pocket2: RMCPouchExplosiveFilledPlasticExplosives
+    back: RMCSatchelLightpackFreelancerMachinegunner
+  inhand:
+  - RMCWeaponRifleM54CE2
+
+- type: entity
+  id: RMCSurvivorPresetFreelancerOutfits
+  name: random outfit freelancer preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomStartingGear:
+      jumpsuit:
+      - RMCJumpsuitFreelancerBlackPants
+      - RMCJumpsuitFreelancerBluePants
+      - RMCJumpsuitFreelancerGreenPants
+      - RMCJumpsuitFreelancerDPM
+      - RMCJumpsuitFreelancerDPNU
+      - RMCJumpsuitFreelancerFlecktarn
+      outerClothing:
+      - RMCArmorFreelancerVestBeigeLamp
+      - RMCArmorFreelancerVestBlackLamp
+      head:
+      - CMHeadBandRed
+      - CMHeadBandTan
+      - RMCHeadBandana
+      - RMCHeadBandanaTan
+      - RMCArmorHelmetMercenaryAHPS30
+
+- type: entity
+  id: RMCSurvivorPresetFreelancerOutfitsNoJumpsuit
+  name: random outfit no jumpsuit freelancer preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomStartingGear:
+      outerClothing:
+      - RMCArmorFreelancerVestBeigeLamp
+      - RMCArmorFreelancerVestBlackLamp
+      head:
+      - CMHeadBandRed
+      - CMHeadBandTan
+      - RMCHeadBandana
+      - RMCHeadBandanaTan
+      - RMCArmorHelmetMercenaryAHPS30
+
+- type: entity
+  parent: RMCSurvivorPresetFreelancerOutfits
+  id: RMCSurvivorPresetFreelancerRifleman
+  name: freelancer rifleman preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons: # merc_firearms
+    - [ WeaponShotgunCustomBuilt, CMBeltMarineBuckshot ]
+    - [ WeaponShotgunM890, RMCBeltMarineFilledSlug ]
+    - [ WeaponShotgunM357, CMBeltMarineBuckshot ]
+    - [ RMCWeaponShotgunM12, RMCBeltMarineFilledIncendiarySlug ]
+    - [ WeaponRifleMAR40, RMCMAR40BeltFilled ]
+    - [ RMCWeaponRifleMAR30, RMCMAR40BeltFilled ]
+    - [ RMCWeaponMar50LMG, RMCMAR50BeltFilled ]
+    - [ RMCWeaponRifleM54CMK1, RMCBeltMarineMK1 ]
+    - [ RMCWeaponSMGFP9000, RMCBeltMarineFilledFP9000 ]
+    - [ RMCWeaponSMGType64, RMCBeltMarineFilledType64 ]
+    - [ RMCWeaponRifleM20, RMCBeltMarineFilledM20 ]
+    primaryWeaponChance: 1
+
+- type: entity
+  parent: RMCSurvivorPresetFreelancerOutfits
+  id: RMCSurvivorPresetFreelancerMachinegunner
+  name: freelancer machinegunner preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons: # i didn't add smgs to this list because 2 primaries for a machinegunner doesn't really make sense
+    - [ RMCM1911BeltFilled ]
+    - [ RMCBeltHolsterPistolHandcannonFilled ]
+    - [ RMCKT42BeltFilled ]
+    - [ RMCMK45BeltFilled ]
+    primaryWeaponChance: 1
+
+- type: playTimeTracker
+  id: RMCJobFreelancerStandard
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconFreelancerStandard
+  icon:
+    sprite: _RMC14/Interface/job_icons/freelancer.rsi
+    state: free_rfn

@@ -1,19 +1,27 @@
-using System.Numerics;
 using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.TacticalMap;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Construction.Events;
 using Content.Shared._RMC14.Xenonids.Egg;
+using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Watch;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Coordinates;
+using Content.Shared.Damage;
+using Content.Shared.Eye;
+using Content.Shared.Ghost;
 using Content.Shared.Mind;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Popups;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
+using Robust.Shared.Player;
 using Robust.Shared.Threading;
 using Robust.Shared.Timing;
+using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.Eye;
 
@@ -21,15 +29,20 @@ public sealed class QueenEyeSystem : EntitySystem
 {
     [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
     [Dependency] private readonly SharedEyeSystem _eye = default!;
+    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly SharedMindSystem _mind = default!;
     [Dependency] private readonly SharedMoverController _mover = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly IParallelManager _parallel = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SwappableActionSystem _swappableAction = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedVisibilitySystem _visibility = default!;
+    [Dependency] private readonly SharedViewSubscriberSystem _viewSubscriber = default!;
     [Dependency] private readonly SharedXenoWatchSystem _xenoWatch = default!;
+    [Dependency] private readonly SharedXenoWeedsSystem _weeds = default!;
 
     private SeedJob _seedJob;
     private ViewJob _job;
@@ -68,9 +81,14 @@ public sealed class QueenEyeSystem : EntitySystem
         SubscribeLocalEvent<QueenEyeActionComponent, XenoWatchEvent>(OnQueenEyeActionWatch);
         SubscribeLocalEvent<QueenEyeActionComponent, XenoUnwatchEvent>(OnQueenEyeActionUnwatch);
         SubscribeLocalEvent<QueenEyeActionComponent, XenoOvipositorChangedEvent>(OnQueenEyeOvipositorChanged);
+        SubscribeLocalEvent<QueenEyeActionComponent, HiveChangedEvent>(OnQueenHiveChanged);
+        SubscribeLocalEvent<QueenEyeActionComponent, DamageChangedEvent>(OnQueenDamage);
+        SubscribeLocalEvent<QueenEyeActionComponent, TacticalMapPointActivatedEvent>(OnTacticalMapPointActivated);
 
         SubscribeLocalEvent<QueenEyeComponent, XenoUnwatchEvent>(OnQueenEyeUnwatch);
         SubscribeLocalEvent<QueenEyeComponent, MoveEvent>(OnQueenEyeMove);
+        SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
+        SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
     }
 
     private void OnQueenEyeActionMapInit(Entity<QueenEyeActionComponent> ent, ref MapInitEvent args)
@@ -108,6 +126,9 @@ public sealed class QueenEyeSystem : EntitySystem
         var eyeComp = EnsureComp<QueenEyeComponent>(ent.Comp.Eye.Value);
         eyeComp.Queen = ent;
         Dirty(ent.Comp.Eye.Value, eyeComp);
+        _hive.SetSameHive(ent.Owner, ent.Comp.Eye.Value);
+        _visibility.SetLayer(ent.Comp.Eye.Value, (ushort) (ent.Comp.Visibility | VisibilityFlags.Ghost));
+        ReconcileAllViewersToActiveEyes();
 
         _eye.SetPvsScale((ent, eye), ent.Comp.EyePvsScale);
         _eye.SetTarget(ent, ent.Comp.Eye, eye);
@@ -142,6 +163,14 @@ public sealed class QueenEyeSystem : EntitySystem
         RemCompDeferred<XenoWatchingComponent>(eye);
     }
 
+    private void OnQueenDamage(Entity<QueenEyeActionComponent> ent, ref DamageChangedEvent args)
+    {
+        if (!args.DamageIncreased)
+            return;
+
+        RemoveQueenEye(ent);
+    }
+
     private void OnQueenEyeOvipositorChanged(Entity<QueenEyeActionComponent> ent, ref XenoOvipositorChangedEvent args)
     {
         if (_timing.ApplyingState)
@@ -153,12 +182,116 @@ public sealed class QueenEyeSystem : EntitySystem
         RemoveQueenEye(ent);
     }
 
+    private void OnQueenHiveChanged(Entity<QueenEyeActionComponent> ent, ref HiveChangedEvent args)
+    {
+        if (!_net.IsServer || ent.Comp.Eye is not { } queenEye)
+            return;
+
+        _hive.SetHive(queenEye, args.Hive?.Owner);
+        ReconcileAllViewersToActiveEyes();
+    }
+
     private void OnQueenEyeUnwatch(Entity<QueenEyeComponent> ent, ref XenoUnwatchEvent args)
     {
         if (ent.Comp.Queen is not { } queen)
             return;
 
         _eye.SetTarget(queen, ent);
+    }
+
+    private void OnTacticalMapPointActivated(Entity<QueenEyeActionComponent> ent, ref TacticalMapPointActivatedEvent args)
+    {
+        if (args.Handled || ent.Comp.Eye is not { } eye || !TryComp(args.Map, out MapGridComponent? grid))
+            return;
+
+        args.Handled = true;
+        if (_transform.GetMapId(ent.Owner) != _transform.GetMapId(args.Map))
+            return;
+
+        var position = new Vector2(args.Indices.X + 0.5f, args.Indices.Y + 0.5f) * grid.TileSize;
+        var coordinates = new EntityCoordinates(args.Map, position);
+        if (!_weeds.IsOnWeeds((args.Map, grid), coordinates))
+        {
+            _popup.PopupCursor(Loc.GetString("rmc-xeno-queen-eye-no-weeds"), ent, PopupType.MediumCaution);
+            return;
+        }
+
+        _transform.SetWorldPosition(eye, _transform.ToMapCoordinates(coordinates).Position);
+    }
+
+    private void OnPlayerAttached(PlayerAttachedEvent args)
+    {
+        ReconcileViewerToActiveEyes(args.Entity);
+    }
+
+    private void OnPlayerDetached(PlayerDetachedEvent args)
+    {
+        RemoveViewerFromActiveEyes(args.Player);
+    }
+
+    private void ReconcileAllViewersToActiveEyes()
+    {
+        if (!_net.IsServer)
+            return;
+
+        var actors = EntityQueryEnumerator<ActorComponent>();
+        while (actors.MoveNext(out var uid, out _))
+        {
+            ReconcileViewerToActiveEyes(uid);
+        }
+    }
+
+    public void ReconcileViewerToActiveEyes(EntityUid viewer)
+    {
+        if (!_net.IsServer)
+            return;
+
+        if (!TryComp<ActorComponent>(viewer, out var actor))
+            return;
+
+        if (HasComp<GhostComponent>(viewer))
+        {
+            var eyes = EntityQueryEnumerator<QueenEyeComponent>();
+            while (eyes.MoveNext(out var queenEye, out _))
+            {
+                _viewSubscriber.AddViewSubscriber(queenEye, actor.PlayerSession);
+            }
+
+            return;
+        }
+
+        if (!HasComp<XenoComponent>(viewer))
+        {
+            var eyes = EntityQueryEnumerator<QueenEyeComponent>();
+            while (eyes.MoveNext(out var queenEye, out _))
+            {
+                _viewSubscriber.RemoveViewSubscriber(queenEye, actor.PlayerSession);
+            }
+            return;
+        }
+
+        var xenoEyes = EntityQueryEnumerator<QueenEyeComponent>();
+        while (xenoEyes.MoveNext(out var queenEye, out _))
+        {
+            var sameHive = _hive.FromSameHive(viewer, queenEye);
+
+            if (sameHive)
+                _viewSubscriber.AddViewSubscriber(queenEye, actor.PlayerSession);
+            else
+                _viewSubscriber.RemoveViewSubscriber(queenEye, actor.PlayerSession);
+        }
+    }
+
+    private void RemoveViewerFromActiveEyes(ICommonSession player)
+    {
+        if (!_net.IsServer)
+            return;
+
+        var eyes = EntityQueryEnumerator<QueenEyeComponent>();
+        while (eyes.MoveNext(out var queenEye, out _))
+        {
+            _viewSubscriber.RemoveViewSubscriber(queenEye, player);
+        }
     }
 
     private void OnQueenEyeMove(Entity<QueenEyeComponent> ent, ref MoveEvent args)
@@ -355,10 +488,7 @@ public sealed class QueenEyeSystem : EntitySystem
 
     private void SwapPlantWeedsToWorldTarget(Entity<QueenEyeActionComponent> queen)
     {
-        _swappableAction.SwapInstantToWorldTarget<XenoPlantWeedsActionEvent>(
-            queen.Owner,
-            Loc.GetString("rmc-xeno-queen-eye-expand-weeds-name"),
-            Loc.GetString("rmc-xeno-queen-eye-expand-weeds-desc"));
+        _swappableAction.SwapInstantToWorldTarget<XenoPlantWeedsActionEvent>(queen.Owner);
     }
 
     private void SwapPlantWeedsToInstant(Entity<QueenEyeActionComponent> queen)

@@ -1,24 +1,24 @@
-﻿using System.Collections.Generic;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Content.Shared._RMC14.Admin;
 using Content.Shared._RMC14.Chat;
-using Content.Shared._RMC14.Commendations;
-using Content.Shared._RMC14.Recommendation;
 using Content.Shared._RMC14.Cryostorage;
 using Content.Shared._RMC14.Inventory;
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.Marines.Orders;
 using Content.Shared._RMC14.Pointing;
+using Content.Shared._RMC14.Recommendation;
 using Content.Shared._RMC14.Roles;
 using Content.Shared._RMC14.Tracker;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
+using Content.Shared.Bed.Cryostorage;
 using Content.Shared.Chat;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Dataset;
+using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Mind;
@@ -32,11 +32,11 @@ using Content.Shared.Radio.EntitySystems;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.Storage;
-using Content.Shared.GameTicking;
 using Content.Shared.Whitelist;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Marines.Squads;
@@ -62,7 +62,8 @@ public sealed class SquadSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly SharedAwardRecommendationSystem _awardRecommendation = default!;
     [Dependency] private readonly SharedRMCBanSystem _rmcBan = default!;
-    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private readonly SharedRMCChatSystem _rmcChat = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     private static readonly ProtoId<JobPrototype> SquadLeaderJob = "CMSquadLeader";
     private static readonly ProtoId<JobPrototype> IntelOfficerJob = "CMIntelOfficer";
@@ -242,6 +243,9 @@ public sealed class SquadSystem : EntitySystem
         }
 
         squad.Roles[jobId] = roles + 1;
+
+        if (IsSquadLeader(jobId))
+            TryRestoreOfficialSquadLeader(ent, (ent.Comp.Squad!.Value, squad), false);
     }
 
     private void OnSquadLeaderRemoved(Entity<SquadLeaderComponent> ent, ref ComponentRemove args)
@@ -467,6 +471,21 @@ public sealed class SquadSystem : EntitySystem
         return null;
     }
 
+    /// <summary>
+    /// Notifies systems that cache squad member presentation data after a role title or icon override changes.
+    /// </summary>
+    public void NotifyMemberUpdated(Entity<SquadMemberComponent?> member)
+    {
+        if (!Resolve(member, ref member.Comp, false) ||
+            member.Comp.Squad is not { } squad)
+        {
+            return;
+        }
+
+        var ev = new SquadMemberUpdatedEvent(squad);
+        RaiseLocalEvent(member.Owner, ref ev);
+    }
+
     public bool HasSquad(EntProtoId id)
     {
         return TryGetSquad(id, out _);
@@ -578,6 +597,9 @@ public sealed class SquadSystem : EntitySystem
 
         // Search for any squad-specific items to map
         SearchForMappedItems((marine, member), member.Squad.Value);
+
+        if (role is { } squadLeaderRole && IsSquadLeader(squadLeaderRole))
+            TryRestoreOfficialSquadLeader((marine, member), (team.Owner, team.Comp), oldSquadId != team.Owner);
     }
 
     public void RemoveSquad(EntityUid marine, ProtoId<JobPrototype>? job)
@@ -612,18 +634,19 @@ public sealed class SquadSystem : EntitySystem
 
     public void UpdateSquadTitle(EntityUid marine)
     {
+        var title = GetSquadTitle(marine);
+        if (title != string.Empty)
+            MarineSetTitle(marine, title);
+    }
+
+    public string GetSquadTitle(EntityUid marine)
+    {
         if (TryComp<SquadNameOverrideComponent>(marine, out var overrideComp))
-        {
-            MarineSetTitle(marine, Loc.GetString(overrideComp.Name));
-            return;
-        }
+            return Loc.GetString(overrideComp.Name);
 
         var ev = new GetMarineSquadNameEvent();
         RaiseLocalEvent(marine, ref ev);
-
-        var title = $"{ev.SquadName} {ev.RoleName}".Trim();
-        if (title != string.Empty)
-            MarineSetTitle(marine, title);
+        return $"{ev.SquadName} {ev.RoleName}".Trim();
     }
 
     public void MarineSetTitle(EntityUid marine, string title)
@@ -680,6 +703,183 @@ public sealed class SquadSystem : EntitySystem
         return member.Comp.Squad is { } memberSquad && memberSquad == squad;
     }
 
+    private void AnnounceSquadLeader(Entity<SquadMemberComponent> leader)
+    {
+        if (leader.Comp.Squad is not { } squad ||
+            Prototype(squad) is not { } squadProto)
+        {
+            return;
+        }
+
+        _marineAnnounce.AnnounceSquad(
+            Loc.GetString("rmc-overwatch-console-new-squad-leader-announce", ("leaderName", Name(leader))),
+            squadProto.ID);
+    }
+
+    private void DemoteSquadLeader(Entity<SquadLeaderComponent> leader)
+    {
+        if (leader.Comp.Headset is { } headset)
+        {
+            RemComp<SquadLeaderHeadsetComponent>(headset);
+            if (TryComp(headset, out EncryptionKeyHolderComponent? holder))
+                _encryptionKey.UpdateChannels(headset, holder);
+        }
+
+        if (TryComp(leader, out MarineComponent? marine) &&
+            Equals(marine.Icon, leader.Comp.Icon))
+        {
+            _marine.ClearIcon((leader, marine));
+        }
+
+        if (TryComp(leader, out MarineOrdersComponent? orders) &&
+            !orders.Intrinsic)
+        {
+            RemCompDeferred<MarineOrdersComponent>(leader);
+        }
+
+        RemComp<SquadLeaderComponent>(leader);
+
+        if (TryComp(leader, out RMCTrackableComponent? trackable) &&
+            !trackable.Intrinsic)
+        {
+            RemComp<RMCTrackableComponent>(leader);
+        }
+
+        if (TryComp(leader, out RMCPointingComponent? pointing) &&
+            !pointing.Intrinsic)
+        {
+            RemCompDeferred<RMCPointingComponent>(leader);
+        }
+
+        NotifyMemberUpdated(leader.Owner);
+    }
+
+    private bool IsActiveOfficialSquadLeader(EntityUid leader)
+    {
+        return _originalRoleQuery.TryComp(leader, out var role) &&
+               role.Job == SquadLeaderJob &&
+               (!TryComp<CryostorageContainedComponent>(leader, out var cryo) || cryo.Cryostorage == null);
+    }
+
+    private void ReconcileSquadLeaders(Entity<SquadTeamComponent> squad, EntityUid canonicalLeader)
+    {
+        var leaders = EntityQueryEnumerator<SquadLeaderComponent, SquadMemberComponent>();
+        while (leaders.MoveNext(out var uid, out var leader, out var member))
+        {
+            if (uid == canonicalLeader || member.Squad != squad.Owner)
+                continue;
+
+            DemoteSquadLeader((uid, leader));
+        }
+    }
+
+    private bool SetSquadLeader(Entity<SquadMemberComponent> leader, SpriteSpecifier.Rsi icon)
+    {
+        var changed = !HasComp<SquadLeaderComponent>(leader);
+
+        var leaders = EntityQueryEnumerator<SquadLeaderComponent, SquadMemberComponent>();
+        while (leaders.MoveNext(out var uid, out var otherLeader, out var member))
+        {
+            if (uid == leader.Owner || member.Squad != leader.Comp.Squad)
+                continue;
+
+            changed = true;
+            DemoteSquadLeader((uid, otherLeader));
+        }
+
+        var newLeader = EnsureComp<SquadLeaderComponent>(leader);
+        newLeader.Icon = icon;
+
+        EnsureComp<RMCAwardRecommendationComponent>(leader);
+        _awardRecommendation.SetCanRecommend(leader, true);
+
+        if (!EnsureComp(leader, out MarineOrdersComponent orders))
+        {
+            orders.Intrinsic = false;
+            Dirty(leader, orders);
+            _marineOrders.StartActionUseDelay((leader, orders));
+        }
+
+        if (!EnsureComp(leader, out RMCTrackableComponent trackable))
+        {
+            trackable.Intrinsic = false;
+            Dirty(leader, trackable);
+        }
+
+        if (!EnsureComp(leader, out RMCPointingComponent pointing))
+        {
+            pointing.Intrinsic = false;
+            Dirty(leader, pointing);
+        }
+
+        var slots = _inventory.GetSlotEnumerator(leader.Owner, SlotFlags.EARS);
+        while (slots.MoveNext(out var slot))
+        {
+            if (slot.ContainedEntity is not { } contained)
+                continue;
+
+            if (TryComp(contained, out EncryptionKeyHolderComponent? holder))
+            {
+                newLeader.Headset = contained;
+                EnsureComp<SquadLeaderHeadsetComponent>(contained);
+                _encryptionKey.UpdateChannels(contained, holder);
+                break;
+            }
+        }
+
+        Dirty(leader, newLeader);
+        NotifyMemberUpdated(leader.Owner);
+        return changed;
+    }
+
+    private void TryRestoreOfficialSquadLeader(
+        Entity<SquadMemberComponent> leader,
+        Entity<SquadTeamComponent> squad,
+        bool announceOnAssignment)
+    {
+        if (_net.IsClient)
+            return;
+
+        EntityUid? activeOfficialLeader = null;
+        var leaders = EntityQueryEnumerator<SquadLeaderComponent, SquadMemberComponent>();
+        while (leaders.MoveNext(out var uid, out _, out var member))
+        {
+            if (uid != leader.Owner &&
+                member.Squad == squad.Owner &&
+                IsActiveOfficialSquadLeader(uid))
+            {
+                activeOfficialLeader = uid;
+                break;
+            }
+        }
+
+        if (activeOfficialLeader is { } existingLeader)
+        {
+            Log.Warning($"Refused to assign official Squad Leader {ToPrettyString(leader)} to {ToPrettyString(squad)} because active official Squad Leader {ToPrettyString(existingLeader)} already leads the squad.");
+            ReconcileSquadLeaders(squad, existingLeader);
+            return;
+        }
+
+        if (!SetSquadLeader(leader, squad.Comp.LeaderIcon) && !announceOnAssignment)
+            return;
+
+        AnnounceSquadLeader(leader);
+    }
+
+    public bool TryStartAnnouncementCooldown(Entity<SquadTeamComponent> squad, out TimeSpan remaining)
+    {
+        var time = _timing.CurTime;
+        if (time < squad.Comp.NextAnnouncement)
+        {
+            remaining = squad.Comp.NextAnnouncement - time;
+            return false;
+        }
+
+        squad.Comp.NextAnnouncement = time + squad.Comp.AnnouncementCooldown;
+        remaining = TimeSpan.Zero;
+        return true;
+    }
+
     public void PromoteSquadLeader(Entity<SquadMemberComponent?> toPromote, EntityUid user, SpriteSpecifier.Rsi icon)
     {
         if (HasComp<SquadLeaderComponent>(toPromote))
@@ -697,89 +897,12 @@ public sealed class SquadSystem : EntitySystem
             return;
         }
 
-        if (Resolve(toPromote, ref toPromote.Comp, false))
-        {
-            var leaders = EntityQueryEnumerator<SquadLeaderComponent, SquadMemberComponent>();
-            while (leaders.MoveNext(out var uid, out var leader, out var otherMember))
-            {
-                if (otherMember.Squad != toPromote.Comp.Squad)
-                    continue;
+        if (!Resolve(toPromote, ref toPromote.Comp, false))
+            return;
 
-                if (leader.Headset is { } headset)
-                {
-                    RemComp<SquadLeaderHeadsetComponent>(headset);
-                    if (TryComp(headset, out EncryptionKeyHolderComponent? holder))
-                        _encryptionKey.UpdateChannels(headset, holder);
-                }
+        SetSquadLeader((toPromote.Owner, toPromote.Comp), icon);
 
-                if (TryComp(uid, out MarineComponent? otherMarine) &&
-                    Equals(otherMarine.Icon, leader.Icon))
-                {
-                    _marine.ClearIcon((uid, otherMarine));
-                }
-
-                if (TryComp(uid, out MarineOrdersComponent? otherOrders) &&
-                    !otherOrders.Intrinsic)
-                {
-                    RemCompDeferred<MarineOrdersComponent>(uid);
-                }
-
-                RemComp<SquadLeaderComponent>(uid);
-
-                if (TryComp<RMCTrackableComponent>(uid, out var otherTrackable) &&
-                    !otherTrackable.Intrinsic)
-                {
-                    RemComp<RMCTrackableComponent>(uid);
-                }
-
-                if (TryComp<RMCPointingComponent>(uid, out var otherPointing) &&
-                    !otherPointing.Intrinsic)
-                {
-                    RemCompDeferred<RMCPointingComponent>(uid);
-                }
-            }
-        }
-
-        var newLeader = EnsureComp<SquadLeaderComponent>(toPromote);
-        newLeader.Icon = icon;
-
-        EnsureComp<RMCAwardRecommendationComponent>(toPromote);
-        _awardRecommendation.SetCanRecommend(toPromote, true);
-
-        if (!EnsureComp(toPromote, out MarineOrdersComponent orders))
-        {
-            orders.Intrinsic = false;
-            Dirty(toPromote, orders);
-            _marineOrders.StartActionUseDelay((toPromote, orders));
-        }
-
-        if (!EnsureComp(toPromote, out RMCTrackableComponent trackable))
-        {
-            trackable.Intrinsic = false;
-            Dirty(toPromote, trackable);
-        }
-
-        if (!EnsureComp(toPromote, out RMCPointingComponent pointing))
-        {
-            pointing.Intrinsic = false;
-            Dirty(toPromote, pointing);
-        }
-
-        var slots = _inventory.GetSlotEnumerator(toPromote.Owner, SlotFlags.EARS);
-        while (slots.MoveNext(out var slot))
-        {
-            if (slot.ContainedEntity is not { } contained)
-                continue;
-
-            if (TryComp(contained, out EncryptionKeyHolderComponent? holder))
-            {
-                newLeader.Headset = contained;
-                Dirty(toPromote, newLeader);
-                EnsureComp<SquadLeaderHeadsetComponent>(contained);
-                _encryptionKey.UpdateChannels(contained, holder);
-                break;
-            }
-        }
+        NotifyMemberUpdated(toPromote);
 
         var squad = toPromote.Comp?.Squad;
         if (TryComp(toPromote, out ActorComponent? actor))
@@ -967,7 +1090,7 @@ public sealed class SquadSystem : EntitySystem
         Dirty(squad);
 
         var ev = new SquadObjectivesChangedEvent((squad.Owner, squad.Comp));
-        RaiseLocalEvent(squad, ref ev);
+        RaiseLocalEvent(squad, ref ev, true);
     }
 
     /// <summary>
@@ -982,7 +1105,7 @@ public sealed class SquadSystem : EntitySystem
         Dirty(squad);
 
         var ev = new SquadObjectivesChangedEvent((squad.Owner, squad.Comp));
-        RaiseLocalEvent(squad, ref ev);
+        RaiseLocalEvent(squad, ref ev, true);
     }
 
     public override void Update(float frameTime)

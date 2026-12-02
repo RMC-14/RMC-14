@@ -1,30 +1,23 @@
-using System;
-using System.Collections.Generic;
+using Content.Shared._RMC14.Chat;
+using Content.Shared._RMC14.Sentry;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Chat;
 using Content.Shared.CombatMode;
 using Content.Shared.Containers.ItemSlots;
-using Content.Shared.Chat;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
-using Content.Shared._RMC14.Chat;
-using Content.Shared._RMC14.Sentry;
-using Robust.Shared.GameObjects;
-using Robust.Shared.Localization;
-using Robust.Shared.Map;
-using Robust.Shared.Maths;
 using Robust.Shared.Network;
-using Robust.Shared.Timing;
-using Robust.Shared.Containers;
-using Content.Shared.Mobs;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Vehicle;
@@ -42,7 +35,7 @@ public sealed class VehicleDeploySystem : EntitySystem
     [Dependency] private readonly MetaDataSystem _meta = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private readonly SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private readonly SharedSentryTargetingSystem _targeting = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly VehicleTopologySystem _topology = default!;
@@ -378,7 +371,6 @@ public sealed class VehicleDeploySystem : EntitySystem
                     if (!deployable.Deployed)
                     {
                         deployable.Deployer = null;
-                        deployable.TargetingDeployer = null;
                         deployable.AutoTarget = null;
                         deployable.AutoSpinInitialized = false;
                     }
@@ -552,12 +544,6 @@ public sealed class VehicleDeploySystem : EntitySystem
 
         var targeting = EnsureComp<SentryTargetingComponent>(vehicle);
 
-        if (deployable.Deployer != null && deployable.Deployer != deployable.TargetingDeployer)
-        {
-            _targeting.ApplyDeployerFactions(vehicle, deployable.Deployer.Value);
-            deployable.TargetingDeployer = deployable.Deployer;
-        }
-
         var vehicleCoords = _transform.GetMapCoordinates(vehicle);
         var bestDistance = float.MaxValue;
         EntityUid? bestTarget = null;
@@ -611,12 +597,6 @@ public sealed class VehicleDeploySystem : EntitySystem
         float range,
         SentryTargetingComponent targeting)
     {
-        if (deployable.Deployer != null && deployable.Deployer != deployable.TargetingDeployer)
-        {
-            _targeting.ApplyDeployerFactions(vehicle, deployable.Deployer.Value);
-            deployable.TargetingDeployer = deployable.Deployer;
-        }
-
         if (!Exists(target))
             return false;
 
