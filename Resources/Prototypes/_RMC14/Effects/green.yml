@@ -138,13 +138,3 @@
     lifetime: 0.25
   - type: Sprite
     color: "#799657"
-
-- type: entity
-  parent: RMCEffectXenoTelegraphGreen
-  id: RMCEffectDespoilerOozingTelegraph
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: TimedDespawn
-    lifetime: 0.4
-  - type: Sprite
-    color: "#c4a23d"

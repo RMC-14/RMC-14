@@ -1,7 +1,7 @@
-﻿using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
+using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
@@ -13,10 +13,10 @@ namespace Content.Shared._RMC14.Xenonids.Despoiler.Embrace;
 public sealed partial class XenoDespoilerCausticEmbraceComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public int NormalRange = 1;
+    public float NormalRange = 1.5f;
 
     [DataField, AutoNetworkedField]
-    public int EmpoweredRange = 5;
+    public float EmpoweredRange = 5;
 
     [DataField]
     public DamageSpecifier SplashDamage = new()
@@ -34,7 +34,7 @@ public sealed partial class XenoDespoilerCausticEmbraceComponent : Component
     public float LingeringAcidChance = 0.3f;
 
     [DataField, AutoNetworkedField]
-    public TimeSpan EmpoweredParalyzeDuration = TimeSpan.FromSeconds(1);
+    public TimeSpan EmpoweredParalyzeDuration = TimeSpan.FromSeconds(2);
 
     [DataField, AutoNetworkedField]
     public float SplashScanSize = 3f;
@@ -43,11 +43,20 @@ public sealed partial class XenoDespoilerCausticEmbraceComponent : Component
     public EntProtoId<TimedDespawnComponent> TelegraphProto = "RMCEffectDespoilerCausticTelegraph";
 
     [DataField, AutoNetworkedField]
-    public EntProtoId<XenoDespoilerLingeringAcidComponent> LingeringAcidProto = "RMCEffectDespoilerLingeringAcid";
+    public EntProtoId LingeringAcidProto = "RMCEffectDespoilerLingeringAcid";
 
     [DataField, AutoNetworkedField]
     public ProtoId<EmotePrototype> Emote = "XenoRoar";
 
     [DataField, AutoNetworkedField]
     public EntProtoId<XenoAcidTypeComponent> Acid = "RMCWeakLingeringAcid";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId Effect = "RMCEffectExtraSlash";
+
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier AcidDamageSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/acid_impact1.ogg", AudioParams.Default.WithVolume(-1f));
+
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier EmpoweredDamageSound = new SoundCollectionSpecifier("RCMXenoClaw");
 }

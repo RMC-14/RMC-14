@@ -23,6 +23,9 @@ public sealed partial class XenoSprayAcidComponent : Component
     public TimeSpan Delay = TimeSpan.FromSeconds(0.2);
 
     [DataField, AutoNetworkedField]
+    public DamageSpecifier ApplyBarricadeDamage = new() { DamageDict = { ["Heat"] = 25 } };
+
+    [DataField, AutoNetworkedField]
     public DamageSpecifier BarricadeDamage;
 
     [DataField, AutoNetworkedField]

@@ -21,7 +21,6 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
     [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
 
     private EntityQuery<XenoComponent> _xenoQuery;
-    private EntityQuery<XenoDespoilerComponent> _despoilerQuery;
     private EntityQuery<XenoDespoilerHypertensionComponent> _hyperQuery;
     private EntityQuery<MarineComponent> _marineQuery;
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
@@ -29,7 +28,6 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
     public override void Initialize()
     {
         _xenoQuery = GetEntityQuery<XenoComponent>();
-        _despoilerQuery = GetEntityQuery<XenoDespoilerComponent>();
         _hyperQuery = GetEntityQuery<XenoDespoilerHypertensionComponent>();
         _marineQuery = GetEntityQuery<MarineComponent>();
         _userAcidedQuery = GetEntityQuery<UserAcidedComponent>();
@@ -73,7 +71,6 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
             return;
 
         if (!_xenoQuery.HasComp(ent) ||
-            !_despoilerQuery.TryComp(ent, out var despoilerComp) ||
             !_hyperQuery.TryComp(ent, out var hyper))
         {
             return;
@@ -90,7 +87,7 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
             if (hyper != null && hyper.Stacks >= ent.Comp.EnhanceStacksThreshold)
             {
                 if (!_userAcidedQuery.HasComp(hit))
-                    _xenoSpit.ApplyOrExtendAcid(hit, despoilerComp.Acid);
+                    _xenoSpit.ApplyOrExtendAcid(hit, ent.Comp.Acid);
 
                 if (_userAcidedQuery.TryComp(hit, out var acided))
                     _xenoSpit.ReduceNextMultiplierTime((hit, acided), TimeSpan.FromSeconds((hyper.Stacks - 2) * 5));

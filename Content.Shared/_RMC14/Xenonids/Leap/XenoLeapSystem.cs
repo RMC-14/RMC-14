@@ -746,7 +746,7 @@ public sealed class XenoLeapSystem : EntitySystem
         RemCompDeferred<XenoLeapingComponent>(leaping);
     }
 
-    public void SetRange(Entity<XenoLeapComponent?> ent, int range)
+    public void SetRange(Entity<XenoLeapComponent?> ent, float range)
     {
         if (!Resolve(ent, ref ent.Comp, false))
             return;
