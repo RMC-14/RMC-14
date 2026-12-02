@@ -718,15 +718,18 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         var paraQuery = EntityQueryEnumerator<XenoParasiteComponent>();
         while (paraQuery.MoveNext(out var uid, out var para))
         {
-            if (para.FallOffAt < time && !para.FellOff && para.InfectedVictim != null)
+            if (para.FallOffAt < time && !para.FellOff && para.InfectedVictim is { } infectedVictim)
             {
-                var infectedVictim = para.InfectedVictim.Value;
+                // We first handle the parasite, as the host could have been deleted.
+                para.FellOff = true;
+                Dirty(uid, para);
+
+                // TODO RMC14 also do damage to the parasite
+                var spent = EnsureComp<ParasiteSpentComponent>(uid);
+                spent.InfectedHost = infectedVictim;
 
                 if (!TryComp(infectedVictim, out InfectableComponent? infectable))
                     continue;
-
-                para.FellOff = true;
-                Dirty(uid, para);
 
                 _inventory.TryUnequip(infectedVictim, "mask", true, true, true);
 
@@ -737,10 +740,6 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
 
                 if (TryComp<ActorComponent>(infectedVictim, out var victimActor))
                     victimComp.VictimUserId = victimActor.PlayerSession.UserId;
-
-                // TODO RMC14 also do damage to the parasite
-                var spent = EnsureComp<ParasiteSpentComponent>(uid);
-                spent.InfectedHost = infectedVictim;
 
                 infectable.BeingInfected = false;
                 Dirty(infectedVictim, infectable);
