@@ -29,8 +29,13 @@ public sealed class StructureDebrisParticleSystem : EntitySystem
         }
 
         var coords = _transform.GetMapCoordinates(ent);
-        var diff = _transform.GetWorldPosition(origin) - coords.Position;
-        Angle? direction = diff.LengthSquared() > 0.0001f ? diff.ToAngle() : null;
+        Angle? direction = null;
+        if (TryComp(origin, out TransformComponent? originXform))
+        {
+            var diff = _transform.GetWorldPosition(originXform) - coords.Position;
+            if (diff.LengthSquared() > 0.0001f)
+                direction = diff.ToAngle();
+        }
         var ev = new RMCParticleEffectEvent(new List<ProtoId<ParticleEffectPrototype>> { debris, HitSmoke }, coords, direction);
         if (_particleEffects.IsPredictedMeleeDamage(ent, origin, args.Tool))
             _particleEffects.PlayPredicted(ev, origin);

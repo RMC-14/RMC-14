@@ -55,7 +55,7 @@ public sealed class ExplosionOverlay : Overlay
 
             index = Math.Min(index, visuals.Intensity.Count - 1);
             DrawExplosion(drawHandle, args.WorldBounds, visuals, index, xforms, textures);
-            RMCExplosionSmokeRenderer.DrawSparkStreaks(drawHandle, visuals, textures, _timing.LastRealTime()); // RMC14
+            RMCExplosionSmokeRenderer.DrawSparkStreaks(drawHandle, visuals, textures, _timing.LastRealTime()); // RMC14 once per explosion, not per grid
         }
 
         drawHandle.SetTransform(Matrix3x2.Identity);
@@ -106,9 +106,14 @@ public sealed class ExplosionOverlay : Overlay
         Vector2 rmcEpicenter = default) // RMC14
     {
         // RMC14
+        // rmc explosions replace the vanilla fire tiles with the smoke wave
+        // rmcEpicenter is in the same local space as the tiles, used for drift direction
         if (textures.RMCType is { PowerPerIntensity: > 0 })
         {
+            // smoke takes world lighting
+            drawHandle.UseShader(null);
             RMCExplosionSmokeRenderer.DrawSmokeWave(drawHandle, gridBounds, tileSets, visuals, tileSize, textures, rmcEpicenter, _timing.LastRealTime());
+            drawHandle.UseShader(_shader);
             return;
         }
         // RMC14

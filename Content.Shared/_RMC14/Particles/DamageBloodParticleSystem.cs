@@ -68,9 +68,9 @@ public sealed class DamageBloodParticleSystem : EntitySystem
 
         var coords = _transform.GetMapCoordinates(target);
         var direction = _random.NextAngle();
-        if (origin != null)
+        if (TryComp(origin, out TransformComponent? originXform))
         {
-            var diff = coords.Position - _transform.GetWorldPosition(origin.Value);
+            var diff = coords.Position - _transform.GetWorldPosition(originXform);
             if (diff.LengthSquared() > 0.0001f)
                 direction = diff.ToAngle();
         }
