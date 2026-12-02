@@ -69,10 +69,8 @@ public sealed class EntityInvisibilityVisualsSystem : EntitySystem
             var opacity = activeInvis?.Opacity ?? 1;
             var darkFactor = activeInvis?.DarkFactor ?? 0;
 
-            var rk = invis.BaseColor.R - float.Clamp(darkFactor, 0, 1);
-            var gk = invis.BaseColor.G - float.Clamp(darkFactor, 0, 1);
-            var bk = invis.BaseColor.B - float.Clamp(darkFactor, 0, 1);
-            sprite.Color = new Color(rk, gk, bk, opacity);
+            var k = 1 - float.Clamp(darkFactor, 0, 1);
+            sprite.Color = new Color(invis.BaseColor.R * k, invis.BaseColor.G * k, invis.BaseColor.B * k, opacity);
         }
     }
 }
