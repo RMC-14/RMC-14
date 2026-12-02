@@ -329,6 +329,17 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
         }
     }
 
+    protected override void OnAutoAssignHiveAdded(Entity<AutoAssignHiveComponent> ent, ref ComponentStartup args)
+    {
+        base.OnAutoAssignHiveAdded(ent, ref args);
+
+        if (!ent.Comp.CreateIfMissing || HasHive(ent.Owner))
+            return;
+
+        var newHive = CreateHive(ent.Comp.Hive);
+        SetHive(ent.Owner, newHive);
+    }
+
     public override void Update(float frameTime)
     {
         if (_gameTicker.RunLevel != GameRunLevel.InRound)

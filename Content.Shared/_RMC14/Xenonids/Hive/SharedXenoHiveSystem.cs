@@ -552,13 +552,14 @@ public abstract class SharedXenoHiveSystem : EntitySystem
         return true;
     }
 
-    private void OnAutoAssignHiveAdded(Entity<AutoAssignHiveComponent> ent, ref ComponentStartup args)
+    protected virtual void OnAutoAssignHiveAdded(Entity<AutoAssignHiveComponent> ent, ref ComponentStartup args)
     {
         var hive = GetHiveByName(ent.Comp.Hive);
 
         if (hive == null)
         {
-            Log.Debug($"Tried to auto assign hive to {ent.Comp.Hive}, but no such hive was found");
+            if (!ent.Comp.CreateIfMissing)
+                Log.Debug($"Tried to auto assign hive to {ent.Comp.Hive}, but no such hive was found");
             return;
         }
 
