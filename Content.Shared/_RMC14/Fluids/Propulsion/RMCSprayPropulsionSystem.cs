@@ -21,6 +21,7 @@ using Content.Shared.Throwing;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Serialization;
@@ -34,7 +35,6 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedBuckleSystem _buckle = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
@@ -66,7 +66,7 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         SubscribeAllEvent<PredictedCrashEvent>(OnPredictedCrash);
 
         SubscribeLocalEvent<RMCSprayPropellantComponent, RMCSprayedEvent>(OnSprayed);
-        SubscribeLocalEvent<RMCActiveSprayPropelledComponent, ThrowDoHitEvent>(OnPropelledHit);
+        SubscribeLocalEvent<RMCActiveSprayPropelledComponent, StartCollideEvent>(OnPropelledHit);
         SubscribeLocalEvent<RMCActiveSprayPropelledComponent, StopThrowEvent>(OnPropelledStop);
     }
 
@@ -114,11 +114,6 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
 
     private void OnPredictedCrash(PredictedCrashEvent msg, EntitySessionEventArgs args)
     {
-        // the client already crashed when it sent this so handling it again on the client
-        // crashes it earlier in the tick on replays than on the first pass
-        if (_net.IsClient)
-            return;
-
         if (args.SenderSession.AttachedEntity is not { } riderEnt)
             return;
 
@@ -147,7 +142,18 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
             Log.Error("Trying to add more predicted crashes while processing predicted crashes!");
             return;
         }
-        _predictedCrashes.Add((msg.CrashTick, msg.Substep, msg, args));
+
+        // the client found this hit partway through a substep but replays handle it at the start of one
+        // so the client waits for the start of the next substep and the first pass and replays crash at the same point
+        var tick = msg.CrashTick;
+        var substep = msg.Substep;
+        if (_net.IsClient && ++substep >= _rmcLag.GetSubsteps())
+        {
+            tick += 1;
+            substep = 0;
+        }
+
+        _predictedCrashes.Add((tick, substep, msg, args));
     }
 
     private bool HandlePredictedCrash(PredictedCrashEvent msg, EntitySessionEventArgs args)
@@ -253,9 +259,9 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         _throwing.TryThrow(strap, active.Direction * propellable.Distance, propellable.Speed, animated: false, playSound: false, doSpin: false, predictedBy: active.Predicted ? args.User : null);
     }
 
-    private void OnPropelledHit(Entity<RMCActiveSprayPropelledComponent> ent, ref ThrowDoHitEvent args)
+    private void OnPropelledHit(Entity<RMCActiveSprayPropelledComponent> ent, ref StartCollideEvent args)
     {
-        if (_timing.CurTime > ent.Comp.CrashUntil)
+        if (!args.OtherFixture.Hard || _timing.CurTime > ent.Comp.CrashUntil)
             return;
 
         if (!TryComp(ent, out RMCSprayPropellableComponent? propellable))
@@ -269,14 +275,16 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         if (_net.IsClient && (!predicted || rider != _player.LocalEntity))
             return;
 
-        if (!CanCrashInto(ent, args.Target))
+        var target = args.OtherEntity;
+        if (!CanCrashInto(ent, args))
             return;
 
         if (_net.IsClient)
         {
+            // the client crashes through the queue so it happens at the same point on the first pass and on replays
             var predictedEv = new PredictedCrashEvent(
                 GetNetEntity(ent),
-                GetNetEntity(args.Target),
+                GetNetEntity(target),
                 _rmcLag.GetLastRealTick(null),
                 _timing.CurTick,
                 _rmcLag.GetClientSubstep());
@@ -286,7 +294,7 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
                 {
                     // Leap code causes this to spam the console a bit
                     TryComp(ent, out TransformComponent? propelledTransform);
-                    TryComp(args.Target, out TransformComponent? targetTransform);
+                    TryComp(target, out TransformComponent? targetTransform);
                     Log.Debug($"""
                         SENDING PREDICTED CRASH HIT!!
                           CurTick:          {_timing.CurTick}
@@ -303,9 +311,11 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
 
                 RaisePredictiveEvent(predictedEv);
             }
+
+            return;
         }
 
-        Crash((ent, propellable), args.Target);
+        Crash((ent, propellable), target);
     }
 
     private void OnPropelledStop(Entity<RMCActiveSprayPropelledComponent> ent, ref StopThrowEvent args)
@@ -313,31 +323,34 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         RemCompDeferred<RMCActiveSprayPropelledComponent>(ent);
     }
 
-    private bool CanCrashInto(Entity<RMCActiveSprayPropelledComponent> ent, EntityUid target)
+    private bool CanCrashInto(Entity<RMCActiveSprayPropelledComponent> ent, in StartCollideEvent args)
     {
+        var target = args.OtherEntity;
         var position = _transform.GetWorldPosition(ent);
-        Vector2 point;
+        Vector2 offset;
+        double minCos;
         if (HasComp<MobStateComponent>(target))
         {
             if (_mobState.IsDead(target) || _standing.IsDown(target) || HasComp<XenoRestingComponent>(target))
                 return false;
 
-            point = _transform.GetWorldPosition(target);
+            // mobs only touch the throw fixture which has no contact points so go off their middle
+            // and count anything in front of you since theyre easy to miss otherwise
+            offset = _transform.GetWorldPosition(target) - position;
+            minCos = 0;
         }
         else
         {
-            // thrown stuff also hits things that wouldnt actually stop it
-            if (!_physics.IsHardCollidable(ent.Owner, target))
+            // only the chairs own hard fixture gets stopped by things and it has real contact points
+            if (!args.OurFixture.Hard || args.PointCount == 0)
                 return false;
 
-            // TODO RMC14 for more accurate hard collision checks, need actual
-            // hard collision data from StartCollideEvent.
-            point = _lookup.GetWorldAABB(target).ClosestPoint(position);
+            offset = args.WorldPoints[0] - position;
+            minCos = _crashAngleCos;
         }
 
         // walls you start next to or slide along dont count
-        var offset = point - position;
-        return offset == Vector2.Zero || Vector2.Dot(Vector2.Normalize(offset), ent.Comp.Direction) > _crashAngleCos;
+        return offset == Vector2.Zero || Vector2.Dot(Vector2.Normalize(offset), ent.Comp.Direction) > minCos;
     }
 
     private void Crash(Entity<RMCSprayPropellableComponent> strap, EntityUid target)

@@ -90,7 +90,7 @@ public sealed class RMCObstacleSlammingSystem : EntitySystem
         };
 
         _damageable.TryChangeDamage(user, damage);
-        if (_player.LocalEntity == predictedBy)
+        if (_net.IsClient && _player.LocalEntity == predictedBy)
             _color.RaiseEffect(Color.Red, new List<EntityUid>() { user }, Filter.Local());
         else if (_net.IsServer)
             _color.RaiseEffect(Color.Red, new List<EntityUid>() { user }, Filter.Pvs(user).RemoveWhereAttachedEntity(e => e == predictedBy));
