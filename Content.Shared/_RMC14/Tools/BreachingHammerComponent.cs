@@ -13,7 +13,7 @@ public sealed partial class BreachingHammerComponent : Component
     public TimeSpan ReinforcedDoAfterTime = TimeSpan.FromSeconds(10);
 
     [DataField, AutoNetworkedField]
-    public TimeSpan GrinderDoAfterTime = TimeSpan.FromSeconds(3);
+    public TimeSpan GirderDoAfterTime = TimeSpan.FromSeconds(3);
 
     [DataField]
     public string WallPopupStart = "breaching-hammer-start";

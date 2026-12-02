@@ -43,43 +43,22 @@ public sealed class BreachingHammerSystem : EntitySystem
         }
         args.Handled = true;
 
-        // If target is a wall, goes with this doAfter
-        if (_tags.HasTag(target, WallTag))
-        {
             // Popup for starting to breach wall
-            _popup.PopupEntity(Loc.GetString("breaching-hammer-start", ("target", target)), target);
+        _popup.PopupEntity(Loc.GetString("breaching-hammer-start", ("target", target)), target);
 
-            var reinforced = TryComp<ConstructionComponent>(target, out var constructionWall) && constructionWall.Node == "reinforcedWall";
-            var doAfterTime = reinforced ? hammer.Comp.ReinforcedDoAfterTime : hammer.Comp.WallDoAfterTime;
-            var doAfter = new DoAfterArgs(EntityManager, args.User, doAfterTime, new BreachingHammerDoAfterEvent(), hammer.Owner, target: target, used: hammer.Owner)
-            {
-                BreakOnMove = true,
-                BreakOnDamage = true,
-                NeedHand = true,
-                CancelDuplicate = true,
-                DuplicateCondition = DuplicateConditions.SameTool,
-            };
-            _audio.PlayPvs(hammer.Comp.DomolishSound, hammer.Owner, AudioParams.Default.WithMaxDistance(5).WithVolume(3f));
-            _doAfter.TryStartDoAfter(doAfter);
-        }
-
-        // If target is a girder, goes with this doAfter
-        if (TryComp<ConstructionComponent>(target, out var construction) && construction.Node == "girder")
+        var girder = TryComp<ConstructionComponent>(target, out var constructionWallGirder) && constructionWallGirder.Node == "girder";
+        var reinforced = TryComp<ConstructionComponent>(target, out var constructionWallReinforced) && constructionWallReinforced.Node == "reinforcedWall";
+        var doAfterTime = girder ? hammer.Comp.GirderDoAfterTime : (reinforced ? hammer.Comp.ReinforcedDoAfterTime : hammer.Comp.WallDoAfterTime);
+        var doAfter = new DoAfterArgs(EntityManager, args.User, doAfterTime, new BreachingHammerDoAfterEvent(), hammer.Owner, target: target, used: hammer.Owner)
         {
-            // Popup for starting to breach girder
-            _popup.PopupEntity(Loc.GetString("breaching-hammer-start", ("target", target)), target);
-
-            var doAfter = new DoAfterArgs(EntityManager, args.User, hammer.Comp.GrinderDoAfterTime, new BreachingHammerDoAfterEvent(), hammer.Owner, target: target, used: hammer.Owner)
-            {
-                BreakOnMove = true,
-                BreakOnDamage = true,
-                NeedHand = true,
-                CancelDuplicate = true,
-                DuplicateCondition = DuplicateConditions.SameTool,
-            };
-            _audio.PlayPvs(hammer.Comp.DomolishSound, hammer.Owner, AudioParams.Default.WithMaxDistance(5).WithVolume(3f));
-            _doAfter.TryStartDoAfter(doAfter);
-        }
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            NeedHand = true,
+            CancelDuplicate = true,
+            DuplicateCondition = DuplicateConditions.SameTool,
+        };
+        _audio.PlayPvs(hammer.Comp.DomolishSound, hammer.Owner, AudioParams.Default.WithMaxDistance(5).WithVolume(3f));
+        _doAfter.TryStartDoAfter(doAfter);
     }
 
     private void OnBreachingDoAfter(Entity<BreachingHammerComponent> hammer, ref BreachingHammerDoAfterEvent args)
@@ -93,26 +72,14 @@ public sealed class BreachingHammerSystem : EntitySystem
 
         args.Handled = true;
 
-        // If target it girder, spawn damaged girder and deletes girder.
-        if (TryComp<ConstructionComponent>(target, out var constructionGirder) && constructionGirder.Node == "girder")
-        {
-            var girderTransform = Transform(target);
-            Spawn("RMCGirderDamaged", girderTransform.Coordinates);
+        var targetTransform = Transform(target);
+        var girder = TryComp<ConstructionComponent>(target, out var constructionWallGirder) && constructionWallGirder.Node == "girder";
+        var reinforced = TryComp<ConstructionComponent>(target, out var constructionWallReinforced) && constructionWallReinforced.Node == "reinforcedWall";
 
-            QueueDel(target);
-            return;
-        }
+        Spawn(girder ? "RMCGirderDamaged" : (reinforced ? "CMGirderReinforced" : "CMGirder"), targetTransform.Coordinates);
+        QueueDel(target);
 
-        // If target is wall, spawn girder and deletes wall. If wall is reinforced, spawn reinforced girder instead.
-        if (_tags.HasTag(target, WallTag))
-        {
-            var targetTransform = Transform(target);
-            var reinforced = TryComp<ConstructionComponent>(target, out var constructionWall) && constructionWall.Node == "reinforcedWall";
-            Spawn(reinforced ? "CMGirderReinforced" : "CMGirder", targetTransform.Coordinates);
-
-            QueueDel(target);
-            return;
-        }
+        return;
 
     }
 }
