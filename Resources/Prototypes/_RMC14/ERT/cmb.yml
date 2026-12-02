@@ -1,6 +1,6 @@
 - type: entity
   id: RMCERTCallCMB
-  name: "Colonial Marshals Investigation Team"
+  name: "Colony Marshals Investigation Team"
   categories: [ HideSpawnMenu ]
   components:
   - type: RMCERTCall
@@ -81,7 +81,7 @@
 
 - type: entity
   id: RMCERTCallCMBBlackMarket
-  name: "Colonial Marshals Ledger Investigation Team"
+  name: "Colony Marshals Ledger Investigation Team"
   categories: [ HideSpawnMenu ]
   components:
   - type: RMCERTCall
