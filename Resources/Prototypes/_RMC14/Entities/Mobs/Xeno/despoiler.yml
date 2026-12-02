@@ -126,7 +126,7 @@
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: boiler
+      state: despoiler
   - type: Flammable
     damage:
       types:
@@ -136,4 +136,6 @@
   - type: RMCActionOrder
     id: RMCXenoDespoiler
   - type: IntelRecoverCorpseObjectiveOnDeath
-    value: 0.3
+    value: 0.7
+  - type: RMCSurgeryXenoHeart
+    item: RMCOrganXenoHeartT3
