@@ -3349,7 +3349,7 @@
   parent: RMCBaseFigurinePatron
   id: RMCFigurinePatronKonamiRunner
   name: Konami Runner figurine
-#  description: ""
+  #description: ""
   components:
   - type: Sprite
     state: konami_runner
@@ -3377,3 +3377,14 @@
     state: wombonius_wombo_wallace
   - type: PatronFigurine
     id: b2689f81-b87c-4678-a9fd-e8af1722b0ca
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronJackLancerCroshaw
+  name: Jack 'Lancer' Croshaw figurine
+  #description: ""
+  components:
+  - type: Sprite
+    state: jack_lancer_croshaw
+  - type: PatronFigurine
+    id: 90bb7c1f-3219-4383-834c-302215957fcf
