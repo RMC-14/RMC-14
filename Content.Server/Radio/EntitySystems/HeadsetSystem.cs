@@ -17,7 +17,7 @@ public sealed class HeadsetSystem : SharedHeadsetSystem
     [Dependency] private readonly RadioSystem _radio = default!;
 
     //RMC14
-    [Dependency] private readonly SharedCMChatSystem _cmChat = default!;
+    [Dependency] private readonly SharedRMCChatSystem _rmcChat = default!;
 
     public override void Initialize()
     {
@@ -59,7 +59,7 @@ public sealed class HeadsetSystem : SharedHeadsetSystem
             //RMC14
             if (keys.ReadOnlyChannels.Contains(args.Channel.ID))
             {
-                _cmChat.ChatMessageToOne("You hear a crackle as if nothing goes through", args.Source);
+                _rmcChat.ChatMessageToOne("You hear a crackle as if nothing goes through", args.Source);
                 args.Channel = null;
                 return;
             }

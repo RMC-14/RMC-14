@@ -115,69 +115,58 @@
 # Outerwear
 - type: loadout
   id: SynthExternalWebbingRMC
-  storage:
-    back:
-    - RMCOuterClothingExternalWebbing
+  equipment:
+    outerClothing: RMCOuterClothingExternalWebbing
 
 - type: loadout
   id: SynthServiceJacketRMC
-  storage:
-    back:
-    - RMCCoatService
+  equipment:
+    outerClothing: RMCCoatService
 
 - type: loadout
   id: SynthCoatBomberRMC
-  storage:
-    back:
-    - RMCCoatBomber
+  equipment:
+    outerClothing: RMCCoatBomber
 
 - type: loadout
   id: SynthJacketWindbreakerRMC
-  storage:
-    back:
-    - RMCJacketWindbreaker
+  equipment:
+    outerClothing: RMCJacketWindbreaker
 
 - type: loadout
   id: SynthJacketWindbreakerBrownRMC
-  storage:
-    back:
-    - RMCJacketWindbreakerBrown
+  equipment:
+    outerClothing: RMCJacketWindbreakerBrown
 
 - type: loadout
   id: SynthJacketWindbreakerExpeditionRMC
-  storage:
-    back:
-    - RMCJacketWindbreakerExpedition
+  equipment:
+    outerClothing: RMCJacketWindbreakerExpedition
 
 - type: loadout
   id: SynthCoatSnowRMC
-  storage:
-    back:
-    - RMCCoatSnowSynth
+  equipment:
+    outerClothing: RMCCoatSnowSynth
 
 - type: loadout
   id: SynthHazardVestRMC
-  storage:
-    back:
-    - RMCHazardVest
+  equipment:
+    outerClothing: RMCHazardVest
 
 - type: loadout
   id: SynthHazardVestBlueRMC
-  storage:
-    back:
-    - RMCHazardVestBlue
+  equipment:
+    outerClothing: RMCHazardVestBlue
 
 - type: loadout
   id: SynthHazardVestYellowRMC
-  storage:
-    back:
-    - RMCHazardVestYellow
+  equipment:
+    outerClothing: RMCHazardVestYellow
 
 - type: loadout
   id: SynthHazardVestBlackRMC
-  storage:
-    back:
-    - RMCHazardVestBlack
+  equipment:
+    outerClothing: RMCHazardVestBlack
 
 # Bags 
 - type: loadout

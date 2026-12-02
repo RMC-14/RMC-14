@@ -35,20 +35,9 @@
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillCqc: 1
-        RMCSkillMedical: 2
-        RMCSkillFirearms: 1
-        RMCSkillFireman: 2
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillEndurance: 2
-        RMCSkillJtac: 3
-        RMCSkillLeadership: 2
-        RMCSkillOverwatch: 1
-        RMCSkillPolice: 1 # RMC14 disallow use of flashbangs
-    - type: EquipSurvivorPreset
-      preset: RMCSurvivorPresetFreelancerOutfits
+      preset: RMCSkillPresetFreelancerLeader
+    - type: EquipEntityPreset
+      preset: RMCSurvivorPresetFreelancerMachinegunner
     - type: MarineOrders
     - type: SquadArmorWearer
       leader: true
@@ -123,20 +112,17 @@
     squad: SquadFreelancer
 
 - type: startingGear
+  parent: RMCGearFreelancerStandard
   id: RMCGearFreelancerLeader
   equipment:
     head: RMCHeadBeretFreelancer
     eyes: RMCGlassesMedicalHUDGlasses
-    belt: RMCMAR50BeltFilled
-    suitstorage: RMCWeaponMar50LMG
+    belt: RMCBeltMarineMK1
     back: RMCSatchelLightpackFreelancerLeader
-    gloves: RMCHandsVeteran
-    outerClothing: CMArmorFreelancer
-    shoes: RMCBootsSPPFilled
-    id: RMCIDCardFreelancer
     ears: RMCHeadsetDistressDukesLeader
-    pocket1: RMCPouchFirstAidERTFill
-    pocket2: RMCPouchFlareFilled
+    pocket2: RMCPouchExplosiveFilledPlasticExplosives
+  inhand:
+  - RMCWeaponRifleM54CMK1
 
 - type: playTimeTracker
   id: RMCJobFreelancerLeader

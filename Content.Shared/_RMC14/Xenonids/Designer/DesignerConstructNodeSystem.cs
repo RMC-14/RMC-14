@@ -110,7 +110,7 @@ public sealed partial class DesignerConstructNodeSystem : EntitySystem
 
         var user = args.User;
 
-        // Only xenomorphs can use design nodes.
+        // Only xenonids can use design nodes.
         if (!_xenoQuery.HasComponent(user))
         {
             _popup.PopupClient(Loc.GetString("rmc-designnode-human-interact"), node, user, PopupType.SmallCaution);

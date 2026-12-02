@@ -254,6 +254,8 @@
     - Unconscious
     - TemporaryBlindness
     - Deaf
+    - XenoFruitSpeed
+    - XenoFruitHaste
   - type: ImmuneToClothingRequiredStepTrigger
   - type: IntrinsicRadioReceiver
   - type: IntrinsicRadioTransmitter
@@ -325,7 +327,6 @@
   - type: TacMapXenoAlert
   - type: TacticalMapUser
     actionId: RMCActionOpenTacticalMapXeno
-    xenos: true
   - type: TacticalMapLiveUpdateOnOvi
     enabled: true
   - type: MotionDetectorTracked
@@ -336,7 +337,6 @@
     background:
       sprite: /Textures/_RMC14/Interface/map_blips/Xeno/other.rsi
       state: background_xeno
-  - type: XenoMapTracked
   - type: Evasion
   - type: RMCWeaponAccuracy # This is so projectiles fired by xenos get a correctly-generated seed for RNG.
   - type: StunOnExplosionReceived

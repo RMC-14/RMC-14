@@ -538,6 +538,30 @@
 
 - type: entity
   parent: SquadBase
+  id: SquadContractor
+  name: AEGIS
+  components:
+  - type: SquadTeam
+    color: "#7d7d3f"
+    background:
+      sprite: _RMC14/Interface/job_icons/Misc/other.rsi
+      state: empty
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: AEGIS
+    canSupplyDrop: false
+  - type: Tag
+    tags:
+    - RMCSquadContractor
+
+- type: Tag
+  id: RMCSquadContractor
+
+- type: entity
+  parent: SquadBase
   id: SquadUnassigned
   name: Unassigned
   components:

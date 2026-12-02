@@ -16,7 +16,7 @@ public sealed class RMCBreachingChargeTriggerSystem : EntitySystem
 
     private void OnTrigger(Entity<RMCBreachingChargeComponent> ent, ref TriggerEvent args)
     {
-        if (args.Handled || !ent.Comp.DirectionSet || !TryComp(ent, out ExplosiveComponent? explosive))
+        if (!ent.Comp.DirectionSet || !TryComp(ent, out ExplosiveComponent? explosive))
             return;
 
         var throwDirection = _transform.GetWorldRotation(ent).ToWorldVec();

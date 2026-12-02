@@ -148,40 +148,6 @@
 
 - type: entity
   parent: CMFoodBase
-  id: RMCFoodMeatXeno
-  name: meat
-  description: A slab of acrid smelling meat.
-  components:
-  - type: Food
-    transferAmount: 6
-  - type: Sprite
-    sprite: _RMC14/Objects/Consumable/Food/meat.rsi
-    state: xenomeat
-  - type: Item
-    sprite: _RMC14/Objects/Consumable/Food/meat.rsi
-  - type: FlavorProfile
-    flavors:
-    - meaty
-    - acid
-  - type: Tag
-    tags:
-    - Raw
-    - Meat
-  - type: SliceableFood
-    count: 3
-    slice: FoodMeatXenoCutlet
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 9
-        reagents:
-        - ReagentId: Protein
-          Quantity: 3
-        - ReagentId: SulfuricAcid
-          Quantity: 6
-
-- type: entity
-  parent: CMFoodBase
   id: RMCFoodCarpFillet
   name: carp fillet
   description: A fillet of spess carp meat.
@@ -424,3 +390,319 @@
     solution: food
   - type: DrawableSolution
     solution: food
+
+
+#Contents of meat.rsi
+
+- type: entity
+  abstract: true
+  parent: FoodInjectableBase
+  id: RMCFoodMeatBase
+  components:
+  - type: FlavorProfile
+    flavors:
+    - meaty
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/meat.rsi
+  - type: Extractable
+    grindableSolutionName: food
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 1
+        - ReagentId: Fat
+          Quantity: 5
+  - type: Item
+    size: Tiny
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.25,0.25,0.25"
+        # less mass so it can cook faster, a single strip of bacon isnt 5kg
+        density: 1
+        mask:
+        - ItemMask
+        restitution: 0.3  # fite me
+        friction: 0.2
+  # let air cook and freeze meat for cooking and preservation
+  - type: AtmosExposed
+  - type: Temperature
+    currentTemperature: 290
+  # required for cooking to work
+  - type: InternalTemperature
+    thickness: 0.02
+    area: 0.02 # arbitrary number that sounds right for a slab of meat
+  - type: Material
+  - type: PhysicalComposition
+    materialComposition:
+      Meaterial: 300
+
+- type: entity
+  abstract: true
+  parent: FoodMeatBase
+  id: RMCFoodMeatRawBase
+  components:
+  - type: Tag
+    tags:
+    - Raw
+    - Meat
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/meat.rsi
+  - type: Perishable
+    # raw meat rots in 5 minutes, get it into the freezer fast
+    rotAfter: 300
+    # don't want meat giving off ammonia only bodies
+    molsPerSecondPerUnitMass: 0
+  - type: RotInto
+    entity: RMCFoodMeatRotten
+    # once it would say bloated, turn into the rotten prototype
+    stage: 1
+
+- type: entity
+  parent: RMCFoodMeatRawBase
+  id: RMCFoodMeat
+  name: raw meat
+  description: A slab of raw meat.
+  components:
+  - type: Sprite
+    state: meat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 9
+        - ReagentId: Fat
+          Quantity: 9
+  - type: SliceableFood
+    count: 3
+    slice: RMCFoodMeatCutlet
+  - type: InternalTemperature
+    conductivity: 0.43
+  - type: Tag
+    tags:
+    - Meat
+
+- type: entity
+  parent: RMCFoodMeatBase
+  id: RMCFoodMeatCutlet
+  name: raw cutlet
+  description: A raw meat cutlet.
+  components:
+  - type: Tag
+    tags:
+    - Raw
+    - Cutlet
+    - Meat
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/food_ingredients.rsi
+    state: cutlet
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 3
+        - ReagentId: Fat
+          Quantity: 2
+
+- type: entity
+  parent: RMCFoodMeatBase
+  id: RMCFoodMeatMeatball
+  name: meatball
+  description: A raw ball of meat. Meat ball.
+  components:
+  - type: Tag
+    tags:
+    - Raw
+    - Meat
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/food_ingredients.rsi
+    state: rawmeatball
+
+- type: entity
+  parent: RMCFoodMeatBase
+  id: RMCFoodMeatMeatballCooked
+  name: meatball
+  description: A cooked meatball. Perfect to add to other dishes... except fruity ones.
+  components:
+  - type: Tag
+    tags:
+    - Cooked
+    - Meat
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/meat.rsi
+    state: meatball
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+        - ReagentId: Protein
+          Quantity: 5
+  - type: FoodSequenceElement
+    entries:
+      Burger: MeatBall
+      Taco: MeatBall
+  - type: Construction
+    graph: MeatMeatballCooked
+    node: meatball cooked
+  - type: Item
+    heldPrefix: meatball
+
+
+- type: entity
+  parent: RMCFoodMeatRawBase
+  id: RMCFoodMeatBear
+  name: raw bear meat
+  description: A very manly slab of raw bear meat.
+  components:
+  - type: Sprite
+    state: bearmeat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 9
+        - ReagentId: Fat
+          Quantity: 9
+
+- type: entity
+  parent: RMCFoodMeatBase
+  id: RMCFoodMeatRotten
+  name: rotten meat
+  description: Halfway to becoming fertilizer for your garden.
+  components:
+  - type: Tag
+    tags:
+    - Raw
+    - Meat
+    - Trash
+    - Recyclable
+  - type: Sprite
+    state: rottenmeat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 5
+        - ReagentId: GastroToxin
+          Quantity: 4
+        - ReagentId: Fat
+          Quantity: 4
+
+- type: entity
+  parent: RMCFoodMeatBase
+  id: RMCFoodMeatCooked
+  name: steak
+  description: A cooked slab of meat. Smells primal.
+  components:
+  - type: Tag
+    tags:
+    - Cooked
+    - Meat
+    - Steak
+  - type: Sprite
+    layers:
+    - state: meatstake
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+        - ReagentId: Protein
+          Quantity: 5
+  - type: SliceableFood
+    count: 3
+    slice: RMCFoodMeatCutletCooked
+  - type: Construction
+    graph: MeatSteak
+    node: meat steak
+  - type: FoodSequenceElement
+    entries:
+      Burger: MeatSteak
+      Taco: MeatSteak
+
+- type: entity
+  parent: RMCFoodMeatBase
+  id: RMCFoodMeatCutletCooked
+  name: cutlet
+  description: A cooked meat cutlet. Needs some seasoning.
+  components:
+  - type: Tag
+    tags:
+    - Cooked
+    - Cutlet
+    - Meat
+  - type: Sprite
+    sprite: Objects/Consumable/Food/meat.rsi
+    state: cutlet-cooked
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: Protein
+          Quantity: 2
+  - type: FoodSequenceElement
+    entries:
+      Burger: MeatCutlet
+      Taco: MeatCutlet
+
+- type: entity
+  parent: RMCFoodMeatBase
+  id: RMCFoodMeatXeno
+  name: raw xeno meat
+  # not raw since acid kills bacteria or something, same as xeno
+  description: A slab of xeno meat, dripping with acid.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - meaty
+    - acid
+  - type: Tag
+    tags:
+    - Raw
+    - Meat
+  - type: Sprite
+    state: xenomeat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: RMCSulphuricAcid
+          Quantity: 20
+
+- type: entity
+  parent: RMCFoodMeatRawBase
+  id: RMCFoodMeatSynth
+  name: synthetic meat
+  description: A synthetic slab of flesh.
+  components:
+  - type: Sprite
+    state: meat
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 9
+        - ReagentId: Fat
+          Quantity: 9
+  - type: InternalTemperature
+    conductivity: 0.43
+  - type: Tag
+    tags:
+    - Meat

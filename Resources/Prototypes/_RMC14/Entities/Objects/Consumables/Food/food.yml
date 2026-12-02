@@ -423,9 +423,9 @@
     - sweet
 
 - type: entity
-  name: peanut butter cookie
   parent: CMFoodBase
   id: RMCFoodCookiePeanutButter
+  name: peanut butter cookie
   description: Soft, chewy, and absolutely delicious!
   components:
   - type: Sprite
@@ -448,9 +448,9 @@
     - nutty
 
 - type: entity
-  name: peanut butter and jelly sandwich
   parent: CMFoodBase
   id: RMCFoodPBJSandwich
+  name: peanut butter and jelly sandwich
   description: A sweet and savory sandwich loved by adults and marines alike!
   components:
   - type: Food
@@ -476,9 +476,9 @@
     - nutty
 
 - type: entity
-  name: onigiri
   parent: CMFoodBase
   id: RMCFoodOnigiri
+  name: onigiri
   description: These donuts are great! Jelly-filled are my favorite! Nothing beats a jelly-filled donut!
   components:
   - type: Sprite
@@ -502,9 +502,9 @@
     - salty
 
 - type: entity
-  name: carbonara
   parent: FoodNoodlesBase
   id: RMCFoodCarbonara
+  name: carbonara
   description: Bacon with pasta? YES PLEASE!
   components:
   - type: Sprite
@@ -526,9 +526,9 @@
     - bacon
 
 - type: entity
-  name: sticky mango rice
   parent: FoodBowlBase
   id: FoodRiceMango
+  name: sticky mango rice
   description: It's a grand gesture that isn't the least bit grand.
   components:
   - type: FlavorProfile
@@ -542,9 +542,9 @@
     - state: mango-rice
 
 - type: entity
-  name: banh mi
   parent: CMFoodBase
   id: FoodBanhMi
+  name: banh mi
   description: Banh Mi, for Banh You
   components:
   - type: Sprite
@@ -569,9 +569,9 @@
     count: 2
 
 - type: entity
-  name: banh mi half
   parent: CMFoodBase
   id: FoodBanhMiHalf
+  name: banh mi half
   description: That's a symphony in a sandwich!
   components:
   - type: Sprite
@@ -593,9 +593,9 @@
           Quantity: 15
 
 - type: entity
-  name: chicken parm hero
   parent: CMFoodBase
   id: FoodChickenParmHero
+  name: chicken parm hero
   description: Now thats a sandwich, fuggedaboutit!
   components:
   - type: Sprite
@@ -623,9 +623,9 @@
     count: 2
 
 - type: entity
-  name: chicken parm half
   parent: CMFoodBase
   id: FoodChickenParmHalf
+  name: chicken parm half
   description: Better than eating a grilled cheese off the radiator.
   components:
   - type: Sprite
@@ -650,9 +650,9 @@
           Quantity: 5
 
 - type: entity
-  name: meatball sub
   parent: CMFoodBase
-  id: FoodMeatballSub
+  id: RMCFoodMeatballSub
+  name: meatball sub
   description: Made with the secrets of Death Kwon Do!
   components:
   - type: Sprite
@@ -676,13 +676,13 @@
         - ReagentId: Protein
           Quantity: 10
   - type: SliceableFood
-    slice: FoodMeatballSubHalf
+    slice: RMCFoodMeatballSubHalf
     count: 2
 
 - type: entity
-  name: meatball sub half
   parent: CMFoodBase
-  id: FoodMeatballSubHalf
+  id: RMCFoodMeatballSubHalf
+  name: meatball sub half
   description: It's enough to make a grown marine cry.
   components:
   - type: Sprite
@@ -707,9 +707,9 @@
           Quantity: 5
 
 - type: entity
-  name: gabagool sandwich
   parent: CMFoodBase
   id: FoodGabagool
+  name: gabagool sandwich
   description: Woke up this morning, got yourself a sandwich.
   components:
   - type: Sprite
@@ -735,9 +735,9 @@
     count: 2
 
 - type: entity
-  name: gabagool sandwich half
   parent: CMFoodBase
   id: FoodGabagoolHalf
+  name: gabagool sandwich half
   description: Gabagool? Over here!!
   components:
   - type: Sprite
@@ -760,9 +760,9 @@
           Quantity: 15
 
 - type: entity
-  name: cheesesteak
   parent: CMFoodBase
   id: FoodCheesesteak
+  name: cheesesteak
   description: If your hands aren't greasy holding it, is it really a cheesesteak?
   components:
   - type: Sprite
@@ -789,9 +789,9 @@
     count: 2
 
 - type: entity
-  name: cheesesteak half
   parent: CMFoodBase
   id: FoodCheesesteakHalf
+  name: cheesesteak half
   description: Served wit-out onions.
   components:
   - type: Sprite
@@ -815,9 +815,9 @@
           Quantity: 5
 
 - type: entity
-  name: yorkshire pudding
   parent: CMFoodBase
   id: FoodYorkshirePudding
+  name: yorkshire pudding
   description: What a delightful pastry!
   components:
   - type: Tag
@@ -845,9 +845,9 @@
     transferAmount: 5
 
 - type: entity
-  name: black forest cake
   parent: CMFoodBase
   id: FoodCakeBlackForest
+  name: black forest cake
   description: The cake is a lie no more!
   components:
   - type: Sprite
@@ -872,9 +872,9 @@
     count: 6
 
 - type: entity
-  name: black forest cake slice
   parent: CMFoodBase
   id: FoodBlackForestSlice
+  name: black forest cake slice
   description: Now without fish-shaped ethyl benzene!
   components:
   - type: Sprite
@@ -898,9 +898,9 @@
           Quantity: 6
 
 - type: entity
-  name: uncooked sausage
   parent: CMFoodBase
-  id: FoodMeatSausage
+  id: RMCFoodMeatSausage
+  name: uncooked sausage
   description: A piece of mixed, long meat.
   components:
   - type: Sprite
@@ -919,13 +919,13 @@
         - ReagentId: Protein
           Quantity: 4
   - type: Construction
-    graph: FoodMeatSausage
+    graph: RMCFoodMeatSausage
     node: start
 
 - type: entity
-  name: cooked sausage
   parent: CMFoodBase
-  id: FoodMeatSausageCooked
+  id: RMCFoodMeatSausageCooked
+  name: cooked sausage
   description: This snagger looks like it just came off the barbie!
   components:
   - type: Sprite
@@ -947,9 +947,9 @@
           Quantity: 4
 
 - type: entity
-  name: hot dog
   parent: CMFoodBase
   id: FoodHotDog
+  name: hot dog
   description: Life is tasting pretty good! Oh yes!
   components:
   - type: Sprite
@@ -972,9 +972,9 @@
           Quantity: 4
 
 - type: entity
-  name: tapsilog
   parent: CMFoodBase
   id: FoodTapsilog
+  name: tapsilog
   description: It's like steak and eggs, but better!
   components:
   - type: Sprite
@@ -999,9 +999,9 @@
           Quantity: 8
 
 - type: entity
-  name: carpsilog
   parent: CMFoodBase
   id: FoodCarpsilog
+  name: carpsilog
   description: Drenched in enough vinegar to make you forget about that carpotoxin!
   components:
   - type: Sprite
@@ -1027,9 +1027,9 @@
           Quantity: 8
 
 - type: entity
-  name: chicksilog
   parent: CMFoodBase
   id: FoodChicksilog
+  name: chicksilog
   description: Now I know you asked for tonkatsu, but this is all we got today.
   components:
   - type: Sprite
@@ -1054,9 +1054,9 @@
           Quantity: 8
 
 - type: entity
-  name: tocilog
   parent: CMFoodBase
   id: FoodTocilog
+  name: tocilog
   description: Looks nothing like bacon, but just as great!
   components:
   - type: Sprite
@@ -1081,9 +1081,9 @@
           Quantity: 8
 
 - type: entity
-  name: bangers and mash
   parent: CMFoodBase
   id: FoodBangersMash
+  name: bangers and mash
   description: Goes together like fish and chips, beans and.... nevermind.
   components:
   - type: Sprite
@@ -1106,9 +1106,9 @@
           Quantity: 4
 
 - type: entity
-  name: pie and mash
   parent: CMFoodBase
   id: FoodPieMash
+  name: pie and mash
   description: Goes together like fish and chips, beans and.... nevermind.
   components:
   - type: Sprite
@@ -1132,9 +1132,9 @@
           Quantity: 4
 
 - type: entity
-  name: cassoulet
   parent: FoodMealBase
   id: FoodMealCassoulet
+  name: cassoulet
   description: a rich, slow-cooked French stew.
   components:
   - type: FlavorProfile
@@ -1153,9 +1153,9 @@
           Quantity: 30
 
 - type: entity
-  name: bouillabaisse
   parent: FoodMealBase
   id: FoodMealBouillabaisse
+  name: bouillabaisse
   description: a rich, aromatic French seafood stew made by simmering a variety of fresh fish in a deeply flavored broth.
   components:
   - type: FlavorProfile
@@ -1163,7 +1163,7 @@
       - fishy
       - oily
   - type: Sprite
-    sprite: _RMC14/Objects/Consumable/Food/misc.rsi 
+    sprite: _RMC14/Objects/Consumable/Food/misc.rsi
     state: bouillabaisse
   - type: SolutionContainerManager
     solutions:
@@ -1174,9 +1174,9 @@
           Quantity: 30
 
 - type: entity
-  name: bourguignon
   parent: FoodMealBase
   id: FoodMealBourguignon
+  name: bourguignon
   description: a traditional French braise featuring slow-cooked beef, beef stock, garlic, and herbs.
   components:
   - type: FlavorProfile
@@ -1192,4 +1192,4 @@
         maxVol: 10
         reagents:
         - ReagentId: Nutriment
-          Quantity: 30          
+          Quantity: 30

@@ -1098,9 +1098,33 @@ public sealed partial class HardpointSystem : EntitySystem
         RaiseLocalEvent(hardpoint, ref ev, broadcast: true);
     }
 
-    private bool IsFunctionalHardpoint(EntityUid uid)
+    public bool IsFunctionalHardpoint(EntityUid uid)
     {
         return !TryComp(uid, out HardpointIntegrityComponent? integrity) || integrity.Integrity > 0f;
+    }
+
+    public void GetInstalledHardpoints(EntityUid owner, List<EntityUid> hardpoints)
+    {
+        if (!TryComp(owner, out HardpointSlotsComponent? slots) ||
+            !TryComp(owner, out ItemSlotsComponent? itemSlots))
+        {
+            return;
+        }
+
+        foreach (var slot in slots.Slots)
+        {
+            if (string.IsNullOrWhiteSpace(slot.Id))
+                continue;
+
+            if (!_itemSlots.TryGetSlot(owner, slot.Id, out var itemSlot, itemSlots) ||
+                itemSlot.Item is not { } item)
+            {
+                continue;
+            }
+
+            hardpoints.Add(item);
+            GetInstalledHardpoints(item, hardpoints);
+        }
     }
 
     private void OnHardpointRepair(Entity<HardpointIntegrityComponent> ent, ref InteractUsingEvent args)
