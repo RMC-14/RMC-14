@@ -75,7 +75,8 @@ public sealed class ThrowingSystem : EntitySystem
         bool animated = true,
         bool playSound = true,
         bool doSpin = true,
-        bool unanchor = false)
+        bool unanchor = false,
+        EntityUid? predictedBy = null) // RMC14
     {
         var thrownPos = _transform.GetMapCoordinates(uid);
         var mapPos = _transform.ToMapCoordinates(coordinates);
@@ -83,7 +84,7 @@ public sealed class ThrowingSystem : EntitySystem
         if (mapPos.MapId != thrownPos.MapId)
             return;
 
-        TryThrow(uid, mapPos.Position - thrownPos.Position, baseThrowSpeed, user, pushbackRatio, friction, compensateFriction: compensateFriction, recoil: recoil, animated: animated, playSound: playSound, doSpin: doSpin, unanchor: unanchor);
+        TryThrow(uid, mapPos.Position - thrownPos.Position, baseThrowSpeed, user, pushbackRatio, friction, compensateFriction: compensateFriction, recoil: recoil, animated: animated, playSound: playSound, doSpin: doSpin, unanchor: unanchor, predictedBy: predictedBy); // RMC14 added predictedBy
     }
 
     /// <summary>
@@ -109,7 +110,8 @@ public sealed class ThrowingSystem : EntitySystem
         bool playSound = true,
         bool doSpin = true,
         bool unanchor = false,
-        bool rotate = true)
+        bool rotate = true,
+        EntityUid? predictedBy = null) // RMC14
     {
         var physicsQuery = GetEntityQuery<PhysicsComponent>();
         if (!physicsQuery.TryGetComponent(uid, out var physics))
@@ -126,7 +128,7 @@ public sealed class ThrowingSystem : EntitySystem
             baseThrowSpeed,
             user,
             pushbackRatio,
-            friction, compensateFriction: compensateFriction, recoil: recoil, animated: animated, playSound: playSound, doSpin: doSpin, unanchor: unanchor, rotate: rotate);
+            friction, compensateFriction: compensateFriction, recoil: recoil, animated: animated, playSound: playSound, doSpin: doSpin, unanchor: unanchor, rotate: rotate, predictedBy: predictedBy); // RMC14 added predictedBy
     }
 
     /// <summary>
@@ -155,7 +157,8 @@ public sealed class ThrowingSystem : EntitySystem
         bool playSound = true,
         bool doSpin = true,
         bool unanchor = false,
-        bool rotate = true)
+        bool rotate = true,
+        EntityUid? predictedBy = null) // RMC14
     {
         if (baseThrowSpeed <= 0 || direction == Vector2Helpers.Infinity || direction == Vector2Helpers.NaN || direction == Vector2.Zero || friction < 0)
             return;
@@ -174,6 +177,7 @@ public sealed class ThrowingSystem : EntitySystem
         {
             Thrower = user,
             Animate = animated,
+            PredictedBy = predictedBy, // RMC14
         };
 
         // if not given, get the default friction value for distance calculation
