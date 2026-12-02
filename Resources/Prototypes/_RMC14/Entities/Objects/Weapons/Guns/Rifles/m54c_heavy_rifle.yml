@@ -24,7 +24,7 @@
     - Burst
     - FullAuto
     soundGunshot:
-      collection: CMM54CShoot
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_m54c_2.ogg
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
@@ -112,6 +112,59 @@
       Snow: _RMC14/Objects/Weapons/Guns/Rifles/m54ce2/snow.rsi
       Classic: _RMC14/Objects/Weapons/Guns/Rifles/m54ce2/classic.rsi
       Urban: _RMC14/Objects/Weapons/Guns/Rifles/m54ce2/urban.rsi
+
+- type: entity
+  parent: RMCWeaponRifleM54CE2
+  id: RMCWeaponRifleM54CE2Tactical
+  suffix: Tactical
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: CMMagazineRifleM54CE2AP
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/hpr_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/hpr_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - CMMagazineRifleM54CE2
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        startingAttachable: RMCAttachmentSuppressor
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentSuppressor
+          - RMCAttachmentExtendedCompensator
+      rmc-aslot-rail:
+        startingAttachable: RMCAttachmentMagneticHarness
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+      rmc-aslot-stock:
+        locked: true
+        startingAttachable: RMCAttachmentM54CE2Stock
+        whitelist:
+          tags:
+          - RMCAttachmentM54CE2Stock
+      rmc-aslot-underbarrel:
+        startingAttachable: RMCAttachmentAngledGrip
+        whitelist:
+          tags:
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentBipod
+          - RMCAttachmentBurstFireAssembly
+          - RMCAttachmentUnderbarrelExtinguisher
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentVerticalGrip
+  - type: GunDamageModifier
+    multiplier: 1.1
 
 - type: entity
   parent: CMMagazineRifleM54C

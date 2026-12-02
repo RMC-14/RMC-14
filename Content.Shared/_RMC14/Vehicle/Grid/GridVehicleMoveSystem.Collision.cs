@@ -11,6 +11,7 @@ using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Power;
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Burrow;
 using Content.Shared.Physics;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -20,6 +21,7 @@ using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics;
 using Robust.Shared.Collections;
+using Content.Shared._RMC14.Xenonids.Rest;
 
 namespace Content.Shared._RMC14.Vehicle;
 
@@ -53,7 +55,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         bool applyEffects,
         bool debug = true,
         HashSet<EntityUid>? blockers = null,
-        HashSet<EntityUid>? ignoredEntities = null)
+        HashSet<EntityUid>? ignoredEntities = null,
+        Vector2i? travelOverride = null)
     {
         if (!physicsQ.TryComp(uid, out var body) || !fixtureQ.TryComp(uid, out var fixtures))
             return true;
@@ -90,183 +93,192 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         _intersecting.Clear();
         _lookup.GetEntitiesIntersecting(world.MapId, aabb, _intersecting, LookupFlags.Dynamic | LookupFlags.Static);
         var hits = _hitsBuffers[_hitsDepth++];
-        hits.Clear();
-        hits.AddRange(_intersecting);
-        var playedCollisionSound = false;
-        var mobHits = new ValueList<EntityUid>(0);
-
-        void AddProbe(bool probeBlocked)
+        try
         {
-            if (!debugEnabled)
-                return;
+            hits.Clear();
+            hits.AddRange(_intersecting);
+            var playedCollisionSound = false;
+            var mobHits = new ValueList<EntityUid>(0);
 
-            AddDebugCollisionProbe(uid, mover, fixtures, tx, aabb, movementAabb, world.MapId, probeBlocked, applyEffects);
-        }
-
-        foreach (var other in hits)
-        {
-            if (other == uid)
-                continue;
-
-            if (TryComp(other, out VehicleRideSurfaceRiderComponent? rider) && rider!.Vehicle == uid)
-                continue;
-
-            if (ignoredEntities != null && ignoredEntities.Contains(other))
-                continue;
-
-            if (!TryBuildCollisionCandidate(
-                    uid,
-                    fixtures,
-                    body,
-                    other,
-                    aabb,
-                    movementAabb,
-                    operatorUid,
-                    out var candidate))
+            void AddProbe(bool probeBlocked)
             {
-                continue;
+                if (!debugEnabled)
+                    return;
+
+                AddDebugCollisionProbe(uid, mover, fixtures, tx, aabb, movementAabb, world.MapId, probeBlocked, applyEffects);
             }
 
-            if (candidate.CollisionClass == VehicleCollisionClass.SoftMob && candidate.IsXeno)
+            foreach (var other in hits)
             {
-                if (candidate.MobState != null && _mobState.IsDead(candidate.Entity, candidate.MobState))
+                if (other == uid)
                     continue;
 
-                var result = HandleSoftXenoCollision(
-                    uid,
-                    mover,
-                    grid,
-                    world.Position,
-                    world.MapId,
-                    candidate.Entity,
-                    aabb,
-                    candidate.Aabb,
-                    candidate.CollisionAabb,
-                    clearance,
-                    applyEffects,
-                    debugEnabled,
-                    blockers,
-                    wheelDamage,
-                    ref playedCollisionSound);
-
-                if (result == CollisionHandlingResult.Blocked)
-                {
-                    _hitsDepth--;
-                    AddProbe(true);
-                    return false;
-                }
-
-                continue;
-            }
-
-            if (candidate.CollisionClass == VehicleCollisionClass.SoftMob &&
-                candidate.MobState != null &&
-                _standing.IsDown(candidate.Entity))
-            {
-                continue;
-            }
-
-            if (applyEffects && candidate.Door is { } door && !_net.IsClient &&
-                (candidate.CollisionClass == VehicleCollisionClass.Breakable || candidate.CollisionClass == VehicleCollisionClass.Ignore))
-            {
-                if (!candidate.IsUnpoweredDoor)
-                {
-                    _door.TryOpen(candidate.Entity, door, operatorUid);
-                    if (candidate.IsBarricade)
-                        _door.OnPartialOpen(candidate.Entity, door);
-                }
-            }
-
-            if (candidate.CollisionClass == VehicleCollisionClass.Ignore)
-                continue;
-
-            if (candidate.CollisionClass == VehicleCollisionClass.Breakable)
-            {
-                var result = HandleBreakableCollision(
-                    uid,
-                    mover,
-                    candidate.Entity,
-                    candidate.CollisionAabb,
-                    candidate.Aabb,
-                    clearance,
-                    world.MapId,
-                    candidate.Door != null,
-                    candidate.IsUnpoweredDoor,
-                    applyEffects,
-                    debugEnabled,
-                    blockers,
-                    wheelDamage,
-                    ref playedCollisionSound);
-
-                if (result == CollisionHandlingResult.Blocked)
-                {
-                    _hitsDepth--;
-                    AddProbe(true);
-                    return false;
-                }
-
-                continue;
-            }
-
-            if (candidate.CollisionClass == VehicleCollisionClass.Hard)
-            {
-                var result = HandleHardCollision(
-                    uid,
-                    mover,
-                    grid,
-                    gridPos,
-                    candidate.Entity,
-                    candidate.CollisionAabb,
-                    candidate.Aabb,
-                    clearance,
-                    world.MapId,
-                    candidate.IsVehicle,
-                    applyEffects,
-                    debugEnabled,
-                    blockers,
-                    wheelDamage,
-                    ref playedCollisionSound);
-
-                if (result == CollisionHandlingResult.Blocked)
-                {
-                    _hitsDepth--;
-                    AddProbe(true);
-                    return false;
-                }
-
-                continue;
-            }
-
-            if (applyEffects &&
-                _net.IsClient &&
-                !candidate.IsXeno &&
-                candidate.MobState != null &&
-                ShouldPredictVehicleInteractions(uid))
-            {
-                PredictRunover(uid, candidate.Entity, candidate.MobState);
-            }
-
-            if (applyEffects && !_net.IsClient && candidate.MobState != null)
-            {
-                if (!mobHits.Contains(candidate.Entity))
-                    mobHits.Add(candidate.Entity);
-            }
-        }
-
-        if (!_net.IsClient && mobHits.Count > 0)
-        {
-            foreach (var mobUid in mobHits)
-            {
-                if (!TryComp(mobUid, out MobStateComponent? mob))
+                if (TryComp(other, out VehicleRideSurfaceRiderComponent? rider) && rider!.Vehicle == uid)
                     continue;
 
-                HandleMobCollision(uid, mobUid, mob, ref playedCollisionSound);
-            }
-        }
+                if (ignoredEntities != null && ignoredEntities.Contains(other))
+                    continue;
 
-        _hitsDepth--;
-        AddProbe(false);
-        return true;
+                if (IsBumpedOutOfWay(other, uid))
+                    continue;
+
+                if (!TryBuildCollisionCandidate(
+                        uid,
+                        fixtures,
+                        body,
+                        other,
+                        aabb,
+                        movementAabb,
+                        operatorUid,
+                        out var candidate))
+                {
+                    continue;
+                }
+
+                if (candidate.CollisionClass == VehicleCollisionClass.SoftMob &&
+                    (candidate.IsXeno || candidate.MobState != null && mover.WeightClass == VehicleWeightClass.Weak))
+                {
+                    if (candidate.MobState != null && _mobState.IsDead(candidate.Entity, candidate.MobState))
+                        continue;
+
+                    var result = HandleMobBump(
+                        uid,
+                        mover,
+                        grid,
+                        world.Position,
+                        world.MapId,
+                        candidate.Entity,
+                        aabb,
+                        candidate.Aabb,
+                        candidate.CollisionAabb,
+                        clearance,
+                        travelOverride ?? GetVehicleTravelDirection(mover),
+                        IsMobBumpTurn(mover, overrideRotation),
+                        applyEffects,
+                        debugEnabled,
+                        blockers,
+                        wheelDamage,
+                        ref playedCollisionSound);
+
+                    if (result == CollisionHandlingResult.Blocked)
+                    {
+                        AddProbe(true);
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (candidate.CollisionClass == VehicleCollisionClass.SoftMob &&
+                    candidate.MobState != null &&
+                    (_standing.IsDown(candidate.Entity) || HasComp<XenoRestingComponent>(candidate.Entity)))
+                {
+                    continue;
+                }
+
+                if (applyEffects && candidate.Door is { } door && !_net.IsClient &&
+                    (candidate.CollisionClass == VehicleCollisionClass.Breakable || candidate.CollisionClass == VehicleCollisionClass.Ignore))
+                {
+                    if (!candidate.IsUnpoweredDoor)
+                    {
+                        _door.TryOpen(candidate.Entity, door, operatorUid);
+                        if (candidate.IsBarricade)
+                            _door.OnPartialOpen(candidate.Entity, door);
+                    }
+                }
+
+                if (candidate.CollisionClass == VehicleCollisionClass.Ignore)
+                    continue;
+
+                if (candidate.CollisionClass == VehicleCollisionClass.Breakable)
+                {
+                    var result = HandleBreakableCollision(
+                        uid,
+                        mover,
+                        candidate.Entity,
+                        candidate.CollisionAabb,
+                        candidate.Aabb,
+                        clearance,
+                        world.MapId,
+                        candidate.Door != null,
+                        candidate.IsUnpoweredDoor,
+                        applyEffects,
+                        debugEnabled,
+                        blockers,
+                        wheelDamage,
+                        ref playedCollisionSound);
+
+                    if (result == CollisionHandlingResult.Blocked)
+                    {
+                        AddProbe(true);
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (candidate.CollisionClass == VehicleCollisionClass.Hard)
+                {
+                    var result = HandleHardCollision(
+                        uid,
+                        mover,
+                        grid,
+                        gridPos,
+                        candidate.Entity,
+                        candidate.CollisionAabb,
+                        candidate.Aabb,
+                        clearance,
+                        world.MapId,
+                        candidate.IsVehicle,
+                        applyEffects,
+                        debugEnabled,
+                        blockers,
+                        wheelDamage,
+                        ref playedCollisionSound);
+
+                    if (result == CollisionHandlingResult.Blocked)
+                    {
+                        AddProbe(true);
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (applyEffects &&
+                    _net.IsClient &&
+                    !candidate.IsXeno &&
+                    candidate.MobState != null &&
+                    ShouldPredictVehicleInteractions(uid))
+                {
+                    PredictRunover(uid, candidate.Entity, candidate.MobState);
+                }
+
+                if (applyEffects && !_net.IsClient && candidate.MobState != null)
+                {
+                    if (!mobHits.Contains(candidate.Entity))
+                        mobHits.Add(candidate.Entity);
+                }
+            }
+
+            if (!_net.IsClient && mobHits.Count > 0)
+            {
+                foreach (var mobUid in mobHits)
+                {
+                    if (!TryComp(mobUid, out MobStateComponent? mob))
+                        continue;
+
+                    HandleMobCollision(uid, mobUid, mob, ref playedCollisionSound);
+                }
+            }
+
+            AddProbe(false);
+            return true;
+        }
+        finally
+        {
+            _hitsDepth--;
+        }
     }
 
     private bool TryBuildCollisionCandidate(
@@ -286,6 +298,9 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             return false;
 
         if (!physicsQ.TryComp(other, out var otherBody) || !otherBody.CanCollide)
+            return false;
+
+        if (TryComp(other, out XenoBurrowComponent? burrow) && burrow.Active)
             return false;
 
         var hasDoor = TryComp(other, out DoorComponent? door);
@@ -358,48 +373,6 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         return true;
     }
 
-    private CollisionHandlingResult HandleSoftXenoCollision(
-        EntityUid vehicle,
-        GridVehicleMoverComponent mover,
-        EntityUid grid,
-        Vector2 vehicleWorldPosition,
-        MapId mapId,
-        EntityUid xeno,
-        Box2 vehicleAabb,
-        Box2 xenoAabb,
-        Box2 collisionAabb,
-        float clearance,
-        bool applyEffects,
-        bool debug,
-        HashSet<EntityUid>? blockers,
-        float wheelDamage,
-        ref bool playedCollisionSound)
-    {
-        if (ShouldBlockXeno(mover, xeno))
-        {
-            if (applyEffects)
-            {
-                PlayMobCollisionSound(vehicle, ref playedCollisionSound);
-                ApplyWheelCollisionDamage(vehicle, mover, wheelDamage);
-            }
-
-            AddBlockingCollision(vehicle, xeno, collisionAabb, xenoAabb, clearance, mapId, debug, blockers);
-            return CollisionHandlingResult.Blocked;
-        }
-
-        if (!applyEffects)
-            return CollisionHandlingResult.Continue;
-
-        PlayMobCollisionSound(vehicle, ref playedCollisionSound);
-        var vehicleMove = GetVehicleMoveDelta(grid, vehicleWorldPosition, mapId, mover);
-        if (PushMobOutOfVehicle(vehicle, xeno, vehicleAabb, xenoAabb, vehicleMove))
-            return CollisionHandlingResult.Continue;
-
-        ApplyWheelCollisionDamage(vehicle, mover, wheelDamage);
-        AddBlockingCollision(vehicle, xeno, collisionAabb, xenoAabb, clearance, mapId, debug, blockers);
-        return CollisionHandlingResult.Blocked;
-    }
-
     private CollisionHandlingResult HandleBreakableCollision(
         EntityUid vehicle,
         GridVehicleMoverComponent mover,
@@ -416,10 +389,10 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         float wheelDamage,
         ref bool playedCollisionSound)
     {
-        if (TryComp(other, out VehicleSmashableComponent? smashable) &&
-            smashable.RequiresDoorUnpowered &&
-            hasDoor &&
-            !isUnpoweredDoor)
+        if (!TryComp(other, out VehicleSmashableComponent? smashable))
+            return CollisionHandlingResult.Continue;
+
+        if (smashable.RequiresDoorUnpowered && hasDoor && !isUnpoweredDoor)
         {
             if (applyEffects)
             {
@@ -431,8 +404,35 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             return CollisionHandlingResult.Blocked;
         }
 
-        if (applyEffects)
-            TrySmash(other, vehicle, ref playedCollisionSound);
+        if ((smashable.MinDestroyWeightClass is { } minDestroy && mover.WeightClass < minDestroy) ||
+            _vehicleSafety.IsEnabled(vehicle))
+        {
+            if (applyEffects)
+            {
+                PlayCollisionSound(vehicle, ref playedCollisionSound);
+                ApplyWheelCollisionDamage(vehicle, mover, wheelDamage);
+            }
+
+            AddBlockingCollision(vehicle, other, collisionAabb, otherAabb, clearance, mapId, debug, blockers);
+            return CollisionHandlingResult.Blocked;
+        }
+
+        if (!applyEffects)
+            return CollisionHandlingResult.Continue;
+
+        var destroyed = TrySmash(other, vehicle, ref playedCollisionSound);
+
+        if (smashable.MinDestroyWeightClass == null && smashable.MinContinueWeightClass == null)
+            return CollisionHandlingResult.Continue;
+
+        if (!destroyed && !TerminatingOrDeleted(other) && !EntityManager.IsQueuedForDeletion(other))
+        {
+            AddBlockingCollision(vehicle, other, collisionAabb, otherAabb, clearance, mapId, debug, blockers);
+            return CollisionHandlingResult.Blocked;
+        }
+
+        if (mover.WeightClass < smashable.MinContinueWeightClass)
+            return CollisionHandlingResult.Blocked;
 
         return CollisionHandlingResult.Continue;
     }
@@ -598,31 +598,15 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         return damage;
     }
 
-    private bool ShouldBlockXeno(GridVehicleMoverComponent mover, EntityUid xeno)
-    {
-        if (mover.XenoBlockMinimumSize is not { } minSize)
-            return true;
-
-        if (!_size.TryGetSize(xeno, out var size))
-            return true;
-
-        return size >= minSize;
-    }
-
-    private bool HasBlockingVehicleMob(GridVehicleMoverComponent mover, HashSet<EntityUid> blockers)
+    private bool HasMobBumpBlocker(HashSet<EntityUid> blockers)
     {
         foreach (var blocker in blockers)
         {
-            if (IsBlockingVehicleMob(mover, blocker))
+            if (HasComp<XenoComponent>(blocker) || HasComp<MobStateComponent>(blocker))
                 return true;
         }
 
         return false;
-    }
-
-    private bool IsBlockingVehicleMob(GridVehicleMoverComponent mover, EntityUid blocker)
-    {
-        return HasComp<XenoComponent>(blocker) && ShouldBlockXeno(mover, blocker);
     }
 
     private static bool TryGetFixtureAabb(FixturesComponent fixtures, Transform transformData, out Box2 aabb)
@@ -698,6 +682,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         _vehiclePushIgnored.Add(pusher);
         var ignored = _vehiclePushIgnored;
         var pushedTarget = pushedMover.Position + pushDelta;
+        var pushDirection = GetCardinalDirection(pushDelta);
         if (!CanOccupyTransform(
                 pushed,
                 pushedMover,
@@ -707,7 +692,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
                 Clearance,
                 applyEffects: false,
                 debug: false,
-                ignoredEntities: ignored))
+                ignoredEntities: ignored,
+                travelOverride: pushDirection))
         {
             return false;
         }
@@ -724,7 +710,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
                 Clearance,
                 applyEffects: true,
                 debug: false,
-                ignoredEntities: ignored))
+                ignoredEntities: ignored,
+                travelOverride: pushDirection))
         {
             return false;
         }
@@ -733,12 +720,82 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         pushedMover.CurrentSpeed = 0f;
         pushedMover.IsCommittedToMove = false;
         pushedMover.IsPushMove = true;
-        pushedMover.PushDirection = GetCardinalDirection(pushDelta);
+        pushedMover.PushDirection = pushDirection;
         pushedMover.IsMoving = true;
         UpdateDerivedTileState(grid, gridComp, pushedMover);
         SetGridPosition(pushed, grid, pushedMover.Position);
         _physics.WakeBody(pushed);
         Dirty(pushed, pushedMover);
+        return true;
+    }
+
+    public bool TryShoveVehicle(EntityUid vehicle, EntityUid shover, Vector2 worldDirection)
+    {
+        if (worldDirection.LengthSquared() <= 0f)
+            return false;
+
+        if (!TryComp(vehicle, out VehicleComponent? vehicleComp) || vehicleComp.MovementKind != VehicleMovementKind.Grid)
+            return false;
+
+        if (!TryComp(vehicle, out GridVehicleMoverComponent? mover))
+            return false;
+
+        var xform = Transform(vehicle);
+        if (xform.GridUid is not { } grid || !gridQ.TryComp(grid, out var gridComp))
+            return false;
+
+        TrySyncMoverToCurrentGrid((vehicle, mover), centerOnTile: false, xform);
+        if (mover.SyncedGrid != grid)
+            return false;
+
+        var direction = GetCardinalDirection(worldDirection);
+        if (direction == Vector2i.Zero)
+            return false;
+
+        _vehiclePushIgnored.Clear();
+        _vehiclePushIgnored.Add(shover);
+        var target = mover.Position + direction;
+
+        if (!CanOccupyTransform(
+                vehicle,
+                mover,
+                grid,
+                target,
+                null,
+                Clearance,
+                applyEffects: false,
+                debug: false,
+                ignoredEntities: _vehiclePushIgnored,
+                travelOverride: direction))
+        {
+            return false;
+        }
+
+        if (!CanOccupyTransform(
+                vehicle,
+                mover,
+                grid,
+                target,
+                null,
+                Clearance,
+                applyEffects: true,
+                debug: false,
+                ignoredEntities: _vehiclePushIgnored,
+                travelOverride: direction))
+        {
+            return false;
+        }
+
+        mover.Position = target;
+        mover.CurrentSpeed = 0f;
+        mover.IsCommittedToMove = false;
+        mover.IsPushMove = true;
+        mover.PushDirection = direction;
+        mover.IsMoving = true;
+        UpdateDerivedTileState(grid, gridComp, mover);
+        SetGridPosition(vehicle, grid, mover.Position);
+        _physics.WakeBody(vehicle);
+        Dirty(vehicle, mover);
         return true;
     }
 
@@ -764,17 +821,21 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             ApplySmashSlowdown(vehicle, mover, smashable);
 
         if (_net.IsClient)
+        {
+            if (!smashable.DeleteOnHit || !ShouldPredictVehicleInteractions(vehicle))
+                return false;
+
+            PredictedQueueDel(target);
             return true;
+        }
 
         if (smashable.SmashSound != null)
             _audio.PlayPvs(smashable.SmashSound, Transform(target).Coordinates);
 
-        SmashTarget(target, vehicle, smashable);
-
-        return true;
+        return SmashTarget(target, vehicle, smashable);
     }
 
-    private void SmashTarget(EntityUid target, EntityUid vehicle, VehicleSmashableComponent smashable)
+    private bool SmashTarget(EntityUid target, EntityUid vehicle, VehicleSmashableComponent smashable)
     {
         var damage = new DamageSpecifier
         {
@@ -787,12 +848,12 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         _damageable.TryChangeDamage(target, damage, true, origin: vehicle, tool: vehicle);
 
         if (!smashable.DeleteOnHit)
-            return;
+            return false;
 
         if (TerminatingOrDeleted(target))
-            return;
+            return true;
 
-        _destructible.DestroyEntity(target);
+        return _destructible.DestroyEntity(target);
     }
 
     private void PlayCollisionSound(EntityUid uid, ref bool played)
@@ -896,22 +957,6 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         return worldPos - currentWorld.Position;
     }
 
-    private bool PushMobOutOfVehicle(EntityUid vehicle, EntityUid mob, Box2 vehicleAabb, Box2 mobAabb, Vector2 vehicleMove)
-    {
-        var xform = Transform(mob);
-        if (xform.Anchored)
-            return false;
-
-        var centeredAabb = GetCenteredMobAabb(mob, mobAabb);
-        if (!TryGetMobPush(vehicle, mob, vehicleAabb, centeredAabb, vehicleMove, out var target))
-            return false;
-
-        if (!_net.IsClient || ShouldPredictVehicleInteractions(vehicle))
-            ApplyMobPush(mob, target);
-
-        return true;
-    }
-
     private Box2 GetCenteredMobAabb(EntityUid mob, Box2 mobAabb)
     {
         var mobPos = _transform.GetWorldPosition(mob);
@@ -920,26 +965,6 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             return mobAabb;
 
         return Box2.CenteredAround(mobPos, mobAabb.Size);
-    }
-
-    private void ApplyMobPush(EntityUid mob, EntityCoordinates target)
-    {
-        if (target == EntityCoordinates.Invalid)
-            return;
-
-        var mobMap = _transform.GetMapCoordinates(mob);
-        var targetMap = _transform.ToMapCoordinates(target);
-        if (mobMap.MapId != targetMap.MapId)
-            return;
-
-        if (physicsQ.TryComp(mob, out var mobBody))
-        {
-            _physics.SetLinearVelocity(mob, Vector2.Zero, body: mobBody);
-            _physics.SetAngularVelocity(mob, 0f, body: mobBody);
-        }
-
-        var mobXform = Transform(mob);
-        _transform.SetCoordinates(mob, mobXform, target);
     }
 
     private bool ShouldPredictVehicleInteractions(EntityUid vehicle)
@@ -961,7 +986,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         if (!ShouldPredictVehicleInteractions(vehicle))
             return;
 
-        if (_mobState.IsDead(mob, mobState) || _standing.IsDown(mob))
+        if (_mobState.IsDead(mob, mobState) || _standing.IsDown(mob) || HasComp<XenoRestingComponent>(mob))
             return;
 
         if (TryComp(vehicle, out GridVehicleMoverComponent? vehicleMover) &&
@@ -991,7 +1016,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         Box2 vehicleAabb,
         Box2 mobAabb,
         Vector2 vehicleMove,
-        out EntityCoordinates target)
+        out EntityCoordinates target,
+        float wallSkin = PushWallSkin)
     {
         target = EntityCoordinates.Invalid;
 
@@ -1027,7 +1053,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
                 vehicleMove,
                 pushX,
                 pushY,
-                out target))
+                out target,
+                wallSkin))
         {
             return true;
         }
@@ -1045,13 +1072,13 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         var first = useX ? pushX : pushY;
         var second = useX ? pushY : pushX;
 
-        if (TryGetSidePushTarget(vehicle, mob, mobAabb, vehicleBounds, first, out target))
+        if (TryGetSidePushTarget(vehicle, mob, mobAabb, vehicleBounds, first, out target, wallSkin))
         {
             _lastMobPushAxis[mob] = useX;
             return true;
         }
 
-        if (TryGetSidePushTarget(vehicle, mob, mobAabb, vehicleBounds, second, out target))
+        if (TryGetSidePushTarget(vehicle, mob, mobAabb, vehicleBounds, second, out target, wallSkin))
         {
             _lastMobPushAxis[mob] = !useX;
             return true;
@@ -1068,7 +1095,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         Vector2 vehicleMove,
         Vector2 pushX,
         Vector2 pushY,
-        out EntityCoordinates target)
+        out EntityCoordinates target,
+        float wallSkin)
     {
         target = EntityCoordinates.Invalid;
 
@@ -1081,13 +1109,13 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             return false;
 
         var useX = !vehicleMovesX;
-        if (TryGetSidePushTarget(vehicle, mob, mobAabb, vehicleBounds, sidePush, out target))
+        if (TryGetSidePushTarget(vehicle, mob, mobAabb, vehicleBounds, sidePush, out target, wallSkin))
         {
             _lastMobPushAxis[mob] = useX;
             return true;
         }
 
-        if (TryGetSidePushTarget(vehicle, mob, mobAabb, vehicleBounds, -sidePush, out target))
+        if (TryGetSidePushTarget(vehicle, mob, mobAabb, vehicleBounds, -sidePush, out target, wallSkin))
         {
             _lastMobPushAxis[mob] = useX;
             return true;
@@ -1102,7 +1130,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         Box2 mobAabb,
         Box2 vehicleBounds,
         Vector2 push,
-        out EntityCoordinates target)
+        out EntityCoordinates target,
+        float wallSkin = PushWallSkin)
     {
         target = EntityCoordinates.Invalid;
         if (push == Vector2.Zero)
@@ -1118,7 +1147,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         if (targetAabb.Intersects(vehicleBounds))
             return false;
 
-        if (IsPushBlocked(vehicle, mob, mobAabb, adjusted))
+        if (IsPushBlocked(vehicle, mob, mobAabb, adjusted, wallSkin))
             return false;
 
         var mobMap = _transform.GetMapCoordinates(mob);
@@ -1258,7 +1287,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         return false;
     }
 
-    private bool IsPushBlocked(EntityUid vehicle, EntityUid mob, Box2 mobAabb, Vector2 push)
+    private bool IsPushBlocked(EntityUid vehicle, EntityUid mob, Box2 mobAabb, Vector2 push, float wallSkin)
     {
         if (push == Vector2.Zero)
             return false;
@@ -1272,7 +1301,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             return false;
 
         var targetAabb = mobAabb.Translated(push);
-        var checkAabb = targetAabb.Enlarged(-PushWallSkin);
+        var checkAabb = targetAabb.Enlarged(-wallSkin);
         if (!checkAabb.IsValid())
             checkAabb = targetAabb;
 

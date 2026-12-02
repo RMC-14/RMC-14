@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.ShakeStun;
+using Content.Shared._RMC14.Stun;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.DoAfter;
@@ -44,6 +45,7 @@ public sealed class CPRSystem : EntitySystem
     // TODO RMC14 move these to a component
     [ValidatePrototypeId<DamageTypePrototype>]
     private const string HealType = "Asphyxiation";
+    private static readonly ProtoId<DamageGroupPrototype> Airloss = "Airloss";
 
     private static readonly TimeSpan CPRCooldownSeconds = TimeSpan.FromSeconds(7);
     private static readonly FixedPoint2 HealAmount = FixedPoint2.New(10);
@@ -57,6 +59,7 @@ public sealed class CPRSystem : EntitySystem
         SubscribeLocalEvent<MarineComponent, InteractHandEvent>(OnMarineInteractHand,
             before: [typeof(InteractionPopupSystem), typeof(StunShakeableSystem)]);
         SubscribeLocalEvent<MarineComponent, CPRDoAfterEvent>(OnMarineDoAfter);
+        SubscribeLocalEvent<MarineComponent, DoAfterAttemptEvent<CPRDoAfterEvent>>(OnMarineDoAfterAttempt);
 
         SubscribeLocalEvent<ReceivingCPRComponent, ReceiveCPRAttemptEvent>(OnReceivingCPRAttempt);
         SubscribeLocalEvent<CPRReceivedComponent, ReceiveCPRAttemptEvent>(OnReceivedCPRAttempt);
@@ -127,6 +130,18 @@ public sealed class CPRSystem : EntitySystem
         _popups.PopupEntity(othersPopup, performer, othersFilter, true, PopupType.Medium);
     }
 
+    private void OnMarineDoAfterAttempt(Entity<MarineComponent> ent, ref DoAfterAttemptEvent<CPRDoAfterEvent> args)
+    {
+        if (args.Cancelled)
+            return;
+
+        if (_hands.TryGetEmptyHand(args.Event.User, out _))
+            return;
+
+        _popups.PopupPredicted(Loc.GetString("rmc-cpr-self-cancel-no-hands"), args.Event.User, args.Event.User, PopupType.MediumCaution);
+        args.Cancel();
+    }
+
     private void OnReceivingCPRAttempt(Entity<ReceivingCPRComponent> ent, ref ReceiveCPRAttemptEvent args)
     {
         // If stale, remove the component and allow the new CPR attempt
@@ -177,11 +192,16 @@ public sealed class CPRSystem : EntitySystem
         if (args.Cancelled)
             return;
 
-        if (_mobState.IsAlive(ent) ||
-            (_mobState.IsDead(ent) && _unrevivable.IsUnrevivable(ent)))
-        {
-            args.Cancelled = true;
-        }
+        if (_mobState.IsDead(ent) && !_unrevivable.IsUnrevivable(ent))
+            return;
+
+        if ((HasComp<RMCUnconsciousComponent>(ent) || _mobState.IsCritical(ent)) &&
+            TryComp<DamageableComponent>(ent, out var damage) &&
+            damage.DamagePerGroup.TryGetValue(Airloss, out var oxyDamage) &&
+            oxyDamage > 0)
+            return;
+
+        args.Cancelled = true;
     }
 
     private bool CanCPRPopup(EntityUid performer, EntityUid target, bool start, out FixedPoint2 damage)
@@ -228,8 +248,10 @@ public sealed class CPRSystem : EntitySystem
             BreakOnMove = true,
             NeedHand = true,
             BlockDuplicate = true,
+            BreakOnHandChange = false,
             DuplicateCondition = DuplicateConditions.SameEvent,
-            TargetEffect = "RMCEffectHealBusy",
+            AttemptFrequency = AttemptFrequency.EveryTick,
+            TargetEffect = "RMCEffectHealBusyCPR",
         };
         _doAfter.TryStartDoAfter(doAfter);
 

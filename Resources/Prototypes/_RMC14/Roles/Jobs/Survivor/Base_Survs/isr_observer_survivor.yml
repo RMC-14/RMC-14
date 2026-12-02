@@ -3,7 +3,6 @@
   id: CMSurvivorISR
   name: cm-job-name-survivor-isr
   description: cm-job-description-survivor
-  playTimeTracker: CMJobSurvivorISR
   spawnMenuRoleName: Interstellar Life Rights Observer (Survivor)
   icon: "RMCJobIconBureauObserver"
   hasIcon: true
@@ -28,10 +27,10 @@
     - type: RMCAllowSuitStorage
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: obs
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
   useLoadoutOfJob: CMSurvivor # for inheritance
 
@@ -57,7 +56,3 @@
     layers:
     - sprite: _RMC14/Markers/landmarks.rsi
       state: surv
-
-- type: playTimeTracker
-  id: CMJobSurvivorISR
-  isHumanoid: true

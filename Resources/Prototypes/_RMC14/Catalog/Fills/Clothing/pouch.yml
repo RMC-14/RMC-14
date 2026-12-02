@@ -19,6 +19,7 @@
     - id: RMCCigarettePackWeYaGold
     - id: RMCZippo
     - id: RMCSpaceCash1000
+    - id: RMCSpaceCash1000
     - id: RMCUniversalRecorder
 
 - type: entity
@@ -29,7 +30,7 @@
   - type: StorageFill
     contents:
     - id: CMMagazineSMGM63AP
-    
+
 - type: entity
   parent: RMCPouchGeneralLarge
   id: RMCPouchGeneralLargeFillWheat
@@ -77,22 +78,22 @@
 # Magazine Pouch
 - type: entity
   parent: RMCPouchMagazine
-  id: RMCPouchMagazineFilledMP5
-  suffix: Filled, MP5
+  id: RMCPouchMagazineFilledPCAC5
+  suffix: Filled, PCAC5
   components:
   - type: StorageFill
     contents:
-    - id: CMMagazineSMGMP5
+    - id: RMCMagazineSMGPCAC5
       amount: 3
 
 - type: entity
   parent: RMCPouchMagazine
-  id: RMCPouchMagazineFilledM16
-  suffix: Filled, M16
+  id: RMCPouchMagazineFilledCR16
+  suffix: Filled, CR16
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleM16
+    - id: RMCMagazineRifleCR16
       amount: 3
 
 - type: entity
@@ -128,12 +129,22 @@
 # Large Magazine Pouch
 - type: entity
   parent: RMCPouchMagazineLarge
-  id: RMCPouchMagazineLargeMP5
-  suffix: Filled, MP5
+  id: RMCPouchMagazineLargePCAC5
+  suffix: Filled, PCAC5
   components:
   - type: StorageFill
     contents:
-    - id: CMMagazineSMGMP5
+    - id: RMCMagazineSMGPCAC5
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineLargeCR16
+  suffix: Filled, CR16
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleCR16
       amount: 4
 
 - type: entity
@@ -147,6 +158,56 @@
       amount: 4
 
 - type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineMAR40
+  suffix: Filled, MAR40
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleMAR40Ext
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineMAR50
+  suffix: Filled, MAR50
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineMar50LMG
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineMK1
+  suffix: Filled, M54C MK1
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM54CMK1
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineFP9000
+  suffix: Filled, FP90000
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGFP9000
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineM20
+  suffix: Filled, M20
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM20
+      amount: 4
+
+- type: entity
   parent: RMCPouchMagazinePistol
   id: RMCPouchMagazinePistolFilledMateba
   suffix: Filled, Mateba High Impact
@@ -154,6 +215,16 @@
   - type: StorageFill
     contents:
     - id: RMCSpeedLoaderMatebaHIAP
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazinePistol
+  id: RMCPouchMagazinePistolFilledM1911
+  suffix: Filled, M1911
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazinePistolM1911
       amount: 4
 
 # Shotgun Pouch
@@ -200,6 +271,16 @@
   - type: StorageFill
     contents:
     - id: CMShellShotgunBeanbag
+      amount: 7
+
+- type: entity
+  parent: RMCPouchShotgunLarge
+  id: RMCPouchShotgunLargeFilledBuckshot
+  suffix: Filled, Buckshot
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMShellShotgunBuckshot
       amount: 7
 
 - type: entity
@@ -294,7 +375,7 @@
     contents:
     - id: CMScrewdriver
     - id: CMWirecutter
-    - id: CMCrowbar
+    - id: RMCTacticalPrybar
     - id: RMCCableCoil
     - id: CMMultitool
     - id: CMWrench

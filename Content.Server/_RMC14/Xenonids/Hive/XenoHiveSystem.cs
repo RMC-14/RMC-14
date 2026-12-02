@@ -1,31 +1,28 @@
 using Content.Server._RMC14.Announce;
+using Content.Server.Destructible;
 using Content.Server.GameTicking;
-using Content.Server.Popups;
 using Content.Shared._RMC14.Admin;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Chat;
+using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Marines;
+using Content.Shared._RMC14.Sprite;
 using Content.Shared._RMC14.Synth;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Chat;
+using Content.Shared.Coordinates;
+using Content.Shared.Damage;
 using Content.Shared.GameTicking;
 using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
-using Robust.Shared.Audio;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
-using System.Data;
-using Content.Server.Destructible;
-using Content.Shared._RMC14.Explosion;
-using Content.Shared._RMC14.Sprite;
-using Content.Shared._RMC14.Xenonids.Construction;
-using Content.Shared.Coordinates;
-using Content.Shared.Damage;
 using Robust.Shared.Serialization.Manager;
+using Robust.Shared.Timing;
 using IConfigurationManager = Robust.Shared.Configuration.IConfigurationManager;
 
 namespace Content.Server._RMC14.Xenonids.Hive;
@@ -39,7 +36,7 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
     [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private readonly SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private readonly SharedRMCSpriteSystem _rmcSprite = default!;
     [Dependency] private readonly ISerializationManager _serialization = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
@@ -48,9 +45,10 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
     private readonly List<string> _announce = [];
     private readonly EntProtoId _defaultHive = "CMXenoHive";
 
-    private TimeSpan _lateJoinsPerBurrowedLarvaEarlyThreshold;
-    private float _lateJoinsPerBurrowedLarvaEarly;
-    private float _lateJoinsPerBurrowedLarva;
+    private TimeSpan _lateJoinsPerBurrowedAdjustmentThreshold;
+    private float _lateJoinsPerBurrowedAdjustment;
+    private float _lateJoinsPerBurrowedMinimum;
+    private float _marinesPerXeno;
 
     private const int InvinciblePer = 10;
     private readonly List<Entity<InvincibleHiveStructureComponent>> _invincibles = new();
@@ -66,11 +64,12 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
         SubscribeLocalEvent<InvincibleHiveStructureComponent, MapInitEvent>(OnInvincibleMapInit);
 
         Subs.CVar(_config,
-            RMCCVars.RMCLateJoinsPerBurrowedLarvaEarlyThresholdMinutes,
-            v => _lateJoinsPerBurrowedLarvaEarlyThreshold = TimeSpan.FromMinutes(v),
+            RMCCVars.RMCLateJoinsPerBurrowedAdjustmentThresholdMinutes,
+            v => _lateJoinsPerBurrowedAdjustmentThreshold = TimeSpan.FromMinutes(v),
             true);
-        Subs.CVar(_config, RMCCVars.RMCLateJoinsPerBurrowedLarvaEarly, v => _lateJoinsPerBurrowedLarvaEarly = v, true);
-        Subs.CVar(_config, RMCCVars.RMCLateJoinsPerBurrowedLarva, v => _lateJoinsPerBurrowedLarva = v, true);
+        Subs.CVar(_config, RMCCVars.RMCLateJoinsPerBurrowedAdjustment, v => _lateJoinsPerBurrowedAdjustment = v, true);
+        Subs.CVar(_config, RMCCVars.RMCLateJoinsPerBurrowedMinimum, v => _lateJoinsPerBurrowedMinimum = v, true);
+        Subs.CVar(_config, RMCCVars.CMMarinesPerXeno, v => _marinesPerXeno = v, true);
     }
 
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
@@ -83,15 +82,16 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
 
         if (ev.JobId is not { } jobId ||
             !_prototypes.TryIndex(jobId, out JobPrototype? job) ||
-            job.RoleWeight < 0)
+            job.RoleWeight <= 0)
         {
             return;
         }
 
         var time = _timing.CurTime;
-        var lateJoinsPer = time < _lateJoinsPerBurrowedLarvaEarlyThreshold
-            ? _lateJoinsPerBurrowedLarvaEarly
-            : _lateJoinsPerBurrowedLarva;
+        var lateJoinsPer = _marinesPerXeno;
+        if (time >= _lateJoinsPerBurrowedAdjustmentThreshold)
+            lateJoinsPer += _lateJoinsPerBurrowedAdjustment;
+        lateJoinsPer = Math.Max(lateJoinsPer, _lateJoinsPerBurrowedMinimum);
 
         var hives = EntityQueryEnumerator<HiveComponent>();
         while (hives.MoveNext(out var uid, out var hive))
@@ -104,7 +104,10 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
                 continue;
 
             hive.LateJoinMarines -= lateJoinsPer;
-            ChangeBurrowedLarva((uid, hive), 1);
+            if (hive.BurrowedLarvaDebt > 0)
+                ChangeBurrowedLarvaDebt((uid, hive), -1);
+            else
+                ChangeBurrowedLarva((uid, hive), 1);
         }
     }
 
@@ -324,6 +327,17 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
             // Clear on exceptions so we aren't stuck processing the same broken entity
             _invincibles.Clear();
         }
+    }
+
+    protected override void OnAutoAssignHiveAdded(Entity<AutoAssignHiveComponent> ent, ref ComponentStartup args)
+    {
+        base.OnAutoAssignHiveAdded(ent, ref args);
+
+        if (!ent.Comp.CreateIfMissing || HasHive(ent.Owner))
+            return;
+
+        var newHive = CreateHive(ent.Comp.Hive);
+        SetHive(ent.Owner, newHive);
     }
 
     public override void Update(float frameTime)
