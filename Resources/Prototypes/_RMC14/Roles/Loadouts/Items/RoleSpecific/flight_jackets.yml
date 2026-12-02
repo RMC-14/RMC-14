@@ -9,6 +9,5 @@
       !type:TotalJobsTimeRequirement
       group: CMJobsDropshipPilot
       time: 180000 # 50 hours
-  storage:
-    back:
-    - RMCCoatBomber
+  equipment:
+    outerClothing: RMCCoatBomber
