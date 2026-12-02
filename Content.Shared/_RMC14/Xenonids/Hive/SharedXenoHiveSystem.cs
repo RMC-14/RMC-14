@@ -471,6 +471,26 @@ public abstract class SharedXenoHiveSystem : EntitySystem
         RaiseLocalEvent(hive, ref ev, true);
     }
 
+    public void ChangeBurrowedLarvaDebt(int amount)
+    {
+        var hives = EntityQueryEnumerator<HiveComponent>();
+        while (hives.MoveNext(out var uid, out var hive))
+        {
+            ChangeBurrowedLarvaDebt((uid, hive), amount);
+        }
+    }
+
+    public void ChangeBurrowedLarvaDebt(Entity<HiveComponent> hive, int amount)
+    {
+        SetHiveBurrowedLarvaDebt(hive, hive.Comp.BurrowedLarvaDebt + amount);
+    }
+
+    private void SetHiveBurrowedLarvaDebt(Entity<HiveComponent> hive, int larvaDebt)
+    {
+        hive.Comp.BurrowedLarvaDebt = Math.Max(0, larvaDebt);
+        Dirty(hive);
+    }
+
     public bool JoinBurrowedLarva(Entity<HiveComponent> hive, ICommonSession session)
     {
         if (_net.IsClient)
@@ -532,13 +552,14 @@ public abstract class SharedXenoHiveSystem : EntitySystem
         return true;
     }
 
-    private void OnAutoAssignHiveAdded(Entity<AutoAssignHiveComponent> ent, ref ComponentStartup args)
+    protected virtual void OnAutoAssignHiveAdded(Entity<AutoAssignHiveComponent> ent, ref ComponentStartup args)
     {
         var hive = GetHiveByName(ent.Comp.Hive);
 
         if (hive == null)
         {
-            Log.Debug($"Tried to auto assign hive to {ent.Comp.Hive}, but no such hive was found");
+            if (!ent.Comp.CreateIfMissing)
+                Log.Debug($"Tried to auto assign hive to {ent.Comp.Hive}, but no such hive was found");
             return;
         }
 

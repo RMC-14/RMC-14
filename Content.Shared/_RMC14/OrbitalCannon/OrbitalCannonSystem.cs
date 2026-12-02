@@ -56,7 +56,7 @@ public sealed class OrbitalCannonSystem : EntitySystem
     [Dependency] private readonly PowerLoaderSystem _powerLoader = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly RMCCameraShakeSystem _rmcCameraShake = default!;
-    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private readonly SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private readonly SharedRMCFlammableSystem _rmcFlammable = default!;
     [Dependency] private readonly SharedRMCExplosionSystem _rmcExplosion = default!;
     [Dependency] private readonly RMCMapSystem _rmcMap = default!;

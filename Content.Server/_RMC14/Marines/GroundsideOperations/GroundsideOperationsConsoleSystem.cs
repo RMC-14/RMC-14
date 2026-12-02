@@ -8,7 +8,7 @@ using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Dialog;
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.Marines.GroundsideOperations;
-using Content.Shared.Audio;
+using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Popups;
@@ -49,7 +49,7 @@ public sealed class GroundsideOperationsConsoleSystem : SharedGroundsideOperatio
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         Subs.CVar(_config, RMCCVars.RMCGroundsideOperationsGeneralQuartersCooldownMinutes,
             minutes => _generalQuartersCooldown = TimeSpan.FromMinutes(minutes), true);
-        Subs.CVar(_config, Content.Shared.CCVar.CCVars.ChatMaxMessageLength, limit => _characterLimit = limit, true);
+        Subs.CVar(_config, CCVars.ChatMaxMessageLength, limit => _characterLimit = limit, true);
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
@@ -134,14 +134,17 @@ public sealed class GroundsideOperationsConsoleSystem : SharedGroundsideOperatio
         _alertLevel.Set(RMCAlertLevels.Red, actor);
     }
 
-    protected override void TryCallGeneralQuarters(Entity<GroundsideOperationsConsoleComponent> ent, EntityUid actor)
+    protected override bool TryCallGeneralQuarters(Entity<GroundsideOperationsConsoleComponent> ent, EntityUid actor)
     {
+        if (!base.TryCallGeneralQuarters(ent, actor))
+            return false;
+
         var time = _timing.CurTime;
         if (time < _nextGeneralQuarters)
         {
             var seconds = (int) (_nextGeneralQuarters - time).TotalSeconds;
             _popup.PopupClient(Loc.GetString("rmc-goc-general-quarters-cooldown", ("seconds", seconds)), actor, PopupType.MediumCaution);
-            return;
+            return false;
         }
 
         _nextGeneralQuarters = time + _generalQuartersCooldown;
@@ -156,6 +159,7 @@ public sealed class GroundsideOperationsConsoleSystem : SharedGroundsideOperatio
         _core.CreateARESLog(ent, LogCat, (string)$"{Name(actor)} called General Quarters");
         _adminLog.Add(LogType.RMCAlertLevel, $"{ToPrettyString(actor):player} called General Quarters from {ToPrettyString(ent.Owner):console}");
         _popup.PopupClient(Loc.GetString("rmc-goc-general-quarters-sent"), actor, PopupType.Medium);
+        return true;
     }
 
     protected override void OnMapInit(Entity<GroundsideOperationsConsoleComponent> ent, ref MapInitEvent args)

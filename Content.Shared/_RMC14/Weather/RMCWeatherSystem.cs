@@ -28,6 +28,8 @@ namespace Content.Shared._RMC14.Weather;
 
 public sealed partial class RMCWeatherSystem : EntitySystem
 {
+    private static readonly TimeSpan DefaultMinTimeBetweenChecks = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan DefaultMinCheckVariance = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan WeatherEffectInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan WeatherCleanInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan WeatherEffectMessageMinDelay = TimeSpan.FromSeconds(30);
@@ -596,9 +598,11 @@ public sealed partial class RMCWeatherSystem : EntitySystem
 
     private TimeSpan GetCheckDelay(RMCWeatherCycleComponent cycle)
     {
-        var delay = cycle.MinTimeBetweenChecks;
-        if (cycle.MinCheckVariance > TimeSpan.Zero)
-            delay += _random.Next(cycle.MinCheckVariance) - TimeSpan.FromTicks(cycle.MinCheckVariance.Ticks / 2);
+        // Resolve omitted settings here so the map serializer retains explicitly configured values.
+        var delay = cycle.MinTimeBetweenChecks ?? DefaultMinTimeBetweenChecks;
+        var variance = cycle.MinCheckVariance ?? DefaultMinCheckVariance;
+        if (variance > TimeSpan.Zero)
+            delay += _random.Next(variance) - TimeSpan.FromTicks(variance.Ticks / 2);
 
         return delay > TimeSpan.Zero ? delay : TimeSpan.Zero;
     }

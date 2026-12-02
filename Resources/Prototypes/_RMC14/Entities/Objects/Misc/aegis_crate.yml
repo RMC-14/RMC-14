@@ -26,8 +26,7 @@
         sprite: /Textures/_RMC14/Interface/map_blips/Other/aegis.rsi
         state: aegiscrate
     - type: TacticalMapTracked
-    - type: XenoMapTracked
-    - type: MarineMapTracked
+      factions: [UNMC, RMCXeno]
     - type: InteractionOutline
     - type: Clickable
     - type: Physics

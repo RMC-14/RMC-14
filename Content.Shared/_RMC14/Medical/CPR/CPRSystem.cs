@@ -138,6 +138,7 @@ public sealed class CPRSystem : EntitySystem
         if (_hands.TryGetEmptyHand(args.Event.User, out _))
             return;
 
+        _popups.PopupPredicted(Loc.GetString("rmc-cpr-self-cancel-no-hands"), args.Event.User, args.Event.User, PopupType.MediumCaution);
         args.Cancel();
     }
 
@@ -247,9 +248,10 @@ public sealed class CPRSystem : EntitySystem
             BreakOnMove = true,
             NeedHand = true,
             BlockDuplicate = true,
+            BreakOnHandChange = false,
             DuplicateCondition = DuplicateConditions.SameEvent,
             AttemptFrequency = AttemptFrequency.EveryTick,
-            TargetEffect = "RMCEffectHealBusy",
+            TargetEffect = "RMCEffectHealBusyCPR",
         };
         _doAfter.TryStartDoAfter(doAfter);
 
