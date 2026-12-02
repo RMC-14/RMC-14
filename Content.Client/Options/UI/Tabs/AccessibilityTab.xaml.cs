@@ -30,6 +30,7 @@ public sealed partial class AccessibilityTab : Control
         Control.AddOptionColorSlider(CCVars.ChatHighlightsColor, HighlightsColorSlider);
 
         Control.AddOptionCheckBox(RMCCVars.RMCUseAlternateSprites, RMCUseAlternateSpritesCheckBox); // RMC14
+        Control.AddOptionCheckBox(RMCCVars.RMCRepeatingFoodDoAfter, RMCRepeatingFoodDoAfterCheckBox); // RMC14
         Control.AddOptionCheckBox(RMCCVars.RMCChatSquadColorMode, RMCChatSquadColorModeCheckBox); // RMC14
         RMCAnnouncementOptions.Register(Control); // RMC14
         // RMC14
