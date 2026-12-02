@@ -71,4 +71,6 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorTrucker
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetTrucker
 

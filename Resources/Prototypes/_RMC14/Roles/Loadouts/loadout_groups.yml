@@ -86,32 +86,40 @@
   id: EyewearRMC
   name: rmc-loadout-group-eyewear
   minLimit: 0
-  maxLimit: 12
+  maxLimit: 4
   loadouts:
-  - AviatorsRMC
-  - EyepatchRMC
-  - GlassesRPGRMC
-  - GlassesRPGRMCOld
-  - GlassesPrescriptionRMC
-  - HippieGlassesRMC
   - GogglesRMC
   - GogglesPrescriptionRMC
   - GogglesBlackRMC
   - GogglesOrangeRMC # TODO add prescription variants of all the goggles
-  - GogglesAdvancedRMC
-  - GogglesM1A1RMC
-  - PersonalShadesRMC
-  - SunglassesRMC # TODO prescription sunglasses
-  - GlassesTriMaxYellowRMC
-  - GlassesTriMaxBronzeRMC
-  - GlassesTriMaxBlackRMC
   - GogglesRedRMC
   - GogglesBlueRMC
   - GogglesPurpleRMC
   - GogglesYellowRMC
+  - GogglesAdvancedRMC
   - GogglesPolarizedBlueRMC
   - GogglesPolarizedOrangeRMC
+  - GogglesM1A1RMC
   - GogglesM1A1BlueRMC
+  - EyepatchRMC
+  - WhiteEyepatchRMC
+  - GreenEyepatchRMC
+  - GlassesRPGRMC
+  - GlassesRPGRMCOld
+  - GlassesPrescriptionRMC
+  - HippieGlassesRMC
+  - AviatorsRMC
+  - AviatorsSilverRMC
+  - PersonalShadesRMC
+  - PersonalShadesRedRMC
+  - PersonalShadesOrangeRMC
+  - PersonalShadesYellowRMC
+  - PersonalShadesGreenRMC
+  - PersonalShadesBlueRMC
+  - SunglassesRMC # TODO prescription sunglasses
+  - GlassesTriMaxYellowRMC
+  - GlassesTriMaxBronzeRMC
+  - GlassesTriMaxBlackRMC
   - HippieGlassesBloodredRMC
   - HippieGlassesGreenRMC
   - HippieGlassesMidnightRMC
@@ -124,7 +132,7 @@
   id: EyewearRMCPVE
   name: rmc-loadout-group-eyewear
   minLimit: 0
-  maxLimit: 1
+  maxLimit: 4
   loadouts:
   - AviatorsRMC
   - EyepatchRMC
@@ -166,7 +174,7 @@
   id: MasksRMC
   name: rmc-loadout-group-masks
   minLimit: 0
-  maxLimit: 21
+  maxLimit: 4
   loadouts:
   - BalaclavaRMC
   - BalaclavaGreenRMC
@@ -178,6 +186,7 @@
   - MaskScarfGreenRMC
   - MaskScarfTanRMC
   - GasMaskRMC
+  - MaskSterileRMC
   - TornScarfBlackRMC
   - TornScarfDesertRMC
   - TornScarfGreenRMC
@@ -209,7 +218,7 @@
   id: MasksRMCPVE
   name: rmc-loadout-group-masks
   minLimit: 0
-  maxLimit: 1
+  maxLimit: 4
   loadouts:
   - BalaclavaRMC
   - CoifRMC
@@ -266,8 +275,16 @@
   id: HeadwearRMC
   name: rmc-loadout-group-headwear
   minLimit: 0
-  maxLimit: 10
+  maxLimit: 4
   loadouts:
+  - HeadDuragRMC
+  - HeadDuragBlackRMC
+  - HeadBandanaRMC
+  - HeadBandanaTanRMC
+  - HeadBeanieRMC
+  - HeadBeanieTanRMC
+  - HeadBeanieGreenRMC
+  - HeadBeanieGrayRMC
   - SquadBeretRMC
   - GreenBeretRMC
   - TanBeretRMC
@@ -281,17 +298,13 @@
   - RedHeadbandRMC
   - TanHeadbandRMC
   - SquadHeadbandRMC
-  - HeadBeanieRMC
-  - HeadBeanieTanRMC
-  - HeadBeanieGreenRMC
-  - HeadBeanieGrayRMC
   - UNMCHeadsetRMC
 
 - type: loadoutGroup
   id: HeadwearRMCPVE
   name: rmc-loadout-group-headwear
   minLimit: 0
-  maxLimit: 1
+  maxLimit: 2
   loadouts:
   - BrownHeadbandRMC
   - GreenHeadbandRMC
@@ -320,7 +333,7 @@
   id: HelmetGarbsRMC
   name: rmc-loadout-group-helmet-garbs
   minLimit: 0
-  maxLimit: 10
+  maxLimit: 5
   loadouts:
   - FakeNVGRMC
   - FakeNVGPVERMC
@@ -346,9 +359,11 @@
   - FeatherPurpleRMC
   - FeatherYellowRMC
   - GunOilRMC
+  - HelmetGarbRabbitsFootRMC
   - RosaryRMC
   - PrescriptionRMC
   - TrimmedWireRMC
+  - HelmetGarbXM43E1RMC
   - ChaplainPatchRMC
   - PeaceFlairRMC
   - IoFlairRMC
@@ -413,16 +428,12 @@
   id: AccessoriesRMC
   name: rmc-loadout-group-accessories
   minLimit: 0
-  maxLimit: 10
+  maxLimit: 3
   loadouts:
   - UNMCSquadPatchRMC
   - SquadArmbandRMC
-  - PonchoRMC
-  - PonchoJungleRMC
-  - PonchoDesertRMC
-  - PonchoUrbanRMC
-  - PonchoSnowRMC
   - PatchPeaceRMC
+  - FieldMedicPatchRMC
   - PDTLKitRMC
 
 - type: loadoutGroup
@@ -464,7 +475,7 @@
   id: PaperworkRMC
   name: rmc-loadout-group-paperwork
   minLimit: 0
-  maxLimit: 9
+  maxLimit: 5
   loadouts:
   - PenRMC
   - PenFountainRMC
@@ -482,7 +493,7 @@
   id: PlushiesRMC
   name: rmc-loadout-group-plushies
   minLimit: 0
-  maxLimit: 7
+  maxLimit: 1
   loadouts:
   - PlushieFarwaRMC
   - PlushieBarricadeRMC
@@ -501,7 +512,7 @@
   id: RecreationalRMC
   name: rmc-loadout-group-recreational
   minLimit: 0
-  maxLimit: 7
+  maxLimit: 5
   loadouts:
   - CassettePlayerRMC
   - MagazineBootsN54RMC
@@ -542,7 +553,7 @@
   id: WeaponsRMC
   name: rmc-loadout-group-weapons
   minLimit: 0
-  maxLimit: 7
+  maxLimit: 1
   loadouts:
   - HoldoutPistolRMC
   - CustomM1984RMC
@@ -577,7 +588,7 @@
   id: CannedDrinksRMC
   name: rmc-loadout-group-canned-drinks
   minLimit: 0
-  maxLimit: 14
+  maxLimit: 5
   loadouts:
   - BottledWaterRMC
   - GrapeJuiceRMC
@@ -600,7 +611,7 @@
   id: FlasksRMC
   name: rmc-loadout-group-flasks
   minLimit: 0
-  maxLimit: 2
+  maxLimit: 1
   loadouts:
   - CanteenRMC
   - MetalFlaskRMC
@@ -610,7 +621,7 @@
   id: SmokablesRMC
   name: rmc-loadout-group-smokables
   minLimit: 0
-  maxLimit: 11
+  maxLimit: 5
   loadouts:
   - LuckySlothsPackRMC
   - ArcturianAcePackRMC
@@ -636,7 +647,7 @@
   id: MiscellaneousRMC
   name: rmc-loadout-group-miscellaneous
   minLimit: 0
-  maxLimit: 7
+  maxLimit: 3
   loadouts:
   - StraightRazorRMC
   - BootsJungleFilledRMC
@@ -645,6 +656,7 @@
   - BootsGreyFilledRMC
   - HandsBrownMarineRMC
   - HandsGreyMarineRMC
+  - PestSprayRMC
 
 
 # Food (sweets)
@@ -694,7 +706,7 @@
   id: RMCLoadoutGroupPins
   name: rmc-loadout-group-pins
   minLimit: 0
-  maxLimit: 14
+  maxLimit: 5
   loadouts:
   - RMCPinLGBT
   - RMCPinAromantic
@@ -734,23 +746,40 @@
   loadouts:
   - MatebaRMC
   - MatebaSpecialRMC
+  - Mateba2006MRMC
+  - M1911CRMC
   - HandcannonRMC
   - HandcannonPolishedRMC
   - SilverMatebaRMC
   - GoldMatebaRMC
   - GoldHandcannonRMC
+  - Mateba2006MRMCSilver
+  - Mateba2006MRMCGold
+  - Mateba2006MRMCBlackGold
 
 # Corporate Liaison
 - type: loadoutGroup
   id: LiaisonRoleSpecificRMC
   name: rmc-loadout-group-role-specific
   minLimit: 0
-  maxLimit: 4
+  maxLimit: 5
   loadouts:
   - RMCWeYaClipboard
+  - RMCPatchWeYaCommsDivision
   - RMCWeYaThermos
   - WEYABagPhoneSatchel
   - RMCJacketWindbreakerWEYA
+
+# Executive Bodyguard
+- type: loadoutGroup
+  id: BodyguardRoleSpecificRMC
+  name: rmc-loadout-group-role-specific
+  minLimit: 0
+  maxLimit: 3
+  loadouts:
+  - RMCPatchWeYaSecurityDivision
+  - RMCWeYaCanteen
+  - RMCJumpsuitLiaisonBlueSecurityExecutiveBodyguard
 
 # Chief MP
 - type: loadoutGroup
@@ -766,123 +795,39 @@
   id: SynthUniformRMC
   name: rmc-loadout-group-synthetic-uniform
   minLimit: 1
-  loadouts:
-  - SynthUniformRMC
-  - SynthJumpsuitPristineRMC
-  - ScrubsBlueRMC
-  - ScrubsLightBlueRMC
-  - ScrubsGreenRMC
-  - ScrubsPurpleRMC
-  - ScrubsOliveRMC
-  - ScrubsGreyRMC
-  - ServiceUniformRMC
-  - ServiceUniformXORMC
-  - MarineUniformRMC
-  - CorpsmanUniformRMC
-  - ComTechUniformRMC
-  - EngineerUniformRMC
-  - MPUniformRMC
-  - JumpsuitOperationsRMC
-  - DCCJumpsuitRMC
-  - TShirtWhiteRMC
-  - TShirtGrayRMC
-  - TShirtRedRMC
-  - CivilianJumpsuitRMC
-  - WhiteServiceJumpsuitRMC
-  - LiaisonBlueJumpsuitRMC
-  - LiaisonBrownJumpsuitRMC
-  - LiaisonCorporateFormalJumpsuitRMC
-
-- type: loadoutGroup
-  id: SynthGlassesRMC
-  name: rmc-loadout-group-synthetic-glasses
-  minLimit: 0
-  maxLimit: 2
-  loadouts:
-  - AviatorsRMC
-  - EyepatchRMC
-  - GlassesRPGRMC
-  - GlassesRPGRMCOld
-  - GlassesPrescriptionRMC
-  - GogglesRMC
-  - GogglesPrescriptionRMC
-  - GogglesBlackRMC
-  - GogglesOrangeRMC # TODO add prescription variants of all the goggles
-  - GogglesAdvancedRMC
-  - GogglesM1A1RMC
-  - PersonalShadesRMC
-  - SunglassesRMC # TODO prescription sunglasses
-  - GlassesTriMaxYellowRMC
-  - GlassesTriMaxBronzeRMC
-  - GlassesTriMaxBlackRMC
-  - GogglesRedRMC
-  - GogglesBlueRMC
-  - GogglesPurpleRMC
-  - GogglesYellowRMC
-  - GogglesPolarizedBlueRMC
-  - GogglesPolarizedOrangeRMC
-  - GogglesM1A1BlueRMC
-  - GlassesSecurityRMC
-
-- type: loadoutGroup
-  id: SynthShoesRMC
-  name: rmc-loadout-group-synthetic-shoes
-  minLimit: 0
   maxLimit: 1
   loadouts:
-  - BootsBlackRMCSynth
-  - ShoesBlackRMCSynth
-  - ShoesBrownRMCSynth
-  - ShoesGreenRMCSynth
-  - ShoesPurpleRMCSynth
-  - ShoesRedRMCSynth
-  - ShoeWhiteRMCSynth
-  - ShoeYellowRMCSynth
+  - SynthUniformRMC
+  - SynthUniformOutdatedRMC
+  - SynthJumpsuitPristineRMC
+  - SynthUniformMarineRMC
+  - SynthUniformMarineHMRMC
+  - SynthUniformMarineCTRMC
+  - SynthUniformServiceRMC
+  - SynthUniformLightBlueScrubsRMC
+  - SynthUniformGreyScrubsRMC
+  - SynthUniformBlackScrubsRMC
+  - SynthUniformMTRMC
+  - SynthUniformBlackSuitRMC
+  - SynthUniformBlueSuitRMC
 
 - type: loadoutGroup
-  id: SynthHeadwearRMC
-  name: rmc-loadout-group-synthetic-headwear
-  minLimit: 0
-  maxLimit: 2
-  loadouts:
-  - SquadBeretRMC
-  - GreenBeretRMC
-  - TanBeretRMC
-  - CamoBeretRMC
-  - BoonieRMC
-  - BoonieTanRMC
-  - CapRMC
-  - BeretEngineerRMC
-  - CapMPRMC
-  - CapQuartermasterRMC
-  - HeadCapCargoRMC
-  - ArmorHelmetM10RMC
-  - HardHatRMC
-  - HardHatOrangeRMC
-  - HardHatWhiteRMC
-  - HardHatBlueRMC
-  - HeadCapOfficerRMC
-
-- type: loadoutGroup
-  id: SynthSuitsRMC
+  id: SynthOuterwearRMC
   name: rmc-loadout-group-synthetic-suits
   minLimit: 0
   maxLimit: 1
   loadouts:
-  - CoatBomberRMC
-  - ExternalWebbingRMC
-  - ArmorM3VLSynthRMC
-  - HazardVestRMC
-  - HazardVestBlueRMC
-  - HazardVestYellowRMC
-  - HazardVestBlackRMC
-  - CoatServiceRMC
-  - LabcoatRMC
-  - QuartermasterJacketRMC
-  - CorporateBlackJacketRMC
-  - CorporateBrownJacketRMC
-  - CorporateBlueJacketRMC
-  - JacketWindbreakerRMC
+  - SynthExternalWebbingRMC
+  - SynthServiceJacketRMC
+  - SynthCoatBomberRMC
+  - SynthJacketWindbreakerRMC
+  - SynthJacketWindbreakerBrownRMC
+  - SynthJacketWindbreakerExpeditionRMC
+  - SynthCoatSnowRMC
+  - SynthHazardVestRMC
+  - SynthHazardVestBlueRMC
+  - SynthHazardVestYellowRMC
+  - SynthHazardVestBlackRMC
 
 - type: loadoutGroup
   id: SynthUniformAccessoriesRMC
@@ -890,62 +835,34 @@
   minLimit: 0
   maxLimit: 3
   loadouts:
-  - ScienceArmbandRMC
-  - EngiArmbandRMC
-  - MedArmbandRMC
-  - TieRMC
-  - TieGreenRMC
-  - TieBlackRMC
-  - TieGoldRMC
-  - TieRedRMC
-  - TiePurpleRMC
+  - SynthScienceArmbandRMC
+  - SynthEngiArmbandRMC
+  - SynthMedArmbandRMC
+  - SynthTieRMC
+  - SynthTieBlackRMC
+  - SynthTieRedRMC
 
 - type: loadoutGroup
   id: SynthBackpackRMC
   name: rmc-loadout-group-backpack
   minLimit: 1
+  maxLimit: 1
   loadouts:
-  - BackpackEngineerRMC
-  - BackpackMarineMedicRMC
-  - MarineTechnicianSatchel
-  - MarineSatchel
-  - MarineLeatherSatchel
-  - MarineMedicSatchel
-  - SatchelWelderRMC
-
-- type: loadoutGroup
-  id: SynthMasksRMC
-  name: rmc-loadout-group-masks
-  minLimit: 1
-  loadouts:
-  - MaskScarfSquadRMC
-  - MaskScarfRedRMC
-  - MaskScarfBlackRMC
-  - MaskScarfGrayRMC
-  - MaskScarfGreenRMC
-  - MaskScarfTanRMC
-  - TornScarfBlackRMC
-  - TornScarfDesertRMC
-  - TornScarfGreenRMC
-  - TornScarfGreyRMC
-  - TornScarfUrbanRMC
-  - TornScarfSnowRMC
-  - NeckerchiefTanRMC
-  - NeckerchiefBlackRMC
-  - NeckerchiefGrayRMC
-  - NeckerchiefGreenRMC
-  - NeckerchiefWhiteRMC
-  - NeckerchiefRedRMC
+  - SynthMarineSatchelRMC
+  - SynthBrownSatchelRMC
+  - SynthSatchelBlackRMC
+  - SynthSatchelBlueRMC
 
 - type: loadoutGroup
   id: SynthGenRMC
   name: rmc-loadout-group-synth
-  maxLimit: 1
   minLimit: 1
+  maxLimit: 1
   loadouts:
   - RMCSynthGenOne
   - RMCSynthGenTwo
   - RMCSynthGenThree
+
 # Watches
 - type: loadoutGroup
   id: WatchesBasicRMC
@@ -1000,8 +917,11 @@
   id: CivilianOnlyRMC
   name: rmc-loadout-group-civilian
   minLimit: 0
-  maxLimit: 7
+  maxLimit: 5
   loadouts:
+  - PatchFreelancerRMC
+  - PatchFreelancerAltRMC
+  - FieldMedicPatchRMC
   - PatchWeYaRMC
   - PatchWeYaRMCSquare
   - PatchWeYaRMCBlack

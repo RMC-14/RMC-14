@@ -320,6 +320,8 @@ rmc-job-prefix-soro-spetsnaz-synth = B/SRU SYN
 
 # Trijent Survivor Variants
 
+rmc-job-name-survivor-trijent-roughneck = Roughneck
+
 rmc-job-name-survivor-trijent-chaplain = Trijent Dam Chaplain
 rmc-job-name-survivor-trijent-goon = Trijent Dam Security
 cm-job-name-survivor-trijent-doctor = Trijent Dam Doctor
@@ -357,6 +359,9 @@ rmc-job-prefix-trijent-spetsnaz-sl = D/SRU SL
 rmc-job-prefix-trijent-spetsnaz-spec = D/SRU SPEC
 rmc-job-prefix-trijent-spetsnaz-operator = D/SRU OPR
 rmc-job-prefix-trijent-spetsnaz-synth = D/SRU SYN
+
+rmc-job-name-trijent-spetsnaz-commander = Spetsnaz Commander
+rmc-job-prefix-trijent-spetsnaz-commander = D/SRU CDR
 
 # Fiorina Science Annex Survs
 
@@ -518,6 +523,7 @@ rmc-job-description-survivor-shivas-panic-room = You are the last remaining memb
 
 rmc-job-name-survivor-shivas-weya-commando = Weston-Yamada Commando
 rmc-job-name-survivor-shivas-assman = Assistant Operations Manager
+rmc-job-name-survivor-corpse-colonial-division-manager = Colonial Division Manager
 
 # Tyrargo Rift Survivor Variants
 

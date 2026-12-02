@@ -107,7 +107,10 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
                 continue;
 
             hive.LateJoinMarines -= lateJoinsPer;
-            ChangeBurrowedLarva((uid, hive), 1);
+            if (hive.BurrowedLarvaDebt > 0)
+                ChangeBurrowedLarvaDebt((uid, hive), -1);
+            else
+                ChangeBurrowedLarva((uid, hive), 1);
         }
     }
 

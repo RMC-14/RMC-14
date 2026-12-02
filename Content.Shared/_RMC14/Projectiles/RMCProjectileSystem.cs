@@ -146,7 +146,7 @@ public sealed class RMCProjectileSystem : EntitySystem
             if (projectile.Comp.ForceHit || projectile.Comp.ShotFrom == null)
                 return;
 
-            if (!TryComp(projectile.Owner, out ProjectileComponent? projectileComponent))
+            if (!HasComp<ProjectileComponent>(projectile.Owner))
                 return;
 
             if (!TryComp(args.OtherEntity, out EvasionComponent? evasionComponent))
@@ -168,7 +168,8 @@ public sealed class RMCProjectileSystem : EntitySystem
 
             var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(args.OtherEntity).Id).NextFloat(0f, 100f);
 
-            if (accuracy >= random)
+            var withinMinimumRange = projectile.Comp.MinimumRange > 0 && distance < projectile.Comp.MinimumRange;
+            if (!withinMinimumRange && accuracy >= random)
                 return;
         }
 
@@ -321,6 +322,9 @@ public sealed class RMCProjectileSystem : EntitySystem
     {
         if (ent.Comp.Delete)
         {
+            var ev = new BeforeProjectileMaxRangeDeleteEvent();
+            RaiseLocalEvent(ent, ref ev);
+
             if (_net.IsServer || IsClientSide(ent))
                 QueueDel(ent);
         }
@@ -380,3 +384,6 @@ public sealed class RMCProjectileSystem : EntitySystem
 
 [ByRefEvent]
 public record struct ProjectileShotEvent(EntityUid? Shooter, bool Predicted = true);
+
+[ByRefEvent]
+public record struct BeforeProjectileMaxRangeDeleteEvent();

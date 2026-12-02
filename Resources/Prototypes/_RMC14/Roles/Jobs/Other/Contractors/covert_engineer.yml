@@ -1,0 +1,54 @@
+- type: job
+  parent: RMCContractorEngineer
+  id: RMCContractorCovertEngineer
+  access: [ CMAccessERT ]
+  name: rmc-job-name-contractor-covert-engineer
+  playTimeTracker: RMCJobContractorCovertEngineer
+  startingGear: RMCGearContractorCovertEngineer
+  spawnMenuRoleName: AEGIS Covert Contractor Engineering Specialist
+
+- type: entity
+  parent: RMCRandomHumanoidContractorEngineer
+  id: RMCRandomHumanoidContractorCovertEngineer
+  name: covert contractor ghost role engineer
+  suffix: Spawner, Player, Friendly, Covert
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertEngineer
+
+- type: randomHumanoidSettings
+  parent: RMCContractorEngineer
+  id: RMCContractorCovertEngineer
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-covert-engineer
+    job: RMCContractorCovertEngineer
+
+- type: startingGear
+  parent: RMCGearContractorCovertBase
+  id: RMCGearContractorCovertEngineer
+  equipment:
+    jumpsuit: RMCJumpsuitContractorEngineerCovert
+    eyes: RMCWeldingGogglesSuperior
+    back: RMCSatchelLightpackWelder
+    belt: RMCMotionDetector
+    suitstorage: RMCWeaponRifleMAR30Tactical
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - CMSheetMetal50
+    - CMSheetPlasteel50
+    - RMCSentryMini
+    - CMGrenadeFragOld
+    pocket2:
+    - RMCMagazineRifleMAR40Ext
+    - RMCMagazineRifleMAR40Ext
+    - RMCMagazineRifleMAR40
+    - RMCMagazineRifleMAR40
+    outerClothing:
+    - RMCLaserDesignator
+
+- type: playTimeTracker
+  id: RMCJobContractorCovertEngineer

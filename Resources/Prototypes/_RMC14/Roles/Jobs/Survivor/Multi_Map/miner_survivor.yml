@@ -70,3 +70,5 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorMiner
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetMiner

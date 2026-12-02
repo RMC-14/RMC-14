@@ -22,24 +22,22 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
+using Content.Shared.Radiation.Events;
 using Content.Shared.Silicons.Borgs;
+using Content.Shared.StatusEffect;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Whitelist;
+using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
-using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
-using Content.Shared._RMC14.Smoke;
-using Robust.Shared.Audio;
-using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
-using Content.Shared.StatusEffect;
 
 namespace Content.Shared._RMC14.Damage;
 
@@ -694,6 +692,8 @@ public abstract class SharedRMCDamageableSystem : EntitySystem
             }
 
             var damagingContacts = 0;
+            var highestRadiation = 0f;
+            EntityUid? radiationSource = null;
             _mergedDamage.DamageDict.Clear();
             _mergedArmorPiercingDamage.DamageDict.Clear();
             _mergedEmotes.Clear();
@@ -725,6 +725,20 @@ public abstract class SharedRMCDamageableSystem : EntitySystem
                             {
                                 covered = true;
                                 break;
+                            }
+                        }
+
+                        if (!covered)
+                        {
+                            // Also check the damaging entity itself being covered, not just the user's tile
+                            var allDamagingCovered = _rmcMap.GetAnchoredEntitiesEnumerator(contact);
+                            while (allDamagingCovered.MoveNext(out var damagingCovered))
+                            {
+                                if (_entityWhitelist.IsWhitelistPass(damage.Cover, damagingCovered))
+                                {
+                                    covered = true;
+                                    break;
+                                }
                             }
                         }
                     }
@@ -773,12 +787,21 @@ public abstract class SharedRMCDamageableSystem : EntitySystem
                 MergeHigherSpecifiers(_mergedDamage, damage.Damage, scale);
                 MergeHigherSpecifiers(_mergedArmorPiercingDamage, damage.ArmorPiercingDamage, scale);
 
+                if (damage.RadiationPerSecond is { } radiationPerSecond &&
+                    radiationPerSecond > highestRadiation &&
+                    _entityWhitelist.IsWhitelistPassOrNull(damage.RadiationWhitelist, user))
+                {
+                    highestRadiation = radiationPerSecond;
+                    radiationSource = contact;
+                }
+
                 if (damage.Emotes is { Count: > 0 } emotes)
                 {
                     _mergedEmotes.UnionWith(emotes);
                 }
 
-                if (damage.Popup is { } popup)
+                if (damage.Popup is { } popup &&
+                    !_entityWhitelist.IsWhitelistPass(damage.PopupBlacklist, user))
                 {
                     _mergedPopups.Add(popup);
                 }
@@ -802,6 +825,9 @@ public abstract class SharedRMCDamageableSystem : EntitySystem
 
                 if (_mergedArmorPiercingDamage.AnyPositive())
                     _damageable.TryChangeDamage(user, _mergedArmorPiercingDamage, true);
+
+                if (radiationSource is { } source)
+                    RaiseLocalEvent(user, new OnIrradiatedEvent((float)userDamage.DamageEvery.TotalSeconds, highestRadiation, source));
 
                 if (_mergedEmotes.Count > 0)
                 {

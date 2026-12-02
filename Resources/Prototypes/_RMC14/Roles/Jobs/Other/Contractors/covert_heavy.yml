@@ -1,0 +1,86 @@
+- type: job
+  parent: RMCContractorHeavy
+  id: RMCContractorCovertHeavy
+  access: [ CMAccessERT ]
+  name: rmc-job-name-contractor-covert-heavy
+  playTimeTracker: RMCJobContractorCovertHeavy
+  startingGear: RMCGearContractorCovertHeavy
+  spawnMenuRoleName: AEGIS Covert Contractor Machinegunner
+
+- type: entity
+  parent: RMCRandomHumanoidContractorHeavy
+  id: RMCRandomHumanoidContractorCovertHeavy
+  name: covert contractor ghost role heavy
+  suffix: Spawner, Player, Friendly, Covert
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertHeavy
+
+- type: entity
+  parent: RMCRandomHumanoidContractorCovertHeavy
+  id: RMCRandomHumanoidContractorCovertHeavyMAR40LMG
+  suffix: Spawner, Player, Friendly, Covert, MAR40 LMG
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertHeavy
+
+- type: entity
+  parent: RMCRandomHumanoidContractorCovertHeavy
+  id: RMCRandomHumanoidContractorCovertHeavyHAR
+  suffix: Spawner, Player, Friendly, Covert, M54CE2
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertHeavyHAR
+
+- type: randomHumanoidSettings
+  parent: RMCContractorHeavy
+  id: RMCContractorCovertHeavy
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-covert-heavy
+    job: RMCContractorCovertHeavy
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobSmartGunOperator
+      time: 18000 # 5 Hours
+
+- type: randomHumanoidSettings
+  parent: RMCContractorCovertHeavy
+  id: RMCContractorCovertHeavyHAR
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-covert-heavy
+    job: RMCContractorCovertHeavyHAR
+
+- type: job
+  parent: RMCContractorCovertHeavy
+  id: RMCContractorCovertHeavyHAR
+  playTimeTracker: RMCJobContractorCovertHeavy
+  startingGear: RMCGearContractorCovertHeavyHAR
+  spawnMenuRoleName: AEGIS Covert Contractor Machinegunner (M54CE2)
+
+- type: startingGear
+  parent: RMCGearContractorCovertHeavyHAR
+  id: RMCGearContractorCovertHeavy
+
+- type: startingGear
+  parent: RMCGearContractorCovertBase
+  id: RMCGearContractorCovertHeavyHAR
+  equipment:
+    suitstorage: RMCWeaponRifleM54CE2Tactical
+    pocket2: RMCPouchExplosiveFilledPlasticExplosives
+    jumpsuit: RMCJumpsuitContractorHARAPCovert
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMMagazineRifleM54CE2
+    - CMMagazineRifleM54CE2
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    - RMCPacketGrenadeSmokeFilled
+    outerClothing:
+    - RMCRangefinder
+
+- type: playTimeTracker
+  id: RMCJobContractorCovertHeavy
