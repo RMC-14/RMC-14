@@ -252,7 +252,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
             }
         }
 
-        if (_groupProto.MaxLimit > 0 && selected.Count >= _groupProto.MaxLimit && !pressed)
+        if (_groupProto.MaxLimit > 1 && selected.Count >= _groupProto.MaxLimit && !pressed) // RMC MaxLimit > 1
         {
             enabled = false;
             reason = FormattedMessage.FromUnformatted(Loc.GetString("loadouts-max-limit-reached"));

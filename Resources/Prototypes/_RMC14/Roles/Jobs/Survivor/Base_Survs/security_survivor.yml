@@ -94,3 +94,5 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorSecurity
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetSecurity

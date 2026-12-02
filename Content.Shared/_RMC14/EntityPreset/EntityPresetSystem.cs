@@ -1,6 +1,7 @@
 using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Hands;
 using Content.Shared._RMC14.Inventory;
+using Content.Shared.Clothing;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
@@ -16,7 +17,7 @@ public sealed class EntityPresetSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<EquipEntityPresetComponent, MapInitEvent>(OnMapInit,
-            after: [typeof(SharedCMInventorySystem), typeof(RMCHandsSystem), typeof(CMArmorSystem)]);
+            after: [typeof(SharedCMInventorySystem), typeof(RMCHandsSystem), typeof(CMArmorSystem), typeof(LoadoutSystem)]);
     }
 
     private void OnMapInit(Entity<EquipEntityPresetComponent> ent, ref MapInitEvent args)

@@ -25,7 +25,7 @@ public sealed class XenoPsychicCommunicationSystem : EntitySystem
 {
     [Dependency] private readonly IAdminLogManager _adminLog = default!;
     [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedCMChatSystem _chat = default!;
+    [Dependency] private readonly SharedRMCChatSystem _chat = default!;
     [Dependency] private readonly DialogSystem _dialog = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
