@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: IceNoobXD
-  changes:
-  - message: Fixed reflective resin being able to be upgraded into thick resin!
-    type: Fix
-  id: 3517
-  time: '2026-07-22T15:49:58.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10534
 - author: spanky-spanky
   changes:
   - message: Replaced generic brown gloves with marine brown combat gloves in several
@@ -4443,5 +4436,13 @@
   id: 4016
   time: '2026-12-02T00:25:28.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11330
+- author: Big Tobacco
+  changes:
+  - message: Smokeables now last their parity length, pipe 200s, cig 10 min, cigar
+      30, premium cigar 50, havanian 240
+    type: Tweak
+  id: 4017
+  time: '2026-12-02T00:28:54.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11335
 Name: RMC14
 Order: -1
