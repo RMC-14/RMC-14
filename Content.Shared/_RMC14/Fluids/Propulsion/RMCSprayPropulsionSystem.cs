@@ -1,12 +1,15 @@
 using System.Numerics;
+using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Weapons.Ranged.Flamer;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Damage;
 using Content.Shared.Database;
+using Content.Shared.GameTicking;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -17,10 +20,10 @@ using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
-using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
+using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Fluids.Propulsion;
@@ -37,6 +40,7 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly ISharedPlayerManager _player = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedRMCLagCompensationSystem _rmcLag = default!;
     [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
     [Dependency] private readonly StandingStateSystem _standing = default!;
     [Dependency] private readonly SharedStunSystem _stun = default!;
@@ -45,16 +49,169 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
+    private bool _logPrediction = false;
+
+    private readonly List<(GameTick Tick, int Substep, PredictedCrashEvent Message, EntitySessionEventArgs Args)> _predictedCrashes = [];
+    private bool _processingCrashes;
+
     /// <summary>
     ///     anything more than 60 degrees off from straight ahead just gets grazed
     /// </summary>
-    private const float CrashAngleCos = 0.5f;
+    private readonly double _crashAngleCos = Math.Cos(MathHelper.DegreesToRadians(60f));
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(OnBeforeSolve);
+        SubscribeAllEvent<PredictedCrashEvent>(OnPredictedCrash);
+
         SubscribeLocalEvent<RMCSprayPropellantComponent, RMCSprayedEvent>(OnSprayed);
         SubscribeLocalEvent<RMCActiveSprayPropelledComponent, ThrowDoHitEvent>(OnPropelledHit);
         SubscribeLocalEvent<RMCActiveSprayPropelledComponent, StopThrowEvent>(OnPropelledStop);
+    }
+
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
+    {
+        _predictedCrashes.Clear();
+    }
+
+    private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent ev)
+    {
+        var substep = _rmcLag.GetClientSubstep();
+        var tick = _timing.CurTick;
+
+        _processingCrashes = true;
+        var write = 0;
+        for (var read = 0; read < _predictedCrashes.Count; ++read)
+        {
+            var item = _predictedCrashes[read];
+            if (item.Tick < tick - 1)
+            {
+                // delete and don't handle
+                continue;
+            }
+            else if (item.Tick > tick || item.Tick == tick && item.Substep > substep)
+            {
+                // don't delete and don't handle
+                _predictedCrashes[write] = item;
+                ++write;
+                continue;
+            }
+            else
+            {
+                var handled = HandlePredictedCrash(item.Message, item.Args);
+                // delete only if handled
+                if (handled)
+                    continue;
+                _predictedCrashes[write] = item;
+                ++write;
+            }
+        }
+
+        _predictedCrashes.RemoveRange(write, _predictedCrashes.Count - write);
+        _processingCrashes = false;
+    }
+
+    private void OnPredictedCrash(PredictedCrashEvent msg, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } riderEnt)
+            return;
+
+        if (GetEntity(msg.Propelled) is not { Valid: true } propelledEnt)
+            return;
+
+        if (msg.CrashTick > _timing.CurTick + 10)
+        {
+            // protection against naughty clients, or weird networking issues, or server is lagging bad.
+            Log.Warning($"Discarding extremely early predicted crash message from '{args.SenderSession} for tick {msg.CrashTick}. Current tick is {_timing.CurTick}.");
+            return;
+        }
+
+        if (!TryComp(propelledEnt, out RMCActiveSprayPropelledComponent? active)
+            || !active.Running)
+            return;
+
+        if (!TryComp(propelledEnt, out RMCSprayPropellableComponent? propellable))
+            return;
+
+        if (active.Rider != riderEnt)
+            return;
+
+        if (_processingCrashes)
+        {
+            Log.Error("Trying to add more predicted crashes while processing predicted crashes!");
+            return;
+        }
+        _predictedCrashes.Add((msg.CrashTick, msg.Substep, msg, args));
+    }
+
+    private bool HandlePredictedCrash(PredictedCrashEvent msg, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } riderEnt)
+            return true;
+
+        if (GetEntity(msg.Propelled) is not { Valid: true } propelledEnt)
+            return true;
+
+        if (!TryComp(propelledEnt, out RMCActiveSprayPropelledComponent? active))
+            return false; // might have simply not started yet, try again later.
+
+        if (active.Rider != riderEnt)
+            return true;
+
+        if (GetEntity(msg.Target) is not { Valid: true } target)
+            return true;
+
+        if (!TryComp(propelledEnt, out RMCSprayPropellableComponent? propellable)
+            || !propellable.Running)
+            return true;
+
+        var substep = msg.Substep;
+        if (substep < 0 || substep > _rmcLag.GetSubsteps())
+        {
+            Log.Warning($"Predicted crash from '{args.SenderSession}' contained out-of-range substep {substep}. Sanitizing it.");
+            substep = Math.Clamp(substep, 0, _rmcLag.GetSubsteps());
+        }
+
+        var substepAdjustment = 0;
+        // predicted hit message processed late, adjust the hit backwards to try and hit
+        // note that late hits are always processed on substep 0, so we add the predicted substep to reduce how far back we have to go
+        if (_timing.CurTick > msg.CrashTick)
+        {
+            substepAdjustment = -_rmcLag.GetSubsteps() + substep;
+            if (_logPrediction)
+                Log.Debug($"Predicted crash from '{args.SenderSession}' on tick {msg.CrashTick} substep {substep} but it's currently {_timing.CurTick}. Adjusting by {substepAdjustment}.");
+        }
+
+        if (_net.IsServer)
+        {
+            _rmcLag.SetLastRealTick(args.SenderSession.UserId, msg.LastRealTick);
+            if (!_rmcLag.Collides(target, propelledEnt, args.SenderSession, substepAdjustment))
+                return true;
+        }
+
+        if (_logPrediction)
+        {
+            TryComp(propelledEnt, out TransformComponent? propelledTransform);
+            TryComp(target, out TransformComponent? targetTransform);
+            Log.Debug($"""
+                CONFIRMED CRASH HIT!!
+                    CurTick:          {_timing.CurTick}
+                    Substep:          {_rmcLag.GetClientSubstep()}
+                    CrashTick:        {msg.CrashTick}
+                    HitSubtick:       {msg.Substep}
+                    LastRealTick:     {msg.LastRealTick}
+
+                    In simulation?    {_timing.InSimulation}
+                    ApplyingState?    {_timing.ApplyingState}
+                    FirstTimePred?    {_timing.IsFirstTimePredicted}
+                    Propelled Coords: {propelledTransform?.Coordinates}
+                    Target Coords:    {targetTransform?.Coordinates}
+                """);
+        }
+
+        Crash((propelledEnt, propellable), target, true);
+        return true;
     }
 
     private void OnSprayed(Entity<RMCSprayPropellantComponent> ent, ref RMCSprayedEvent args)
@@ -87,7 +244,7 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
 
         _rmcPulling.TryStopPullsOn(strap);
         _physics.SetLinearVelocity(strap, Vector2.Zero, body: physics);
-        _throwing.TryThrow(strap, active.Direction * propellable.Distance, propellable.Speed, animated: false, playSound: false, doSpin: false);
+        _throwing.TryThrow(strap, active.Direction * propellable.Distance, propellable.Speed, animated: false, playSound: false, doSpin: false, predictedBy: active.Predicted ? args.User : null);
     }
 
     private void OnPropelledHit(Entity<RMCActiveSprayPropelledComponent> ent, ref ThrowDoHitEvent args)
@@ -102,15 +259,47 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         if (!TryComp(rider, out BuckleComponent? buckle) || buckle.BuckledTo != ent.Owner)
             return;
 
-        // you see other mobs a bit in the past so let the server decide if you hit them
-        var predicted = ent.Comp.Predicted && !HasComp<MobStateComponent>(args.Target);
+        var predicted = ent.Comp.Predicted;
         if (_net.IsClient && (!predicted || rider != _player.LocalEntity))
             return;
 
         if (!CanCrashInto(ent, args.Target))
             return;
 
-        Crash((ent, propellable), rider, args.Target, ent.Comp.Direction, predicted);
+        if (_net.IsClient)
+        {
+            var predictedEv = new PredictedCrashEvent(
+                GetNetEntity(ent),
+                GetNetEntity(args.Target),
+                _rmcLag.GetLastRealTick(null),
+                _timing.CurTick,
+                _rmcLag.GetClientSubstep());
+            if (_timing.InPrediction && _timing.IsFirstTimePredicted)
+            {
+                if (_logPrediction)
+                {
+                    // Leap code causes this to spam the console a bit
+                    TryComp(ent, out TransformComponent? propelledTransform);
+                    TryComp(args.Target, out TransformComponent? targetTransform);
+                    Log.Debug($"""
+                        SENDING PREDICTED CRASH HIT!!
+                          CurTick:          {_timing.CurTick}
+                          LastRealTick:     {_rmcLag.GetLastRealTick(null)}
+                          Phys Substep:     {_rmcLag.GetCurrentSubstep()}
+                          In simulation?    {_timing.InSimulation}
+                          ApplyingState?    {_timing.ApplyingState}
+                          FirstTimePred?    {_timing.IsFirstTimePredicted}
+                          Substep:          {_rmcLag.GetClientSubstep()}
+                          propelled Coords: {propelledTransform?.Coordinates}
+                          Target Coords:    {targetTransform?.Coordinates}
+                        """);
+                }
+
+                RaisePredictiveEvent(predictedEv);
+            }
+        }
+
+        Crash((ent, propellable), args.Target, true);
     }
 
     private void OnPropelledStop(Entity<RMCActiveSprayPropelledComponent> ent, ref StopThrowEvent args)
@@ -124,7 +313,7 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         Vector2 point;
         if (HasComp<MobStateComponent>(target))
         {
-            if (_mobState.IsDead(target) || _standing.IsDown(target))
+            if (_mobState.IsDead(target) || _standing.IsDown(target) || HasComp<XenoRestingComponent>(target))
                 return false;
 
             point = _transform.GetWorldPosition(target);
@@ -135,17 +324,21 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
             if (!_physics.IsHardCollidable(ent.Owner, target))
                 return false;
 
+            // TODO RMC14 for more accurate hard collision checks, need actual
+            // hard collision data from StartCollideEvent.
             point = _lookup.GetWorldAABB(target).ClosestPoint(position);
         }
 
         // walls you start next to or slide along dont count
         var offset = point - position;
-        return offset == Vector2.Zero || Vector2.Dot(Vector2.Normalize(offset), ent.Comp.Direction) > CrashAngleCos;
+        return offset == Vector2.Zero || Vector2.Dot(Vector2.Normalize(offset), ent.Comp.Direction) > _crashAngleCos;
     }
 
-    private void Crash(Entity<RMCSprayPropellableComponent> strap, EntityUid rider, EntityUid target, Vector2 direction, bool predicted)
+    private void Crash(Entity<RMCSprayPropellableComponent> strap, EntityUid target, bool predicted)
     {
-        RemCompDeferred<RMCActiveSprayPropelledComponent>(strap);
+        if (!TryComp(strap, out RMCActiveSprayPropelledComponent? active)
+            || !active.Running)
+            return;
 
         if (TryComp(strap, out PhysicsComponent? physics))
         {
@@ -154,26 +347,39 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         }
 
         // null means the server plays these for the rider too
-        EntityUid? predictedBy = predicted ? rider : null;
-        _buckle.Unbuckle(rider, predictedBy);
+        EntityUid? predictedBy = predicted ? active.Rider : null;
+        _buckle.Unbuckle(active.Rider, predictedBy);
         _audio.PlayPredicted(strap.Comp.CrashSound, strap, predictedBy);
         _adminLog.Add(LogType.ThrowHit,
             LogImpact.Medium,
-            $"{ToPrettyString(rider):rider} crashed {ToPrettyString(strap):strap} into {ToPrettyString(target):target}");
+            $"{ToPrettyString(active.Rider):rider} crashed {ToPrettyString(strap):strap} into {ToPrettyString(target):target}");
 
-        ApplyCrashEffects(strap, rider, rider);
+        ApplyCrashEffects(strap, target, active.Rider, active.Direction, predictedBy);
 
+        RemCompDeferred<RMCActiveSprayPropelledComponent>(strap);
+    }
+
+    private void ApplyCrashEffects(Entity<RMCSprayPropellableComponent> strap, EntityUid target, EntityUid rider, Vector2 direction, EntityUid? predictedBy = null)
+    {
         // walls and stuff already get a popup from slamming into them
         if (HasComp<MobStateComponent>(target))
         {
             var msg = Loc.GetString("rmc-spray-propulsion-crash",
                 ("rider", Identity.Entity(rider, EntityManager)),
                 ("target", Identity.Entity(target, EntityManager)));
-            _popup.PopupEntity(msg, rider, PopupType.MediumCaution);
+            _popup.PopupPredicted(msg, rider, rider, PopupType.MediumCaution);
 
-            if (!HasComp<XenoComponent>(target))
-                ApplyCrashEffects(strap, target, rider);
+            if (_net.IsServer && !HasComp<XenoComponent>(target))
+            {
+                _damageable.TryChangeDamage(target, strap.Comp.CrashDamage, true, origin: rider, tool: strap);
+                _stun.TryParalyze(target, strap.Comp.CrashStun, true);
+                _stuttering.DoStutter(target, strap.Comp.CrashStutter, true);
+            }
         }
+
+        _damageable.TryChangeDamage(rider, strap.Comp.CrashDamage, true, origin: rider, tool: strap);
+        _stun.TryParalyze(rider, strap.Comp.CrashStun, true);
+        _stuttering.DoStutter(rider, strap.Comp.CrashStutter, true);
 
         _throwing.TryThrow(rider,
             direction * strap.Comp.CrashThrowDistance,
@@ -181,15 +387,17 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
             animated: false,
             playSound: false,
             doSpin: false,
-            compensateFriction: true);
+            compensateFriction: true,
+            predictedBy: predictedBy);
     }
+}
 
-    private void ApplyCrashEffects(Entity<RMCSprayPropellableComponent> strap, EntityUid target, EntityUid rider)
-    {
-        if (_net.IsServer)
-            _damageable.TryChangeDamage(target, strap.Comp.CrashDamage, true, origin: rider, tool: strap);
-
-        _stun.TryParalyze(target, strap.Comp.CrashStun, true);
-        _stuttering.DoStutter(target, strap.Comp.CrashStutter, true);
-    }
+[Serializable, NetSerializable]
+public sealed class PredictedCrashEvent(NetEntity propelled, NetEntity target, GameTick lastRealTick, GameTick crashTick, int substep = 0) : EntityEventArgs
+{
+    public readonly NetEntity Propelled = propelled;
+    public readonly NetEntity Target = target;
+    public readonly GameTick LastRealTick = lastRealTick;
+    public readonly GameTick CrashTick = crashTick;
+    public readonly int Substep = substep;
 }
