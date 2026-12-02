@@ -1,12 +1,4 @@
 ﻿Entries:
-- author: spanky-spanky
-  changes:
-  - message: Replaced generic brown gloves with marine brown combat gloves in several
-      marine vendors.
-    type: Tweak
-  id: 3518
-  time: '2026-07-23T14:54:24.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10532
 - author: kleinerstation13
   changes:
   - message: Fixed Fiorina riot control officers and kutjevo deputy not having their
@@ -4444,5 +4436,12 @@
   id: 4017
   time: '2026-12-02T00:28:54.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11335
+- author: noctyrnal
+  changes:
+  - message: Despoiler now gets a red outline when they empower.
+    type: Add
+  id: 4018
+  time: '2026-12-02T00:33:56.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11342
 Name: RMC14
 Order: -1
