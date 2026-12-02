@@ -101,14 +101,14 @@
     accessGroups: [ ShipMasterAccess, RMCERT ]
     iffFaction: FactionWeYa
     category: rmc-ert-category-corporate
-    enabled: false # TODO RMC14 does not fit
+    enabled: true
     adminSelectable: true
     adminButtonLabel: rmc-ert-admin-button-pmc-platoon
     randomWeight: 0
     allowedSources: [ Admin ]
-    # TODO RMC14 replace with a dedicated Big PMC shuttle once ported.
-    shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_shuttle_big.yml
-    shuttleSpawner: RMCSpawnerERTShuttleBig
+    # TODO RMC14 replace with a dedicated Big PMC shuttle once ported. Make sure it fits
+    shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_response_shuttle.yml
+    shuttleSpawner: RMCSpawnerERTShuttle
     shuttleSpawnMarker: RMCERTShuttleStartPadWeYa
     autoLaunch: true
     shuttleTravelTime: 40s
