@@ -41,6 +41,9 @@ public sealed partial class XenoDespoilerHypertensionComponent : Component
     public ProtoId<DamageTypePrototype> DamageType = "Heat";
 
     [DataField, AutoNetworkedField]
+    public Color EmpoweredColor = Color.FromHex("#CF4040");
+
+    [DataField, AutoNetworkedField]
     public EntProtoId<XenoAcidTypeComponent> Acid = "RMCWeakLingeringAcid";
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
