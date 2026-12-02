@@ -52,7 +52,7 @@ public sealed partial class TextLinkTag
             return ResolveColorOverride(node) ?? Color.LightGray;
         }
 
-        if (_entity.SystemOrNull<SharedCMChatSystem>() is { } cmChat &&
+        if (_entity.SystemOrNull<SharedRMCChatSystem>() is { } cmChat &&
             cmChat.TryGetSquadNameColor(uid.Value, out var squadColor))
         {
             return squadColor;
