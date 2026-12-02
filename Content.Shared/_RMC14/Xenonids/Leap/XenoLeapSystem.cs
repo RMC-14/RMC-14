@@ -358,7 +358,7 @@ public sealed class XenoLeapSystem : EntitySystem
             collisionGroup = (int) leaping.IgnoredCollisionGroupLarge;
 
         var fixture = fixtures.Fixtures.First();
-        _physics.SetCollisionMask(xeno, fixture.Key, fixture.Value, fixture.Value.CollisionMask ^ collisionGroup);
+        _physics.SetCollisionMask(xeno, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~collisionGroup);
 
         if (!fixtures.Fixtures.ContainsKey(LeapSensorFixtureId))
         {
@@ -368,7 +368,7 @@ public sealed class XenoLeapSystem : EntitySystem
                 LeapSensorFixtureId,
                 density: 0f,
                 hard: false,
-                collisionMask: (int)CollisionGroup.MobCollision,
+                collisionMask: (int)(CollisionGroup.MobCollision | CollisionGroup.MobMask),
                 manager: fixtures,
                 body: physics);
         }
@@ -391,6 +391,13 @@ public sealed class XenoLeapSystem : EntitySystem
             if (!contact.Hard
                 && contact.FixtureAId != LeapSensorFixtureId
                 && contact.FixtureBId != LeapSensorFixtureId)
+                continue;
+
+            // Ignore non-hard collisions if the two bodies can hard collide.
+            // Hard collisions have much more accurate collision data, so we prefer those collisions instead.
+            // Especially with some entities like barricades where the fixture is long, thin, and offset from the center.
+            if (!contact.Hard
+                && _physics.IsHardCollidable((contact.EntityA, null, contact.BodyA), (contact.EntityB, null, contact.BodyB)))
                 continue;
 
             Vector2 toContact;
@@ -466,10 +473,18 @@ public sealed class XenoLeapSystem : EntitySystem
 
     private void OnXenoLeapingDoHit(Entity<XenoLeapingComponent> xeno, ref StartCollideEvent args)
     {
-        // Ignore non-hard collisions if they don't involve our leap sensor
-        if ((!args.OurFixture.Hard || !args.OtherFixture.Hard)
-            && args.OurFixtureId != LeapSensorFixtureId)
-            return;
+        if (!args.OurFixture.Hard || !args.OtherFixture.Hard)
+        {
+            // Ignore non-hard collisions if they don't involve our leap sensor
+            if (args.OurFixtureId != LeapSensorFixtureId)
+                return;
+
+            // Ignore non-hard collisions if the two bodies can hard collide.
+            // Hard collisions have much more accurate collision data, so we prefer those collisions instead.
+            // Especially with some entities like barricades where the fixture is long, thin, and offset from the center.
+            if (_physics.IsHardCollidable((args.OurEntity, null, args.OurBody), (args.OtherEntity, null, args.OtherBody)))
+                return;
+        }
 
         Vector2 toContact;
         if (args.PointCount > 0)
@@ -854,11 +869,8 @@ public sealed class XenoLeapSystem : EntitySystem
             if (_size.TryGetSize(leaping, out var size) && size > RMCSizes.SmallXeno)
                 collisionGroup = (int)leaping.Comp.IgnoredCollisionGroupLarge;
 
-            if (size >= RMCSizes.SmallXeno)
-            {
-                var fixture = fixtures.Fixtures.First();
-                _physics.SetCollisionMask(leaping, fixture.Key, fixture.Value, fixture.Value.CollisionMask | collisionGroup);
-            }
+            var fixture = fixtures.Fixtures.First();
+            _physics.SetCollisionMask(leaping, fixture.Key, fixture.Value, fixture.Value.CollisionMask | collisionGroup);
 
             _fixtures.DestroyFixture(leaping, LeapSensorFixtureId, manager: fixtures);
         }
