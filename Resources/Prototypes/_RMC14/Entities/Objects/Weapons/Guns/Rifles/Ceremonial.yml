@@ -1,22 +1,22 @@
 - type: entity
   parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
-  id: WeaponRifleM14Ceremonial
-  name: M14 Ceremonial Rifle
-  description: The M14 Ceremonial Rifle is a modernized adaptation of a century old weapon, modified predominantly for the use during ceremonial traditions pre-dating most of those alive today. Not advised for use in combat.
+  id: WeaponRifleCeremonial
+  name:  Ceremonial Rifle
+  description: The  Ceremonial Rifle is a modernized adaptation of a century old weapon, modified predominantly for the use during ceremonial traditions pre-dating most of those alive today. Not advised for use in combat.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Rifles/m14ceremonial.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/ceremonial.rsi
     layers:
     - state: bolt-open
       map: [ "enum.GunVisualLayers.Base" ]
     - sprite: _RMC14/Objects/Weapons/Guns/Attachments/barrel.rsi
-      state: m14ceremonial_barrel
+      state: ceremonial_barrel
       offset: 1, 0
       map: [ "barrel" ]
     - state: mag-0
       map: [ "enum.GunVisualLayers.Mag" ]
   - type: Clothing
-    sprite: _RMC14/Objects/Weapons/Guns/Rifles/m14ceremonial.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/ceremonial.rsi
   - type: Gun
     shotsPerBurst: 0
     selectedMode: SemiAuto
@@ -51,7 +51,7 @@
         priority: 2
         whitelist:
           tags:
-          - RMCMagazineRifleM14Ceremonial
+          - RMCMagazineRifleCeremonial
   - type: GunDamageModifier
     multiplier: 1.2
   - type: AttachableHolder
@@ -71,7 +71,7 @@
     shakeAmount: 1
   - type: Tag
     tags:
-    - RMCWeaponRifleM14Ceremonial
+    - RMCWeaponRifleCeremonial
 
 - type: entity
   parent: BulletRifle10x24mm
@@ -110,14 +110,14 @@
 
 - type: entity
   parent: CMMagazineRifleBase
-  id: RMCMagazineRifleM14Ceremonial
-  name: "M14 Blank magazine (10x24mm)"
-  description: "A magazine of blank 10x24mm rounds for use in the M14 Ceremonial rifle."
+  id: RMCMagazineRifleCeremonial
+  name: " Blank magazine (10x24mm)"
+  description: "A magazine of blank 10x24mm rounds for use in the  Ceremonial rifle."
   components:
   - type: Tag
     tags:
     - CMMagazineRifle
-    - RMCMagazineRifleM14Ceremonial
+    - RMCMagazineRifleCeremonial
   - type: BallisticAmmoProvider
     mayTransfer: True
     whitelist:
@@ -126,13 +126,13 @@
     proto: RMCCartridgeRifleBlank10x24mm
     capacity: 14
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/m14ceremonial.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/ceremonial.rsi
 
 - type: Tag
   id: RMCCartridgeRifleBlank10x24mm
 
 - type: Tag
-  id: RMCMagazineRifleM14Ceremonial
+  id: RMCMagazineRifleCeremonial
 
 - type: Tag
-  id: RMCWeaponRifleM14Ceremonial
+  id: RMCWeaponRifleCeremonial

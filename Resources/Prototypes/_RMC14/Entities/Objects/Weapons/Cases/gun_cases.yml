@@ -415,12 +415,12 @@
         tags:
         - RMCBeltHolsterM13
 
-#M14 Ceremonial Rifle
+#Ceremonial Rifle
 - type: entity
   parent: RMCKitBase
-  id: RMCKitRifleM14Ceremonial
-  name: M14 Ceremonial Rifle Kit
-  description: Contains a M14 Ceremonial Rifle and 5 blank magazines
+  id: RMCKitRifleCeremonial
+  name: Ceremonial Rifle Kit
+  description: Contains a Ceremonial Rifle and 5 blank magazines
   components:
   - type: Storage
     maxItemSize: Huge
@@ -428,8 +428,8 @@
     - 0,0,9,1
   - type: StorageFill
     contents:
-    - id: WeaponRifleM14Ceremonial
-    - id: RMCMagazineRifleM14Ceremonial
+    - id: WeaponRifleCeremonial
+    - id: RMCMagazineRifleCeremonial
       amount: 5
 
 
