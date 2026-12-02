@@ -127,7 +127,7 @@
       roleTags: [ rifleman, xeno ]
       seatTags: [ troop ]
     - id: filler
-      name: rmc-ert-role-xeno-filler
+      name: rmc-ert-role-xeno-feral-filler
       ghostRoleEntityPool:
       - entity: RMCXenoDroneERTFeralHive
         weight: 1
