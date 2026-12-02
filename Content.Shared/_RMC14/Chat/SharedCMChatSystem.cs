@@ -106,22 +106,23 @@ public abstract class SharedCMChatSystem : EntitySystem
 
     public string? ColorizeSpeakerNameBySquadOrNull(ChatMessage msg)
     {
-        var colorMode = _config.GetCVar(RMCCVars.RMCChatSquadColorMode);
-        Color? squadColor = null;
-
-        if (colorMode == true && _squadSystem.TryGetSquadMemberColor(GetEntity(msg.SenderEntity), out var color, accessible: true))
-            squadColor = color;
-
-        if (squadColor != null)
+        if (TryGetSquadNameColor(GetEntity(msg.SenderEntity), out var squadColor))
         {
             msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(
                 msg,
                 outerTag: "Name",
                 innerTag: "color",
-                tagParameter: squadColor.Value.ToHex());
+                tagParameter: squadColor.ToHex());
             return msg.WrappedMessage;
         }
 
         return null;
+    }
+
+    public bool TryGetSquadNameColor(EntityUid speaker, out Color color)
+    {
+        color = default;
+        return _config.GetCVar(RMCCVars.RMCChatSquadColorMode) &&
+               _squadSystem.TryGetSquadMemberColor(speaker, out color, accessible: true);
     }
 }
