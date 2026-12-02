@@ -3355,3 +3355,14 @@
     state: konami_runner
   - type: PatronFigurine
     id: 210c356b-32a7-407a-9546-c47ccf72d5c8
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatrondisposalunit
+  name: disposal unit figurine
+  description: "I would like my figurine model to be a trash can."
+  components:
+  - type: Sprite
+    state: disposal_unit
+  - type: PatronFigurine
+    id: 6a7e778f-3c1e-4aa8-8c97-2a10d7e05548
