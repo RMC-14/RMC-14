@@ -1,19 +1,22 @@
-﻿using Content.Shared._RMC14.CCVar;
+﻿using System.Diagnostics.CodeAnalysis;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Squads;
+using Content.Shared._RMC14.Mobs;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Chat;
 using Robust.Shared.Configuration;
-using Robust.Shared.Console;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Chat;
 
-public abstract class SharedCMChatSystem : EntitySystem
+public abstract class SharedRMCChatSystem : EntitySystem
 {
     [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly SharedRMCGhostSystem _rmcGhost = default!;
     [Dependency] private readonly SquadSystem _squadSystem = default!;
+
     public override void Initialize()
     {
         SubscribeLocalEvent<MarineComponent, ChatGetPrefixEvent>(OnMarineGetPrefix);
@@ -109,7 +112,7 @@ public abstract class SharedCMChatSystem : EntitySystem
         var colorMode = _config.GetCVar(RMCCVars.RMCChatSquadColorMode);
         Color? squadColor = null;
 
-        if (colorMode == true && _squadSystem.TryGetSquadMemberColor(GetEntity(msg.SenderEntity), out var color, accessible: true))
+        if (colorMode && _squadSystem.TryGetSquadMemberColor(GetEntity(msg.SenderEntity), out var color, accessible: true))
             squadColor = color;
 
         if (squadColor != null)
@@ -123,5 +126,31 @@ public abstract class SharedCMChatSystem : EntitySystem
         }
 
         return null;
+    }
+
+    public virtual bool ServerIsChatBanned(ICommonSession player, ChatChannel channel)
+    {
+        return false;
+    }
+
+    public bool CanChat(ICommonSession? player, ChatChannel channel, [NotNullWhen(false)] out string? message)
+    {
+        message = null;
+        if (player == null)
+            return true;
+
+        if (ServerIsChatBanned(player, channel))
+        {
+            message = Loc.GetString("rmc-chat-bans-banned");
+            return false;
+        }
+
+        if (_rmcGhost.ShouldMutePostDeathChat(player, channel))
+        {
+            message = Loc.GetString("rmc-ghost-post-death-chat-send-blocked");
+            return false;
+        }
+
+        return true;
     }
 }

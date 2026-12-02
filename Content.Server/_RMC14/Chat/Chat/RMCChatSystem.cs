@@ -1,16 +1,18 @@
 using System.Linq;
 using System.Text.RegularExpressions;
+using Content.Server._RMC14.Admin;
+using Content.Server._RMC14.Language.Systems;
 using Content.Server.Chat.Managers;
 using Content.Server.Radio.Components;
 using Content.Server.Speech.EntitySystems;
 using Content.Server.Speech.Prototypes;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Language.Components;
-using Content.Server._RMC14.Language.Systems;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Mentor.ImaginaryFriend;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Chat;
+using Content.Shared.Database;
 using Content.Shared.Ghost;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
@@ -23,13 +25,14 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.Chat.Chat;
 
-public sealed class CMChatSystem : SharedCMChatSystem
+public sealed class RMCChatSystem : SharedRMCChatSystem
 {
     [Dependency] private readonly IChatManager _chat = default!;
     [Dependency] private readonly InventorySystem _inventory = default!;
     [Dependency] private readonly LanguageSystem _language = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly RMCChatBansManager _rmcChatBans = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly ReplacementAccentSystem _wordreplacement = default!;
 
@@ -296,7 +299,9 @@ public sealed class CMChatSystem : SharedCMChatSystem
         var messageBody = message[prefixLength..];
 
         for (var idx = 0; idx < validPrefixes.Count; idx++)
+        {
             messages.Add($"{validPrefixes[idx]}{messageBody}");
+        }
 
         if (messages.Count < 2)
             return null;
@@ -320,5 +325,18 @@ public sealed class CMChatSystem : SharedCMChatSystem
         headset.Value.Comp.Last = time;
         Dirty(headset.Value);
         return messages;
+    }
+
+    public override bool ServerIsChatBanned(ICommonSession player, ChatChannel channel)
+    {
+        var type = channel switch
+        {
+            ChatChannel.Dead => ChatType.Dead,
+            ChatChannel.LOOC => ChatType.Looc,
+            ChatChannel.OOC => ChatType.Ooc,
+            _ => ChatType.None,
+        };
+
+        return type != ChatType.None && _rmcChatBans.IsChatBanned(player.UserId, type);
     }
 }

@@ -1,4 +1,3 @@
-using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.NightVision;
 using Content.Shared._RMC14.Weapons.Ranged;
 using Robust.Shared;
@@ -712,7 +711,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.ghosts_can_boo", false, CVar.SERVER | CVar.SERVERONLY);
 
     public static readonly CVarDef<bool> RMCPostDeathChatMute =
-        CVarDef.Create("rmc.post_death_chat_mute", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("rmc.post_death_chat_mute", true, CVar.SERVER | CVar.REPLICATED);
 
     public static readonly CVarDef<int> RMCPostDeathChatMuteTimeSeconds =
         CVarDef.Create("rmc.post_death_chat_mute_time_seconds", 10, CVar.SERVER | CVar.SERVERONLY);
