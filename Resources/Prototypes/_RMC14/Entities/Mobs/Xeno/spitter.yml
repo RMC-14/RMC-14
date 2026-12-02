@@ -12,6 +12,13 @@
   description: A gross, oozing alien of some kind.
   abstract: true
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - CMXenoCarrier
+    - CMXenoBurrower
+    - CMXenoHivelord
+    - CMXenoLurker
+    - CMXenoWarrior
   - type: Sprite
     sprite: _RMC14/Mobs/Xenonids/Spitter/spitter.rsi
   - type: MobState

@@ -11,6 +11,13 @@
   name: Hivelord
   description: A builder of really big hives.
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - CMXenoCarrier
+    - CMXenoBurrower
+    - CMXenoLurker
+    - CMXenoSpitter
+    - CMXenoWarrior
   - type: MobState
     allowedStates:
     - Alive

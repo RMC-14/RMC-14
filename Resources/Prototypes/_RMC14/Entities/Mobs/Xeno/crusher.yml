@@ -11,6 +11,12 @@
   name: Crusher
   description: A huge alien with an enormous armored crest.
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - RMCXenoBoiler
+    - CMXenoPraetorian
+    - RMCXenoDespoiler
+    - CMXenoRavager
   - type: GuideHelp
     guides:
     - RMCGuideRoleCrusher

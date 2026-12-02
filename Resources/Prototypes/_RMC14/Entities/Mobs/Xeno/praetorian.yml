@@ -11,6 +11,12 @@
   name: Praetorian
   description: A huge, looming beast of an alien.
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - RMCXenoBoiler
+    - RMCXenoDespoiler
+    - RMCXenoCrusher
+    - CMXenoRavager
   - type: Sprite
     sprite: _RMC14/Mobs/Xenonids/Praetorian/praetorian.rsi
   - type: MobState

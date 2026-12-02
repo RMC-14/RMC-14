@@ -11,6 +11,13 @@
   name: Burrower
   description: A beefy alien with sharp claws.
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - CMXenoCarrier
+    - CMXenoHivelord
+    - CMXenoLurker
+    - CMXenoSpitter
+    - CMXenoWarrior
   - type: CanBuildThickFromConstructNode
   - type: GuideHelp
     guides:

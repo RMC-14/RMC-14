@@ -12,6 +12,11 @@
   name: Runner
   description: A small red alien that looks like it could run fairly quickly...
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - CMXenoDrone
+    - CMXenoDefender
+    - CMXenoSentinel
   - type: Sprite
     sprite: _RMC14/Mobs/Xenonids/Runner/runner.rsi
   - type: Eye

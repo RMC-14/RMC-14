@@ -11,6 +11,11 @@
   name: Sentinel
   description: A slithery, spitting kind of alien.
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - CMXenoDrone
+    - CMXenoDefender
+    - CMXenoRunner
   - type: GuideHelp
     guides:
     - RMCGuideRoleSentinel

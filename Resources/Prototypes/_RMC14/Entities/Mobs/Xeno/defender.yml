@@ -11,6 +11,11 @@
   name: Defender
   description: An alien with an armored crest.
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - CMXenoDrone
+    - CMXenoSentinel
+    - CMXenoRunner
   - type: Sprite
     sprite: _RMC14/Mobs/Xenonids/Defender/defender.rsi
   - type: MobState

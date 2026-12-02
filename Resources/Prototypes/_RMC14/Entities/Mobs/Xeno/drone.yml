@@ -12,6 +12,11 @@
   name: Drone
   description: An alien drone.
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - CMXenoDefender
+    - CMXenoSentinel
+    - CMXenoRunner
   - type: MobState
     allowedStates:
     - Alive

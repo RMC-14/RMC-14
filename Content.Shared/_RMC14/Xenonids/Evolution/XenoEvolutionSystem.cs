@@ -351,39 +351,16 @@ public sealed class XenoEvolutionSystem : EntitySystem
 
     private void OnBoonAdaptability(HiveBoonActivateAdaptabilityEvent ev)
     {
-        var castes = new List<(EntProtoId Id, int Tier)>();
-        foreach (var prototype in _prototypes.EnumeratePrototypes<EntityPrototype>())
-        {
-            if (!prototype.TryGetComponent(out XenoEvolutionComponent? evolution, _compFactory))
-                continue;
-
-            foreach (var id in evolution.EvolvesTo)
-            {
-                if (_prototypes.TryIndex(id, out var caste) &&
-                    caste.TryGetComponent(out XenoComponent? xeno, _compFactory))
-                {
-                    castes.Add((id, xeno.Tier));
-                }
-            }
-        }
-
-        var xenos = EntityQueryEnumerator<XenoComponent, XenoEvolutionComponent>();
-        while (xenos.MoveNext(out var uid, out var xenoComp, out var comp))
+        var xenos = EntityQueryEnumerator<XenoAdaptabilityComponent, XenoEvolutionComponent>();
+        while (xenos.MoveNext(out var uid, out var adaptability, out var comp))
         {
             if (_mobState.IsDead(uid) || !_xenoHive.FromSameHive(uid, ev.Boon))
                 continue;
 
-            var self = Prototype(uid)?.ID;
-            foreach (var (id, tier) in castes)
+            foreach (var id in adaptability.EvolvesTo)
             {
-                if (tier != xenoComp.Tier ||
-                    id.Id == self ||
-                    comp.EvolvesToWithoutPoints.Contains(id))
-                {
-                    continue;
-                }
-
-                comp.EvolvesToWithoutPoints.Add(id);
+                if (!comp.EvolvesToWithoutPoints.Contains(id))
+                    comp.EvolvesToWithoutPoints.Add(id);
             }
 
             Dirty(uid, comp);

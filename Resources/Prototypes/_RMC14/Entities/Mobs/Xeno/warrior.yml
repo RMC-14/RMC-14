@@ -10,6 +10,13 @@
   name: Warrior
   description: A beefy alien with an armored carapace.
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - CMXenoCarrier
+    - CMXenoBurrower
+    - CMXenoHivelord
+    - CMXenoLurker
+    - CMXenoSpitter
   - type: GuideHelp
     guides:
     - RMCGuideRoleWarrior

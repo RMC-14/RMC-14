@@ -11,6 +11,12 @@
   description: A huge, nasty red alien with enormous scythed claws.
   abstract: true
   components:
+  - type: XenoAdaptability
+    evolvesTo:
+    - RMCXenoBoiler
+    - CMXenoPraetorian
+    - RMCXenoDespoiler
+    - RMCXenoCrusher
   - type: GuideHelp
     guides:
     - RMCGuideRoleRavager
