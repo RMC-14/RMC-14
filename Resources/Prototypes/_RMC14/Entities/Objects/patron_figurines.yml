@@ -3388,3 +3388,14 @@
     state: jack_lancer_croshaw
   - type: PatronFigurine
     id: 90bb7c1f-3219-4383-834c-302215957fcf
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronMichaelCarrotsSanchez
+  name: Michael 'Carrots' Sanchez figurine
+  description: ""
+  components:
+  - type: Sprite
+    state: michael_carrots_sanchez
+  - type: PatronFigurine
+    id: dbc54e24-1325-4f6d-96a9-468a20114b11
