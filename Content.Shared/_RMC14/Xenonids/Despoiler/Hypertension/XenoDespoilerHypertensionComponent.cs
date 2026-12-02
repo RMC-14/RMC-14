@@ -1,6 +1,8 @@
+using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Damage.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Hypertension;
@@ -41,9 +43,18 @@ public sealed partial class XenoDespoilerHypertensionComponent : Component
     [DataField, AutoNetworkedField]
     public Color EmpoweredColor = Color.FromHex("#CF4040");
 
+    [DataField, AutoNetworkedField]
+    public EntProtoId<XenoAcidTypeComponent> Acid = "RMCWeakLingeringAcid";
+
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan LastCombatAt;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan LastDecayAt;
+}
+
+[Serializable, NetSerializable]
+public enum CatalyzeVisuals
+{
+    Bubbles
 }

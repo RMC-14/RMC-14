@@ -65,6 +65,7 @@ public sealed partial class TacticalMapControl : Control
     private readonly TacticalMapSystem _tacticalMapSystem;
     private readonly ShaderInstance _gridShader;
     private readonly ShaderInstance _crtShader;
+    private readonly ShaderInstance _crtGlowShader;
     private readonly Texture? _crtOverlayTexture;
 
     private readonly Dictionary<SpriteSpecifier.Rsi, SpriteSpecifier.Rsi> _icons = new();
@@ -129,6 +130,7 @@ public sealed partial class TacticalMapControl : Control
         _tacticalMapSystem = _entMan.System<TacticalMapSystem>();
         _gridShader = _prototypes.Index<ShaderPrototype>("RMCTacMapGrid").InstanceUnique();
         _crtShader = _prototypes.Index<ShaderPrototype>("RMCTacMapCrt").InstanceUnique();
+        _crtGlowShader = _prototypes.Index<ShaderPrototype>("RMCTacMapCrt").InstanceUnique();
         if (_resourceCache.TryGetResource<TextureResource>(CrtOverlayPath, out var crtOverlay))
             _crtOverlayTexture = crtOverlay.Texture;
         MouseFilter = MouseFilterMode.Stop;

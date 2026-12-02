@@ -115,6 +115,8 @@
   parent: RMCHeadsetIconsSPP
   id: RMCHeadsetSPPAbstract
   components:
+  - type: ReceiveAnnouncements
+    factions: [ SPP ]
   - type: GrantTacticalMap
     grantMap: true
     factions: []
@@ -181,6 +183,8 @@
   id: RMCHeadsetDistressSPP
   name: SPP colony headset
   components:
+  - type: ReceiveAnnouncements
+    factions: [ SPP ]
   - type: ContainerFill
     containers:
       key_slots:

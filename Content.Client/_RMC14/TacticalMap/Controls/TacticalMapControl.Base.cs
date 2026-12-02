@@ -12,9 +12,9 @@ public sealed partial class TacticalMapControl
 {
     private const int OutlineTiles = 1;
     private const int GlowScale = 2;
-    private const int GlowPadding = 4;
-    private const int GlowSpread = 1;
-    private const int GlowBlurRadius = 3;
+    private const int GlowPadding = 8;
+    private const int GlowSpread = 3;
+    private const int GlowBlurRadius = 5;
 
     private static readonly Color BackdropColor = Color.Black;
     private static readonly Color GlowColor = Color.FromHex("#c0f7ff");

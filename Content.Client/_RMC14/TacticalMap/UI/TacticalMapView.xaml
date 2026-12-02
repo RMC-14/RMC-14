@@ -81,6 +81,8 @@
                                 <controls:TacticalMapDivider Margin="0 2" />
                                 <controls:TacticalMapButton Name="CrtButton" Text="{Loc ui-tactical-map-crt-button}"
                                                             AlignLeft="True" HorizontalExpand="True" MinHeight="22" />
+                                <controls:TacticalMapButton Name="BackgroundButton" Text="{Loc ui-tactical-map-background-button}"
+                                                            AlignLeft="True" HorizontalExpand="True" MinHeight="22" />
                             </BoxContainer>
                         </controls:TacticalMapSection>
                     </BoxContainer>

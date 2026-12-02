@@ -69,6 +69,12 @@ public sealed class TacticalMapSettingsManager
         set => _config.SetCVar(RMCCVars.RMCTacticalMapCrtEffect, value);
     }
 
+    public bool Background
+    {
+        get => _config.GetCVar(RMCCVars.RMCTacticalMapBackground);
+        set => _config.SetCVar(RMCCVars.RMCTacticalMapBackground, value);
+    }
+
     public Vector2? WindowSize
     {
         get
