@@ -35,7 +35,7 @@
     - bun
     - meaty
   - type: Sprite
-    state: hamburger
+    state: hburger3
   - type: SolutionContainerManager
     solutions:
       food:
@@ -173,6 +173,37 @@
     - fishy
   - type: Sprite
     state: fishburger
+  - type: Tag
+    tags:
+    - Meat
+
+- type: entity
+  name: five alarm burger
+  parent: RMCFoodBurgerBase
+  id: RMCFoodBurgerFive
+  description: HOT! HOT! HOT!
+  components:
+  - type: FlavorProfile
+    flavors:
+    - meaty
+    - spicy
+  - type: Sprite
+    state: fivealarmburger
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 55
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 25
+        - ReagentId: Protein
+          Quantity: 5
+        - ReagentId: CapsaicinOil
+          Quantity: 5
+        - ReagentId: Blackpepper
+          Quantity: 5
+        - ReagentId: Vitamin
+          Quantity: 12
   - type: Tag
     tags:
     - Meat
