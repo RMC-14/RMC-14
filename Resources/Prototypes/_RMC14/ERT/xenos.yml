@@ -92,7 +92,8 @@
         weight: 1
       - entity: RMCXenoCrusher
         weight: 1
-      # TODO RMC14 add CMXenoDespoiler when the Despoiler caste is ported.
+      - entity: RMCXenoDespoiler
+        weight: 1
       min: 1
       max: 1
       leader: true
