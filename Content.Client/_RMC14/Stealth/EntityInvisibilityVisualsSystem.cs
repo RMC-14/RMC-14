@@ -60,7 +60,7 @@ public sealed class EntityInvisibilityVisualsSystem : EntitySystem
         // TODO RMC14 having two TurnInvisible components for marine/xeno that share functionality
         // is a bit weird. Consider refactoring to remove some duplication
         var xenoInvis = EntityQueryEnumerator<XenoTurnInvisibleComponent, SpriteComponent>();
-        while (xenoInvis.MoveNext(out var uid, out _, out var sprite))
+        while (xenoInvis.MoveNext(out var uid, out var invis, out var sprite))
         {
             // TODO RMC14 Xenos can't use the invis PostShader marines use, because the night vision overlay
             // does not work with post shaders. A future engine update (v286 I believe) should enable a fix.
@@ -69,8 +69,10 @@ public sealed class EntityInvisibilityVisualsSystem : EntitySystem
             var opacity = activeInvis?.Opacity ?? 1;
             var darkFactor = activeInvis?.DarkFactor ?? 0;
 
-            var k = 1 - float.Clamp(darkFactor, 0, 1);
-            sprite.Color = new Color(k, k, k, opacity);
+            var rk = invis.BaseColor.R - float.Clamp(darkFactor, 0, 1);
+            var gk = invis.BaseColor.G - float.Clamp(darkFactor, 0, 1);
+            var bk = invis.BaseColor.B - float.Clamp(darkFactor, 0, 1);
+            sprite.Color = new Color(rk, gk, bk, opacity);
         }
     }
 }

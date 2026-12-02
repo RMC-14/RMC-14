@@ -253,6 +253,9 @@
   parent: [ RMCAutoAssignFeralHive, CMXenoLurker ]
   id: RMCXenoLurkerERTFeralHive
   categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    baseColor: "#828296"
 
 - type: entity
   parent: [ RMCAutoAssignFeralHive, CMXenoSpitter ]
