@@ -3333,3 +3333,14 @@
     state: paduxi-utamukeeus
   - type: PatronFigurine
     id: f5337777-19e0-4a33-9a4b-800ec7ce5ff3
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronAxelFitzroy
+  name: Axel Fitzroy figurine
+  description: "I KNOW THAT GUY!!!"
+  components:
+  - type: Sprite
+    state: axel_fitzroy
+  - type: PatronFigurine
+    id: 2d5ec43b-b34d-4772-b249-5ebde1e94c95
