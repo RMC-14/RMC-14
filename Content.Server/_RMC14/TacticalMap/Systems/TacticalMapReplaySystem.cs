@@ -351,7 +351,8 @@ public sealed class TacticalMapReplaySystem : EntitySystem
         EntityUid map,
         EntityUid channelId,
         List<TacticalMapStroke> strokes,
-        Dictionary<Vector2i, TacticalMapLabelData> labels)
+        Dictionary<Vector2i, TacticalMapLabelData> labels,
+        TacticalMapCoordinateGrid coordinateGrid)
     {
         if (!TryComp(map, out TacticalMapComponent? mapComp) ||
             !TryComp(channelId, out TacticalMapChannelComponent? channel))
@@ -364,7 +365,8 @@ public sealed class TacticalMapReplaySystem : EntitySystem
             (float) _timing.CurTime.TotalSeconds,
             GetChannelIndex(recording, channelId, channel),
             new List<TacticalMapStroke>(strokes),
-            new Dictionary<Vector2i, TacticalMapLabelData>(labels)));
+            new Dictionary<Vector2i, TacticalMapLabelData>(labels),
+            coordinateGrid));
     }
 
     public void RecordDeath(EntityUid uid, ActiveTacticalMapTrackedComponent tracked)
@@ -565,7 +567,7 @@ public sealed class TacticalMapReplaySystem : EntitySystem
 
     private static int EstimateSize(TacticalMapReplayCanvas canvas)
     {
-        var size = FrameBytes;
+        var size = FrameBytes + sizeof(bool) + sizeof(int);
         foreach (var stroke in canvas.Strokes)
         {
             size += StrokeBytes + stroke.Points.Count * PointBytes;

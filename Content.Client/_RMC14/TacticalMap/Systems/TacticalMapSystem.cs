@@ -330,6 +330,7 @@ public sealed class TacticalMapSystem : SharedTacticalMapSystem
                 continue;
             }
 
+            var drawable = actor is { } player && CanDraw(player, viewer, channel);
             layers.Add(new TacticalMapCanvasLayer
             {
                 Channel = channel,
@@ -342,7 +343,9 @@ public sealed class TacticalMapSystem : SharedTacticalMapSystem
                 Version = canvas.Version,
                 LastSubmitAt = canvas.LastSubmitAt,
                 NextSubmitAt = canvas.NextSubmitAt,
-                Drawable = actor != null && CanDraw(actor.Value, viewer, channel),
+                Drawable = drawable,
+                CanPublishCoordinateGrid = drawable && actor is { } publisher && IsCoordinateGridPublisher(publisher, viewer, comp),
+                CoordinateGrid = canvas.CoordinateGrid,
                 Objectives = CompOrNull<TacticalMapObjectivesComponent>(channel)?.Objectives,
             });
         }
