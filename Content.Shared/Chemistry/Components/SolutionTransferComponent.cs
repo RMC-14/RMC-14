@@ -54,4 +54,11 @@ public sealed partial class SolutionTransferComponent : Component
 
     [DataField, AutoNetworkedField]
     public FixedPoint2[]? TransferAmounts;
+
+    //RMC14
+    /// <summary>
+    /// If true, customs transfer amounts are valid as long as they are within the min and max. Otherwise only the defined transfer amounts work
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool FlexibleTransferAmounts = false;
 }
