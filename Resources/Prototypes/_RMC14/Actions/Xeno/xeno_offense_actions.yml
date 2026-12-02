@@ -1871,7 +1871,7 @@
   parent: ActionXenoLeap
   id: RMCActionXenoDespoilerCausticEmbrace
   name: Caustic Embrace (100)
-  description: Leap toward a destination with an acid splash when unempowered. Empowered isntead lets you strike a chosen target up to 5 tiles away for high damage and covering them in strong, armor-weakening acid.
+  description: Leap toward a destination with an acid splash when unempowered. Empowered instead lets you strike a chosen target up to 5 tiles away for high damage and covering them in strong, armor-weakening acid.
   components:
   - type: Action
     icon:
