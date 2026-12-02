@@ -91,19 +91,9 @@ public sealed class ExplosionOverlaySystem : EntitySystem
         textures.RMCSeed = uid.Id;
         if (type.PowerPerIntensity > 0)
         {
-            AddAllFrames(textures.RMCSmokeFrames, type.TexturePath);
-            if (type.CoreTexturePath is { } corePath)
-                AddAllFrames(textures.RMCCoreFrames, corePath);
-
+            AddAllFrames(textures.RMCSmokeFrames, type.TexturePath, type.SmokeStates);
             if (type.SparkTexturePath is { } sparkPath)
-            {
-                var sparkRsi = _resCache.GetResource<RSIResource>(sparkPath).RSI;
-                foreach (var sparkState in type.SparkStates)
-                {
-                    if (sparkRsi.TryGetState(sparkState, out var state))
-                        textures.RMCSparkFrames.Add(state.GetFrames(RsiDirection.South));
-                }
-            }
+                AddAllFrames(textures.RMCSparkFrames, sparkPath, type.SparkStates);
         }
         // RMC14
 
@@ -117,15 +107,15 @@ public sealed class ExplosionOverlaySystem : EntitySystem
     }
 
     // RMC14
-    private void AddAllFrames(List<Texture> frames, ResPath path)
+    private void AddAllFrames(List<Texture> frames, ResPath path, List<string> states)
     {
         var rsi = _resCache.GetResource<RSIResource>(path).RSI;
         foreach (var state in rsi)
         {
-            foreach (var direction in state.Icons)
-            {
-                frames.AddRange(direction);
-            }
+            if (states.Count > 0 && !states.Contains(state.StateId.Name ?? string.Empty))
+                continue;
+
+            frames.AddRange(state.GetFrames(RsiDirection.South));
         }
     }
     // RMC14

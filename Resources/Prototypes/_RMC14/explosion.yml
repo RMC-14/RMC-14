@@ -10,8 +10,9 @@
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/_RMC14/Effects/grenade_smoke.rsi
-  coreTexturePath: /Textures/_RMC14/Effects/smoke.rsi
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
   sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
   sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
   bigSound:
@@ -42,8 +43,9 @@
   tileBreakIntensity: [0, 8, 20]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/_RMC14/Effects/grenade_smoke.rsi
-  coreTexturePath: /Textures/_RMC14/Effects/smoke.rsi
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
   sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
   sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
   bigSound:
@@ -81,8 +83,9 @@
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/_RMC14/Effects/grenade_smoke.rsi
-  coreTexturePath: /Textures/_RMC14/Effects/smoke.rsi
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
   sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
   sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
   bigSound:
@@ -111,8 +114,9 @@
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/_RMC14/Effects/grenade_smoke.rsi
-  coreTexturePath: /Textures/_RMC14/Effects/smoke.rsi
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
   sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
   sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
   bigSound:
@@ -142,8 +146,9 @@
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/_RMC14/Effects/grenade_smoke.rsi
-  coreTexturePath: /Textures/_RMC14/Effects/smoke.rsi
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
   sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
   sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
   fireStates: 1
@@ -169,8 +174,9 @@
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/_RMC14/Effects/grenade_smoke.rsi
-  coreTexturePath: /Textures/_RMC14/Effects/smoke.rsi
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
   sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
   sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
   fireStates: 1

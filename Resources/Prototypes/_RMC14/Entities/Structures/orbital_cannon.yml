@@ -226,17 +226,17 @@
       total: 2578
       slope: 42.50
       max: 120
-      delay: 0
+      delay: 1
     - type: RMCOBXenoTunnel
       total: 26280
       slope: 2.92
       max: 60
-      delay: 0.3
+      delay: 1.3
     - type: RMCOBXenoTunnel
       total: 26280
       slope: 2.92
       max: 60
-      delay: 0.6
+      delay: 1.6
       explosionEffect: RMCExplosionEffectClusterOB
   - type: WarpPoint
     location: 1 orbital bombardment

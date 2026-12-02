@@ -10,9 +10,6 @@ public sealed partial class RMCExplosionSparkVisuals
     public TimeSpan Duration = TimeSpan.FromSeconds(0.15);
 
     [DataField]
-    public TimeSpan FrameDelay = TimeSpan.FromSeconds(0.05);
-
-    [DataField]
     public float PowerPerStreak = 25;
 
     [DataField]

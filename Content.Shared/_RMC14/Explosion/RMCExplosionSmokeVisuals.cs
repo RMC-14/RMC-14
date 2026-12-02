@@ -7,9 +7,6 @@ public sealed partial class RMCExplosionSmokeVisuals
     public TimeSpan RingDelay = TimeSpan.FromSeconds(0.05);
 
     [DataField]
-    public TimeSpan MaxStartDelay = TimeSpan.FromSeconds(0.03);
-
-    [DataField]
     public TimeSpan Linger = TimeSpan.FromSeconds(0.5);
 
     [DataField]
@@ -28,19 +25,22 @@ public sealed partial class RMCExplosionSmokeVisuals
     public float FadeOutStart = 0.6f;
 
     [DataField]
-    public float Overlap = 1.4f;
+    public int PuffsPerTile = 2;
 
     [DataField]
-    public float StartScale = 0.9f;
+    public float StartScale = 1.62f;
 
     [DataField]
-    public float EndScale = 1.4f;
+    public float EndScale = 2.52f;
 
     [DataField]
-    public float Jitter = 0.4f;
+    public float Jitter = 0.9f;
 
     [DataField]
     public float Drift = 0.35f;
+
+    [DataField]
+    public float EdgeDrift = 0.6f;
 
     [DataField]
     public float HeatMinPower = 200;

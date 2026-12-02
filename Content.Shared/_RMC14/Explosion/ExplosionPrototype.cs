@@ -13,7 +13,7 @@ public sealed partial class ExplosionPrototype
     public float PowerPerIntensity;
 
     [DataField]
-    public ResPath? CoreTexturePath;
+    public List<string> SmokeStates = new();
 
     [DataField]
     public SoundSpecifier? BigSound;

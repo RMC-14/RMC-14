@@ -10,9 +10,7 @@ public sealed partial class ExplosionVisualsTexturesComponent
 
     public List<Texture> RMCSmokeFrames = new();
 
-    public List<Texture> RMCCoreFrames = new();
-
-    public List<Texture[]> RMCSparkFrames = new();
+    public List<Texture> RMCSparkFrames = new();
 
     public int RMCSeed;
 }

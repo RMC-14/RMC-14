@@ -992,7 +992,7 @@
       value: 0.0
   lifetime: 0.4
   lifetimeVariance: 0
-  speed: 12.5
+  speed: 2
   speedVariance: 0
   drag: 5.978
   noiseStrength: 1.048
@@ -1023,13 +1023,13 @@
       value: 0.0
   lifetime: 0.4
   lifetimeVariance: 0
-  speed: 12.5
+  speed: 4
   speedVariance: 0
   drag: 5.978
   noiseStrength: 1.048
   noiseFrequency: 10
-  particleSize: 1.0
-  maxCount: 5
+  particleSize: 1.5
+  maxCount: 6
   burst: true
   spreadAngle: 0
   startRotationVariance: 20
@@ -1054,13 +1054,13 @@
       value: 0.0
   lifetime: 0.4
   lifetimeVariance: 0
-  speed: 12.5
+  speed: 3
   speedVariance: 0
   drag: 5.978
   noiseStrength: 1.048
   noiseFrequency: 10
-  particleSize: 1.0
-  maxCount: 5
+  particleSize: 1.5
+  maxCount: 6
   burst: true
   spreadAngle: 0
   startRotationVariance: 20
@@ -1085,13 +1085,13 @@
       value: 0.0
   lifetime: 0.4
   lifetimeVariance: 0
-  speed: 12.5
+  speed: 4
   speedVariance: 0
   drag: 5.978
   noiseStrength: 1.048
   noiseFrequency: 10
-  particleSize: 1.0
-  maxCount: 5
+  particleSize: 1.5
+  maxCount: 6
   burst: true
   spreadAngle: 0
   startRotationVariance: 20
@@ -1116,13 +1116,13 @@
       value: 0.0
   lifetime: 0.4
   lifetimeVariance: 0
-  speed: 12.5
+  speed: 4
   speedVariance: 0
   drag: 5.978
   noiseStrength: 1.048
   noiseFrequency: 10
-  particleSize: 1.0
-  maxCount: 5
+  particleSize: 1.5
+  maxCount: 8
   burst: true
   spreadAngle: 0
   startRotationVariance: 20
@@ -1147,12 +1147,12 @@
       value: 0.0
   lifetime: 0.4
   lifetimeVariance: 0
-  speed: 12.5
+  speed: 4
   speedVariance: 0
   drag: 5.978
   noiseStrength: 1.048
   noiseFrequency: 10
-  particleSize: 1.0
+  particleSize: 1.5
   maxCount: 5
   burst: true
   spreadAngle: 0
@@ -1178,12 +1178,12 @@
       value: 0.0
   lifetime: 0.4
   lifetimeVariance: 0
-  speed: 12.5
+  speed: 4
   speedVariance: 0
   drag: 5.978
   noiseStrength: 1.048
   noiseFrequency: 10
-  particleSize: 1.0
+  particleSize: 1.3
   maxCount: 5
   burst: true
   spreadAngle: 0
@@ -1209,13 +1209,13 @@
       value: 0.0
   lifetime: 0.4
   lifetimeVariance: 0
-  speed: 12.5
+  speed: 4
   speedVariance: 0
   drag: 5.978
   noiseStrength: 1.048
   noiseFrequency: 10
-  particleSize: 1.0
-  maxCount: 5
+  particleSize: 1.5
+  maxCount: 6
   burst: true
   spreadAngle: 0
   startRotationVariance: 20

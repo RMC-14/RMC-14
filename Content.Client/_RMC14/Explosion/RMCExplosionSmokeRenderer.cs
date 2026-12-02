@@ -23,11 +23,12 @@ public static class RMCExplosionSmokeRenderer
 
         var smoke = type.Smoke;
         var ringSeconds = smoke.RingDelay.TotalSeconds;
-        var maxStartDelay = smoke.MaxStartDelay.TotalSeconds;
         var maxLifetime = RMCExplosionVisuals.SmokeLifetime(smoke, float.MaxValue);
         var elapsed = (curTime - visuals.RMCStartTime).TotalSeconds;
+
+        // only walk rings that are live
         var newestRing = (int) (elapsed / ringSeconds);
-        var oldestRing = (int) Math.Ceiling((elapsed - maxLifetime - maxStartDelay) / ringSeconds);
+        var oldestRing = (int) Math.Ceiling((elapsed - maxLifetime) / ringSeconds);
         var baseColor = textures.FireColor ?? Color.White;
 
         for (var ring = Math.Max(0, oldestRing); ring <= Math.Min(newestRing, visuals.Intensity.Count - 1); ring++)
@@ -37,49 +38,64 @@ public static class RMCExplosionSmokeRenderer
 
             var power = visuals.Intensity[ring] * type.PowerPerIntensity;
             var lifetime = RMCExplosionVisuals.SmokeLifetime(smoke, power);
+            var t = (float) ((elapsed - ring * ringSeconds) / lifetime);
+            if (t is < 0 or >= 1)
+                continue;
+
+            // epicenter is always fully opaque, outer rings fade with power
             var ringAlpha = ring == 0 ? 1f : Math.Clamp(power / 255f, 0f, 1f);
+
+            // ease out, fast at first then settles
+            var eased = 1 - (1 - t) * (1 - t);
+            var fadeIn = Math.Min(t / smoke.FadeInFraction, 1f);
+            var fadeOut = 1 - SmoothStep(smoke.FadeOutStart, 1f, t);
+            var alpha = ringAlpha * fadeIn * fadeOut;
+
+            // 0-1, how much tinted toward the light colour
             var heat = Math.Clamp((power - smoke.HeatMinPower) / (smoke.HeatFullPower - smoke.HeatMinPower), 0f, 1f);
-            var core = power >= smoke.CorePower && textures.RMCCoreFrames.Count > 0;
+
+            // start light coloured & cool to plain smoke as they age
+            var tint = Color.InterpolateBetween(Color.White, type.LightColor, heat * (1 - eased));
+            var color = new Color(baseColor.R * tint.R, baseColor.G * tint.G, baseColor.B * tint.B, baseColor.A * alpha);
+            var coreColor = color.WithAlpha(color.A * smoke.CoreAlpha);
+
+            var scale = smoke.StartScale + (smoke.EndScale - smoke.StartScale) * eased;
+            var core = power >= smoke.CorePower;
+            var ringFraction = visuals.Intensity.Count > 1 ? (float) ring / (visuals.Intensity.Count - 1) : 0f;
+
+            // outer rings get pushed further out
+            var driftDistance = (smoke.Drift + smoke.EdgeDrift * ringFraction) * tileSize * eased;
 
             foreach (var tile in tiles)
             {
                 var centre = (tile + Vector2Helpers.Half) * tileSize;
-                if (!gridBounds.Contains(centre))
-                    continue;
 
                 var hash = HashTile(tile, textures.RMCSeed);
-                var start = ring * ringSeconds + Hash01(hash, 1) * maxStartDelay;
-                var t = (float) ((elapsed - start) / lifetime);
-                if (t is < 0 or >= 1)
-                    continue;
-
-                var eased = 1 - (1 - t) * (1 - t);
-                var fadeIn = Math.Min(t / smoke.FadeInFraction, 1f);
-                var fadeOut = 1 - SmoothStep(smoke.FadeOutStart, 1f, t);
-                var alpha = ringAlpha * fadeIn * fadeOut;
-
                 var away = centre - epicenter;
-                var drift = away.LengthSquared() > 0.0001f ? Vector2.Normalize(away) * smoke.Drift * tileSize * eased : Vector2.Zero;
-                var jitter = new Vector2(Hash01(hash, 2) - 0.5f, Hash01(hash, 3) - 0.5f) * smoke.Jitter * tileSize;
-                var position = centre + jitter + drift;
-                var rotation = Angle.FromDegrees(Hash01(hash, 4) * 360);
+                var direction = away.LengthSquared() > 0.0001f ? Vector2.Normalize(away) : Vector2.Zero;
 
-                var tint = Color.InterpolateBetween(Color.White, type.LightColor, heat * (1 - eased));
-                var color = new Color(baseColor.R * tint.R, baseColor.G * tint.G, baseColor.B * tint.B, baseColor.A * alpha);
-
-                var scale = smoke.Overlap * (smoke.StartScale + (smoke.EndScale - smoke.StartScale) * eased);
-                var frames = textures.RMCSmokeFrames;
-                if (core && Hash01(hash, 5) < smoke.CoreChance)
+                for (var puff = 0; puff < smoke.PuffsPerTile; puff++)
                 {
-                    frames = textures.RMCCoreFrames;
-                    scale *= smoke.CoreScale;
-                    color = color.WithAlpha(color.A * smoke.CoreAlpha);
-                }
+                    // 8 salt slots so its random draws never overlap
+                    var salt = puff * 8;
 
-                var texture = frames[(int) (Hash01(hash, 6) * frames.Count) % frames.Count];
-                var size = tileSize * scale;
-                var quad = Box2.CenteredAround(position, new Vector2(size, size));
-                drawHandle.DrawTextureRect(texture, new Box2Rotated(quad, rotation, quad.Center), color);
+                    var drift = direction * driftDistance * (0.6f + 0.6f * Hash01(hash, salt + 7));
+                    var jitter = new Vector2(Hash01(hash, salt + 2) - 0.5f, Hash01(hash, salt + 3) - 0.5f) * smoke.Jitter * tileSize;
+                    var position = centre + jitter + drift;
+                    var rotation = Angle.FromDegrees(Hash01(hash, salt + 4) * 360);
+
+                    // strong tiles draw some bigger & fainter
+                    var isCore = core && Hash01(hash, salt + 5) < smoke.CoreChance;
+                    var size = tileSize * scale * (isCore ? smoke.CoreScale : 1f);
+                    var quad = Box2.CenteredAround(position, new Vector2(size, size));
+
+                    // cull outside the view
+                    if (!gridBounds.Intersects(quad))
+                        continue;
+
+                    var texture = PickTexture(textures.RMCSmokeFrames, hash, salt + 6);
+                    drawHandle.DrawTextureRect(texture, new Box2Rotated(quad, rotation, quad.Center), isCore ? coreColor : color);
+                }
             }
         }
     }
@@ -118,19 +134,22 @@ public static class RMCExplosionSmokeRenderer
         for (var i = 0; i < count; i++)
         {
             var hash = HashTile(new Vector2i(i, 0), textures.RMCSeed);
+
+            // spread evenly around the circle, jittered within each slice
             var angle = Angle.FromDegrees(360.0 * i / count + (Hash01(hash, 1) - 0.5f) * 360.0 / count);
             var direction = angle.ToVec();
             var distance = reach * eased * (0.6f + 0.4f * Hash01(hash, 2));
             var position = visuals.Epicenter.Position + direction * distance;
 
-            var frames = textures.RMCSparkFrames[(int) (Hash01(hash, 3) * textures.RMCSparkFrames.Count) % textures.RMCSparkFrames.Count];
-            if (frames.Length == 0)
-                continue;
-
-            var texture = frames[(int) (elapsed / sparks.FrameDelay.TotalSeconds) % frames.Length];
+            var texture = PickTexture(textures.RMCSparkFrames, hash, 3);
             var quad = Box2.CenteredAround(position, new Vector2(sparks.Length, sparks.Width));
             drawHandle.DrawTextureRect(texture, new Box2Rotated(quad, angle, quad.Center), color);
         }
+    }
+
+    private static Texture PickTexture(List<Texture> textures, int hash, int salt)
+    {
+        return textures[(int) (Hash01(hash, salt) * textures.Count) % textures.Count];
     }
 
     private static float SmoothStep(float from, float to, float value)
@@ -151,6 +170,7 @@ public static class RMCExplosionSmokeRenderer
         }
     }
 
+    // deterministic 0-1, different salts give independent values from the same hash
     private static float Hash01(int hash, int salt)
     {
         unchecked

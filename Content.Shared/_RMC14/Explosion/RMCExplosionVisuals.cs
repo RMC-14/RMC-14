@@ -12,7 +12,7 @@ public static class RMCExplosionVisuals
     public static double SmokeLifetime(RMCExplosionSmokeVisuals smoke, float power)
     {
         var extra = Math.Clamp((power - smoke.ExtraLingerMinPower) / (smoke.ExtraLingerFullPower - smoke.ExtraLingerMinPower), 0, 1);
-        return smoke.RingDelay.TotalSeconds + smoke.Linger.TotalSeconds + smoke.ExtraLinger.TotalSeconds * extra;
+        return smoke.Linger.TotalSeconds + smoke.ExtraLinger.TotalSeconds * extra;
     }
 
     public static double SmokeEnd(ExplosionPrototype type, IReadOnlyList<float> intensity)
@@ -22,7 +22,6 @@ public static class RMCExplosionVisuals
         for (var ring = 0; ring < intensity.Count; ring++)
         {
             var ringEnd = ring * smoke.RingDelay.TotalSeconds +
-                          smoke.MaxStartDelay.TotalSeconds +
                           SmokeLifetime(smoke, intensity[ring] * type.PowerPerIntensity);
             end = Math.Max(end, ringEnd);
         }
