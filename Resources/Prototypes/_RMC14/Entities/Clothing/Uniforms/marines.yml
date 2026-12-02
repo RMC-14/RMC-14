@@ -143,11 +143,12 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Marine/cbrnsuit.rsi
-  - type: CMArmor
+  - type: CMArmor # CM has both normal and advanced CBRN gear, this reflects the basic uniform
     bullet: 10
     melee: 10
     bio: 100
     explosionArmor: 10
+    #armor_internaldamage: 5
   - type: ToggleableClothing
     action: ActionToggleCBRNHelmet
     clothingPrototype: RMCArmorHelmetCBRN
@@ -216,6 +217,10 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Supply/ro.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0 
+    #armor_internaldamange: 0
 
 # ReqTech / RT
 - type: entity
@@ -229,6 +234,13 @@
   - type: Foldable
     unfoldVerbText: rmc-pants-verb-unfold
     foldVerbText: rmc-pants-verb-fold
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    #armor_internaldamage: 0
+    coverage:
+    - Torso
+    - Arms
 
 # MessTech / Chef
 - type: entity
@@ -553,6 +565,10 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/T-shirt/white.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    #armor_internaldamage: 0
 
 - type: entity
   parent: CMJumpsuitTShirtWhite
@@ -581,6 +597,10 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/colonist.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    #armor_internaldamage: 0
 
 # Marine
 - type: entity
@@ -652,6 +672,10 @@
   - type: Foldable
     unfoldVerbText: rmc-sleeves-verb-unfold
     foldVerbText: rmc-sleeves-verb-fold
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    #armor_internaldamage: 0
 
 - type: entity
   parent: RMCMarineUniformBase
@@ -661,6 +685,10 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Synthetic/joe.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    #armor_internaldamage: 0
 
 - type: entity
   parent: RMCMarineUniformBase
@@ -670,6 +698,10 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Synthetic/outdated_synth.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    #armor_internaldamage: 0
 
 - type: entity
   parent: [RMCMarineUniformBase, RMCAlternateFoldableUniformBase]
@@ -679,3 +711,7 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Synthetic/synthetic_support.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    #armor_internaldamage: 0
