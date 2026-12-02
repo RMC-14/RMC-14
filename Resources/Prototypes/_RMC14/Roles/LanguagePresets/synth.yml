@@ -37,7 +37,7 @@
     - Xeno
     firstContactLanguages:
     - Xeno
-    comprehensionThreshold: 0.50
+    comprehensionThreshold: 0.6
     learningRange: 8.0
     baseWordLearningRate: 0.065
 
