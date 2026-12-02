@@ -3322,3 +3322,14 @@
     state: lyudmila_hyena_savanna
   - type: PatronFigurine
     id: f474ef00-ad23-4b44-84ea-c7d76e6bcebd
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronPaduxi-Utamukeeus
+  name: Paduxi-Utamukeeus figurine
+  description: "Mou Mou Mou."
+  components:
+  - type: Sprite
+    state: paduxi-utamukeeus
+  - type: PatronFigurine
+    id: f5337777-19e0-4a33-9a4b-800ec7ce5ff3
