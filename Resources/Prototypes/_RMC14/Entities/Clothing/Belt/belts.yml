@@ -48,6 +48,8 @@
     blacklist:
       tags:
       - RMCAttachmentUnderbarrel
+      components:
+      - Gun
   - type: IgnoreContentsSize
     items:
       tags:
