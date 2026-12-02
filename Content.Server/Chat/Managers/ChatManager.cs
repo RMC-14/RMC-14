@@ -1,9 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Threading;
-using Content.Server._RMC14.Admin;
 using Content.Server._RMC14.Discord;
 using Content.Server._RMC14.LinkAccount;
 using Content.Server._RMC14.Mentor;
@@ -25,7 +22,6 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Replays;
-using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Server.Chat.Managers;
@@ -59,7 +55,6 @@ internal sealed partial class ChatManager : IChatManager
     [Dependency] private readonly LinkAccountManager _linkAccount = default!;
     [Dependency] private readonly RMCDiscordManager _discord = default!;
     [Dependency] private readonly MentorManager _mentor = default!;
-    [Dependency] private readonly RMCChatBansManager _rmcChatBans = default!;
 
     /// <summary>
     /// The maximum length a player-sent message can be sent
@@ -293,10 +288,10 @@ internal sealed partial class ChatManager : IChatManager
         }
 
         // RMC14
-        if (_rmcChatBans.IsChatBanned(player.UserId, ChatType.Ooc))
+        var rmcChat = _entityManager.SystemOrNull<SharedRMCChatSystem>();
+        if (rmcChat != null && !rmcChat.CanChat(player, ChatChannel.OOC, out var popup))
         {
-            var bannedMsg = Loc.GetString("rmc-chat-bans-banned");
-            ChatMessageToOne(ChatChannel.Server, bannedMsg, bannedMsg, default, false, player.Channel);
+            ChatMessageToOne(ChatChannel.Server, popup, popup, default, false, player.Channel);
             return;
         }
 

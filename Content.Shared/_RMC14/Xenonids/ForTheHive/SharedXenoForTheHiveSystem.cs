@@ -1,14 +1,11 @@
-using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Vents;
 using Content.Shared._RMC14.Xenonids.Acid;
-using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Energy;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared.Body.Systems;
-using Content.Shared.Chat;
 using Content.Shared.Damage;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
@@ -39,7 +36,6 @@ public abstract partial class SharedXenoForTheHiveSystem : EntitySystem
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] protected readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedCMChatSystem _chat = default!;
     [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
     [Dependency] private readonly MobStateSystem _mob = default!;
     [Dependency] private readonly EntityLookupSystem _lookup = default!;

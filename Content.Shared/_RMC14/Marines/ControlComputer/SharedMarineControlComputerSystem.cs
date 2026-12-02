@@ -348,7 +348,7 @@ public abstract class SharedMarineControlComputerSystem : EntitySystem
             args.Message,
             Loc.GetString("rmc-announcement-author-shipside"),
             sound: SharedMarineAnnounceSystem.AresAnnouncementSound,
-            filter: Filter.BroadcastMap(map).RemoveWhereAttachedEntity(e => !HasComp<MarineComponent>(e) && !HasComp<GhostComponent>(e)),
+            filter: _marineAnnounce.GetShipFilter(map),
             overlay: ent.Comp.ShipAnnouncementOverlay
         );
 
@@ -580,6 +580,9 @@ public abstract class SharedMarineControlComputerSystem : EntitySystem
         Entity<MarineCommunicationsComputerComponent> ent,
         ref MarineCommunicationsToggleEvacuationMsg args)
     {
+        if (!ent.Comp.CanInitiateEvac)
+            return;
+
         if (TryComp(ent, out MarineControlComputerComponent? control))
             TryToggleEvacuation((ent.Owner, control));
     }
@@ -594,6 +597,9 @@ public abstract class SharedMarineControlComputerSystem : EntitySystem
 
     private void OnMarineCommunicationsToggleEvacuation(Entity<MarineCommunicationsComputerComponent> ent, ref MarineControlComputerToggleEvacuationMsg args)
     {
+        if (!ent.Comp.CanInitiateEvac)
+            return;
+
         if (TryComp<MarineControlComputerComponent>(ent.Owner, out var controlComp))
         {
             OnToggleEvacuationMsg(new Entity<MarineControlComputerComponent>(ent.Owner, controlComp), ref args);

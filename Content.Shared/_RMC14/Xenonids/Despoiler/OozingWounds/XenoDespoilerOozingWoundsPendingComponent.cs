@@ -10,6 +10,9 @@ public sealed partial class XenoDespoilerOozingWoundsPendingComponent : Componen
 {
     [DataField, AutoNetworkedField]
     public List<XenoDespoilerOozingWoundsPendingTile> Pending = new();
+
+    [DataField, AutoNetworkedField]
+    public EntityUid? Chain;
 }
 
 [Serializable, NetSerializable]

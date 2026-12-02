@@ -361,6 +361,19 @@
 
 - type: entity
   parent: CMDropshipDestination
+  id: RMCDropshipDestinationERTDebug
+  name: dropship ERT destination
+  description: Defines a location for ERT to land.
+  suffix: Debug, ERT
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: DropshipDestination
+    landingClasses: [ Internal, ExternalSide ]
+    landingTags: [ mainship, ert, internal, external_side ]
+
+- type: entity
+  parent: CMDropshipDestination
   id: CMDropshipDestinationAlamo
   suffix: Alamo
   components:
@@ -393,7 +406,7 @@
   suffix: Shuttle, Internal
   components:
   - type: DropshipDestination
-    dockBounds: "-4,-8.5,4,6.5"
+    dockBounds: "-4,-8.5,4,7"
     reserved: true
     landingClasses: [ Internal ]
     landingTags: [ mainship, ert, internal ]

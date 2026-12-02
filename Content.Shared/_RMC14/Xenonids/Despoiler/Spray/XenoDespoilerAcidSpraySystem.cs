@@ -25,14 +25,8 @@ public sealed class XenoDespoilerAcidSpraySystem : EntitySystem
         if (_mobState.IsDead(target))
             return;
 
-        if (ent.Comp.Caster is not { } despoiler ||
-            !TryComp(despoiler, out XenoDespoilerComponent? despoilerComp))
-        {
-            return;
-        }
-
         if (!_userAcidedQuery.HasComp(target))
-            _xenoSpit.ApplyOrExtendAcid(target, despoilerComp.Acid);
+            _xenoSpit.ApplyOrExtendAcid(target, ent.Comp.Acid);
 
         if (ent.Comp.EnhancesAcid && _userAcidedQuery.TryComp(target, out var acided))
             _xenoSpit.EnhanceAcid((target, acided), 2);

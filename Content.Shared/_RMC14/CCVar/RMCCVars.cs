@@ -1,4 +1,3 @@
-using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.NightVision;
 using Content.Shared._RMC14.Weapons.Ranged;
 using Robust.Shared;
@@ -26,6 +25,9 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<bool> RMCAutoEjectMagazines =
         CVarDef.Create("rmc.auto_eject_magazines", true, CVar.REPLICATED | CVar.CLIENT | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCRepeatingFoodDoAfter =
+        CVarDef.Create("rmc.repeat_food_doafter", true, CVar.REPLICATED | CVar.CLIENT | CVar.ARCHIVE);
 
     public static readonly CVarDef<bool> RMCShowNewPlayerIcons =
         CVarDef.Create("rmc.show_new_player_icons", true, CVar.REPLICATED | CVar.CLIENT | CVar.ARCHIVE);
@@ -271,6 +273,9 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<bool> RMCTacticalMapCrtEffect =
         CVarDef.Create("rmc.tactical_map_crt_effect", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> RMCTacticalMapBackground =
+        CVarDef.Create("rmc.tactical_map_background", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<string> RMCTacticalMapViewStates =
         CVarDef.Create("rmc.tactical_map_view_states", string.Empty, CVar.CLIENTONLY | CVar.ARCHIVE);
@@ -706,7 +711,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.ghosts_can_boo", false, CVar.SERVER | CVar.SERVERONLY);
 
     public static readonly CVarDef<bool> RMCPostDeathChatMute =
-        CVarDef.Create("rmc.post_death_chat_mute", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("rmc.post_death_chat_mute", true, CVar.SERVER | CVar.REPLICATED);
 
     public static readonly CVarDef<int> RMCPostDeathChatMuteTimeSeconds =
         CVarDef.Create("rmc.post_death_chat_mute_time_seconds", 10, CVar.SERVER | CVar.SERVERONLY);
