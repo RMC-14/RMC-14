@@ -6,6 +6,7 @@ ui-tactical-map-focus-button = Focus
 ui-tactical-map-popout-button = Pop Out
 ui-tactical-map-close-button = X
 ui-tactical-map-crt-button = CRT effect
+ui-tactical-map-background-button = Background
 
 ui-tactical-map-feed-live = LIVE
 ui-tactical-map-feed-none = NO UPDATES

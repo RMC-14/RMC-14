@@ -272,6 +272,9 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<bool> RMCTacticalMapCrtEffect =
         CVarDef.Create("rmc.tactical_map_crt_effect", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<bool> RMCTacticalMapBackground =
+        CVarDef.Create("rmc.tactical_map_background", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<string> RMCTacticalMapViewStates =
         CVarDef.Create("rmc.tactical_map_view_states", string.Empty, CVar.CLIENTONLY | CVar.ARCHIVE);
 
