@@ -33,6 +33,9 @@
       - MeleeWeapon
       - Gun
       - RMCLighter
+    blacklist:
+      tags:
+      - RMCWeaponShotgun
   - type: FixedItemSizeStorage
 
 - type: entity
