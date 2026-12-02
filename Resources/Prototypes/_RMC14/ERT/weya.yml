@@ -101,7 +101,7 @@
     accessGroups: [ ShipMasterAccess, RMCERT ]
     iffFaction: FactionWeYa
     category: rmc-ert-category-corporate
-    enabled: true
+    enabled: false # TODO RMC14 does not fit
     adminSelectable: true
     adminButtonLabel: rmc-ert-admin-button-pmc-platoon
     randomWeight: 0

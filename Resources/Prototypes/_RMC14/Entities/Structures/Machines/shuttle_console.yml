@@ -406,7 +406,7 @@
   suffix: Shuttle, Internal
   components:
   - type: DropshipDestination
-    dockBounds: "-4,-8.5,4,6.5"
+    dockBounds: "-4,-8.5,4,7"
     reserved: true
     landingClasses: [ Internal ]
     landingTags: [ mainship, ert, internal ]
