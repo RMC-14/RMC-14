@@ -21,7 +21,7 @@
     burstCooldown: 0.33
     shotsPerBurst: 2
     soundGunshot:
-      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_l14.ogg
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_mk80.ogg
   - type: RMCSelectiveFire
     scatterWielded: 6
     scatterUnwielded: 6
