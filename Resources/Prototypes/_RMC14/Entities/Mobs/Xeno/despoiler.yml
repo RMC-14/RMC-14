@@ -127,10 +127,6 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
       state: despoiler
-  - type: Flammable
-    damage:
-      types:
-        Heat: 3
   - type: FixedIdentity
     name: rmc-job-name-xeno-despoiler
   - type: RMCActionOrder
