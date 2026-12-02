@@ -3366,3 +3366,14 @@
     state: disposal_unit
   - type: PatronFigurine
     id: 6a7e778f-3c1e-4aa8-8c97-2a10d7e05548
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronWomboniusWomboWallace
+  name: Wombonius 'Wombo' Wallace figurine
+  description: "Wombo, The Moth who loves the light a little to much. Rumor has it that he visited 'The Grand Light' and got some brain damage, but no one will speak about it..."
+  components:
+  - type: Sprite
+    state: wombonius_wombo_wallace
+  - type: PatronFigurine
+    id: b2689f81-b87c-4678-a9fd-e8af1722b0ca
