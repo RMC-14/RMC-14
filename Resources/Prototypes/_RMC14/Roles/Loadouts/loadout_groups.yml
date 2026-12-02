@@ -973,14 +973,11 @@
   - RMCHeadBeretProvostGold
   - RMCHeadBeretProvostBlue
 
-  # Flight Crew
+# Pilots
 - type: loadoutGroup
-  id: FlightCrewRMC
+  id: FlightCrewPilotRMC
   name: rmc-loadout-group-flight-jackets
   minLimit: 0
   maxLimit: 1
   loadouts:
-  - RMCCoatBomberKhaki
-  - RMCCoatBomberGrey
   - RMCCoatBomber
-  - RMCCoatBomberBlack
