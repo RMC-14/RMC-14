@@ -3289,3 +3289,14 @@
     state: adam_salamander_thatcher
   - type: PatronFigurine
     id: 9d95fbe2-0ce1-4e5b-9805-3a1fc8e1c01e
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronTabulaAWMorningstar
+  name: Tabula AW Morningstar figurine
+  description: "A made-to-order figurine of Tabula AW Morningstar, created to reinvigorate public support for the AW program. She is holding a command tablet and MK80 pistol. She is standing on top of a dead xenonid queen. On the underside of the base is the Weston Yamada logo, and the United Nations flag. Made in Hybrisa Prospera."
+  components:
+  - type: Sprite
+    state: tabula_aw_morningstar
+  - type: PatronFigurine
+    id: 4b990ba8-b949-4217-ac41-aaf44b6ea726
