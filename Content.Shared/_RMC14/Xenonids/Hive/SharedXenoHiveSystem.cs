@@ -559,8 +559,7 @@ public abstract class SharedXenoHiveSystem : EntitySystem
         if (hive == null)
         {
             if (!ent.Comp.CreateIfMissing)
-                return;
-            Log.Debug($"Tried to auto assign hive to {ent.Comp.Hive}, but no such hive was found");
+                Log.Debug($"Tried to auto assign hive to {ent.Comp.Hive}, but no such hive was found");
             return;
         }
 
