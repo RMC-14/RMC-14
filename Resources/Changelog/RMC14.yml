@@ -1,17 +1,4 @@
 ﻿Entries:
-- author: IceNoobXD
-  changes:
-  - message: Hybrisa Prospera (LV-759) has recived a whole map passover, adding numerous
-      new props to bring it more in line with its CMSS13 counterpart. Added Box vans
-      near pizza galaxy and freights and wheels for them in biogen, ironbridge and
-      garage. Additionally 3 random supply kit spawners and 2 seized foreign equipment
-      crates have been added!
-    type: Add
-  - message: Miyahira a subsidiary of Weston-Yamada has replaced Meridian and Mizutani!
-    type: Tweak
-  id: 3515
-  time: '2026-07-18T16:26:01.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9800
 - author: Whisper
   changes:
   - message: Updated language rules to clarify mechanical languages are allowed.
@@ -4447,5 +4434,16 @@
   id: 4014
   time: '2026-12-01T03:02:12.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10747
+- author: Vermidia
+  changes:
+  - message: Fixed most acid sprays doing too much damage on cross and not enough
+      on spawning on someone.
+    type: Fix
+  - message: Fixed acid sprays not doing bonus damage on applying acid to barricades
+      and slightly too much on damage over time.
+    type: Fix
+  id: 4015
+  time: '2026-12-02T00:22:34.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11327
 Name: RMC14
 Order: -1
