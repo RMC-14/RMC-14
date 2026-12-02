@@ -114,6 +114,11 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
 
     private void OnPredictedCrash(PredictedCrashEvent msg, EntitySessionEventArgs args)
     {
+        // the client already crashed when it sent this so handling it again on the client
+        // crashes it earlier in the tick on replays than on the first pass
+        if (_net.IsClient)
+            return;
+
         if (args.SenderSession.AttachedEntity is not { } riderEnt)
             return;
 
@@ -156,7 +161,8 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         if (!TryComp(propelledEnt, out RMCActiveSprayPropelledComponent? active))
             return false; // might have simply not started yet, try again later.
 
-        if (active.Rider != riderEnt)
+        // a client cant claim a crash for a launch it never predicted
+        if (active.Rider != riderEnt || !active.Predicted)
             return true;
 
         if (GetEntity(msg.Target) is not { Valid: true } target)
@@ -210,7 +216,7 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
                 """);
         }
 
-        Crash((propelledEnt, propellable), target, true);
+        Crash((propelledEnt, propellable), target);
         return true;
     }
 
@@ -299,7 +305,7 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
             }
         }
 
-        Crash((ent, propellable), args.Target, true);
+        Crash((ent, propellable), args.Target);
     }
 
     private void OnPropelledStop(Entity<RMCActiveSprayPropelledComponent> ent, ref StopThrowEvent args)
@@ -334,7 +340,7 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         return offset == Vector2.Zero || Vector2.Dot(Vector2.Normalize(offset), ent.Comp.Direction) > _crashAngleCos;
     }
 
-    private void Crash(Entity<RMCSprayPropellableComponent> strap, EntityUid target, bool predicted)
+    private void Crash(Entity<RMCSprayPropellableComponent> strap, EntityUid target)
     {
         if (!TryComp(strap, out RMCActiveSprayPropelledComponent? active)
             || !active.Running)
@@ -347,7 +353,7 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         }
 
         // null means the server plays these for the rider too
-        EntityUid? predictedBy = predicted ? active.Rider : null;
+        EntityUid? predictedBy = active.Predicted ? active.Rider : null;
         _buckle.Unbuckle(active.Rider, predictedBy);
         _audio.PlayPredicted(strap.Comp.CrashSound, strap, predictedBy);
         _adminLog.Add(LogType.ThrowHit,
@@ -364,10 +370,26 @@ public sealed class RMCSprayPropulsionSystem : EntitySystem
         // walls and stuff already get a popup from slamming into them
         if (HasComp<MobStateComponent>(target))
         {
-            var msg = Loc.GetString("rmc-spray-propulsion-crash",
-                ("rider", Identity.Entity(rider, EntityManager)),
-                ("target", Identity.Entity(target, EntityManager)));
-            _popup.PopupPredicted(msg, rider, rider, PopupType.MediumCaution);
+            // names are worked out per viewer so xenos only ever see host
+            var selfMsg = Loc.GetString("rmc-spray-propulsion-crash-self", ("target", Identity.Name(target, EntityManager, rider)));
+            if (predictedBy == rider)
+                _popup.PopupClient(selfMsg, rider, rider, PopupType.MediumCaution);
+            else if (_net.IsServer)
+                _popup.PopupEntity(selfMsg, rider, rider, PopupType.MediumCaution);
+
+            if (_net.IsServer)
+            {
+                foreach (var session in Filter.PvsExcept(rider).Recipients)
+                {
+                    if (session.AttachedEntity is not { } viewer)
+                        continue;
+
+                    var msg = Loc.GetString("rmc-spray-propulsion-crash",
+                        ("rider", Identity.Name(rider, EntityManager, viewer)),
+                        ("target", Identity.Name(target, EntityManager, viewer)));
+                    _popup.PopupEntity(msg, rider, viewer, PopupType.MediumCaution);
+                }
+            }
 
             if (_net.IsServer && !HasComp<XenoComponent>(target))
             {

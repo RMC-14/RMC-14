@@ -624,6 +624,7 @@
   - type: AttachableVisuals
     offset: 0.061, 0.028
   - type: RMCSprayAmmoProvider
+  - type: RMCPredictedSpray
   - type: RMCSprayPropellant
   - type: Spray
     transferAmount: 5

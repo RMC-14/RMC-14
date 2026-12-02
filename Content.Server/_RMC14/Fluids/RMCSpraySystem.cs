@@ -14,6 +14,6 @@ public sealed class RMCSpraySystem : SharedRMCSpraySystem
         base.Spray(entity, user, mapcoord);
 
         if (TryComp(entity, out SprayComponent? spray))
-            _spray.Spray((entity, spray), user, mapcoord, hitUser);
+            _spray.Spray((entity, spray), user, mapcoord, hitUser, HasComp<RMCPredictedSprayComponent>(entity));
     }
 }
