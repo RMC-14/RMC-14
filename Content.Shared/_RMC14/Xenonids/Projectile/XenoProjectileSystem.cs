@@ -25,8 +25,6 @@ using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Random;
-using Robust.Shared.Serialization.Manager.Exceptions;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -41,9 +39,9 @@ public sealed class XenoProjectileSystem : EntitySystem
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedProjectileSystem _projectile = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedRMCLagCompensationSystem _rmcLag = default!;
     [Dependency] private readonly CMPoweredLightSystem _rmcPoweredLight = default!;
+    [Dependency] private readonly RMCProjectileSystem _rmcProjectile = default!;
     [Dependency] private readonly RMCPseudoRandomSystem _rmcPseudoRandom = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
@@ -77,6 +75,8 @@ public sealed class XenoProjectileSystem : EntitySystem
         SubscribeLocalEvent<XenoProjectileComponent, PreventCollideEvent>(OnPreventCollide);
         SubscribeLocalEvent<XenoProjectileComponent, ProjectileHitEvent>(OnProjectileHit);
         SubscribeLocalEvent<XenoProjectileComponent, CMClusterSpawnedEvent>(OnClusterSpawned);
+        SubscribeLocalEvent<XenoProjectileComponent, RMCClusterDirectHitEvent>(OnClusterDirectHit);
+        SubscribeLocalEvent<XenoProjectileComponent, StartCollideEvent>(OnClusterProjectileStartCollide);
 
         UpdatesBefore.Add(typeof(SharedPhysicsSystem));
     }
@@ -351,11 +351,12 @@ public sealed class XenoProjectileSystem : EntitySystem
             return;
         }
 
-        if (ent.Comp.DeleteOnFriendlyXeno)
+        if (ent.Comp.DeleteOnFriendlyXeno || ent.Comp.StopOnFriendlyXeno)
             return;
 
-        if (_hive.FromSameHive(ent.Owner, args.OtherEntity) &&
-            (HasComp<XenoComponent>(args.OtherEntity) || HasComp<HiveCoreComponent>(args.OtherEntity)))
+        if (ent.Comp.CancelSameHiveCollide && _hive.FromSameHive(ent.Owner, args.OtherEntity) &&
+            (HasComp<XenoComponent>(args.OtherEntity) || HasComp<HiveCoreComponent>(args.OtherEntity)) &&
+            !HasComp<XenoConstructComponent>(args.OtherEntity))
             args.Cancelled = true;
     }
 
@@ -364,6 +365,9 @@ public sealed class XenoProjectileSystem : EntitySystem
         if (_hive.FromSameHive(ent.Owner, args.Target))
         {
             args.Handled = true;
+
+            if (!ent.Comp.DeleteOnFriendlyXeno && !HasComp<XenoConstructComponent>(args.Target) || ent.Comp.StopOnFriendlyXeno)
+                return;
 
             if (_net.IsServer || IsClientSide(ent))
                 QueueDel(ent);
@@ -391,6 +395,25 @@ public sealed class XenoProjectileSystem : EntitySystem
         {
             _hive.SetHive(spawned, hive);
         }
+    }
+
+    private void OnClusterDirectHit(Entity<XenoProjectileComponent> ent, ref RMCClusterDirectHitEvent args)
+    {
+        if (_hive.GetHive(ent.Owner) is not { } hive)
+            return;
+
+        _hive.SetHive(args.DirectHitProjectile, hive);
+    }
+    private void OnClusterProjectileStartCollide(Entity<XenoProjectileComponent> ent, ref StartCollideEvent args)
+    {
+        var shouldStop = _hive.FromSameHive(ent.Owner, args.OtherEntity)
+            ? ent.Comp.StopOnFriendlyXeno
+            : ent.Comp.StopOnCollide;
+
+        if (!shouldStop)
+            return;
+
+        _physics.SetLinearVelocity(ent, Vector2.Zero);
     }
 
     /// <summary>
@@ -441,7 +464,9 @@ public sealed class XenoProjectileSystem : EntitySystem
         float? stopAtDistance = null,
         EntityUid? target = null,
         bool predicted = true,
-        int? projectileHitLimit = null)
+        int? projectileHitLimit = null,
+        List<EntityUid>? projectiles = null,
+        (int Min, int Max)? randomMaxRange = null)
     {
         if (!predicted && _net.IsClient)
             return false;
@@ -457,7 +482,7 @@ public sealed class XenoProjectileSystem : EntitySystem
         if (!_xenoPlasma.TryRemovePlasmaPopup(xeno, plasma))
             return false;
 
-        _audio.PlayPredicted(sound, xeno, xeno);
+        _audio.PlayPredicted(sound, xeno, predicted ? xeno : null);
         if (_net.IsClient && !_gunPrediction.GunPrediction || !_timing.IsFirstTimePredicted)
             return true;
 
@@ -486,6 +511,7 @@ public sealed class XenoProjectileSystem : EntitySystem
 
             var diff = projTarget.Position - origin.Position;
             var projectile = Spawn(projectileId, origin);
+            projectiles?.Add(projectile);
             diff *= speed / diff.Length();
 
             _gun.ShootProjectile(projectile, diff, Vector2.Zero, xeno, xeno, speed);
@@ -521,6 +547,12 @@ public sealed class XenoProjectileSystem : EntitySystem
                 limitHits.OriginEntityId = xeno.Id;
                 limitHits.ExtraId = _limitHitsId;
                 Dirty(projectile, limitHits);
+            }
+
+            if (randomMaxRange is { Min: var randomRangeMin, Max: var randomRangeMax })
+            {
+                var randomRange = _rmcPseudoRandom.Next(ref xoroshiro, randomRangeMin, randomRangeMax + 1);
+                _rmcProjectile.SetMaxRange(projectile, randomRange);
             }
 
             if (predicted)
@@ -566,7 +598,7 @@ public sealed class XenoProjectileSystem : EntitySystem
                 return;
 
             var shotQuery = EntityQueryEnumerator<XenoClientProjectileShotComponent>();
-            while (shotQuery.MoveNext(out var uid, out var comp))
+            while (shotQuery.MoveNext(out _, out var comp))
             {
                 comp.LatestPredictedTick = _timing.CurTick;
             }

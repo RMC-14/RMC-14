@@ -58,10 +58,10 @@
       squad: SquadRoyalMarinesPVE
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/PVE.rsi
         state: rmc_troopleader_pve
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
         state: background_twe
   hidden: true
 
@@ -69,6 +69,7 @@
   id: RMCGearRoyalTroopSargePVE
   equipment:
     id: RMCIDRoyalMarinesTroopSargePVE
+    ears: RMCHeadsetRoyalMarineLeaderPVE
 
 - type: entity
   parent: CMSpawnPointJobBase

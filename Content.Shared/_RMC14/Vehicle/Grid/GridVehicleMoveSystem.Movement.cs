@@ -41,6 +41,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
 
         // Smash slowdowns expire independently of input, so check this before speed selection.
         GetSmashSlowdownMultiplier(mover);
+        ApplyBumpSlowdown(mover, frameTime);
 
         mover.IsCommittedToMove = false;
         if (!pushing)
@@ -273,7 +274,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             travel,
             frameTime,
             out var blocked);
-        if (blocked)
+        if (blocked && !moved)
         {
             mover.CurrentSpeed = 0f;
             _rmcVehicles.DoInteriorCrashEffect(uid, speedBeforeMove, GetModifiedMaxSpeed(uid, mover));
@@ -411,23 +412,8 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
 
         AddDebugMovementDecision(uid, grid, mover.Position, directTarget, forward, DebugMovementDecisionKind.DirectBlocked, false);
 
-        if (TryGetBlockingMobBypassCorrection(
-                uid,
-                mover,
-                grid,
-                gridComp,
-                moveDir,
-                rotation,
-                directTarget,
-                frameTime,
-                _directMoveBlockers,
-                ignoredEntities,
-                out var mobBypassCorrection))
-        {
-            moved = TryApplyLateralCorrection(uid, mover, grid, moveDir, rotation, mobBypassCorrection, ignoredEntities);
-            if (moved)
-                return true;
-        }
+        if (HasMobBumpBlocker(_directMoveBlockers))
+            return TryMoveContinuous(uid, mover, grid, directTarget, rotation, out blocked, ignoredEntities: ignoredEntities);
 
         if (TryGetLaneCorrection(uid, mover, grid, gridComp, moveDir, rotation, directTarget, frameTime, ignoredEntities, out var correction))
             moved = TryApplyLateralCorrection(uid, mover, grid, moveDir, rotation, correction, ignoredEntities);
@@ -537,106 +523,6 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         return true;
     }
 
-    private bool TryGetBlockingMobBypassCorrection(
-        EntityUid uid,
-        GridVehicleMoverComponent mover,
-        EntityUid grid,
-        MapGridComponent gridComp,
-        Vector2i moveDir,
-        Angle? rotation,
-        Vector2 target,
-        float frameTime,
-        HashSet<EntityUid> directBlockers,
-        HashSet<EntityUid>? ignoredEntities,
-        out float correction)
-    {
-        correction = 0f;
-
-        if (!HasBlockingVehicleMob(mover, directBlockers))
-            return false;
-
-        if (!TryFindBlockingMobBypassOffset(uid, mover, grid, gridComp, moveDir, rotation, target, ignoredEntities, out var laneOffset))
-            return false;
-
-        return TryGetLateralCorrection(mover, grid, gridComp, moveDir, target, laneOffset, frameTime, out correction);
-    }
-
-    private bool TryFindBlockingMobBypassOffset(
-        EntityUid uid,
-        GridVehicleMoverComponent mover,
-        EntityUid grid,
-        MapGridComponent gridComp,
-        Vector2i moveDir,
-        Angle? rotation,
-        Vector2 target,
-        HashSet<EntityUid>? ignoredEntities,
-        out float laneOffset)
-    {
-        laneOffset = 0f;
-        var limit = Math.Clamp(MathF.Max(mover.TileOffsetLimit, mover.BlockingMobBypassNudgeLimit), 0f, 3f);
-        if (limit <= 0f || moveDir == Vector2i.Zero)
-            return false;
-
-        var configuredStep = mover.BlockingMobBypassNudgeStep > 0f
-            ? mover.BlockingMobBypassNudgeStep
-            : mover.TileOffsetStep;
-        var step = Math.Clamp(configuredStep, 0.01f, limit);
-        var targetTile = GetTile(grid, gridComp, target);
-        var center = GetTileCenter(targetTile);
-        var centerLateral = GetLateralCoordinate(center, moveDir);
-        var baseOffset = Math.Clamp(GetLateralCoordinate(target, moveDir) - centerLateral, -limit, limit);
-        var lookahead = Math.Max(1, mover.TileOffsetLookahead);
-        var sampleSteps = (int) MathF.Ceiling(limit / step);
-        var lastPositiveOffset = float.NaN;
-        var lastNegativeOffset = float.NaN;
-
-        for (var i = 1; i <= sampleSteps; i++)
-        {
-            var distance = MathF.Min(i * step, limit);
-
-            if (TryBlockingMobBypassOffset(uid, mover, grid, gridComp, moveDir, rotation, target, baseOffset + distance, limit, centerLateral, lookahead, ignoredEntities, ref lastPositiveOffset, out laneOffset))
-                return true;
-
-            if (TryBlockingMobBypassOffset(uid, mover, grid, gridComp, moveDir, rotation, target, baseOffset - distance, limit, centerLateral, lookahead, ignoredEntities, ref lastNegativeOffset, out laneOffset))
-                return true;
-        }
-
-        return false;
-    }
-
-    private bool TryBlockingMobBypassOffset(
-        EntityUid uid,
-        GridVehicleMoverComponent mover,
-        EntityUid grid,
-        MapGridComponent gridComp,
-        Vector2i moveDir,
-        Angle? rotation,
-        Vector2 target,
-        float offset,
-        float limit,
-        float centerLateral,
-        int lookahead,
-        HashSet<EntityUid>? ignoredEntities,
-        ref float lastOffset,
-        out float laneOffset)
-    {
-        laneOffset = Math.Clamp(offset, -limit, limit);
-        if (MathF.Abs(laneOffset - lastOffset) <= 0.001f)
-            return false;
-
-        lastOffset = laneOffset;
-
-        var desiredLateral = centerLateral + laneOffset;
-        var lateralTarget = SetLateralCoordinate(mover.Position, moveDir, desiredLateral);
-        if ((lateralTarget - mover.Position).LengthSquared() <= MinMoveDistance * MinMoveDistance)
-            return false;
-
-        if (!CanMoveContinuous(uid, mover, grid, lateralTarget, rotation, debugProbes: false, blockers: null, ignoredEntities: ignoredEntities))
-            return false;
-
-        return CanOccupyMoveLane(uid, mover, grid, gridComp, moveDir, rotation, target, laneOffset, lookahead, ignoredEntities);
-    }
-
     private bool TryGetLaneCorrection(
         EntityUid uid,
         GridVehicleMoverComponent mover,
@@ -709,14 +595,9 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         var sampleSteps = (int) MathF.Ceiling(limit / step);
         var lookahead = Math.Max(1, mover.TileOffsetLookahead);
 
-        // test center & both extremes before committing to full scan
-        // reversed CanOccupyMoveLane loop, each probe costs 1 query when a wall
-        // is present (fails at the farthest lookahead tile immediately). A solid wall
-        // blocking all lateral positions is detected in 3 queries total
-        if (!CanOccupyMoveLane(uid, mover, grid, gridComp, moveDir, rotation, target, 0f, lookahead, ignoredEntities) &&
-            !CanOccupyMoveLane(uid, mover, grid, gridComp, moveDir, rotation, target, limit, lookahead, ignoredEntities) &&
-            !CanOccupyMoveLane(uid, mover, grid, gridComp, moveDir, rotation, target, -limit, lookahead, ignoredEntities))
+        if (mover.LaneSearchSkipSteps > 0 && mover.LaneSearchCacheDir == moveDir)
         {
+            mover.LaneSearchSkipSteps--;
             return false;
         }
 
@@ -758,8 +639,14 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         }
 
         if (!foundLane)
+        {
+            mover.LaneSearchCacheDir = moveDir;
+            mover.LaneSearchSkipSteps = 2;
             return false;
+        }
 
+        mover.LaneSearchSkipSteps = 0;
+        mover.LaneSearchCacheDir = Vector2i.Zero;
         laneOffset = bestOffset;
         return true;
     }

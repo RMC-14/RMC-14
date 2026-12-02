@@ -1,0 +1,105 @@
+- type: job
+  parent: CMBureauDeputy
+  id: CMBureauRiotSpecialist
+  access: [ CMAccessERT ]
+  name: rmc-job-name-bureau-riot-control-specialist
+  playTimeTracker: RMCJobBureauRiotSpecialist
+  startingGear: RMCGearBureauRiotSpecialist
+  icon: RMCJobIconCMBRiotControlSpecialist
+  spawnMenuRoleName: CMB Riot Control SWAT Specialist
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - Bureau
+    - type: Language
+      spokenLanguages:
+      - English
+      - Japanese
+      understoodLanguages:
+      - English
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetCMBSpecialist
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-bureau-deputy
+    - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: deputy
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: background_cmb
+
+- type: entity
+  parent: RMCRandomHumanoidBureauDeputy
+  id: RMCRandomHumanoidBureauRiotSpecialist
+  name: bureau ghost role riot control specialist
+  suffix: Spawner, Player, Friendly, Riot
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCBureauRiotSpecialist
+
+- type: randomHumanoidSettings
+  parent: RMCBureauDeputy
+  id: RMCBureauRiotSpecialist
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-bureau-riot-control-specialist
+    job: CMBureauRiotSpecialist
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobMilitaryPolice
+      time: 18000 # 5 Hours
+    - !type:RoleTimeRequirement
+      role: CMJobWeaponsSpecialist
+      time: 18000 # 5 Hours
+
+- type: startingGear
+  id: RMCGearBureauRiotSpecialist
+  equipment:
+    head: RMCArmorHelmetM10CMBSWAT
+    mask: RMCMaskSWAT
+    eyes: RMCGlassesSecuritySwat
+    ears: RMCHeadsetDistressBureau
+    back: RMCSatchelTyrargo
+    gloves: RMCHandsVeteran
+    jumpsuit: RMCSwatCMBUniformCR16
+    outerClothing: RMCArmorM4RSWAT
+    belt: RMCM1911SOCOMBeltFilledContractor
+    shoes: RMCBootsPMCFilled
+    id: RMCIDCardCMBDeputy
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchSecurityTools
+    suitstorage: RMCWeaponRifleCR16A5 # TODO RMC14: xm177/car15a3/tactical
+  storage:
+    back:
+    - RMCMotionDetectorCompact
+    - RMCExplosiveBreachingChargeRubber
+    - CMGrenadeFragOld
+    - RMCPacketGrenadeSmokeFilled
+    - RMCTacticalPrybar
+    - RMCBinoculars
+    outerClothing:
+    - RMCMagazineRifleCR16Ext
+    - RMCMagazineRifleCR16Ext
+    pocket2:
+    - RMCWeaponTaser
+    - CMFlash
+    - CMStunbaton
+    - RMCHandcuffs
+
+- type: playTimeTracker
+  id: RMCJobBureauRiotSpecialist
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconCMBRiotControlSpecialist
+  icon:
+    sprite: _RMC14/Interface/job_icons/CMB.rsi
+    state: cmb_spec

@@ -14,6 +14,7 @@ using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Jittering;
 using Content.Shared.Mobs;
@@ -25,6 +26,7 @@ using Content.Shared.StatusEffectNew;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -55,6 +57,7 @@ public abstract class SharedXenoHealSystem : EntitySystem
     [Dependency] private readonly SharedXenoAnnounceSystem _xenoAnnounce = default!;
     [Dependency] private readonly XenoStrainSystem _xenoStrain = default!;
     [Dependency] private readonly StatusEffectsSystem _status = default!;
+    [Dependency] private readonly XenoSystem _xeno = default!;
 
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
@@ -277,35 +280,39 @@ public abstract class SharedXenoHealSystem : EntitySystem
         }
 
 
-        _flammable.Extinguish(target);
+        FixedPoint2? targetCriticalThreshold = _mobThreshold.TryGetThresholdForState(target, MobState.Critical, out var critThres, targetThresholdsComp) ? critThres : null;
 
-        FixedPoint2? targetCriticalThreshold = null;
-        foreach (var threshold in targetThresholdsComp.Thresholds)
-        {
-            if (threshold.Value == MobState.Critical)
-            {
-                targetCriticalThreshold = threshold.Key;
-            }
-        }
+        FixedPoint2? userCritThreshold = _mobThreshold.TryGetIncapThreshold(target, out var healerCritThres, userThresholdsComp) ? healerCritThres : null;
 
-        FixedPoint2? userDeathThreshold = null;
-        foreach (var threshold in userThresholdsComp.Thresholds)
-        {
-            if (threshold.Value == MobState.Dead)
-            {
-                userDeathThreshold = threshold.Key;
-            }
-        }
-
-        if (userDeathThreshold is null ||
+        if (userCritThreshold is null ||
             targetCriticalThreshold is null)
         {
             return;
         }
 
+        //Get our own health first so we can stop if we'd negative heal
+        var userTotalDamage = userDamageComp.TotalDamage;
+        var remainingHealth = userCritThreshold.Value - userTotalDamage;
+
+        if (remainingHealth <= 0)
+            return;
+
+        _flammable.Extinguish(target);
+
         SacrificialHealShout(ent);
         _xenoAnnounce.AnnounceSameHive(ent.Owner, Loc.GetString("rmc-xeno-sacrifice-heal-target-announcement", ("healer_xeno", ent), ("target_xeno", target)), popup:PopupType.Large);
-        _popup.PopupPredicted(Loc.GetString("rmc-xeno-sacrifice-heal-target-enviorment", ("healer_xeno", ent), ("target_xeno", target)), target, ent, PopupType.Medium);
+
+        var others = Filter.Pvs(ent).Recipients;
+        foreach (var other in others)
+        {
+            if (other.AttachedEntity is not { } otherEnt)
+                continue;
+
+            var healerXeno = ("healer_xeno", Identity.Name(ent, EntityManager, otherEnt));
+            var targetXeno = ("target_xeno", Identity.Name(target, EntityManager, otherEnt));
+            var healMessage = Loc.GetString("rmc-xeno-sacrifice-heal-target-enviorment", healerXeno, targetXeno);
+            _popup.PopupEntity(healMessage, target, otherEnt, PopupType.Medium);
+        }
 
         // Heal from crit
         var targetTotalDamage = targetDamageComp.TotalDamage;
@@ -315,8 +322,6 @@ public abstract class SharedXenoHealSystem : EntitySystem
             Heal(target, diffToThreshold);
 
         // Use up user's health to heal target
-        var userTotalDamage = userDamageComp.TotalDamage;
-        var remainingHealth = userDeathThreshold.Value - userTotalDamage;
         var healAmount = remainingHealth * args.TransferProportion;
 
         Heal(target, healAmount);
@@ -360,6 +365,9 @@ public abstract class SharedXenoHealSystem : EntitySystem
 
     public void Heal(EntityUid target, FixedPoint2 amount)
     {
+        if (!_xeno.CanHeal(target))
+            return;
+
         var damage = _rmcDamageable.DistributeDamageCached(target, BruteGroup, amount);
         var totalHeal = damage.GetTotal();
         var leftover = amount - totalHeal;

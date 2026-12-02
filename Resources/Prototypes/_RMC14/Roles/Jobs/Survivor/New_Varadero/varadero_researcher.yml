@@ -25,10 +25,10 @@
       - WeYa
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/medical.rsi
         state: researcher
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_pmc
     - type: JobPrefix
       prefix: rmc-job-prefix-survivor-new-varadero-researcher
@@ -51,9 +51,6 @@
     ears: RMCHeadsetDistressWeYa
     id: RMCIDCardColonistScientist
     pocket1: RMCPouchSurvivalFill
-  storage:
-    back:
-    - CMSheetMetal20
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -75,12 +72,14 @@
   components:
   - type: EntityPreset
     randomOutfits:
-    - [ CMHandsLatex, RMCSatchelChemistry, CMUtilityVest, RMCJumpsuitCivilianScientist, RMCGlassesReagentHUDGlasses, RMCMaskSWAT, CMBootsBlackFilled ]
-    - [ CMHandsBrown, RMCLabcoatScience, CMJumpsuitResearch, CMMaskSterile, RMCGlassesReagentHUDGlasses, CMSatchel, CMBootsBlackFilled ]
-    - [ RMCWeldingGoggles, RMCSatchelLightpack5Slot, RMCLabcoatLong, RMCJumpsuitCivilianScientist, RMCBootsCBRN, RMCMaskSWAT ]
+    - [ CMHandsLatex, RMCSatchelChemistry, CMUtilityVest, RMCJumpsuitCivilianScientist, RMCGlassesReagentHUDGlasses, RMCMaskSWAT, CMBootsUrbanFilled ]
+    - [ CMHandsBrown, RMCLabcoatScience, CMJumpsuitResearch, CMMaskSterile, RMCGlassesReagentHUDGlasses, CMSatchel, CMBootsUrbanFilled ]
+    - [ RMCWeldingGoggles, RMCSatchelNV, RMCLabcoatLong, RMCJumpsuitCivilianScientist, RMCBootsCBRN, RMCMaskSWAT ]
     randomGearOther:
     -
       - [ RMCMotionDetector ]
       - [ RMCGrenadeCustomMetalFoam ]
       - [ RMCGrenadeCustomWeedkiller ]
       - [ RMCThermalTarpV2Folded ]
+    -
+      - [ CMSheetMetal20 ]
