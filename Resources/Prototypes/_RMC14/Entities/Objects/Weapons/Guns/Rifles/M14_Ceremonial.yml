@@ -1,7 +1,7 @@
 - type: entity
   parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
-  name: M14 Ceremonial Rifle
   id: WeaponRifleM14Ceremonial
+  name: M14 Ceremonial Rifle
   description: The M14 Ceremonial Rifle is a modernized adaptation of a century old weapon, modified predominantly for the use during ceremonial traditions pre-dating most of those alive today. Not advised for use in combat.
   components:
   - type: Sprite
@@ -74,7 +74,7 @@
     - RMCWeaponRifleM14Ceremonial
 
 - type: entity
-  parent: RMCBaseBullet
+  parent: BulletRifle10x24mm
   id: BulletRifleBlank10x24mm
   categories: [ HideSpawnMenu ]
   components:
@@ -99,7 +99,7 @@
   parent: CMBaseCartridgeRifle
   id: RMCCartridgeRifleBlank10x24mm
   name: blank cartridge (10x24mm)
-  description: A Blank 10x24mm cartridge. Fits in Blank 10x24mm magazines.
+  description: An 10x24mm Blank cartridge. Fits in 10x24mm Blank magazines.
   components:
   - type: Tag
     tags:
@@ -127,25 +127,6 @@
     capacity: 14
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/m14ceremonial.rsi
-  - type: RefillableByBulletBox
-    bulletType: RMCBoxBulletsRifle
-
-- type: entity
-  parent: RMCKitBase
-  id: RMCKitRifleM14Ceremonial
-  name: M14 Ceremonial Rifle Kit
-  description: Contains a M14 Ceremonial Rifle and 5 blank ammunition magazines
-  components:
-  - type: Storage
-    maxItemSize: Huge
-    grid:
-    - 0,0,9,1
-  - type: StorageFill
-    contents:
-    - id: WeaponRifleM14Ceremonial
-    - id: RMCMagazineRifleM14Ceremonial
-      amount: 5
-
 
 - type: Tag
   id: RMCCartridgeRifleBlank10x24mm
