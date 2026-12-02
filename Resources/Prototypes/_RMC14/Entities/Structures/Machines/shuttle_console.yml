@@ -361,6 +361,19 @@
 
 - type: entity
   parent: CMDropshipDestination
+  id: RMCDropshipDestinationERTDebug
+  name: dropship ERT destination
+  description: Defines a valid location for the dropships to FTL to when piloted.
+  suffix: Debug, ERT
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: DropshipDestination
+    landingClasses: [ Internal, ExternalSide ]
+    landingTags: [ mainship, ert, external_side ]
+
+- type: entity
+  parent: CMDropshipDestination
   id: CMDropshipDestinationAlamo
   suffix: Alamo
   components:
