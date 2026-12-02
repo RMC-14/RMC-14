@@ -1,3 +1,74 @@
+- type: entity
+  id: RMCSkillPresetCMBDeputy
+  name: CMB Deputy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillMeleeWeapons: 1
+      RMCSkillMedical: 1
+      RMCSkillCqc: 3
+      RMCSkillEndurance: 3
+      RMCSkillFirearms: 2
+      RMCSkillPolice: 2
+      RMCSkillFireman: 2
+      RMCSkillJtac: 1
+
+- type: entity
+  parent: RMCSkillPresetCMBDeputy
+  id: RMCSkillPresetCMBMedic
+  name: CMB Medical Technician
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillFireman: 3
+      RMCSkillMedical: 2
+      RMCSkillSurgery: 1
+
+- type: entity
+  parent: RMCSkillPresetCMBDeputy
+  id: RMCSkillPresetCMBEngineer
+  name: CMB Breaching Technician
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillConstruction: 2
+      RMCSkillEngineer: 3
+
+- type: entity
+  parent: RMCSkillPresetCMBDeputy
+  id: RMCSkillPresetCMBSpecialist
+  name: CMB Specialist
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillFireman: 3
+      RMCSkillCqc: 5
+      RMCSkillMeleeWeapons: 1
+
+- type: entity
+  parent: RMCSkillPresetCMBDeputy
+  id: RMCSkillPresetCMBMarshal
+  name: CMB Marshal
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillCqc: 3
+      RMCSkillConstruction: 2
+      RMCSkillLeadership: 3
+      RMCSkillOverwatch: 1
+      RMCSkillMedical: 2
+      RMCSkillEngineer: 2
+      RMCSkillFireman: 5
+      RMCSkillFirearms: 2
+      RMCSkillMeleeWeapons: 1
+      RMCSkillVehicles: 1
+      RMCSkillEndurance: 3
+      RMCSkillJtac: 3
 
 # Survivor skills
 

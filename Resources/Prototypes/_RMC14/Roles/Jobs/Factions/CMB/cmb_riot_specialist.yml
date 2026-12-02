@@ -5,6 +5,7 @@
   name: rmc-job-name-bureau-riot-control-specialist
   playTimeTracker: RMCJobBureauRiotSpecialist
   startingGear: RMCGearBureauRiotSpecialist
+  icon: RMCJobIconCMBRiotControlSpecialist
   spawnMenuRoleName: CMB Riot Control SWAT Specialist
   special:
   - !type:AddComponentSpecial
@@ -22,18 +23,7 @@
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillSpecialistWeapons: 1
-        RMCSkillPolice: 2
-        RMCSkillCqc: 3
-        RMCSkillFirearms: 2
-        RMCSkillFireman: 2
-        RMCSkillMedical: 1
-        RMCSkillMeleeWeapons: 1
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillJtac: 1
-        RMCSkillEndurance: 3
+      preset: RMCSkillPresetCMBSpecialist
     - type: SquadArmorWearer
     - type: JobPrefix
       prefix: rmc-job-prefix-bureau-deputy
@@ -73,32 +63,43 @@
 - type: startingGear
   id: RMCGearBureauRiotSpecialist
   equipment:
-    head: RMCArmorHelmetM10CMBVisorSWAT
+    head: RMCArmorHelmetM10CMBSWAT
     mask: RMCMaskSWAT
-    eyes: RMCGlassesHUDSecurity
+    eyes: RMCGlassesSecuritySwat
     ears: RMCHeadsetDistressBureau
-    back: CMSatchelSecurity
+    back: RMCSatchelTyrargo
     gloves: RMCHandsVeteran
-    jumpsuit: RMCSwatCMBUniform
-    outerClothing: RMCArmorM4RMedium
-    belt: RMCM77BeltFilled
+    jumpsuit: RMCSwatCMBUniformCR16
+    outerClothing: RMCArmorM4RSWAT
+    belt: RMCM1911SOCOMBeltFilledContractor
     shoes: RMCBootsPMCFilled
     id: RMCIDCardCMBDeputy
     pocket1: RMCPouchFirstAidERTFill
-    pocket2: RMCPouchMagazineLarge
-    suitstorage: RMCWeaponRifleM54CMK1
+    pocket2: RMCPouchSecurityTools
+    suitstorage: RMCWeaponRifleCR16A5 # TODO RMC14: xm177/car15a3/tactical
   storage:
     back:
-    - RMCMotionDetector
+    - RMCMotionDetectorCompact
     - RMCExplosiveBreachingChargeRubber
-    - CMGrenadeSmoke
-    - CMCrowbar
-    - RMCHandheldDistressBeaconCMB
+    - CMGrenadeFragOld
+    - RMCPacketGrenadeSmokeFilled
+    - RMCTacticalPrybar
+    - RMCBinoculars
+    outerClothing:
+    - RMCMagazineRifleCR16Ext
+    - RMCMagazineRifleCR16Ext
     pocket2:
-    - RMCMagazineRifleM54CMK1Rubber
-    - RMCMagazineRifleM54CMK1Rubber
-    - RMCMagazineRifleM54CMK1Rubber
-    - RMCMagazineRifleM54CMK1Rubber
+    - RMCWeaponTaser
+    - CMFlash
+    - CMStunbaton
+    - RMCHandcuffs
 
 - type: playTimeTracker
   id: RMCJobBureauRiotSpecialist
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconCMBRiotControlSpecialist
+  icon:
+    sprite: _RMC14/Interface/job_icons/CMB.rsi
+    state: cmb_spec

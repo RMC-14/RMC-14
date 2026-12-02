@@ -938,6 +938,26 @@
 
 - type: entity
   parent: CMWebbing
+  id: RMCWebbingCMBCR16
+  suffix: Filled, CMB, CR16
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleCR16
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingCMBPCAC5
+  suffix: Filled, CMB, PCAC5
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGPCAC5
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
   id: RMCWebbingCLFBuckshot
   suffix: Filled
   components:

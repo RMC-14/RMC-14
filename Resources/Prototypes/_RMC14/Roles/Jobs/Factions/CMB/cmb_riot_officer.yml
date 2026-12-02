@@ -6,6 +6,36 @@
   playTimeTracker: RMCJobBureauRiotOfficer
   startingGear: RMCGearBureauRiotOfficerShotgun
   spawnMenuRoleName: CMB Riot Control Officer
+  icon: "RMCJobIconBureauRCO"
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - Bureau
+    - type: Language
+      spokenLanguages:
+      - English
+      - Japanese
+      understoodLanguages:
+      - English
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetCMBDeputy
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-bureau-deputy
+    - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/military_police.rsi
+        state: mp
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: background_cmb
+  hidden: true
 
 - type: entity
   parent: RMCRandomHumanoidBureauDeputy
@@ -98,64 +128,76 @@
   equipment:
     head: RMCArmorHelmetM10CMBVisorSWAT
     mask: RMCMaskSWAT
-    eyes: RMCGlassesHUDSecurity
+    eyes: RMCGlassesSecuritySwat
     ears: RMCHeadsetDistressBureau
-    back: CMSatchelSecurity
+    back: RMCSatchelTyrargo
     gloves: RMCHandsVeteran
     jumpsuit: RMCSwatCMBUniform
     outerClothing: RMCArmorM4RMedium
-    belt: CMBeltSecurityMarshalFilled
     shoes: RMCBootsPMCFilled
     id: RMCIDCardCMBDeputy
     pocket1: RMCPouchFirstAidERTFill
-    pocket2: RMCPouchToolsFill
+    pocket2: RMCPouchSecurityTools
   storage:
     back:
     - RMCPacketGrenadeFlashBang
     - CMCrowbar
-    - RMCHandheldDistressBeaconCMB
+    pocket2:
+    - RMCWeaponTaser
+    - CMFlash
+    - CMStunbaton
+    - RMCHandcuffs
 
 - type: startingGear
   parent: RMCGearBureauRiotOfficerBase
   id: RMCGearBureauRiotOfficerShotgun
   equipment:
-    suitstorage: RMCWeaponShotgunM890Riot
-    pocket2: RMCPouchShotgunLarge
-  storage:
-    pocket2:
-    - CMShellShotgunBeanbag
-    - CMShellShotgunBeanbag
-    - CMShellShotgunBeanbag
-    - CMShellShotgunBeanbag
-    - CMShellShotgunBeanbag
+    suitstorage: RMCWeaponShotgunM12
+    belt: RMCM276ShotgunShellLoadingRigFillCMB
+  inhand:
+  - RiotShield
 
 - type: startingGear
   parent: RMCGearBureauRiotOfficerBase
   id: RMCGearBureauRiotOfficerLauncher
   equipment:
     suitstorage: RMCWeaponLauncherM81
-    belt: RMCBeltGrenadeLargeFilled
-    pocket2: RMCPouchExplosiveFilledHIRR
+    belt: RMCBeltGrenadeLargeCMB
   storage:
     back:
     - RMCPacketGrenadeFlashBang
     - RMCPacketGrenadeBatonSlugHIRRFilled
     - RMCGrenadeFlashBang
     - CMCrowbar
-    - RMCHandheldDistressBeaconCMB
+    pocket2:
+    - RMCWeaponTaser
+    - CMFlash
+    - CMStunbaton
+    - RMCHandcuffs
 
 - type: startingGear
   parent: RMCGearBureauRiotOfficerBase
   id: RMCGearBureauRiotOfficerSMG
   equipment:
     suitstorage: RMCWeaponSMGPCAC5A4
-    pocket2: RMCPouchMagazineLarge
+    jumpsuit: RMCSwatCMBUniformPCAC5
+    belt: RMCM1984BeltFilled
   storage:
+    back:
+    - CMCrowbar
+    - RMCMagazineSMGPCAC5
+    - RMCMagazineSMGPCAC5
+    - RMCZipties
+    - RMCMotionDetector
+    outerClothing:
+    - RMCMagazineSMGPCAC5
+    - RMCMagazineSMGPCAC5
+    - CMMRE
     pocket2:
-    - RMCMagazineSMGPCAC5
-    - RMCMagazineSMGPCAC5
-    - RMCMagazineSMGPCAC5
-    - RMCMagazineSMGPCAC5
+    - RMCWeaponTaser
+    - CMFlash
+    - CMStunbaton
+    - RMCHandcuffs
 
 - type: playTimeTracker
   id: RMCJobBureauRiotOfficer

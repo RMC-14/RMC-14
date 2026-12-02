@@ -20,6 +20,31 @@
 
 - type: entity
   parent: RMCArmorHelmetM10CMB
+  id: RMCArmorHelmetM10CMBEngineer
+  suffix: Engineer
+  components:
+  - type: IntegratedVisors
+    visorsToAdd:
+    - RMCVisorWeldingIntegrated
+
+- type: entity
+  parent: RMCArmorHelmetM10CMB
+  id: RMCArmorHelmetM10CMBSWAT
+  name: M11R-S pattern CMB riot helmet
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Helmets/CMB/cmb_helmet.rsi # TODO RMC14: Sprites
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Helmets/CMB/cmb_helmet.rsi # TODO RMC14: Sprites
+  - type: CMArmor # TODO RMC14: armor_internaldamage = CLOTHING_ARMOR_MEDIUMHIGH
+    bullet: 30
+    bio: 30
+  - type: IntegratedVisors
+    visorsToAdd:
+    - RMCVisorNightVision
+
+- type: entity
+  parent: RMCArmorHelmetM10CMB
   id: RMCArmorHelmetM10CMBVisorSWAT
   components:
   - type: StorageFill
