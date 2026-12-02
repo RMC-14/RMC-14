@@ -33,42 +33,45 @@ public sealed class BreachingHammerSystem : EntitySystem
 
     private void Breaching(Entity<BreachingHammerComponent> hammer, ref AfterInteractEvent args)
     {
-        // Checks to make sure wall is not indestructible, reaches wall, and has not been handled yet
-        if (args.Handled ||
+        if (args.Target is not { } target ||
             !args.CanReach ||
-            args.Target is not { } target ||
-            !HasComp<DestructibleComponent>(target))
+            args.Handled)
+                return;
+
+        // Checks to make sure wall is not indestructible, reaches wall, and has not been handled yet
+        if (MetaData(target).EntityPrototype?.ID == "CMGirder" ||
+            MetaData(target).EntityPrototype?.ID == "CMGirderReinforced" ||
+            _tags.HasTag(target, WallTag))
         {
-            return;
-        }
-        args.Handled = true;
+            args.Handled = true;
 
             // Popup for starting to breach wall
-        _popup.PopupEntity(Loc.GetString("breaching-hammer-start", ("target", target)), target);
+            _popup.PopupEntity(Loc.GetString("breaching-hammer-start", ("target", target)), target);
 
-        var girder = TryComp<ConstructionComponent>(target, out var constructionWallGirder) && constructionWallGirder.Node == "girder";
-        var reinforced = TryComp<ConstructionComponent>(target, out var constructionWallReinforced) && constructionWallReinforced.Node == "reinforcedWall";
-        var doAfterTime = girder ? hammer.Comp.GirderDoAfterTime : (reinforced ? hammer.Comp.ReinforcedDoAfterTime : hammer.Comp.WallDoAfterTime);
-        var doAfter = new DoAfterArgs(EntityManager, args.User, doAfterTime, new BreachingHammerDoAfterEvent(), hammer.Owner, target: target, used: hammer.Owner)
-        {
-            BreakOnMove = true,
-            BreakOnDamage = true,
-            NeedHand = true,
-            CancelDuplicate = true,
-            DuplicateCondition = DuplicateConditions.SameTool,
-        };
-        _audio.PlayPvs(hammer.Comp.DomolishSound, hammer.Owner, AudioParams.Default.WithMaxDistance(5).WithVolume(3f));
-        _doAfter.TryStartDoAfter(doAfter);
+            var girder = TryComp<ConstructionComponent>(target, out var constructionWallGirder) && constructionWallGirder.Node == "girder";
+            var reinforced = TryComp<ConstructionComponent>(target, out var constructionWallReinforced) && constructionWallReinforced.Node == "reinforcedWall";
+            var doAfterTime = girder ? hammer.Comp.GirderDoAfterTime : (reinforced ? hammer.Comp.ReinforcedDoAfterTime : hammer.Comp.WallDoAfterTime);
+            var doAfter = new DoAfterArgs(EntityManager, args.User, doAfterTime, new BreachingHammerDoAfterEvent(), hammer.Owner, target: target, used: hammer.Owner)
+            {
+                BreakOnMove = true,
+                BreakOnDamage = true,
+                NeedHand = true,
+                CancelDuplicate = true,
+                DuplicateCondition = DuplicateConditions.SameTool,
+            };
+            _doAfter.TryStartDoAfter(doAfter);
+        }
+        return;
     }
 
     private void OnBreachingDoAfter(Entity<BreachingHammerComponent> hammer, ref BreachingHammerDoAfterEvent args)
     {
-        if (args.Target is not { } target)
+        if (args.Target is not { } target ||
+            args.Cancelled ||
+            args.Handled)
         {
             return;
         }
-        if (args.Cancelled || args.Handled)
-            return;
 
         args.Handled = true;
 

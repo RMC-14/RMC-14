@@ -17,7 +17,4 @@ public sealed partial class BreachingHammerComponent : Component
 
     [DataField]
     public string WallPopupStart = "breaching-hammer-start";
-
-    [DataField]
-    public SoundSpecifier DomolishSound = new SoundPathSpecifier("/Audio/_RMC14/Effects/hammerhit1.ogg");
 }

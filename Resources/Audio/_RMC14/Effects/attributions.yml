@@ -132,7 +132,3 @@
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13"
   source: "https://github.com/cmss13-devs/cmss13/blob/f242a77be479b966217d6a33609ccafdd9ed2dca/sound/effects/heart_beat_short.ogg"
-
-- files: ["hammerhit1.ogg"]
-  license: "CC-BY-SA-4.0"
-  copyright: "synthpunch1.ogg Modified from cmss13 by stuff3541 in github, @stuff_3541 in discord " # need proper check
