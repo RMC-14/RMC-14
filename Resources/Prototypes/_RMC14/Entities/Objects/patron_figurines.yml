@@ -3344,3 +3344,14 @@
     state: axel_fitzroy
   - type: PatronFigurine
     id: 2d5ec43b-b34d-4772-b249-5ebde1e94c95
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronKonamiRunner
+  name: Konami Runner figurine
+#  description: ""
+  components:
+  - type: Sprite
+    state: konami_runner
+  - type: PatronFigurine
+    id: 210c356b-32a7-407a-9546-c47ccf72d5c8
