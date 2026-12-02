@@ -70,7 +70,7 @@ public sealed class EntityInvisibilityVisualsSystem : EntitySystem
             var darkFactor = activeInvis?.DarkFactor ?? 0;
 
             var k = 1 - float.Clamp(darkFactor, 0, 1);
-            sprite.Color = new Color(k, k, k, opacity) * invis.BaseColor;
+            sprite.Color = (new Color(k, k, k) * invis.BaseColor).WithAlpha(opacity);
         }
     }
 }

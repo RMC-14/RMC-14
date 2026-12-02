@@ -158,6 +158,7 @@
   abstract: true
   components:
   - type: AutoAssignHive
+  - type: XenoHidden
 
 - type: entity
   parent: [ CMXenoRavager, RMCAutoAssignMainHive ]
@@ -194,6 +195,7 @@
   - type: AutoAssignHive
     hive: feral hive
     createIfMissing: true
+  - type: XenoHidden
   - type: TacticalMapUser
     liveUpdate: true
   - type: RemoveComponents
