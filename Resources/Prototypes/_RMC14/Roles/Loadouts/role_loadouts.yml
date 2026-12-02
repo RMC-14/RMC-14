@@ -29,7 +29,6 @@
   points: 7
   groups:
   - MarineLeatherBackpack
-  - FlightCrewRMC
   - HeadwearRMC
   - EyewearRMC
   - MasksRMC
@@ -55,7 +54,7 @@
   points: 7
   groups:
   - MarineLeatherBackpack
-  - FlightCrewRMC
+  - FlightCrewPilotRMC
   - HeadwearRMC
   - EyewearRMC
   - MasksRMC
@@ -81,7 +80,7 @@
   points: 7
   groups:
   - MarineLeatherBackpack
-  - FlightCrewRMC
+  - FlightCrewPilotRMC
   - HeadwearRMC
   - EyewearRMC
   - MasksRMC
