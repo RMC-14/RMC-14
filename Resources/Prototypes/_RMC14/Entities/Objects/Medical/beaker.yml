@@ -145,7 +145,7 @@
         maxVol: 120
   - type: SolutionTransfer
     transferAmount: 10
-    maxTransferAmount: 60
+    maxTransferAmount: 120
     canChangeTransferAmount: true
     transferAmounts:
     - 5
@@ -216,13 +216,9 @@
     - 10
     - 15
     - 20
-    - 25
     - 30
     - 40
-    - 50
     - 60
-    - 80
-    - 100
     - 120
     - 240
     - 300
@@ -346,13 +342,12 @@
     - 5
     - 10
     - 15
+    - 20
     - 25
     - 30
     - 40
-    - 45
-    - 50
     - 60
-    - 90
+    - 80
     - 120
     - 180
   - type: PhysicalComposition
@@ -395,16 +390,12 @@
     - 10
     - 15
     - 20
-    - 25
     - 30
     - 40
-    - 50
     - 60
-    - 80
-    - 95
-    - 100
     - 120
     - 240
+    - 360
     - 480
   - type: StaticPrice
     price: 40
@@ -638,18 +629,9 @@
     - 60
     - 80
     - 100
-    - 120
-    - 140
-    - 160
-    - 180
     - 200
-    - 240
-    - 250
     - 300
-    - 350
-    - 360
     - 400
-    - 450
     - 500
   - type: SolutionContainerVisuals
     fillBaseName: reagentjug-

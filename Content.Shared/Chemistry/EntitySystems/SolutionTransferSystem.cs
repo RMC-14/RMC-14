@@ -46,7 +46,7 @@ public sealed class SolutionTransferSystem : EntitySystem
         var validTransferAmounts = ent.Comp.TransferAmounts ?? DefaultTransferAmounts;
 
         var newTransferAmount = FixedPoint2.Clamp(message.Value, comp.MinimumTransferAmount, comp.MaximumTransferAmount);
-        if (ent.Comp.FlexibleTransferAmounts || validTransferAmounts.Contains(newTransferAmount))
+        if (ent.Comp.FlexibleTransferAmounts || newTransferAmount.Int() % comp.MinimumTransferAmount.Int() == 0)
             comp.TransferAmount = newTransferAmount;
         else
         {
