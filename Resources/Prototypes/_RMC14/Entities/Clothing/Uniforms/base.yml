@@ -82,6 +82,11 @@
   - type: CMArmor
     bullet: 10
     melee: 10
+    #armor_internaldamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   abstract: true

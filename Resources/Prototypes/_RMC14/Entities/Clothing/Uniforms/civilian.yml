@@ -1,12 +1,19 @@
 - type: entity
   parent: RMCUniformBase
   id: RMCJumpsuitDispatcherUniform
-  name: dispatchers uniform
+  name: dispatcher's uniform
   description: A blue dress shirt and khakis with a small red security patch sewn on.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/dispatcher_uniform.rsi
   - type: Appearance
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    #armor_internaldamage: 10
+    coverage:
+    - Torso
+    - Legs
 
 #workwears
 - type: entity
