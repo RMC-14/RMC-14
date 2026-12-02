@@ -2,7 +2,7 @@
   parent: CMSurvivorFiorinaRiotOfficer
   id: RMCSurvivorFiorinaRiotInProgressCMBSupportSynth
   name: cm-job-name-survivor-fiorina-cmb-synth
-  description: rmc-job-description-survivor
+  description: rmc-job-description-survivor-riot
   playTimeTracker: RMCJobSyntheticColony
   startingGear: RMCGearSurvivorFiorinaRiotInProgressCMBSupportSynth
   icon: "RMCJobIconCMBSupportSynthetic"

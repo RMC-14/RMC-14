@@ -2,7 +2,7 @@
   parent: CMSurvivorFiorinaRiotOfficer
   id: RMCSurvivorFiorinaRiotInProgressCMBOfficer
   name: cm-job-name-survivor-riot-officer
-  description: rmc-job-description-survivor
+  description: rmc-job-description-survivor-riot
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorFiorinaRiotInProgressCMBOfficer
   accessGroups:

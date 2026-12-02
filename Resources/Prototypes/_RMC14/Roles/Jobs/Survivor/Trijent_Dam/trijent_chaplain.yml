@@ -2,7 +2,6 @@
   parent: CMSurvivorPriest
   id: CMSurvivorTrijentChaplain
   name: rmc-job-name-survivor-trijent-chaplain
-  description: rmc-job-description-survivor
   startingGear: RMCGearSurvivorTrijentChaplain
   spawnMenuRoleName: Chaplain (Trijent Survivor)
 

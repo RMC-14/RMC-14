@@ -2,7 +2,6 @@
   parent: CMSurvivorCorporate
   id: RMCSurvivorHybrisaCommercialPilot
   name: rmc-job-name-survivor-commercial-pilot
-  description: rmc-job-description-survivor
   spawnMenuRoleName: Commercial Pilot (Hybrisa Survivor)
   startingGear: RMCGearSurvivorHybrisaCommercialPilot
   hasIcon: false

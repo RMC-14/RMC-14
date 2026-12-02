@@ -2,7 +2,6 @@
   parent: CMSurvivorDoctor
   id: CMSurvivorTrijentDoctor
   name: cm-job-name-survivor-trijent-doctor
-  description: rmc-job-description-survivor
   startingGear: RMCGearSurvivorTrijentDoctor
   spawnMenuRoleName: Trijent Doctor (Trijent Survivor)
   special:

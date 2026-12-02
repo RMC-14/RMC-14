@@ -5,7 +5,6 @@
   parent: CMSurvivorSecurity
   id: CMSurvivorCMBDeputy
   name: rmc-job-name-survivor-cmb-deputy
-  description: rmc-job-description-survivor
   ranks:
     RMCRankCMBDeputy: []
   startingGear: RMCGearSurvivorCMBDeputy

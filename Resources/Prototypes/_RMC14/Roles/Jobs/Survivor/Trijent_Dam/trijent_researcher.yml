@@ -2,7 +2,6 @@
   parent: CMSurvivorScientist
   id: CMSurvivorTrijentResearcher
   name: cm-job-name-survivor-trijent-researcher
-  description: rmc-job-description-survivor
   startingGear: RMCGearSurvivorTrijentResearcher
   spawnMenuRoleName: Trijent Dam Researcher (Trijent Survivor)
   accessGroups:

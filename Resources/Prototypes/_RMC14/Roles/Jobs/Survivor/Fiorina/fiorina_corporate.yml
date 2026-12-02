@@ -2,7 +2,6 @@
   parent: CMSurvivorCorporate
   id: CMSurvivorFiorinaCorporateLiaison
   name: cm-job-name-survivor-fiorina-corporate-liaison
-  description: rmc-job-description-survivor
   startingGear: RMCGearSurvivorFiorinaCorporateLiaison
   accessGroups:
   - ColonistCorporate

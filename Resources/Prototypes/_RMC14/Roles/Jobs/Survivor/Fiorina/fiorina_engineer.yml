@@ -2,7 +2,6 @@
   parent: CMSurvivorEngineer
   id: CMSurvivorFiorinaEngineer
   name: cm-job-name-survivor-fiorina-engineer
-  description: rmc-job-description-survivor
   playTimeTracker: CMJobSurvivorEngineer
   startingGear: RMCGearSurvivorFiorinaEngineer
   accessGroups:

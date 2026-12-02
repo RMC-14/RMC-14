@@ -2,7 +2,6 @@
   parent: CMSurvivorScientist
   id: RMCSurvivorShivasResearcher
   name: rmc-job-name-survivor-shivas-researcher
-  description: rmc-job-description-survivor
   playTimeTracker: CMJobSurvivorScientist
   startingGear: RMCGearSurvivorShivasResearcher
   spawnMenuRoleName: Researcher (Shivas Survivor)

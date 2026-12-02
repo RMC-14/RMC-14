@@ -85,13 +85,11 @@ cm-job-prefix-survivor-icb = ICB Rep.
 
 rmc-job-greeting-forecon = You are a member of the UNS Hanyut's Force Reconnaissance (FORECON) detachment!
 
-  You were deployed to investigate the distress beacon on LV-522. It wasn't until your detachment started clearing the reactors that you uncovered the xenonid menace hiding within. It was a bloodbath. With nearly all of your munitions spent, rations depleted, no communications, and your dropships grounded, you have been scraping by with what little you have left.
+  You were deployed to investigate the distress beacon on LV-522. It wasn't until your detachment started clearing the reactors that you uncovered the xenonid menace hiding within. It was a bloodbath. With nearly all of your detachment dead, munitions spent, rations depleted, no communications, and your dropships grounded, you have been scraping by with what little you have left.
 
-  Suddenly, your headset struggles to connect, playing a momentary static in your ear. A message from the UNS Almayer, in orbit and having received your signal. Help is coming.
+  Suddenly, your headset struggles to connect, playing a momentary static in your ear. A message from the UNS Almayer, in orbit and having received your distress signal. Help is coming.
 
-  You must survive and find a way to contact the UNS Hanyut.
-
-  You are aware of the survivor camp to the west, which has additional supplies.
+  You must survive the xenonid outbreak until rescue arrives.
 
   You are [bold][color=#51A16C][font size=14]aware[/font][/color][/bold] of the marines and their intentions.
 
@@ -100,7 +98,7 @@ rmc-job-greeting-forecon = You are a member of the UNS Hanyut's Force Reconnaiss
   You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
 
 rmc-job-name-forecon = FORECON Survivor
-rmc-job-description-forecon = You are a remnant of the UNS Hanyut's Force Reconnaissance (FORECON) detachment. Hold out until help arrives.
+rmc-job-description-forecon = You are a remnant of the UNS Hanyut's Force Reconnaissance (FORECON) detachment. With most of your detachment wiped out, you must hold out until rescue arrives.
 
 rmc-job-name-forecon-sniper = Sniper
 rmc-job-name-forecon-marksman = Marksman
@@ -121,7 +119,7 @@ rmc-job-name-survivor-lv624-engineer = Engineer
 
 rmc-job-greeting-corporate-dome-executive = You are an Executive Specialist of Weston-Yamada!
 
-  Following the excavation of various xenonid specimens from within the caves, you grew paranoid, requesting a Corporate Security detail to be assigned to your protection. The research dome became ever-increasingly busy, until the first specimen was hatched—and that was when everything began to turn for the worst.
+  Following the excavation of various xenonid specimens from within the caves, you grew increasingly paranoid, requesting a Corporate Security detail to be assigned to your protection. The research dome became ever-increasingly busy, until the first specimen was hatched—and that was when everything began to turn for the worse.
 
   You had barricaded yourselves in the corporate dome in an effort to deter whatever xenonids came for you, with only so much left to show for weeks of staving them off. Your promised your team that you would soon find a way to contact Weston-Yamada, which has turned out to be more hopeless than you imagined.
 
@@ -135,7 +133,7 @@ rmc-job-greeting-corporate-dome-executive = You are an Executive Specialist of W
 
 rmc-job-greeting-corporate-dome-security = You are a member of a Weston-Yamada Corporate Security team!
 
-  You were assigned to the protection of your supervising executive. Following the excavation of various xenonid specimens from within the caves, the research dome became ever-increasingly busy, until the first specimen was hatched—and that was when everything began to turn for the worst.
+  You were assigned to the protection of your supervising executive. Following the excavation of various xenonid specimens from within the caves, the research dome became ever-increasingly busy, until the first specimen was hatched—and that was when everything began to turn for the worse.
 
   You had barricaded yourselves in the corporate dome in an effort to deter whatever xenonids came for you, with only so much left to show for weeks of staving them off. Your supervising executive promised you they would soon find a way to contact Weston-Yamada, which you have yet to see.
 
@@ -146,6 +144,8 @@ rmc-job-greeting-corporate-dome-security = You are a member of a Weston-Yamada C
   You are [bold][color=#51A16C][font size=14]aware[/font][/color][/bold] of the xenonid threat.
 
   You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
+
+rmc-job-description-corporate-dome = You are the last remaining contingent of Weston-Yamada Corporate Security on the colony. You must survive and find a way to contact Weston-Yamada.
 
 # New Varadero Survivor Variants
 
@@ -232,11 +232,11 @@ rmc-job-name-survivor-heavy-vehicle-operator = Heavy Vehicle Operator
 
 rmc-job-greeting-para = You are a member of the Royal Crown Marines' 24th Paramarine Regiment (RCM-P)!
 
-  You were stationed at Outpost Souter within the Ironbridge Precinct of the city. Weston-Yamada, having purchased the city, was intent on seeing your regiment withdrawn and renovating your airbase into an office complex. Just as you were standing down, the outbreak hit. You've spent the last several weeks holding down the airbase, sheltering and feeding those you could.
+  Your regiment was stationed at Outpost Souter within the city of Hybrisa Prospera. Weston-Yamada, having purchased the city, was intent on seeing your regiment withdrawn and renovating your airbase into an office complex. Just as you were standing down, the outbreak hit. You've spent the last several weeks holding down the airbase, sheltering and feeding those you could.
 
   Now, only your squad remains. The airbase is falling apart. Supplies, rations, and ammunition are all running out, nor does your dropship have any fuel. All you can do now is stand your ground and pray for an end to this nightmare.
 
-  You must survive and find a way to contact Squadron Command.
+  You must survive the xenonid outbreak.
 
   You are [bold][color=#ce1e1e][font size=14]not aware[/font][/color][/bold] of the marines nor their intentions.
 
@@ -285,9 +285,9 @@ rmc-job-greeting-soro-spetsnaz = You are a member of Group 'B' of the Spetsnaz R
 
   On a return trip from an expedition, you received a distress signal from a crashed military supply ship on the colony of Sorokyne Strata. Given the colony itself went dark, the likeliest scenario any of your squad could think of was foreign groundside anti-air as a result of a potential incursion. Your unit elected to deploy to the colony to perform reconnaissance.
 
-  As your squad circled in low altiude in observation of the colony, you all felt the underside of the dropship shudder violently and groan, the dropship losing altitude shortly thereafter. None of you could make out what caused it, nor did you have time, as the pilot strained to perform an emergency landing. Now grounded, the dread of what lurks in the darkness begins to trickle in.
+  As your squad circled in low altitude in observation of the colony, you all felt the underside of the dropship shudder violently and groan, the dropship losing altitude shortly thereafter. None of you could make out what caused it, nor did you have time, as the pilot strained to perform an emergency landing. Now grounded, the dread of what lurks in the darkness begins to trickle in.
 
-  You must survive and find a way to contact the Ministry of Space Colonization.
+  You must survive the xenonid outbreak.
 
   You are aware of the crashed supply ship to the west, which was carrying additional supplies.
 
@@ -298,7 +298,7 @@ rmc-job-greeting-soro-spetsnaz = You are a member of Group 'B' of the Spetsnaz R
   You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
 
 rmc-job-name-spetsnaz = SPP SRU Survivor
-rmc-job-description-soro-spetsnaz = You are a member of Group 'B' of the Spetsnaz Special Reconnaissance Regiment (SSRU). Find out what happened to the colony.
+rmc-job-description-soro-spetsnaz = You are a member of Group 'B' of the Spetsnaz Special Reconnaissance Regiment (SSRU). With your dropship inoperable, you must survive the xenonid outbreak.
 
 rmc-job-name-spetsnaz-sapper = Spetsnaz Sapper
 rmc-job-prefix-soro-spetsnaz-sapper = B/SRU SAP
@@ -339,7 +339,7 @@ rmc-job-greeting-trijent-spetsnaz = You are a member of Group 'D' of the Spetsna
 
   Barely able to get your bearings, you were immediately attacked by a wave of xenonids. You were able to fend them off, at the cost of four of your own and most of your ammunition. It is only a matter of time until they return.
 
-  You must survive and find a way to contact the Ministry of Strategic Intelligence.
+  You must survive the xenonid outbreak.
 
   You are aware of your crashed sister ship to the southeast, which was carrying additional supplies.
 
@@ -349,7 +349,7 @@ rmc-job-greeting-trijent-spetsnaz = You are a member of Group 'D' of the Spetsna
 
   You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
 
-rmc-job-description-trijent-spetsnaz = You are a member of Group 'D' of the Spetsnaz Reconnaissance Unit (SRU). You must survive the xenonid outbreak.
+rmc-job-description-trijent-spetsnaz = You are a member of Group 'D' of the Spetsnaz Reconnaissance Unit (SRU). Having crashlanded, you must survive the xenonid outbreak.
 
 rmc-job-prefix-trijent-spetsnaz-sapper = D/SRU SAP
 rmc-job-prefix-trijent-spetsnaz-medic = D/SRU MED
@@ -382,13 +382,15 @@ rmc-job-greeting-riot-in-progress = You are a member of a CMB Riot Control team!
 
   Your team moved to the security hub in an effort to establish communications and inform your dispatcher of the situation. On the way, you were suddenly attacked by a wave of xenonids, dragging off one of your own in their retreat, their screams trailing off into the halls. You don't think you were trained for this.
 
-  You must survive and find a way to contact the Colony Marshal Bureau.
+  You must survive the xenonid outbreak.
 
   You are [bold][color=#ce1e1e][font size=14]not aware[/font][/color][/bold] of the marines nor their intentions.
 
   You are [bold][color=#51A16C][font size=14]aware[/font][/color][/bold] of the xenonid threat.
 
   You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
+
+rmc-job-description-survivor-riot = You are a member of a CMB Riot Control team. Unable to reach your dispatcher, you must survive the xenonid outbreak.
 
 rmc-job-name-survivor-riot-TL = CMB Riot Control Team Leader
 rmc-job-prefix-survivor-riot-TL = CMB RCTL
@@ -456,6 +458,8 @@ rmc-job-greeting-solaris-pmc-supervisor = You are a Colony Supervisor of Weston-
 
   You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
 
+rmc-job-description-solaris-pmc = You are a member of the Weston-Yamada Private Military Company and survivor of a crashlanding. You must survive and find a way to contact Weston-Yamada.
+
 rmc-job-name-survivor-solaris-corporate-supervisor = Colony Supervisor
 rmc-job-prefix-survivor-solaris-corporate-supervisor = Supervisor
 
@@ -510,6 +514,8 @@ rmc-job-greeting-shivas-panic-room-colonist = You are a Weston-Yamada employee o
 
   You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
 
+rmc-job-description-survivor-shivas-panic-room = You are the last remaining members of the Weston-Yamada Corporation on the colony. You must survive and find a way to contact Weston-Yamada.
+
 rmc-job-name-survivor-shivas-weya-commando = Weston-Yamada Commando
 rmc-job-name-survivor-shivas-assman = Assistant Operations Manager
 
@@ -518,6 +524,8 @@ rmc-job-name-survivor-shivas-assman = Assistant Operations Manager
 rmc-job-greeting-tyrargo = You are a member of the United Nations Marine Corps (UNMC).
 
   What began as a training exercise on this planet turned into a nightmare, the unexpected arrival of a massive xenonid hive has turned this world into a warzone. You and your battalion have been tasked to defend the city of Tyrargo Rift to give time for the tens of thousands of civilians to be evacuated to a safe zone. It's been two weeks since the siege of the city began. The last few thousand civilians are held up at the museum evacuation site. You and your squad have been holding this trench line by yourselves for the last week, but your ammo is almost gone and the bugs are making the largest push soon. It's time to prepare for the final fight.
+
+  You must survive the xenonid outbreak.
 
   You are [bold][color=#ce1e1e][font size=14]not aware[/font][/color][/bold] of the marines nor their intentions.
 

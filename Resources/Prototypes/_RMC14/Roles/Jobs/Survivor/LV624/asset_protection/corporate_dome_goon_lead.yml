@@ -2,7 +2,7 @@
   parent: CMSurvivorSecurity
   id: CMSurvivorLV624CorporateDomeGoonLead
   name: rmc-job-name-pmc-corporate-goon-leader
-  description: rmc-job-description-survivor
+  description: rmc-job-description-corporate-dome
   spawnMenuRoleName: We-Ya Goon Lead (LV624 Special Survivor)
   startingGear: RMCGearSurvivorGoonLead
   icon: "RMCJobIconPMCGoonLead"

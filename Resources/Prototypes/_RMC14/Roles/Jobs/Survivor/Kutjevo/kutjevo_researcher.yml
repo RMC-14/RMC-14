@@ -2,7 +2,6 @@
   parent: CMSurvivorScientist
   id: RMCSurvivorKutjevoResearcher
   name: rmc-job-name-survivor-kutjevo-researcher
-  description: rmc-job-description-survivor
   startingGear: RMCGearSurvivorKutjevoResearcher
   spawnMenuRoleName: Kutjevo Researcher (Kutjevo Survivor)
   accessGroups:

@@ -2,7 +2,6 @@
   parent: CMSurvivorEngineer
   id: RMCSurvivorUNMCVehicleCrewman
   name: cm-job-name-vc
-  description: rmc-job-description-survivor
   playTimeTracker: CMJobSurvivorEngineer
   startingGear: RMCGearSurvivorUNMCVehicleCrewman
   greeting: rmc-job-greeting-varadero

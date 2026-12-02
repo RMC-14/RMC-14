@@ -2,7 +2,7 @@
   parent: CMSurvivorSecurity
   id: CMSurvivorLV624CorporateDomeGoonEngineer
   name: rmc-job-name-pmc-corporate-goon-engi
-  description: rmc-job-description-survivor
+  description: rmc-job-description-corporate-dome
   playTimeTracker: CMJobSurvivorEngineer
   spawnMenuRoleName: We-Ya Goon Engineer (LV624 Special Survivor)
   startingGear: RMCGearSurvivorGoonEngineer

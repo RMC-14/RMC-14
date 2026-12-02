@@ -3,7 +3,6 @@
   parent: CMSurvivorSecurity
   id: RMCSurvivorUNMCVeteranRifleman
   name: cm-job-name-rifleman
-  description: rmc-job-description-survivor
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorUNMCVeteranRifleman
   greeting: rmc-job-greeting-varadero

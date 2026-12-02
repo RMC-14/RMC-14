@@ -2,7 +2,7 @@
   parent: CMSurvivorDoctor
   id: CMSurvivorLV624CorporateDomeGoonMedic
   name: rmc-job-name-pmc-corporate-goon-medic
-  description: rmc-job-description-survivor
+  description: rmc-job-description-corporate-dome
   spawnMenuRoleName: We-Ya Goon Medic (LV624 Special Survivor)
   startingGear: RMCGearSurvivorGoonMedic
   icon: "RMCJobIconPMCGoonMedic"

@@ -2,7 +2,7 @@
   parent: CMSurvivorSecurity
   id: RMCSurvivorFiorinaRiotInProgressCMBRiotControlTeamLeader
   name: rmc-job-name-survivor-riot-TL
-  description: rmc-job-description-survivor
+  description: rmc-job-description-survivor-riot
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorFiorinaRiotInProgressCMBRiotControlTeamLeader
   accessGroups:

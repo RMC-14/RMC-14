@@ -2,7 +2,6 @@
   parent: CMSurvivor
   id: CMSurvivorBeachBum
   name: rmc-job-name-surivor-beach-bum
-  description: rmc-job-description-survivor
   playTimeTracker: CMJobSurvivor
   startingGear: RMCGearSurvivorBeachBum
   greeting: rmc-job-greeting-varadero

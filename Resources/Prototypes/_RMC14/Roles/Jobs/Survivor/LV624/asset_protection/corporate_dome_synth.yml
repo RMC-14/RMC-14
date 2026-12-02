@@ -2,7 +2,7 @@
   parent: CMSurvivorSecurity
   id: CMSurvivorLV624CorporateDomeGoonSynth
   name: rmc-job-name-pmc-corporate-goon-synth
-  description: rmc-job-description-survivor
+  description: rmc-job-description-corporate-dome
   playTimeTracker: RMCJobSyntheticColony
   spawnMenuRoleName: We-Ya Goon Synthetic (LV624 Special Survivor)
   startingGear: RMCGearGoonSyntheticSurvivor

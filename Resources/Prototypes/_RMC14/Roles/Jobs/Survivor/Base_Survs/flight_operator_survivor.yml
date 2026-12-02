@@ -2,7 +2,6 @@
   parent: CMSurvivor
   id: CMSurvivorFlightOperator
   name: cm-job-name-survivor-flight-control-operator
-  description: rmc-job-description-survivor
   startingGear: RMCGearSurvivorFlightOperator
   spawnMenuRoleName: Flight Control Operator (Survivor)
   access:

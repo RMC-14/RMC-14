@@ -2,6 +2,7 @@
   parent: RMCSurvivorShivasDoctor
   id: RMCSurvivorShivasPanicRoomDoctor
   name: rmc-job-name-survivor-shivas-doctor
+  description: rmc-job-description-survivor-shivas-panic-room
   playTimeTracker: CMJobSurvivorDoctor
   startingGear: RMCGearSurvivorShivasDoctor
   spawnMenuRoleName: Doctor (Shivas Special Survivor)

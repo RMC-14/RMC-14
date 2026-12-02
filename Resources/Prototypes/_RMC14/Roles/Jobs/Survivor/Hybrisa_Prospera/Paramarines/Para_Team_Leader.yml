@@ -51,6 +51,7 @@
         - type: JobPrefix
           prefix: rmc-job-prefix-para-team-leader
   hidden: true
+  useLoadoutOfJob: CMSurvivorSecurity
 
 - type: startingGear
   parent: RMCGearParaBase

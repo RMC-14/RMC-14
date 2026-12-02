@@ -2,7 +2,6 @@
   parent: CMSurvivor
   id: CMSurvivorUNMCRecruiter
   name: rmc-job-name-survivor-unmc-recruiter
-  description: rmc-job-description-survivor
   playTimeTracker: RMCJobSurvivorMilitary
   spawnMenuRoleName: UNMC Recruiter (Solaris Survivor)
   ranks:

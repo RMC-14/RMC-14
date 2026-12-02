@@ -2,7 +2,6 @@
   parent: CMSurvivor
   id: RMCSurvivorHybrisaCivilian
   name: rmc-job-name-survivor-hybrisa-civilian
-  description: rmc-job-description-survivor
   startingGear: RMCGearSurvivorHybrisaCivilian
   spawnMenuRoleName: Civilian (Hybrisa Survivor)
   special:

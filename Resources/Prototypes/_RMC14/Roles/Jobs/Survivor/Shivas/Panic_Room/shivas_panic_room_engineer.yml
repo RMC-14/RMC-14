@@ -2,6 +2,7 @@
   parent: RMCSurvivorShivasEngineer
   id: RMCSurvivorShivasPanicRoomEngineer
   name: rmc-job-name-survivor-shivas-engineer
+  description: rmc-job-description-survivor-shivas-panic-room
   playTimeTracker: CMJobSurvivorEngineer
   startingGear: RMCGearSurvivorShivasEngineer
   spawnMenuRoleName: Engineer (Shivas Special Survivor)

@@ -2,7 +2,6 @@
   parent: CMSurvivorCorporate
   id: CMSurvivorLV624CorporateDomeCL
   name: rmc-job-name-survivor-lv624-corporate-liaison
-  description: rmc-job-description-survivor
   spawnMenuRoleName: Paranoid Corporate Liaison (LV624 Special Survivor)
   startingGear: RMCGearSurvivorLV624ParanoidCorporateLiaison
   icon: "CMJobIconExecSpec"

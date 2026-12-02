@@ -2,6 +2,7 @@
   parent: CMSurvivor
   id: RMCSurvivorShivasPanicRoomCivilian
   name: cm-job-name-survivor
+  description: rmc-job-description-survivor-shivas-panic-room
   spawnMenuRoleName: Civilian (Shivas Special Survivor)
   playTimeTracker: CMJobSurvivor
   greeting: rmc-job-greeting-shivas-panic-room-colonist

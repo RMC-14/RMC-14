@@ -2,7 +2,7 @@
   parent: CMSurvivorFiorinaRiotOfficer
   id: RMCSurvivorFiorinaRiotInProgressCMBRiotControlMedicalTechnician
   name: rmc-job-name-bureau-riot-control-medical-technician
-  description: rmc-job-description-survivor
+  description: rmc-job-description-survivor-riot
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorFiorinaRiotInProgressCMBMedicalTechnician
   accessGroups:
