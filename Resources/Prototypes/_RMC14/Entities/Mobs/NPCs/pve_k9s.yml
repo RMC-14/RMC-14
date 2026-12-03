@@ -142,13 +142,13 @@
       components:
       - CanBeSupplyDropped
   - type: TacticalMapTracked
-  - type: MarineMapTracked
+    factions: [UNMC]
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
       state: synth_k9
     background:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
       state: background
   - type: RMCSetPose
   - type: Evasion
