@@ -102,6 +102,27 @@
       - RMCExplosionWaterSplashTiny
 
 - type: entity
+  id: RMCExplosionParticlesBreachingCharge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ExplosionParticles
+    smokeWave: false
+    tiers:
+    - minPower: 0
+      directionalEffects:
+      - effect: RMCBreachingChargeBackPuff
+        offset: -0.45
+        angle: 180
+      - effect: RMCBreachingChargeSmoke
+        offset: 0.5
+      - effect: RMCBreachingChargeDebris
+        offset: 0.5
+      - effect: RMCBreachingChargeFlash
+        offset: 0.5
+      - effect: RMCBreachingChargeSparks
+        offset: 0.5
+
+- type: entity
   id: RMCExplosionParticlesGau
   categories: [ HideSpawnMenu ]
   components:

@@ -32,6 +32,7 @@ public sealed class ExplosionVisualsState : ComponentState
     public ushort SpaceTileSize;
     public TimeSpan RMCStartTime; // RMC14
     public string? RMCParticlesOverride; // RMC14
+    public Vector2? RMCDirection; // RMC14
 
     public ExplosionVisualsState(
         MapCoordinates epicenter,

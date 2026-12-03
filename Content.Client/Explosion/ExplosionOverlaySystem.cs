@@ -52,6 +52,7 @@ public sealed class ExplosionOverlaySystem : EntitySystem
         component.SpaceTileSize = state.SpaceTileSize;
         component.RMCStartTime = state.RMCStartTime; // RMC14
         component.RMCParticlesOverride = state.RMCParticlesOverride; // RMC14
+        component.RMCDirection = state.RMCDirection; // RMC14
     }
 
     private void OnCompRemove(EntityUid uid, ExplosionVisualsComponent component, ComponentRemove args)

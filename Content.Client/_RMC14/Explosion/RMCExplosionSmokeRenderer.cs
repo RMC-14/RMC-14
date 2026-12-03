@@ -18,7 +18,7 @@ public static class RMCExplosionSmokeRenderer
         Vector2 epicenter,
         TimeSpan curTime)
     {
-        if (textures.RMCType is not { } type || textures.RMCSmokeFrames.Count == 0)
+        if (textures.RMCType is not { } type || textures.RMCSmokeFrames.Count == 0 || textures.RMCHideSmokeWave)
             return;
 
         var smoke = type.Smoke;

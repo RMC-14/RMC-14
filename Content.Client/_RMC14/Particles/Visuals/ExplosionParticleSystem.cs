@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
+using Content.Client.Explosion;
 using Content.Client._RMC14.Timing;
 using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Map;
@@ -48,12 +50,15 @@ public sealed class ExplosionParticleSystem : EntitySystem
             return;
         }
 
+        if (!particles.SmokeWave && TryComp(ent, out ExplosionVisualsTexturesComponent? textures))
+            textures.RMCHideSmokeWave = true;
+
         if (ent.Comp.RMCStartTime > TimeSpan.Zero && _timing.LastRealTime() - ent.Comp.RMCStartTime > MaxAge)
             return;
 
         var power = RMCExplosionVisuals.EpicenterPower(ent.Comp.Intensity, type.PowerPerIntensity);
         if (GetTier(particles, power) is { } tier)
-            PlayTier(tier, ent.Comp.Epicenter);
+            PlayTier(tier, ent.Comp.Epicenter, ent.Comp.RMCDirection);
     }
 
     private void OnSpawnStartup(Entity<ParticleExplosionOnSpawnComponent> ent, ref ComponentStartup args)
@@ -92,8 +97,19 @@ public sealed class ExplosionParticleSystem : EntitySystem
         return lowest;
     }
 
-    private void PlayTier(ExplosionParticleTier tier, MapCoordinates coords)
+    private void PlayTier(ExplosionParticleTier tier, MapCoordinates coords, Vector2? direction = null)
     {
+        if (direction is { } dir && dir.LengthSquared() > 0.0001f)
+        {
+            var normalized = Vector2.Normalize(dir);
+            var angle = new Angle(normalized);
+            foreach (var directional in tier.DirectionalEffects)
+            {
+                var at = coords.Offset(normalized * directional.Offset);
+                _particles.CreateParticle(directional.Effect, at, angle + directional.Angle);
+            }
+        }
+
         var water = IsWater(coords);
         var tile = _tileColor.GetTile(coords);
         var effects = tier.Effects;

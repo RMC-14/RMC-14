@@ -38,6 +38,7 @@ public sealed partial class ExplosionSystem
         {
             rmcState.RMCStartTime = component.RMCStartTime;
             rmcState.RMCParticlesOverride = component.RMCParticlesOverride?.Id;
+            rmcState.RMCDirection = component.RMCDirection;
         }
         // RMC14
     }

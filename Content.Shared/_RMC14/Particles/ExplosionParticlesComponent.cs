@@ -9,4 +9,7 @@ public sealed partial class ExplosionParticlesComponent : Component
 {
     [DataField(required: true)]
     public List<ExplosionParticleTier> Tiers = new();
+
+    [DataField]
+    public bool SmokeWave = true;
 }

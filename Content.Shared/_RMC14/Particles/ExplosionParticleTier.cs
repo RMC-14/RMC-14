@@ -30,5 +30,8 @@ public sealed partial class ExplosionParticleTier
     public List<ExplosionParticleTileColorEffect> TileColorEffects = new();
 
     [DataField]
+    public List<ExplosionParticleDirectionalEffect> DirectionalEffects = new();
+
+    [DataField]
     public EntProtoId? Flash;
 }

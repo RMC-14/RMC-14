@@ -398,7 +398,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
         var visualEnt = CreateExplosionVisualEntity(pos, queued.Proto.ID, spaceMatrix, spaceData, gridData.Values, iterationIntensity);
 
         // RMC14
-        var rmcSpawnedEv = new RMCExplosionSpawnedEvent(queued.RMCParticlesOverride);
+        var rmcSpawnedEv = new RMCExplosionSpawnedEvent(queued.RMCParticlesOverride, queued.ThrowDirection);
         RaiseLocalEvent(visualEnt, ref rmcSpawnedEv);
         // RMC14
 

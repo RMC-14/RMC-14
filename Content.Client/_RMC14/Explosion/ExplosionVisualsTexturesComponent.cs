@@ -13,4 +13,6 @@ public sealed partial class ExplosionVisualsTexturesComponent
     public List<Texture> RMCSparkFrames = new();
 
     public int RMCSeed;
+
+    public bool RMCHideSmokeWave;
 }

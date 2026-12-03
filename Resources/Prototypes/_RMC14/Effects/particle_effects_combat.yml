@@ -2561,3 +2561,167 @@
   spreadAngle: 360
   startRotationVariance: 180
   rotationSpeedVariance: 120
+
+- type: particleEffect
+  id: RMCBreachingChargeFlash
+  sprites:
+  - sprite: Effects/fire.rsi
+    state: fire
+  shader: unshaded
+  colorOverLifetime:
+    - time: 0.0
+      color: "#FFF4C2FF"
+    - time: 0.3
+      color: "#FF9A2EE6"
+    - time: 1.0
+      color: "#B0200000"
+  sizeOverLifetime:
+    - time: 0
+      value: 1.0
+    - time: 1
+      value: 1.6
+  lifetime: 0.18
+  lifetimeVariance: 0.05
+  speed: 7
+  speedVariance: 3
+  drag: 6
+  particleSize: 0.35
+  sizeVariance: 0.3
+  maxCount: 10
+  burst: true
+  spreadAngle: 50
+  startRotationVariance: 180
+
+- type: particleEffect
+  id: RMCBreachingChargeSparks
+  sprites:
+  - sprite: _RMC14/Particles/debris.rsi
+    state: spark
+  shader: unshaded
+  colorOverLifetime:
+    - time: 0.0
+      color: "#FFF2B0FF"
+    - time: 0.5
+      color: "#FFB040FF"
+    - time: 1.0
+      color: "#FF6A1000"
+  lifetime: 0.22
+  lifetimeVariance: 0.06
+  speed: 16
+  speedVariance: 5
+  drag: 4
+  particleSize: 1.0
+  stretchFactor: 0.35
+  maxCount: 16
+  burst: true
+  spreadAngle: 100
+
+- type: particleEffect
+  id: RMCBreachingChargeSmoke
+  sprites:
+  - sprite: _RMC14/Particles/smoke_96.rsi
+    state: smoke5
+  - sprite: _RMC14/Particles/smoke_96.rsi
+    state: smoke4
+  startColor: "#CFCAC0FF"
+  endColor: "#CFCAC0FF"
+  alphaOverLifetime:
+    - time: 0
+      value: 0.0
+    - time: 0.05
+      value: 0.4
+    - time: 0.4
+      value: 0.22
+    - time: 1
+      value: 0.0
+  sizeOverLifetime:
+    - time: 0
+      value: 1.0
+    - time: 1
+      value: 3.5
+  lifetime: 1.4
+  lifetimeVariance: 0.35
+  speed: 8
+  speedVariance: 3.5
+  drag: 4.5
+  constantForce: 0, 0.3
+  noiseStrength: 0.8
+  noiseFrequency: 4
+  particleSize: 0.45
+  sizeVariance: 0.3
+  maxCount: 18
+  burst: true
+  spreadAngle: 70
+  startRotationVariance: 180
+  rotationSpeedVariance: 90
+
+- type: particleEffect
+  id: RMCBreachingChargeDebris
+  sprites:
+  - sprite: _RMC14/Particles/debris.rsi
+    state: impact
+  - sprite: _RMC14/Particles/debris.rsi
+    state: impact_2
+  - sprite: _RMC14/Particles/debris.rsi
+    state: impact_3
+  startColor: "#8C8880FF"
+  endColor: "#8C8880FF"
+  alphaOverLifetime:
+    - time: 0
+      value: 1.0
+    - time: 0.6
+      value: 1.0
+    - time: 1
+      value: 0.0
+  lifetime: 1.0
+  lifetimeVariance: 0.25
+  speed: 7
+  speedVariance: 3
+  drag: 0.5
+  constantForce: 0, -9.4
+  noiseStrength: 0.5
+  noiseFrequency: 10
+  particleSize: 0.15
+  sizeVariance: 0.35
+  maxCount: 14
+  burst: true
+  spreadAngle: 90
+  startRotationVariance: 180
+  rotationSpeedVariance: 360
+  shape:
+    type: CircleFill
+    radius: 0.15
+
+- type: particleEffect
+  id: RMCBreachingChargeBackPuff
+  sprites:
+  - sprite: _RMC14/Particles/smoke_64.rsi
+    state: smoke
+  startColor: "#B8B4ACFF"
+  endColor: "#B8B4ACFF"
+  alphaOverLifetime:
+    - time: 0
+      value: 0.0
+    - time: 0.1
+      value: 0.3
+    - time: 1
+      value: 0.0
+  sizeOverLifetime:
+    - time: 0
+      value: 1.0
+    - time: 1
+      value: 2.2
+  lifetime: 0.8
+  lifetimeVariance: 0.2
+  speed: 2.5
+  speedVariance: 1
+  drag: 4
+  noiseStrength: 0.4
+  noiseFrequency: 4
+  particleSize: 0.45
+  sizeVariance: 0.25
+  maxCount: 4
+  burst: true
+  spreadAngle: 120
+  startRotationVariance: 180
+  rotationSpeedVariance: 60
