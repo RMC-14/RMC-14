@@ -3432,3 +3432,14 @@
     state: toa_flame_ahi
   - type: PatronFigurine
     id: 58793637-841b-4a45-956e-ffa044f22be3
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronSebastianLivewireGalliard
+  name: Sebastian 'Livewire' Galliard figurine
+  description: "A Squad Leader with a questionable habit of becoming bugfood."
+  components:
+  - type: Sprite
+    state: sebastian_livewire_galliard
+  - type: PatronFigurine
+    id: fb7c1884-5dc9-424f-befe-2c22109f6471
