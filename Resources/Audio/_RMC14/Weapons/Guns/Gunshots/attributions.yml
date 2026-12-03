@@ -286,7 +286,7 @@
 - files: ["gun_silenced_alt_shot3.ogg"]
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13"
-  source: "https://github.c om/cmss13-devs/cmss13/blob/44751f0cc11332a5ba4f05ef91b2d72a0b08082b/sound/weapons/gun_silenced_alt_shot3.ogg"
+  source: "https://github.com/cmss13-devs/cmss13/blob/44751f0cc11332a5ba4f05ef91b2d72a0b08082b/sound/weapons/gun_silenced_alt_shot3.ogg"
 
 - files: ["gun_kp71.ogg", "gun_kp71_2.ogg"]
   license: "CC-BY-4.0"
