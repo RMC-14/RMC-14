@@ -37,8 +37,8 @@
         - type: RMCTrackable
         - type: TacticalMapIcon
           icon:
-            sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
-            state: rmc_commander
+            sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Paramarine.rsi
+            state: rmc_para_commander
           background:
             sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
             state: background_para
