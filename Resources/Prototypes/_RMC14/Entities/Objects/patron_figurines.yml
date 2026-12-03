@@ -3399,3 +3399,14 @@
     state: michael_carrots_sanchez
   - type: PatronFigurine
     id: dbc54e24-1325-4f6d-96a9-468a20114b11
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronVarrunBoogerKross
+  name: Varrun 'Booger' Kross figurine
+  description: ""
+  components:
+  - type: Sprite
+    state: varrun_booger_kross
+  - type: PatronFigurine
+    id: 8b54fc12-8e25-4e2a-a9ae-61469dd2338e
