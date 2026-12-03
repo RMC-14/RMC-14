@@ -274,7 +274,7 @@
     - [ RMCWeaponMar50LMG, RMCPouchMagazineMAR50 ]
     - [ RMCWeaponRifleM54CMK1, RMCPouchMagazineMK1 ]
     - [ RMCWeaponSMGFP9000, RMCPouchMagazineFP9000 ]
-    - [ RMCWeaponSMGType64, RMCPouchMagazineType64 ]
+    - [ RMCWeaponSMGPPZ64, RMCPouchMagazinePPZ64 ]
     - [ RMCWeaponRifleM20, RMCPouchMagazineM20 ]
     primaryWeaponChance: 1
 

@@ -17,7 +17,7 @@
   - type: Gun
     shotsPerBurst: 3
     soundGunshot:
-      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_type64.ogg
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_PPZ64.ogg
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto

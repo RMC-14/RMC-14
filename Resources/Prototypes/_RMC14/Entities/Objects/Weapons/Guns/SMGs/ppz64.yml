@@ -1,24 +1,24 @@
 ﻿- type: entity
   parent: CMBaseWeaponSMG
-  name: Type 64 submachine gun
-  id: RMCWeaponSMGType64
-  description: The standard submachinegun of the SPP, sporting an unusual 64 round helical magazine, it has a high fire-rate, but is unusually accurate. This one is bulky and unergonomic, denoting it as civilian use or as an export model.
+  name: PPZ-64 submachine gun
+  id: RMCWeaponSMGPPZ64
+  description: The standard submachinegun of the SPP, sporting an unusual 64 round helical magazine. Despite having a high fire of rate, it is unusually accurate.
   components:
   - type: GunDamageModifier
     multiplier: 1.15
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/SMGs/type64.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/SMGs/PPZ64.rsi
     layers:
     - state: base
       map: [ "enum.GunVisualLayers.Base" ]
     - state: mag-0
       map: [ "enum.GunVisualLayers.Mag" ]
   - type: Clothing
-    sprite: _RMC14/Objects/Weapons/Guns/SMGs/type64.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/SMGs/PPZ64.rsi
   - type: Gun
     shotsPerBurst: 3
     soundGunshot:
-      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_type64.ogg
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_PPZ64.ogg
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
@@ -49,14 +49,14 @@
     slots:
       gun_magazine:
         name: Magazine
-        startingItem: RMCMagazineSMGType64
+        startingItem: RMCMagazineSMGPPZ64
         insertSound: /Audio/_RMC14/Weapons/Guns/Reload/smg_reload.ogg
         ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/smg_unload.ogg
         priority: 2
         whitelist:
           tags:
-          - RMCMagazineSMGType64
-          - RMCMagazineSMGType64Rubber
+          - RMCMagazineSMGPPZ64
+          - RMCMagazineSMGPPZ64Rubber
   - type: AttachableHolder
     slots:
       rmc-aslot-barrel:
@@ -92,28 +92,28 @@
   - type: Tag
     tags:
     - RMCWeaponSMG
-    - RMCWeaponSMGType64
+    - RMCWeaponSMGPPZ64
   - type: RMCLoreExaminable
-    content: rmc-lore-examinable-type-64-submachine-gun
+    content: rmc-lore-examinable-ppz-64-submachine-gun
 
 - type: entity
   parent: CMMagazineRifleBase
-  id: RMCMagazineSMGType64
-  name: "Type 64 magazine (7.62x19mm)"
+  id: RMCMagazineSMGPPZ64
+  name: "PPZ-64 magazine (7.62x19mm)"
   components:
   - type: Tag
     tags:
     - CMMagazineSmg
-    - RMCMagazineSMGType64
+    - RMCMagazineSMGPPZ64
   - type: BallisticAmmoProvider
     mayTransfer: True
     whitelist:
       tags:
-      - RMCCartridgeType64
-    proto: RMCCartridgeType64
+      - RMCCartridgePPZ64
+    proto: RMCCartridgePPZ64
     capacity: 64
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/type64.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/PPZ64.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -129,22 +129,22 @@
     size: Small
 
 - type: entity
-  parent: RMCMagazineSMGType64
-  id: RMCMagazineSMGType64Rubber
-  name: "Type 64 rubber magazine (7.62x19mm)"
+  parent: RMCMagazineSMGPPZ64
+  id: RMCMagazineSMGPPZ64Rubber
+  name: "PPZ-64 rubber magazine (7.62x19mm)"
   components:
   - type: Tag
     tags:
     - CMMagazineSmg
-    - RMCMagazineSMGType64Rubber
+    - RMCMagazineSMGPPZ64Rubber
   - type: BallisticAmmoProvider
     mayTransfer: True
     whitelist:
       tags:
-      - RMCCartridgeType64Rubber
-    proto: RMCCartridgeType64Rubber
+      - RMCCartridgePPZ64Rubber
+    proto: RMCCartridgePPZ64Rubber
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/type64.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/PPZ64.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -155,31 +155,31 @@
 
 - type: entity
   parent: CMCartridgeSMGBase
-  id: RMCCartridgeType64
+  id: RMCCartridgePPZ64
   name: cartridge (7.62x19mm)
   components:
   - type: Tag
     tags:
     - Cartridge
-    - RMCCartridgeType64
+    - RMCCartridgePPZ64
   - type: CartridgeAmmo
-    proto: RMCBulletType64
+    proto: RMCBulletPPZ64
 
 - type: entity
   parent: CMCartridgeSMGBase
-  id: RMCCartridgeType64Rubber
+  id: RMCCartridgePPZ64Rubber
   name: cartridge (7.62x19mm)
   components:
   - type: Tag
     tags:
     - Cartridge
-    - RMCCartridgeType64Rubber
+    - RMCCartridgePPZ64Rubber
   - type: CartridgeAmmo
-    proto: RMCBulletType64Rubber
+    proto: RMCBulletPPZ64Rubber
 
 - type: entity
   parent: RMCBaseBullet
-  id: RMCBulletType64
+  id: RMCBulletPPZ64
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -203,20 +203,20 @@
 
 - type: entity
   parent: Bullet10x20mmRubber
-  id: RMCBulletType64Rubber
+  id: RMCBulletPPZ64Rubber
   categories: [ HideSpawnMenu ]
 
 - type: Tag
-  id: RMCWeaponSMGType64
+  id: RMCWeaponSMGPPZ64
 
 - type: Tag
-  id: RMCMagazineSMGType64
+  id: RMCMagazineSMGPPZ64
 
 - type: Tag
-  id: RMCMagazineSMGType64Rubber
+  id: RMCMagazineSMGPPZ64Rubber
 
 - type: Tag
-  id: RMCCartridgeType64
+  id: RMCCartridgePPZ64
 
 - type: Tag
-  id: RMCCartridgeType64Rubber
+  id: RMCCartridgePPZ64Rubber
