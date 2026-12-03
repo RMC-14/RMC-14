@@ -120,6 +120,9 @@
     clues: 8
     category: rmc-intel-retrieve
   - type: IntelSerial
+  - type: Tag
+    tags:
+    - RMCIntelItem
   - type: GuideHelp
     guides:
     - RMCIntel
@@ -159,6 +162,10 @@
   components:
   - type: IntelClues
     clue: rmc-intel-clue-experimental-device
+  - type: Tag # Requires since both parents have tags
+    tags:
+    - DiscreteHealthAnalyzer
+    - RMCIntelItem
 
 - type: entity
   parent: RMCIntelRetrieveDeviceBase
@@ -179,6 +186,9 @@
   name: tech tree console
   description: A console used to make tech purchases.
   components:
+  - type: Physics
+    bodyType: Static
+    canCollide: true
   - type: Sprite
     sprite: _RMC14/Structures/Machines/computer.rsi
     layers:
@@ -272,6 +282,28 @@
   - type: IntelDataTerminalCandidate
 
 - type: entity
+  parent: RMCCommunicationsConsoleBase
+  id: RMCComputerIntelDatabase
+  name: intel database computer
+  description: A UNMC intel computer used for consulting the current intel database.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/computer.rsi
+    state: terminal1_old
+    layers: []
+  - type: ActivatableUI
+    key: enum.ViewIntelObjectivesUI.Key
+  - type: UserInterface
+    interfaces:
+      enum.ViewIntelObjectivesUI.Key:
+        type: ViewIntelObjectivesBui
+  - type: ViewIntelObjectives
+  - type: ActivatableUIBlacklist
+    blacklist:
+      components:
+      - Xeno
+
+- type: entity
   id: RMCIntelTechTree
   name: intel tech tree
   categories: [ HideSpawnMenu ]
@@ -351,7 +383,7 @@
           repurchasable: true
           events:
           - !type:TechLogisticsDeliveryEvent
-            object: RMCOrbitalCannonWarheadExplosive
+            object: RMCCrateOBHE
           - !type:TechAnnounceEvent
             author: rmc-intel-tech-announcement-special-assets-author
             message: rmc-intel-tech-announcement-ob-he
@@ -365,7 +397,7 @@
           repurchasable: true
           events:
           - !type:TechLogisticsDeliveryEvent
-            object: RMCOrbitalCannonWarheadIncendiary
+            object: RMCCrateOBIncendiary
           - !type:TechAnnounceEvent
             author: rmc-intel-tech-announcement-special-assets-author
             message: rmc-intel-tech-announcement-ob-incendiary
@@ -379,7 +411,7 @@
           repurchasable: true
           events:
           - !type:TechLogisticsDeliveryEvent
-            object: RMCOrbitalCannonWarheadCluster
+            object: RMCCrateOBCluster
           - !type:TechAnnounceEvent
             author: rmc-intel-tech-announcement-special-assets-author
             message: rmc-intel-tech-announcement-ob-cluster

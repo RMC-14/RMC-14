@@ -1,4 +1,4 @@
-﻿- type: job
+- type: job
   parent: CMJobBase
   id: RMCSPPEngineer
   name: rmc-job-name-spp-engineer
@@ -9,6 +9,7 @@
   startingGear: RMCGearSPPEngineer
   icon: "RMCJobIconSPPEngineer"
   joinNotifyCrew: false
+  access: [ CMAccessERT ]
   accessGroups:
   - Colonist
   - CombatTech
@@ -106,7 +107,7 @@
     head: ArmorHelmetSPPEngineer
     ears: RMCHeadsetSPPEngineer
     eyes: RMCWeldingGoggles
-    mask: CMMaskGas
+    mask: RMCMaskGasSPP
     jumpsuit: CMJumpsuitSPPEngi
     outerClothing: RMCArmorSPPRifleman
     gloves: RMCHandsVeteranInsulated

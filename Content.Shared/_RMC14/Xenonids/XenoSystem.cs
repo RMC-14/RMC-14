@@ -3,6 +3,7 @@ using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Commendations;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Entrenching;
+using Content.Shared._RMC14.Hands;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Medical.Scanner;
 using Content.Shared._RMC14.Mentor.ImaginaryFriend;
@@ -12,6 +13,8 @@ using Content.Shared._RMC14.Tackle;
 using Content.Shared._RMC14.Telephone;
 using Content.Shared._RMC14.Vendors;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Weapons.Ranged;
+using Content.Shared._RMC14.Xenonids.Banish;
 using Content.Shared._RMC14.Xenonids.Construction.Nest;
 using Content.Shared._RMC14.Xenonids.Devour;
 using Content.Shared._RMC14.Xenonids.Egg;
@@ -37,6 +40,7 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DragDrop;
 using Content.Shared.FixedPoint;
+using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Lathe;
@@ -45,6 +49,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Popups;
 using Content.Shared.Radio;
 using Content.Shared.Standing;
 using Content.Shared.StatusEffect;
@@ -81,6 +86,7 @@ public sealed partial class XenoSystem : EntitySystem
     [Dependency] private readonly XenoRestSystem _rest = default!;
     [Dependency] private readonly SharedRMCDamageableSystem _rmcDamageable = default!;
     [Dependency] private readonly SharedRMCFlammableSystem _rmcFlammable = default!;
+    [Dependency] private readonly RMCHandsSystem _rmcHands = default!;
     [Dependency] private readonly RMCPlanetSystem _rmcPlanet = default!;
     [Dependency] private readonly StandingStateSystem _standing = default!;
     [Dependency] private readonly StatusEffectsSystem _status = default!;
@@ -90,6 +96,7 @@ public sealed partial class XenoSystem : EntitySystem
     [Dependency] private readonly WeldableSystem _weldable = default!;
     [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private readonly SharedXenoWeedsSystem _weeds = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
 
     private static readonly ProtoId<DamageTypePrototype> HeatDamage = "Heat";
 
@@ -131,6 +138,7 @@ public sealed partial class XenoSystem : EntitySystem
         SubscribeLocalEvent<XenoComponent, HealthScannerAttemptTargetEvent>(OnXenoHealthScannerAttemptTarget);
         SubscribeLocalEvent<XenoComponent, GetDefaultRadioChannelEvent>(OnXenoGetDefaultRadioChannel);
         SubscribeLocalEvent<XenoComponent, CheckMeleeTargetEvent>(OnXenoCheckMeleeTarget);
+        SubscribeLocalEvent<XenoComponent, CheckGunTargetEvent>(OnXenoCheckGunTarget);
         SubscribeLocalEvent<XenoComponent, AttackAttemptEvent>(OnXenoAttackAttempt);
         SubscribeLocalEvent<XenoComponent, MeleeAttackAttemptEvent>(OnXenoMeleeAttackAttempt);
         SubscribeLocalEvent<XenoComponent, XenoHealAttemptEvent>(OnHealAttempt);
@@ -150,6 +158,7 @@ public sealed partial class XenoSystem : EntitySystem
         SubscribeLocalEvent<XenoComponent, DisarmedEvent>(OnDisarmed, before: new[] { typeof(SharedHandsSystem) });
         SubscribeLocalEvent<XenoComponent, BeingGibbedEvent>(OnBeingGibbed);
         SubscribeLocalEvent<XenoComponent, PlayerDetachedEvent>(OnXenoPlayerDetached);
+        SubscribeLocalEvent<XenoComponent, DropAttemptEvent>(OnXenoDropAttempt);
 
         SubscribeLocalEvent<XenoRegenComponent, MapInitEvent>(OnXenoRegenMapInit, before: [typeof(SharedXenoPheromonesSystem)]);
         SubscribeLocalEvent<XenoRegenComponent, DamageStateCritBeforeDamageEvent>(OnXenoRegenBeforeCritDamage, before: [typeof(SharedXenoPheromonesSystem)]);
@@ -189,6 +198,9 @@ public sealed partial class XenoSystem : EntitySystem
 
         _eye.RefreshVisibilityMask(xeno.Owner);
         Dirty(xeno);
+
+        var ev = new XenoComponentChangedEvent(xeno);
+        RaiseLocalEvent(ref ev);
     }
 
     private void OnXenoGetAdditionalAccess(Entity<XenoComponent> xeno, ref GetAccessTagsEvent args)
@@ -255,7 +267,29 @@ public sealed partial class XenoSystem : EntitySystem
         if (args.Defer)
             return;
 
-        // Xenos prefer to attack or tackle non-allies.
+        // Xenos prefer not to attack or tackle allies.
+        if (_hive.FromSameHiveOrAlly(xeno.Owner, args.Target))
+        {
+            args.Defer = true;
+        }
+    }
+
+    // Oh god who taught xenos how to shoot guns?!
+    private void OnXenoCheckGunTarget(Entity<XenoComponent> xeno, ref CheckGunTargetEvent args)
+    {
+        if (args.Skip)
+            return;
+
+        // Xenos can never shoot themselves
+        if (xeno.Owner == args.Target)
+        {
+            args.Skip = true;
+        }
+
+        if (args.Defer)
+            return;
+
+        // Xenos prefer not to shoot allies
         if (_hive.FromSameHiveOrAlly(xeno.Owner, args.Target))
         {
             args.Defer = true;
@@ -271,7 +305,7 @@ public sealed partial class XenoSystem : EntitySystem
         if ((_xenoFriendlyQuery.HasComp(target) && _hive.FromSameHive(xeno.Owner, target)) ||
             _mobState.IsDead(target))
         {
-            if (!args.Disarm)
+            if (!args.Disarm && !_rmcHands.CanDropHeldOnDeadAttacked(target, xeno))
                 args.Cancel();
 
             return;
@@ -489,6 +523,20 @@ public sealed partial class XenoSystem : EntitySystem
         _hive.RecordGib(hive.Value, gibbed);
     }
 
+    private void OnXenoDropAttempt(Entity<XenoComponent> xeno, ref DropAttemptEvent args)
+    {
+        if (!_hands.TryGetActiveItem(xeno.Owner, out var held))
+            return;
+
+        if (!HasComp<XenoParasiteComponent>(held) ||
+            !TryComp<ParasiteDropCooldownComponent>(xeno, out var cooldown) ||
+            cooldown.NextDropTime < _timing.CurTime)
+            return;
+
+        _popup.PopupClient(Loc.GetString("rmc-xeno-parasite-drop-cooldown"), xeno, PopupType.SmallCaution);
+        args.Cancel();
+    }
+
     private FixedPoint2 GetWeedsHealAmount(Entity<XenoRegenComponent> xeno)
     {
         if (!_mobThresholdsQuery.TryComp(xeno, out var thresholds) ||
@@ -550,6 +598,13 @@ public sealed partial class XenoSystem : EntitySystem
         // hiveless xenos can attack eachother
         if (_hive.FromSameHive(xeno, target))
             return false;
+
+        // banished xenos can't harm the hive they were banished from, the hive can still harm them
+        if (TryComp(xeno, out XenoBanishComponent? banish) &&
+            _hive.IsMember(target, banish.OriginalHive))
+        {
+            return false;
+        }
 
         if (_mobState.IsDead(target))
             return false;

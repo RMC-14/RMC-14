@@ -1,0 +1,287 @@
+- type: entity
+  id: RMCERTCallXenos
+  name: "Xenonid Response"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCERTCall
+    organization: rmc-ert-organization-xenos
+    npcFactions: [ Xeno ]
+    category: rmc-ert-category-hostile
+    enabled: true
+    adminSelectable: true
+    adminButtonLabel: rmc-ert-admin-button-xenos
+    randomWeight: 5
+    allowedSources: [ Console, Admin ]
+    # TODO RMC14 replace with a dedicated xeno hostile shuttle/marker flow once ported.
+    shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_response_shuttle.yml
+    shuttleSpawner: RMCSpawnerERTShuttle
+    shuttleSpawnMarker: RMCERTShuttleStartPadHostile
+    autoLaunch: true
+    shuttleTravelTime: 40s
+    landingTags: [ mainship ]
+    shuttleCargoCount: 1
+    shuttleCargo:
+    - XenoHiveWeedsSourceERTMainHive
+    roles:
+    - id: ravager
+      name: rmc-ert-role-xeno-ravager
+      ghostRoleEntityPool:
+      - entity: RMCXenoRavagerERTMainHive
+        weight: 100
+      min: 1
+      max: 1
+      leader: true
+      roleTags: [ leader, xeno ]
+      seatTags: [ troop ]
+      priority: 100
+    - id: filler
+      name: rmc-ert-role-xeno-filler
+      ghostRoleEntityPool:
+      - entity: RMCXenoDroneERTMainHive
+        weight: 1
+      - entity: RMCXenoSpitterERTMainHive
+        weight: 1
+      - entity: RMCXenoLurkerERTMainHive
+        weight: 1
+      min: 2
+      max: 6
+      roleTags: [ xeno ]
+      seatTags: [ troop ]
+    announcements:
+      arrival:
+        title: rmc-ert-announcement-title-intercepted-transmission
+        message: rmc-ert-announcement-xenos-arrival
+    requirements:
+      cooldown: 10m
+      recruitmentDuration: 1m
+      maxCallsPerRound: 1
+      minRequiredSlots: 3
+      maxSlots: 7
+
+- type: entity
+  id: RMCERTCallFeralXenos
+  name: "Feral Xenonid Response"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCERTCall
+    organization: rmc-ert-organization-xenos
+    npcFactions: [ Xeno ]
+    category: rmc-ert-category-hostile
+    enabled: true
+    adminSelectable: true
+    adminButtonLabel: rmc-ert-admin-button-feral-xenos
+    randomWeight: 5
+    allowedSources: [ Console, Admin ]
+    # TODO RMC14 replace with a dedicated feral xeno marker/hive flow once ported.
+    shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_response_shuttle.yml
+    shuttleSpawner: RMCSpawnerERTShuttle
+    shuttleSpawnMarker: RMCERTShuttleStartPadHostile
+    autoLaunch: true
+    shuttleTravelTime: 40s
+    landingTags: [ mainship ]
+    shuttleCargoCount: 1
+    shuttleCargo:
+    - XenoHiveWeedsSourceERTFeralHive
+    roles:
+    - id: leader
+      name: rmc-ert-role-xeno-leader
+      ghostRoleEntityPool:
+      - entity: RMCXenoRavagerERTMainHive
+        weight: 1
+      - entity: RMCXenoPraetorianERTFeralHive
+        weight: 1
+      - entity: RMCXenoCrusherERTFeralHive
+        weight: 1
+      - entity: RMCXenoDespoilerERTFeralHive
+        weight: 1
+      min: 1
+      max: 1
+      leader: true
+      roleTags: [ leader, xeno ]
+      seatTags: [ troop ]
+      priority: 100
+    - id: support
+      name: rmc-ert-role-xeno-support
+      ghostRoleEntityPool:
+      - entity: RMCXenoDroneERTFeralHive
+        weight: 1
+      - entity: RMCXenoHivelordERTFeralHive
+        weight: 1
+      min: 0
+      max: 2
+      required: false
+      roleTags: [ support, xeno ]
+      seatTags: [ troop ]
+    - id: combat
+      name: rmc-ert-role-xeno-combat
+      ghostRoleEntityPool:
+      - entity: RMCXenoWarriorERTFeralHive
+        weight: 1
+      - entity: RMCXenoLurkerERTFeralHive
+        weight: 1
+      - entity: RMCXenoSpitterERTFeralHive
+        weight: 1
+      min: 0
+      max: 3
+      required: false
+      roleTags: [ rifleman, xeno ]
+      seatTags: [ troop ]
+    - id: filler
+      name: rmc-ert-role-xeno-feral-filler
+      ghostRoleEntityPool:
+      - entity: RMCXenoDroneERTFeralHive
+        weight: 1
+      - entity: RMCXenoRunnerERTFeralHive
+        weight: 1
+      - entity: RMCXenoDefenderERTFeralHive
+        weight: 1
+      min: 0
+      max: 7
+      required: false
+      roleTags: [ xeno ]
+      seatTags: [ troop ]
+    announcements:
+      arrival:
+        title: rmc-ert-announcement-title-intercepted-transmission
+        message: rmc-ert-announcement-feral-xenos-arrival
+    requirements:
+      cooldown: 10m
+      recruitmentDuration: 1m
+      maxCallsPerRound: 1
+      minRequiredSlots: 1
+      maxSlots: 8
+
+# Ent protos
+# Main Hive
+- type: entity
+  id: RMCAutoAssignMainHive
+  abstract: true
+  components:
+  - type: AutoAssignHive
+  - type: XenoHidden
+
+- type: entity
+  parent: [ CMXenoRavager, RMCAutoAssignMainHive ]
+  id: RMCXenoRavagerERTMainHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ CMXenoDrone, RMCAutoAssignMainHive ]
+  id: RMCXenoDroneERTMainHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ CMXenoSpitter, RMCAutoAssignMainHive ]
+  id: RMCXenoSpitterERTMainHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ CMXenoLurker, RMCAutoAssignMainHive ]
+  id: RMCXenoLurkerERTMainHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ XenoHiveWeedsSource, RMCAutoAssignMainHive ]
+  id: XenoHiveWeedsSourceERTMainHive
+  categories: [ HideSpawnMenu ]
+
+# Feral Hive
+- type: entity
+  id: RMCAutoAssignFeralHive
+  abstract: true
+  components:
+  - type: Sprite
+    color: "#828296"
+  - type: AutoAssignHive
+    hive: feral hive
+    createIfMissing: true
+  - type: XenoHidden
+  - type: TacticalMapUser
+    liveUpdate: true
+  - type: RemoveComponents
+    components:
+    - type: XenoEvolution
+    - type: XenoDevolve
+# TODO RMC14 - allow evo when seperate hive stuff is real along with their other stats
+
+- type: entity # This isn't parity but helps the leader-ness
+  id: RMCERTFeralHiveLeader
+  abstract: true
+  components:
+  - type: HiveLeader
+  - type: TacticalMapUser
+    liveUpdate: true
+    canDraw: true
+
+## Leaders
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, RMCERTFeralHiveLeader, CMXenoRavager ]
+  id: RMCXenoRavagerERTFeralHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, RMCERTFeralHiveLeader, CMXenoPraetorian ]
+  id: RMCXenoPraetorianERTFeralHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, RMCERTFeralHiveLeader, RMCXenoCrusher ]
+  id: RMCXenoCrusherERTFeralHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, RMCERTFeralHiveLeader, RMCXenoDespoiler ]
+  id: RMCXenoDespoilerERTFeralHive
+  categories: [ HideSpawnMenu ]
+
+## Support
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, CMXenoDrone ]
+  id: RMCXenoDroneERTFeralHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, CMXenoHivelord ]
+  id: RMCXenoHivelordERTFeralHive
+  categories: [ HideSpawnMenu ]
+
+## Combat
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, CMXenoWarrior ]
+  id: RMCXenoWarriorERTFeralHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, CMXenoLurker ]
+  id: RMCXenoLurkerERTFeralHive
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTurnInvisible
+    baseColor: "#828296"
+
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, CMXenoSpitter ]
+  id: RMCXenoSpitterERTFeralHive
+  categories: [ HideSpawnMenu ]
+
+## Filler
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, CMXenoRunner ]
+  id: RMCXenoRunnerERTFeralHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ RMCAutoAssignFeralHive, CMXenoDefender ]
+  id: RMCXenoDefenderERTFeralHive
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: XenoHiveWeedsSource
+  id: XenoHiveWeedsSourceERTFeralHive
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: AutoAssignHive
+    hive: feral hive
+    createIfMissing: true
+
+

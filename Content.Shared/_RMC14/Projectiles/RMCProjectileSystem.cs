@@ -146,34 +146,15 @@ public sealed class RMCProjectileSystem : EntitySystem
             if (projectile.Comp.ForceHit || projectile.Comp.ShotFrom == null)
                 return;
 
-            if (!TryComp(projectile.Owner, out ProjectileComponent? projectileComponent))
+            if (!HasComp<ProjectileComponent>(projectile.Owner))
                 return;
 
             if (!TryComp(args.OtherEntity, out EvasionComponent? evasionComponent))
                 return;
 
-            var accuracy = projectile.Comp.Accuracy;
             var targetCoords = _transform.GetMoverCoordinates(args.OtherEntity);
             var distance = (targetCoords.Position - projectile.Comp.ShotFrom.Value.Position).Length();
-
-            foreach (var threshold in projectile.Comp.Thresholds)
-            {
-                var pastRange = distance - threshold.Range;
-
-                if (threshold.Buildup)
-                {
-                    if (pastRange >= 0)
-                        continue;
-
-                    accuracy += threshold.Falloff * pastRange;
-                    continue;
-                }
-
-                if (pastRange <= 0)
-                    continue;
-
-                accuracy -= threshold.Falloff * pastRange;
-            }
+            var accuracy = ApplyAccuracyFalloff(projectile.Comp, distance);
 
             if (!_examine.InRangeUnOccluded(_transform.ToMapCoordinates(projectile.Comp.ShotFrom.Value), _transform.ToMapCoordinates(targetCoords), distance, null))
                 accuracy += (int)AccuracyModifiers.TargetOccluded;
@@ -187,7 +168,8 @@ public sealed class RMCProjectileSystem : EntitySystem
 
             var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(args.OtherEntity).Id).NextFloat(0f, 100f);
 
-            if (accuracy >= random)
+            var withinMinimumRange = projectile.Comp.MinimumRange > 0 && distance < projectile.Comp.MinimumRange;
+            if (!withinMinimumRange && accuracy >= random)
                 return;
         }
 
@@ -195,6 +177,37 @@ public sealed class RMCProjectileSystem : EntitySystem
 
         projectile.Comp.Dodged.Add(netOther);
         Dirty(projectile);
+    }
+
+    private FixedPoint2 ApplyAccuracyFalloff(RMCProjectileAccuracyComponent comp, float distance)
+    {
+        var accuracy = comp.Accuracy;
+        foreach (var threshold in comp.Thresholds)
+        {
+            var pastRange = distance - threshold.Range;
+
+            if (threshold.Buildup)
+            {
+                if (pastRange >= 0)
+                    continue;
+
+                accuracy += threshold.Falloff * pastRange;
+                continue;
+            }
+
+            if (pastRange <= 0)
+                continue;
+
+            accuracy -= threshold.Falloff * pastRange;
+        }
+
+        return accuracy;
+    }
+
+    public FixedPoint2 GetEffectiveAccuracy(Entity<RMCProjectileAccuracyComponent> projectile, float distance)
+    {
+        var accuracy = ApplyAccuracyFalloff(projectile.Comp, distance);
+        return accuracy > projectile.Comp.MinAccuracy ? accuracy : projectile.Comp.MinAccuracy;
     }
 
     private bool IsProjectileTargetFriendly(EntityUid projectile, EntityUid target)
@@ -309,6 +322,9 @@ public sealed class RMCProjectileSystem : EntitySystem
     {
         if (ent.Comp.Delete)
         {
+            var ev = new BeforeProjectileMaxRangeDeleteEvent();
+            RaiseLocalEvent(ent, ref ev);
+
             if (_net.IsServer || IsClientSide(ent))
                 QueueDel(ent);
         }
@@ -368,3 +384,6 @@ public sealed class RMCProjectileSystem : EntitySystem
 
 [ByRefEvent]
 public record struct ProjectileShotEvent(EntityUid? Shooter, bool Predicted = true);
+
+[ByRefEvent]
+public record struct BeforeProjectileMaxRangeDeleteEvent();

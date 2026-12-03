@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Xenonids.Damage;
 using Content.Shared.Damage;
 using Content.Shared.Explosion;
@@ -24,6 +25,7 @@ public sealed class VanguardShieldSystem : EntitySystem
         SubscribeLocalEvent<VanguardShieldComponent, XenoShieldHitEvent>(OnVanguardShieldHit);
         SubscribeLocalEvent<VanguardShieldComponent, GetExplosionResistanceEvent>(OnVanguardShieldGetResistance);
         SubscribeLocalEvent<VanguardShieldComponent, RemovedShieldEvent>(OnVanguardShieldRemoved);
+        SubscribeLocalEvent<VanguardShieldComponent, CMGetArmorEvent>(OnVanguardShieldGetArmor);
     }
 
     private void OnVanguardShieldInit(Entity<VanguardShieldComponent> xeno, ref MapInitEvent args)
@@ -70,7 +72,7 @@ public sealed class VanguardShieldSystem : EntitySystem
 
         var explosionResist = xeno.Comp.ExplosionResistance;
 
-        var resist = (float)Math.Pow(1.1, explosionResist / 5.0); // From armor calcualtion
+        var resist = (float)Math.Pow(1.1, explosionResist / 10.0); // From armor calcualtion
         args.DamageCoefficient /= resist;
     }
 
@@ -111,6 +113,17 @@ public sealed class VanguardShieldSystem : EntitySystem
 
             Dirty(uid, shield);
         }
+    }
+
+    private void OnVanguardShieldGetArmor(Entity<VanguardShieldComponent> xeno, ref CMGetArmorEvent args)
+    {
+        if (!TryComp<XenoShieldComponent>(xeno, out var shieldComp) || !_shield.TryGetShield((xeno, shieldComp), XenoShieldSystem.ShieldType.Vanguard, out var shield))
+            return;
+
+        if (shield.ShieldAmount <= 0)
+            return;
+
+        args.ExplosionArmor += xeno.Comp.ExplosionResistance;
     }
 
     //Returns whether something applies for the shield buff (for cleave)

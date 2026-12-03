@@ -131,6 +131,7 @@ public sealed class MindSystem : SharedMindSystem
         // EnsureComp instead of AddComp to deal with deferred deletions.
         var comp = EnsureComp<VisitingMindComponent>(entity);
         comp.MindId = mindId;
+        RaiseLocalEvent(entity, new MindVisitedMessage(mindId), true); // RMC14
 
         // Do this AFTER the entity changes above as this will fire off a player-detached event
         // which will run ghosting twice.
@@ -207,14 +208,23 @@ public sealed class MindSystem : SharedMindSystem
             // If people want to create a ghost, that should be done explicitly via some TransferToGhost() method, not
             // not implicitly via optional arguments.
 
-            var position = Deleted(mind.OwnedEntity)
-                ? _transform.ToMapCoordinates(_gameTicker.GetObserverSpawnPoint())
-                : _transform.GetMapCoordinates(mind.OwnedEntity.Value);
+            // RMC
+            // var position = Deleted(mind.OwnedEntity)
+            //     ? _transform.ToMapCoordinates(_gameTicker.GetObserverSpawnPoint())
+            //     : _transform.GetMapCoordinates(mind.OwnedEntity.Value);
+            //
+            // entity = Spawn(GameTicker.ObserverPrototypeName, position);
+            // component = EnsureComp<MindContainerComponent>(entity.Value);
+            // var ghostComponent = Comp<GhostComponent>(entity.Value);
+            // _ghosts.SetCanReturnToBody((entity.Value, ghostComponent), false);
+            var appearanceSource = mind.OwnedEntity;
+            var position = Deleted(appearanceSource)
+                ? _gameTicker.GetObserverSpawnPoint()
+                : Transform(appearanceSource!.Value).Coordinates;
 
-            entity = Spawn(GameTicker.ObserverPrototypeName, position);
-            component = EnsureComp<MindContainerComponent>(entity.Value);
-            var ghostComponent = Comp<GhostComponent>(entity.Value);
-            _ghosts.SetCanReturnToBody((entity.Value, ghostComponent), false);
+            _ghosts.SpawnGhost((mindId, mind), position, false, appearanceSource);
+            return;
+            // RMC
         }
 
         var oldEntity = mind.OwnedEntity;
