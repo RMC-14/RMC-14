@@ -21,7 +21,6 @@ public sealed class BreachingHammerSystem : EntitySystem
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
 
     public override void Initialize()
     {
@@ -33,21 +32,25 @@ public sealed class BreachingHammerSystem : EntitySystem
 
     private void Breaching(Entity<BreachingHammerComponent> hammer, ref AfterInteractEvent args)
     {
+        // Basic null, reach, handled, and indestructible check
         if (args.Target is not { } target ||
             !args.CanReach ||
-            args.Handled)
-                return;
+            args.Handled ||
+            !TryComp<DestructibleComponent>(target, out _))
+        {
+            return;
+        }
 
-        // Checks to make sure wall is not indestructible, reaches wall, and has not been handled yet
+        // Only these theses can be breached + Walls
         if (MetaData(target).EntityPrototype?.ID == "CMGirder" ||
             MetaData(target).EntityPrototype?.ID == "CMGirderReinforced" ||
             _tags.HasTag(target, WallTag))
         {
             args.Handled = true;
 
-            // Popup for starting to breach wall
             _popup.PopupEntity(Loc.GetString("breaching-hammer-start", ("target", target)), target);
 
+            // Decider for doAfter time
             var girder = TryComp<ConstructionComponent>(target, out var constructionWallGirder) && constructionWallGirder.Node == "girder";
             var reinforced = TryComp<ConstructionComponent>(target, out var constructionWallReinforced) && constructionWallReinforced.Node == "reinforcedWall";
             var doAfterTime = girder ? hammer.Comp.GirderDoAfterTime : (reinforced ? hammer.Comp.ReinforcedDoAfterTime : hammer.Comp.WallDoAfterTime);
@@ -76,6 +79,8 @@ public sealed class BreachingHammerSystem : EntitySystem
         args.Handled = true;
 
         var targetTransform = Transform(target);
+
+        // decider what is replaced
         var girder = TryComp<ConstructionComponent>(target, out var constructionWallGirder) && constructionWallGirder.Node == "girder";
         var reinforced = TryComp<ConstructionComponent>(target, out var constructionWallReinforced) && constructionWallReinforced.Node == "reinforcedWall";
 
