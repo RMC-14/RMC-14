@@ -3393,7 +3393,7 @@
   parent: RMCBaseFigurinePatron
   id: RMCFigurinePatronMichaelCarrotsSanchez
   name: Michael 'Carrots' Sanchez figurine
-  description: ""
+  description: "A very orange Bravo FTL. He seems to be screaming about something, probably the cades."
   components:
   - type: Sprite
     state: michael_carrots_sanchez
@@ -3404,7 +3404,7 @@
   parent: RMCBaseFigurinePatron
   id: RMCFigurinePatronVarrunBoogerKross
   name: Varrun 'Booger' Kross figurine
-  description: ""
+  description: "He's green for an amazing reason!"
   components:
   - type: Sprite
     state: varrun_booger_kross
