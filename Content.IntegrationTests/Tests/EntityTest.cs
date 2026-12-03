@@ -307,7 +307,7 @@ namespace Content.IntegrationTests.Tests
                 "AmbientSound",
                 "HiveKingCocoon",
                 "AutoAssignHive", // May spawn a hive
-                "XenoDespoilerAcidBarrageProjectile" // Spawns lingering acid
+                "XenoDespoilerAcidBarrageProjectile", // Spawns lingering acid
                 "RandomTimedDespawn"
                 // RMC14
             };
