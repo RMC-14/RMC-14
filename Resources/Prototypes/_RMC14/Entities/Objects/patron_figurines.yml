@@ -3465,3 +3465,14 @@
     state: susie_krestel
   - type: PatronFigurine
     id: 641386c8-39d5-42ac-abc5-3490e44fdbc3
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronAlexisQueenGreenholt
+  name: Alexis 'Queen' Greenholt figurine
+  description: "A small figurine of the Queen of Bravo. They say that the FOB is her kingdom and as long as she stands, the FOB will weather any attack... unless someone pulls out their laser designator."
+  components:
+  - type: Sprite
+    state: alexis_queen_greenholt
+  - type: PatronFigurine
+    id: e12250b2-96cf-4b61-8d96-99a5a80c9e0b
