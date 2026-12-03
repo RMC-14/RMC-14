@@ -113,7 +113,7 @@
     proto: RMCCartridgePPZ64
     capacity: 64
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/PPZ64.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/ppz64.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
@@ -144,7 +144,7 @@
       - RMCCartridgePPZ64Rubber
     proto: RMCCartridgePPZ64Rubber
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/PPZ64.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/ppz64.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
