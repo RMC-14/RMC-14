@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using Content.Client._RMC14.TacticalMap;
 using Content.Shared._RMC14.Overwatch;
 using Robust.Client.Audio;
 using Robust.Client.Graphics;
@@ -22,6 +23,7 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
     [Dependency] private readonly AudioSystem _audio = default!;
     [Dependency] private readonly IEyeManager _eye = default!;
     [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly TacticalMapSystem _tacticalMap = default!;
     [Dependency] private readonly IInputManager _input = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
@@ -41,7 +43,6 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
     {
         base.Initialize();
         SubscribeLocalEvent<OverwatchConsoleComponent, AfterAutoHandleStateEvent>(OnOverwatchAfterState);
-        SubscribeLocalEvent<OverwatchConsoleComponent, BoundUIClosedEvent>(OnBUIClosed);
 
         SubscribeLocalEvent<OverwatchCameraAdjustOffsetMsg>(OnCameraAdjustOffset);
         SubscribeLocalEvent<OverwatchRelayedSoundComponent, ComponentRemove>(OnRelayedRemove);
@@ -85,6 +86,7 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
     {
         try
         {
+            _tacticalMap.InvalidateViews();
             if (!TryComp(ent, out UserInterfaceComponent? ui))
                 return;
 
@@ -100,10 +102,14 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
         }
     }
 
-    private void OnBUIClosed(Entity<OverwatchConsoleComponent> ent, ref BoundUIClosedEvent args)
+    protected override void OnBUIClosed(Entity<OverwatchConsoleComponent> ent, ref BoundUIClosedEvent args)
     {
-        if (_player.LocalEntity is not { } local || _player.LocalSession is not { } session)
+        if (args.UiKey is not OverwatchConsoleUI.Key ||
+            _player.LocalEntity is not { } local || args.Actor != local ||
+            _player.LocalSession is not { } session)
+        {
             return;
+        }
 
         // Reset camera zoom/offset if pulled away from the overwatch console
         if (HasComp<BeingPulledComponent>(local))

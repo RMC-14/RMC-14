@@ -1,0 +1,56 @@
+- type: job
+  parent: RMCContractorLeader
+  id: RMCContractorCovertLeader
+  access: [ CMAccessERT ]
+  name: rmc-job-name-contractor-covert-leader
+  playTimeTracker: RMCJobContractorCovertLeader
+  startingGear: RMCGearContractorCovertLeader
+  spawnMenuRoleName: AEGIS Covert Contractor Team Leader
+
+- type: entity
+  parent: RMCRandomHumanoidContractorLeader
+  id: RMCRandomHumanoidContractorCovertLeader
+  name: covert contractor ghost role leader
+  suffix: Spawner, Player, Friendly, Covert
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertLeader
+
+- type: randomHumanoidSettings
+  parent: RMCContractorLeader
+  id: RMCContractorCovertLeader
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-covert-leader
+    job: RMCContractorCovertLeader
+
+- type: startingGear
+  parent: RMCGearContractorCovertBase
+  id: RMCGearContractorCovertLeader
+  equipment:
+    jumpsuit: RMCJumpsuitContractorWebbingGrenadeCovert
+    ears: RMCHeadsetDistressAEGISLeader
+    eyes: RMCGlassesMedicalHUDGlassesOld
+    pocket1: RMCPouchAutoinjectorFill
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    - RMCMotionDetectorCompact
+    - CMGrenadeSmoke
+    pocket2:
+    - CMMagazineRifleM54CMK1AP
+    - CMMagazineRifleM54CMK1AP
+    - CMMagazineRifleM54CMK1AP
+    - CMMagazineRifleM54CMK1AP
+    outerClothing:
+    - RMCLaserDesignator
+  inhand:
+  - RMCWeaponRifleM54CMK1Tactical
+
+- type: playTimeTracker
+  id: RMCJobContractorCovertLeader

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Fireman;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Tackle;
@@ -16,6 +17,7 @@ using Content.Shared.Interaction.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.MouseRotator;
 using Content.Shared.Movement.Components;
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Movement.Pulling.Systems;
@@ -26,10 +28,15 @@ using Content.Shared.Stunnable;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Whitelist;
+using Robust.Shared.Configuration;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Content.Shared._RMC14.Xenonids.Evolution;
+using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.HiveLeader;
+using Content.Shared.Pulling.Events;
 
 namespace Content.Shared._RMC14.Pulling;
 
@@ -37,6 +44,7 @@ public sealed class RMCPullingSystem : EntitySystem
 {
     [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly SharedMeleeWeaponSystem _melee = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
@@ -51,6 +59,7 @@ public sealed class RMCPullingSystem : EntitySystem
     [Dependency] private readonly SharedStunSystem _stun = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedXenoHiveSystem _xenoHive = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
 
     private const float BarricadeCheckRange = 2.5f;
@@ -63,14 +72,18 @@ public sealed class RMCPullingSystem : EntitySystem
     private const string PullEffect = "CMEffectGrab";
 
     private EntityQuery<FiremanCarriableComponent> _firemanQuery;
+    private TimeSpan _xenoPullPriority;
 
     public override void Initialize()
     {
         _firemanQuery = GetEntityQuery<FiremanCarriableComponent>();
 
+        Subs.CVar(_config, RMCCVars.RMCXenoPullPrioritySeconds, v => _xenoPullPriority = TimeSpan.FromSeconds(v), true);
+
         SubscribeLocalEvent<BuckleComponent, RMCGetPullTargetEvent>(OnGetPullTarget);
 
         SubscribeLocalEvent<XenoComponent, RMCPullToggleEvent>(OnXenoPullToggle);
+        SubscribeLocalEvent<XenoComponent, StartPullAttemptEvent>(OnXenoStartPullAttempt);
 
         SubscribeLocalEvent<ParalyzeOnPullAttemptComponent, PullAttemptEvent>(OnParalyzeOnPullAttempt);
         SubscribeLocalEvent<InfectOnPullAttemptComponent, PullAttemptEvent>(OnInfectOnPullAttempt);
@@ -356,6 +369,30 @@ public sealed class RMCPullingSystem : EntitySystem
         args.Handled = true;
     }
 
+    private void OnXenoStartPullAttempt(Entity<XenoComponent> ent, ref StartPullAttemptEvent args)
+    {
+        if (!TryComp(args.Pulled, out PullableComponent? pullable) ||
+            pullable.Puller is not { } currentPuller ||
+            !TryComp(args.Pulled, out BeingPulledComponent? beingPulled) ||
+            _timing.CurTime >= beingPulled.StartedAt + _xenoPullPriority)
+        {
+            return;
+        }
+
+        if (!HasComp<XenoComponent>(currentPuller) ||
+            HasComp<XenoComponent>(args.Pulled) ||
+            !_xenoHive.FromSameHive(args.Puller, currentPuller) ||
+            HasComp<HiveLeaderComponent>(args.Puller) ||
+            HasComp<XenoEvolutionGranterComponent>(args.Puller))
+        {
+            return;
+        }
+
+        args.Cancel();
+        var msg = Loc.GetString("rmc-xeno-pull-cant-override");
+        _popup.PopupClient(msg, args.Pulled, args.Puller, PopupType.SmallCaution);
+    }
+
     public void TryStopUserPullIfPulling(EntityUid user, EntityUid target)
     {
         if (!TryComp(user, out PullerComponent? puller) ||
@@ -366,6 +403,24 @@ public sealed class RMCPullingSystem : EntitySystem
         }
 
         _pulling.TryStopPull(puller.Pulling.Value, pullable, user);
+    }
+
+    /// <summary>
+    /// Stops only the pull initiated by <paramref name="puller"/>, without stopping pulls on them.
+    /// </summary>
+    public bool TryStopPullFrom(EntityUid puller, [NotNullWhen(true)] out EntityUid? pulled)
+    {
+        pulled = null;
+        if (!TryComp(puller, out PullerComponent? pullerComp) ||
+            pullerComp.Pulling is not { } target ||
+            !TryComp(target, out PullableComponent? pullable))
+        {
+            return false;
+        }
+
+        pulled = target;
+        _pulling.TryStopPull(target, pullable, puller);
+        return true;
     }
 
     public void TryStopPullsOn(EntityUid puller)
@@ -382,14 +437,7 @@ public sealed class RMCPullingSystem : EntitySystem
     public void TryStopAllPullsFromAndOn(EntityUid pullie)
     {
         TryStopPullsOn(pullie);
-
-       if (TryComp(pullie, out PullerComponent? puller) &&
-            puller.Pulling != null &&
-            TryComp(puller.Pulling, out PullableComponent? pullable2))
-        {
-            _pulling.TryStopPull(puller.Pulling.Value, pullable2, pullie);
-            return;
-        }
+        TryStopPullFrom(pullie, out _);
     }
 
     private void OnPullAnimation(Entity<PullableComponent> ent, ref PullStartedMessage args)
@@ -398,7 +446,11 @@ public sealed class RMCPullingSystem : EntitySystem
             return;
 
         if (!_timing.ApplyingState)
-            EnsureComp<BeingPulledComponent>(ent);
+        {
+            var beingPulled = EnsureComp<BeingPulledComponent>(ent);
+            beingPulled.StartedAt = _timing.CurTime;
+            Dirty(ent, beingPulled);
+        }
 
         PlayPullEffect(args.PullerUid, args.PulledUid);
     }

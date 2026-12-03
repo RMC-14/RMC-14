@@ -159,7 +159,9 @@ public sealed class XenoSprayAcidSystem : EntitySystem
         if (!_barricadeQuery.HasComp(target))
             return;
 
-        var comp = EnsureComp<SprayAcidedComponent>(target);
+        if (!EnsureComp<SprayAcidedComponent>(target, out var comp))
+            _damageable.TryChangeDamage(target, acid.Comp.ApplyBarricadeDamage, origin: acid);
+
         comp.Damage = acid.Comp.BarricadeDamage;
         comp.ExpireAt = time + acid.Comp.BarricadeDuration;
         Dirty(target, comp);

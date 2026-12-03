@@ -51,7 +51,7 @@ public abstract class SharedMortarSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly ISharedPlayerManager _player = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private readonly SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private readonly SharedRMCExplosionSystem _rmcExplosion = default!;
     [Dependency] private readonly RMCCameraShakeSystem _rmcCameraShake = default!;
     [Dependency] private readonly RMCMapSystem _rmcMap = default!;
@@ -291,6 +291,7 @@ public abstract class SharedMortarSystem : EntitySystem
 
         var active = new ActiveMortarShellComponent
         {
+            User = user,
             Coordinates = _transform.ToCoordinates(coordinates),
             WarnAt = time + travelTime,
             ImpactWarnAt = time + travelTime + shell.ImpactWarningDelay,
@@ -611,10 +612,13 @@ public abstract class SharedMortarSystem : EntitySystem
             {
                 _transform.SetCoordinates(uid, active.Coordinates);
 
-                var ev = new MortarShellLandEvent(active.Coordinates);
+                EntityUid? user = active.User is { } activeUser && Exists(activeUser)
+                    ? activeUser
+                    : null;
+                var ev = new MortarShellLandEvent(active.Coordinates, user);
                 RaiseLocalEvent(uid, ref ev);
 
-                _rmcExplosion.TriggerExplosive(uid);
+                _rmcExplosion.TriggerExplosive(uid, user: user);
 
                 if (!EntityManager.IsQueuedForDeletion(uid))
                     QueueDel(uid);

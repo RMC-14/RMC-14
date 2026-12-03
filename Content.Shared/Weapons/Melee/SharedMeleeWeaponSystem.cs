@@ -483,7 +483,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         var swings = 0;
 
         // TODO: If we get autoattacks then probably need a shotcounter like guns so we can do timing properly.
-        if (weapon.NextAttack < curTime)
+        if (curTime - weapon.NextAttack >= Timing.TickPeriod) // RMC14 changed to resolve above TODO
             weapon.NextAttack = curTime;
 
         while (weapon.NextAttack <= curTime)
@@ -596,6 +596,10 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         }
 
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
+
+        // RMC14
+        if (_rmcMelee.TryOverrideHit(user, target.Value))
+            return;
 
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null);
@@ -770,6 +774,13 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
             // the potential target (such as for pacifism), they need to be made aware of the target here.
             // In that case, just continue.
             if (!Blocker.CanAttack(user, entity, (weapon, component)))
+            {
+                targets.RemoveAt(i);
+                continue;
+            }
+
+            // RMC14
+            if (_rmcMelee.TryOverrideHit(user, entity))
             {
                 targets.RemoveAt(i);
                 continue;

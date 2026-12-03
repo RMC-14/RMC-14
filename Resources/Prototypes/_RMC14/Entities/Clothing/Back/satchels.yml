@@ -266,8 +266,8 @@
       - RMCScoutArmor
     denyReason: rmc-wear-scout-armor-required
   - type: ThermalCloak
-    opacity: 0.03922 # 10/255
-    darkFactor: 0.6
+    opacity: 0.03922 # 10/255, rounded up
+    darkFactor: 0.45
     restrictWeapons: true
     cloakedHideLayers:
     - Hair
@@ -297,6 +297,9 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Back/Backpacks/SPP/scout_cloak.rsi
+  - type: Storage
+    grid:
+    - 0,0,20,1 # 21 slots
 
 - type: entity
   parent: CMSatchel
@@ -430,7 +433,7 @@
     contents:
     - id: RMCArmorProvostFlexi
     - id: RMCProvostClipboard
-    # TODO RMC14 provost office handheld beacon
+    - id: RMCHandheldDistressBeaconProvost
 
 - type: entity
   parent: CMSatchelSecurity
@@ -452,7 +455,7 @@
     contents:
     - id: RMCArmorProvostMarshal
     - id: RMCProvostClipboard
-    # TODO RMC14 provost office handheld beacon
+    - id: RMCHandheldDistressBeaconProvost
 
 - type: entity
   parent: CMSatchelSecurity
@@ -463,8 +466,8 @@
     contents:
     - id: RMCArmorProvostMarshal
     - id: RMCProvostClipboard
+    - id: RMCHandheldDistressBeaconProvost
     - id: RMCTabletCO
-    # TODO RMC14 provost office handheld beacon
 
 - type: entity
   parent: CMSatchelSecurity
@@ -475,8 +478,8 @@
     contents:
     - id: RMCArmorProvostMarshal
     - id: RMCProvostClipboard
+    - id: RMCHandheldDistressBeaconProvost
     - id: RMCTabletCO
-    # TODO RMC14 provost office handheld beacon
 
 - type: entity
   parent: CMSatchelSecurity
@@ -1116,7 +1119,7 @@
     sprite: _RMC14/Objects/Clothing/Back/Satchels/Other/lightpack.rsi
   - type: Storage
     grid:
-    - 0,0,19,1 # 20
+    - 0,0,20,1 # 21
 
 - type: entity
   parent: RMCSatchelLightpack
@@ -1152,19 +1155,57 @@
   components:
   - type: StorageFill
     contents:
-    - id: CMMRE
-    - id: CMDefibrillator
-    - id: CMAdvFirstAidKitFilled
-    - id: CMRollerBedSpawnFolded
+    - id: RMCBoxAttachmentsFilled
 
 - type: entity
   parent: RMCSatchelLightpack
   id: RMCSatchelLightpackFreelancerStandard
-  suffix: Filled, Freelancer
+  suffix: Filled, Freelancer Standard
   components:
   - type: StorageFill
     contents:
-    - id: CMMRE
+    - id: RMCBoxAttachmentsFilled
+    - id: CMFirstAidKitFilled
+
+- type: entity
+  parent: RMCSatchelLightpack
+  id: RMCSatchelLightpackFreelancerRifleman
+  suffix: Filled, Freelancer Rifleman
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMGrenadeFragOld # TODO RMC14: Stick grenade
+      amount: 2
+    - id: CMCrowbar
+    - id: CMFirstAidKitFilled
+
+- type: entity
+  parent: RMCSatchelLightpack
+  id: RMCSatchelLightpackFreelancerShotgunner
+  suffix: Filled, Freelancer Shotgunner
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCBoxAttachmentsFilled
+    - id: CMGrenadeFragOld # TODO RMC14: Stick grenade
+      amount: 4
+    - id: RMCGrenadeIncendiary # TODO rmc14: ied_incendiary
+      amount: 2
+    - id: CMCrowbar
+    - id: CMFirstAidKitFilled
+    - id: CMGrenadeSmoke
+
+- type: entity
+  parent: RMCSatchelLightpack
+  id: RMCSatchelLightpackFreelancerMachinegunner
+  suffix: Filled, Freelancer Machinegunner
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM54CE2HT
+      amount: 2
+    - id: CMMagazineRifleM54CE2
+    - id: CMCrowbar
 
 - type: entity
   parent: RMCSatchelLightpack
@@ -1173,9 +1214,9 @@
   components:
   - type: StorageFill
     contents:
-    - id: CMMRE
+    - id: CMMRE # TODO RMC14: FSR ration
     - id: RMCRangefinder
-    - id: RMCExplosivePlastic
+    - id: CMGrenadeFragOld # TODO RMC14: Stick grenade
     - id: RMCExplosivePlastic
 
 - type: entity
@@ -1277,6 +1318,9 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Back/Satchels/Other/lightpack_welder.rsi
+  - type: Storage
+    grid:
+    - 0,0,19,1 # 20
   - type: SolutionContainerManager
     solutions:
       tank:
