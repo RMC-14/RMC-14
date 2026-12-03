@@ -118,7 +118,7 @@
 
 - type: entity
   parent: RMCWeaponRifleKP71
-  name: KP-71F assault rifle
+  name: KP-71F Uragan assault rifle
   id: RMCWeaponRifleKP71Flamer
   description: A special configuration of the KP-71 assault rifle equipped with a proprietary integrated flamethrower and a larger fuel reservoir. Unlike standard UN mini-flamethrowers which rely on an externally mounted air pump, the KP-71F utilises a specialised compressed gas mixture which forces the fuel out of the hose at a much higher pressure, increasing its' range.
   components:
