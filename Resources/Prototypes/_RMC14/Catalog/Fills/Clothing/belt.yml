@@ -1123,7 +1123,7 @@
 
 - type: entity
   parent: RMCBeltSPPBrown
-  id: RMCType71BeltFilled
+  id: RMCKP71BeltFilled
   suffix: Filled, KP-71
   components:
   - type: StorageFill
