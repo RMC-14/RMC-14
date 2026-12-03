@@ -3443,3 +3443,14 @@
     state: sebastian_livewire_galliard
   - type: PatronFigurine
     id: fb7c1884-5dc9-424f-befe-2c22109f6471
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronAriochPhoenixArcalis
+  name: Arioch 'Phoenix' Arcalis figurine
+  description: "This little figurine reeks of fuel/napalm and iron. As you can see it portrays that one and only big living scar tissue of 'Phoenix'. You don't know why it is quite hot to the touch."
+  components:
+  - type: Sprite
+    state: arioch_phoenix_arcalis
+  - type: PatronFigurine
+    id: b52476f7-bf7b-4279-9490-b2d7ad8d63e3
