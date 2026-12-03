@@ -1685,3 +1685,11 @@ RMCSpawnPointSurvivorHalcyonDynamicsLiaison: RMCSpawnPointSurvivorHalcyonLiaison
 #FoodSoupVegetable: RMCFoodSoupVegetable
 #FoodSnackChocolateBar: RMCFoodSnackChocolate
 RMCCalendarTWE: RMCCalendarTSE
+
+# 2026-12-03
+RMCBoxBulletsRifleType71: RMCBoxBulletsRifleKP71
+RMCWeaponRifleType71: RMCWeaponRifleKP71
+RMCMagazineRifleType71: RMCMagazineRifleKP71
+RMCMagazineRifleType71AP: RMCMagazineRifleKP71AP
+RMCMagazineRifleType71HEAP: RMCMagazineRifleKP71HEAP
+RMCMagazineRifleType71Rubber: RMCMagazineRifleKP71Rubber

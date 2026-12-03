@@ -1124,11 +1124,11 @@
 - type: entity
   parent: RMCBeltSPPBrown
   id: RMCType71BeltFilled
-  suffix: Filled, Type 71
+  suffix: Filled, KP-71
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleType71
+    - id: RMCMagazineRifleKP71
       amount: 5
 
 - type: entity
