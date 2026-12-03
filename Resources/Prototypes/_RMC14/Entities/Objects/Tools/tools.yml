@@ -355,16 +355,20 @@
     - Suitstorage
   - type: Tool
     qualities:
-    - Prying
-    - Anchoring
-    useSound:
-      path: /Audio/Items/jaws_pry.ogg
-  - type: Prying
-    pryPowered: true
-    force: true
-    speedModifier: 2
-    useSound:
-      path: /Audio/Items/jaws_pry.ogg
+      - Prying
+    useSound: /Audio/Items/jaws_pry.ogg
+  - type: MultipleTool
+    statusShowBehavior: true
+    entries:
+      - behavior: Prying
+        sprite:
+          sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+          state: icon
+        useSound: /Audio/Items/jaws_pry.ogg
+      - behavior: Anchoring
+        sprite:
+          sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+          state: icon-wrench
   - type: ToolTileCompatible
     delay: 0
   - type: MeleeWeapon
