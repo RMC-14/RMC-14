@@ -3410,3 +3410,14 @@
     state: varrun_booger_kross
   - type: PatronFigurine
     id: 8b54fc12-8e25-4e2a-a9ae-61469dd2338e
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronJeanineSheepherderPygmalion
+  name: Jeanine 'Sheepherder' Pygmalion figurine
+  description: "She looks like she is about to bark..."
+  components:
+  - type: Sprite
+    state: jeanine_sheepherder_pygmalion
+  - type: PatronFigurine
+    id: de0a5973-62d1-4152-9a0d-9b6661aee90a
