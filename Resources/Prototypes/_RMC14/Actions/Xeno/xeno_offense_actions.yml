@@ -160,7 +160,7 @@
   parent: ActionXenoTailStabCorrosive
   id: ActionXenoTailStabDespoiler
   name: Finishing Tail Stab
-  description: Strikes the targeted enemy or barricade. The cooldown is faster if you miss. You deal extra damage armor-piercing damage to targets covered in acid. The stronger the acid the more damage and armor-piercing.
+  description: Strikes the targeted enemy or barricade. The cooldown is faster if you miss. You deal extra armor-piercing damage to targets covered in acid. The stronger the acid the more damage and armor-piercing.
 
 - type: entity
   parent: CMGuidebookActionXenoBase
@@ -698,7 +698,7 @@
     priorityWhitelist:
       components:
       - Xeno
-      - Marine   
+      - Marine
   - type: WorldTargetAction
     event: !type:XenoBoneChipsActionEvent
   - type: ActionTargetHiveAlly
@@ -1856,7 +1856,7 @@
   parent: ActionXenoBase
   id: RMCActionXenoDespoilerAcidBarrage
   name: Acid Barrage (100)
-  description: Activate and hold to charge up spit, then release to fire in the direction aimed. The longer you hold, the more projectiles spat. Catalyze adds even more projectiles to the volley. You can move while charging. [color=red]This cannot hit anyone within a 3.5 tile range![/color]
+  description: Activate and hold to charge up spit, then release to fire in the direction aimed. The longer you hold, the more projectiles spat. Being empowered adds even more projectiles to the volley. You can move while charging. [color=red]This cannot hit anyone within a 3.5 tile range![/color]
   components:
   - type: Action
     icon:

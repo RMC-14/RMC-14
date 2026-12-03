@@ -14,7 +14,7 @@ using Robust.Shared.Configuration;
 
 namespace Content.Server._RMC14.Mobs
 {
-    public sealed class CMGhostSystem : SharedCMGhostSystem
+    public sealed class RMCGhostSystem : SharedRMCGhostSystem
     {
         [Dependency] private readonly SharedMarineSystem _marine = default!;
         [Dependency] private readonly SharedMindSystem _mind = default!;
