@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Stun;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Bed.Sleep;
@@ -137,6 +138,10 @@ public abstract class SharedStunSystem : EntitySystem
 
     private void OnKnockShutdown(EntityUid uid, KnockedDownComponent component, ComponentShutdown args)
     {
+        if (TryComp<RMCUnconsciousComponent>(uid, out var unconsciousComponent) &&
+            unconsciousComponent.LifeStage <= ComponentLifeStage.Running)
+            return;
+
         _standingState.Stand(uid);
     }
 
