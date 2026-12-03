@@ -333,11 +333,11 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 50
-  
+
 - type: entity
   parent: [BaseItem, RMCBaseMeleeWeapon]
   id: RMCMaintenanceJack
-  name: maintenance jack
+  name: Maintenance Jack
   description: A heavy synthetic-grade maintenance tool that can pry doors and work as a wrench.
   components:
   - type: Sprite
