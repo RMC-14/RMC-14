@@ -3020,17 +3020,6 @@
 
 - type: entity
   parent: RMCBaseFigurinePatron
-  id: RMCFigurinePatronCadeStripesSagan
-  name: Cade 'Stripes' Sagan figurine
-  #description: ""
-  components:
-  - type: Sprite
-    state: cade_stripes_sagan
-  - type: PatronFigurine
-    id: 26f7eb05-ab44-460a-bd6b-036929ef9951
-
-- type: entity
-  parent: RMCBaseFigurinePatron
   id: RMCFigurinePatronCheeryHeather
   name: Cheery Heather figurine
   description: "A mini of a middle-aged rabbit woman.  She has a smile on her face, and dark circles under her eyes.\n\nShe's holding the usual."
@@ -3454,3 +3443,14 @@
     state: arioch_phoenix_arcalis
   - type: PatronFigurine
     id: b52476f7-bf7b-4279-9490-b2d7ad8d63e3
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronSolusFirebrush
+  name: Solus Firebrush figurine
+  description: "This moff is very...VERY Fluffy...Pet him!"
+  components:
+  - type: Sprite
+    state: solus_firebrush
+  - type: PatronFigurine
+    id: 26f7eb05-ab44-460a-bd6b-036929ef9951
