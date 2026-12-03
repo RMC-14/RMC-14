@@ -7,14 +7,14 @@
   - type: GunDamageModifier
     multiplier: 1.15
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/SMGs/PPZ64.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/SMGs/ppz64.rsi
     layers:
     - state: base
       map: [ "enum.GunVisualLayers.Base" ]
     - state: mag-0
       map: [ "enum.GunVisualLayers.Mag" ]
   - type: Clothing
-    sprite: _RMC14/Objects/Weapons/Guns/SMGs/PPZ64.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/SMGs/ppz64.rsi
   - type: Gun
     shotsPerBurst: 3
     soundGunshot:
