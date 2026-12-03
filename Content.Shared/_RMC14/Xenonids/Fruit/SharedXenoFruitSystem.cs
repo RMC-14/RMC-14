@@ -12,6 +12,7 @@ using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Actions;
+using Content.Shared.Actions.Components;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Coordinates.Helpers;
@@ -26,7 +27,6 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
-using Content.Shared.IdentityManagement;
 using Content.Shared.Maps;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -34,10 +34,12 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
+using Content.Shared.StatusEffect;
 using Content.Shared.Tag;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -47,7 +49,6 @@ using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using static Content.Shared.Physics.CollisionGroup;
-using Content.Shared.StatusEffect;
 
 namespace Content.Shared._RMC14.Xenonids.Fruit;
 
@@ -127,6 +128,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
         SubscribeLocalEvent<XenoFruitEffectSpeedComponent, ComponentShutdown>(OnXenoFruitEffectSpeedShutdown);
         SubscribeLocalEvent<XenoFruitEffectHasteComponent, MeleeHitEvent>(OnXenoFruitEffectHasteHit);
         SubscribeLocalEvent<XenoFruitEffectHasteComponent, ComponentShutdown>(OnXenoFruitEffectHasteShutdown);
+        SubscribeLocalEvent<XenoFruitEffectHasteComponent, EntInsertedIntoContainerMessage>(OnXenoFruitEffectHasteEntInsertedIntoContainer);
         // Fruit state updates
         SubscribeLocalEvent<XenoFruitComponent, AfterAutoHandleStateEvent>(OnXenoFruitAfterState);
         SubscribeLocalEvent<XenoFruitComponent, DestructionEventArgs>(OnXenoFruitDestruction);
@@ -1067,6 +1069,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
             return;
 
         xeno.Comp.ReductionCurrent += xeno.Comp.ReductionPerSlash;
+        Dirty(xeno, xeno.Comp);
 
         SetReducedUseDelays(xeno.Owner, xeno.Comp.ReductionCurrent);
     }
@@ -1076,6 +1079,15 @@ public sealed class SharedXenoFruitSystem : EntitySystem
         _popup.PopupClient(Loc.GetString("rmc-xeno-fruit-effect-end"), xeno.Owner, xeno.Owner, PopupType.MediumCaution);
 
         SetReducedUseDelays(xeno.Owner, 0);
+    }
+
+    private void OnXenoFruitEffectHasteEntInsertedIntoContainer(Entity<XenoFruitEffectHasteComponent> xeno, ref EntInsertedIntoContainerMessage ev)
+    {
+        if (HasComp<ActionComponent>(ev.Entity))
+        {
+            var reduceEv = new ActionReducedUseDelayEvent(xeno.Comp.ReductionCurrent);
+            RaiseLocalEvent(ev.Entity, reduceEv);
+        }
     }
 
     #endregion
