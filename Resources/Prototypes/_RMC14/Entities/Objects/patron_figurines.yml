@@ -3454,3 +3454,14 @@
     state: solus_firebrush
   - type: PatronFigurine
     id: 26f7eb05-ab44-460a-bd6b-036929ef9951
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronSusieKrestel
+  name: Susie Krestel figurine
+  description: "The Little Gem of the Krestel Family.\n\nLooks like it ate a waffle."
+  components:
+  - type: Sprite
+    state: susie_krestel
+  - type: PatronFigurine
+    id: 641386c8-39d5-42ac-abc5-3490e44fdbc3
