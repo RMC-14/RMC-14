@@ -258,6 +258,7 @@
     whitelist:
       components:
         - Synth
+    pickupDeniedPopup: "rmc-too-complex-to-pickup"
 
 - type: entity
   parent: RMCWelderBase
