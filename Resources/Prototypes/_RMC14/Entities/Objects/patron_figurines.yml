@@ -3421,3 +3421,14 @@
     state: jeanine_sheepherder_pygmalion
   - type: PatronFigurine
     id: de0a5973-62d1-4152-9a0d-9b6661aee90a
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronToaFlameAhi
+  name: Toa 'Flame' Ahi figurine
+  description: "This ideal corpsman has a surprisingly low malpractice rate among his surviving patients."
+  components:
+  - type: Sprite
+    state: toa_flame_ahi
+  - type: PatronFigurine
+    id: 58793637-841b-4a45-956e-ffa044f22be3
