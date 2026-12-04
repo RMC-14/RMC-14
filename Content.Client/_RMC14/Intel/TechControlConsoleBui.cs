@@ -72,6 +72,27 @@ public sealed class TechControlConsoleBui : BoundUserInterface
                     continue;
 
                 var optionControl = new Control();
+                var unlocked = option.Purchased;
+
+                // 1. background (unlocked green / locked red)
+                var background = unlocked ? console.BackgroundUnlockedRsi : console.BackgroundLockedRsi;
+                optionControl.AddChild(new TextureRect
+                {
+                    Texture = spriteSystem.RsiStateLike(background).Default,
+                    TextureScale = new Vector2(2, 2),
+                    MouseFilter = Control.MouseFilterMode.Ignore,
+                });
+
+                // 2. lines, tinted per option
+                optionControl.AddChild(new TextureRect
+                {
+                    Texture = spriteSystem.RsiStateLike(console.LinesRsi).Default,
+                    TextureScale = new Vector2(2, 2),
+                    Modulate = option.LinesColor ?? Color.White,
+                    MouseFilter = Control.MouseFilterMode.Ignore,
+                });
+
+                // 3. icon
                 var texture = spriteSystem.RsiStateLike(option.Icon).Default;
                 optionControl.AddChild(new TextureButton
                 {
@@ -79,7 +100,8 @@ public sealed class TechControlConsoleBui : BoundUserInterface
                     SetSize = new Vector2(64, 64),
                 });
 
-                var overlay = option.Purchased ? console.UnlockedRsi : console.LockedRsi;
+                // 4. marine / marine_locked frame, always on top (also the clickable button)
+                var overlay = unlocked ? console.UnlockedRsi : console.LockedRsi;
                 var optionButton = new TextureButton
                 {
                     TextureNormal = spriteSystem.RsiStateLike(overlay).Default,

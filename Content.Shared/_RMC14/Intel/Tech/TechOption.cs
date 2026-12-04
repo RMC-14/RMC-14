@@ -16,5 +16,6 @@ public readonly record struct TechOption(
     List<object> Events,
     SpriteSpecifier.Rsi Icon,
     TimeSpan TimeLock,
-    bool Disabled = false
+    bool Disabled = false,
+    Color? LinesColor = null
 );

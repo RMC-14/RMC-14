@@ -548,3 +548,17 @@
   - type: XenoActionPlasma
     cost: 150
   - type: RMCDazeableAction
+
+- type: entity
+  parent: ActionXenoBase
+  id: RMCActionXenoDespoilerCatalyze
+  name: Catalyze
+  description: Spend 1 Hypertension stack to empower your next active ability. If not used in the next 10 seconds you lose empower.
+  components:
+  - type: Action
+    icon:
+      sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_ability_icons.rsi
+      state: catalyze
+    useDelay: 20
+  - type: InstantAction
+    event: !type:XenoDespoilerCatalyzeActionEvent

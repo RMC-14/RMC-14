@@ -64,9 +64,9 @@
   - type: RMCNightVisionVisible
     priority: -1
     transparency: 0.1
-  - type: XenoStructureMapTracked
   - type: XenoRemoteStructureRemoval
     removalDelay: 0
   - type: TacticalMapTracked
+    factions: [RMCXeno]
   - type: DeletedByWeedKiller
   - type: XenoChargeDontHit

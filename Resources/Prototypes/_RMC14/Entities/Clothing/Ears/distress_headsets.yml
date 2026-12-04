@@ -36,6 +36,9 @@
   name: bureau earpiece
   description: A sleek headset used by the Colony Marshal Bureau. Low profile and comfortable. No one is above the law.
   components:
+  - type: GrantTacticalMap
+    grantMap: false
+    factions: [UNMC]
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: cmb_headset
@@ -64,6 +67,9 @@
   description: A headset commonly worn by WeYa corporate personnel.
   suffix: WeYa, Colony
   components:
+  - type: GrantTacticalMap
+    grantMap: false
+    factions: [UNMC]
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: we_ya_headset
@@ -79,6 +85,11 @@
   name: PMC headset
   description: A special headset used by corporate personnel.
   components:
+  - type: ReceiveAnnouncements
+    factions: [ WeYa ]
+  - type: GrantTacticalMap
+    grantMap: true
+    factions: []
   - type: ContainerFill
     containers:
       key_slots:
@@ -101,6 +112,11 @@
   description: A special headset used by corporate personnel.
   suffix: PVE
   components:
+  - type: ReceiveAnnouncements
+    factions: [ WeYa ]
+  - type: GrantTacticalMap
+    grantMap: true
+    factions: []
   - type: ContainerFill
     containers:
       key_slots:
@@ -141,6 +157,11 @@
   description: A special headset used by corporate personnel.
   suffix: Director
   components:
+  - type: ReceiveAnnouncements
+    factions: [ WeYa ]
+  - type: GrantTacticalMap
+    grantMap: true
+    factions: []
   - type: ContainerFill
     containers:
       key_slots:
@@ -163,6 +184,9 @@
   name: We-Ya headset
   description: A special headset used by corporate security personnel.
   components:
+  - type: GrantTacticalMap
+    grantMap: true
+    factions: []
   - type: ContainerFill
     containers:
       key_slots:
@@ -196,6 +220,9 @@
   description: A special headset used by corporate legal personnel.
   suffix: Director
   components:
+  - type: GrantTacticalMap
+    grantMap: true
+    factions: []
   - type: ContainerFill
     containers:
       key_slots:
@@ -387,6 +414,9 @@
   description: A sleek headset used by the RCM's Paramarines. Low profile enough to fit under any headgear.
   suffix: Survivor, Paramarine
   components:
+    - type: GrantTacticalMap
+      grantMap: false
+      factions: [UNMC]
     - type: Sprite
       sprite: _RMC14/Objects/Clothing/headsets.rsi
       state: vai_headset
@@ -469,6 +499,8 @@
   name: SPP D/SRU headset
   description: A special headset used by the SPP Group 'D' Spetsnaz Recon Unit.
   components:
+  - type: ReceiveAnnouncements
+    factions: [ SPP ]
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: sptz_headset
@@ -498,6 +530,8 @@
   name: SPP B/SRU headset
   description: A special headset used by the SPP Group 'B' Spetsnaz Recon Unit.
   components:
+  - type: ReceiveAnnouncements
+    factions: [ SPP ]
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: vai_headset

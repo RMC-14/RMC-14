@@ -77,12 +77,14 @@ public sealed class RMCCameraBui : RMCPopOutBui<RMCCameraWindow>
                         _currentCameraButton.Pressed = false;
 
                     _currentCameraButton = button;
-                    SendPredictedMessage(new RMCCameraWatchBuiMsg(id));
+                    SendPredictedMessage(new RMCCameraWatchBuiMsg(button.Camera));
                 };
 
                 Window.CamerasContainer.AddChild(button);
             }
 
+            // buttons get reused when the list changes so they need the camera thats in their slot now
+            button.Camera = id;
             button.Label.SetMarkupPermissive($"[font size=11][color=white]{name}[/color][/font]");
             button.Pressed = id == currentNetCamera;
         }

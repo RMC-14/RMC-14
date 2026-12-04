@@ -164,6 +164,11 @@ public sealed class RMCMapSystem : EntitySystem
         return HasAnchoredEntityEnumerator<T>(coords, out _, offset, facing);
     }
 
+    public bool HasAnchoredEntityEnumerator<T>(EntityUid ent, Direction? offset = null, DirectionFlag facing = DirectionFlag.None) where T : IComponent
+    {
+        return HasAnchoredEntityEnumerator<T>(ent.ToCoordinates(), offset, facing);
+    }
+
     public bool TryGetTileRefForEnt(EntityCoordinates ent, out Entity<MapGridComponent> grid, out TileRef tile)
     {
         grid = default;

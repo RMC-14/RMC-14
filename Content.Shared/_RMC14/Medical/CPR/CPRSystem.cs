@@ -251,7 +251,7 @@ public sealed class CPRSystem : EntitySystem
             BreakOnHandChange = false,
             DuplicateCondition = DuplicateConditions.SameEvent,
             AttemptFrequency = AttemptFrequency.EveryTick,
-            TargetEffect = "RMCEffectHealBusy",
+            TargetEffect = "RMCEffectHealBusyCPR",
         };
         _doAfter.TryStartDoAfter(doAfter);
 

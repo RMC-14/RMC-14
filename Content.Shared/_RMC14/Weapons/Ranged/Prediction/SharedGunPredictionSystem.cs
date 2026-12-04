@@ -38,7 +38,7 @@ public abstract class SharedGunPredictionSystem : EntitySystem
         }
 
         var offHand = !IsActiveGun(user.Value, gunUid);
-        if (offHand && !_akimbo.TryConsumeOffHandShot(user.Value, gunUid))
+        if (offHand && !_akimbo.CanFireOffHand(user.Value, gunUid))
             return null;
 
         var shootCoordinates = GetCoordinates(coordinates);
@@ -54,14 +54,10 @@ public abstract class SharedGunPredictionSystem : EntitySystem
         gun.ShootCoordinates = shootCoordinates;
         gun.Target = targetUid;
 #pragma warning restore RA0002
-        if (rearmSemiAuto || offHand)
+        if (rearmSemiAuto)
             _gun.ResetShotCounter(gunUid, gun);
 
-        var shot = _gun.AttemptShoot(user.Value, gunUid, gun, projectiles, session);
-        if (offHand)
-            _gun.EndBurst(gunUid, gun);
-
-        return shot;
+        return _gun.AttemptShoot(user.Value, gunUid, gun, projectiles, session);
     }
 
     private bool IsActiveGun(EntityUid user, EntityUid gun)
