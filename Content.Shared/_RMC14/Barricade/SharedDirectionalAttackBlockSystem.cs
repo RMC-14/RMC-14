@@ -79,11 +79,10 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
             return;
         }
 
-        // Shots aimed at barricade hit it
-        if (TryComp(args.OtherEntity, out TargetedProjectileComponent? targeted) && targeted.Target == ent.Owner)
-            return;
+        var isTarget = TryComp(args.OtherEntity, out TargetedProjectileComponent? targeted) && targeted.Target == ent.Owner;
 
-        if (TryComp(args.OtherEntity, out ProjectileCoverInteractionComponent? interaction) && interaction.IgnoreCover)
+        TryComp(args.OtherEntity, out ProjectileCoverInteractionComponent? interaction);
+        if (!isTarget && interaction is { IgnoreCover: true })
         {
             args.Cancelled = true;
             MarkPassed(args.OtherEntity, barricadeNet);
@@ -91,6 +90,16 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
         }
 
         if (!TryComp(args.OtherEntity, out RMCProjectileAccuracyComponent? accuracy) || accuracy.ShotFrom is not { } shotFrom)
+            return;
+
+        var tiles = GetTileDistance(ent.Owner, shotFrom);
+        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy((args.OtherEntity, accuracy), tiles);
+
+        var tick = _timing.CurTick.Value;
+        var barricadeId = (long) barricadeNet.Id;
+        var random = new Xoshiro128P(accuracy.GunSeed, ((long) tick << 32) | barricadeId);
+
+        if (isTarget && random.NextFloat(0, 100) < accuracyValue)
             return;
 
         var facingVec = _transform.GetWorldRotation(ent.Owner).GetDir().ToVec();
@@ -108,7 +117,6 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
         if (facing && interaction is { StoppedByCover: true })
             return;
 
-        var tiles = GetTileDistance(ent.Owner, shotFrom);
         var distance = facing ? tiles - 1 : tiles;
 
         if (!facing && distance > 3)
@@ -125,15 +133,10 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
             return;
         }
 
-        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy((args.OtherEntity, accuracy), tiles);
         var coverage = (float) ent.Comp.Coverage;
         var hitChance = Math.Min(coverage, coverage * distance / 6f + 50f * (1f - accuracyValue / 100f));
 
-        var tick = _timing.CurTick.Value;
-        var barricadeId = (long) barricadeNet.Id;
-        var roll = new Xoshiro128P(accuracy.GunSeed, ((long) tick << 32) | barricadeId).NextFloat(0, 100);
-
-        if (roll >= hitChance)
+        if (random.NextFloat(0, 100) >= hitChance)
         {
             args.Cancelled = true;
             MarkPassed(args.OtherEntity, barricadeNet);
