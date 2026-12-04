@@ -1,7 +1,9 @@
 using Content.Shared._RMC14.Body.Limbs;
 using Content.Shared.Damage.Components;
+using Content.Shared.Projectiles;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee.Events;
+using Content.Shared.Weapons.Ranged.Components;
 
 namespace Content.Shared._RMC14.Body.Zones;
 
@@ -11,11 +13,13 @@ namespace Content.Shared._RMC14.Body.Zones;
 public sealed class RMCAimedAttackSystem : EntitySystem
 {
     [Dependency] private readonly RMCLimbHealthSystem _limbHealth = default!;
+    [Dependency] private readonly RMCTargetZoneSystem _zone = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<RMCLimbHealthComponent, AttackedEvent>(OnAttacked);
         SubscribeLocalEvent<RMCLimbHealthComponent, ThrowHitByEvent>(OnThrowHitBy);
+        SubscribeLocalEvent<ProjectileComponent, RMCGetLimbHitEvent>(OnProjectileGetLimbHit);
     }
 
     // raised on the target right before melee damage and after anything that cancels the swing
@@ -43,5 +47,21 @@ public sealed class RMCAimedAttackSystem : EntitySystem
             : RMCLimbHit.Aimed(ent.Comp.UnaimedThrowZone, ent.Comp.UnaimedThrowZoneChance);
 
         _limbHealth.SetNextHit(ent.AsNullable(), hit);
+    }
+
+    // raised on the projectile when it damages someone
+    // the shooters zone is read here when the shot lands so nothing gets stored on every bullet fired
+    private void OnProjectileGetLimbHit(Entity<ProjectileComponent> ent, ref RMCGetLimbHitEvent args)
+    {
+        // anyone in the way who wasnt clicked takes a random limb
+        if (!TryComp(ent, out TargetedProjectileComponent? targeted) || targeted.Target != args.Target)
+            return;
+
+        // gun shots land on the shooters zone and anything that cant aim like a sentry or a xeno projectile goes for the chest
+        var zone = HasComp<GunComponent>(ent.Comp.Weapon) && ent.Comp.Shooter is { } shooter
+            ? _zone.GetZone(shooter)
+            : RMCTargetZone.Chest;
+
+        args.Hit = RMCLimbHit.Aimed(zone);
     }
 }
