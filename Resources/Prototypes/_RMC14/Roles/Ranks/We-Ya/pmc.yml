@@ -83,7 +83,7 @@
   paygrade: PMC-TL
 
 - type: rank
-  id: RMCRankWeYaFieldOperaionsLeader
+  id: RMCRankWeYaFieldOperationsLeader
   name: Field Operations Leader
   prefix: FOL.
   paygrade: PMC-FOL
