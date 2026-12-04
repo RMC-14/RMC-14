@@ -27,7 +27,7 @@
     - type: SquadLeader
       icon:
        sprite: _RMC14/Interface/job_icons/TSE/RCM/standard.rsi
-       state: rcm_lieutenant
+       state: rcm_lt
     - type: RMCTrackable
     - type: JobPrefix
       prefix: rmc-job-prefix-rcm-lieutenant
@@ -37,11 +37,11 @@
         - RMCSquadRoyalMarines
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
-        state: rmc_lieutenant
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
+        state: rcm_lt
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
-        state: background_twe
+        state: background_rcm
   hidden: true
 
 # This lieutenant role is NOT part of the ERT. Omitting ghostrole functionality
@@ -71,4 +71,4 @@
   id: RMCJobIconRoyalLieutenant
   icon:
     sprite: _RMC14/Interface/job_icons/TSE/RCM/standard.rsi
-    state: rcm_lieutenant
+    state: rcm_lt

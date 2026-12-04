@@ -51,11 +51,11 @@
       squad: SquadRoyalMarinesPVE
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/PVE.rsi
-        state: rmc_engi_pve
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
+        state: rcm_engi
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
-        state: background_twe
+        state: background_rcm_pve
   hidden: true
 
 - type: startingGear

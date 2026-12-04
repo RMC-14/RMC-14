@@ -33,11 +33,11 @@
         - RMCSquadRoyalMarines
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
-        state: rmc_commander
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
+        state: rcm_xo
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
-        state: background_twe
+        state: background_rcm
   hidden: true
 
 - type: startingGear
@@ -65,4 +65,4 @@
   id: RMCJobIconRoyalCaptain
   icon:
     sprite: _RMC14/Interface/job_icons/TSE/RCM/standard.rsi
-    state: rcm_captain
+    state: rcm_xo

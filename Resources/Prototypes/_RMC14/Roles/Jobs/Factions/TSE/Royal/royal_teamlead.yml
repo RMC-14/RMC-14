@@ -26,7 +26,7 @@
     - type: CommandAccent
     - type: ViewIntelObjectives
     - type: SquadLeader
-      icon:
+      icon: 
         sprite: _RMC14/Interface/job_icons/TSE/RCM/standard.rsi
         state: rcm_teamleader
     - type: RMCTrackable
@@ -34,11 +34,11 @@
       prefix: rmc-job-prefix-rcm-teamlead
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
-        state: rmc_teamleader
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
+        state: rcm_teamleader
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
-        state: background_twe
+        state: background_rcm
   hidden: true
 
 - type: entity

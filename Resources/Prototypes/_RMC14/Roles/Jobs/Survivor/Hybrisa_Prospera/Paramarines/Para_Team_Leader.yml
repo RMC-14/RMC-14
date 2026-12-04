@@ -37,12 +37,12 @@
         - type: RMCTrackable
         - type: SquadLeader
           icon:
-            sprite: _RMC14/Interface/job_icons/TSE/RCM/paramarine.rsi
-            state: para_teamleader_alt
+            sprite: _RMC14/Interface/job_icons/TSE/RCM/para.rsi
+            state: para_squadleader
         - type: TacticalMapIcon
           icon:
-            sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
-            state: rmc_teamleader
+            sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
+            state: rcm_teamleader
           background:
             sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
             state: background_para
@@ -76,5 +76,5 @@
   parent: CMJobIconBase
   id: RMCJobIconParaTeamLeader
   icon:
-    sprite: _RMC14/Interface/job_icons/TSE/RCM/paramarine.rsi
-    state: para_teamleader_alt
+    sprite: _RMC14/Interface/job_icons/TSE/RCM/para.rsi
+    state: para_teamleader

@@ -24,11 +24,11 @@
       prefix: rmc-job-prefix-rcm-marksman
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
-        state: rmc_marksman
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
+        state: rcm_marksman
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
-        state: background_twe
+        state: background_rcm
   hidden: true
 
 - type: entity

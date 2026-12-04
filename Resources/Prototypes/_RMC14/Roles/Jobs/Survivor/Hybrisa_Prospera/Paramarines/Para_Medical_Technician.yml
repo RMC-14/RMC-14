@@ -32,8 +32,8 @@
         preset: RMCSkillPresetParaMedic
       - type: TacticalMapIcon
         icon:
-          sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
-          state: rmc_medic
+          sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
+          state: rcm_medic
         background:
           sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
           state: background_para
@@ -69,5 +69,5 @@
   parent: CMJobIconBase
   id: RMCJobIconParaMedicalTechnican
   icon:
-    sprite: _RMC14/Interface/job_icons/TSE/RCM/paramarine.rsi
+    sprite: _RMC14/Interface/job_icons/TSE/RCM/para.rsi
     state: para_medic

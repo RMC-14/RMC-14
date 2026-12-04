@@ -29,8 +29,8 @@
         preset: RMCSkillPresetParamarine
       - type: TacticalMapIcon
         icon:
-          sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
-          state: rmc_rifleman
+          sprite: /Textures/_RMC14/Interface/map_blips/TSE/rcm.rsi
+          state: rcm_rifleman
         background:
           sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
           state: background_para
@@ -56,5 +56,5 @@
   parent: CMJobIconBase
   id: RMCJobIconParamarine
   icon:
-    sprite: _RMC14/Interface/job_icons/TSE/RCM/paramarine.rsi
+    sprite: _RMC14/Interface/job_icons/TSE/RCM/para.rsi
     state: para_rifleman
