@@ -70,7 +70,7 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
             });
     }
 
-    private void OnRotaryPhoneMapInit(Entity<RotaryPhoneComponent> ent, ref MapInitEvent args)
+    private void AssignHandset(Entity<RotaryPhoneComponent> ent)
     {
         _container.EnsureContainer<ContainerSlot>(ent, ent.Comp.ContainerId);
 
@@ -87,6 +87,11 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
         }
     }
 
+    private void OnRotaryPhoneMapInit(Entity<RotaryPhoneComponent> ent, ref MapInitEvent args)
+    {
+        AssignHandset(ent);
+    }
+
     private void OnRotaryPhoneBeforeOpen(Entity<RotaryPhoneComponent> ent, ref BeforeActivatableUIOpenEvent args)
     {
         SendUIState(ent);
@@ -94,10 +99,11 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
 
     private void OnRotaryPhoneTerminating<T>(Entity<RotaryPhoneComponent> ent, ref T args)
     {
-        if (TryComp(ent.Comp.Phone, out RMCTelephoneComponent? phone))
+        // Delete the handset if the rotary phone gets deleted.
+        if (ent.Comp.Phone is { } phone)
         {
-            phone.RotaryPhone = null;
-            Dirty(ent.Comp.Phone.Value, phone);
+            ReturnPickedUpPhone(ent, phone, null);
+            Del(ent.Comp.Phone);
         }
     }
 
@@ -139,10 +145,14 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
 
     private void OnTelephoneTerminating<T>(Entity<RMCTelephoneComponent> ent, ref T args)
     {
-        if (TryComp(ent.Comp.RotaryPhone, out RotaryPhoneComponent? phone))
+        if (ent.Comp.RotaryPhone is { } rotary && TryComp(rotary, out RotaryPhoneComponent? rotaryComp))
         {
-            phone.Phone = null;
-            Dirty(ent.Comp.RotaryPhone.Value, phone);
+            if (TerminatingOrDeleted(rotary))
+                return;
+
+            // Assign a new handset if it has been deleted.
+            ReturnPickedUpPhone(rotary, ent, null);
+            AssignHandset((rotary, rotaryComp));
         }
     }
 
@@ -344,7 +354,9 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
     {
         if (!TryComp(rotary, out RotaryPhoneComponent? rotaryPhone) ||
             rotaryPhone.Phone != telephone ||
-            !_container.TryGetContainer(rotary, rotaryPhone.ContainerId, out var container))
+            !_container.TryGetContainer(rotary, rotaryPhone.ContainerId, out var container) ||
+            TerminatingOrDeleted(rotary) ||
+            TerminatingOrDeleted(telephone))
         {
             return;
         }
@@ -695,8 +707,12 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
         var pickedUpPhonesQuery = EntityQueryEnumerator<RMCPickedUpPhoneComponent, RMCTelephoneComponent>();
         while (pickedUpPhonesQuery.MoveNext(out var uid, out var pickedUp, out var telephone))
         {
-            if (telephone.RotaryPhone is not { } rotary)
+            if (telephone.RotaryPhone is not { } rotary ||
+                TerminatingOrDeleted(uid) ||
+                TerminatingOrDeleted(rotary))
+            {
                 continue;
+            }
 
             if (ShouldReturnPickedUpPhone(uid, pickedUp, rotary))
             {
