@@ -46,7 +46,7 @@ public sealed class MultiHandedHolderSystem : EntitySystem
 
     private void OnVirtualItemDeleted(Entity<MultiHandedHolderComponent> ent, ref VirtualItemDeletedEvent args)
     {
-        if (args.User != ent.Owner)
+        if (args.User != ent.Owner || _timing.ApplyingState)
             return;
 
         _hands.TryDrop(args.User, args.BlockingEntity);
