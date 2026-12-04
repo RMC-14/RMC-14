@@ -153,6 +153,7 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
             // Assign a new handset if it has been deleted.
             ReturnPickedUpPhone(rotary, ent, null);
             AssignHandset((rotary, rotaryComp));
+            UpdateAppearance((rotary, rotaryComp));
         }
     }
 
