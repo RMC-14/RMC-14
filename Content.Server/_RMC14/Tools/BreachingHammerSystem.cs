@@ -90,4 +90,41 @@ public sealed class BreachingHammerSystem : EntitySystem
         return;
 
     }
+    private bool TryGetBreachResult(
+        Entity<BreachingHammerComponent> hammer,
+        EntityUid target,
+        out TimeSpan delay,
+        out EntProtoId result)
+    {
+        delay = default;
+        result = default;
+
+        if (!HasComp<DestructibleComponent>(target) ||
+            !TryComp(target, out ConstructionComponent? construction) ||
+            construction.Graph != hammer.Comp.Graph.Id)
+        {
+            return false;
+        }
+
+        if (construction.Node == hammer.Comp.GirderNode)
+        {
+            delay = hammer.Comp.GirderDoAfterTime;
+            result = hammer.Comp.GirderResult;
+            return true;
+        }
+
+        if (construction.Node == hammer.Comp.ReinforcedWallNode)
+        {
+            delay = hammer.Comp.ReinforcedDoAfterTime;
+            result = hammer.Comp.ReinforcedWallResult;
+            return true;
+        }
+
+        if (construction.Node != hammer.Comp.WallNode)
+            return false;
+
+        delay = hammer.Comp.WallDoAfterTime;
+        result = hammer.Comp.WallResult;
+        return true;
+    }
 }

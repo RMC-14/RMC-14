@@ -1,19 +1,39 @@
-using Robust.Shared.GameObjects;
+using Content.Shared.Construction.Prototypes;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Tools;
 
-[RegisterComponent, AutoGenerateComponentState]
+[RegisterComponent]
 public sealed partial class BreachingHammerComponent : Component
 {
-    [DataField, AutoNetworkedField]
+    [DataField]
     public TimeSpan WallDoAfterTime = TimeSpan.FromSeconds(5);
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public TimeSpan ReinforcedDoAfterTime = TimeSpan.FromSeconds(10);
 
-    [DataField, AutoNetworkedField]
+    [DataField]
     public TimeSpan GirderDoAfterTime = TimeSpan.FromSeconds(3);
 
     [DataField]
-    public string WallPopupStart = "breaching-hammer-start";
+    public ProtoId<ConstructionGraphPrototype> Graph = "CMGirder";
+
+    [DataField]
+    public string WallNode = "wall";
+
+    [DataField]
+    public string ReinforcedWallNode = "reinforcedWall";
+
+    [DataField]
+    public string GirderNode = "girder";
+
+    [DataField]
+    public EntProtoId WallResult = "CMGirder";
+
+    [DataField]
+    public EntProtoId ReinforcedWallResult = "CMGirderReinforced";
+
+    [DataField]
+    public EntProtoId GirderResult = "RMCGirderDamaged";
+
 }
