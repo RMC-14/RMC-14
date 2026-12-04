@@ -20,6 +20,9 @@
       collection: GenericHit
     wideAnimationRotation: 90
   - type: BreachingHammer
+    userWhitelist:
+      components:
+      - Synth
   - type: WhitelistPickupBy
     whitelist:
       components:
