@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Shared._RMC14.AntiAir;
 using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.ARES;
@@ -50,6 +51,7 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
     [Dependency] protected readonly SharedTransformSystem TransformSystem = default!;
 
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private readonly RMCShipAntiAirSystem _antiAir = default!;
     [Dependency] private readonly AreaSystem _area = default!;
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly ARESCoreSystem _core = default!;
@@ -104,6 +106,7 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
         SubscribeLocalEvent<OrbitalCannonChangedEvent>(OnOrbitalCannonChanged);
         SubscribeLocalEvent<OrbitalCannonLaunchEvent>(OnOrbitalCannonLaunch);
         SubscribeLocalEvent<OrbitalCannonSafetyChangedEvent>(OnOrbitalCannonSafetyChanged);
+        SubscribeLocalEvent<RMCShipAntiAirChangedEvent>(OnAntiAirChanged);
 
         SubscribeLocalEvent<OverwatchConsoleComponent, BoundUIOpenedEvent>(OnBUIOpened);
         SubscribeLocalEvent<OverwatchConsoleComponent, BoundUIClosedEvent>(OnBUIClosed);
@@ -167,6 +170,24 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
         {
             console.NextOrbitalLaunch = _timing.CurTime + ev.Cooldown;
             Dirty(uid, console);
+        }
+    }
+
+    private void OnAntiAirChanged(ref RMCShipAntiAirChangedEvent ev)
+    {
+        if (_net.IsClient)
+            return;
+
+        var consoles = EntityQueryEnumerator<OverwatchConsoleComponent>();
+        while (consoles.MoveNext(out var uid, out var console))
+        {
+            if (!console.ShowAntiAirStatus)
+                continue;
+
+            if (!_ui.IsUiOpen(uid, OverwatchConsoleUI.Key))
+                continue;
+
+            RefreshConsoleState((uid, console));
         }
     }
 
@@ -942,7 +963,15 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
 
     public OverwatchConsoleBuiState GetOverwatchBuiState(Entity<OverwatchConsoleComponent> console)
     {
-        return GetOverwatchBuiState(console.Comp);
+        return WithAntiAirStatus(console, GetOverwatchBuiState(console.Comp));
+    }
+
+    private OverwatchConsoleBuiState WithAntiAirStatus(Entity<OverwatchConsoleComponent> console, OverwatchConsoleBuiState state)
+    {
+        if (!console.Comp.ShowAntiAirStatus)
+            return state;
+
+        return new OverwatchConsoleBuiState(state.Squads, state.Marines, state.Cameras, _antiAir.GetStatus(console.Owner));
     }
 
     private void OnCameraAdjustOffsetEvent(OverwatchCameraAdjustOffsetEvent args, EntitySessionEventArgs session)
@@ -1220,7 +1249,7 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
                 states[console.Group] = state;
             }
 
-            _ui.SetUiState(uid, OverwatchConsoleUI.Key, state);
+            _ui.SetUiState(uid, OverwatchConsoleUI.Key, WithAntiAirStatus((uid, console), state));
         }
     }
 
