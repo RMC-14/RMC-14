@@ -71,6 +71,7 @@
   - type: Sprite
     state: tumor0
   - type: Area
+    xenoHiveSetupRestriction: null
     CAS: false
     fulton: false
     lasing: false
@@ -378,6 +379,8 @@
   components:
   - type: Sprite
     state: station1
+  - type: Area
+    xenoHiveSetupRestriction: null
 
 - type: entity
   parent: RMCAreaFiorinaStation
