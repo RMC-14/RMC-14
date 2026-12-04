@@ -21,7 +21,7 @@ using Robust.Shared.Random;
 
 namespace Content.Server.Wires;
 
-public sealed class WiresSystem : SharedWiresSystem
+public sealed partial class WiresSystem : SharedWiresSystem // RMC14
 {
     [Dependency] private readonly IPrototypeManager _protoMan = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
@@ -395,6 +395,11 @@ public sealed class WiresSystem : SharedWiresSystem
     {
         var player = args.Actor;
 
+        // RMC14
+        if (HasApcWires(uid) && (!Equals(args.UiKey, WiresUiKey.Key) || !IsPanelOpen(uid)))
+            return;
+        // RMC14
+
         if (!TryComp(player, out HandsComponent? handsComponent))
         {
             _popupSystem.PopupEntity(Loc.GetString("wires-component-ui-on-receive-message-no-hands"), uid, player);
@@ -692,6 +697,15 @@ public sealed class WiresSystem : SharedWiresSystem
 
         if (!wires.WiresQueue.Contains(id))
             return;
+
+        // RMC14
+        if (HasApcWires(used) &&
+            (!IsPanelOpen(used) || !_hands.IsHolding(user, toolEntity) || !_interactionSystem.InRangeUnobstructed(user, used)))
+        {
+            wires.WiresQueue.Remove(id);
+            return;
+        }
+        // RMC14
 
         if (!Resolve(toolEntity, ref tool))
         {
