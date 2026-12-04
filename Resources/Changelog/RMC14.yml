@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: GrigoriyGalintano
-  changes:
-  - message: Fixed xenos being able to fish.
-    type: Fix
-  id: 3531
-  time: '2026-07-29T01:14:10.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10133
 - author: NotActuallyMarty
   changes:
   - message: You can now unbuckle people by alt-clicking them.
@@ -4441,5 +4434,16 @@
   id: 4030
   time: '2026-12-04T17:36:12.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11326
+- author: Thereisabear
+  changes:
+  - message: Fixed mortar and eggs not cancelling the do-after if thrown while deploying
+      or planting.
+    type: Fix
+  - message: Fixed Egg sprite disappearing from right hand if picked up with right
+      hand.
+    type: Fix
+  id: 4031
+  time: '2026-12-04T20:56:34.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11406
 Name: RMC14
 Order: -1
