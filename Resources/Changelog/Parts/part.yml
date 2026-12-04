@@ -1,0 +1,4 @@
+author: DrSmugleaf
+changes:
+  - type: Tweak
+    message: Added a popup and examine text on talls that will drop their items when attacked by xenonids. Non-survivors must be perma-dead before they will drop their items.
