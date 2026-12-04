@@ -202,18 +202,21 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
     private void SetTerminalTargets(Entity<DropshipTerminalWeaponsComponent> terminal, EntityUid? target, EntityUid? cameraTarget)
     {
         var selectionChanged = target != terminal.Comp.Target;
+        terminal.Comp.Target = target;
+
         var cameraChanged = cameraTarget != terminal.Comp.CameraTarget;
-        if (selectionChanged || cameraChanged)
+        if (cameraChanged)
         {
             RemovePvsActors(terminal);
-            terminal.Comp.Target = target;
             terminal.Comp.CameraTarget = cameraTarget;
-            if (cameraChanged && !HasComp<DropshipLingeringTargetComponent>(cameraTarget))
+            if (!HasComp<DropshipLingeringTargetComponent>(cameraTarget))
                 terminal.Comp.Offset = Vector2i.Zero;
 
-            Dirty(terminal);
             AddPvsActors(terminal);
         }
+
+        if (selectionChanged || cameraChanged)
+            Dirty(terminal);
 
         if (selectionChanged && _dropship.TryGetGridDropship(terminal, out var dropship))
         {
