@@ -4136,7 +4136,7 @@
 - author: GrigoriyGalintano
   changes:
   - message: Added M44 heavy speed loaders. Landing three hits before their buildup
-      decays briefly knocks down smaller xenomorphs.
+      decays briefly knocks down smaller xenonids.
     type: Add
   id: 3995
   time: '2026-11-29T04:25:05.0000000+00:00'
