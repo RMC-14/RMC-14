@@ -392,7 +392,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             if ((fixture.Value.CollisionMask & (int) CollisionGroup.AirlockLayer) == 0)
                 return;
 
-            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask ^ (int) LeapCollisionGroup);
+            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~(int)LeapCollisionGroup);
         }
     }
 
@@ -410,7 +410,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (TryComp(ent, out FixturesComponent? fixtures))
         {
             var fixture = fixtures.Fixtures.First();
-            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~(int) ThrownCollisionGroup);
+            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~(int)LeapCollisionGroup);
         }
     }
 
