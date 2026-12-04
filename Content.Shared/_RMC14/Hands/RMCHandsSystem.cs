@@ -42,6 +42,7 @@ public abstract class RMCHandsSystem : EntitySystem
     {
         SubscribeLocalEvent<GiveHandsComponent, MapInitEvent>(OnXenoHandsMapInit);
         SubscribeLocalEvent<WhitelistPickupByComponent, GettingPickedUpAttemptEvent>(OnWhitelistGettingPickedUpAttempt);
+        SubscribeLocalEvent<WhitelistPickupByComponent, InteractHandEvent>(OnWhitelistPickupByInteractHand, before: [typeof(SharedItemSystem)]);
         SubscribeLocalEvent<WhitelistPickupComponent, PickupAttemptEvent>(OnWhitelistPickUpAttempt);
         SubscribeLocalEvent<DropHeldOnIncapacitateComponent, MobStateChangedEvent>(OnDropMobStateChanged);
         SubscribeLocalEvent<DropHeldOnDeadAttackedComponent, RMCMeleeHitOverrideEvent>(OnDropDeadMeleeHitOverride);
@@ -66,11 +67,19 @@ public abstract class RMCHandsSystem : EntitySystem
             return;
 
         if (!_whitelist.IsValid(ent.Comp.Whitelist, args.User))
-        {
-            if (ent.Comp.PickupDeniedPopup is { } popup)
-                _popup.PopupClient(Loc.GetString(popup, ("item", ent.Owner)), args.User, args.User, PopupType.SmallCaution);
             args.Cancel();
+    }
+
+    private void OnWhitelistPickupByInteractHand(Entity<WhitelistPickupByComponent> ent, ref InteractHandEvent args)
+    {
+        if (args.Handled ||
+            ent.Comp.PickupDeniedPopup is not { } popup ||
+            _whitelist.IsValid(ent.Comp.Whitelist, args.User))
+        {
+            return;
         }
+
+        _popup.PopupClient(Loc.GetString(popup, ("item", ent.Owner)), args.User, args.User, PopupType.SmallCaution);
     }
 
     private void OnWhitelistPickUpAttempt(Entity<WhitelistPickupComponent> ent, ref PickupAttemptEvent args)

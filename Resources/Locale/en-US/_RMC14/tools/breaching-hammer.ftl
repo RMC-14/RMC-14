@@ -1,1 +1,1 @@
-breaching-hammer-start = You have started demonishing {$target}.
+breaching-hammer-start = You start demolishing {THE($target)}.

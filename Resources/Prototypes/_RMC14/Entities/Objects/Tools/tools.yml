@@ -357,6 +357,8 @@
     qualities:
       - Prying
     useSound: /Audio/Items/jaws_pry.ogg
+  - type: Prying
+    speedModifier: 100000
   - type: MultipleTool
     statusShowBehavior: true
     entries:
@@ -387,7 +389,7 @@
     whitelist:
       components:
         - Synth
-    pickupDeniedPopup: "rmc-too-heavy-to-pickup"
+    pickupDeniedPopup: rmc-too-heavy-to-pickup
 
 #PVE Tool
 - type: entity

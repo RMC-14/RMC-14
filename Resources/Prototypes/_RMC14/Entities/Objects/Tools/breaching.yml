@@ -24,4 +24,4 @@
     whitelist:
       components:
         - Synth
-    pickupDeniedPopup: "rmc-too-heavy-to-pickup"
+    pickupDeniedPopup: rmc-too-heavy-to-pickup
