@@ -163,8 +163,8 @@ rmc-intel-tech-announcement-tier-3 = THREAT ASSESSMENT LEVEL INCREASED TO LEVEL 
 rmc-intel-tech-announcement-wake-troops = Additional troops are being taken out of cryo.
 rmc-intel-tech-announcement-wake-specialist = An additional specialist is being taken out of cryo.
 rmc-intel-tech-announcement-tier-4 = THREAT ASSESSMENT LEVEL INCREASED TO LEVEL 4. LEVEL 4 assets have been authorised to handle the situation.
-rmc-intel-tech-announcement-nuclear-device = The deployment of a Large Atomic Fission Demolition Device have been authorized and will be delivered to the Requisitions Department, via ASRS.
 rmc-intel-tech-announcement-nuclear-device-author = NUCLEAR ARSENAL ACQUIRED
+rmc-intel-tech-announcement-nuclear-device = The deployment of a Large Atomic Fission Demolition Device have been authorized and will be delivered to the Requisitions Department, via ASRS.
 
 # RMC Intel Detector
 rmc-intel-detector-not-on = Turn the data detector on first.
