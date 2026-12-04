@@ -39,6 +39,18 @@ public sealed partial class RMCLimbHealthComponent : Component
         [RMCTargetZone.RightFoot] = new(30, RMCTargetZone.RightLeg, 10, 0.05f),
     };
 
+    /// <summary>
+    ///     where something thrown lands when nobody aimed it like stuff flung by an explosion
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public RMCTargetZone UnaimedThrowZone = RMCTargetZone.Chest;
+
+    /// <summary>
+    ///     how often an unaimed throw lands on that zone instead of a random other limb
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float UnaimedThrowZoneChance = 0.75f;
+
     // set by SetNextHit right before a damage call and used up by it
     [ViewVariables]
     public RMCLimbHit? NextHit;
