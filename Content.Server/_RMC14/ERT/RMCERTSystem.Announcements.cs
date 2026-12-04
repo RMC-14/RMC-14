@@ -76,6 +76,7 @@ public sealed partial class RMCERTSystem
             request.SourceEntity is { Valid: true } beacon &&
             TryComp(beacon, out RMCERTDistressBeaconComponent? beaconComp))
         {
+            beaconComp.Spent = false;
             beaconComp.LastUsed = null;
         }
         CleanupRequestContent(request);
@@ -120,6 +121,9 @@ public sealed partial class RMCERTSystem
 
     private void AnnounceNoResponse(RMCERTRequest request, RMCERTCall? call)
     {
+        if (request.Source == RMCERTRequestSource.Admin)
+            return;
+
         var announcement = new RMCERTStageAnnouncement
         {
             Title = "rmc-ert-announcement-title-distress-beacon",

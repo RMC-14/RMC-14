@@ -725,6 +725,13 @@ public abstract class SharedDropshipSystem : EntitySystem
             return false;
         }
 
+        // Always check the blacklist.
+        if (MatchesAny(destinationComp.LandingTags, computer.Comp.DeniedLandingTags))
+        {
+            reason = Loc.GetString("rmc-dropship-destination-blocked-tags");
+            return false;
+        }
+
         if (!computer.Comp.RequiresRestrictedDestination)
             return true;
 
@@ -750,12 +757,6 @@ public abstract class SharedDropshipSystem : EntitySystem
             !MatchesAny(destinationComp.LandingTags, computer.Comp.AllowedLandingTags))
         {
             reason = Loc.GetString("rmc-dropship-destination-invalid-tags");
-            return false;
-        }
-
-        if (MatchesAny(destinationComp.LandingTags, computer.Comp.DeniedLandingTags))
-        {
-            reason = Loc.GetString("rmc-dropship-destination-blocked-tags");
             return false;
         }
 
