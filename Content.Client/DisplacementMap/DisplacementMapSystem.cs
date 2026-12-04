@@ -25,26 +25,16 @@ public sealed partial class DisplacementMapSystem : EntitySystem
         object key,
         out string displacementKey)
     {
-        displacementKey = $"{key}-displacement";
+        var layerKey = key.ToString();
+        displacementKey = $"{layerKey}-displacement";
 
-        if (key.ToString() is null)
+        if (layerKey == null)
             return false;
 
         if (data.ShaderOverride != null)
             sprite.Comp.LayerSetShader(index, data.ShaderOverride);
 
         _sprite.RemoveLayer(sprite.AsNullable(), displacementKey, false);
-
-        //allows you not to write it every time in the YML
-        foreach (var pair in data.SizeMaps)
-        {
-            pair.Value.CopyToShaderParameters ??= new()
-            {
-                LayerKey = "dummy",
-                ParameterTexture = "displacementMap",
-                ParameterUV = "displacementUV",
-            };
-        }
 
         if (!data.SizeMaps.ContainsKey(32))
         {
@@ -69,8 +59,14 @@ public sealed partial class DisplacementMapSystem : EntitySystem
                 displacementDataLayer = map;
         }
 
+        // The source layer can be shared with component states and prototypes.
         var displacementLayer = _serialization.CreateCopy(displacementDataLayer, notNullableOverride: true);
-        displacementLayer.CopyToShaderParameters!.LayerKey = key.ToString() ?? "this is impossible";
+        displacementLayer.CopyToShaderParameters ??= new()
+        {
+            ParameterTexture = "displacementMap",
+            ParameterUV = "displacementUV",
+        };
+        displacementLayer.CopyToShaderParameters.LayerKey = layerKey;
 
         _sprite.AddLayer(sprite.AsNullable(), displacementLayer, index);
         _sprite.LayerMapSet(sprite.AsNullable(), displacementKey, index);
