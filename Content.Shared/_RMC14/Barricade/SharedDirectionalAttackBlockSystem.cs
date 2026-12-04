@@ -246,7 +246,14 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
 
     public bool IsDirectionBlocked(EntityUid origin, AtmosDirection cardinal, float checkRange = 0.6f, CollisionGroup collisionGroup = CollisionGroup.BarricadeImpassable | CollisionGroup.BulletImpassable)
     {
-        return IsDirectionBlocked(origin, (Vector2)cardinal.CardinalToIntVec(), checkRange, collisionGroup);
+        var xform = Transform(origin);
+        var coordinates = _transform.GetMapCoordinates(xform);
+        var direction = (Vector2) cardinal.CardinalToIntVec();
+
+        if (xform.GridUid is { } grid)
+            direction = _transform.GetWorldRotation(grid).RotateVec(direction);
+
+        return IsDirectionBlocked(coordinates.MapId, coordinates.Position, direction, checkRange, collisionGroup);
     }
 
     public bool IsDirectionBlocked(EntityUid origin, Vector2 direction, float checkRange = 0.6f, CollisionGroup collisionGroup = CollisionGroup.BarricadeImpassable | CollisionGroup.BulletImpassable)
@@ -255,8 +262,13 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
             return false;
 
         var originPosition = _transform.GetMoverCoordinates(origin).Position;
+        return IsDirectionBlocked(Transform(origin).MapID, originPosition, direction, checkRange, collisionGroup);
+    }
+
+    private bool IsDirectionBlocked(MapId mapId, Vector2 originPosition, Vector2 direction, float checkRange, CollisionGroup collisionGroup)
+    {
         var ray = new CollisionRay(originPosition, direction, (int)collisionGroup);
-        var intersect = _physics.IntersectRayWithPredicate(Transform(origin).MapID, ray, checkRange, e => !Transform(e).Anchored);
+        var intersect = _physics.IntersectRayWithPredicate(mapId, ray, checkRange, e => !Transform(e).Anchored);
         return intersect.Any();
     }
 }
