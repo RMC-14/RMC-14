@@ -9,8 +9,9 @@ using Content.Shared.Tag;
 using Robust.Shared.Prototypes;
 using Content.Server.Destructible;
 using Content.Shared.Popups;
-using Robust.Shared.Audio.Systems;
-using Robust.Shared.Audio;
+using Content.Server.Administration.Logs;
+using Content.Shared.Database;
+
 
 namespace Content.Server._RMC14.Tools;
 
@@ -18,6 +19,7 @@ public sealed class BreachingHammerSystem : EntitySystem
 {
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
 
+    [Dependency] private readonly IAdminLogManager _adminLog = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
@@ -27,7 +29,7 @@ public sealed class BreachingHammerSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<BreachingHammerComponent, AfterInteractEvent>(Breaching);
-        SubscribeLocalEvent<BreachingHammerComponent, BreachingHammerDoAfterEvent>(OnBreachingDoAfter);
+        SubscribeLocalEvent<BreachingHammerComponent, BreachingHammerDoAfterEvent>(OnBreachingHammerDoAfter);
     }
 
     private void Breaching(Entity<BreachingHammerComponent> hammer, ref AfterInteractEvent args)
@@ -67,29 +69,27 @@ public sealed class BreachingHammerSystem : EntitySystem
         return;
     }
 
-    private void OnBreachingDoAfter(Entity<BreachingHammerComponent> hammer, ref BreachingHammerDoAfterEvent args)
+    private void OnBreachingHammerDoAfter(Entity<BreachingHammerComponent> hammer, ref BreachingHammerDoAfterEvent args)
     {
-        if (args.Target is not { } target ||
-            args.Cancelled ||
-            args.Handled)
+        if (args.Cancelled ||
+            args.Handled ||
+            args.Target is not { } target ||
+            EntityManager.IsQueuedForDeletion(target) ||
+            !TryGetBreachResult(hammer, target, out _, out var result))
         {
             return;
         }
 
         args.Handled = true;
 
-        var targetTransform = Transform(target);
+        _adminLog.Add(LogType.Construction,
+            LogImpact.Low,
+            $"{ToPrettyString(args.User):user} breached {ToPrettyString(target):target} with {ToPrettyString(hammer):hammer}");
 
-        // decider what is replaced
-        var girder = TryComp<ConstructionComponent>(target, out var constructionWallGirder) && constructionWallGirder.Node == "girder";
-        var reinforced = TryComp<ConstructionComponent>(target, out var constructionWallReinforced) && constructionWallReinforced.Node == "reinforcedWall";
-
-        Spawn(girder ? "RMCGirderDamaged" : (reinforced ? "CMGirderReinforced" : "CMGirder"), targetTransform.Coordinates);
+        Spawn(result, Transform(target).Coordinates);
         QueueDel(target);
-
-        return;
-
     }
+
     private bool TryGetBreachResult(
         Entity<BreachingHammerComponent> hammer,
         EntityUid target,
