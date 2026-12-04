@@ -26,5 +26,5 @@
   - type: WhitelistPickupBy
     whitelist:
       components:
-        - Synth
+      - Synth
     pickupDeniedPopup: rmc-too-heavy-to-pickup
