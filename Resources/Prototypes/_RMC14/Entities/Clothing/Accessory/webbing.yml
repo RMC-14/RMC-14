@@ -1329,9 +1329,9 @@
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleType71AP
-    - id: RMCMagazineRifleType71AP
-    - id: RMCMagazineRifleType71AP
+    - id: RMCMagazineRifleKP71AP
+    - id: RMCMagazineRifleKP71AP
+    - id: RMCMagazineRifleKP71AP
 
 - type: entity
   parent: CMWebbingBrown
