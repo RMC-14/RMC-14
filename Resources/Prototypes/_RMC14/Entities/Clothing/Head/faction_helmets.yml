@@ -16,6 +16,18 @@
     bullet: 30
     bio: 25
     # armor_energy = 15
+  - type: CycleableVisor
+    containers:
+    - rmc_visor_one
+    - rmc_visor_two
+    - rmc_visor_three
+  - type: IntegratedVisors
+    visorsToAdd:
+    - RMCVisorNightVisionAdvanced
+    # TODO RMC14 security visor
+  - type: StorageFill # TODO RMC14: tactical M3 night vision goggles
+    contents:
+    - id: RMCHelmetGarbNightVision
 
 # Dutch's Dozen
 - type: entity
@@ -300,4 +312,8 @@
     bio: 100
     explosionArmor: 20
     # armor_rad = 55
+  - type: ClothingGrantComponents
+    components:
+    - type: RMCImmuneToIgnition
+    - type: RMCImmuneToFireTileDamage
 # TODO: add advanced version of CBRN helmet

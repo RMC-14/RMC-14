@@ -1,9 +1,11 @@
 using System.Linq;
 using Content.Client._RMC14.Movement;
 using Content.Client._RMC14.Weapons.Melee;
+using Content.Client.Actions;
 using Content.Client.Gameplay;
 using Content.Shared._RMC14.Input;
 using Content.Shared._RMC14.Tackle;
+using Content.Shared.CCVar;
 using Content.Shared.CombatMode;
 using Content.Shared.Effects;
 using Content.Shared.Hands.Components;
@@ -18,8 +20,10 @@ using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.State;
+using Robust.Shared.Configuration;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 
 namespace Content.Client.Weapons.Melee;
@@ -35,6 +39,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     [Dependency] private readonly SharedColorFlashEffectSystem _color = default!;
     [Dependency] private readonly MapSystem _map = default!;
     [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
 
     private EntityQuery<TransformComponent> _xformQuery;
 
@@ -50,6 +55,8 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         _xformQuery = GetEntityQuery<TransformComponent>();
         SubscribeNetworkEvent<MeleeLungeEvent>(OnMeleeLunge);
         UpdatesOutsidePrediction = true;
+        UpdatesAfter.Add(typeof(ActionsSystem)); // RMC14
+        UpdatesBefore.Add(typeof(SharedPhysicsSystem)); // RMC14
     }
 
     public override void FrameUpdate(float frameTime)
@@ -85,7 +92,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
         var wideDown = _inputSystem.CmdStates.GetState(CMKeyFunctions.CMXenoWideSwing);
 
-        if (weapon.AutoAttack || useDown != BoundKeyState.Down && altDown != BoundKeyState.Down && wideDown != BoundKeyState.Down)
+        if (weapon.AutoAttack || useDown != BoundKeyState.Down && altDown != BoundKeyState.Down && wideDown != BoundKeyState.Down || _cfg.GetCVar(CCVars.ControlHoldToAttackMelee))
         {
             if (weapon.Attacking)
             {
@@ -212,11 +219,14 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
     {
         EntityUid? target = null;
 
-        if (_stateManager.CurrentState is GameplayStateBase screen)
-            target = screen.GetClickedEntity(mousePos);
+        // RMC14 start
+        //if (_stateManager.CurrentState is GameplayStateBase screen)
+        //    target = screen.GetClickedEntity(mousePos);
+        target = _rmcMeleeWeapon.GetAttackTarget(attacker, mousePos, true, meleeComponent);
+        // RMC14 end
 
         var attackerPos = TransformSystem.GetMapCoordinates(attacker);
-        if (mousePos.MapId != attackerPos.MapId || (attackerPos.Position - mousePos.Position).Length() > meleeComponent.Range)
+        if (mousePos.MapId != attackerPos.MapId || (attackerPos.Position - mousePos.Position).Length() > _rmcMeleeWeapon.GetUserDisarmRange(attacker, target, meleeComponent))
             return;
 
         _rmcLagCompensation.SendLastRealTick(); // RMC14
@@ -232,8 +242,11 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         EntityUid? target = null;
 
-        if (_stateManager.CurrentState is GameplayStateBase screen)
-            target = screen.GetClickedEntity(mousePos);
+        // RMC14 start
+        //if (_stateManager.CurrentState is GameplayStateBase screen)
+        //    target = screen.GetClickedEntity(mousePos);
+        target = _rmcMeleeWeapon.GetAttackTarget(attacker, mousePos, false, meleeComponent);
+        // RMC14 end
 
         // RMC14
         if ((attackerPos.Position - mousePos.Position).Length() > _rmcMeleeWeapon.GetUserLightAttackRange(attacker, target, meleeComponent))

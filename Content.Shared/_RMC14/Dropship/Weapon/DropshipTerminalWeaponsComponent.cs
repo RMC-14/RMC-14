@@ -44,6 +44,9 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     [DataField, AutoNetworkedField]
     public bool NightVision;
 
+    [DataField, AutoNetworkedField]
+    public TimeSpan LingeringCameraDuration = TimeSpan.FromSeconds(5);
+
     /// <summary>
     ///     The entity being looked at by the camera view.
     /// </summary>
@@ -116,6 +119,7 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
         DropshipTerminalWeaponsScreen State,
         NetEntity? Weapon,
         NetEntity? System,
+        bool QuickMode,
         int? FireMissionId
     );
 

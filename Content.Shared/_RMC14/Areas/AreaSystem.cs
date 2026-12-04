@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Components;
+using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.GameStates;
 using Content.Shared._RMC14.Warps;
 using Content.Shared._RMC14.Xenonids.Construction;
@@ -32,8 +34,11 @@ public sealed class AreaSystem : EntitySystem
     [Dependency] private readonly ITileDefinitionManager _tile = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly SharedDropshipWeaponSystem _weapon = default!;
 
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
+    private static readonly Color DefaultMinimapColor = Color.FromHex("#6c6767d8");
 
     private EntityQuery<AreaComponent> _areaQuery;
     private EntityQuery<AreaGridComponent> _areaGridQuery;
@@ -44,6 +49,7 @@ public sealed class AreaSystem : EntitySystem
     private EntityQuery<XenoConstructComponent> _xenoConstruct;
 
     private readonly List<EntityUid> _toRender = new();
+    private readonly HashSet<Entity<FlareSignalComponent>> _flareEnts = new();
 
     private TimeSpan _earlySpreadHiveTime;
 
@@ -58,8 +64,38 @@ public sealed class AreaSystem : EntitySystem
         _xenoConstruct = GetEntityQuery<XenoConstructComponent>();
 
         SubscribeLocalEvent<AreaGridComponent, MapInitEvent>(OnAreaGridMapInit);
+        SubscribeLocalEvent<RoofingEntityComponent, MapInitEvent>(OnRoofMapInit);
+        SubscribeLocalEvent<RoofingEntityComponent, EntityTerminatingEvent>(OnRoofRemoved);
 
         Subs.CVar(_config, RMCCVars.RMCHiveSpreadEarlyMinutes, v => _earlySpreadHiveTime = TimeSpan.FromMinutes(v), true);
+    }
+
+    private void UpdateRoof(Entity<RoofingEntityComponent> ent)
+    {
+        _flareEnts.Clear();
+        var roofCoords = _transform.GetMoverCoordinates(ent);
+        _lookup.GetEntitiesInRange(roofCoords, ent.Comp.Range, _flareEnts);
+
+        foreach (var foundEnt in _flareEnts)
+        {
+            if (HasComp<ActiveFlareSignalComponent>(foundEnt)) //This component indicates that the flare is arming, so we wait for that to update the visuals instead
+                continue;
+            _weapon.UpdateSignalFlareVisuals(foundEnt);
+        }
+
+        var ev = new RoofingEntityChangedEvent(ent);
+        RaiseLocalEvent(ref ev);
+    }
+
+    private void OnRoofMapInit(Entity<RoofingEntityComponent> ent, ref MapInitEvent args)
+    {
+        UpdateRoof(ent);
+    }
+
+    private void OnRoofRemoved(Entity<RoofingEntityComponent> ent, ref EntityTerminatingEvent args)
+    {
+        ent.Comp.CanCAS = true;
+        UpdateRoof(ent);
     }
 
     private void OnAreaGridMapInit(Entity<AreaGridComponent> ent, ref MapInitEvent args)
@@ -94,6 +130,27 @@ public sealed class AreaSystem : EntitySystem
         areaGrid.Areas[position] = area;
 
         EnsureAreaEntityExists(areaGrid, area);
+    }
+
+    public bool TryGetAreaId(AreaGridComponent grid, Vector2i indices, out EntProtoId<AreaComponent> area)
+    {
+        return grid.Areas.TryGetValue(indices, out area);
+    }
+
+    public void RefreshMinimap(EntityUid grid)
+    {
+        if (!_toRender.Contains(grid))
+            _toRender.Add(grid);
+    }
+
+    public bool SetAlwaysPowered(Entity<AreaComponent> area, bool alwaysPowered)
+    {
+        if (area.Comp.AlwaysPowered == alwaysPowered)
+            return false;
+
+        area.Comp.AlwaysPowered = alwaysPowered;
+        Dirty(area);
+        return true;
     }
 
     public bool TryGetArea(
@@ -378,6 +435,9 @@ public sealed class AreaSystem : EntitySystem
 
         roofing.Comp.CanOrbitalBombard = ob;
         Dirty(roofing);
+
+        var ev = new RoofingEntityChangedEvent(roofing);
+        RaiseLocalEvent(ref ev);
     }
 
     public string GetAreaName(EntityUid coordinates)
@@ -400,6 +460,7 @@ public sealed class AreaSystem : EntitySystem
                 }
 
                 areaGrid.Colors.Clear();
+                areaGrid.Labels.Clear();
                 Dirty(ent, areaGrid);
 
                 var tiles = _map.GetAllTilesEnumerator(ent, mapGrid);
@@ -452,21 +513,15 @@ public sealed class AreaSystem : EntitySystem
                         continue;
 
                     var tile = _turf.GetContentTileDefinition(tileRef);
-                    if (tile.MinimapColor != default)
-                    {
-                        areaGrid.Colors[pos] = tile.MinimapColor;
-                        continue;
-                    }
-
+                    var color = tile.MinimapColor != default ? tile.MinimapColor : DefaultMinimapColor;
                     if (areaGrid.Areas.TryGetValue(pos, out area) &&
                         area.TryGet(out var areaComp, _prototypes, _compFactory) &&
                         areaComp.MinimapColor != default)
                     {
-                        areaGrid.Colors[pos] = areaComp.MinimapColor.WithAlpha(0.5f);
-                        continue;
+                        color = Color.InterpolateBetween(color, areaComp.MinimapColor, 0.5f);
                     }
 
-                    areaGrid.Colors[pos] = Color.FromHex("#6c6767d8");
+                    areaGrid.Colors[pos] = color;
                 }
 
                 foreach (var (areaProto, (resin, buildable)) in areasOccupied)
@@ -483,6 +538,9 @@ public sealed class AreaSystem : EntitySystem
                 }
 
                 Dirty(ent, areaGrid);
+
+                var renderedEv = new AreaGridRenderedEvent();
+                RaiseLocalEvent(ent, ref renderedEv);
             }
         }
         finally

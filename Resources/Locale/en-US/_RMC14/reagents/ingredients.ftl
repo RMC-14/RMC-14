@@ -4,6 +4,9 @@ reagent-desc-rmc-cherry-jelly = Sweet jelly made from the cherry fruit.
 reagent-name-rmc-peanut-butter = peanut butter
 reagent-desc-rmc-peanut-butter = Creamy butter made from peanuts.
 
+reagent-name-rmc-chocolate-syrup = chocolate syrup
+reagent-desc-rmc-chocolate-syrup = Nectar of the gods.
+
 reagent-name-rmc-batter = Batter
 reagent-desc-rmc-batter = A mixture of flour and other elements, such as salt, egg, and milk.
 
@@ -33,3 +36,33 @@ reagent-desc-ice-cafe = A coffee slushy with a wonderful aroma.
 
 reagent-name-swiss-lemonade = swiss lemonade
 reagent-desc-swiss-lemonade = Funny enough, it's not actually swiss, or have any lemons!
+
+reagent-name-instant-orange-powder = orange drink powder
+reagent-desc-instant-orange-powder = Powderized orange juice ready to be mixed with water. Smells of, surprise surprise, oranges.
+
+reagent-name-instant-apple-powder = apple drink powder
+reagent-desc-instant-apple-powder = Powderized apple juice ready to be mixed with water. Smells of, surprise surprise, apples.
+
+reagent-name-instant-watermelon-powder = watermelon drink powder
+reagent-desc-instant-watermelon-powder = Powderized watermelon juice ready to be mixed with water. Smells of, surprise surprise, watermelon.
+
+reagent-name-instant-grape-powder = grape drink powder
+reagent-desc-instant-grape-powder = Powderized grape juice ready to be mixed with water. Smells of, surprise surprise, grapes.
+
+reagent-name-instant-pineapple-powder = pineapple drink powder
+reagent-desc-instant-pineapple-powder = Powderized pineapple juice ready to be mixed with water. Smells of, surprise surprise, oranges.
+
+reagent-name-instant-orange = instant orange juice
+reagent-desc-instant-orange = Both delicious AND rich in Vitamin C, what more do you need?
+
+reagent-name-instant-apple = instant apple juice
+reagent-desc-instant-apple = The pleasantly sweet taste of apples, now in liquid form.
+
+reagent-name-instant-watermelon = instant watermelon juice
+reagent-desc-instant-watermelon = Delicious juice made from watermelon.
+
+reagent-name-instant-grape = instant grape juice
+reagent-desc-instant-grape = It's grrrrrape!
+
+reagent-name-instant-pineapple = instant pineapple juice
+reagent-desc-instant-pineapple = Refreshingly citric, with a pleasant flavor.

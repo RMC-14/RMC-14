@@ -1,4 +1,5 @@
 ﻿using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared.NPC.Prototypes;
 using Content.Shared.Tools;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -45,13 +46,22 @@ public sealed partial class SensorTowerComponent : Component
     public float BreakChance = 0.15f;
 
     [DataField, AutoNetworkedField]
-    public TimeSpan BreakEvery = TimeSpan.FromSeconds(175);
+    public TimeSpan BreakEvery = TimeSpan.FromSeconds(50);
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan NextBreakAt;
 
     [DataField, AutoNetworkedField]
     public TimeSpan DestroyDelay = TimeSpan.FromSeconds(4);
+
+    [DataField, AutoNetworkedField]
+    public List<ProtoId<NpcFactionPrototype>> RevealFrom = new() { "RMCXeno" };
+
+    [DataField, AutoNetworkedField]
+    public List<ProtoId<NpcFactionPrototype>> RevealTo = new() { "UNMC" };
+
+    [DataField, AutoNetworkedField]
+    public float RevealRange;
 }
 
 [Serializable, NetSerializable]

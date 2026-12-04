@@ -1,9 +1,15 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.Areas;
+using Content.Shared._RMC14.Dropship.Weapon;
+using Content.Shared._RMC14.Xenonids;
+using Content.Shared.DoAfter;
 using Content.Shared.GameTicking;
+using Content.Shared.Popups;
+using Content.Shared.Verbs;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Camera;
 
@@ -11,9 +17,12 @@ namespace Content.Shared._RMC14.Camera;
 public abstract class SharedRMCCameraSystem : EntitySystem
 {
     [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+
+    private static readonly SpriteSpecifier AerialIcon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/refresh.svg.192dpi.png"));
 
     private readonly HashSet<EntProtoId> _refresh = new();
 
@@ -23,11 +32,14 @@ public abstract class SharedRMCCameraSystem : EntitySystem
     {
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
 
-        SubscribeLocalEvent<RMCCameraComponent, MapInitEvent>(OnCameraMapInit, after: new [] { typeof(AreaSystem) });
+        SubscribeLocalEvent<RMCCameraComponent, MapInitEvent>(OnCameraMapInit, after: new [] { typeof(AreaSystem), typeof(SharedDropshipWeaponSystem) });
         SubscribeLocalEvent<RMCCameraComponent, ComponentRemove>(OnCameraRemove);
         SubscribeLocalEvent<RMCCameraComponent, EntityTerminatingEvent>(OnCameraTerminating);
 
-        SubscribeLocalEvent<RMCCameraComputerComponent, MapInitEvent>(OnComputerMapInit, after: new [] { typeof(AreaSystem) });
+        SubscribeLocalEvent<RMCCameraComputerComponent, MapInitEvent>(OnComputerMapInit, after: new [] { typeof(AreaSystem), typeof(SharedDropshipWeaponSystem) });
+
+        SubscribeLocalEvent<RMCCameraAerialComponent, GetVerbsEvent<AlternativeVerb>>(OnAerialGetVerbs);
+        SubscribeLocalEvent<RMCCameraAerialComponent, RMCCameraAerialDoAfterEvent>(OnAerialDoAfter);
 
         SubscribeLocalEvent<RMCCameraWatcherComponent, ComponentRemove>(OnWatcherRemove);
         SubscribeLocalEvent<RMCCameraWatcherComponent, EntityTerminatingEvent>(OnWatcherTerminating);
@@ -59,14 +71,21 @@ public abstract class SharedRMCCameraSystem : EntitySystem
                 return;
 
             var areaName = areaProto.Name;
-            var count = _cameraNames.GetValueOrDefault(areaName);
-            _metaData.SetEntityName(ent, $"{areaName} #{++count}");
+            var count = _cameraNames.GetValueOrDefault(areaName) + 1;
+
+            ent.Comp.Rename = false; // Do not run again.
+            ent.Comp.NameOverride = $"{areaName} #{count}";
+            Dirty(ent);
+
             _cameraNames[areaName] = count;
         }
         else
         {
             var name = Name(ent);
-            var count = _cameraNames.GetValueOrDefault(name);
+            if (ent.Comp.NameOverride != null)
+                name = ent.Comp.NameOverride;
+
+            var count = _cameraNames.GetValueOrDefault(name) + 1;
             _cameraNames[name] = count;
         }
     }
@@ -83,23 +102,40 @@ public abstract class SharedRMCCameraSystem : EntitySystem
 
     private void OnComputerMapInit(Entity<RMCCameraComputerComponent> ent, ref MapInitEvent args)
     {
-        ent.Comp.CameraIds.Clear();
-        ent.Comp.CameraNames.Clear();
+        RescanCameras(ent);
+    }
 
-        var query = EntityQueryEnumerator<RMCCameraComponent>();
-        while (query.MoveNext(out var uid, out var camera))
+    private void OnAerialGetVerbs(Entity<RMCCameraAerialComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract)
+            return;
+
+        if (HasComp<XenoComponent>(args.User))
+            return;
+
+        var user = args.User;
+        args.Verbs.Add(new AlternativeVerb
         {
-            foreach (var protoId in ent.Comp.ProtoIds)
-            {
-                if (camera.Id != protoId)
-                    continue;
+            Text = Loc.GetString("rmc-camera-aerial-verb"),
+            Icon = AerialIcon,
+            Act = () => StartAdjustingAerial(ent, user),
+        });
+    }
 
-                ent.Comp.CameraIds.Add(GetNetEntity(uid));
-                ent.Comp.CameraNames.Add(Name(uid));
-            }
-        }
+    private void OnAerialDoAfter(Entity<RMCCameraAerialComponent> ent, ref RMCCameraAerialDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled)
+            return;
 
-        Dirty(ent);
+        args.Handled = true;
+        _popup.PopupClient(Loc.GetString("rmc-camera-aerial-finish", ("target", ent)), ent, args.User);
+
+        // the client only knows about cameras near it so only the server can rescan
+        if (_net.IsClient)
+            return;
+
+        if (TryComp(ent, out RMCCameraComputerComponent? computer))
+            RescanCameras((ent, computer));
     }
 
     private void OnWatcherRemove(Entity<RMCCameraWatcherComponent> ent, ref ComponentRemove args)
@@ -253,6 +289,51 @@ public abstract class SharedRMCCameraSystem : EntitySystem
         }
     }
 
+    private void StartAdjustingAerial(Entity<RMCCameraAerialComponent> ent, EntityUid user)
+    {
+        var ev = new RMCCameraAerialDoAfterEvent();
+        var doAfter = new DoAfterArgs(EntityManager, user, ent.Comp.Delay, ev, ent, ent)
+        {
+            BreakOnMove = true,
+            NeedHand = true,
+        };
+
+        if (!_doAfter.TryStartDoAfter(doAfter))
+            return;
+
+        _popup.PopupPredicted(
+            Loc.GetString("rmc-camera-aerial-start-self", ("target", ent)),
+            Loc.GetString("rmc-camera-aerial-start-others", ("user", user), ("target", ent)),
+            ent,
+            user);
+    }
+
+    private void RescanCameras(Entity<RMCCameraComputerComponent> ent)
+    {
+        ent.Comp.CameraIds.Clear();
+        ent.Comp.CameraNames.Clear();
+
+        var query = EntityQueryEnumerator<RMCCameraComponent>();
+        while (query.MoveNext(out var uid, out var camera))
+        {
+            foreach (var protoId in ent.Comp.ProtoIds)
+            {
+                if (camera.Id != protoId)
+                    continue;
+
+                ent.Comp.CameraIds.Add(GetNetEntity(uid));
+
+                var name = Name(uid);
+                if (camera.NameOverride != null)
+                    name = camera.NameOverride;
+
+                ent.Comp.CameraNames.Add(name);
+            }
+        }
+
+        Dirty(ent);
+    }
+
     public void AddProtoId(RMCCameraComputerComponent computer, EntProtoId protoId)
     {
         computer.ProtoIds.Add(protoId);
@@ -269,7 +350,12 @@ public abstract class SharedRMCCameraSystem : EntitySystem
                 continue;
 
             computer.CameraIds.Remove(GetNetEntity(uid));
-            computer.CameraNames.Remove(Name(uid));
+
+            var name = Name(uid);
+            if (camera.NameOverride != null)
+                name = camera.NameOverride;
+
+            computer.CameraNames.Remove(name);
         }
     }
 
@@ -277,7 +363,6 @@ public abstract class SharedRMCCameraSystem : EntitySystem
     {
         _refresh.Add(protoId);
     }
-
     public override void Update(float frameTime)
     {
         if (_refresh.Count == 0)
@@ -316,7 +401,12 @@ public abstract class SharedRMCCameraSystem : EntitySystem
                     continue;
 
                 cameraIds.Add(GetNetEntity(uid));
-                cameraNames.Add(Name(uid));
+
+                var name = Name(uid);
+                if (camera.NameOverride != null)
+                    name = camera.NameOverride;
+
+                cameraNames.Add(name);
             }
 
             foreach (var monitor in monitors)

@@ -9,15 +9,11 @@ using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Weapons.Melee;
-using Content.Shared._RMC14.Xenonids.Construction;
-using Content.Shared._RMC14.Xenonids.Egg;
-using Content.Shared._RMC14.Xenonids.Fruit.Components;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Invisibility;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Plasma;
-using Content.Shared._RMC14.Xenonids.Spray;
-using Content.Shared._RMC14.Xenonids.Weeds;
+using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
@@ -25,6 +21,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.Effects;
 using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.FixedPoint;
+using Content.Shared.GameTicking;
 using Content.Shared.Hands;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory.Events;
@@ -33,6 +30,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Pulling.Events;
 using Content.Shared.Standing;
@@ -58,6 +56,7 @@ public sealed class XenoLeapSystem : EntitySystem
     [Dependency] private readonly BlindableSystem _blindable = default!;
     [Dependency] private readonly SharedBroadphaseSystem _broadphase = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private readonly FixtureSystem _fixtures = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
@@ -83,11 +82,25 @@ public sealed class XenoLeapSystem : EntitySystem
     private EntityQuery<PhysicsComponent> _physicsQuery;
     private EntityQuery<FixturesComponent> _fixturesQuery;
 
+    private bool _logPrediction = false;
+
+    private HashSet<EntityUid> _colliding = new();
+    // TODO RMC14 not sure how many points are actually needed here to be safe, but this is a very small
+    // data structure so overallocating should not cause problems.
+    private Vector2[] _points = new Vector2[16];
+
+    private readonly List<(GameTick Tick, int Substep, XenoLeapPredictedHitEvent Message, EntitySessionEventArgs Args)> _predictedHits = [];
+    private bool _processingHits;
+
+    private const string LeapSensorFixtureId = "leap-sensor";
+
     public override void Initialize()
     {
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
         _fixturesQuery = GetEntityQuery<FixturesComponent>();
 
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        SubscribeLocalEvent<PhysicsUpdateBeforeSolveEvent>(OnBeforeSolve);
         SubscribeAllEvent<XenoLeapPredictedHitEvent>(OnPredictedHit);
 
         SubscribeLocalEvent<XenoLeapComponent, XenoLeapActionEvent>(OnXenoLeapAction);
@@ -109,28 +122,139 @@ public sealed class XenoLeapSystem : EntitySystem
         SubscribeLocalEvent<XenoLeapingComponent, PullAttemptEvent>(OnXenoLeapingPullAttempt);
     }
 
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
+    {
+        _predictedHits.Clear();
+    }
+
+    private void OnBeforeSolve(ref PhysicsUpdateBeforeSolveEvent ev)
+    {
+        var substep = _rmcLagCompensation.GetClientSubstep();
+        var tick = _timing.CurTick;
+
+        _processingHits = true;
+        var write = 0;
+        for (var read = 0; read < _predictedHits.Count; ++read)
+        {
+            var item = _predictedHits[read];
+            if (item.Tick < tick - 1)
+            {
+                // delete and don't handle
+                continue;
+            }
+            else if (item.Tick > tick || item.Tick == tick && item.Substep > substep)
+            {
+                // don't delete and don't handle
+                _predictedHits[write] = item;
+                ++write;
+                continue;
+            }
+            else
+            {
+                var handled = HandlePredictedHit(item.Message, item.Args);
+                // delete only if handled
+                if (handled)
+                    continue;
+                _predictedHits[write] = item;
+                ++write;
+            }
+        }
+
+        _predictedHits.RemoveRange(write, _predictedHits.Count - write);
+        _processingHits = false;
+    }
+
     private void OnPredictedHit(XenoLeapPredictedHitEvent msg, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is not { } ent)
             return;
 
-        if (!TryComp(ent, out XenoLeapingComponent? leaping))
-            return;
-
         if (GetEntity(msg.Target) is not { Valid: true } target)
             return;
 
-        if (_net.IsServer)
+        if (msg.HitTick > _timing.CurTick + 10)
         {
-            if (!HasComp<XenoLeapComponent>(ent) || !leaping.Running)
-                return;
-
-            _rmcLagCompensation.SetLastRealTick(args.SenderSession.UserId, msg.LastRealTick);
-            if (!_rmcLagCompensation.Collides(target, ent, args.SenderSession))
-                return;
+            // protection against naughty clients, or weird networking issues, or server is lagging bad.
+            Log.Warning($"Discarding extremely early predicted leap hit message from '{args.SenderSession} for tick {msg.HitTick}. Current tick is {_timing.CurTick}.");
+            return;
         }
 
-        ApplyLeapingHitEffects((ent, leaping), target);
+        if (_logPrediction)
+            Log.Debug($"""
+                Received predicted leap hit:
+                  Session:  {args.SenderSession}
+                  Cur Tick: {_timing.CurTick}
+                  Target:   {msg.Target}
+                  Hit Tick: {msg.HitTick}
+                  Substep:  {msg.Substep}
+                """);
+
+        if (_processingHits)
+        {
+            Log.Error("Trying to add more predicted hits while processing predicted hits!");
+            return;
+        }
+        _predictedHits.Add((msg.HitTick, msg.Substep, msg, args));
+    }
+
+    private bool HandlePredictedHit(XenoLeapPredictedHitEvent msg, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } ent)
+            return true;
+
+        if (!TryComp(ent, out XenoLeapingComponent? leaping))
+            return false; // might have simply not started leaping yet, try again later.
+
+        if (GetEntity(msg.Target) is not { Valid: true } target)
+            return true;
+
+        if (!HasComp<XenoLeapComponent>(ent) || !leaping.Running)
+            return true;
+
+        var substep = msg.Substep;
+        if (substep < 0 || substep > _rmcLagCompensation.GetSubsteps())
+        {
+            Log.Warning($"Predicted leap hit from '{args.SenderSession}' contained out-of-range substep {substep}. Sanitizing it.");
+            substep = Math.Clamp(substep, 0, _rmcLagCompensation.GetSubsteps());
+        }
+
+        var substepAdjustment = 0;
+        // predicted hit message processed late, adjust the hit backwards to try and hit
+        // note that late hits are always processed on substep 0, so we add the predicted substep to reduce how far back we have to go
+        if (_timing.CurTick > msg.HitTick)
+        {
+            substepAdjustment = -_rmcLagCompensation.GetSubsteps() + substep;
+            if (_logPrediction)
+                Log.Debug($"Predicted leap hit from '{args.SenderSession}' on tick {msg.HitTick} substep {substep} but it's currently {_timing.CurTick}. Adjusting by {substepAdjustment}.");
+        }
+
+        if (_net.IsServer)
+        {
+            _rmcLagCompensation.SetLastRealTick(args.SenderSession.UserId, msg.LastRealTick);
+            if (!_rmcLagCompensation.Collides(target, ent, args.SenderSession, substepAdjustment))
+                return true;
+        }
+
+        if (_logPrediction)
+        {
+            TryComp(ent, out TransformComponent? leaperTransform);
+            TryComp(target, out TransformComponent? targetTransform);
+            Log.Debug($"""
+                CONFIRMED LEAP HIT!!
+                    CurTick:        {_timing.CurTick}
+                    Substep:        {_rmcLagCompensation.GetClientSubstep()}
+                    HitTick:        {msg.HitTick}
+                    HitSubtick:     {msg.Substep}
+                    LastRealTick:   {msg.LastRealTick}
+
+                    In simulation?  {_timing.InSimulation}
+                    ApplyingState?  {_timing.ApplyingState}
+                    FirstTimePred?  {_timing.IsFirstTimePredicted}
+                    Leaper Coords:  {leaperTransform?.Coordinates}
+                    Target Coords:  {targetTransform?.Coordinates}
+                """);
+        }
+        return ApplyLeapingHitEffects((ent, leaping), target);
     }
 
     private void OnXenoLeapAction(Entity<XenoLeapComponent> xeno, ref XenoLeapActionEvent args)
@@ -174,7 +298,8 @@ public sealed class XenoLeapSystem : EntitySystem
             return;
         }
 
-        if (!_physicsQuery.TryGetComponent(xeno, out var physics))
+        if (!_physicsQuery.TryGetComponent(xeno, out var physics)
+            || !_fixturesQuery.TryGetComponent(xeno, out var fixtures))
             return;
 
         if (EnsureComp<XenoLeapingComponent>(xeno, out var leaping))
@@ -204,6 +329,8 @@ public sealed class XenoLeapSystem : EntitySystem
         var target = _transform.ToMapCoordinates(args.Coordinates);
         var direction = target.Position - origin.Position;
 
+        leaping.Direction = direction;
+
         if (direction == Vector2.Zero)
             return;
 
@@ -218,21 +345,85 @@ public sealed class XenoLeapSystem : EntitySystem
         leaping.LeapEndTime = _timing.CurTime + TimeSpan.FromSeconds(direction.Length() / xeno.Comp.Strength);
 
         _obstacleSlamming.MakeImmune(xeno, 0.5f);
+
+        // Prevent leap from having longer/shorter range or skewed direction
+        // based on the xeno's movement when using it.
+        _physics.ResetDynamics(xeno, physics);
+
         _physics.ApplyLinearImpulse(xeno, impulse, body: physics);
         _physics.SetBodyStatus(xeno, physics, BodyStatus.InAir);
 
-        if (TryComp(xeno, out FixturesComponent? fixtures))
-        {
-            var collisionGroup = (int) leaping.IgnoredCollisionGroupSmall;
-            if (_size.TryGetSize(xeno, out var size) && size > RMCSizes.SmallXeno)
-                collisionGroup = (int) leaping.IgnoredCollisionGroupLarge;
+        var collisionGroup = (int) leaping.IgnoredCollisionGroupSmall;
+        if (_size.TryGetSize(xeno, out var size) && size > RMCSizes.SmallXeno)
+            collisionGroup = (int) leaping.IgnoredCollisionGroupLarge;
 
-            var fixture = fixtures.Fixtures.First();
-            _physics.SetCollisionMask(xeno, fixture.Key, fixture.Value, fixture.Value.CollisionMask ^ collisionGroup);
+        var fixture = fixtures.Fixtures.First();
+        _physics.SetCollisionMask(xeno, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~collisionGroup);
+
+        if (!fixtures.Fixtures.ContainsKey(LeapSensorFixtureId))
+        {
+            _fixtures.TryCreateFixture(
+                xeno,
+                fixture.Value.Shape,
+                LeapSensorFixtureId,
+                density: 0f,
+                hard: false,
+                collisionMask: (int)(CollisionGroup.MobCollision | CollisionGroup.MobMask),
+                manager: fixtures,
+                body: physics);
         }
 
+        var contacts = _physics.GetContacts((xeno, fixtures));
+        _colliding.Clear();
+
         //Handle close-range or same-tile leaps
-        foreach (var ent in _physics.GetContactingEntities(xeno.Owner, physics))
+        while (contacts.MoveNext(out var contact))
+        {
+            // Approximate contacts don't count.
+            if (!contact.IsTouching)
+                continue;
+
+            var otherEnt = contact.OtherEnt(xeno);
+            if (_colliding.Contains(otherEnt))
+                continue;
+
+            // Ignore non-hard collisions if they don't involve our leap sensor
+            if (!contact.Hard
+                && contact.FixtureAId != LeapSensorFixtureId
+                && contact.FixtureBId != LeapSensorFixtureId)
+                continue;
+
+            // Ignore non-hard collisions if the two bodies can hard collide.
+            // Hard collisions have much more accurate collision data, so we prefer those collisions instead.
+            // Especially with some entities like barricades where the fixture is long, thin, and offset from the center.
+            if (!contact.Hard
+                && _physics.IsHardCollidable((contact.EntityA, null, contact.BodyA), (contact.EntityB, null, contact.BodyB)))
+                continue;
+
+            Vector2 toContact;
+            if (contact.Manifold.PointCount > 0 && contact.Manifold.PointCount <= _points.Length)
+            {
+                // hard contact handling is geometry-aware
+                contact.GetWorldManifold(
+                    _physics.GetPhysicsTransform(contact.EntityA),
+                    _physics.GetPhysicsTransform(contact.EntityB),
+                    out _,
+                    _points);
+                toContact = _points[0] - origin.Position;
+            }
+            else
+            {
+                // soft contact handling just cares about origins
+                toContact = _transform.GetWorldPosition(otherEnt) - origin.Position;
+            }
+            // If the leaper is trying to move AWAY from the contact, ignore it.
+            if (Vector2.Dot(direction, toContact) < 0)
+                continue;
+
+            _colliding.Add(otherEnt);
+        }
+
+        foreach (var ent in _colliding)
         {
             if (_hive.FromSameHive(xeno.Owner, ent))
                 continue;
@@ -282,13 +473,41 @@ public sealed class XenoLeapSystem : EntitySystem
 
     private void OnXenoLeapingDoHit(Entity<XenoLeapingComponent> xeno, ref StartCollideEvent args)
     {
+        if (!args.OurFixture.Hard || !args.OtherFixture.Hard)
+        {
+            // Ignore non-hard collisions if they don't involve our leap sensor
+            if (args.OurFixtureId != LeapSensorFixtureId)
+                return;
+
+            // Ignore non-hard collisions if the two bodies can hard collide.
+            // Hard collisions have much more accurate collision data, so we prefer those collisions instead.
+            // Especially with some entities like barricades where the fixture is long, thin, and offset from the center.
+            if (_physics.IsHardCollidable((args.OurEntity, null, args.OurBody), (args.OtherEntity, null, args.OtherBody)))
+                return;
+        }
+
+        Vector2 toContact;
+        if (args.PointCount > 0)
+        {
+            // hard contact is geometry-aware
+            toContact = args.WorldPoints[0] - _transform.GetWorldPosition(xeno);
+        }
+        else
+        {
+            // soft contact only cares about origins
+            toContact = _transform.GetWorldPosition(args.OtherEntity) - _transform.GetWorldPosition(xeno);
+        }
+        // Ignore collision if moving away from the collision point.
+        if (Vector2.Dot(xeno.Comp.Direction, toContact) < 0)
+            return;
+
         ApplyLeapingHitEffects(xeno, args.OtherEntity);
     }
 
     private void OnXenoLeapingRemove(Entity<XenoLeapingComponent> ent, ref ComponentRemove args)
     {
-        var ev = new XenoLeapStoppedEvent();
-        RaiseLocalEvent(ent, ref ev);
+        if (_timing.ApplyingState)
+            return;
 
         StopLeap(ent);
     }
@@ -473,7 +692,7 @@ public sealed class XenoLeapSystem : EntitySystem
 
     private bool IsValidLeapHit(Entity<XenoLeapingComponent> xeno, EntityUid target)
     {
-        if (xeno.Comp.KnockedDown)
+        if (xeno.Comp.KnockedDown || xeno.Comp.Stopped)
             return false;
 
         if (xeno.Comp.DestroyObjects && TryComp<XenoLeapDestroyOnPassComponent>(target, out var destroy))
@@ -500,7 +719,7 @@ public sealed class XenoLeapSystem : EntitySystem
             return false;
         }
 
-        if (_standing.IsDown(target))
+        if (_standing.IsDown(target) || HasComp<XenoRestingComponent>(target))
             return false;
 
         if (HasComp<LeapIncapacitatedComponent>(target))
@@ -597,10 +816,32 @@ public sealed class XenoLeapSystem : EntitySystem
 
         if (_net.IsClient)
         {
-            var predictedEv = new XenoLeapPredictedHitEvent(GetNetEntity(target), _rmcLagCompensation.GetLastRealTick(null));
-            RaiseNetworkEvent(predictedEv);
+            var predictedEv = new XenoLeapPredictedHitEvent(
+                GetNetEntity(target),
+                _rmcLagCompensation.GetLastRealTick(null),
+                _timing.CurTick,
+                _rmcLagCompensation.GetClientSubstep());
             if (_timing.InPrediction && _timing.IsFirstTimePredicted)
             {
+                if (_logPrediction)
+                {
+                    // Leap code causes this to spam the console a bit
+                    TryComp(xeno, out TransformComponent? leaperTransform);
+                    TryComp(target, out TransformComponent? targetTransform);
+                    Log.Debug($"""
+                        SENDING PREDICTED LEAP HIT!!
+                          CurTick:        {_timing.CurTick}
+                          LastRealTick:   {_rmcLagCompensation.GetLastRealTick(null)}
+                          Phys Substep:   {_rmcLagCompensation.GetCurrentSubstep()}
+                          In simulation?  {_timing.InSimulation}
+                          ApplyingState?  {_timing.ApplyingState}
+                          FirstTimePred?  {_timing.IsFirstTimePredicted}
+                          Substep:        {_rmcLagCompensation.GetClientSubstep()}
+                          Leaper Coords:  {leaperTransform?.Coordinates}
+                          Target Coords:  {targetTransform?.Coordinates}
+                        """);
+                }
+
                 RaisePredictiveEvent(predictedEv);
             }
         }
@@ -611,6 +852,11 @@ public sealed class XenoLeapSystem : EntitySystem
 
     private void StopLeap(Entity<XenoLeapingComponent> leaping)
     {
+        if (leaping.Comp.Stopped)
+            return;
+
+        leaping.Comp.Stopped = true; // doesn't have to be dirtied, comp will be removed
+
         if (_physicsQuery.TryGetComponent(leaping, out var physics))
         {
             _physics.SetLinearVelocity(leaping, Vector2.Zero, body: physics);
@@ -623,14 +869,25 @@ public sealed class XenoLeapSystem : EntitySystem
             if (_size.TryGetSize(leaping, out var size) && size > RMCSizes.SmallXeno)
                 collisionGroup = (int)leaping.Comp.IgnoredCollisionGroupLarge;
 
-            if (size >= RMCSizes.SmallXeno)
-            {
-                var fixture = fixtures.Fixtures.First();
-                _physics.SetCollisionMask(leaping, fixture.Key, fixture.Value, fixture.Value.CollisionMask | collisionGroup);
-            }
+            var fixture = fixtures.Fixtures.First();
+            _physics.SetCollisionMask(leaping, fixture.Key, fixture.Value, fixture.Value.CollisionMask | collisionGroup);
+
+            _fixtures.DestroyFixture(leaping, LeapSensorFixtureId, manager: fixtures);
         }
 
         RemCompDeferred<XenoLeapingComponent>(leaping);
+
+        var ev = new XenoLeapStoppedEvent();
+        RaiseLocalEvent(leaping, ref ev);
+    }
+
+    public void SetRange(Entity<XenoLeapComponent?> ent, float range)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        ent.Comp.Range = range;
+        Dirty(ent);
     }
 
     public override void Update(float frameTime)
@@ -639,7 +896,7 @@ public sealed class XenoLeapSystem : EntitySystem
         var leaping = EntityQueryEnumerator<XenoLeapingComponent>();
         while (leaping.MoveNext(out var uid, out var comp))
         {
-            if (time < comp.LeapEndTime)
+            if (!comp.Running || time < comp.LeapEndTime)
                 continue;
 
             StopLeap((uid, comp));
@@ -651,7 +908,7 @@ public sealed class XenoLeapSystem : EntitySystem
         var incapacitated = EntityQueryEnumerator<LeapIncapacitatedComponent>();
         while (incapacitated.MoveNext(out var uid, out var victim))
         {
-            if (victim.RecoverAt > time)
+            if (!victim.Running || victim.RecoverAt > time)
                 continue;
 
             RemCompDeferred<LeapIncapacitatedComponent>(uid);

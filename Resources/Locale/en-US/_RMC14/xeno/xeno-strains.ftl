@@ -1,13 +1,33 @@
 rmc-xeno-strain-specialized-into = It has specialized into {INDEFINITE($strain)} {$strain}.
 
+rmc-xeno-trapper-name = Sapper
+rmc-xeno-trapper-description = You trade your bombard, neurotoxin, acid shroud, acid spray, some speed and a little health to gain the ability to create acid explosions and restrain enemies within them.
+   You gain the ability to:
+   - Fire a close ranged shotgun of acid that deals high damage, further increased against trapped targets.
+   - - Gain stacks of Insight when you strike enemies with your shotgun. At 10 stacks, you empower your next trap deployment.
+   - - - Hitting a trapped enemy will instantly give you max stacks of Insight.
+   - Place a line of restraining traps at a distance to set up ambushes or disrupt enemies.
+   - - When empowered, the traps restrain for longer and empower your next Acid Mine explosion.
+   - Remotely detonate hidden Acid Mines, causing a delayed explosion of acid that burns enemies and corrodes through structures.
+   - - When empowered, deals greatly increased damage to structures and slightly increased damage to enemies. It also applies a lingering acid to enemies.
+   - Gain a temporary speed boost when hurt, allowing a swifter escape.
+rmc-xeno-trapper-popup = The battlefield is my canvas, this one, my painter. Melt them where they stand.
+
 rmc-xeno-dancer-name = Dancer
 rmc-xeno-dancer-description = You trade your spit, acid ball, acid spray, corrosive acid, dash, and a small bit of armor for high single-target damage.
+   You lose:
+   - Your dash and acid abilities
+   - The ability to fully benefit from recovery pheromones better than 'strong'
    You gain the ability to:
+   - Better health regen overtime.
+   - The ability to dodge every 6th projectile that would hit you (note: you can still be hit by snipers and rockets).
    - Break walls and other simple structures with your slash attack.
    - Cause enemies to be marked on slash and tail stab hits which effects your other abilities.
+   - Tail Lance, which can be used as a normal tail stab or one that has 1/3rd the cooldown, much less damage, but ignores armor.
    - Impale an enemy for your base slash damage and pierce some armor, hitting twice on marked.
    - Trip an enemy to disarm them, or stun them if marked.
-   - Gain a temporary speed boost thats doubled around your enemies.
+   - Cause critical marks on nearby enemies if you crit or kill an enemy. These act like normal marks, but impale and tail trip will have no cooldown if used on a critical marked enemy. Additionally, hitting an critical marked enemy with your slash or tail lash will end the cooldowns of both impale and tail trip.
+   - Gain a temporary speed boost that allows you to move through enemies and allies, as well as dodge every 3rd projectile instead of every 6th.
 rmc-xeno-dancer-popup = A performance fit for a Queen, this one will become my instrument of death.
 
 rmc-xeno-oppressor-name = Oppressor
@@ -94,7 +114,7 @@ rmc-xeno-maid-description = You trade your dignity.
 rmc-xeno-maid-popup = Rawr :3
 
 rmc-xeno-vampire-name = Vampire
-rmc-xeno-vampire-description = You lose all of your abilities and you forfeit a chunk of your health and damage in exchange for a large amount of armor, a little bit of movement speed, increased attack speed, and brand new abilities that make you an assassin.
+rmc-xeno-vampire-description = You lose all of your abilities and you forfeit a chunk of your health and damage in exchange for a large amount of armor, extra speed on weeds, increased attack speed, and brand new abilities that make you an assassin.
   You gain the ability to:
   - Rush on your opponent to disorient them.
   - Flurry to unleash a forward cleave that can hit and slow three talls and heal you for every tall you hit.
@@ -115,9 +135,9 @@ rmc-xeno-berserker-name = Berserker
 rmc-xeno-berserker-description = You lose:
   - Your empower, charge, and scissor cut.
   - Some health.
-  - A bit of your influence under frenzy pheromones.
+  - The ability to fully benefit from 'strong' or better frenzy pheromones
   You gain:
-  - Movement speed, a slight increase in armor, and gain a new set of abilities that make you a terrifying melee monster.
+  - A slight increase in armor, and gain a new set of abilities that make you a terrifying melee monster.
   - The ability to heal when you slash and gain a stack of rage that increases your armor, movement speed, and your heals per slash, to a maximum of six rage.
   - Apprehend to increase your movement speed and apply a slow on the next target you slash.
   - Eviscerate to unleash a devastating windmill attack that heals you for every enemy you hit after an immobilizing wind-up.
@@ -135,7 +155,7 @@ rmc-xeno-charger-description = In exchange for:
 
     You gain:
     - A considerable amount of health.
-    - Some speed.
+    - Some extra speed on weeds.
     - Your stomp does extra damage when stomping over a grounded tall.
     - Your charge is now manually-controlled and momentum-based; the further you go, the more damage and speed you will gain until you achieve maximum momentum, indicated by your roar.
     - Your armor is now directional, being the toughest on the front, weaker on the sides, and weakest from the back.
@@ -147,10 +167,10 @@ rmc-xeno-hedgehog-name = Hedgehog
 # TODO RMC14 limb damage shrapnel and causing damage when they move
 rmc-xeno-hedgehog-description = You lose:
   - Your empower, charge, and scissor cut abilities.
-  - Some movement speed and attack speed.
+  - Some slash damage.
   - Your plasma system is replaced with bone shards (max 300).
   You gain:
-  - Increased health and armor that scales with shard count (+2.5 armor per 50 shards).
+  - Increased explosive armor, and gain extra armor that scales with shard count (+2.5 armor per 50 shards).
   - Fire Spikes: Launch 8 spikes that embed in targets, slowing them. (75 shards, 10s cooldown).
   - Spike Shield: Temporary shield that damages nearby enemies when hit (150 shards, 2s duration, 11s cooldown).
   - Spike Shed: Launch all shards in all directions for massive damage, gain speed boost but lose shard generation for 30s (min 50 shards, 30s cooldown).
@@ -158,7 +178,7 @@ rmc-xeno-hedgehog-popup = This one's hide bristles with deadly spines. Let them 
 
 rmc-xeno-watcher-name = Watcher
 rmc-xeno-watcher-description = You lose your ability to hide, but gain enhanced vision. You can toggle between normal enhanced vision and greatly enhanced vision.
-rmc-xeno-watcher-popup = You are now a Watcher. You have enhanced vision but cannot hide.
+rmc-xeno-watcher-popup = My witness in the dark; watch, wait, and strike.
 
 rmc-xeno-designer-name = Designer
 rmc-xeno-designer-description = You lose:
@@ -177,3 +197,52 @@ rmc-xeno-designer-description = You lose:
     - Greater Resin Surge turns design nodes into weaker reflective walls
     - Slightly stronger tackle
 rmc-xeno-designer-popup = You are hive's designer, go and expand the hive beyond its limit.
+
+rmc-xeno-magicalgirl-name = Magical Girl
+rmc-xeno-magicalgirl-description = Receive your Plasma Wand from The Queen Mother and transform into your Magical Girl form to combat the forces of evil!
+rmc-xeno-magicalgirl-popup = With the power of Plasma and Resin! Transform!
+
+rmc-xeno-destrain-choice = Destrain: {$caste}
+rmc-xeno-destrain-success = We shed our specialization and return to our original form.
+rmc-xeno-destrain-cooldown = We lack the strength to reset our strain. We will be able to reset it in {$minutes} {$minutes ->
+    [one] minute
+   *[other] minutes
+}.
+
+rmc-xeno-witch-name = Witch
+rmc-xeno-witch-description = You shall make a stew so wicked and shrew! Command your army of cursed children to turn talls into your greatest brew!
+rmc-xeno-witch-popup = Muwahahahah!
+
+rmc-xeno-bloodqueen-name = Blood Queen
+rmc-xeno-bloodqueen-description = You lose:
+  - Your queen level pheromones are replaced with strong pheromones.
+  - The ability to attach an ovipositor.
+  - Your screech, order construction, secrete resin, plant weeds and spit-based abilities.
+  - Your normal acid is replaced with weak acid.
+  You gain:
+  - Increased speed, damage, health, and armor.
+  - Your slashes now do a slight AOE to enemies surrounding the target.
+  - Brace: Gives you a temporary shield for 5 seconds that reduces damage taken slightly.
+  - Doom: A terrifying roar that removes helpful chemicals and darkens lights.
+  - Massacre: Guts multiple dead bodies in an area. Gives a burrowed larva for each body gibbed.
+  - Blood Drain: Drain a pulled, downed, living target of blood, doing damage and giving your hive evolution points.
+rmc-xeno-bloodqueen-popup = This is no time to sit idle; The hive hungers for blood.
+
+rmc-xeno-christmasqueen-name = Christmas
+rmc-xeno-christmasqueen-description = Become a beacon of festive cheer and grant gifts of children to all the talls who have been good this year.
+rmc-xeno-christmasqueen-popup = My star upon the tree, lay your gifts, for there is hugs to spread in the morning.
+
+rmc-xeno-dissolver-name = Dissolver
+rmc-xeno-dissolver-description = You lose:
+    - Some health.
+    - Some slash damage.
+    - Your corrosive tail stab, spray acid, and charge acid abilities.
+    You gain:
+    - Lots of armor.
+    - More plasma regen.
+    - 3 new spit abilities that share a cooldown and can be re-aimed during their windups
+        - Corrosive spit pierces through enemies and covers them with acid. Can even go over your own allies and hit lying down targets.
+        - Acid Blob splits into multiple projectiles once reaching its destination, and upgrades your weak acid effect on targets, stunning them.
+        - Enzymatic Breath shoots out 5 spit in a thin cone that slow enemies, and root slowed enemies.
+    - You can store acid, which reduces your armor but also your ability cooldowns. Some abilities gain additional effects with higher stored acid.
+rmc-xeno-dissolver-popup = Your acid burns as much as my fury, let your acid blot out the sun, let them choke on their own misery.

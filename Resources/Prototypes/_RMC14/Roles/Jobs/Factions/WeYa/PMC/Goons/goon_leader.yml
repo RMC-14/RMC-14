@@ -1,0 +1,118 @@
+# Corporate Security Lead
+- type: job
+  parent: CMJobBase
+  id: RMCWeYaGoonLead
+  name: rmc-job-name-pmc-bodyguard-lead
+  description: rmc-ghost-role-information-pmc-description
+  playTimeTracker: RMCJobWeYaGoonLead
+  ranks:
+    RMCRankWeYaOperator: []
+  startingGear: RMCJobWeYaGoonLead
+  icon: CMJobIconLiaison
+  joinNotifyCrew: false
+  access: [ CMAccessERT ]
+  accessGroups:
+  - Colony
+  - RMCWeYa
+  spawnMenuRoleName: We-Ya PMC Goon Leader
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+    - type: Language
+      spokenLanguages:
+      - English
+      - Japanese
+      understoodLanguages:
+      - English
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: MarineOrders
+    - type: Skills
+      skills:
+        RMCSkillCqc: 2
+        RMCSkillPolice: 2
+        RMCSkillFireman: 2
+        RMCSkillEndurance: 2
+        RMCSkillMeleeWeapons: 1
+        RMCSkillMedical: 1
+        RMCSkillConstruction: 2
+        RMCSkillEngineer: 2
+        RMCSkillLeadership: 1
+        RMCSkillFirearms: 1
+    - type: RMCTrackable
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/goon.rsi
+        state: goon_leader
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+        state: background_goon
+
+- type: playTimeTracker
+  id: RMCJobWeYaGoonLead
+
+- type: startingGear
+  id: RMCJobWeYaGoonLead
+  equipment:
+    id: RMCIDCardPMC
+    ears: RMCHeadsetDistressGoonLeader
+    jumpsuit: RMCJumpsuitVeteranPMCCorporateLead
+    outerClothing: CMArmorM4PMCCorporateLead
+    gloves: RMCHandsVeteranPMC
+    head: ArmorHelmetPMCCorporateLead
+    shoes: RMCBootsPMCFilled
+    back: RMCSatchelPMC
+    belt: RMCM77BeltPMCFilled
+    suitstorage: RMCWeaponRifleSSG45
+    pocket1: RMCPouchMagazineLargePMC
+    pocket2: RMCPouchFirstAidPMCFill
+  storage:
+    back:
+    - CMStunbaton
+    - RMCZipties
+    - RMCZipties
+    - RMCZipties
+    - CMCrowbar
+    - RMCMREWeYa
+    pocket1:
+    - RMCMagazineRifleSSG45AP
+    - RMCMagazineRifleSSG45AP
+    - RMCMagazineRifleSSG45AP
+    - RMCMagazineRifleSSG45AP
+    outerClothing:
+    - RMCMagazineRifleSSG45AP
+    - RMCMagazineRifleSSG45AP
+
+- type: entity
+  parent: MarkerBase
+  id: RMCRandomHumanoidWeYaGoonLead
+  name: we-ya corporate ghost role goon leader
+  suffix: Spawner, Player
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: RandomHumanoidSpawner
+    settings: RMCWeYaGoonLead
+
+- type: randomHumanoidSettings
+  parent: RMCEventHumanoid
+  id: RMCWeYaGoonLead
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-pmc-bodyguard-lead
+    description: rmc-ghost-role-information-pmc-description
+    rules: ghost-role-information-nonantagonist-rules
+    reregister: false
+    job: RMCWeYaGoonLead
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobSquadLeader
+      time: 18000 # 5 Hours
+  - type: GhostRoleApplySpecial

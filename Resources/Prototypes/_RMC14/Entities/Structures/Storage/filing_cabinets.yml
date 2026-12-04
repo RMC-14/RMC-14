@@ -14,6 +14,8 @@
         - Document
         - Folder
         - Write
+        - RMCIntelItem
+        - RMCDataDisk
   - type: Sprite
     sprite: _RMC14/Structures/Storage/filing_cabinet.rsi
     noRot: true
@@ -108,6 +110,8 @@
         - Document
         - Folder
         - Write
+        - RMCIntelItem
+        - RMCDataDisk
   - type: Sprite
     state: chestdrawer
     layers:
@@ -148,6 +152,8 @@
   - type: Sprite
     state: sidecabinet
     noRot: false
+  - type: Transform
+    noRot: false
   - type: Fixtures
     fixtures:
       fix1:
@@ -171,3 +177,5 @@
         - Document
         - Folder
         - Write
+        - RMCIntelItem
+        - RMCDataDisk

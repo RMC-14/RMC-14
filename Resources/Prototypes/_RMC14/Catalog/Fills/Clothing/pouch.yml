@@ -19,27 +19,81 @@
     - id: RMCCigarettePackWeYaGold
     - id: RMCZippo
     - id: RMCSpaceCash1000
-    - id: RMCSpaceCash1000 # TODO RMC14 tape recorder
+    - id: RMCSpaceCash1000
+    - id: RMCUniversalRecorder
+
+- type: entity
+  parent: RMCPouchGeneralLarge
+  id: RMCPouchGeneralLargeM63AP
+  suffix: M63 AP, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineSMGM63AP
+
+- type: entity
+  parent: RMCPouchGeneralLarge
+  id: RMCPouchGeneralLargeFillWheat
+  suffix: Wheat, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: WheatBushel
+      amount: 3
+
+- type: entity
+  parent: RMCPouchGeneralLarge
+  id: RMCPouchGeneralLargeFillHighroller
+  suffix: Dice, Smokes, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCTarbackTube
+    - id: d6Dice
+    - id: RMCZippoGold
+    - id: RMCSpaceCash1000
+
+- type: entity
+  parent: RMCPouchGeneralLarge
+  id: RMCPouchGeneralLargeFillSPPRations
+  suffix: SPP Rations, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMarinePreparedMealSPPCuban
+    - id: RMCMarinePreparedMealSPPBanush
+    - id: CMCanteen
+
+- type: entity
+  parent: RMCPouchGeneralLarge
+  id: RMCPouchGeneralLargeFillStowaway
+  suffix: Stowaway, .38 Magnum, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCSpaceCash1000
+    - id: RMCSpeedLoader38
+      amount: 2
 
 # Magazine Pouch
 - type: entity
   parent: RMCPouchMagazine
-  id: RMCPouchMagazineFilledMP5
-  suffix: Filled, MP5
+  id: RMCPouchMagazineFilledPCAC5
+  suffix: Filled, PCAC5
   components:
   - type: StorageFill
     contents:
-    - id: CMMagazineSMGMP5
+    - id: RMCMagazineSMGPCAC5
       amount: 3
 
 - type: entity
   parent: RMCPouchMagazine
-  id: RMCPouchMagazineFilledM16
-  suffix: Filled, M16
+  id: RMCPouchMagazineFilledCR16
+  suffix: Filled, CR16
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleM16
+    - id: RMCMagazineRifleCR16
       amount: 3
 
 - type: entity
@@ -75,12 +129,22 @@
 # Large Magazine Pouch
 - type: entity
   parent: RMCPouchMagazineLarge
-  id: RMCPouchMagazineLargeMP5
-  suffix: Filled, MP5
+  id: RMCPouchMagazineLargePCAC5
+  suffix: Filled, PCAC5
   components:
   - type: StorageFill
     contents:
-    - id: CMMagazineSMGMP5
+    - id: RMCMagazineSMGPCAC5
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineLargeCR16
+  suffix: Filled, CR16
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleCR16
       amount: 4
 
 - type: entity
@@ -94,6 +158,56 @@
       amount: 4
 
 - type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineMAR40
+  suffix: Filled, MAR40
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleMAR40Ext
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineMAR50
+  suffix: Filled, MAR50
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineMar50LMG
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineMK1
+  suffix: Filled, M54C MK1
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM54CMK1
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineFP9000
+  suffix: Filled, FP90000
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGFP9000
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineM20
+  suffix: Filled, M20
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM20
+      amount: 4
+
+- type: entity
   parent: RMCPouchMagazinePistol
   id: RMCPouchMagazinePistolFilledMateba
   suffix: Filled, Mateba High Impact
@@ -101,6 +215,16 @@
   - type: StorageFill
     contents:
     - id: RMCSpeedLoaderMatebaHIAP
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazinePistol
+  id: RMCPouchMagazinePistolFilledM1911
+  suffix: Filled, M1911
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazinePistolM1911
       amount: 4
 
 # Shotgun Pouch
@@ -151,6 +275,16 @@
 
 - type: entity
   parent: RMCPouchShotgunLarge
+  id: RMCPouchShotgunLargeFilledBuckshot
+  suffix: Filled, Buckshot
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMShellShotgunBuckshot
+      amount: 7
+
+- type: entity
+  parent: RMCPouchShotgunLarge
   id: RMCPouchShotgunLargeSlugs
   suffix: Filled, Slugs
   components:
@@ -171,10 +305,26 @@
 - type: entity
   parent: RMCPouchFlareL96
   id: RMCPouchFlareL96Filled
-  suffix: Filled
+  suffix: Filled, RCM
   components:
   - type: CMItemSlots
     startingItem: RMCFlareL96
+
+- type: entity
+  parent: RMCPouchFlareR44
+  id: RMCPouchFlareR44Filled
+  suffix: Filled, SPP
+  components:
+  - type: CMItemSlots
+    startingItem: RMCFlareR44
+
+- type: entity
+  parent: RMCPouchFlareC18
+  id: RMCPouchFlareC18Filled
+  suffix: Filled, PMC
+  components:
+  - type: CMItemSlots
+    startingItem: RMCFlareC18
 
 # Electronics Pouch
 - type: entity
@@ -225,7 +375,7 @@
     contents:
     - id: CMScrewdriver
     - id: CMWirecutter
-    - id: CMCrowbar
+    - id: RMCTacticalPrybar
     - id: RMCCableCoil
     - id: CMMultitool
     - id: CMWrench
@@ -242,6 +392,17 @@
     contents:
     - id: RMCMagazineSmartGunirradiated
       amount: 3
+
+# Fuel Tank Strap Pouch
+- type: entity
+  parent: RMCPouchFuelTank
+  id: RMCPouchFuelTankFlamertankExtinguisher
+  suffix: Flamertank, Extinguisher, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCTankFlamer
+    - id: CMFireExtinguisher
 
 # Survival pouch
 - type: entity
@@ -294,3 +455,30 @@
     - id: RMCCableCoil
     - id: RMCRadioHandheldColony
     - id: RMCM5Bayonet
+
+# Auto Injector Pouch
+- type: entity
+  parent: RMCPouchAutoinjector
+  id: RMCPouchAutoinjectorFill
+  suffix: Filled, Default
+  components:
+  - type: StorageFill
+    contents: # todo rmc14 autoinjectors kelo x2, tramad x2, emerg
+    - id: CMBicaridineAutoInjector
+      amount: 2
+    - id: CMKelotaneAutoInjector
+      amount: 2
+#    - id: CMTramadolAutoInjector
+#      amount: 2
+    - id: CMEmergencyAutoInjector
+      amount: 1
+
+- type: entity
+  parent: RMCPouchAutoinjector
+  id: RMCPouchAutoinjectorFillEmergencyInjectors
+  suffix: Filled, Emergency Injectors
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMEmergencyAutoInjector
+      amount: 4

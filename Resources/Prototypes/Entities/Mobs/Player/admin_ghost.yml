@@ -125,10 +125,9 @@
   - type: BypassSkillChecks
   - type: SeeNewPlayers
   - type: TacticalMapUser
-    marines: true
-    xenos: true
+    allChannels: true
     liveUpdate: true
-  
+
 
 - type: entity
   abstract: true
