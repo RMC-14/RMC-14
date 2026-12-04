@@ -1,18 +1,4 @@
 ﻿Entries:
-- author: Dygon
-  changes:
-  - message: Fixed the dazed status effect not disabling any abilities for it's duration.
-    type: Fix
-  id: 3529
-  time: '2026-07-28T23:43:54.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10493
-- author: kleinerstation13
-  changes:
-  - message: Renamed Survivor Camp on Fiorina to Cargo Comms Relay
-    type: Tweak
-  id: 3530
-  time: '2026-07-28T23:54:24.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10462
 - author: GrigoriyGalintano
   changes:
   - message: Fixed xenos being able to fish.
@@ -4440,5 +4426,20 @@
   id: 4028
   time: '2026-12-04T12:31:59.062004+00:00'
   url: null
+- author: MoonlightHollow
+  changes:
+  - message: Removed the Golden Guns and the one off Mateba from CO loadout.
+    type: Remove
+  id: 4029
+  time: '2026-12-04T17:36:33.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11377
+- author: BadaBoomie
+  changes:
+  - message: Adds the bomber jacket as a playtime reward to the loadouts of DP and
+      GP. It requires 50 hours of playtime on either role.
+    type: Add
+  id: 4030
+  time: '2026-12-04T17:36:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11326
 Name: RMC14
 Order: -1
