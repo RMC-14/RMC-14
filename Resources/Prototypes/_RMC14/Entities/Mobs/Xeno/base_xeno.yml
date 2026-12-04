@@ -35,6 +35,8 @@
   components: # TODO RMC14 camera recoil from large explosions? check 13
   - type: ZombieImmune
   - type: RMCTargetZone
+  - type: RMCZoneAccuracy
+    penalizeDirectHits: false
   - type: BlockEntityStorage
     whitelist:
       components:

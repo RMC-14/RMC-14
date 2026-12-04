@@ -40,6 +40,12 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<bool> RMCLimbsCanBreak =
         CVarDef.Create("rmc.limbs_can_break", true, CVar.REPLICATED | CVar.SERVER);
 
+    /// <summary>
+    ///     whether shots lose hit chance for small zones and shots that nearly miss stray onto a random limb
+    /// </summary>
+    public static readonly CVarDef<bool> RMCZoneAccuracyEnabled =
+        CVarDef.Create("rmc.zone_accuracy_enabled", true, CVar.REPLICATED | CVar.SERVER);
+
     public static readonly CVarDef<float> CMMarinesPerXeno =
         CVarDef.Create("rmc.marines_per_xeno", 4f, CVar.SERVER | CVar.SERVERONLY);
 

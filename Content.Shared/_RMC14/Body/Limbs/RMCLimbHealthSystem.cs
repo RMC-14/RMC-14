@@ -229,6 +229,30 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return PickWeighted(NextFloat(ref random));
     }
 
+    /// <summary>
+    ///     picks any limb weighted by its size missing limbs included and the same seed always picks the same limb
+    ///     mobs without limb health pick from the human limbs
+    /// </summary>
+    public RMCTargetZone PickWeightedZone(Entity<RMCLimbHealthComponent?> ent, long seed)
+    {
+        var definitions = Resolve(ent, ref ent.Comp, false)
+            ? ent.Comp.Definitions
+            : RMCLimbHealthComponent.DefaultDefinitions;
+
+        _weights.Clear();
+        foreach (var zone in Zones)
+        {
+            if (definitions.TryGetValue(zone, out var definition) && definition.HitWeight > 0)
+                _weights[zone] = definition.HitWeight;
+        }
+
+        if (_weights.Count == 0)
+            return RMCTargetZone.Chest;
+
+        var random = new SplitMix64(seed);
+        return PickWeighted(NextFloat(ref random));
+    }
+
     // only used on the server so it doesn't need a seed
     private RMCTargetZone RandomLimb(Entity<RMCLimbHealthComponent> ent, RMCLimbHitMode mode)
     {

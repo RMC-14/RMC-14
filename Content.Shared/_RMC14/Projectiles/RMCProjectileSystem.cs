@@ -187,7 +187,11 @@ public sealed class RMCProjectileSystem : EntitySystem
 
             var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(args.OtherEntity).Id).NextFloat(0f, 100f);
 
-            if (accuracy >= random)
+            // anything that depends on the roll itself like near misses changes the hit chance here
+            var rolled = new RMCProjectileAccuracyRolledEvent(projectile, accuracy, random);
+            RaiseLocalEvent(args.OtherEntity, ref rolled);
+
+            if (rolled.Accuracy >= random)
                 return;
         }
 
