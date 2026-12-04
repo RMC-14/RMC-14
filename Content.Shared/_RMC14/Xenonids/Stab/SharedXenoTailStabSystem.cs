@@ -1,4 +1,6 @@
 using Content.Shared._RMC14.Barricade;
+using Content.Shared._RMC14.Body.Limbs;
+using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.CameraShake;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.GasToggle;
@@ -36,6 +38,7 @@ public abstract class SharedXenoTailStabSystem : EntitySystem
     [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly RMCLimbHealthSystem _limbHealth = default!;
     [Dependency] private readonly SharedMeleeWeaponSystem _melee = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly INetManager _net = default!;
@@ -48,6 +51,7 @@ public abstract class SharedXenoTailStabSystem : EntitySystem
     [Dependency] private readonly RMCDazedSystem _daze = default!;
     [Dependency] private readonly RMCCameraShakeSystem _cameraShake = default!;
     [Dependency] private readonly RMCSizeStunSystem _size = default!;
+    [Dependency] private readonly RMCTargetZoneSystem _zone = default!;
 
     protected Box2Rotated LastTailAttack;
 
@@ -155,6 +159,9 @@ public abstract class SharedXenoTailStabSystem : EntitySystem
 
                 var attackedEv = new AttackedEvent(stab, stab, args.Target);
                 RaiseLocalEvent(hit, attackedEv);
+
+                // tail stabs land exactly on the aimed zone so this replaces the slash aim the attacked event just set
+                _limbHealth.SetNextHit(hit, RMCLimbHit.Aimed(_zone.GetZone(stab.Owner)));
 
                 var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEv.BonusDamage, hitEvent.ModifiersList);
                 var change = _damageable.TryChangeDamage(hit, _xeno.TryApplyXenoSlashDamageMultiplier(hit, modifiedDamage), origin: stab , tool: stab, armorPiercing: stabStats.ArmorPiercing);

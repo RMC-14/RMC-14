@@ -11,4 +11,11 @@ public sealed partial class RMCTargetZoneComponent : Component
 
     [DataField, AutoNetworkedField]
     public RMCTargetZone Selected = RMCTargetZone.Chest;
+
+    /// <summary>
+    ///     how often punches and slashes land on the aimed zone instead of a random other limb
+    ///     weapons always land on it
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float UnarmedAimChance = 0.7f;
 }
