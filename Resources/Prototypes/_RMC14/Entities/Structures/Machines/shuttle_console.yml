@@ -117,7 +117,7 @@
     state: comm_alt
 
 - type: entity
-  parent: CMComputerDropshipNavigation
+  parent: CMComputerDropshipNavigationERT
   id: CMComputerDropshipNavigationERTTSE
   name: transport shuttle
   description: A transport shuttle flight computer.
@@ -131,7 +131,7 @@
     anchored: false
 
 - type: entity
-  parent: CMComputerDropshipNavigation
+  parent: CMComputerDropshipNavigationERT
   id: CMComputerDropshipNavigationERTCLF
   name: transport shuttle
   description: A transport shuttle flight computer.
@@ -145,7 +145,7 @@
     anchored: false
 
 - type: entity
-  parent: CMComputerDropshipNavigation
+  parent: CMComputerDropshipNavigationERT
   id: CMComputerDropshipNavigationERTWEYA
   name: transport shuttle
   description: A transport shuttle flight computer.
@@ -288,6 +288,7 @@
   - type: WallMount
     arc: 360
   - type: DropshipNavigationComputer
+    deniedLandingTags: ["ert"]
   - type: ActivatableUI
     key: enum.DropshipNavigationUiKey.Key
   - type: AccessReader
