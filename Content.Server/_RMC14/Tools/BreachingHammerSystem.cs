@@ -11,62 +11,52 @@ using Content.Server.Destructible;
 using Content.Shared.Popups;
 using Content.Server.Administration.Logs;
 using Content.Shared.Database;
-
+using Content.Shared.Whitelist;
 
 namespace Content.Server._RMC14.Tools;
 
 public sealed class BreachingHammerSystem : EntitySystem
 {
-    private static readonly ProtoId<TagPrototype> WallTag = "Wall";
 
     [Dependency] private readonly IAdminLogManager _adminLog = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        SubscribeLocalEvent<BreachingHammerComponent, AfterInteractEvent>(Breaching);
+        SubscribeLocalEvent<BreachingHammerComponent, AfterInteractEvent>(OnBreachingHammerAfterInteract);
         SubscribeLocalEvent<BreachingHammerComponent, BreachingHammerDoAfterEvent>(OnBreachingHammerDoAfter);
     }
 
-    private void Breaching(Entity<BreachingHammerComponent> hammer, ref AfterInteractEvent args)
+    private void OnBreachingHammerAfterInteract(Entity<BreachingHammerComponent> hammer, ref AfterInteractEvent args)
     {
-        // Basic null, reach, handled, and indestructible check
-        if (args.Target is not { } target ||
+        if (args.Handled ||
             !args.CanReach ||
-            args.Handled ||
-            !TryComp<DestructibleComponent>(target, out _))
+            args.Target is not { } target ||
+            !_whitelist.IsWhitelistPassOrNull(hammer.Comp.UserWhitelist, args.User) ||
+            !TryGetBreachResult(hammer, target, out var delay, out _))
         {
             return;
         }
 
-        // Only these theses can be breached + Walls
-        if (MetaData(target).EntityPrototype?.ID == "CMGirder" ||
-            MetaData(target).EntityPrototype?.ID == "CMGirderReinforced" ||
-            _tags.HasTag(target, WallTag))
+        args.Handled = true;
+
+        var ev = new BreachingHammerDoAfterEvent();
+        var doAfter = new DoAfterArgs(EntityManager, args.User, delay, ev, hammer, target, hammer)
         {
-            args.Handled = true;
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            NeedHand = true,
+            CancelDuplicate = true,
+            DuplicateCondition = DuplicateConditions.SameTool,
+        };
 
-            _popup.PopupEntity(Loc.GetString("breaching-hammer-start", ("target", target)), target);
+        if (_doAfter.TryStartDoAfter(doAfter))
+            _popup.PopupEntity(Loc.GetString(hammer.Comp.StartPopup, ("target", target)), target, args.User);
 
-            // Decider for doAfter time
-            var girder = TryComp<ConstructionComponent>(target, out var constructionWallGirder) && constructionWallGirder.Node == "girder";
-            var reinforced = TryComp<ConstructionComponent>(target, out var constructionWallReinforced) && constructionWallReinforced.Node == "reinforcedWall";
-            var doAfterTime = girder ? hammer.Comp.GirderDoAfterTime : (reinforced ? hammer.Comp.ReinforcedDoAfterTime : hammer.Comp.WallDoAfterTime);
-            var doAfter = new DoAfterArgs(EntityManager, args.User, doAfterTime, new BreachingHammerDoAfterEvent(), hammer.Owner, target: target, used: hammer.Owner)
-            {
-                BreakOnMove = true,
-                BreakOnDamage = true,
-                NeedHand = true,
-                CancelDuplicate = true,
-                DuplicateCondition = DuplicateConditions.SameTool,
-            };
-            _doAfter.TryStartDoAfter(doAfter);
-        }
-        return;
     }
 
     private void OnBreachingHammerDoAfter(Entity<BreachingHammerComponent> hammer, ref BreachingHammerDoAfterEvent args)

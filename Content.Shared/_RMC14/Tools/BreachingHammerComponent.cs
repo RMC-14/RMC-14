@@ -1,5 +1,6 @@
 using Content.Shared.Construction.Prototypes;
 using Robust.Shared.Prototypes;
+using Content.Shared.Whitelist;
 
 namespace Content.Shared._RMC14.Tools;
 
@@ -36,4 +37,9 @@ public sealed partial class BreachingHammerComponent : Component
     [DataField]
     public EntProtoId GirderResult = "RMCGirderDamaged";
 
+    [DataField]
+    public EntityWhitelist? UserWhitelist;
+
+    [DataField]
+    public LocId StartPopup = "rmc-breaching-hammer-start";
 }
