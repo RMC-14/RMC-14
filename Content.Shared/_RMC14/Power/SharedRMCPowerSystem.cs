@@ -270,6 +270,8 @@ public abstract class SharedRMCPowerSystem : EntitySystem
 
                 _appearance.SetData(ent, RMCApcVisualsLayers.Layer, ent.Comp.State);
                 ToUpdate.Add(ent);
+                var ev = new RMCApcCellRemovedEvent(args.User);
+                RaiseLocalEvent(ent, ref ev);
                 break;
             }
         }

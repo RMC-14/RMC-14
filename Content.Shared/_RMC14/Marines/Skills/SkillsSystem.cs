@@ -407,6 +407,11 @@ public sealed class SkillsSystem : EntitySystem
         return HasAllSkills(ent, whitelist.All);
     }
 
+    public bool HasRequiredSkills(EntityUid user, Entity<RequiresSkillComponent?> target)
+    {
+        return !Resolve(target, ref target.Comp, false) || HasAllSkills(user, target.Comp.Skills);
+    }
+
     public bool HasAllSkills(Entity<SkillsComponent?> ent, Dictionary<EntProtoId<SkillDefinitionComponent>, int> required)
     {
         if (HasComp<BypassSkillChecksComponent>(ent))

@@ -227,6 +227,11 @@ public sealed class PaperSystem : EntitySystem
 
     private void OnInputTextMessage(Entity<PaperComponent> entity, ref PaperInputTextMessage args)
     {
+        // RMC14
+        if (entity.Comp.EditingDisabled)
+            return;
+        // RMC14
+
         var ev = new PaperWriteAttemptEvent(entity.Owner);
         RaiseLocalEvent(args.Actor, ref ev);
         if (ev.Cancelled)
@@ -296,7 +301,9 @@ public sealed class PaperSystem : EntitySystem
             entity.Comp.StampedBy.Add(stampInfo);
             
             // Clean unfilled form and signature tags when stamping to finalize the document
-            var cleanedContent = CleanUnfilledTags(entity.Comp.Content);
+            // RMC14
+            var cleanedContent = entity.Comp.EditingDisabled ? entity.Comp.Content : CleanUnfilledTags(entity.Comp.Content);
+            // RMC14
             if (cleanedContent != entity.Comp.Content)
             {
                 SetContent(entity, cleanedContent);
@@ -363,6 +370,11 @@ public sealed class PaperSystem : EntitySystem
 
     private void OnSignatureRequest(Entity<PaperComponent> entity, ref PaperSignatureRequestMessage args)
     {
+        // RMC14
+        if (entity.Comp.EditingDisabled)
+            return;
+        // RMC14
+
         var signature = GetPlayerSignature(args.Actor);
         var newText = ReplaceNthTag(entity.Comp.Content, "[signature]", args.SignatureIndex, signature);
         SetContent(entity, newText);
@@ -373,6 +385,11 @@ public sealed class PaperSystem : EntitySystem
 
     private void OnTimeStampRequest(Entity<PaperComponent> entity, ref PaperTimeStampRequestMessage args)
     {
+        // RMC14
+        if (entity.Comp.EditingDisabled)
+            return;
+        // RMC14
+
         var worldDate = GetWorldDateTime();
         var (tag, value) = args.Type switch
         {
