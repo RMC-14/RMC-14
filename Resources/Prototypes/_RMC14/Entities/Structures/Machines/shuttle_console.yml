@@ -29,6 +29,7 @@
   - type: Sprite
     state: console
   - type: DropshipNavigationComputer
+    deniedLandingTags: ["ert"]
   - type: ActivatableUI
     key: enum.DropshipNavigationUiKey.Key
   - type: AccessReader
@@ -50,6 +51,7 @@
   - type: Sprite
     state: syndishuttle
   - type: DropshipNavigationComputer
+    deniedLandingTags: []
     hijackable: false
     requiresRestrictedDestination: true
     shuttleDockingClass: Standard
@@ -115,7 +117,7 @@
     state: comm_alt
 
 - type: entity
-  parent: CMComputerDropshipNavigation
+  parent: CMComputerDropshipNavigationERT
   id: CMComputerDropshipNavigationERTTSE
   name: transport shuttle
   description: A transport shuttle flight computer.
@@ -129,13 +131,27 @@
     anchored: false
 
 - type: entity
-  parent: CMComputerDropshipNavigation
+  parent: CMComputerDropshipNavigationERT
   id: CMComputerDropshipNavigationERTCLF
   name: transport shuttle
   description: A transport shuttle flight computer.
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Dropships/clf.rsi
+    state: 93
+  - type: DropshipNavigationComputer
+    hijackable: false
+  - type: Transform
+    anchored: false
+
+- type: entity
+  parent: CMComputerDropshipNavigationERT
+  id: CMComputerDropshipNavigationERTWEYA
+  name: transport shuttle
+  description: A transport shuttle flight computer.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Dropships/weya.rsi
     state: 93
   - type: DropshipNavigationComputer
     hijackable: false
@@ -272,6 +288,7 @@
   - type: WallMount
     arc: 360
   - type: DropshipNavigationComputer
+    deniedLandingTags: ["ert"]
   - type: ActivatableUI
     key: enum.DropshipNavigationUiKey.Key
   - type: AccessReader
