@@ -801,7 +801,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.fax_responders_enabled", true, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<float> RMCGhostBodyAlpha =
-        CVarDef.Create("rmc.ghost_body_alpha", 0.35f, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("rmc.ghost_body_alpha", 0.5f, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<float> RMCGhostObserverAlpha =
         CVarDef.Create("rmc.ghost_observer_alpha", 0x88 / 255f, CVar.REPLICATED | CVar.SERVER);
