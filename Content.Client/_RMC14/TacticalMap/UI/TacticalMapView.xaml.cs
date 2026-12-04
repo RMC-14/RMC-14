@@ -435,7 +435,7 @@ public sealed partial class TacticalMapView : Control
         };
 
         popup.ApplyTheme(_theme);
-        popup.SetInfo(info, adminGhost, canLabel, Map.IsMortarMarkerTile(indices), adminGhost);
+        popup.SetInfo(info, adminGhost, canLabel, Map.HasMortarMarker, adminGhost);
         popup.Open(UIBox2.FromDimensions(screen, new Vector2(1, 1)));
         popup.SetPositionLast();
     }
