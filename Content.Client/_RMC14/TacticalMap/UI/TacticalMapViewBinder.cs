@@ -243,7 +243,8 @@ public sealed class TacticalMapViewBinder : IDisposable
             .ToList();
 
         var labels = new Dictionary<Vector2i, TacticalMapLabelData>(draft.Labels);
-        _send(new TacticalMapSubmitCanvasMsg(_entMan.GetNetEntity(channel), strokes, labels));
+        var grid = CurrentLayer is { CanPublishCoordinateGrid: true } ? draft.CoordinateGrid : null;
+        _send(new TacticalMapSubmitCanvasMsg(_entMan.GetNetEntity(channel), strokes, labels, grid));
         draft.MarkSubmitted();
         _view.ShowSubmitFeedback();
     }

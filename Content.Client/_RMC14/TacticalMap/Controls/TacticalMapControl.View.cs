@@ -48,7 +48,10 @@ public sealed partial class TacticalMapControl
             if (!_hasBase || PixelWidth <= 0 || PixelHeight <= 0)
                 return 1f;
 
-            var baseScale = MathF.Min((float) PixelWidth / _width, (float) PixelHeight / _height);
+            var margin = GetCoordinateGrid().Enabled ? 2f * CoordinateHeaderSize : 0f;
+            var width = MathF.Max(1f, PixelWidth - margin);
+            var height = MathF.Max(1f, PixelHeight - margin);
+            var baseScale = MathF.Min(width / _width, height / _height);
             return baseScale * _zoom;
         }
     }

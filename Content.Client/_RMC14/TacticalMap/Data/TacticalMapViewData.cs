@@ -18,6 +18,8 @@ public sealed class TacticalMapCanvasLayer
     public TimeSpan LastSubmitAt;
     public TimeSpan NextSubmitAt;
     public bool Drawable;
+    public bool CanPublishCoordinateGrid;
+    public TacticalMapCoordinateGrid CoordinateGrid = TacticalMapCoordinateGrid.Default;
     public IReadOnlyDictionary<SquadObjectiveType, string>? Objectives;
 }
 
