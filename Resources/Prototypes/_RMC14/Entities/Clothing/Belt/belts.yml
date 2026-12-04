@@ -48,8 +48,7 @@
     blacklist:
       tags:
       - RMCAttachmentUnderbarrel
-      components:
-      - Gun
+      - RMCWeaponShotgunM357 # Shotgun so small, it would of fit.
   - type: IgnoreContentsSize
     items:
       tags:
