@@ -2,9 +2,11 @@ using Content.Shared.Administration.Logs;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Database;
 using Content.Shared.FixedPoint;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Verbs;
+using System.Linq;
 
 namespace Content.Shared.Chemistry.EntitySystems;
 
@@ -37,11 +39,24 @@ public sealed class SolutionTransferSystem : EntitySystem
     {
         var (uid, comp) = ent;
 
+        // RMC14
+        LocId msg = "comp-solution-transfer-set-amount";
+        PopupType popupType = PopupType.Small;
+
+        var validTransferAmounts = ent.Comp.TransferAmounts ?? DefaultTransferAmounts;
+
         var newTransferAmount = FixedPoint2.Clamp(message.Value, comp.MinimumTransferAmount, comp.MaximumTransferAmount);
-        comp.TransferAmount = newTransferAmount;
+        if (ent.Comp.FlexibleTransferAmounts || newTransferAmount.Int() % comp.MinimumTransferAmount.Int() == 0)
+            comp.TransferAmount = newTransferAmount;
+        else
+        {
+            msg = "rmc-solution-transfer-set-fail";
+            popupType = PopupType.SmallCaution;
+        }
 
         if (message.Actor is { Valid: true } user)
-            _popup.PopupEntity(Loc.GetString("comp-solution-transfer-set-amount", ("amount", newTransferAmount)), uid, user);
+            _popup.PopupEntity(Loc.GetString(msg, ("amount", newTransferAmount), ("item", Identity.Name(ent, EntityManager, user))), uid, user, popupType);
+        // RMC14
 
         Dirty(uid, comp);
     }
