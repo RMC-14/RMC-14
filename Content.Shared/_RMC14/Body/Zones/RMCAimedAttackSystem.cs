@@ -4,6 +4,8 @@ using Content.Shared._RMC14.Projectiles;
 using Content.Shared._RMC14.Random;
 using Content.Shared.Damage.Components;
 using Content.Shared.FixedPoint;
+using Content.Shared.Interaction.Events;
+using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee.Events;
@@ -21,18 +23,31 @@ public sealed class RMCAimedAttackSystem : EntitySystem
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly RMCLimbHealthSystem _limbHealth = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly RMCTargetZoneSystem _zone = default!;
 
     private bool _zoneAccuracy;
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<RMCLimbHealthComponent, GettingAttackedAttemptEvent>(OnGettingAttackedAttempt);
         SubscribeLocalEvent<RMCLimbHealthComponent, AttackedEvent>(OnAttacked);
         SubscribeLocalEvent<RMCLimbHealthComponent, ThrowHitByEvent>(OnThrowHitBy);
         SubscribeLocalEvent<RMCZoneAccuracyComponent, RMCProjectileAccuracyRolledEvent>(OnZoneAccuracyRolled);
         SubscribeLocalEvent<ProjectileComponent, RMCGetLimbHitEvent>(OnProjectileGetLimbHit);
 
         Subs.CVar(_config, RMCCVars.RMCZoneAccuracyEnabled, v => _zoneAccuracy = v, true);
+    }
+
+    // raised on the target before a swing so a weapon aimed at a limb the target doesnt have never swings
+    private void OnGettingAttackedAttempt(Entity<RMCLimbHealthComponent> ent, ref GettingAttackedAttemptEvent args)
+    {
+        // punches and slashes still swing and just lose their damage if they land on the missing limb
+        if (args.Cancelled || args.Disarm || args.Weapon is not { } weapon || weapon == args.Attacker)
+            return;
+
+        if (TryBlockMissingLimbAttack(args.Attacker, ent))
+            args.Cancelled = true;
     }
 
     // raised on the target right before melee damage and after anything that cancels the swing
@@ -112,6 +127,21 @@ public sealed class RMCAimedAttackSystem : EntitySystem
         {
             args.Hit = RMCLimbHit.Aimed(PickStrayZone((ent, accuracy), args.Target));
         }
+    }
+
+    /// <summary>
+    ///     tells the attacker and returns true when they are aiming at a limb the target doesnt have
+    ///     weapon swings and tail stabs at a missing limb dont happen at all
+    /// </summary>
+    public bool TryBlockMissingLimbAttack(EntityUid attacker, EntityUid target)
+    {
+        var zone = _zone.GetZone(attacker).ToDamageZone();
+        if (!_limbHealth.IsMissing(target, zone))
+            return false;
+
+        var limb = Loc.GetString($"rmc-target-zone-{zone}");
+        _popup.PopupClient(Loc.GetString("rmc-aimed-attack-missing-limb", ("limb", limb)), target, attacker);
+        return true;
     }
 
     // whether this is the mob the shooter clicked on rather than someone in the way

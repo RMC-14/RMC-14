@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Random;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
@@ -54,6 +55,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     public override void Initialize()
     {
         SubscribeLocalEvent<RMCLimbHealthComponent, BeforeDamageChangedEvent>(OnBeforeDamageChanged);
+        SubscribeLocalEvent<RMCLimbHealthComponent, DamageModifyAfterResistEvent>(OnDamageModifyAfterResist);
         SubscribeLocalEvent<RMCLimbHealthComponent, DamageChangedEvent>(OnDamageChanged);
         SubscribeLocalEvent<RMCLimbHealthComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<RMCLimbHealthComponent, BodyPartAddedEvent>(OnBodyPartAdded);
@@ -75,6 +77,24 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
         ent.Comp.CurrentHit = hit;
         ent.Comp.CurrentHitTick = _timing.CurTick;
+    }
+
+    // like cm13 brute and burn that land on a limb the mob no longer has are lost but anything else in the hit still lands
+    private void OnDamageModifyAfterResist(Entity<RMCLimbHealthComponent> ent, ref DamageModifyAfterResistEvent args)
+    {
+        if (GetCurrentHit(ent.AsNullable()) is not { Zone: { } zone } hit ||
+            hit.Mode is not (RMCLimbHitMode.Limb or RMCLimbHitMode.AnyLimb) ||
+            !IsMissing(ent.AsNullable(), zone) ||
+            !IsDamage(args.Damage))
+        {
+            return;
+        }
+
+        // a copy so the weapon or projectile the damage came from keeps its own
+        var damage = new DamageSpecifier(args.Damage);
+        RemoveDamage(damage, BruteGroup);
+        RemoveDamage(damage, BurnGroup);
+        args.Damage = damage;
     }
 
     // puts the change onto the limbs then makes sure they still add up to the body
@@ -212,7 +232,9 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     // the aimed limb by its aim chance otherwise a random other limb picked the way the hit mode says, like cm13's rand_zone
     private RMCTargetZone PickZone(Entity<RMCLimbHealthComponent> ent, RMCLimbHit hit, DamageSpecifier damage, EntityUid? source)
     {
-        FillWeights(ent, hit.Mode);
+        // a single limb hit can land on a limb the mob no longer has and that damage gets thrown away
+        // TODO RMC14 explosions spread and spillover still skip missing limbs but cm13 loses the share that lands on one which needs the split decided before the damage lands
+        FillWeights(ent, hit.Mode, hit.Mode != RMCLimbHitMode.Explosion);
         var random = GetRandom(ent, damage, source);
         if (hit.Zone is { } zone)
         {
@@ -285,10 +307,15 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return last;
     }
 
-    // fills _limbs with the limbs the mob still has and _weights with how likely the hit lands on each
-    private void FillWeights(Entity<RMCLimbHealthComponent> ent, RMCLimbHitMode mode)
+    // fills _limbs with the limbs the hit can land on and _weights with how likely the hit lands on each
+    // missing limbs only count when whatever lands on them gets thrown away
+    private void FillWeights(Entity<RMCLimbHealthComponent> ent, RMCLimbHitMode mode, bool includeMissing = false)
     {
-        GetPresentOrAllLimbs(ent, _limbs);
+        if (includeMissing)
+            GetAllLimbs(ent, _limbs);
+        else
+            GetPresentOrAllLimbs(ent, _limbs);
+
         _weights.Clear();
         foreach (var limb in _limbs)
         {
@@ -351,6 +378,13 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             return;
 
         // nothing recorded yet so every limb is the best guess
+        GetAllLimbs(ent, limbs);
+    }
+
+    // every limb the mob is built with whether it still has it or not
+    private static void GetAllLimbs(Entity<RMCLimbHealthComponent> ent, List<RMCTargetZone> limbs)
+    {
+        limbs.Clear();
         foreach (var zone in Zones)
         {
             if (ent.Comp.Definitions.ContainsKey(zone))
@@ -649,6 +683,16 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return brute > 0 || burn > 0;
     }
 
+    // drops what a damage group adds and leaves any heals from it alone
+    private void RemoveDamage(DamageSpecifier damage, ProtoId<DamageGroupPrototype> group)
+    {
+        foreach (var type in _prototype.Index(group).DamageTypes)
+        {
+            if (damage.DamageDict.TryGetValue(type, out var amount) && amount > FixedPoint2.Zero)
+                damage.DamageDict.Remove(type);
+        }
+    }
+
     public (FixedPoint2 Brute, FixedPoint2 Burn) GetBruteBurn(DamageSpecifier damage)
     {
         damage.TryGetDamageInGroup(_prototype.Index(BruteGroup), out var brute);
@@ -709,6 +753,19 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
         zone = zone.ToDamageZone();
         return ent.Comp.Definitions.ContainsKey(zone) && IsPresent(ent.Comp.PresentLimbs, zone);
+    }
+
+    /// <summary>
+    ///     whether the mob has lost the body part for this limb with eyes and mouth counting as the head
+    ///     always false for mobs that dont track limbs or whose body the server hasnt read yet
+    /// </summary>
+    public bool IsMissing(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || ent.Comp.PresentLimbs == 0)
+            return false;
+
+        zone = zone.ToDamageZone();
+        return ent.Comp.Definitions.ContainsKey(zone) && !IsPresent(ent.Comp.PresentLimbs, zone);
     }
 
     /// <summary>

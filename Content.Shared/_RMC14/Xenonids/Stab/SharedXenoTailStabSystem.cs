@@ -34,6 +34,7 @@ public abstract class SharedXenoTailStabSystem : EntitySystem
 {
     [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private readonly SharedActionsSystem _actions = default!;
+    [Dependency] private readonly RMCAimedAttackSystem _aimedAttack = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
@@ -86,6 +87,10 @@ public abstract class SharedXenoTailStabSystem : EntitySystem
 
         var targetCoords = _transform.ToMapCoordinates(args.Target);
         if (userCoords.MapId != targetCoords.MapId)
+            return;
+
+        // a stab at a limb the target doesnt have never happens so nothing goes on cooldown
+        if (args.Entity is { } clicked && _aimedAttack.TryBlockMissingLimbAttack(stab, clicked))
             return;
 
         if (TryComp(stab, out MeleeWeaponComponent? melee))
