@@ -136,6 +136,18 @@
     RMCMilkshake: 2
 
 - type: reaction
+  id: RMCChoccyMilk
+  requiredMixerCategories:
+  - Stir
+  reactants:
+    Milk:
+      amount: 4
+    RMCChocolateSyrup:
+      amount: 1
+  products:
+    RMCChocolateMilk: 5
+
+- type: reaction
   id: MangoAguaFresca
   requiredMixerCategories:
   - Stir
