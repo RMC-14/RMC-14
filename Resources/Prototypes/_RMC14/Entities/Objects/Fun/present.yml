@@ -351,6 +351,36 @@
       - id: RMCPatchFallingFalconsEcho
         orGroup: MarineGift
         weight: 3
+      - id: RMCPickaxeSilver
+        orGroup: MarineGift
+        weight: 3
+      - id: FoodCornTrash
+        orGroup: MarineGift
+        weight: 3
+      - id: RMCGuidebookDrinks
+        orGroup: MarineGift
+        weight: 3
+      - id: RMCGuidebookCooking
+        orGroup: MarineGift
+        weight: 3
+      - id: RMCToyHammerSafe
+        orGroup: MarineGift
+        weight: 3
+      - id: RMCKatanaToy
+        orGroup: MarineGift
+        weight: 3
+      - id: ToyReticence
+        orGroup: MarineGift
+        weight: 3
+        # Ambrosia is currently blacklisted.
+        # /obj/item/reagent_container/food/snacks/grown/ambrosiadeus,
+        # /obj/item/reagent_container/food/snacks/grown/ambrosiavulgaris,
+        # /obj/item/toy/balloon, (water balloon)
+        # /obj/item/toy/blink, (portable game console)
+        # /obj/item/poster, (we currently only have static posters)
+        # /obj/item/tool/pen/white, (white ink)
+        # /obj/item/storage/wallet,
+        # /obj/item/storage/photo_album,
     sound:
       path: /Audio/Effects/unwrap.ogg
   - type: Tag
@@ -420,3 +450,38 @@
   - type: Sprite
     sprite: _RMC14/Objects/Misc/coins.rsi
     state: coin_copper
+
+- type: entity
+  parent: ToyHammer
+  id: RMCToyHammerSafe
+  suffix: RMC, Safe
+  components:
+  - type: DisarmMalus
+    malus: 0
+  - type: StaminaDamageOnHit
+    damage: 0
+  - type: WeaponRandom
+    damageBonus: {}
+
+- type: entity
+  parent: RMCKatana
+  id: RMCKatanaToy
+  name: toy katana
+  description: Woefully underpowered in D20.
+  components:
+  - type: RemoveComponents
+    components:
+    - type: Execution
+    - type: Prying
+    - type: Sharp
+    - type: Tool
+    - type: UsableWhileDevoured
+    - type: Utensil
+  - type: DamageOtherOnHit
+    damage: {}
+  - type: DisarmMalus
+    malus: 0
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 0

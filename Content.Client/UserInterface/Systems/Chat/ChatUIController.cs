@@ -82,6 +82,7 @@ public sealed partial class ChatUIController : UIController
     private static readonly ProtoId<ColorPalettePrototype> ChatNamePalette = "ChatNames";
     private string[] _chatNameColors = default!;
     private bool _chatNameColorsEnabled;
+    public bool ChatNameColorsEnabled => _chatNameColorsEnabled;
 
     private ISawmill _sawmill = default!;
 
@@ -518,6 +519,7 @@ public sealed partial class ChatUIController : UIController
         UpdateChannelPermissions();
 
         UpdateAutoFillHighlights();
+        UpdateLinkLabels();
     }
 
     private void AddSpeechBubble(ChatMessage msg, SpeechBubble.SpeechType speechType)
@@ -1027,6 +1029,7 @@ public sealed partial class ChatUIController : UIController
             {
                 msg.Message = msg.Message.Replace($"[color={color}]", $"[color={colorblindColor}]");
                 msg.WrappedMessage = msg.WrappedMessage.Replace($"[color={color}]", $"[color={colorblindColor}]");
+                msg.WrappedMessage = msg.WrappedMessage.Replace($"color=\"{color}\"", $"color=\"{colorblindColor}\""); // RMC14
             }
         }
 
@@ -1235,6 +1238,14 @@ public sealed partial class ChatUIController : UIController
         foreach (var chat in _chats)
         {
             chat.Repopulate();
+        }
+    }
+
+    private void UpdateLinkLabels()
+    {
+        foreach (var chat in _chats)
+        {
+            chat.UpdateTextLinkLabelProperties(_chatSys);
         }
     }
 

@@ -14,7 +14,7 @@
     adminButtonLabel: rmc-ert-admin-button-spp-friendly
     randomWeight: 10
     allowedSources: [ Console, Handheld, Admin ]
-    # TODO RMC14 replace with an exact SPP/UPP squad shuttle once ported.
+    # TODO RMC14 replace with an exact SPP squad shuttle once ported.
     shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_spp_shuttle.yml
     shuttleSpawner: RMCSpawnerERTShuttleSPP
     shuttleSpawnMarker: RMCERTShuttleStartPadSPP
@@ -109,7 +109,7 @@
     adminButtonLabel: rmc-ert-admin-button-spp-hostile
     randomWeight: 10
     allowedSources: [ Console, Admin ]
-    # TODO RMC14 replace with an exact SPP/UPP squad shuttle once ported.
+    # TODO RMC14 replace with an exact SPP/ squad shuttle once ported.
     shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_spp_shuttle.yml
     shuttleSpawner: RMCSpawnerERTShuttleSPP
     shuttleSpawnMarker: RMCERTShuttleStartPadSPP

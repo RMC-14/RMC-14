@@ -125,10 +125,11 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
         ent.Comp.Points += amount;
         ent.Comp.LastCombatAt = _timing.CurTime;
 
-        while (ent.Comp.Points >= ent.Comp.PointsPerStack && ent.Comp.Stacks < ent.Comp.MaxStacks)
+        while (ent.Comp.Points >= ent.Comp.PointsPerStack)
         {
             ent.Comp.Points -= ent.Comp.PointsPerStack;
-            ent.Comp.Stacks++;
+            if (ent.Comp.Stacks < ent.Comp.MaxStacks)
+                ent.Comp.Stacks++;
         }
 
         if (ent.Comp.Stacks >= ent.Comp.MaxStacks)

@@ -51,10 +51,14 @@ public sealed class RMCChatSystem : SharedRMCChatSystem
             old.Count++;
             var copy = new FormattedMessage(old.FormattedMessage);
             copy.AddMarkupPermissive($" [color=red]x{old.Count}[/color]");
-            old.IconControl?.Orphan();
+            foreach (var control in old.TagControls)
+            {
+                control.Orphan();
+            }
+
+            var childCount = contents.ChildCount;
             contents.SetMessage(old.Index, copy);
-            if (old.LanguageIcon != null)
-                old.IconControl = contents.Children.OfType<LanguageIconTag.LanguageIconControl>().LastOrDefault();
+            old.TagControls = contents.Children.Skip(childCount).ToList();
             repeated = true;
             break;
         }
