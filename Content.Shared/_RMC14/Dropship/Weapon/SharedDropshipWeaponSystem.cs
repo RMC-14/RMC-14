@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Content.Shared._RMC14.Areas;
@@ -6,6 +7,7 @@ using Content.Shared._RMC14.Camera;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship.ElectronicSystem;
+using Content.Shared._RMC14.Dropship.FireMission;
 using Content.Shared._RMC14.Dropship.Utility.Components;
 using Content.Shared._RMC14.Dropship.Utility.Systems;
 using Content.Shared._RMC14.PayloadDeployment.Components;
@@ -24,6 +26,7 @@ using Content.Shared._RMC14.Rangefinder;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared.Administration.Logs;
+using Content.Shared.Chat;
 using Content.Shared.Coordinates;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
@@ -72,6 +75,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly AreaSystem _area = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly ISharedChatManager _chat = default!;
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
@@ -81,11 +85,13 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
     [Dependency] private readonly DropshipUtilitySystem _dropshipUtility = default!;
     [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
     [Dependency] private readonly SharedEyeSystem _eye = default!;
+    [Dependency] private readonly FireMissionSystem _fireMission = default!;
     [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly NameModifierSystem _name = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedOnCollideSystem _onCollide = default!;
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly ISharedPlayerManager _player = default!;
     [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly PowerLoaderSystem _powerloader = default!;
@@ -107,6 +113,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
     private static readonly EntProtoId DropshipTargetMarker = "RMCLaserDropshipTarget";
     private const string SpotlightState = "spotlights_";
+    private const float DefaultMarkerDuration = 1;
 
     public bool CasDebug { get; private set; }
     private readonly HashSet<Entity<DamageableComponent>> _damageables = new();
@@ -178,28 +185,55 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
                 subs.Event<DropShipTerminalWeaponsSpotlightToggleMsg>(OnWeaponsSpotlightSelect);
                 subs.Event<DropShipTerminalWeaponsEquipmentDeployToggleMsg>(OnEquipmentDeploy);
                 subs.Event<DropShipTerminalWeaponsEquipmentAutoDeployToggleMsg>(OnEquipmentToggleAutoDeploy);
+                subs.Event<DropshipTerminalWeaponsCreateFireMissionMsg>(OnCreateFireMission);
+                subs.Event<DropshipTerminalWeaponsViewFireMissionMsg>(OnViewFireMission);
+                subs.Event<DropshipTerminalWeaponsEditFireMissionMsg>(OnEditFireMission);
+                subs.Event<DropshipTerminalWeaponsDeleteFireMissionMsg>(OnDeleteFireMission);
+                subs.Event<DropshipTerminalWeaponsSelectFireMissionMsg>(OnSelectFireMission);
+                subs.Event<DropshipTerminalWeaponsSelectStrikeVectorMsg>(OnSelectStrikeVector);
+                subs.Event<DropshipTerminalWeaponsFireMissionNextMsg>(OnNextFireMission);
+                subs.Event<DropshipTerminalWeaponsFireMissionPreviousMsg>(OnPreviousFireMission);
                 subs.Event<DropShipTerminalWeaponsLaunchOrdnanceMsg>(OnWeaponsLaunchOrdnance);
             });
 
         Subs.CVar(_config, RMCCVars.RMCDropshipCASDebug, v => CasDebug = v, true);
     }
 
-    private void SetTarget(Entity<DropshipTerminalWeaponsComponent> dropshipWeaponsTerminal, EntityUid? newTarget)
+    private void SetTerminalTargets(Entity<DropshipTerminalWeaponsComponent> terminal, EntityUid? target, EntityUid? cameraTarget)
     {
-        if (newTarget == dropshipWeaponsTerminal.Comp.Target)
-            return;
+        var selectionChanged = target != terminal.Comp.Target;
+        terminal.Comp.Target = target;
 
-        if (!_dropship.TryGetGridDropship(dropshipWeaponsTerminal, out var dropship))
-            return;
-
-        dropshipWeaponsTerminal.Comp.Target = newTarget;
-        Dirty(dropshipWeaponsTerminal);
-
-        var ev = new DropshipTargetChangedEvent(GetNetEntity(newTarget));
-        foreach (var attachmentPoint in dropship.Comp.AttachmentPoints)
+        var cameraChanged = cameraTarget != terminal.Comp.CameraTarget;
+        if (cameraChanged)
         {
-            RaiseLocalEvent(attachmentPoint, ev);
+            RemovePvsActors(terminal);
+            terminal.Comp.CameraTarget = cameraTarget;
+            if (!HasComp<DropshipLingeringTargetComponent>(cameraTarget))
+                terminal.Comp.Offset = Vector2i.Zero;
+
+            AddPvsActors(terminal);
         }
+
+        if (selectionChanged || cameraChanged)
+            Dirty(terminal);
+
+        if (selectionChanged && _dropship.TryGetGridDropship(terminal, out var dropship))
+        {
+            var ev = new DropshipTargetChangedEvent(GetNetEntity(target));
+            foreach (var attachmentPoint in dropship.Comp.AttachmentPoints)
+            {
+                RaiseLocalEvent(attachmentPoint, ev);
+            }
+        }
+
+        if (EnsureTargetEye(terminal, cameraTarget) is { } eye)
+        {
+            _eye.SetOffset(eye, terminal.Comp.Offset);
+            _eye.SetDrawLight(eye, !terminal.Comp.NightVision);
+        }
+
+        RefreshWeaponsUI(terminal);
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
@@ -309,6 +343,9 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         var targetsQuery = EntityQueryEnumerator<DropshipTargetComponent>();
         while (targetsQuery.MoveNext(out var uid, out var target))
         {
+            if (HasComp<DropshipLingeringTargetComponent>(uid))
+                continue;
+
             targets.Add(new TargetEnt(GetNetEntity(uid), target.Abbreviation));
         }
 
@@ -329,6 +366,9 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnDropshipTargetMapInit(Entity<DropshipTargetComponent> ent, ref MapInitEvent args)
     {
+        if (HasComp<DropshipLingeringTargetComponent>(ent))
+            return;
+
         var netEnt = GetNetEntity(ent);
         var terminals = EntityQueryEnumerator<DropshipTerminalWeaponsComponent>();
         while (terminals.MoveNext(out var uid, out var terminal))
@@ -372,42 +412,14 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         var terminals = EntityQueryEnumerator<DropshipTerminalWeaponsComponent>();
         while (terminals.MoveNext(out var uid, out var terminal))
         {
-            if (terminal.Target == dropshipTarget)
+            var selected = terminal.Target == dropshipTarget;
+            var watching = terminal.CameraTarget == dropshipTarget;
+            if (selected || watching)
             {
-                RemovePvsActors((uid, terminal));
-
-                if (!HasComp<DropshipLingeringTargetComponent>(dropshipTarget) &&
-                    _net.IsServer &&
-                    targetComponent.Eyes.TryGetValue(uid, out var oldEye))
-                {
-                    var proxy = Spawn(null, Transform(dropshipTarget).Coordinates);
-
-                    var proxyTarget = EnsureComp<DropshipTargetComponent>(proxy);
-                    proxyTarget.Abbreviation = targetComponent.Abbreviation;
-                    proxyTarget.IsTargetableByWeapons = false;
-                    proxyTarget.Eyes[uid] = oldEye;
-
-                    EnsureComp<DropshipLingeringTargetComponent>(proxy);
-
-                    var proxyDespawn = EnsureComp<TimedDespawnComponent>(proxy);
-                    proxyDespawn.Lifetime = (float) terminal.LingeringCameraDuration.TotalSeconds;
-
-                    if (TryComp(oldEye, out DropshipTargetEyeComponent? eyeTarget))
-                    {
-                        eyeTarget.Target = proxy;
-                        Dirty(oldEye, eyeTarget);
-                    }
-
-                    targetComponent.Eyes.Remove(uid);
-
-                    Dirty(proxy, proxyTarget);
-                    SetTarget((uid, terminal), proxy);
-                    AddPvsActors((uid, terminal));
-                }
-                else
-                {
-                    SetTarget((uid, terminal), null);
-                }
+                var lingeringTarget = watching ? CreateLingeringTarget((uid, terminal), (dropshipTarget, targetComponent)) : null;
+                var selectedTarget = selected ? lingeringTarget : terminal.Target;
+                var cameraTarget = watching ? lingeringTarget : terminal.CameraTarget;
+                SetTerminalTargets((uid, terminal), selectedTarget, cameraTarget);
             }
 
             var targets = terminal.Targets;
@@ -446,6 +458,40 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         }
 
         return true;
+    }
+
+    private EntityUid? CreateLingeringTarget(Entity<DropshipTerminalWeaponsComponent> terminal, Entity<DropshipTargetComponent> target)
+    {
+        if (!_net.IsServer || HasComp<DropshipLingeringTargetComponent>(target) ||
+            !target.Comp.Eyes.TryGetValue(terminal, out var eye) || TerminatingOrDeleted(eye))
+            return null;
+
+        var coordinates = _transform.GetMoverCoordinates(target);
+        if (TerminatingOrDeleted(coordinates.EntityId))
+            return null;
+
+        var proxy = Spawn(null, coordinates);
+        EnsureComp<DropshipLingeringTargetComponent>(proxy);
+        var proxyTarget = EnsureComp<DropshipTargetComponent>(proxy);
+        proxyTarget.Abbreviation = target.Comp.Abbreviation;
+        proxyTarget.IsTargetableByWeapons = false;
+        proxyTarget.Eyes[terminal] = eye;
+        Dirty(proxy, proxyTarget);
+
+        var despawn = EnsureComp<TimedDespawnComponent>(proxy);
+        despawn.Lifetime = (float) terminal.Comp.LingeringCameraDuration.TotalSeconds;
+
+        // The eye is a child of the disappearing target. Keep it alive on the proxy.
+        _transform.SetCoordinates(eye, proxy.ToCoordinates());
+        if (TryComp(eye, out DropshipTargetEyeComponent? eyeTarget))
+        {
+            eyeTarget.Target = proxy;
+            Dirty(eye, eyeTarget);
+        }
+
+        target.Comp.Eyes.Remove(terminal);
+        Dirty(target);
+        return proxy;
     }
 
     private void OnDropshipTargetEyeRemove<T>(Entity<DropshipTargetEyeComponent> ent, ref T args)
@@ -591,6 +637,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
         screen.Weapon = args.Weapon;
+        screen.FireMissionId = null;
 
         if (screen.State == Equip)
             screen.State = SelectingWeapon;
@@ -638,6 +685,27 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
         var actor = args.Actor;
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+
+        // Try to start a fire mission if one is selected.
+        if (screen.FireMissionId is { } missionId)
+        {
+            if (!_dropship.TryGetGridDropship(ent, out var dropship))
+                return;
+
+            if (!TryGetValidTarget(ent, out var missionTarget))
+                return;
+
+            foreach (var fireMission in ent.Comp.FireMissions)
+            {
+                if (fireMission.Id != missionId)
+                    continue;
+
+                TryStartFireMission(dropship, missionTarget, ent.Comp.StrikeVector, ent.Comp.MaxTiming, ent.Comp.Offset, args.Actor, fireMission, ent);
+                break;
+            }
+            return;
+        }
+
         if (screen.Weapon is not { } netWeapon)
         {
             var msg = Loc.GetString("rmc-dropship-weapons-fire-no-weapon");
@@ -653,35 +721,8 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
-        Entity<DropshipComponent> dropship = default;
-        if (!CasDebug)
-        {
-            if (!_dropship.TryGetGridDropship(weapon.Value, out dropship))
-                return;
-
-            if (!TryComp(dropship, out FTLComponent? ftl) ||
-                (ftl.State != FTLState.Travelling && ftl.State != FTLState.Arriving))
-            {
-                var msg = Loc.GetString("rmc-dropship-weapons-fire-not-flying");
-                _popup.PopupCursor(msg, actor, PopupType.SmallCaution);
-                return;
-            }
-        }
-
-        if (ent.Comp.Target is not { } target)
+        if (!TryGetValidTarget(ent, out var target))
             return;
-
-        if (!IsValidTarget(target))
-        {
-            if (HasComp<DropshipLingeringTargetComponent>(target))
-                return;
-
-            RemovePvsActors(ent);
-            SetTarget(ent, null);
-            Dirty(ent);
-
-            return;
-        }
 
         var coordinates = _transform.GetMoverCoordinates(target).SnapToGrid(EntityManager, _mapManager);
         if (!CasDebug && !_area.CanCAS(coordinates))
@@ -698,14 +739,6 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
-        if (!CasDebug &&
-            !weaponComp.FireInTransport &&
-            !HasComp<DropshipInFlyByComponent>(dropship))
-        {
-            // TODO RMC14 fire mission only weapons
-            return;
-        }
-
         var time = _timing.CurTime;
         if (time < weaponComp.NextFireAt)
         {
@@ -714,87 +747,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
-        if (!TryGetWeaponAmmo((weapon.Value, weaponComp), out var ammo) ||
-            ammo.Comp.Rounds < ammo.Comp.RoundsPerShot)
-        {
-            var msg = Loc.GetString("rmc-dropship-weapons-fire-no-ammo", ("weapon", weapon));
-            _popup.PopupCursor(msg, actor);
-            return;
-        }
-
-        if (ammo.Comp.Rounds < ammo.Comp.RoundsPerShot)
-            return;
-
-        var ev = new DropshipWeaponShotEvent(
-            ammo.Comp.TargetSpread,
-            ammo.Comp.BulletSpread,
-            ammo.Comp.TravelTime,
-            ammo.Comp.RoundsPerShot,
-            ammo.Comp.ShotsPerVolley,
-            ammo.Comp.Damage,
-            ammo.Comp.ArmorPiercing,
-            ammo.Comp.SoundTravelTime,
-            ammo.Comp.SoundCockpit,
-            ammo.Comp.SoundMarker,
-            ammo.Comp.SoundGround,
-            ammo.Comp.SoundImpact,
-            ammo.Comp.SoundWarning,
-            ammo.Comp.MarkerWarning,
-            ammo.Comp.ImpactEffects,
-            ammo.Comp.Explosion,
-            ammo.Comp.Implosion,
-            ammo.Comp.Fire,
-            ammo.Comp.SoundEveryShots
-        );
-        RaiseLocalEvent(dropship, ref ev);
-
-        ammo.Comp.Rounds -= ammo.Comp.RoundsPerShot;
-        _appearance.SetData(ammo, DropshipAmmoVisuals.Fill, ammo.Comp.Rounds);
-        _powerloader.SyncAppearance(Transform(weapon.Value).ParentUid);
-        Dirty(ammo);
-
-        _audio.PlayPvs(ev.SoundCockpit, weapon.Value);
-        weaponComp.NextFireAt = time + weaponComp.FireDelay;
-        Dirty(weapon.Value, weaponComp);
-
-        var spread = ev.Spread;
-        var originalCoords = coordinates;
-        var targetCoords = coordinates;
-        if (spread != 0)
-            targetCoords = targetCoords.Offset(_random.NextVector2(-spread, spread + 1));
-
-        if (ev.Explosion != null && HasNonDeletableWallOnTile(targetCoords))
-            targetCoords = FindAlternateLandingTile(targetCoords, originalCoords, (int)spread);
-        var inFlight = Spawn(null, MapCoordinates.Nullspace);
-        var inFlightComp = new AmmoInFlightComponent
-        {
-            Target = targetCoords,
-            MarkerAt = time + ev.TravelTime,
-            ShotsLeft = ev.RoundsPerShot,
-            ShotsPerVolley = ev.ShotsPerVolley,
-            Damage = ev.Damage,
-            ArmorPiercing = ev.ArmorPiercing,
-            BulletSpread = ev.BulletSpread,
-            SoundTravelTime = ev.SoundTravelTime,
-            SoundMarker = ev.SoundMarker,
-            SoundGround = ev.SoundGround,
-            SoundImpact = ev.SoundImpact,
-            SoundWarning = ev.SoundWarning,
-            MarkerWarning = ev.MarkerWarning,
-            WarningMarkerAt = time + TimeSpan.FromSeconds(1),
-            ImpactEffects = ev.ImpactEffect,
-            Explosion = ev.Explosion,
-            Implosion = ev.Implosion,
-            Fire = ev.Fire,
-            SoundEveryShots = ev.SoundEveryShots,
-        };
-
-        AddComp(inFlight, inFlightComp, true);
-
-        if (ammo.Comp.DeleteOnEmpty && ammo.Comp.Rounds <= 0)
-            QueueDel(ammo);
-
-        _adminLog.Add(LogType.RMCDropshipWeapon, $"{ToPrettyString(args.Actor)} fired {ToPrettyString(weapon)} at {ToPrettyString(target)}");
+        TryFireWeapon(weapon.Value, coordinates, DropshipWeaponStrikeType.Direct, actor, terminalComp: ent.Comp, weaponComp: weaponComp);
     }
 
     private void OnDropshipWeaponOnSpawnFire(Entity<ActivateDropshipWeaponOnSpawnComponent> active, ref MapInitEvent args)
@@ -824,7 +777,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
             SoundImpact = ammo.SoundImpact,
             SoundWarning = ammo.SoundWarning,
             MarkerWarning = ammo.MarkerWarning,
-            WarningMarkerAt = time + TimeSpan.FromSeconds(1),
+            WarningMarkerAt = time + ammo.MarkerDuration,
             ImpactEffects = ammo.ImpactEffects,
             Explosion = ammo.Explosion,
             Implosion = ammo.Implosion,
@@ -842,7 +795,9 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
             return;
 
         ent.Comp.NightVision = args.On;
-        if (EnsureTargetEye(ent, ent.Comp.Target) is { } target)
+        Dirty(ent);
+
+        if (EnsureTargetEye(ent, ent.Comp.CameraTarget) is { } target)
             _eye.SetDrawLight(target, !ent.Comp.NightVision);
     }
 
@@ -860,7 +815,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
         screen.State = screen.State switch
         {
-            Strike or StrikeWeapon => Target,
+            Strike or StrikeWeapon or StrikeFireMission or StrikeVector => Target,
             _ => screen.State,
         };
 
@@ -873,6 +828,10 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         if (!args.Direction.IsCardinal())
             return;
 
+        if (_dropship.TryGetGridDropship(ent, out var dropship) &&
+            _fireMission.HasActiveFireMission(dropship))
+            return;
+
         var adjust = args.Direction.ToIntVec();
         var newOffset = ent.Comp.Offset + adjust;
         var limit = ent.Comp.OffsetLimit;
@@ -883,7 +842,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
         ent.Comp.Offset = newOffset;
 
-        if (EnsureTargetEye(ent, ent.Comp.Target) is { } target)
+        if (EnsureTargetEye(ent, ent.Comp.CameraTarget) is { } target)
             _eye.SetOffset(target, ent.Comp.Offset);
 
         Dirty(ent);
@@ -892,9 +851,13 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnWeaponsResetOffset(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsResetOffsetMsg args)
     {
+        if (_dropship.TryGetGridDropship(ent, out var dropship) &&
+            _fireMission.HasActiveFireMission(dropship))
+            return;
+
         ent.Comp.Offset = Vector2i.Zero;
 
-        if (EnsureTargetEye(ent, ent.Comp.Target) is { } target)
+        if (EnsureTargetEye(ent, ent.Comp.CameraTarget) is { } target)
             _eye.SetOffset(target, ent.Comp.Offset);
 
         Dirty(ent);
@@ -1028,6 +991,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
                 var msg = Loc.GetString("rmc-dropship-paradrop-lock-no-target");
                 _popup.PopupCursor(msg, args.Actor, PopupType.SmallCaution);
             }
+
             RefreshWeaponsUI(ent);
             return;
         }
@@ -1047,30 +1011,27 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
                     var msg = Loc.GetString("rmc-dropship-paradrop-lock-target-not-flying");
                     _popup.PopupCursor(msg, args.Actor, PopupType.SmallCaution);
                 }
+
                 return;
             }
         }
 
-        if (!IsValidTarget(ent.Comp.Target.Value))
-        {
-            RemovePvsActors(ent);
-            SetTarget(ent, null);
-            Dirty(ent);
+        if (!TryGetValidTarget(ent, out var target))
             return;
-        }
 
-        var coordinates = _transform.GetMoverCoordinates(ent.Comp.Target.Value);
+        var coordinates = _transform.GetMoverCoordinates(target);
 
         // Can't drop underground
         if (!CasDebug)
         {
-            if(!_area.CanCAS(coordinates))
+            if (!_area.CanCAS(coordinates))
             {
                 if (_net.IsClient)
                 {
                     var msg = Loc.GetString("rmc-laser-designator-not-cas");
                     _popup.PopupCursor(msg, args.Actor);
                 }
+
                 return;
             }
         }
@@ -1088,17 +1049,18 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
                     continue;
 
                 _door.StartOpening(child);
-                _door.TrySetBoltDown((child,doorBolt), true);
+                _door.TrySetBoltDown((child, doorBolt), true);
             }
 
             var paraDrop = EnsureComp<ActiveParaDropComponent>(dropship);
-            paraDrop.DropTarget = ent.Comp.Target;
+            paraDrop.DropTarget = target;
             Dirty(dropship, paraDrop);
         }
         else
         {
             RemComp<ActiveParaDropComponent>(dropship);
         }
+
         RefreshWeaponsUI(ent);
     }
 
@@ -1117,7 +1079,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
         var systemPoint = Transform(selectedSystem.Value).ParentUid;
         _pointLight.SetEnabled(systemPoint, args.On);
-        _appearance.SetData(systemPoint, DropshipUtilityVisuals.State, args.On ? SpotlightState + "on" : SpotlightState + "off" );
+        _appearance.SetData(systemPoint, DropshipUtilityVisuals.State, args.On ? SpotlightState + "on" : SpotlightState + "off");
         spotlight.Enabled = args.On;
 
         Dirty(ent);
@@ -1210,6 +1172,212 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         RefreshWeaponsUI(ent);
     }
 
+    private void OnCreateFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsCreateFireMissionMsg args)
+    {
+        if (string.IsNullOrWhiteSpace(args.Name))
+            return;
+
+        if (!_dropship.TryGetGridDropship(ent, out var dropship))
+            return;
+
+        foreach (var mission in ent.Comp.FireMissions)
+        {
+            if (mission.Name == args.Name)
+                return;
+        }
+
+        // Generate a new unique FireMission Id
+        var newId = ent.Comp.FireMissions.Count > 0
+            ? ent.Comp.FireMissions.Max(fm => fm.Id) + 1
+            : 1;
+
+        var weaponOffsets = new List<WeaponOffsetData>();
+        var weapons = new List<EntityUid>();
+        foreach (var attachmentPoint in dropship.Comp.AttachmentPoints)
+        {
+            if (!TryComp(attachmentPoint, out DropshipWeaponPointComponent? weaponPoint) ||
+                !_container.TryGetContainer(attachmentPoint, weaponPoint.WeaponContainerSlotId, out var weaponContainer) ||
+                weaponContainer.ContainedEntities.Count == 0)
+                continue;
+
+            weapons.Add(weaponContainer.ContainedEntities[0]);
+        }
+
+        foreach (var weapon in weapons)
+        {
+            for (var timing = ent.Comp.MinTiming; timing <= ent.Comp.MaxTiming; timing++)
+            {
+                weaponOffsets.Add(new WeaponOffsetData(GetNetEntity(weapon), timing, null));
+            }
+        }
+
+        var cutName = args.Name[..Math.Min(ent.Comp.MaxFireMissionNameLength, args.Name.Length)];
+        var newFireMission = new FireMissionData(newId, cutName, weaponOffsets);
+        ent.Comp.FireMissions.Add(newFireMission);
+        Dirty(ent);
+
+        RefreshWeaponsUI(ent);
+    }
+
+    private void OnViewFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsViewFireMissionMsg args)
+    {
+        var idToSelect = args.Id;
+        if (ent.Comp.FireMissions.All(fm => fm.Id != idToSelect))
+            return;
+
+        if (args.First)
+            ent.Comp.ScreenOneViewingFireMissionId = idToSelect;
+        else
+            ent.Comp.ScreenTwoViewingFireMissionId = idToSelect;
+
+        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        screen.State = FireMissionView;
+
+        Dirty(ent);
+        RefreshWeaponsUI(ent);
+    }
+
+    private void OnEditFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsEditFireMissionMsg args)
+    {
+
+        var idToSelect = args.MissionId;
+        var mission = ent.Comp.FireMissions.FirstOrDefault(fm => fm.Id == idToSelect);
+        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+
+        if (screen.Weapon == null)
+            return;
+
+        var offsets = mission.WeaponOffsets;
+
+        // Look for an existing offset for this weapon and step
+        var existingIndex = -1;
+        for (var i = 0; i < offsets.Count; i++)
+        {
+            if (offsets[i].WeaponId != screen.Weapon || offsets[i].Step != args.Step)
+                continue;
+
+            existingIndex = i;
+            break;
+        }
+
+        if (!IsOffsetEditValid(ent, idToSelect, screen.Weapon.Value, args.Step, args.Offset, args.Actor, out var suspicious))
+        {
+            if (suspicious && _player.TryGetSessionByEntity(args.Actor, out var player))
+                _chat.SendAdminAlert(Loc.GetString("rmc-dropship-firemission-invalid-value-admin-announcement", ("player", player)));
+            return;
+        }
+
+        var newOffset = new WeaponOffsetData(
+            screen.Weapon.Value,
+            args.Step,
+            args.Offset
+        );
+
+        if (existingIndex != -1)
+            offsets[existingIndex] = newOffset;
+        else
+            offsets.Add(newOffset);
+
+        Dirty(ent);
+        RefreshWeaponsUI(ent);
+    }
+
+    private void OnDeleteFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsDeleteFireMissionMsg args)
+    {
+        ref var currentScreen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        ref var otherScreen = ref args.First ? ref ent.Comp.ScreenTwo : ref ent.Comp.ScreenOne;
+
+        var idToDelete = args.First
+            ? ent.Comp.ScreenOneViewingFireMissionId
+            : ent.Comp.ScreenTwoViewingFireMissionId;
+
+        if (idToDelete == null)
+            return;
+
+        var missionId = idToDelete.Value;
+        ent.Comp.FireMissions.RemoveAll(fm => fm.Id == missionId);
+
+        // Reset the current screen
+        currentScreen.State = FireMissionCreate;
+        if (args.First)
+            ent.Comp.ScreenOneViewingFireMissionId = null;
+        else
+            ent.Comp.ScreenTwoViewingFireMissionId = null;
+
+        // Reset the other screen if it was viewing or editing the deleted mission
+        if (otherScreen.State is FireMissionEdit or FireMissionView)
+        {
+            var otherSelectedId = args.First
+                ? ent.Comp.ScreenTwoViewingFireMissionId
+                : ent.Comp.ScreenOneViewingFireMissionId;
+
+            if (otherSelectedId == missionId)
+            {
+                otherScreen.State = FireMissionCreate;
+                if (args.First)
+                    ent.Comp.ScreenTwoViewingFireMissionId = null;
+                else
+                    ent.Comp.ScreenOneViewingFireMissionId = null;
+            }
+        }
+
+        Dirty(ent);
+        RefreshWeaponsUI(ent);
+    }
+
+    private void OnSelectFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsSelectFireMissionMsg args)
+    {
+        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        screen.FireMissionId = args.Id;
+        screen.Weapon = null;
+        screen.State = Target;
+
+        Dirty(ent);
+        RefreshWeaponsUI(ent);
+    }
+
+    private void OnSelectStrikeVector(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsSelectStrikeVectorMsg args)
+    {
+        if (args.Direction != Direction.North &&
+            args.Direction != Direction.East &&
+            args.Direction != Direction.South &&
+            args.Direction != Direction.West)
+            return;
+
+        ent.Comp.StrikeVector = args.Direction;
+        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        screen.State = Target;
+
+        Dirty(ent);
+        RefreshWeaponsUI(ent);
+    }
+
+    private void OnNextFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsFireMissionNextMsg args)
+    {
+        ref var page = ref args.First ? ref ent.Comp.ScreenOneFireMissionPage : ref ent.Comp.ScreenTwoFireMissionPage;
+        var itemsPerPage = args.TargetsPerPage - args.FixedButtonsCount;
+        var totalPages = (ent.Comp.FireMissions.Count + itemsPerPage - 1) / itemsPerPage;
+        var maxPageIndex = totalPages - 1;
+
+        page = Math.Min(page + 1, maxPageIndex);
+
+        Dirty(ent);
+        RefreshWeaponsUI(ent);
+    }
+
+    private void OnPreviousFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsFireMissionPreviousMsg args)
+    {
+        ref var page = ref args.First ? ref ent.Comp.ScreenOneFireMissionPage : ref ent.Comp.ScreenTwoFireMissionPage;
+        var itemsPerPage = args.TargetsPerPage - args.FixedButtonsCount;
+        var totalPages = (ent.Comp.FireMissions.Count + itemsPerPage - 1) / itemsPerPage;
+        var maxPageIndex = totalPages - 1;
+
+        page = Math.Min(page - 1, maxPageIndex);
+
+        Dirty(ent);
+        RefreshWeaponsUI(ent);
+    }
+
     private void OnRefreshNameModifier(Entity<ActiveFlareSignalComponent> ent, ref RefreshNameModifiersEvent args)
     {
         if (ent.Comp.Abbreviation == null)
@@ -1220,32 +1388,102 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
     private void UpdateTarget(Entity<DropshipTerminalWeaponsComponent> ent, EntityUid target)
     {
-        if (ent.Comp.Target == target)
-        {
-            if (EnsureTargetEye(ent, ent.Comp.Target) is { } currentTargetEye)
-            {
-                _eye.SetOffset(currentTargetEye, ent.Comp.Offset);
-                _eye.SetDrawLight(currentTargetEye, !ent.Comp.NightVision);
-            }
-
-            RefreshWeaponsUI(ent);
-            Dirty(ent);
+        if (!_dropship.TryGetGridDropship(ent, out var dropship))
             return;
-        }
 
-        RemovePvsActors(ent);
-        SetTarget(ent, target);
+        var cameraTarget = _fireMission.HasActiveFireMission(dropship) ? ent.Comp.CameraTarget : target;
+        SetTerminalTargets(ent, target, cameraTarget);
+    }
 
-        if (EnsureTargetEye(ent, ent.Comp.Target) is { } targetEye)
+    public bool TryUpdateCameraTarget(EntityUid terminal, EntityUid target, bool force = false, DropshipTerminalWeaponsComponent? terminalComp = null)
+    {
+        if (!Resolve(terminal, ref terminalComp, false) || !_dropship.TryGetGridDropship(terminal, out var dropship))
+            return false;
+
+        if (!force && _fireMission.HasActiveFireMission(dropship))
+            return false;
+
+        SetTerminalTargets((terminal, terminalComp), terminalComp.Target, target);
+        return true;
+    }
+
+    private bool IsOffsetEditValid(Entity<DropshipTerminalWeaponsComponent> ent, int fireMissionId, NetEntity weapon, int step, int? offset, EntityUid user, out bool suspicious)
+    {
+        suspicious = false;
+        var weaponEntity = GetEntity(weapon);
+
+        // Validate fire mission exists.
+        FireMissionData? fireMission = null;
+        foreach (var mission in ent.Comp.FireMissions)
         {
-            _eye.SetOffset(targetEye, ent.Comp.Offset);
-            _eye.SetDrawLight(targetEye, !ent.Comp.NightVision);
+            if (mission.Id != fireMissionId)
+                continue;
+
+            fireMission = mission;
+            break;
         }
 
-        AddPvsActors(ent);
+        if (fireMission == null)
+            return false;
 
-        RefreshWeaponsUI(ent);
-        Dirty(ent);
+        var weaponOffsetsForWeapon = new List<WeaponOffsetData>();
+        foreach (var wo in fireMission.Value.WeaponOffsets)
+        {
+            if (wo.WeaponId == weapon)
+                weaponOffsetsForWeapon.Add(wo);
+        }
+
+        // Check if the timing is allowed.
+        if (step < ent.Comp.MinTiming || step > ent.Comp.MaxTiming)
+        {
+            suspicious = true;
+            return false;
+        }
+
+        // Check if the weapon point has a location set.
+        if (!TryGetWeaponLocation(weaponEntity, out var location))
+            return false;
+
+        // Check if the terminal has allowed offsets defined for this location.
+        if (!ent.Comp.AllowedOffsets.TryGetValue(location, out var validOffsets))
+            return false;
+
+        // Check if the offset is allowed
+        if (!validOffsets.Contains(offset))
+        {
+            // This means the client sent an offset value that should be impossible to be set through normal gameplay.
+            suspicious = true;
+            return false;
+        }
+
+        if (!TryComp(weaponEntity, out DropshipWeaponComponent? weaponComp))
+            return false;
+
+        if (!TryGetWeaponAmmo((weaponEntity, weaponComp), out var ammo))
+            return false;
+
+        // Check if a weapons has ammo loaded that can't be used during a fire mission.
+        if(ammo.Comp.FireMissionDelay == null)
+        {
+            var msg = Loc.GetString("rmc-dropship-firemission-invalid-ammo");
+            _popup.PopupCursor(msg, user, PopupType.SmallCaution);
+            return false;
+        }
+
+        // Check if the step is blocked by an already set offset in a nearby step.
+        foreach (var existing in weaponOffsetsForWeapon)
+        {
+            if (!existing.Offset.HasValue)
+                continue;
+
+            if (existing.Step == step)
+                continue;
+
+            if (Math.Abs(existing.Step - step) <= ammo.Comp.FireMissionDelay)
+                return false;
+        }
+
+        return true;
     }
 
     protected virtual void RefreshWeaponsUI(Entity<DropshipTerminalWeaponsComponent> terminal)
@@ -1285,6 +1523,24 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         return 0;
     }
 
+    private bool TryGetValidTarget(Entity<DropshipTerminalWeaponsComponent> terminal, out EntityUid target)
+    {
+        target = default;
+        if (terminal.Comp.Target is not { } selected)
+            return false;
+
+        if (IsValidTarget(selected))
+        {
+            target = selected;
+            return true;
+        }
+
+        if (!HasComp<DropshipLingeringTargetComponent>(selected))
+            SetTerminalTargets(terminal, null, terminal.Comp.CameraTarget == selected ? null : terminal.Comp.CameraTarget);
+
+        return false;
+    }
+
     /// <summary>
     /// Checks if a target is valid for being fired upon
     /// </summary>
@@ -1300,6 +1556,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         {
             return false;
         }
+
         return true;
     }
 
@@ -1477,7 +1734,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
                 {
                     flight.WarningMarker = Spawn(DropshipTargetMarker, flight.Target);
                     var despawn = EnsureComp<TimedDespawnComponent>(flight.WarningMarker.Value);
-                    despawn.Lifetime = (float) (flight.MarkerAt - _timing.CurTime).TotalSeconds;
+                    despawn.Lifetime = (float)(flight.MarkerAt - _timing.CurTime).TotalSeconds;
                 }
             }
 
@@ -1498,7 +1755,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
                 flight.WarningMarker = null;
             }
 
-            if (flight.MarkerAt.Add(TimeSpan.FromSeconds(1)) > time)
+            if (flight.MarkerAt.Add(flight.MarkerDuration) > time)
                 continue;
 
             if (flight.Marker != null)
@@ -1770,7 +2027,7 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
         var target = targetNullable.Value;
         if (!Resolve(target, ref target.Comp, false))
-            return null;
+            return HasComp<EyeComponent>(target) ? target.Owner : null;
 
         if (!target.Comp.Eyes.TryGetValue(terminal, out var eye))
         {
@@ -1797,9 +2054,13 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         Entity<DropshipTargetComponent?> target,
         out EntityUid eye)
     {
-        if (Resolve(target, ref target.Comp, false) &&
-            target.Comp.Eyes.TryGetValue(terminal, out eye))
+        if (Resolve(target, ref target.Comp, false))
+            return target.Comp.Eyes.TryGetValue(terminal, out eye);
+
+        // A fire mission supplies its own moving eye.
+        if (HasComp<EyeComponent>(target))
         {
+            eye = target;
             return true;
         }
 
@@ -1886,10 +2147,334 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
         Dirty(ent);
         RefreshWeaponsUI(ent);
     }
+
+    /// <summary>
+    ///     Tries to get the <see cref="DropshipWeaponPointLocation"/> of the weapon point the weapon is installed in.
+    /// </summary>
+    /// <param name="weaponEntity">The entity to check the location of</param>
+    /// <param name="locationId">The location of the weapon point</param>
+    /// <returns>True if a location was found</returns>
+    public bool TryGetWeaponLocation(EntityUid weaponEntity, out DropshipWeaponPointLocation locationId)
+    {
+        locationId = default;
+
+        if (!_container.TryGetContainingContainer(weaponEntity, out var container))
+            return false;
+
+        if (!TryComp(container.Owner, out DropshipWeaponPointComponent? point))
+            return false;
+
+        if (point.Location is not { } location)
+            return false;
+
+        locationId = location;
+        return true;
+    }
+
+    /// <summary>
+    ///     Makes sure an offset exists for the given weapon in the given fire mission.
+    /// </summary>
+    /// <param name="uid">The weapons control entity</param>
+    /// <param name="fireMission">The fire mission data</param>
+    /// <param name="weaponEntity">The weapon entity</param>
+    /// <param name="terminal">The <see cref="DropshipTerminalWeaponsComponent"/> of given uid entity</param>
+    public void EnsureWeaponOffsets(EntityUid uid, FireMissionData fireMission, EntityUid weaponEntity, DropshipTerminalWeaponsComponent? terminal = null)
+    {
+        if (!Resolve(uid, ref terminal, false))
+            return;
+
+        var existingOffsets = fireMission.WeaponOffsets
+            .Where(o => o.WeaponId == GetNetEntity(weaponEntity))
+            .ToList();
+
+        if (existingOffsets.Count == terminal.MaxTiming)
+            return;
+
+        var missingSteps = Enumerable.Range(terminal.MinTiming, terminal.MaxTiming)
+            .Where(step => existingOffsets.All(o => o.Step != step))
+            .ToList();
+
+        foreach (var step in missingSteps)
+        {
+            var newOffset = new WeaponOffsetData(GetNetEntity(weaponEntity), step, null);
+            fireMission.WeaponOffsets.Add(newOffset);
+        }
+
+        Dirty(uid, terminal);
+        RefreshWeaponsUI((uid, terminal));
+    }
+
+    /// <summary>
+    ///     Attempt to start a fire mission at the target's location.
+    /// </summary>
+    /// <param name="dropship">The dropship entity performing the fire mission</param>
+    /// <param name="target">The target of the fire mission</param>
+    /// <param name="strikeVector">The direction the fire mission will move towards</param>
+    /// <param name="maxSteps">The maximum duration of the mission</param>
+    /// <param name="offset">The offset that will be applied to the target's location to determine the start location of the mission</param>
+    /// <param name="user">The entity that tried to start the fire mission</param>
+    /// <param name="missionData">The fire mission data, this determines when and where to shoot</param>
+    /// <param name="watchingTerminal">The terminal used to start the mission</param>
+    /// <returns>True if a fire mission was successfully started</returns>
+    public bool TryStartFireMission(Entity<DropshipComponent> dropship, EntityUid target, Direction strikeVector, int maxSteps, Vector2 offset, EntityUid user, FireMissionData missionData, EntityUid? watchingTerminal = null)
+    {
+        if (HasComp<ActiveFireMissionComponent>(dropship))
+        {
+            var cooldownMsg = Loc.GetString("rmc-dropship-firemission-cooldown");
+            _popup.PopupCursor(cooldownMsg, user, PopupType.SmallCaution);
+            return false;
+        }
+
+        var shotsPerWeapon = new Dictionary<EntityUid, int>();
+        foreach (var weaponOffset in missionData.WeaponOffsets)
+        {
+            if (weaponOffset.Offset == null)
+                continue;
+
+            var weapon = GetEntity(weaponOffset.WeaponId);
+
+            // Ignore weapons not mounted on the dropship that is performing the mission.
+            if (!TryGetWeaponLocation(weapon, out _) ||
+                !_dropship.TryGetGridDropship(weapon, out var weaponDropship)
+                || weaponDropship != dropship)
+                continue;
+
+            if (!shotsPerWeapon.TryAdd(weapon, 1))
+                shotsPerWeapon[weapon]++;
+        }
+
+        // Don't start the mission if at least one weapon can't shoot.
+        foreach (var (weapon, shotCount) in shotsPerWeapon)
+        {
+            if (!CanFire(weapon, DropshipWeaponStrikeType.FireMission, user, shotCount))
+                return false;
+        }
+
+        var targetEntity = Spawn(null, _transform.GetMapCoordinates(target));
+        var missionEye = Spawn(null, _transform.GetMapCoordinates(target).Offset(offset));
+        var eyeComp = EnsureComp<EyeComponent>(missionEye);
+        _eye.SetDrawFov(missionEye, false, eyeComp);
+
+        var activeFireMission = EnsureComp<ActiveFireMissionComponent>(dropship);
+        activeFireMission.StartTime = _timing.CurTime;
+        activeFireMission.TargetCoordinates = targetEntity.ToCoordinates();
+        activeFireMission.MaxSteps = maxSteps;
+        activeFireMission.StrikeVector = strikeVector;
+        activeFireMission.Offset = offset;
+        activeFireMission.MissionEye = missionEye;
+        activeFireMission.WatchingTerminal = watchingTerminal;
+        activeFireMission.FireMissionData = missionData;
+        Dirty(dropship, activeFireMission);
+
+        var msg = Loc.GetString("rmc-dropship-firemission-started");
+        _popup.PopupCursor(msg, user, PopupType.SmallCaution);
+
+        return true;
+    }
+
+    /// <summary>
+    ///     Try to fire the dropship weapon at the targeted location.
+    /// </summary>
+    /// <param name="weapon">The weapon being shot</param>
+    /// <param name="targetCoordinates">The target coordinates</param>
+    /// <param name="strikeType">The <see cref="DropshipWeaponStrikeType"/></param>
+    /// <param name="actor">The entity trying to shoot the weapon</param>
+    /// <param name="terminalComp">The terminal used to shoot the weapon</param>
+    /// <param name="weaponComp">The <see cref="DropshipWeaponComponent"/> of the shooting weapon</param>
+    /// <returns>True if the weapon was fired</returns>
+    public bool TryFireWeapon(EntityUid weapon, EntityCoordinates targetCoordinates, DropshipWeaponStrikeType strikeType, EntityUid? actor = null, DropshipTerminalWeaponsComponent? terminalComp = null, DropshipWeaponComponent? weaponComp = null)
+    {
+        if (!_dropship.TryGetGridDropship(weapon, out var dropship))
+            return false;
+
+        if (!Resolve(weapon, ref weaponComp, false))
+            return false;
+
+        if (!CanFire(weapon, strikeType, actor, weapon: weaponComp))
+            return false;
+
+        FireWeapon(weapon, targetCoordinates, strikeType,dropship, actor, terminalComp, weaponComp);
+        return true;
+    }
+
+    /// <summary>
+    ///     Checks if the weapon is able to fire.
+    /// </summary>
+    /// <param name="uid">The weapon to check.</param>
+    /// <param name="strikeType">The method through which the weapon is attempted to be fired</param>
+    /// <param name="actor">The entity trying to fire the weapon</param>
+    /// <param name="requiredShots">The amount of times the weapon should be able to shoot</param>
+    /// <param name="weapon">The <see cref="DropshipWeaponComponent"/> of the shooting weapon</param>
+    /// <returns>True if the weapon is able to shoot</returns>
+    private bool CanFire(EntityUid uid, DropshipWeaponStrikeType strikeType, EntityUid? actor = null, int requiredShots = 1, DropshipWeaponComponent? weapon = null)
+    {
+        if (!Resolve(uid, ref weapon, false))
+            return false;
+
+        Entity<DropshipComponent> dropship = default;
+        if (!CasDebug)
+        {
+            if (!_dropship.TryGetGridDropship(uid, out dropship))
+                return false;
+
+            if (!TryComp(dropship, out FTLComponent? ftl) ||
+                (ftl.State != FTLState.Travelling && ftl.State != FTLState.Arriving))
+            {
+                if (actor == null)
+                    return false;
+
+                var msg = Loc.GetString("rmc-dropship-weapons-fire-not-flying");
+                _popup.PopupCursor(msg, actor.Value, PopupType.SmallCaution);
+
+                return false;
+            }
+        }
+
+        if (_fireMission.HasActiveFireMission(dropship) && strikeType != DropshipWeaponStrikeType.FireMission)
+                return false;
+
+        if (!CasDebug &&
+            !weapon.FireInTransport &&
+            !HasComp<DropshipInFlyByComponent>(dropship))
+        {
+            // TODO RMC14 fire mission only weapons
+            return false;
+        }
+
+        if (!TryGetWeaponAmmo((uid, weapon), out var ammo) ||
+            ammo.Comp.Rounds < ammo.Comp.RoundsPerShot * requiredShots)
+        {
+            if (actor == null)
+                return false;
+
+            var msg = Loc.GetString("rmc-dropship-weapons-fire-no-ammo", ("weapon", uid));
+            _popup.PopupCursor(msg, actor.Value);
+            return false;
+        }
+
+        if (strikeType == DropshipWeaponStrikeType.FireMission && ammo.Comp.FireMissionDelay == null)
+        {
+            if (actor == null)
+                return false;
+
+            var msg = Loc.GetString("rmc-dropship-firemission-invalid-ammo", ("ammo", ammo));
+            _popup.PopupCursor(msg, actor.Value, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    public bool TrySetCameraTarget(EntityUid terminal, EntityUid? newTarget, DropshipTerminalWeaponsComponent? terminalComp = null)
+    {
+        if (!Resolve(terminal, ref terminalComp, false))
+            return false;
+
+        if (newTarget == terminalComp.CameraTarget)
+            return false;
+
+        SetTerminalTargets((terminal, terminalComp), terminalComp.Target, newTarget);
+        return true;
+    }
+
+    private void FireWeapon(EntityUid weapon, EntityCoordinates targetCoordinates, DropshipWeaponStrikeType strikeType, EntityUid dropship,  EntityUid? actor = null, DropshipTerminalWeaponsComponent? terminalComp = null, DropshipWeaponComponent? weaponComp = null)
+    {
+        if (!Resolve(weapon, ref weaponComp, false))
+            return;
+
+        if (!TryGetWeaponAmmo(weapon, out var ammo))
+            return;
+
+        var time = _timing.CurTime;
+        var travelTime = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : ammo.Comp.TravelTime;
+        var targetSpread = strikeType == DropshipWeaponStrikeType.FireMission ? ammo.Comp.TargetSpread / 2 : ammo.Comp.TargetSpread;
+        var markerDuration = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : TimeSpan.FromSeconds(DefaultMarkerDuration);
+        var groundSound = strikeType == DropshipWeaponStrikeType.FireMission ? ammo.Comp.SoundCockpit : ammo.Comp.SoundGround;
+        var soundTravelTime = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : ammo.Comp.SoundTravelTime;
+
+        var ev = new DropshipWeaponShotEvent(
+            targetSpread,
+            ammo.Comp.BulletSpread,
+            travelTime,
+            ammo.Comp.RoundsPerShot,
+            ammo.Comp.ShotsPerVolley,
+            ammo.Comp.Damage,
+            ammo.Comp.ArmorPiercing,
+            soundTravelTime,
+            ammo.Comp.SoundCockpit,
+            ammo.Comp.SoundMarker,
+            groundSound,
+            ammo.Comp.SoundImpact,
+            ammo.Comp.SoundWarning,
+            ammo.Comp.MarkerWarning,
+            ammo.Comp.ImpactEffects,
+            ammo.Comp.Explosion,
+            ammo.Comp.Implosion,
+            ammo.Comp.Fire,
+            ammo.Comp.SoundEveryShots
+        );
+        RaiseLocalEvent(dropship, ref ev);
+
+        ammo.Comp.Rounds -= ammo.Comp.RoundsPerShot;
+        _appearance.SetData(ammo, DropshipAmmoVisuals.Fill, ammo.Comp.Rounds);
+        _powerloader.SyncAppearance(Transform(weapon).ParentUid);
+        Dirty(ammo);
+
+        _audio.PlayPvs(ev.SoundCockpit, weapon);
+        weaponComp.NextFireAt = time + weaponComp.FireDelay;
+        Dirty(weapon, weaponComp);
+
+        var spread = ev.Spread;
+        var targetCoords = targetCoordinates;
+        if (spread != 0)
+            targetCoords = targetCoords.Offset(_random.NextVector2(-spread, spread + 1));
+
+        if (ev.Explosion != null && HasNonDeletableWallOnTile(targetCoords))
+            targetCoords = FindAlternateLandingTile(targetCoords, targetCoordinates, (int)spread);
+
+        var inFlight = Spawn(null, MapCoordinates.Nullspace);
+        var inFlightComp = new AmmoInFlightComponent
+        {
+            Target = targetCoords,
+            MarkerAt = time + ev.TravelTime,
+            ShotsLeft = ev.RoundsPerShot,
+            ShotsPerVolley = ev.ShotsPerVolley,
+            Damage = ev.Damage,
+            ArmorPiercing = ev.ArmorPiercing,
+            BulletSpread = ev.BulletSpread,
+            SoundTravelTime = ev.SoundTravelTime,
+            SoundMarker = ev.SoundMarker,
+            SoundGround = ev.SoundGround,
+            SoundImpact = ev.SoundImpact,
+            SoundWarning = ev.SoundWarning,
+            MarkerWarning = ev.MarkerWarning,
+            WarningMarkerAt = time + markerDuration,
+            ImpactEffects = ev.ImpactEffect,
+            Explosion = ev.Explosion,
+            Implosion = ev.Implosion,
+            Fire = ev.Fire,
+            SoundEveryShots = ev.SoundEveryShots,
+            MarkerDuration = markerDuration,
+        };
+        AddComp(inFlight, inFlightComp, true);
+
+        if (ammo.Comp.DeleteOnEmpty && ammo.Comp.Rounds <= 0)
+            QueueDel(ammo);
+
+        if (!Resolve(weapon, ref weaponComp, false))
+            return;
+
+        if (terminalComp == null)
+            return;
+
+        _adminLog.Add(LogType.RMCDropshipWeapon,
+            $"{ToPrettyString(actor)} fired {ToPrettyString(weapon)} at {ToPrettyString(terminalComp.Target)}");
+    }
 }
 
 /// <summary>
-///     Raised on a dropship when it shoots any of it's weapons.
+///     Raised on a dropship when it shoots any of its weapons.
 /// </summary>
 [ByRefEvent]
 public record struct DropshipWeaponShotEvent(

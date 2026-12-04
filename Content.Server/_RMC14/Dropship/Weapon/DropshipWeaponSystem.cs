@@ -12,26 +12,26 @@ public sealed class DropshipWeaponSystem : SharedDropshipWeaponSystem
     {
         base.AddPvs(terminal, actor);
 
-        if (terminal.Comp.Target is not { } target)
+        if (terminal.Comp.CameraTarget is not { } cameraTarget)
             return;
 
         if (!Resolve(actor, ref actor.Comp, false))
             return;
 
-        _viewSubscriber.AddViewSubscriber(target, actor.Comp.PlayerSession);
+        _viewSubscriber.AddViewSubscriber(cameraTarget, actor.Comp.PlayerSession);
     }
 
     protected override void RemovePvs(Entity<DropshipTerminalWeaponsComponent> terminal, Entity<ActorComponent?> actor)
     {
-        base.AddPvs(terminal, actor);
+        base.RemovePvs(terminal, actor);
 
-        if (terminal.Comp.Target is not { } target)
+        if (terminal.Comp.CameraTarget is not { } cameraTarget)
             return;
 
         if (!Resolve(actor, ref actor.Comp, false))
             return;
 
-        _viewSubscriber.RemoveViewSubscriber(target, actor.Comp.PlayerSession);
+        _viewSubscriber.RemoveViewSubscriber(cameraTarget, actor.Comp.PlayerSession);
     }
 
 }
