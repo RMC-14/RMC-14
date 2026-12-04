@@ -232,35 +232,6 @@
       CMGlass: 120
 
 - type: entity
-  parent: RMCWelderIndustrial
-  id: RMCWelderExperimental
-  name: Experimental Welder
-  description: A synthetic-grade experimental blowtorch with a compact fuel recycler.
-  components:
-  - type: Sprite # RMC TODO: Unique sprite
-    sprite: _RMC14/Objects/Tools/welder_industrial.rsi
-  - type: Item
-    sprite: _RMC14/Objects/Tools/welder_industrial.rsi
-  - type: SolutionContainerManager
-    solutions:
-      Welder:
-        reagents:
-        - ReagentId: WeldingFuel
-          Quantity: 200
-        maxVol: 200
-  - type: SolutionRegeneration
-    solution: Welder
-    generated:
-      reagents:
-      - ReagentId: WeldingFuel
-        Quantity: 1
-  - type: WhitelistPickupBy
-    whitelist:
-      components:
-        - Synth
-    pickupDeniedPopup: "rmc-too-complex-to-pickup"
-
-- type: entity
   parent: RMCWelderBase
   id: RMCWelderPVE
   name: modified blowtorch
