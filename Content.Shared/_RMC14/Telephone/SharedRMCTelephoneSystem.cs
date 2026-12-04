@@ -72,6 +72,9 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
 
     private void AssignHandset(Entity<RotaryPhoneComponent> ent)
     {
+        if (_net.IsClient)
+            return;
+
         _container.EnsureContainer<ContainerSlot>(ent, ent.Comp.ContainerId);
 
         if (!TrySpawnInContainer(ent.Comp.PhoneId, ent, ent.Comp.ContainerId, out var phone))
