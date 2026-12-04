@@ -1,14 +1,6 @@
 ﻿Entries:
 - author: Dygon
   changes:
-  - message: Fix planet side xenonids not turning into burrowed larva when hijack
-      starts.
-    type: Fix
-  id: 3528
-  time: '2026-07-28T23:43:39.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10382
-- author: Dygon
-  changes:
   - message: Fixed the dazed status effect not disabling any abilities for it's duration.
     type: Fix
   id: 3529
@@ -4439,5 +4431,14 @@
   id: 4027
   time: '2026-12-04T04:45:49.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10240
+- author: DrSmugleaf
+  changes:
+  - message: Added a popup and examine text on talls that will drop their items when
+      attacked by xenonids. Non-survivors must be perma-dead before they will drop
+      their items.
+    type: Tweak
+  id: 4028
+  time: '2026-12-04T12:31:59.062004+00:00'
+  url: null
 Name: RMC14
 Order: -1
