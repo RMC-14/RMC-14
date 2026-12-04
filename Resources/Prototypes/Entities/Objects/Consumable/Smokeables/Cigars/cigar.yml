@@ -31,6 +31,12 @@
         reagents:
         - ReagentId: Nicotine
           Quantity: 30 # RMC14 End
+# RMC
+  - type: RMCSurgeryTool
+  - type: RMCSurgeryToolCautery
+    quality: RMCSurgeryToolQualityAwful
+    requiresHot: true
+# End RMC
 
 - type: entity
   id: CigarSpent

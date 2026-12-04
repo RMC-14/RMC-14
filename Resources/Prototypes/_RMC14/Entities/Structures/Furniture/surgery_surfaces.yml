@@ -1,0 +1,31 @@
+- type: entity
+  id: RMCSurgerySurfaceIdeal
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCSurgerySurfaceProfile
+    failurePenalty: 0
+    speedMultiplier: 1
+
+- type: entity
+  id: RMCSurgerySurfaceAdequate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCSurgerySurfaceProfile
+    failurePenalty: 0
+    speedMultiplier: 1.33
+
+- type: entity
+  id: RMCSurgerySurfaceUnsuited
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCSurgerySurfaceProfile
+    failurePenalty: -1
+    speedMultiplier: 1.67
+
+- type: entity
+  id: RMCSurgerySurfaceAwful
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCSurgerySurfaceProfile
+    failurePenalty: -2
+    speedMultiplier: 2

@@ -8,11 +8,26 @@ using Content.Shared.DoAfter;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
 using Robust.Shared.Prototypes;
+using System.Linq;
 
 namespace Content.Shared._RMC14.Medical.Surgery;
 
 public abstract partial class SharedCMSurgerySystem
 {
+    private static readonly Dictionary<Type, EntProtoId<RMCSurgeryToolComponent>> RecommendedToolPrototypes = new()
+    {
+        [typeof(RMCSurgeryToolRetractorComponent)] = "CMRetractor",
+        [typeof(RMCSurgeryToolHemostatComponent)] = "CMHemostat",
+        [typeof(RMCSurgeryToolCauteryComponent)] = "CMCautery",
+        [typeof(RMCSurgeryToolDrillComponent)] = "CMSurgicalDrill",
+        [typeof(RMCSurgeryToolScalpelComponent)] = "CMScalpel",
+        [typeof(RMCSurgeryToolBoneSawComponent)] = "CMCircularSaw",
+        [typeof(RMCSurgeryToolBoneGelComponent)] = "CMBoneGel",
+        [typeof(RMCSurgeryToolScalpelManagerComponent)] = "CMScalpelManager",
+        [typeof(RMCSurgeryToolLaserScalpelComponent)] = "CMScalpelLaserAdvanced",
+        [typeof(RMCSurgeryToolPictSystemComponent)] = "CMScalpelPICT",
+    };
+
     private void InitializeSteps()
     {
         SubscribeLocalEvent<CMSurgeryStepComponent, CMSurgeryStepEvent>(OnToolStep);
@@ -36,19 +51,29 @@ public abstract partial class SharedCMSurgerySystem
 
     private void OnToolStep(Entity<CMSurgeryStepComponent> ent, ref CMSurgeryStepEvent args)
     {
+        EntityUid? firstValidTool = null;
         if (ent.Comp.Tool != null)
         {
-            foreach (var reg in ent.Comp.Tool.Values)
+            foreach (var requiredKind in ent.Comp.Tool.Values)
             {
-                if (!AnyHaveComp(args.Tools, reg.Component, out var tool))
+                if (!TryFindToolForCapability(args.Tools, requiredKind.Component.GetType(), out var tool))
                     return;
 
-                if (_net.IsServer &&
-                    TryComp(tool, out CMSurgeryToolComponent? toolComp) &&
-                    toolComp.EndSound != null)
-                {
-                    _audio.PlayPvs(toolComp.EndSound, tool);
-                }
+                firstValidTool ??= tool;
+            }
+        }
+
+        if (_net.IsServer)
+        {
+            if (ent.Comp.EndSound != null)
+            {
+                _audio.PlayPvs(ent.Comp.EndSound, args.Body);
+            }
+            else if (firstValidTool is { } validTool &&
+                     TryComp(validTool, out RMCSurgeryToolComponent? toolComp) &&
+                     toolComp.EndSound != null)
+            {
+                _audio.PlayPvs(toolComp.EndSound, validTool);
             }
         }
 
@@ -145,21 +170,21 @@ public abstract partial class SharedCMSurgerySystem
 
         if (ent.Comp.Tool != null)
         {
-            args.ValidTools ??= new HashSet<EntityUid>();
+            args.ValidTools ??= new List<EntityUid>();
 
-            foreach (var reg in ent.Comp.Tool.Values)
+            foreach (var requiredKind in ent.Comp.Tool.Values)
             {
-                if (!AnyHaveComp(args.Tools, reg.Component, out var withComp))
+                var requiredType = requiredKind.Component.GetType();
+                if (!TryFindToolForCapability(args.Tools, requiredType, out var withComp))
                 {
                     args.Invalid = StepInvalidReason.MissingTool;
-
-                    if (reg.Component is ICMSurgeryToolComponent tool)
-                        args.Popup = $"You need {tool.ToolName} to perform this step!";
+                    args.Popup = $"You need {GetToolPopupName(requiredType)} to perform this step!";
 
                     return;
                 }
 
-                args.ValidTools.Add(withComp);
+                if (!args.ValidTools.Contains(withComp))
+                    args.ValidTools.Add(withComp);
             }
         }
     }
@@ -192,7 +217,9 @@ public abstract partial class SharedCMSurgerySystem
             return;
         }
 
-        if (!PreviousStepsComplete(body, part, surgery, args.Step) ||
+        var canonicalStep = NormalizeSurgeryStepForValidation(args.Step);
+
+        if (!PreviousStepsComplete(body, part, surgery, canonicalStep) ||
             IsStepComplete(body, part, args.Step))
         {
             return;
@@ -201,14 +228,30 @@ public abstract partial class SharedCMSurgerySystem
         if (!CanPerformStep(user, body, part.Comp.PartType, step, true, out _, out _, out var validTools))
             return;
 
-        if (_net.IsServer && validTools?.Count > 0)
+        IReadOnlyCollection<Type> requiredKinds = TryComp(step, out CMSurgeryStepComponent? currentStepComp) &&
+            currentStepComp.Tool != null
+                ? currentStepComp.Tool.Values.Select(required => required.Component.GetType()).ToArray()
+                : Array.Empty<Type>();
+
+        var successChance = GetStepSuccessChance(body, user, validTools, requiredKinds, args.Step);
+        var durationMultiplier = GetStepDurationMultiplier(body, user, validTools, requiredKinds, args.Step);
+
+        if (_net.IsServer)
         {
-            foreach (var tool in validTools)
+            if (TryComp(step, out CMSurgeryStepComponent? stepComp) &&
+                stepComp.StartSound != null)
             {
-                if (TryComp(tool, out CMSurgeryToolComponent? toolComp) &&
-                    toolComp.StartSound != null)
+                _audio.PlayPvs(stepComp.StartSound, body);
+            }
+            else if (validTools?.Count > 0)
+            {
+                foreach (var tool in validTools)
                 {
-                    _audio.PlayPvs(toolComp.StartSound, tool);
+                    if (TryComp(tool, out RMCSurgeryToolComponent? toolComp) &&
+                        toolComp.StartSound != null)
+                    {
+                        _audio.PlayPvs(toolComp.StartSound, tool);
+                    }
                 }
             }
         }
@@ -216,8 +259,8 @@ public abstract partial class SharedCMSurgerySystem
         if (TryComp(body, out TransformComponent? xform))
             _rotateToFace.TryFaceCoordinates(user, _transform.GetMapCoordinates(body, xform).Position);
 
-        var ev = new CMSurgeryDoAfterEvent(args.Surgery, args.Step);
-        var doAfter = new DoAfterArgs(EntityManager, user, 2, ev, body, part)
+        var ev = new CMSurgeryDoAfterEvent(args.Surgery, args.Step, successChance);
+        var doAfter = new DoAfterArgs(EntityManager, user, 2f * durationMultiplier, ev, body, part)
         {
             BreakOnMove = true,
             TargetEffect = "RMCEffectHealBusy",
@@ -283,7 +326,7 @@ public abstract partial class SharedCMSurgerySystem
         return true;
     }
 
-    public bool CanPerformStep(EntityUid user, EntityUid body, BodyPartType part, EntityUid step, bool doPopup, out string? popup, out StepInvalidReason reason, out HashSet<EntityUid>? validTools)
+    public bool CanPerformStep(EntityUid user, EntityUid body, BodyPartType part, EntityUid step, bool doPopup, out string? popup, out StepInvalidReason reason, out List<EntityUid>? validTools)
     {
         var slot = part switch
         {
@@ -332,11 +375,14 @@ public abstract partial class SharedCMSurgerySystem
         return !ev.Cancelled;
     }
 
-    private bool AnyHaveComp(List<EntityUid> tools, IComponent component, out EntityUid withComp)
+    private bool TryFindToolForCapability(List<EntityUid> tools, Type requiredType, out EntityUid withComp)
     {
         foreach (var tool in tools)
         {
-            if (HasComp(tool, component.GetType()))
+            if (HasComp<RMCSurgeryToolComponent>(tool) &&
+                EntityManager.TryGetComponent(tool, requiredType, out var capability) &&
+                capability is RMCSurgeryToolCapabilityComponent &&
+                (capability is not RMCSurgeryToolCauteryComponent { RequiresHot: true } || IsHot(tool)))
             {
                 withComp = tool;
                 return true;
@@ -345,5 +391,16 @@ public abstract partial class SharedCMSurgerySystem
 
         withComp = default;
         return false;
+    }
+
+    private string GetToolPopupName(Type capabilityType)
+    {
+        if (RecommendedToolPrototypes.TryGetValue(capabilityType, out var prototypeId) &&
+            _prototypes.TryIndex<EntityPrototype>(prototypeId, out var prototype))
+        {
+            return $"the {prototype.Name}";
+        }
+
+        return "an appropriate tool";
     }
 }

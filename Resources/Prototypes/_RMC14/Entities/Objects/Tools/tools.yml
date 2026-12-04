@@ -40,6 +40,9 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 75
+  - type: RMCSurgeryTool
+  - type: RMCSurgeryToolBoneGel
+    quality: RMCSurgeryToolQualitySubstitute
 
 - type: entity
   parent: Wirecutter
@@ -80,7 +83,10 @@
     - Suitstorage
   - type: PhysicalComposition
     materialComposition:
-      CMSteel: 80
+      CMSteel: 80  
+  - type: RMCSurgeryTool
+  - type: RMCSurgeryToolHemostat
+    quality: RMCSurgeryToolQualitySubstitute
 
 - type: entity
   parent: Wrench
@@ -118,6 +124,9 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 150
+  - type: RMCSurgeryTool
+  - type: RMCSurgeryToolRetractor
+    quality: RMCSurgeryToolQualitySubstitute
 
 - type: entity
   parent: Multitool
@@ -251,6 +260,9 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 50
+  - type: RMCSurgeryTool
+  - type: RMCSurgeryToolRetractor
+    quality: RMCSurgeryToolQualitySubstitute
 
 - type: entity
   parent: CMCrowbar

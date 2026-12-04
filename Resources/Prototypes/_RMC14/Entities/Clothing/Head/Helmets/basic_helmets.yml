@@ -24,6 +24,8 @@
         - RMCFlask
         - CMScalpel
         - ExpendableLight
+        - CassettePlayer
+        - CassetteTape
         tags:
         - RMCUsesFunctionalHelmetSlot
         - Pen
@@ -36,6 +38,7 @@
         - Syringe
         - Dropper
         - Pill
+        - RMCScalpel
   - type: ContainerContainer
     containers:
       storagebase: !type:Container
@@ -70,7 +73,6 @@
       components:
       - RMCLighter
       - RMCFlask
-      - CMScalpel
       - Figurine
       - HelmetAccessory
       - CassettePlayer
@@ -93,6 +95,7 @@
       - CMOintment
       - CMAutoInjector
       - PillPacket
+      - RMCScalpel
   - type: FixedItemSizeStorage
   - type: InteractedBlacklist
     blacklist:
