@@ -136,7 +136,7 @@
     RMCMilkshake: 2
 
 - type: reaction
-  id: RMCChoccyMilk
+  id: RMCChocolateMilk
   requiredMixerCategories:
   - Stir
   reactants:
