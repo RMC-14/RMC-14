@@ -219,7 +219,8 @@ public sealed partial class GunSystem : SharedGunSystem
         if (alternateAkimbo && _alternateAkimboLatched)
             return;
 
-        if (gun.NextFire > Timing.CurTime)
+        // RMC14
+        if (!AnyGunReady(guns))
             return;
 
         var mousePos = _eyeManager.PixelToMap(_inputManager.MouseScreenPosition);
@@ -257,7 +258,7 @@ public sealed partial class GunSystem : SharedGunSystem
             if (requestedGun.Comp.NextFire > Timing.CurTime)
                 continue;
 
-            if (requestedGun.Owner != gunUid && !_akimbo.HasPendingOffHandShot(entity, requestedGun.Owner))
+            if (requestedGun.Owner != gunUid && !_akimbo.CanFireOffHand(entity, requestedGun.Owner))
                 continue;
 
             var rearmSemiAuto = ShouldRearmSemiAuto(requestedGun);
@@ -310,6 +311,18 @@ public sealed partial class GunSystem : SharedGunSystem
 
         guns.Add((otherGun.Owner, otherGunComp));
         return guns;
+    }
+
+    // RMC14
+    private bool AnyGunReady(List<Entity<GunComponent>> guns)
+    {
+        foreach (var gun in guns)
+        {
+            if (gun.Comp.NextFire <= Timing.CurTime)
+                return true;
+        }
+
+        return false;
     }
 
     private void StopRequestedGuns(List<Entity<GunComponent>> guns)
