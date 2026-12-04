@@ -1,20 +1,4 @@
 ﻿Entries:
-- author: FreeSpy443
-  changes:
-  - message: Fixed the storage whitelist on the provost clipboard
-    type: Fix
-  id: 3525
-  time: '2026-07-27T22:40:38.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10580
-- author: Thereisabear
-  changes:
-  - message: Fixed Queen Eye's leash breaking.
-    type: Fix
-  - message: Fixed various Queen Eye performance issues.
-    type: Fix
-  id: 3526
-  time: '2026-07-28T23:05:28.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10380
 - author: wheelwrightt
   changes:
   - message: Laser designators and rangefinders will now have their targeting interrupted/cancelled
@@ -4438,5 +4422,23 @@
   id: 4024
   time: '2026-12-04T04:30:06.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11289
+- author: yagwog
+  changes:
+  - message: TV's can now be adjusted to view new correspondent cameras
+    type: Tweak
+  id: 4025
+  time: '2026-12-04T04:36:54.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11393
+- author: kleinerstation13
+  changes:
+  - message: QYJ-72 bipod no longer reduces its' firerate
+    type: Tweak
+  - message: ZHNK-72 revolver now has 40 AP instead of 20
+    type: Tweak
+  - message: Fixed QYJ-72 burst having too low of a firerate
+    type: Fix
+  id: 4026
+  time: '2026-12-04T04:37:16.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11394
 Name: RMC14
 Order: -1
