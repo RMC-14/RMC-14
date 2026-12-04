@@ -504,7 +504,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         // Emotes use Identity.Name, since it doesn't actually involve your voice at all.
         var wrappedMessage = Loc.GetString("chat-manager-entity-me-wrap-message",
-            ("entityName", name),
+            ("entityName", GetEmoteNameLink(nameOverride ?? Name(ent), source, ChatChannel.Emotes)), // RMC14
             ("entity", ent),
             ("message", FormattedMessage.RemoveMarkupOrThrow(action)));
 
@@ -521,7 +521,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     // ReSharper disable once InconsistentNaming
     private void SendLOOC(EntityUid source, ICommonSession player, string message, bool hideChat)
     {
-        var name = FormattedMessage.EscapeText(Identity.Name(source, EntityManager));
+        var name = GetNameLink(Identity.Name(source, EntityManager), source, ChatChannel.LOOC.TextColor()); // RMC14
 
         if (_adminManager.IsAdmin(player))
         {
@@ -583,7 +583,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         {
             wrappedMessage = Loc.GetString("chat-manager-send-admin-dead-chat-wrap-message",
                 ("adminChannelName", title), //RMC14
-                ("userName", player.Channel.UserName),
+                ("userName", GetNameLink(player.Channel.UserName, source, ChatChannel.Dead.TextColor())), // RMC14
                 ("message", FormattedMessage.EscapeText(message)));
             _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Admin dead chat from {player:Player}: {message}");
         }
@@ -591,7 +591,7 @@ public sealed partial class ChatSystem : SharedChatSystem
         {
             wrappedMessage = Loc.GetString("chat-manager-send-dead-chat-wrap-message",
                 ("deadChannelName", Loc.GetString("chat-manager-dead-channel-name")),
-                ("playerName", (playerName)),
+                ("playerName", GetNameLink(playerName, source, ChatChannel.Dead.TextColor())), // RMC14
                 ("message", FormattedMessage.EscapeText(message)));
             _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Dead chat from {player:Player}: {message}");
         }

@@ -1,18 +1,18 @@
 ﻿- type: entity
   parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
-  name: Type 71C assault carbine
-  id: RMCWeaponRifleType71C
-  description: A carbine variant of the Type 71, easier to handle at the cost of lesser damage, but negative soldier reviews have shifted it out of active use, given only to reserves or troops not expected to face much combat.
+  name: KP-71K Uragan assault carbine
+  id: RMCWeaponRifleKP71K
+  description: A carbine variant of the KP-71 assault rifle, developed as a personal defense weapon for use by armored vehicle crews and support units. While the shortened barrel results in reduced muzzle velocity and effective range, it has nonetheless earned a favorable reputation among its users, particularly in close-quarters environments.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Weapons/Guns/Rifles/type71c.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/kp71k.rsi
     layers:
     - state: base
       map: [ "enum.GunVisualLayers.Base" ]
     - state: mag-0
       map: [ "enum.GunVisualLayers.Mag" ]
   - type: Clothing
-    sprite: _RMC14/Objects/Weapons/Guns/Rifles/type71c.rsi
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/kp71k.rsi
   - type: ContainerContainer
     containers:
       gun_magazine: !type:ContainerSlot
@@ -25,7 +25,7 @@
     - Burst
     - FullAuto
     soundGunshot:
-      collection: RMCType71Shoot
+      collection: RMCKP71Shoot
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
@@ -51,11 +51,11 @@
         priority: 2
         whitelist:
           tags:
-          - RMCMagazineRifleType71
-          - RMCMagazineRifleType71AP
-          - RMCMagazineRifleType71HEAP
-          - RMCMagazineRifleType71Rubber
-        startingItem: RMCMagazineRifleType71AP
+          - RMCMagazineRifleKP71
+          - RMCMagazineRifleKP71AP
+          - RMCMagazineRifleKP71HEAP
+          - RMCMagazineRifleKP71Rubber
+        startingItem: RMCMagazineRifleKP71AP
   - type: GunDamageModifier
     multiplier: 0.8
   - type: AttachableHolder
@@ -94,7 +94,7 @@
     camouflageVariations: { }
   - type: Tag
     tags:
-    - RMCWeaponRifleType71C
+    - RMCWeaponRifleKP71K
 
 - type: Tag
-  id: RMCWeaponRifleType71C
+  id: RMCWeaponRifleKP71K

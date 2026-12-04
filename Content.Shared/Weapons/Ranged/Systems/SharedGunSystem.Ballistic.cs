@@ -8,9 +8,11 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.Light.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Storage;
+using Content.Shared.Tag;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
@@ -175,6 +177,11 @@ public abstract partial class SharedGunSystem
 
         args.Handled = true;
 
+        // RMC14
+        if (!CanBallisticFill((uid, component), (args.Target.Value, targetComponent), args.User))
+            return;
+        // RMC14
+
         // Continuous loading
         _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, args.User, component.FillDelay, new AmmoFillDoAfterEvent(), used: uid, target: args.Target, eventTarget: uid)
         {
@@ -202,36 +209,25 @@ public abstract partial class SharedGunSystem
             return;
         }
 
-        if (target.Entities.Count + target.UnspawnedCount == target.Capacity)
-        {
-            Popup(
-                Loc.GetString("gun-ballistic-transfer-target-full",
-                    ("entity", args.Target)),
-                args.Target,
-                args.User);
+        // RMC14
+        if (!CanBallisticFill((uid, component), (args.Target.Value, target), args.User))
             return;
-        }
+        // RMC14
 
-        if (component.Entities.Count + component.UnspawnedCount == 0)
-        {
-            Popup(
-                Loc.GetString("gun-ballistic-transfer-empty",
-                    ("entity", uid)),
-                uid,
-                args.User);
-            return;
-        }
         // Simulates using a single ammo entity on the other BAP, loading it in.
-        void SimulateInsertAmmo(EntityUid ammo, EntityUid ammoProvider, EntityCoordinates coordinates)
+        // RMC14
+        bool SimulateInsertAmmo(EntityUid ammo, EntityUid ammoProvider, EntityCoordinates coordinates)
         {
             // We call SharedInteractionSystem to raise contact events. Checks are already done by this point.
-            _interaction.InteractUsing(args.User, ammo, ammoProvider, coordinates, checkCanInteract: false, checkCanUse: false);
+            return _interaction.InteractUsing(args.User, ammo, ammoProvider, coordinates, checkCanInteract: false, checkCanUse: false);
         }
+        // RMC14
 
         List<(EntityUid? Entity, IShootable Shootable)> ammo = new();
         var evTakeAmmo = new TakeAmmoEvent(Math.Clamp(target.Capacity - target.Count, 0, 20), ammo, Transform(uid).Coordinates, args.User); // RMC14
         RaiseLocalEvent(uid, evTakeAmmo);
 
+        var transferred = false; // RMC14
         foreach (var (ent, _) in ammo)
         {
             if (ent == null)
@@ -252,7 +248,12 @@ public abstract partial class SharedGunSystem
             {
                 // play sound to be cool
                 Audio.PlayPredicted(component.SoundInsert, uid, args.User);
-                SimulateInsertAmmo(ent.Value, args.Target.Value, Transform(args.Target.Value).Coordinates);
+                // RMC14
+                if (SimulateInsertAmmo(ent.Value, args.Target.Value, Transform(args.Target.Value).Coordinates))
+                    transferred = true;
+                else
+                    SimulateInsertAmmo(ent.Value, uid, Transform(uid).Coordinates);
+                // RMC14
             }
 
             if (IsClientSide(ent.Value))
@@ -262,13 +263,64 @@ public abstract partial class SharedGunSystem
         // repeat if there is more space in the target and more ammo to fill it
         var moreSpace = target.Entities.Count + target.UnspawnedCount < target.Capacity;
         var moreAmmo = component.Entities.Count + component.UnspawnedCount > 0;
-        args.Repeat = moreSpace && moreAmmo;
+        args.Repeat = transferred && moreSpace && moreAmmo; // RMC14
 
         // Delete the source BAP if it has the flag and is empty after trying to load. Maybe useful for shell handfuls.
         if (component.DeleteWhenEmpty && (component.Entities.Count == 0))
             PredictedDel(uid);
 
     }
+
+    // RMC14
+    private bool CanBallisticFill(
+        Entity<BallisticAmmoProviderComponent> source,
+        Entity<BallisticAmmoProviderComponent> target,
+        EntityUid user)
+    {
+        if (GetBallisticShots(target.Comp) >= target.Comp.Capacity)
+        {
+            Popup(Loc.GetString("gun-ballistic-transfer-target-full", ("entity", target.Owner)), target, user);
+            return false;
+        }
+
+        if (GetBallisticShots(source.Comp) <= 0)
+        {
+            Popup(Loc.GetString("gun-ballistic-transfer-empty", ("entity", source.Owner)), source, user);
+            return false;
+        }
+
+        if (target.Comp.Whitelist is { } whitelist && !CanBallisticAmmoFit(source, whitelist))
+        {
+            var msg = Loc.GetString("gun-ballistic-transfer-invalid",
+                ("ammoEntity", source.Owner),
+                ("targetEntity", target.Owner));
+            Popup(msg, source, user);
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool CanBallisticAmmoFit(Entity<BallisticAmmoProviderComponent> source, EntityWhitelist whitelist)
+    {
+        if (source.Comp.Entities.Count > 0)
+            return _whitelistSystem.IsWhitelistPass(whitelist, source.Comp.Entities[^1]);
+
+        if (whitelist.Tags == null ||
+            source.Comp.Proto is not { } proto ||
+            !ProtoManager.TryIndex(proto, out var protoEnt))
+        {
+            return true;
+        }
+
+        if (!protoEnt.TryGetComponent(out TagComponent? tags, Factory))
+            return false;
+
+        return whitelist.RequireAll
+            ? TagSystem.HasAllTags(tags, whitelist.Tags)
+            : TagSystem.HasAnyTag(tags, whitelist.Tags);
+    }
+    // RMC14
 
     private void OnBallisticDelayedAmmoInsertDoAfter(EntityUid uid, BallisticAmmoProviderComponent component, DelayedAmmoInsertDoAfterEvent args)
     {

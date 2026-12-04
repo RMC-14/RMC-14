@@ -1,8 +1,8 @@
 ﻿- type: entity
   parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
-  name: Type 71 'Commando' assault carbine
-  id: RMCWeaponRifleType73
-  description: A much rarer variant of the Type 71, this version contains an integrated suppressor, integrated scope, and extensive fine-tuning. Many parts have been replaced, filed down, and improved upon. As a result, this variant is rarely seen outside of commando units.
+  name: KP-71M Uragan-1 assault carbine
+  id: RMCWeaponRifleKP71M
+  description: The Uragan-1 is a modernised variant of the KP-71K carbine. While it retains many of its' original parts, a large number of improvements have been made, such as revised furniture and an updated cycling mechanism, alongside provisions for the mounting of modern optical equipment, such as smart scopes. Due to the comparatively expensive cost of the modernisation package and the presence of less standardized components in the design, it has mostly been relegated for use in elite units within the Armed Forces. This specific rifle seems to have been modified heavily to suit the needs of its' user.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Rifles/type73.rsi
@@ -25,7 +25,7 @@
     - Burst
     - FullAuto
     soundGunshot:
-      collection: RMCType71Shoot
+      collection: RMCKP71Shoot
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto
@@ -52,10 +52,10 @@
         priority: 2
         whitelist:
           tags:
-          - RMCMagazineRifleType71
-          - RMCMagazineRifleType71AP
-          - RMCMagazineRifleType71HEAP
-          - RMCMagazineRifleType71Rubber
+          - RMCMagazineRifleKP71
+          - RMCMagazineRifleKP71AP
+          - RMCMagazineRifleKP71HEAP
+          - RMCMagazineRifleKP71Rubber
   - type: GunDamageModifier
     multiplier: 1
   - type: AttachableHolder
@@ -90,11 +90,11 @@
     camouflageVariations: { }
   - type: Tag
     tags:
-    - RMCWeaponRifleType73
+    - RMCWeaponRifleKP71M
 
 - type: entity
-  parent: RMCWeaponRifleType73
-  id: RMCWeaponRifleType73Filled
+  parent: RMCWeaponRifleKP71M
+  id: RMCWeaponRifleKP71MFilled
   suffix: Filled
   components:
   - type: ItemSlots
@@ -106,11 +106,11 @@
         priority: 2
         whitelist:
           tags:
-          - RMCMagazineRifleType71
-          - RMCMagazineRifleType71AP
-          - RMCMagazineRifleType71HEAP
-          - RMCMagazineRifleType71Rubber
-        startingItem: RMCMagazineRifleType71AP
+          - RMCMagazineRifleKP71
+          - RMCMagazineRifleKP71AP
+          - RMCMagazineRifleKP71HEAP
+          - RMCMagazineRifleKP71Rubber
+        startingItem: RMCMagazineRifleKP71AP
 
 - type: Tag
-  id: RMCWeaponRifleType73
+  id: RMCWeaponRifleKP71M

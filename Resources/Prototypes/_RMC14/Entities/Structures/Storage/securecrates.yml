@@ -116,7 +116,7 @@
     - RMCWeaponSMGPCAC5A4: RMCMagazineSMGPCAC5
     - RMCWeaponRifleCR16: RMCMagazineRifleCR16
     - WeaponRifleAR10: RMCMagazineRifleAR10
-    - RMCWeaponRifleType71: RMCMagazineRifleType71
+    - RMCWeaponRifleKP71: RMCMagazineRifleKP71
     - RMCWeaponSMGFP9000: RMCMagazineSMGFP9000
 
 - type: entity

@@ -4,6 +4,8 @@
   access: [ CMAccessERT ]
   name: rmc-job-name-contractor-covert-medic
   playTimeTracker: RMCJobContractorCovertMedic
+  ranks:
+    RMCRankAEGISSpecialistCovert: []
   startingGear: RMCGearContractorCovertMedic
   spawnMenuRoleName: AEGIS Covert Contractor Medical Specialist
 

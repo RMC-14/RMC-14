@@ -1,74 +1,4 @@
 ﻿Entries:
-- author: monomethylhydrazine
-  changes:
-  - message: Changed the timelock of Executive Officer from 10 hours of command and
-      5 hours of MP to 15 hours of command, 10 hours of squad leader, and 5 hours
-      of MP.
-    type: Tweak
-  id: 3522
-  time: '2026-07-23T19:51:09.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9644
-- author: SharkSnake98
-  changes:
-  - message: Added the 4x3 TSE floor decal, and mapped them to both Hybrisa airbase
-      inserts
-    type: Add
-  id: 3523
-  time: '2026-07-27T14:37:26.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10508
-- author: BreakpointDebug1234
-  changes:
-  - message: Added names to all LZs.
-    type: Add
-  id: 3524
-  time: '2026-07-27T16:36:16.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10447
-- author: FreeSpy443
-  changes:
-  - message: Fixed the storage whitelist on the provost clipboard
-    type: Fix
-  id: 3525
-  time: '2026-07-27T22:40:38.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10580
-- author: Thereisabear
-  changes:
-  - message: Fixed Queen Eye's leash breaking.
-    type: Fix
-  - message: Fixed various Queen Eye performance issues.
-    type: Fix
-  id: 3526
-  time: '2026-07-28T23:05:28.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10380
-- author: wheelwrightt
-  changes:
-  - message: Laser designators and rangefinders will now have their targeting interrupted/cancelled
-      when line of sight is broken.
-    type: Tweak
-  id: 3527
-  time: '2026-07-28T23:07:59.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/8952
-- author: Dygon
-  changes:
-  - message: Fix planet side xenonids not turning into burrowed larva when hijack
-      starts.
-    type: Fix
-  id: 3528
-  time: '2026-07-28T23:43:39.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10382
-- author: Dygon
-  changes:
-  - message: Fixed the dazed status effect not disabling any abilities for it's duration.
-    type: Fix
-  id: 3529
-  time: '2026-07-28T23:43:54.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10493
-- author: kleinerstation13
-  changes:
-  - message: Renamed Survivor Camp on Fiorina to Cargo Comms Relay
-    type: Tweak
-  id: 3530
-  time: '2026-07-28T23:54:24.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10462
 - author: GrigoriyGalintano
   changes:
   - message: Fixed xenos being able to fish.
@@ -4184,7 +4114,7 @@
 - author: GrigoriyGalintano
   changes:
   - message: Added M44 heavy speed loaders. Landing three hits before their buildup
-      decays briefly knocks down smaller xenomorphs.
+      decays briefly knocks down smaller xenonids.
     type: Add
   id: 3995
   time: '2026-11-29T04:25:05.0000000+00:00'
@@ -4440,5 +4370,76 @@
   id: 4021
   time: '2026-12-02T07:30:23.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11344
+- author: Vermidia
+  changes:
+  - message: '[PVE] Added military dogs.'
+    type: Add
+  id: 4022
+  time: '2026-12-02T23:09:53.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10837
+- author: Thereisabear
+  changes:
+  - message: Fixed bullets spawning on character as individual entities when transferring
+      between FN9000 Mags.
+    type: Fix
+  id: 4023
+  time: '2026-12-04T04:29:19.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11397
+- author: GrigoriyGalintano
+  changes:
+  - message: Weather and storm sirens now look properly mounted on walls.
+    type: Fix
+  id: 4024
+  time: '2026-12-04T04:30:06.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11289
+- author: yagwog
+  changes:
+  - message: TV's can now be adjusted to view new correspondent cameras
+    type: Tweak
+  id: 4025
+  time: '2026-12-04T04:36:54.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11393
+- author: kleinerstation13
+  changes:
+  - message: QYJ-72 bipod no longer reduces its' firerate
+    type: Tweak
+  - message: ZHNK-72 revolver now has 40 AP instead of 20
+    type: Tweak
+  - message: Fixed QYJ-72 burst having too low of a firerate
+    type: Fix
+  id: 4026
+  time: '2026-12-04T04:37:16.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11394
+- author: Aurallianz
+  changes:
+  - message: Paper can be faxed with color!
+    type: Fix
+  id: 4027
+  time: '2026-12-04T04:45:49.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10240
+- author: DrSmugleaf
+  changes:
+  - message: Added a popup and examine text on talls that will drop their items when
+      attacked by xenonids. Non-survivors must be perma-dead before they will drop
+      their items.
+    type: Tweak
+  id: 4028
+  time: '2026-12-04T12:31:59.062004+00:00'
+  url: null
+- author: MoonlightHollow
+  changes:
+  - message: Removed the Golden Guns and the one off Mateba from CO loadout.
+    type: Remove
+  id: 4029
+  time: '2026-12-04T17:36:33.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11377
+- author: BadaBoomie
+  changes:
+  - message: Adds the bomber jacket as a playtime reward to the loadouts of DP and
+      GP. It requires 50 hours of playtime on either role.
+    type: Add
+  id: 4030
+  time: '2026-12-04T17:36:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11326
 Name: RMC14
 Order: -1

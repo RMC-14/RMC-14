@@ -235,10 +235,7 @@ public sealed partial class TacticalMapControl : Control
         _mortarTiles.Clear();
     }
 
-    public bool IsMortarMarkerTile(Vector2i indices)
-    {
-        return _mortarCenter == indices || _mortarTiles.Contains(indices);
-    }
+    public bool HasMortarMarker => _mortarCenter != null;
 
     private void RebuildMortarTiles()
     {

@@ -305,7 +305,10 @@ namespace Content.IntegrationTests.Tests
                 // RMC14
                 "ActivateDropshipWeaponOnSpawn",
                 "AmbientSound",
-                "HiveKingCocoon"
+                "HiveKingCocoon",
+                "AutoAssignHive", // May spawn a hive
+                "XenoDespoilerAcidBarrageProjectile", // Spawns lingering acid
+                "RandomTimedDespawn"
                 // RMC14
             };
 
