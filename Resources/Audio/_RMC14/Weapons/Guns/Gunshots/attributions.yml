@@ -175,11 +175,6 @@
 
 - files: ["gun_m54c_1.ogg"]
   license: "CC0-1.0"
-  copyright: "Taken and modified from freesound.org. Mixed with CC0-1.0 sample from https://freesound.org/people/areniporgen/sounds/702225/ by Serithi (discord)"
-  source: "https://freesound.org/people/SuperPhat/sounds/417686/"
-
-- files: ["gun_m54c_2.ogg"]
-  license: "CC0-1.0"
   copyright: "Taken and modified from freesound.org"
   source: "https://freesound.org/people/SuperPhat/sounds/417686/"
 
