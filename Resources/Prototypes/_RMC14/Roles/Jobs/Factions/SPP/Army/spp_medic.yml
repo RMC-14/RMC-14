@@ -115,12 +115,12 @@
     outerClothing: RMCArmorSPPSupport
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponSMGType64
+    suitstorage: RMCWeaponSMGPPZ64
     id: RMCIDSPP
     belt: RMCBeltMedicBagSPPFilled
     back: RMCSatchelSPPMedic
     pocket1: RMCPouchMedkitFillSPP
-    pocket2: RMCPouchMagazineType64
+    pocket2: RMCPouchMagazinePPZ64
 
 - type: playTimeTracker
   id: CMJobSPPMedic
