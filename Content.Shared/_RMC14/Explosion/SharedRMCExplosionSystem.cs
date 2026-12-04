@@ -16,9 +16,7 @@ using Content.Shared.Explosion.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.Flash;
 using Content.Shared.Flash.Components;
-using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
-using Content.Shared.Item;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Standing;
@@ -44,10 +42,6 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
     [Dependency] private readonly EntityWhitelistSystem _entityWhitelist = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedItemSystem _item = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly RMCSizeStunSystem _sizeStun = default!;
@@ -69,7 +63,6 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
     private const int ItemDestroyedMessages = 6;
 
     private readonly HashSet<Entity<RMCWallExplosionDeletableComponent>> _walls = new();
-    private readonly List<EntityUid> _heldItems = new();
 
     public override void Initialize()
     {
@@ -194,17 +187,9 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
             var knockdownValue = severity * 0.1;
             var knockoutValue = damage.Double() * 0.1;
 
-            _heldItems.Clear();
-            _heldItems.AddRange(_hands.EnumerateHeld(ent.Owner));
-
             var knockdownMinusArmor = Math.Max(knockdownValue * bombArmorMult, 1);
             var knockdownTime = TimeSpan.FromSeconds(knockdownMinusArmor);
             _stun.TryParalyze(ent, knockdownTime, false);
-
-            foreach (var held in _heldItems)
-            {
-                ExplosionThrowItem(ent.Comp, held, args.Epicenter, damage.Double(), args.ThrowDirection);
-            }
 
             var knockoutMinusArmor = Math.Max(knockoutValue * bombArmorMult * 0.5, 0.5);
             var knockoutTime = TimeSpan.FromSeconds(knockoutMinusArmor);
@@ -315,57 +300,6 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
 
         if (!TerminatingOrDeleted(ent))
             _body.GibBody(ent, true);
-    }
-
-    private void ExplosionThrowItem(StunOnExplosionReceivedComponent holder, EntityUid item, MapCoordinates epicenter, double severity, Vector2? throwDirection)
-    {
-        if (TerminatingOrDeleted(item) ||
-            !TryComp(item, out ItemComponent? itemComp) ||
-            _container.IsEntityInContainer(item))
-        {
-            return;
-        }
-
-        var xform = Transform(item);
-        if (xform.Anchored)
-            return;
-
-        var weightClass = Math.Log2(_item.GetSizePrototype(itemComp.Size).Weight) + 1;
-        var range = Math.Min(Math.Round(severity / weightClass * holder.HeldThrowRangePerSeverity, MidpointRounding.AwayFromZero), holder.HeldThrowMaxRange);
-
-        var direction = throwDirection ?? _transform.GetWorldPosition(xform) - epicenter.Position;
-        if (throwDirection == null && IsOnEpicenterTile(item, epicenter) || direction.LengthSquared() == 0)
-        {
-            direction = _random.NextAngle().ToVec();
-            range = Math.Round(range / 2, MidpointRounding.AwayFromZero);
-        }
-
-        if (range < 1)
-            return;
-
-        var target = Vector2.Normalize(direction) * (float) range;
-        if (range >= 2)
-        {
-            var scatter = range / 4;
-            target += new Vector2(
-                (float) Math.Round(_random.NextDouble(-scatter, scatter), MidpointRounding.AwayFromZero),
-                (float) Math.Round(_random.NextDouble(-scatter, scatter), MidpointRounding.AwayFromZero));
-        }
-
-        var speed = (float) Math.Max(range * holder.HeldThrowSpeedPerRange, holder.HeldThrowMinSpeed);
-        _throwing.TryThrow(item, target, speed);
-    }
-
-    private bool IsOnEpicenterTile(EntityUid ent, MapCoordinates epicenter)
-    {
-        var coordinates = _transform.GetMapCoordinates(ent);
-        if (coordinates.MapId != epicenter.MapId)
-            return false;
-
-        if (_mapManager.TryFindGridAt(epicenter, out var gridUid, out var grid))
-            return _map.TileIndicesFor(gridUid, grid, coordinates) == _map.TileIndicesFor(gridUid, grid, epicenter);
-
-        return Vector2Helpers.Floored(coordinates.Position) == Vector2Helpers.Floored(epicenter.Position);
     }
 
     private void OnExplosiveDamageOnHitProjectileHit(Entity<RMCExplosiveDamageOnHitComponent> projectile, ref ProjectileHitEvent args)
