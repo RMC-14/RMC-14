@@ -3322,6 +3322,7 @@
     state: paduxi-utamukeeus
   - type: PatronFigurine
     id: f5337777-19e0-4a33-9a4b-800ec7ce5ff3
+    extra: "2026-12-04Z"
 
 - type: entity
   parent: RMCBaseFigurinePatron
@@ -3355,6 +3356,7 @@
     state: disposal_unit
   - type: PatronFigurine
     id: 6a7e778f-3c1e-4aa8-8c97-2a10d7e05548
+    extra: "2026-12-04Z"
 
 - type: entity
   parent: RMCBaseFigurinePatron
@@ -3421,6 +3423,7 @@
     state: toa_flame_ahi
   - type: PatronFigurine
     id: 58793637-841b-4a45-956e-ffa044f22be3
+    extra: "2026-12-04Z"
 
 - type: entity
   parent: RMCBaseFigurinePatron
