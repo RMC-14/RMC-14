@@ -16,6 +16,13 @@ public sealed partial class RMCLimbHealthComponent : Component
     [DataField, AutoNetworkedField]
     public Dictionary<RMCTargetZone, RMCLimb> Limbs = new();
 
+    /// <summary>
+    ///     one bit per zone for every limb the mob still has
+    ///     the server fills it in when body parts are attached or removed so hits never have to look through the body
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public ushort PresentLimbs;
+
     [DataField]
     public Dictionary<RMCTargetZone, RMCLimbDefinition> Definitions = new()
     {

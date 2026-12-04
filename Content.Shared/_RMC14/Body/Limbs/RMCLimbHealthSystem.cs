@@ -1,11 +1,12 @@
 using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Random;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
-using Content.Shared.Random.Helpers;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -25,6 +26,9 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
+
+    // every zone in order so limbs always get listed the same way on client and server and seeded rolls match
+    private static readonly RMCTargetZone[] Zones = Enum.GetValues<RMCTargetZone>();
 
     private readonly List<RMCTargetZone> _limbs = new();
     private readonly List<RMCTargetZone> _picked = new();
@@ -51,6 +55,9 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     {
         SubscribeLocalEvent<RMCLimbHealthComponent, BeforeDamageChangedEvent>(OnBeforeDamageChanged);
         SubscribeLocalEvent<RMCLimbHealthComponent, DamageChangedEvent>(OnDamageChanged);
+        SubscribeLocalEvent<RMCLimbHealthComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<RMCLimbHealthComponent, BodyPartAddedEvent>(OnBodyPartAdded);
+        SubscribeLocalEvent<RMCLimbHealthComponent, BodyPartRemovedEvent>(OnBodyPartRemoved);
 
         Subs.CVar(_config, RMCCVars.RMCLimbsCanBreak, v => _limbsCanBreak = v, true);
     }
@@ -119,6 +126,22 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
         changes.Clear();
         _changePool.Push(changes);
+    }
+
+    // also covers the component being added to a mob that already has its body
+    private void OnMapInit(Entity<RMCLimbHealthComponent> ent, ref MapInitEvent args)
+    {
+        UpdatePresentLimbs(ent);
+    }
+
+    private void OnBodyPartAdded(Entity<RMCLimbHealthComponent> ent, ref BodyPartAddedEvent args)
+    {
+        UpdatePresentLimbs(ent);
+    }
+
+    private void OnBodyPartRemoved(Entity<RMCLimbHealthComponent> ent, ref BodyPartRemovedEvent args)
+    {
+        UpdatePresentLimbs(ent);
     }
 
     // adds to an existing change for the same limb so each limb raises one event per damage change
@@ -193,7 +216,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         var random = GetRandom(ent, damage, source);
         if (hit.Zone is { } zone)
         {
-            if (_limbs.Contains(zone) && random.NextFloat() < hit.AimChance)
+            if (_limbs.Contains(zone) && NextFloat(ref random) < hit.AimChance)
                 return zone;
 
             _weights.Remove(zone);
@@ -203,14 +226,39 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         if (_weights.Count == 0)
             return hit.Zone is { } aimed && _limbs.Contains(aimed) ? aimed : RMCTargetZone.Chest;
 
-        return SharedRandomExtensions.Pick(_weights, random);
+        return PickWeighted(NextFloat(ref random));
     }
 
     // only used on the server so it doesn't need a seed
     private RMCTargetZone RandomLimb(Entity<RMCLimbHealthComponent> ent, RMCLimbHitMode mode)
     {
         FillWeights(ent, mode);
-        return _weights.Count == 0 ? RMCTargetZone.Chest : _random.Pick(_weights);
+        return _weights.Count == 0 ? RMCTargetZone.Chest : PickWeighted(_random.NextFloat());
+    }
+
+    // picks a limb from _weights with a roll from 0 up to 1 without allocating anything
+    private RMCTargetZone PickWeighted(float roll)
+    {
+        var total = 0f;
+        foreach (var weight in _weights.Values)
+        {
+            total += weight;
+        }
+
+        var target = roll * total;
+        var accumulated = 0f;
+        var last = RMCTargetZone.Chest;
+        foreach (var (zone, weight) in _weights)
+        {
+            accumulated += weight;
+            if (accumulated >= target)
+                return zone;
+
+            last = zone;
+        }
+
+        // float rounding can leave the roll a sliver past the last limb
+        return last;
     }
 
     // fills _limbs with the limbs the mob still has and _weights with how likely the hit lands on each
@@ -245,20 +293,49 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         }
     }
 
+    // looks through the body for the limbs it still has which only happens when a part is attached or removed
+    private void UpdatePresentLimbs(Entity<RMCLimbHealthComponent> ent)
+    {
+        // clients dont always know another mobs body parts so they only ever get it from the server
+        if (_net.IsClient || TerminatingOrDeleted(ent) || !TryComp(ent, out BodyComponent? body))
+            return;
+
+        ushort present = 0;
+        foreach (var part in _body.GetBodyChildren(ent, body))
+        {
+            if (part.Component.PartType.ToZone(part.Component.Symmetry) is not { } zone)
+                continue;
+
+            present |= ZoneBit(zone);
+
+            // TODO RMC14 abdomen body part, the torso carries the abdomen until it gets its own part
+            if (zone == RMCTargetZone.Chest)
+                present |= ZoneBit(RMCTargetZone.Abdomen);
+        }
+
+        if (ent.Comp.PresentLimbs == present)
+            return;
+
+        ent.Comp.PresentLimbs = present;
+        Dirty(ent);
+    }
+
     private void GetPresentOrAllLimbs(Entity<RMCLimbHealthComponent> ent, List<RMCTargetZone> limbs)
     {
-        GetPresentLimbs((ent, ent.Comp, null), limbs);
+        GetPresentLimbs(ent.AsNullable(), limbs);
+        if (limbs.Count > 0)
+            return;
 
-        // clients may not know another mob's body parts so every limb is the best guess
-        if (limbs.Count == 0)
-            limbs.AddRange(ent.Comp.Definitions.Keys);
-
-        // same order on client and server so seeded rolls match
-        limbs.Sort();
+        // nothing recorded yet so every limb is the best guess
+        foreach (var zone in Zones)
+        {
+            if (ent.Comp.Definitions.ContainsKey(zone))
+                limbs.Add(zone);
+        }
     }
 
     // seeded the same on client and server so predicted hits roll the same limb
-    private System.Random GetRandom(EntityUid target, DamageSpecifier damage, EntityUid? source)
+    private SplitMix64 GetRandom(EntityUid target, DamageSpecifier damage, EntityUid? source)
     {
         var sourceId = TryGetNetEntity(source, out var sourceNet) ? sourceNet.Value.Id : 0;
         var seed = unchecked(
@@ -267,7 +344,13 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             sourceId * 17 ^
             damage.GetTotal().Value);
 
-        return new System.Random(seed);
+        return new SplitMix64(seed);
+    }
+
+    // a roll from 0 up to 1 off the top 24 bits since thats all the precision a float has
+    private static float NextFloat(ref SplitMix64 random)
+    {
+        return unchecked((ulong) random.Next() >> 40) / (float) (1 << 24);
     }
 
     // damage lands brute and burn together so they fill and spill over the same limbs, heals come off each on its own
@@ -508,6 +591,16 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return total;
     }
 
+    private static ushort ZoneBit(RMCTargetZone zone)
+    {
+        return (ushort) (1 << (int) zone);
+    }
+
+    private static bool IsPresent(ushort present, RMCTargetZone zone)
+    {
+        return (present & ZoneBit(zone)) != 0;
+    }
+
     private static bool IsAtMax(Entity<RMCLimbHealthComponent> ent, RMCTargetZone zone)
     {
         var limb = ent.Comp.Limbs.GetValueOrDefault(zone);
@@ -585,51 +678,28 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     /// <summary>
     ///     whether the mob still has the body part for this limb, a missing part means a missing limb
     /// </summary>
-    public bool HasLimb(Entity<RMCLimbHealthComponent?, BodyComponent?> ent, RMCTargetZone zone)
+    public bool HasLimb(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone)
     {
-        if (!Resolve(ent, ref ent.Comp1, false) ||
-            !Resolve(ent, ref ent.Comp2, false))
-        {
+        if (!Resolve(ent, ref ent.Comp, false))
             return false;
-        }
 
         zone = zone.ToDamageZone();
-        if (!ent.Comp1.Definitions.ContainsKey(zone))
-            return false;
-
-        var (type, symmetry) = zone.ToBodyPart();
-        foreach (var part in _body.GetBodyChildrenOfType(ent, type, ent.Comp2))
-        {
-            if (part.Component.Symmetry == symmetry)
-                return true;
-        }
-
-        return false;
+        return ent.Comp.Definitions.ContainsKey(zone) && IsPresent(ent.Comp.PresentLimbs, zone);
     }
 
     /// <summary>
-    ///     every limb the mob still has
+    ///     every limb the mob still has in zone order
     /// </summary>
-    public void GetPresentLimbs(Entity<RMCLimbHealthComponent?, BodyComponent?> ent, List<RMCTargetZone> limbs)
+    public void GetPresentLimbs(Entity<RMCLimbHealthComponent?> ent, List<RMCTargetZone> limbs)
     {
         limbs.Clear();
-        if (!Resolve(ent, ref ent.Comp1, false) ||
-            !Resolve(ent, ref ent.Comp2, false))
-        {
+        if (!Resolve(ent, ref ent.Comp, false))
             return;
-        }
 
-        foreach (var part in _body.GetBodyChildren(ent, ent.Comp2))
+        foreach (var zone in Zones)
         {
-            if (part.Component.PartType.ToZone(part.Component.Symmetry) is not { } zone)
-                continue;
-
-            if (ent.Comp1.Definitions.ContainsKey(zone))
+            if (ent.Comp.Definitions.ContainsKey(zone) && IsPresent(ent.Comp.PresentLimbs, zone))
                 limbs.Add(zone);
-
-            // TODO RMC14 abdomen body part, the torso carries the abdomen until it gets its own part
-            if (zone == RMCTargetZone.Chest && ent.Comp1.Definitions.ContainsKey(RMCTargetZone.Abdomen))
-                limbs.Add(RMCTargetZone.Abdomen);
         }
     }
 }
