@@ -75,7 +75,8 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
             return;
 
         if (!_barrageQuery.TryComp(uid, out var barrageComp) ||
-            !_armedQuery.HasComp(uid) ||
+            !_armedQuery.TryComp(uid, out var armed) ||
+            !armed.Running ||
             _chargingQuery.HasComp(uid))
         {
             return;
@@ -104,7 +105,8 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not { } uid)
             return;
 
-        if (!_chargingQuery.TryComp(uid, out var charge))
+        if (!_chargingQuery.TryComp(uid, out var charge)
+            || !charge.Running)
             return;
 
         if (!_actionBlocker.CanConsciouslyPerformAction(uid))
@@ -220,6 +222,9 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         var query = EntityQueryEnumerator<XenoDespoilerChargingBarrageComponent>();
         while (query.MoveNext(out var uid, out var charge))
         {
+            if (!charge.Running)
+                continue;
+
             if (!_actionBlocker.CanConsciouslyPerformAction(uid))
             {
                 ResetBarrage(uid);
