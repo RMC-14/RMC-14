@@ -59,8 +59,10 @@ public sealed class XenoScreechSystem : EntitySystem
 
         args.Handled = true;
 
-        if (_net.IsServer)
-            _audio.PlayPvs(xeno.Comp.Sound, xeno);
+        if (_net.IsClient)
+            return;
+
+        _audio.PlayPvs(xeno.Comp.Sound, xeno);
 
         var session = CompOrNull<ActorComponent>(xeno)?.PlayerSession;
 
