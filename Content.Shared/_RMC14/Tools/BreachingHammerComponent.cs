@@ -1,6 +1,6 @@
 using Content.Shared.Construction.Prototypes;
-using Robust.Shared.Prototypes;
 using Content.Shared.Whitelist;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Tools;
 

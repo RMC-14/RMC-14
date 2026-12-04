@@ -1,23 +1,18 @@
-using Content.Server.Damage.Systems;
+using Content.Server.Administration.Logs;
 using Content.Server.Construction.Components;
+using Content.Server.Destructible;
 using Content.Shared._RMC14.Tools;
-using Content.Shared.Damage;
+using Content.Shared.Database;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
-using Content.Shared.Interaction.Events;
-using Content.Shared.Tag;
-using Robust.Shared.Prototypes;
-using Content.Server.Destructible;
 using Content.Shared.Popups;
-using Content.Server.Administration.Logs;
-using Content.Shared.Database;
 using Content.Shared.Whitelist;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._RMC14.Tools;
 
 public sealed class BreachingHammerSystem : EntitySystem
 {
-
     [Dependency] private readonly IAdminLogManager _adminLog = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
@@ -56,7 +51,6 @@ public sealed class BreachingHammerSystem : EntitySystem
 
         if (_doAfter.TryStartDoAfter(doAfter))
             _popup.PopupEntity(Loc.GetString(hammer.Comp.StartPopup, ("target", target)), target, args.User);
-
     }
 
     private void OnBreachingHammerDoAfter(Entity<BreachingHammerComponent> hammer, ref BreachingHammerDoAfterEvent args)
