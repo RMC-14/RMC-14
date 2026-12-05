@@ -42,8 +42,8 @@ public sealed class SolutionSpikerSystem : EntitySystem
         SolutionContainerManagerComponent? managerSource = null,
         SolutionContainerManagerComponent? managerTarget = null)
     {
-        if (!Resolve(source, ref spikableSource, ref managerSource, false)
-            || !Resolve(target, ref spikableTarget, ref managerTarget, false)
+        if (!Resolve(source, ref spikableSource, ref managerSource, false) /* RMC14
+            || !Resolve(target, ref spikableTarget, ref managerTarget, false) */
             || !_solution.TryGetRefillableSolution((target, spikableTarget, managerTarget), out var targetSoln, out var targetSolution)
             || !_solution.TryGetSolution((source, managerSource), spikableSource.SourceSolution, out _, out var sourceSolution))
         {
