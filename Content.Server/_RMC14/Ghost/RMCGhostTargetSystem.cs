@@ -56,8 +56,8 @@ public sealed class RMCGhostTargetSystem : EntitySystem
     private static readonly ProtoId<JobPrototype> XenoQueenJob = "CMXenoQueen";
     private static readonly ProtoId<JobPrototype> XenoKingJob = "RMCXenoKing";
     private static readonly SpriteSpecifier.Rsi SquadLeaderMapIcon = new(
-        new ResPath("/Textures/_RMC14/Interface/map_blips.rsi"),
-        "leader");
+        new ResPath("/Textures/_RMC14/Interface/job_icons/UNMC/marine.rsi"),
+        "hudsquad_leader");
 
     private static readonly LocId EmptyTitle = string.Empty;
     private static readonly LocId MarinesTitle = "rmc-ghost-target-window-group-marines";
