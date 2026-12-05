@@ -28,6 +28,7 @@ using Content.Shared.Chat;
 using Content.Shared.Damage.ForceSay;
 using Content.Shared.Decals;
 using Content.Shared.Input;
+using Content.Shared.Popups;
 using Content.Shared.Radio;
 using Content.Shared.Roles.RoleCodeword;
 using Robust.Client.GameObjects;
@@ -77,6 +78,7 @@ public sealed partial class ChatUIController : UIController
     // RMC14
     [UISystemDependency] private readonly PopupSystem? _popup = default!;
     [UISystemDependency] private readonly SharedRMCChatSystem? _rmcChat = default!;
+    [UISystemDependency] private readonly RMCGhostSystem? _rmcGhost = default!;
     // RMC14
 
     private static readonly ProtoId<ColorPalettePrototype> ChatNamePalette = "ChatNames";
@@ -951,10 +953,11 @@ public sealed partial class ChatUIController : UIController
             return;
         }
 
-        if (_rmcChat?.CanChat(_player.LocalSession, (ChatChannel) channel, out var popup) == false &&
+        if (_rmcGhost?.ShouldMutePostDeathChat((ChatChannel) channel) == true &&
             _player.LocalEntity is { } postDeathMutedEntity)
         {
-            _popup?.PopupClient(popup, postDeathMutedEntity, postDeathMutedEntity);
+            var warning = Loc.GetString("rmc-ghost-post-death-chat-send-blocked");
+            _popup?.PopupClient(warning, postDeathMutedEntity, postDeathMutedEntity, PopupType.LargeCaution);
             return;
         }
         // RMC14
@@ -1010,7 +1013,7 @@ public sealed partial class ChatUIController : UIController
             _ent.HasComponent<RMCDeadChatMutedComponent>(localEntity))
             return;
 
-        if (!_rmcChat?.CanChat(_player.LocalSession, msg.Channel, out _) != false)
+        if (_rmcGhost?.ShouldMutePostDeathChat(msg.Channel) != true)
             ProcessChatMessage(msg, !msg.HidePopup || msg.UseEmoteSpeechBubble);
         // RMC14
 
