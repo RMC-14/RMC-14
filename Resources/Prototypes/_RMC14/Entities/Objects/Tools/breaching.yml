@@ -15,13 +15,13 @@
     damage:
       types:
         Blunt: 25
+    soundHit:
+      collection: GenericHit
+    wideAnimationRotation: 90
   - type: IncreaseDamageOnWield
     damage:
       types:
         Blunt: 20
-    soundHit:
-      collection: GenericHit
-    wideAnimationRotation: 90
   - type: BreachingHammer
     userWhitelist:
       components:
