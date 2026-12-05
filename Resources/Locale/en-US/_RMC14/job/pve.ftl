@@ -20,7 +20,7 @@ rmc-job-greeting-pve-spp = You are a member of the 17th Vega Naval Infantry of t
 
 rmc-job-greeting-pve-rcm = You are a member of Whiskey Troop of the Royal Crown Marines (RCM)!
 
-    The Whiskey Troop of the HMS Pratchett are among the hardiest royal marines the Three Suns Empire has to offer, with it being among the longest-operating ships with minimal need to resupply. Theys stand ready for anything, ranging from humanitarian aid to delicate operations. They relentlessly march forward for the empire over which the sun never sets.
+    The Whiskey Troop of the HMS Pratchett are among the hardiest royal marines the Three Suns Empire has to offer, with it being among the longest-operating ships with minimal need to resupply. They stand ready for anything, ranging from humanitarian aid to delicate operations. They relentlessly march forward for the empire over which the sun never sets.
 
     If you are unsure what your role does, make sure to read the player guide.
 
