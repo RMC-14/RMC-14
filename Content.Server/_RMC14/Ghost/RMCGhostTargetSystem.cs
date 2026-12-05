@@ -1203,10 +1203,47 @@ public sealed class RMCGhostTargetSystem : EntitySystem
         var authorityLevel = GetMarineAuthorityLevel(target.Uid);
         if (!_squad.TryGetMemberSquad(target.Uid, out var squad))
         {
-            RMCGhostTargetSortKey? sortKey = authorityLevel is { } level
-                ? new RMCGhostTargetSortKey(level)
+            var jobId = CompOrNull<OriginalRoleComponent>(target.Uid)?.Job;
+            if (jobId == null && _jobs.MindTryGetJob(GetMindId(target.Uid), out var mindJob))
+                jobId = mindJob.ID;
+
+            DepartmentPrototype? department = null;
+            if (jobId is { } id &&
+                !_jobs.TryGetPrimaryDepartment(id, out department))
+            {
+                _jobs.TryGetDepartment(id, out department);
+            }
+
+            if (department == null)
+            {
+                RMCGhostTargetSortKey? sortKey = authorityLevel is { } level
+                    ? new RMCGhostTargetSortKey(level)
+                    : null;
+                AddMembership(target, RMCGhostTargetSectionKind.MarineOthers, sortKey);
+                return;
+            }
+
+            var departmentKey = new RMCGhostTargetSectionKey(
+                RMCGhostTargetSectionKind.Department,
+                department.ID);
+            if (!store.Sections.TryGetValue(departmentKey, out var departmentSection))
+            {
+                departmentSection = new RMCGhostTargetStoredSection(
+                    departmentKey,
+                    EmptyTitle,
+                    Loc.GetString(department.Name),
+                    department.Color,
+                    true,
+                    true);
+                var marines = GetSection(store, RMCGhostTargetSectionKind.Marines);
+                AddChildSection(marines, departmentSection);
+                store.Sections.Add(departmentKey, departmentSection);
+            }
+
+            RMCGhostTargetSortKey? departmentSortKey = authorityLevel is { } departmentAuthority
+                ? new RMCGhostTargetSortKey(departmentAuthority)
                 : null;
-            AddMembership(target, RMCGhostTargetSectionKind.MarineOthers, sortKey);
+            target.Memberships.Add(new RMCGhostTargetMembership(departmentKey, departmentSortKey));
             return;
         }
 
