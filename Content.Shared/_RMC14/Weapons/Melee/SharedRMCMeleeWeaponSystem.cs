@@ -295,6 +295,13 @@ public abstract partial class SharedRMCMeleeWeaponSystem : EntitySystem
         return true;
     }
 
+    public bool TryOverrideHit(EntityUid user, EntityUid target)
+    {
+        var ev = new RMCMeleeHitOverrideEvent(user);
+        RaiseLocalEvent(target, ref ev);
+        return ev.Handled;
+    }
+
     public float GetUserLightAttackRange(EntityUid user, EntityUid? target, MeleeWeaponComponent melee)
     {
         var ev = new RMCMeleeUserGetRangeEvent(target, melee.Range);

@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Commendations;
@@ -20,7 +21,6 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
-using System.Linq;
 
 namespace Content.Shared._RMC14.Xenonids.ManageHive;
 
@@ -38,7 +38,7 @@ public sealed partial class ManageHiveSystem : EntitySystem
     [Dependency] private ISharedPlaytimeManager _playtime = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private SharedXenoWatchSystem _xenoWatch = default!;
     [Dependency] private XenoEvolutionSystem _xenoEvolution = default!;
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;

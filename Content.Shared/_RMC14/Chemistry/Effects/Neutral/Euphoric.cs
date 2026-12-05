@@ -32,7 +32,7 @@ public sealed partial class Euphoric : RMCChemicalEffect
         if (ProbHundred(5 * potency))
         {
             var emote = IoCManager.Resolve<IRobustRandom>().Pick(Emotes);
-            var chat = System<SharedCMChatSystem>(args);
+            var chat = System<SharedRMCChatSystem>(args);
             chat.Emote(args.TargetEntity, emote);
         }
     }
@@ -44,7 +44,7 @@ public sealed partial class Euphoric : RMCChemicalEffect
             var knockOut = System<RMCSizeStunSystem>(args);
             knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(4), true);
 
-            var chat = System<SharedCMChatSystem>(args);
+            var chat = System<SharedRMCChatSystem>(args);
             chat.Emote(args.TargetEntity, "collapses!");
         }
     }

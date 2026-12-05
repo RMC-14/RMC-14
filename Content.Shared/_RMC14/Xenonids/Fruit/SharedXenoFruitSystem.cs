@@ -12,6 +12,7 @@ using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Actions;
+using Content.Shared.Actions.Components;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Coordinates.Helpers;
@@ -26,7 +27,6 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
-using Content.Shared.IdentityManagement;
 using Content.Shared.Maps;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -34,10 +34,12 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
+using Content.Shared.StatusEffect;
 using Content.Shared.Tag;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -80,11 +82,14 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
     [Dependency] private SharedXenoHiveSystem _hive = default!;
     [Dependency] private SharedAuraSystem _aura = default!;
     [Dependency] private IComponentFactory _componentFactory = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
 
     private static readonly ProtoId<DamageTypePrototype> FruitPlantDamageType = "Blunt";
 
     private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
+    private static readonly ProtoId<StatusEffectPrototype> StatusFruitHaste = "XenoFruitHaste";
+    private static readonly ProtoId<StatusEffectPrototype> StatusFruitSpeed = "XenoFruitSpeed";
 
     private EntityQuery<MobStateComponent> _mobStateQuery;
 
@@ -122,6 +127,7 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
         SubscribeLocalEvent<XenoFruitEffectSpeedComponent, ComponentShutdown>(OnXenoFruitEffectSpeedShutdown);
         SubscribeLocalEvent<XenoFruitEffectHasteComponent, MeleeHitEvent>(OnXenoFruitEffectHasteHit);
         SubscribeLocalEvent<XenoFruitEffectHasteComponent, ComponentShutdown>(OnXenoFruitEffectHasteShutdown);
+        SubscribeLocalEvent<XenoFruitEffectHasteComponent, EntInsertedIntoContainerMessage>(OnXenoFruitEffectHasteEntInsertedIntoContainer);
         // Fruit state updates
         SubscribeLocalEvent<XenoFruitComponent, AfterAutoHandleStateEvent>(OnXenoFruitAfterState);
         SubscribeLocalEvent<XenoFruitComponent, DestructionEventArgs>(OnXenoFruitDestruction);
@@ -960,10 +966,10 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
     // Movement speed
     private void ApplyFruitSpeed(Entity<XenoFruitSpeedComponent> fruit, EntityUid target)
     {
+        _status.TryAddStatusEffect<XenoFruitEffectSpeedComponent>(target, StatusFruitSpeed, fruit.Comp.Duration, true);
         // Add the speed effect component from the fruit to the xeno
         var comp = EnsureComp<XenoFruitEffectSpeedComponent>(target);
 
-        comp.Duration = fruit.Comp.Duration;
         comp.SpeedModifier = fruit.Comp.SpeedModifier;
 
         _movementSpeed.RefreshMovementSpeedModifiers(target);
@@ -1010,15 +1016,13 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
     // Cooldown reduction (spore fruit)
     public void ApplyFruitHaste(Entity<XenoFruitHasteComponent> fruit, EntityUid target)
     {
+        _status.TryAddStatusEffect<XenoFruitEffectHasteComponent>(target, StatusFruitHaste, fruit.Comp.Duration, true);
         var result = EnsureComp<XenoFruitEffectHasteComponent>(target, out var comp);
 
-        comp.Duration = fruit.Comp.Duration;
         comp.ReductionMax = fruit.Comp.ReductionMax;
         comp.ReductionPerSlash = fruit.Comp.ReductionPerSlash;
         // Only reset current reduction if user was not already under the effect
         comp.ReductionCurrent = result ? comp.ReductionCurrent : 0;
-        // Mark as null for Update() to refresh end time in case user was already under the effect
-        comp.EndAt = null;
     }
 
     /// <summary>
@@ -1064,6 +1068,7 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
             return;
 
         xeno.Comp.ReductionCurrent += xeno.Comp.ReductionPerSlash;
+        Dirty(xeno, xeno.Comp);
 
         SetReducedUseDelays(xeno.Owner, xeno.Comp.ReductionCurrent);
     }
@@ -1073,6 +1078,15 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
         _popup.PopupClient(Loc.GetString("rmc-xeno-fruit-effect-end"), xeno.Owner, xeno.Owner, PopupType.MediumCaution);
 
         SetReducedUseDelays(xeno.Owner, 0);
+    }
+
+    private void OnXenoFruitEffectHasteEntInsertedIntoContainer(Entity<XenoFruitEffectHasteComponent> xeno, ref EntInsertedIntoContainerMessage ev)
+    {
+        if (HasComp<ActionComponent>(ev.Entity))
+        {
+            var reduceEv = new ActionReducedUseDelayEvent(xeno.Comp.ReductionCurrent);
+            RaiseLocalEvent(ev.Entity, reduceEv);
+        }
     }
 
     #endregion
@@ -1184,31 +1198,6 @@ public sealed partial class SharedXenoFruitSystem : EntitySystem
 
             SetFruitState((uid, fruit), XenoFruitState.Grown);
             _aura.GiveAura(uid, fruit.OutlineColor, null);
-        }
-
-        // Handle fruit effects
-        // Speed
-        var speedQuery = EntityQueryEnumerator<XenoFruitEffectSpeedComponent>();
-        while (speedQuery.MoveNext(out var uid, out var effect))
-        {
-            effect.EndAt ??= time + effect.Duration;
-
-            if (time < effect.EndAt)
-                continue;
-
-            RemCompDeferred<XenoFruitEffectSpeedComponent>(uid);
-        }
-
-        // Haste (cooldown reduction)
-        var hasteQuery = EntityQueryEnumerator<XenoFruitEffectHasteComponent>();
-        while (hasteQuery.MoveNext(out var uid, out var effect))
-        {
-            effect.EndAt ??= time + effect.Duration;
-
-            if (time < effect.EndAt)
-                continue;
-
-            RemCompDeferred<XenoFruitEffectHasteComponent>(uid);
         }
 
         // Health regen

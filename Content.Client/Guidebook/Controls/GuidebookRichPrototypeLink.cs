@@ -1,4 +1,4 @@
-using Content.Client.Guidebook.RichText;
+using Content.Client.UserInterface.RichText;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
@@ -28,7 +28,7 @@ public sealed class GuidebookRichPrototypeLink : Control, IPrototypeLinkControl
 
         DefaultCursorShape = CursorShape.Hand;
 
-        _richTextLabel.SetMessage(_message, null, TextLinkTag.LinkColor);
+        _richTextLabel.SetMessage(_message, null, TextLinkTag.DefaultLinkColor);
     }
 
     public GuidebookRichPrototypeLink() : base()

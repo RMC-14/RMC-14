@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Linq;
-using Content.Client.Guidebook.RichText;
+using Content.Client.UserInterface.RichText;
 using Content.Client.UserInterface.ControlExtensions;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Controls.FancyTree;

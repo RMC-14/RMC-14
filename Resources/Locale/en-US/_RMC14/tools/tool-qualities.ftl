@@ -1,5 +1,5 @@
-tool-quality-fencecutting-name = Fence Cutting
-tool-quality-fencecutting-tool-name = Bayonet
+tool-quality-fencecutting-name = Cutting Fences
+tool-quality-fencecutting-tool-name = Fence Cutter
 
-tool-quality-doorprying-name = Door Prying
-tool-quality-doorprying-tool-name = Machete
+tool-quality-doorprying-name = Prying Doors
+tool-quality-doorprying-tool-name = Door Pry

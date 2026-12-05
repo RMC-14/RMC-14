@@ -7,7 +7,6 @@ using Content.Server.GameTicking;
 using Content.Server.Ghost.Components;
 using Content.Server.Mind;
 using Content.Server.Roles.Jobs;
-using Content.Server.Warps;
 using Content.Shared._RMC14.Ghost;
 using Content.Shared._RMC14.Mentor.ImaginaryFriend;
 using Content.Shared._RMC14.Xenonids;
@@ -34,7 +33,6 @@ using Content.Shared.Storage.Components;
 using Content.Shared.Tag;
 using Content.Shared.Warps;
 using Robust.Server.GameObjects;
-using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
@@ -76,7 +74,7 @@ namespace Content.Server.Ghost
         [Dependency] private RMCGhostAppearanceSystem _rmcGhostAppearance = default!;
 
         // RMC14
-        [Dependency] private CMGhostSystem _cmGhost = default!;
+        [Dependency] private RMCGhostSystem _rmcGhost = default!;
         // RMC14
 
         private EntityQuery<GhostComponent> _ghostQuery;
@@ -542,7 +540,7 @@ namespace Content.Server.Ghost
             SetCanReturnToBody((ghost, ghostComponent), canReturn);
 
             // RMC14
-            _cmGhost.SetPostDeathChatMute(ghost, (mind.Owner, mind.Comp), mind.Comp.OwnedEntity);
+            _rmcGhost.SetPostDeathChatMute(ghost, (mind.Owner, mind.Comp), mind.Comp.OwnedEntity);
             // RMC14
 
             if (canReturn)

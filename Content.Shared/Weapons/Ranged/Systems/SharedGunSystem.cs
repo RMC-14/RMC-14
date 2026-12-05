@@ -295,18 +295,6 @@ public abstract partial class SharedGunSystem : EntitySystem
         DirtyField(uid, gun, nameof(GunComponent.ShotCounter));
     }
 
-    // RMC14
-    public void EndBurst(EntityUid uid, GunComponent gun)
-    {
-        if (!gun.BurstActivated && gun.BurstShotsCount == 0)
-            return;
-
-        gun.BurstActivated = false;
-        gun.BurstShotsCount = 0;
-        DirtyField(uid, gun, nameof(GunComponent.BurstActivated));
-    }
-    // RMC14
-
     // RMC14 Needed to check if the attempted shot actually shot any projectiles.
     /// <summary>
     ///     Attempts to shoot at the target coordinates. Resets the shot counter after every shot.

@@ -392,7 +392,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             if ((fixture.Value.CollisionMask & (int) CollisionGroup.AirlockLayer) == 0)
                 return;
 
-            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask ^ (int) LeapCollisionGroup);
+            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~(int)LeapCollisionGroup);
         }
     }
 
@@ -410,7 +410,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (TryComp(ent, out FixturesComponent? fixtures))
         {
             var fixture = fixtures.Fixtures.First();
-            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~(int) ThrownCollisionGroup);
+            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~(int)LeapCollisionGroup);
         }
     }
 
@@ -447,6 +447,8 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     private void OnVictimInfectedMapInit(Entity<VictimInfectedComponent> victim, ref MapInitEvent args)
     {
         victim.Comp.BurstAt = _timing.CurTime + victim.Comp.BurstDelay;
+        var ev = new VictimInfectedChangedEvent(victim);
+        RaiseLocalEvent(ref ev);
     }
 
     private void OnVictimInfectedRemoved(Entity<VictimInfectedComponent> victim, ref ComponentRemove args)
@@ -456,6 +458,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             _status.TryRemoveStatusEffect(victim, "Unconscious");
         }
         _standing.Stand(victim);
+
+        var ev = new VictimInfectedChangedEvent(victim);
+        RaiseLocalEvent(ref ev);
     }
 
     private void OnVictimInfectedCancel<T>(Entity<VictimInfectedComponent> victim, ref T args) where T : CancellableEntityEventArgs
@@ -713,15 +718,18 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         var paraQuery = EntityQueryEnumerator<XenoParasiteComponent>();
         while (paraQuery.MoveNext(out var uid, out var para))
         {
-            if (para.FallOffAt < time && !para.FellOff && para.InfectedVictim != null)
+            if (para.FallOffAt < time && !para.FellOff && para.InfectedVictim is { } infectedVictim)
             {
-                var infectedVictim = para.InfectedVictim.Value;
+                // We first handle the parasite, as the host could have been deleted.
+                para.FellOff = true;
+                Dirty(uid, para);
+
+                // TODO RMC14 also do damage to the parasite
+                var spent = EnsureComp<ParasiteSpentComponent>(uid);
+                spent.InfectedHost = infectedVictim;
 
                 if (!TryComp(infectedVictim, out InfectableComponent? infectable))
                     continue;
-
-                para.FellOff = true;
-                Dirty(uid, para);
 
                 _inventory.TryUnequip(infectedVictim, "mask", true, true, true);
 
@@ -732,10 +740,6 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
 
                 if (TryComp<ActorComponent>(infectedVictim, out var victimActor))
                     victimComp.VictimUserId = victimActor.PlayerSession.UserId;
-
-                // TODO RMC14 also do damage to the parasite
-                var spent = EnsureComp<ParasiteSpentComponent>(uid);
-                spent.InfectedHost = infectedVictim;
 
                 infectable.BeingInfected = false;
                 Dirty(infectedVictim, infectable);

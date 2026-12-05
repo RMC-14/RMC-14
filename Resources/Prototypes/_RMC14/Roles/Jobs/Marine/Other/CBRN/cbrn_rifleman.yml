@@ -1,4 +1,4 @@
-﻿- type: job
+- type: job
   parent: CMJobBase
   id: RMCCBRNRifleman
   name: cm-job-name-rifleman
@@ -10,6 +10,7 @@
   icon: "CMJobIconEmpty"
   hasIcon: false
   joinNotifyCrew: false
+  access: [ CMAccessERT ]
   accessGroups:
   - ShipMasterAccess
   spawnMenuRoleName: CBRN Rifleman
@@ -43,7 +44,7 @@
       prefix: cm-job-prefix-rifleman
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
         state: private
   hidden: true
 
@@ -90,8 +91,8 @@
   storage:
     back:
     - RMCGeigerCounter
-    # RMC TODO: reagent scanner 
-    # RMC TODO: gas/atmos analyzer 
+    # RMC TODO: reagent scanner
+    # RMC TODO: gas/atmos analyzer
     - RMCSprayBottleSpaceCleaner
     - CMBodyBagFolded
     - CMBodyBagFolded

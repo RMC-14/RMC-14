@@ -63,7 +63,7 @@ public abstract partial class SharedNeurotoxinSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private AreaSystem _area = default!;
     [Dependency] private IPrototypeManager _proto = default!;

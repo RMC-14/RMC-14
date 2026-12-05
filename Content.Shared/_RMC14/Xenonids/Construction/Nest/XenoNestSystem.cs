@@ -5,7 +5,6 @@ using Content.Shared._RMC14.Ghost;
 using Content.Shared._RMC14.Inventory;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Medical.Unrevivable;
-using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Weeds;
@@ -59,7 +58,7 @@ public sealed partial class XenoNestSystem : EntitySystem
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private PullingSystem _pulling = default!;
-    [Dependency] private SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private IGameTiming _timing = default!;

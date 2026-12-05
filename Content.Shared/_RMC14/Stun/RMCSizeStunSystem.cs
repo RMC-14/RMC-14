@@ -71,6 +71,7 @@ public sealed partial class RMCSizeStunSystem : EntitySystem
         SubscribeLocalEvent<RMCUnconsciousComponent, ComponentShutdown>(OnUnconsciousEnd);
         SubscribeLocalEvent<RMCUnconsciousComponent, StatusEffectEndedEvent>(OnUnconsciousUpdate);
         SubscribeLocalEvent<RMCUnconsciousComponent, PointAttemptEvent>(OnUnconsciousPointAttempt);
+        SubscribeLocalEvent<RMCUnconsciousComponent, StandAttemptEvent>(OnUnconsciousStandAttempt);
 
         SubscribeLocalEvent<RMCKnockOutOnCollideComponent, ProjectileHitEvent>(OnKnockOutCollideProjectileHit);
         SubscribeLocalEvent<RMCKnockOutOnCollideComponent, ThrowDoHitEvent>(OnKnockOutCollideThrowHit);
@@ -367,6 +368,12 @@ public sealed partial class RMCSizeStunSystem : EntitySystem
             return;
 
         args.Cancel();
+    }
+
+    private void OnUnconsciousStandAttempt(Entity<RMCUnconsciousComponent> ent, ref StandAttemptEvent args)
+    {
+        if (ent.Comp.Running)
+            args.Cancel();
     }
 
     private void OnKnockOutCollideProjectileHit(Entity<RMCKnockOutOnCollideComponent> ent, ref ProjectileHitEvent args)

@@ -6,7 +6,6 @@ using Content.Shared._RMC14.Tracker;
 using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Hive;
-using Content.Shared._RMC14.Xenonids.HiveTeam;
 using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared._RMC14.Xenonids.Watch;
 using Content.Shared.Actions;
@@ -27,7 +26,7 @@ public sealed partial class HiveLeaderSystem : EntitySystem
     [Dependency] private SharedXenoHiveSystem _hive = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedXenoWatchSystem _xenoWatch = default!;
 

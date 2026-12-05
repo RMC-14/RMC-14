@@ -201,6 +201,9 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     public string? SelectedPlanetMapName => SelectedPlanetMap?.Proto.Name;
 
     [ViewVariables]
+    public string? SelectedPlanetMapId => SelectedPlanetMap?.Proto.ID;
+
+    [ViewVariables]
     public string? OperationName { get; private set; }
 
     public string? ActiveNightmareScenario { get; private set; }
@@ -241,6 +244,14 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
 
     private void InvalidateActiveRule() => _activeRule = null;
 
+    /// <summary>
+    /// Exposes the hijack phase to subsystems such as ERT request gating without leaking the whole rule component.
+    /// </summary>
+    public bool IsHijackActive()
+    {
+        return TryGetActiveRule()?.Hijack == true;
+    }
+
     public override void Initialize()
     {
         base.Initialize();
@@ -250,6 +261,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
 
         SubscribeLocalEvent<LoadingMapsEvent>(OnMapLoading);
         SubscribeLocalEvent<RulePlayerSpawningEvent>(OnRulePlayerSpawning);
+        SubscribeLocalEvent<RulePlayerJobsAssignedEvent>(OnRulePlayerJobsAssigned);
         SubscribeLocalEvent<PlayerSpawningEvent>(OnPlayerSpawning,
              before: [typeof(ArrivalsSystem), typeof(SpawnPointSystem)]);
         SubscribeLocalEvent<RoundEndMessageEvent>(OnRoundEndMessage);
@@ -266,7 +278,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         SubscribeLocalEvent<MarineComponent, ComponentRemove>(OnCompRemove);
 
         SubscribeLocalEvent<XenoComponent, MobStateChangedEvent>(OnMobStateChanged);
-        SubscribeLocalEvent<XenoComponent, ComponentRemove>(OnCompRemove);
+        SubscribeLocalEvent<XenoComponent, ComponentRemove>(OnXenoComponentRemoved);
 
         SubscribeLocalEvent<XenoEvolutionGranterComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<XenoComponent, ComponentInit>(OnXenoComponentInit);

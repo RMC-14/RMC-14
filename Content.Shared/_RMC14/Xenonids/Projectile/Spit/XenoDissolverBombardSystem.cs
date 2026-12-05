@@ -5,7 +5,6 @@ using Content.Shared._RMC14.Xenonids.Projectile.Spit.Dissolver;
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Robust.Shared.Utility;
-using static Content.Shared._RMC14.Dropship.Weapon.DropshipTerminalWeaponsComponent;
 
 namespace Content.Shared._RMC14.Xenonids.Projectile.Spit;
 
@@ -37,7 +36,7 @@ public sealed partial class XenoDissolverBombardSystem : EntitySystem
             return;
 
         //Can't use during windups
-        if (xeno.Comp.BombardDoafter != null || xeno.Comp.StoredAcid >= xeno.Comp.MaxStoredAcid)
+        if (_doafter.IsRunning(xeno.Comp.BombardDoafter) || xeno.Comp.StoredAcid >= xeno.Comp.MaxStoredAcid)
             return;
 
         if (!_rmcActions.TryUseAction(args))
@@ -58,7 +57,7 @@ public sealed partial class XenoDissolverBombardSystem : EntitySystem
 
         // Do retargeting if doafter is currently running
         // TODO RMC14 allow changing target on mouse drag
-        if (xeno.Comp.BombardDoafter != null)
+        if (_doafter.IsRunning(xeno.Comp.BombardDoafter))
         {
             xeno.Comp.TargetCoordinates = args.Target;
             xeno.Comp.TargetEnt = args.Entity;
@@ -85,9 +84,6 @@ public sealed partial class XenoDissolverBombardSystem : EntitySystem
 
     private void OnXenoDissolverBombardDoAfterEvent(Entity<XenoDissolverBombardComponent> xeno, ref XenoDissolverBombardDoAfterEvent args)
     {
-        xeno.Comp.BombardDoafter = null;
-        Dirty(xeno);
-
         if (args.Handled || args.Cancelled || xeno.Comp.TargetCoordinates == null)
             return;
 

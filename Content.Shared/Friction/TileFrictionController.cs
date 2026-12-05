@@ -79,7 +79,7 @@ namespace Content.Shared.Friction
                 // TODO: Make IsWeightless event-based; we already have grid traversals tracked so just raise events
                 if (body.BodyStatus == BodyStatus.InAir || _gravity.IsWeightless(uid, body, xform) || !xform.Coordinates.IsValid(EntityManager))
                 {
-                    if (_timing.IsFirstTimePredicted) // RMC14, added first time predicted check
+                    if (!IsClientSide(uid) || _timing.IsFirstTimePredicted) // RMC14, added client side only or first time predicted check
                         friction = xform.GridUid == null || !_gridQuery.HasComp(xform.GridUid) ? _offGridDamping : _airDamping;
                 }
                 else

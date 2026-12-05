@@ -3,6 +3,7 @@ using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Commendations;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Entrenching;
+using Content.Shared._RMC14.Hands;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Medical.Scanner;
 using Content.Shared._RMC14.Mentor.ImaginaryFriend;
@@ -85,6 +86,7 @@ public sealed partial class XenoSystem : EntitySystem
     [Dependency] private XenoRestSystem _rest = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
     [Dependency] private SharedRMCFlammableSystem _rmcFlammable = default!;
+    [Dependency] private RMCHandsSystem _rmcHands = default!;
     [Dependency] private RMCPlanetSystem _rmcPlanet = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
@@ -196,6 +198,9 @@ public sealed partial class XenoSystem : EntitySystem
 
         _eye.RefreshVisibilityMask(xeno.Owner);
         Dirty(xeno);
+
+        var ev = new XenoComponentChangedEvent(xeno);
+        RaiseLocalEvent(ref ev);
     }
 
     private void OnXenoGetAdditionalAccess(Entity<XenoComponent> xeno, ref GetAccessTagsEvent args)
@@ -300,7 +305,7 @@ public sealed partial class XenoSystem : EntitySystem
         if ((_xenoFriendlyQuery.HasComp(target) && _hive.FromSameHive(xeno.Owner, target)) ||
             _mobState.IsDead(target))
         {
-            if (!args.Disarm)
+            if (!args.Disarm && !_rmcHands.CanDropHeldOnDeadAttacked(target, xeno))
                 args.Cancel();
 
             return;

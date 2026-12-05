@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.CCVar; //RMC14
 using System.Linq;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Body.Components;
@@ -26,6 +27,8 @@ using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration; //RMC14
+using Robust.Shared.Player; //RMC14
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Nutrition.EntitySystems;
@@ -38,6 +41,7 @@ public sealed partial class FoodSystem : EntitySystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private FlavorProfileSystem _flavorProfile = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private INetConfigurationManager _netConfig = default!; //RMC14
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private OpenableSystem _openable = default!;
@@ -298,7 +302,9 @@ public sealed partial class FoodSystem : EntitySystem
             _utensil.TryBreak(utensil, args.User);
         }
 
-        args.Repeat = !forceFeed;
+        //RMC14
+        args.Repeat = !forceFeed &&
+        (TryComp<ActorComponent>(args.User, out var actor) ? _netConfig.GetClientCVar(actor.PlayerSession.Channel, RMCCVars.RMCRepeatingFoodDoAfter) : true);
 
         if (TryComp<StackComponent>(entity, out var stack))
         {

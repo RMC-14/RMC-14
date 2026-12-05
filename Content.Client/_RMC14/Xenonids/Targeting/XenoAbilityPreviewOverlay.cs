@@ -42,6 +42,9 @@ using Content.Shared._RMC14.Xenonids.Tail_Lash;
 using Content.Shared._RMC14.Xenonids.Flurry;
 using System.Linq;
 using System.Numerics;
+using Content.Shared._RMC14.Xenonids.Leap;
+using Content.Shared._RMC14.Xenonids.Headbutt;
+using Content.Shared._RMC14.Xenonids.Charge;
 
 namespace Content.Client._RMC14.Xenonids.Targeting;
 
@@ -65,6 +68,9 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private static readonly Color FlurryOutlineColor = new Color(1f, 0f, 0f);
     private static readonly Color TunnelAllowedFillColor = Color.Green.WithAlpha(0.25f);
     private static readonly Color TunnelAllowedOutlineColor = Color.Green.WithAlpha(0.5f);
+    private static readonly Color LeapOutlineColor = new Color(1f, 0.5f, 0f);
+    private static readonly Color ChargeOutlineColor = new Color(0.18f, 0.42f, 1f);
+    private static readonly Color HeadbuttOutlineColor = new Color(0.18f, 0.75f, 1f);
 
     private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
@@ -109,6 +115,8 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly EntityQuery<XenoHighGallopComponent> _highGallopQ;
     private readonly EntityQuery<XenoTailLashComponent> _tailLashQ;
     private readonly EntityQuery<XenoFlurryComponent> _flurryQ;
+    private readonly EntityQuery<XenoLeapComponent> _leapQ;
+    private readonly EntityQuery<XenoChargeComponent> _chargeQ;
     private readonly EntityQuery<TransformComponent> _xformQ;
 
     private Box2Rotated? _lastWorldBounds;
@@ -152,6 +160,8 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _highGallopQ = ents.GetEntityQuery<XenoHighGallopComponent>();
         _tailLashQ = ents.GetEntityQuery<XenoTailLashComponent>();
         _flurryQ = ents.GetEntityQuery<XenoFlurryComponent>();
+        _leapQ = ents.GetEntityQuery<XenoLeapComponent>();
+        _chargeQ = ents.GetEntityQuery<XenoChargeComponent>();
         _xformQ = ents.GetEntityQuery<TransformComponent>();
     }
 
@@ -175,7 +185,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             args.Space == OverlaySpace.WorldSpace)
         {
             burrowRange = GetBurrowRange(player.Value, burrow, actionController.SelectingTargetFor);
-            DrawBurrowRange(args, originMap, burrowRange.Value);
+            DrawBurrowRange(args, originMap, xform.Coordinates, burrowRange.Value);
         }
 
         if (actionController.SelectingTargetFor is not { } action)
@@ -277,6 +287,18 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
                 if (!_flurryQ.TryComp(player.Value, out var flurry))
                     return;
                 DrawFlurry(args, player.Value, xform, originMap, mousePos, flurry);
+                break;
+
+            case XenoChargeActionEvent chargeEvent:
+                if (!_chargeQ.TryComp(player.Value, out var charge))
+                    return;
+                DrawCharge(args, player.Value, xform, originMap, mousePos, charge);
+                break;
+
+            case XenoLeapActionEvent leapEvent:
+                if (!_leapQ.TryComp(player.Value, out var leap))
+                    return;
+                DrawLeap(args, player.Value, xform, originMap, mousePos, leap);
                 break;
 
             case XenoDigTunnelActionEvent tunnelEvent:
@@ -551,13 +573,16 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private void DrawBurrowRange(
         in OverlayDrawArgs args,
         MapCoordinates originMap,
+        EntityCoordinates position,
         float range)
     {
         if (range <= 0f)
             return;
 
         var color = BurrowOutlineColor.WithAlpha(OutlineAlpha);
-        DrawTileRange(args, originMap, range, color);
+        if (!_mapSystem.TryFindGridAt(originMap, out _, out _))
+            return;
+        DrawBorderFromCircleRadius(args, position.Position, range, color);
     }
 
     private void DrawTileRange(
@@ -602,7 +627,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             mousePos = originMap.Offset(direction.Normalized() * range);
 
         var color = BurrowOutlineColor.WithAlpha(OutlineAlpha);
-        DrawLandingSquare(args, mousePos, color);
+        DrawLandingCircle(args, mousePos, 0.5f, color);
     }
 
     private static bool IsBurrowed(XenoBurrowComponent burrow)
@@ -714,6 +739,31 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         DrawBorderFromBox2Rotated(args, rot, color);
     }
 
+    private void DrawLeap(
+        in OverlayDrawArgs args,
+        EntityUid player,
+        TransformComponent xform,
+        MapCoordinates originMap,
+        MapCoordinates mousePos,
+        XenoLeapComponent leap)
+    {
+        var color = LeapOutlineColor.WithAlpha(OutlineAlpha);
+        var range = leap.Range;
+        DrawBorderFromCircleRadius(args, xform.Coordinates.Position, range.Float(), color);
+    }
+
+    private void DrawCharge(
+        in OverlayDrawArgs args,
+        EntityUid player,
+        TransformComponent xform,
+        MapCoordinates originMap,
+        MapCoordinates mousePos,
+        XenoChargeComponent charge)
+    {
+        var color = ChargeOutlineColor.WithAlpha(OutlineAlpha);
+        DrawBorderFromCircleRadius(args, xform.Coordinates.Position, charge.Range, color);
+    }
+
     private void DrawLinePreview(
         in OverlayDrawArgs args,
         EntityUid player,
@@ -763,6 +813,22 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         }
     }
 
+    private void DrawBorderFromCircleRadius(in OverlayDrawArgs args, Vector2 center, float radius, Color color, int points = 32)
+    {
+        var vertices = new HashSet<Vector2>();
+        Angle drawAngle = 0;
+        Vector2 rotateVector = Vector2.UnitY * radius;
+
+        for (int i = 0; i < points; i++)
+        {
+            vertices.Add(center + drawAngle.RotateVec(rotateVector));
+            drawAngle += (Math.PI * 2) / points;
+        }
+
+        DrawPolygonBorder(args.WorldHandle, vertices, color);
+
+    }
+
     private void DrawBorderFromBox2Rotated(in OverlayDrawArgs args, Box2Rotated box, Color color)
     {
         var vertices = new HashSet<Vector2>
@@ -774,6 +840,11 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         };
 
         DrawPolygonBorder(args.WorldHandle, vertices, color);
+    }
+
+    private void DrawLandingCircle(in OverlayDrawArgs args, MapCoordinates target, float radius, Color color)
+    {
+        DrawBorderFromCircleRadius(args, target.Position, radius, color);
     }
 
     private void DrawLandingSquare(in OverlayDrawArgs args, MapCoordinates target, Color color)

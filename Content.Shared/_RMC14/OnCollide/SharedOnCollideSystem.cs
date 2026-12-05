@@ -68,7 +68,7 @@ public abstract partial class SharedOnCollideSystem : EntitySystem
         CleanupChain(chain, ent.Owner);
     }
 
-    private void OnCollide(Entity<DamageOnCollideComponent> ent, EntityUid other)
+    private void OnCollide(Entity<DamageOnCollideComponent> ent, EntityUid other, bool firstHit = false)
     {
         if (ent.Comp.Disabled)
             return;
@@ -105,7 +105,9 @@ public abstract partial class SharedOnCollideSystem : EntitySystem
         var didEmote = false;
         if (ent.Comp.Chain == null || AddToChain(ent.Comp.Chain.Value, other))
         {
-            var damage = ent.Comp.Damage;
+            var damage = firstHit && ent.Comp.InitialHitDamageBonus != null ?
+                ent.Comp.Damage + ent.Comp.InitialHitDamageBonus :
+                ent.Comp.Damage;
             if (bonusDamage && ent.Comp.AcidComboDamage != null)
                 damage += ent.Comp.AcidComboDamage;
 
@@ -240,7 +242,7 @@ public abstract partial class SharedOnCollideSystem : EntitySystem
             {
                 foreach (var contact in _physics.GetEntitiesIntersectingBody(entity, (int) entity.Comp.Collision))
                 {
-                    OnCollide(entity, contact);
+                    OnCollide(entity, contact, true);
                 }
             }
         }

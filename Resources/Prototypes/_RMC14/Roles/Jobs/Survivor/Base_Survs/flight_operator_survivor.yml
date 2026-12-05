@@ -66,6 +66,8 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorFlightOperator
+  - type: EquipEntityPreset
+    preset: RMCGearSurvivorPresetFlightOperator
 
 - type: entity
   parent: [RMCSurvivorPresetCivilianRareItem, RMCSurvivorPresetCivilian]

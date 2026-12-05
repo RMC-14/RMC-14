@@ -39,7 +39,6 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
-using Robust.Shared.GameObjects.Components.Localization;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
@@ -48,7 +47,6 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Replays;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
-
 
 namespace Content.Client.UserInterface.Systems.Chat;
 
@@ -77,13 +75,14 @@ public sealed partial class ChatUIController : UIController
     [UISystemDependency] private readonly RoleCodewordSystem? _roleCodewordSystem = default!;
 
     // RMC14
-    [UISystemDependency] private readonly CMGhostSystem? _cmGhost = default;
     [UISystemDependency] private readonly PopupSystem? _popup = default!;
+    [UISystemDependency] private readonly SharedRMCChatSystem? _rmcChat = default!;
     // RMC14
 
     private static readonly ProtoId<ColorPalettePrototype> ChatNamePalette = "ChatNames";
     private string[] _chatNameColors = default!;
     private bool _chatNameColorsEnabled;
+    public bool ChatNameColorsEnabled => _chatNameColorsEnabled;
 
     private ISawmill _sawmill = default!;
 
@@ -520,6 +519,7 @@ public sealed partial class ChatUIController : UIController
         UpdateChannelPermissions();
 
         UpdateAutoFillHighlights();
+        UpdateLinkLabels();
     }
 
     private void AddSpeechBubble(ChatMessage msg, SpeechBubble.SpeechType speechType)
@@ -951,11 +951,10 @@ public sealed partial class ChatUIController : UIController
             return;
         }
 
-        if (_cmGhost?.ShouldMutePostDeathChat((ChatChannel) channel) == true &&
+        if (_rmcChat?.CanChat(_player.LocalSession, (ChatChannel) channel, out var popup) == false &&
             _player.LocalEntity is { } postDeathMutedEntity)
         {
-            var warning = Loc.GetString("rmc-ghost-post-death-chat-send-blocked");
-            _popup?.PopupClient(warning, postDeathMutedEntity, postDeathMutedEntity);
+            _popup?.PopupClient(popup, postDeathMutedEntity, postDeathMutedEntity);
             return;
         }
         // RMC14
@@ -1011,7 +1010,7 @@ public sealed partial class ChatUIController : UIController
             _ent.HasComponent<RMCDeadChatMutedComponent>(localEntity))
             return;
 
-        if (_cmGhost?.ShouldMutePostDeathChat(msg.Channel) != true)
+        if (!_rmcChat?.CanChat(_player.LocalSession, msg.Channel, out _) != false)
             ProcessChatMessage(msg, !msg.HidePopup || msg.UseEmoteSpeechBubble);
         // RMC14
 
@@ -1030,6 +1029,7 @@ public sealed partial class ChatUIController : UIController
             {
                 msg.Message = msg.Message.Replace($"[color={color}]", $"[color={colorblindColor}]");
                 msg.WrappedMessage = msg.WrappedMessage.Replace($"[color={color}]", $"[color={colorblindColor}]");
+                msg.WrappedMessage = msg.WrappedMessage.Replace($"color=\"{color}\"", $"color=\"{colorblindColor}\""); // RMC14
             }
         }
 
@@ -1043,8 +1043,8 @@ public sealed partial class ChatUIController : UIController
             if (_ent.GetComponentOrNull<ActorComponent>(_ent.GetEntity(msg.SenderEntity)) != null)
             {
                 // RMC14: color changes depending on the squad it is in, otherwise the default color is used.
-                string? squadColor = _ent.System<SharedCMChatSystem>().ColorizeSpeakerNameBySquadOrNull(msg);
-                msg.WrappedMessage = squadColor != null ? squadColor : SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", GetNameColor(SharedChatSystem.GetStringInsideTag(msg, "Name")));
+                var squadColor = _ent.System<SharedRMCChatSystem>().ColorizeSpeakerNameBySquadOrNull(msg);
+                msg.WrappedMessage = squadColor ?? SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", GetNameColor(SharedChatSystem.GetStringInsideTag(msg, "Name")));
             }
         }
 
@@ -1238,6 +1238,14 @@ public sealed partial class ChatUIController : UIController
         foreach (var chat in _chats)
         {
             chat.Repopulate();
+        }
+    }
+
+    private void UpdateLinkLabels()
+    {
+        foreach (var chat in _chats)
+        {
+            chat.UpdateTextLinkLabelProperties(_chatSys);
         }
     }
 

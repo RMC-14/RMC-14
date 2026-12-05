@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: CMBaseStructure
   abstract: true
   id: CMComputerDropship
@@ -29,6 +29,7 @@
   - type: Sprite
     state: console
   - type: DropshipNavigationComputer
+    deniedLandingTags: ["ert"]
   - type: ActivatableUI
     key: enum.DropshipNavigationUiKey.Key
   - type: AccessReader
@@ -50,10 +51,73 @@
   - type: Sprite
     state: syndishuttle
   - type: DropshipNavigationComputer
+    deniedLandingTags: []
     hijackable: false
+    requiresRestrictedDestination: true
+    shuttleDockingClass: Standard
+    dockingBounds: "-3.5,-7,3.5,6"
+    navigationWindowTitle: ERT Flight Computer
+    showFlyByDestination: false
+    showPrimaryDestinationLabel: false
+    showIndividualDoorControls: false
+    showLaunchAlarmControls: false
+    showRemoteControlControls: false
+  - type: AccessReader
+    access: [["CMAccessERT"]]
+  - type: UserInterface
+    interfaces:
+      enum.DropshipNavigationUiKey.Key:
+        type: DropshipNavigationBui
+      enum.DropshipHijackerUiKey.Key:
+        type: DropshipHijackerBui
 
 - type: entity
-  parent: CMComputerDropshipNavigation
+  parent: CMComputerDropshipNavigationERT
+  id: CMComputerDropshipNavigationERTCommAlt
+  suffix: Standard, Comm Alt
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/computer.rsi
+    state: comm_alt
+
+- type: entity
+  parent: CMComputerDropshipNavigationERT
+  id: CMComputerDropshipNavigationERTSmall
+  suffix: Small
+  components:
+  - type: DropshipNavigationComputer
+    shuttleDockingClass: Small
+    dockingBounds: "-3,-5,3,4"
+
+- type: entity
+  parent: CMComputerDropshipNavigationERTSmall
+  id: CMComputerDropshipNavigationERTSmallCommAlt
+  suffix: Small, Comm Alt
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/computer.rsi
+    state: comm_alt
+
+- type: entity
+  parent: CMComputerDropshipNavigationERT
+  id: CMComputerDropshipNavigationERTBig
+  suffix: Big
+  components:
+  - type: DropshipNavigationComputer
+    shuttleDockingClass: Big
+    dockingBounds: "-5.5,-10,5.5,8"
+
+- type: entity
+  parent: CMComputerDropshipNavigationERTBig
+  id: CMComputerDropshipNavigationERTBigCommAlt
+  suffix: Big, Comm Alt
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/computer.rsi
+    state: comm_alt
+
+- type: entity
+  parent: CMComputerDropshipNavigationERT
   id: CMComputerDropshipNavigationERTTSE
   name: transport shuttle
   description: A transport shuttle flight computer.
@@ -67,13 +131,27 @@
     anchored: false
 
 - type: entity
-  parent: CMComputerDropshipNavigation
+  parent: CMComputerDropshipNavigationERT
   id: CMComputerDropshipNavigationERTCLF
   name: transport shuttle
   description: A transport shuttle flight computer.
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Dropships/clf.rsi
+    state: 93
+  - type: DropshipNavigationComputer
+    hijackable: false
+  - type: Transform
+    anchored: false
+
+- type: entity
+  parent: CMComputerDropshipNavigationERT
+  id: CMComputerDropshipNavigationERTWEYA
+  name: transport shuttle
+  description: A transport shuttle flight computer.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Dropships/weya.rsi
     state: 93
   - type: DropshipNavigationComputer
     hijackable: false
@@ -167,6 +245,9 @@
         type: DropshipWeaponsBui
   - type: DropshipTerminalWeapons
   - type: TacticalMapComputer
+    allSquads: false
+    uiKeys:
+    - enum.DropshipTerminalWeaponsUi.Key
   - type: RequiresSkill
     skills:
       RMCSkillPilot: 1
@@ -207,6 +288,7 @@
   - type: WallMount
     arc: 360
   - type: DropshipNavigationComputer
+    deniedLandingTags: ["ert"]
   - type: ActivatableUI
     key: enum.DropshipNavigationUiKey.Key
   - type: AccessReader
@@ -274,6 +356,9 @@
         type: DropshipWeaponsBui
   - type: DropshipTerminalWeapons
   - type: TacticalMapComputer
+    allSquads: false
+    uiKeys:
+    - enum.DropshipTerminalWeaponsUi.Key
 
 - type: entity
   parent: MarkerBase
@@ -289,6 +374,20 @@
   - type: DropshipDestination
   - type: FTLSmashImmune
   - type: NoFTL
+  - type: CrashLandingBlocked
+
+- type: entity
+  parent: CMDropshipDestination
+  id: RMCDropshipDestinationERTDebug
+  name: dropship ERT destination
+  description: Defines a location for ERT to land.
+  suffix: Debug, ERT
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: DropshipDestination
+    landingClasses: [ Internal, ExternalSide ]
+    landingTags: [ mainship, ert, internal, external_side ]
 
 - type: entity
   parent: CMDropshipDestination
@@ -305,6 +404,78 @@
   components:
   - type: DropshipDestination
     spawn: "/Maps/_RMC14/normandy.yml" # The actual Dropship files are private. These are debug versions to ensure tests pass.
+
+- type: entity
+  parent: CMDropshipDestination
+  id: RMCRestrictedShuttleDestination
+  abstract: true
+  name: restricted shuttle destination
+  description: Defines a valid landing location for restricted shuttle routing.
+  components:
+  - type: Transform
+    anchored: true
+    noRot: false
+  - type: Rotatable
+
+- type: entity
+  parent: RMCRestrictedShuttleDestination
+  id: RMCRestrictedShuttleDestinationInternal
+  suffix: Shuttle, Internal
+  components:
+  - type: DropshipDestination
+    dockBounds: "-4,-8.5,4,7"
+    reserved: true
+    landingClasses: [ Internal ]
+    landingTags: [ mainship, ert, internal ]
+
+- type: entity
+  parent: RMCRestrictedShuttleDestinationInternal
+  id: RMCERTShuttleReturnDestination
+  name: Base
+  suffix: ERT, Return, Internal
+  components:
+  - type: DropshipDestination
+    dockBounds: "-4,-8.5,4,8.5"
+
+- type: entity
+  parent: RMCRestrictedShuttleDestinationExternalSide
+  id: RMCERTShuttleReturnDestinationSmall
+  name: Base
+  suffix: ERT, Return, External Side
+
+- type: entity
+  parent: RMCRestrictedShuttleDestinationExternalHangar
+  id: RMCERTShuttleReturnDestinationBig
+  name: Base
+  suffix: ERT, Return, External Hangar
+
+- type: entity
+  parent: RMCRestrictedShuttleDestination
+  id: RMCRestrictedShuttleDestinationExternalSide
+  suffix: Shuttle, External Side
+  components:
+  - type: DropshipDestination
+    dockBounds: "-5,-9.5,5,7.5"
+    reserved: true
+    landingClasses: [ ExternalSide ]
+    landingTags: [ mainship, ert, external_side ]
+  - type: RMCDockingPortAirlockControl
+    airlockTags: [ RMCShuttleAirlockExternalSide ]
+    searchRadius: 5
+
+- type: entity
+  parent: RMCRestrictedShuttleDestination
+  id: RMCRestrictedShuttleDestinationExternalHangar
+  suffix: Shuttle, External Hangar
+  components:
+  - type: DropshipDestination
+    dockBounds: "-6,-10.5,6,8.5"
+    reserved: true
+    landingClasses: [ ExternalHangar ]
+    landingTags: [ mainship, ert, external_hangar ]
+  - type: RMCDockingPortAirlockControl
+    airlockTags: [ RMCShuttleAirlockExternalHangar ]
+    searchRadius: 8
 
 - type: entity
   parent: MarkerBase

@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client._RMC14.Movement;
 using Content.Client._RMC14.Weapons.Melee;
+using Content.Client.Actions;
 using Content.Client.Gameplay;
 using Content.Shared._RMC14.Input;
 using Content.Shared._RMC14.Tackle;
@@ -22,6 +23,7 @@ using Robust.Client.State;
 using Robust.Shared.Configuration;
 using Robust.Shared.Input;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 
 namespace Content.Client.Weapons.Melee;
@@ -53,6 +55,8 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         _xformQuery = GetEntityQuery<TransformComponent>();
         SubscribeNetworkEvent<MeleeLungeEvent>(OnMeleeLunge);
         UpdatesOutsidePrediction = true;
+        UpdatesAfter.Add(typeof(ActionsSystem)); // RMC14
+        UpdatesBefore.Add(typeof(SharedPhysicsSystem)); // RMC14
     }
 
     public override void FrameUpdate(float frameTime)
