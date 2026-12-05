@@ -28,10 +28,10 @@ namespace Content.Client.UserInterface.RichText;
 [UsedImplicitly]
 public sealed partial class TextLinkTag : IMarkupTagHandler
 {
-    [Dependency] private readonly IEntityManager _entity = default!;
-    [Dependency] private readonly IUserInterfaceManager _ui = default!;
-    [Dependency] private readonly IResourceCache _cache = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
+    [Dependency] private IResourceCache _cache = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     public string Name => "textlink";
     public static Color DefaultLinkColor => Color.CornflowerBlue;
@@ -122,7 +122,7 @@ public sealed partial class TextLinkTag : IMarkupTagHandler
             return null;
         }
 
-        return Color.TryFromHex(colorStr);
+        return Color.TryFromHex(colorStr, out var color) ? color : null;
     }
 }
 

@@ -38,7 +38,7 @@ public sealed partial class JobPrototype : IInheritingPrototype, ICMSpecific
     public bool OverwatchShowName;
 
     [DataField]
-    public readonly LocId? OverwatchRoleName;
+    public LocId? OverwatchRoleName { get; private set; }
 
     /// <summary>
     /// Should this job have rank preferences appear in the preferences menu?

@@ -17,7 +17,7 @@ public enum TacticalMapBlipFlags : byte
 
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct TacticalMapBlip(
+public readonly partial record struct TacticalMapBlip(
     Vector2i Indices,
     SpriteSpecifier.Rsi Icon,
     SpriteSpecifier.Rsi? Background,

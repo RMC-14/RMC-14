@@ -28,8 +28,8 @@ public sealed partial class ExplosionResistanceComponent : Component
     ///     Replacements for <see cref="DamageCoefficient"/> specific to an explosion type.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
-    [DataField("damageCoefficientOverrides", customTypeSerializer: typeof(PrototypeIdDictionarySerializer<float, ExplosionPrototype>))]
-    public Dictionary<string, float> DamageCoefficientOverrides = new();
+    [DataField("damageCoefficientOverrides")]
+    public Dictionary<ProtoId<ExplosionPrototype>, float> DamageCoefficientOverrides = new();
     // RMC14
 
     /// <summary>

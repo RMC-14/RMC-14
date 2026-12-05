@@ -73,7 +73,7 @@ public sealed partial class ChatSystem : SharedChatSystem
 
     // RMC14
     [Dependency] private LanguageSystem _language = default!;
-    [Dependency] private CMChatSystem.RMCChatSystem _rmcChat = default!;
+    [Dependency] private RMCChatSystem _rmcChat = default!;
     [Dependency] private RMCEmoteSystem _rmcEmote = default!;
     // RMC14
 

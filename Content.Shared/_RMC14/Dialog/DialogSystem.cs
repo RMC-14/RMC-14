@@ -173,11 +173,11 @@ public sealed partial class DialogSystem : EntitySystem
             dialog.Comp.EventTarget,
             DialogUiKey.Key,
             message);
-        RaiseLocalEvent(attempt);
+        RaiseLocalEvent(ref attempt);
         if (attempt.Cancelled)
             return false;
 
-        RaiseLocalEvent(dialog.Comp.EventTarget, attempt);
+        RaiseLocalEvent(dialog.Comp.EventTarget, ref attempt);
         return !attempt.Cancelled;
     }
 

@@ -6,7 +6,7 @@ using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
 public sealed partial class XenoDespoilerAcidBarrageProjectileComponent : Component
 {
     [DataField, AutoNetworkedField]
