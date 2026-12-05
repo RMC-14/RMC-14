@@ -323,9 +323,6 @@ public sealed class XenoHiveSystem : SharedXenoHiveSystem
         catch (Exception e)
         {
             Log.Error($"Error processing {nameof(InvincibleHiveStructureComponent)}:\n{e}");
-
-            // Clear on exceptions so we aren't stuck processing the same broken entity
-            _invincibles.Clear();
         }
     }
 
