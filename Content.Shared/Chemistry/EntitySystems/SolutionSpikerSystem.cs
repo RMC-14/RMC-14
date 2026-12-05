@@ -1,7 +1,7 @@
-using Content.Shared.Popups;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Interaction;
+using Content.Shared.Popups;
 
 namespace Content.Shared.Chemistry.EntitySystems;
 
@@ -45,7 +45,7 @@ public sealed class SolutionSpikerSystem : EntitySystem
         if (!Resolve(source, ref spikableSource, ref managerSource, false) /* RMC14
             || !Resolve(target, ref spikableTarget, ref managerTarget, false) */
             || !_solution.TryGetRefillableSolution((target, spikableTarget, managerTarget), out var targetSoln, out var targetSolution)
-            || !_solution.TryGetSolution((source, managerSource), spikableSource.SourceSolution, out _, out var sourceSolution))
+            || !_solution.TryGetSolution((source, managerSource), spikableSource.SourceSolution, out var sourceSolutionEnt, out var sourceSolution)) // RMC14
         {
             return false;
         }
@@ -62,8 +62,9 @@ public sealed class SolutionSpikerSystem : EntitySystem
         _popup.PopupClient(Loc.GetString(spikableSource.Popup, ("spiked-entity", target), ("spike-entity", source)), user, user);
         sourceSolution.RemoveAllSolution();
         if (spikableSource.Delete)
-            QueueDel(source);
+            PredictedQueueDel(source); // RMC14
 
+        Dirty(sourceSolutionEnt.Value); // RMC14
         return true;
     }
 }
