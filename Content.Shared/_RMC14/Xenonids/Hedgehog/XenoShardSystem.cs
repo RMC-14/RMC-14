@@ -75,7 +75,7 @@ public sealed class XenoShardSystem : EntitySystem
 
     private void OnShardHitBy(Entity<XenoShardComponent> ent, ref DamageChangedEvent args)
     {
-        if (args.Damageable.Damage == null || args.Damageable.Damage.GetTotal() <= FixedPoint2.Zero)
+        if (!args.DamageIncreased || _timing.ApplyingState)
             return;
 
         if (!HasComp<ProjectileComponent>(args.Tool))
