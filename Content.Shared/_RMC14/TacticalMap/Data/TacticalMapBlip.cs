@@ -27,7 +27,9 @@ public readonly record struct TacticalMapBlip(
     TimeSpan UnrevivableEnd,
     float Opacity = 1f,
     string? Name = null,
-    string? Role = null)
+    string? Role = null,
+    TacticalMapTileFlags RoofBlocked = TacticalMapTileFlags.None,
+    float RoofRange = 0f)
 {
     public const int DefibStages = 5;
 

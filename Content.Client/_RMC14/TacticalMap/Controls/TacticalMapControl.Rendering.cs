@@ -625,7 +625,7 @@ public sealed partial class TacticalMapControl
         for (var i = 0; i < _blips.Count; i++)
         {
             var view = _blips[i];
-            if (IsStructureBlip(view.Blip, out _))
+            if (IsStructureBlip(view.Blip))
                 continue;
 
             // DrawSelf handles it when we have our own position, otherwise ping the feed copy
