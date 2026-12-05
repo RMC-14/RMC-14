@@ -44,3 +44,6 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 15000
+  - type: RMCSurgeryTool
+  - type: RMCSurgeryToolBoneSaw
+    quality: RMCSurgeryToolQualityBadSubstitute

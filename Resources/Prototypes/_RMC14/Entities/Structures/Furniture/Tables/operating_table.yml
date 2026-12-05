@@ -32,6 +32,8 @@
     position: Down
     rotation: -90
     modifyBuckleDrawDepth: false
+  - type: RMCSurgerySurface
+    profile: RMCSurgerySurfaceIdeal
   - type: CMOperatingTable
   - type: BuckleClimbable
   - type: Corrodible

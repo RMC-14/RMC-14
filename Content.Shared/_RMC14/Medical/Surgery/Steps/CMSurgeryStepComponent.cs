@@ -1,4 +1,5 @@
 ﻿using Content.Shared._RMC14.Marines.Skills;
+using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -16,7 +17,13 @@ public sealed partial class CMSurgeryStepComponent : Component
     public int Skill = 1;
 
     [DataField]
+    public EntProtoId<CMSurgeryStepComponent>? ValidationStep;
+
+    [DataField]
     public ComponentRegistry? Tool;
+
+    [DataField]
+    public List<CMSurgeryStepReplacement>? ReplacementSteps;
 
     [DataField]
     public ComponentRegistry? Add;
@@ -26,4 +33,16 @@ public sealed partial class CMSurgeryStepComponent : Component
 
     [DataField]
     public ComponentRegistry? BodyRemove;
+
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier? StartSound;
+
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier? EndSound;
 }
+
+[DataRecord]
+public readonly record struct CMSurgeryStepReplacement(
+    [property: DataField(required: true)] EntProtoId<CMSurgeryStepComponent> Replacement,
+    [property: DataField(required: true)] ComponentRegistry Tool
+);
