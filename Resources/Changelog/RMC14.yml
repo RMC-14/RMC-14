@@ -1,13 +1,6 @@
 ﻿Entries:
 - author: Thereisabear
   changes:
-  - message: Fixed double Boiler announcement at T3 unlock.
-    type: Fix
-  id: 3534
-  time: '2026-07-30T08:01:53.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10498
-- author: Thereisabear
-  changes:
   - message: New dead examine text for Synths so you know when a Synthetic Reset key
       will work, instead of silently consuming the charge.
     type: Add
@@ -4445,5 +4438,15 @@
   id: 4033
   time: '2026-12-05T00:02:22.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11417
+- author: DrSmugleaf
+  changes:
+  - message: Fixed rounds not automatically ending.
+    type: Fix
+  - message: Fixed impenetrable round-start resin not becoming vulnerable after 25
+      minutes.
+    type: Fix
+  id: 4034
+  time: '2026-12-05T00:42:28.612429+00:00'
+  url: null
 Name: RMC14
 Order: -1

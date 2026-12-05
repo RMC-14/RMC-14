@@ -1,7 +1,0 @@
-author: DrSmugleaf
-changes:
-  - type: Fix
-    message: Fixed rounds not automatically ending.
-  - type: Fix
-    message: Fixed impenetrable round-start resin not becoming vulnerable after 25 minutes.
-
