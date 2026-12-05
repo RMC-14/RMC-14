@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: IceNoobXD
-  changes:
-  - message: Made it now easier to differentiate the updated/cancelled squad objectives!
-    type: Add
-  id: 3537
-  time: '2026-07-30T18:07:03.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10569
 - author: SharkSnake98
   changes:
   - message: Changed the atmos scanner sprite to be more dynamic
@@ -4444,5 +4437,12 @@
   id: 4036
   time: '2026-12-05T03:30:44.288627+00:00'
   url: null
+- author: Ian321
+  changes:
+  - message: The dropship consoles now only list active targets.
+    type: Fix
+  id: 4037
+  time: '2026-12-05T04:47:27.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11446
 Name: RMC14
 Order: -1
