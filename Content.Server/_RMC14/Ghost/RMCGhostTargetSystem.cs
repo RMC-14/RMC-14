@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._RMC14.Rules.DistressSignal;
+using Content.Server._RMC14.Xenonids.Hive;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Body.Components;
@@ -76,6 +77,7 @@ public sealed class RMCGhostTargetSystem : EntitySystem
     [Dependency] private readonly IAdminLogManager _adminLog = default!;
     [Dependency] private readonly IAdminManager _adminManager = default!;
     [Dependency] private readonly FollowerSystem _follower = default!;
+    [Dependency] private readonly XenoHiveSystem _hive = default!;
     [Dependency] private readonly JobSystem _jobs = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
@@ -1175,11 +1177,7 @@ public sealed class RMCGhostTargetSystem : EntitySystem
 
         if (TryComp(uid, out XenoComponent? xeno))
         {
-            var isRuler = xeno.Role == XenoQueenJob || xeno.Role == XenoKingJob;
-            AddMembership(
-                target,
-                RMCGhostTargetSectionKind.Xenos,
-                new RMCGhostTargetSortKey(isRuler ? 1 : 0, xeno.Tier));
+            AddXenoMembership(store, target, xeno);
             return;
         }
 
@@ -1240,6 +1238,43 @@ public sealed class RMCGhostTargetSystem : EntitySystem
         }
 
         target.Memberships.Add(new RMCGhostTargetMembership(key, squadSortKey));
+    }
+
+    private void AddXenoMembership(
+        RMCGhostTargetStoreComponent store,
+        RMCGhostTargetRecord target,
+        XenoComponent xeno)
+    {
+        var isRuler = xeno.Role == XenoQueenJob || xeno.Role == XenoKingJob;
+        var sortKey = new RMCGhostTargetSortKey(isRuler ? 1 : 0, xeno.Tier);
+
+        if (_hive.GetHive(target.Uid) is not { } hive)
+        {
+            AddMembership(target, RMCGhostTargetSectionKind.XenoOthers, sortKey);
+            return;
+        }
+
+        // TODO RMC14, hive colors?
+        var color = Color.FromHex("#472f4f");
+
+        var key = new RMCGhostTargetSectionKey(
+            RMCGhostTargetSectionKind.Hive,
+            Entity: GetNetEntity(hive));
+        if (!store.Sections.TryGetValue(key, out var section))
+        {
+            section = new RMCGhostTargetStoredSection(
+                key,
+                EmptyTitle,
+                Name(hive),
+                AdjustLightness(color, -0.1f),
+                true,
+                true);
+            var xenos = GetSection(store, RMCGhostTargetSectionKind.Xenos);
+            AddChildSection(xenos, section);
+            store.Sections.Add(key, section);
+        }
+
+        target.Memberships.Add(new RMCGhostTargetMembership(key, sortKey));
     }
 
     private void AddMemberships(
@@ -1437,6 +1472,15 @@ public sealed class RMCGhostTargetSystem : EntitySystem
             true);
         store.Sections.Add(marineOthers.Key, marineOthers);
         AddChildSection(GetSection(store, RMCGhostTargetSectionKind.Marines), marineOthers);
+
+        var xenoOthers = new RMCGhostTargetStoredSection(
+            new RMCGhostTargetSectionKey(RMCGhostTargetSectionKind.XenoOthers),
+            OthersTitle,
+            null,
+            Color.FromHex("#3c3c3c"),
+            true);
+        store.Sections.Add(xenoOthers.Key, xenoOthers);
+        AddChildSection(GetSection(store, RMCGhostTargetSectionKind.Xenos), xenoOthers);
     }
 
     private void AddRootSection(

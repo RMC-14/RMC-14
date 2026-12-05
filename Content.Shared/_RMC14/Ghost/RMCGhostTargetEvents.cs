@@ -161,6 +161,8 @@ public enum RMCGhostTargetSectionKind : byte
     Ghosts,
     Squad,
     Cryo,
+    Hive,
+    XenoOthers,
 }
 
 [Flags]
