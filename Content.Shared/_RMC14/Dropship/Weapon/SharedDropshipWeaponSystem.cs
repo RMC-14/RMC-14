@@ -362,11 +362,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         TryRemoveTarget(ent.Owner, ent.Comp);
     }
 
-    public bool TryRemoveTarget(EntityUid dropshipTarget, DropshipTargetComponent? targetComponent = null)
+    public bool TryRemoveTarget(EntityUid dropshipTarget, DropshipTargetComponent targetComponent)
     {
-        if (!Resolve(dropshipTarget, ref targetComponent, false))
-            return false;
-
         var netUid = GetNetEntity(dropshipTarget);
         var terminals = EntityQueryEnumerator<DropshipTerminalWeaponsComponent>();
         while (terminals.MoveNext(out var uid, out var terminal))

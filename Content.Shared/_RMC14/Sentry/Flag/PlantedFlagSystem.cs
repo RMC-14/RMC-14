@@ -85,22 +85,23 @@ public sealed partial class PlantedFlagSystem : EntitySystem
         switch (mode)
         {
             case FlagMode.Off:
-            {
-                mode = FlagMode.On;
-                if (flag.Comp.Id is { } id && _gunIFF.IsInFaction(flag, DropshipFaction))
                 {
-                    var abbreviation = _dropshipWeapon.GetUserAbbreviation(user, id);
-                    _dropshipWeapon.MakeDropshipTarget(flag, abbreviation);
+                    mode = FlagMode.On;
+                    if (flag.Comp.Id is { } id && _gunIFF.IsInFaction(flag, DropshipFaction))
+                    {
+                        var abbreviation = _dropshipWeapon.GetUserAbbreviation(user, id);
+                        _dropshipWeapon.MakeDropshipTarget(flag, abbreviation);
+                    }
+                    break;
                 }
-                break;
-            }
             default:
-            {
-                mode = FlagMode.Off;
-                _dropshipWeapon.TryRemoveTarget(flag);
+                {
+                    mode = FlagMode.Off;
+                    if (TryComp<DropshipTargetComponent>(flag, out var dropshipTarget))
+                        _dropshipWeapon.TryRemoveTarget(flag, dropshipTarget);
 
-                break;
-            }
+                    break;
+                }
         }
 
         Dirty(flag);

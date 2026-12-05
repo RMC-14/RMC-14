@@ -35,6 +35,8 @@ namespace Content.Server.Body.Systems
         [Dependency] private CMStasisBagSystem _cmStasisBag = default!;
         [Dependency] private RMCReagentSystem _rmcReagent = default!;
 
+        private readonly List<ReagentQuantity> _metabolizing = new();
+
         private EntityQuery<OrganComponent> _organQuery;
         private EntityQuery<SolutionContainerManagerComponent> _solutionQuery;
 
@@ -143,11 +145,13 @@ namespace Content.Server.Body.Systems
 
             // randomize the reagent list so we don't have any weird quirks
             // like alphabetical order or insertion order mattering for processing
-            var list = solution.Contents.ToArray();
-            _random.Shuffle(list);
+            // var list = solution.Contents.ToArray(); // RMC14 the code below is not re-entry safe
+            _metabolizing.Clear();
+            _metabolizing.AddRange(solution.Contents);
+            _random.Shuffle(_metabolizing);
 
             int reagents = 0;
-            foreach (var (reagent, quantity) in list)
+            foreach (var (reagent, quantity) in _metabolizing)
             {
                 if (!_prototypeManager.TryIndexReagent<ReagentPrototype>(reagent.Prototype, out var proto))
                     continue;

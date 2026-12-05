@@ -1,37 +1,4 @@
 ﻿Entries:
-- author: Thereisabear
-  changes:
-  - message: Fixed double Boiler announcement at T3 unlock.
-    type: Fix
-  id: 3534
-  time: '2026-07-30T08:01:53.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10498
-- author: Thereisabear
-  changes:
-  - message: New dead examine text for Synths so you know when a Synthetic Reset key
-      will work, instead of silently consuming the charge.
-    type: Add
-  - message: Fixed Gen 2 & 3 synths not having their proper health
-    type: Fix
-  - message: Fixed Synth self repair taking too long (30s to 3s).
-    type: Fix
-  id: 3535
-  time: '2026-07-30T12:53:59.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10422
-- author: SharkSnake98
-  changes:
-  - message: Changed a few liaison clothing option sprites
-    type: Tweak
-  id: 3536
-  time: '2026-07-30T17:46:07.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9796
-- author: IceNoobXD
-  changes:
-  - message: Made it now easier to differentiate the updated/cancelled squad objectives!
-    type: Add
-  id: 3537
-  time: '2026-07-30T18:07:03.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10569
 - author: SharkSnake98
   changes:
   - message: Changed the atmos scanner sprite to be more dynamic
@@ -4445,5 +4412,37 @@
   id: 4033
   time: '2026-12-05T00:02:22.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11417
+- author: DrSmugleaf
+  changes:
+  - message: Fixed rounds not automatically ending.
+    type: Fix
+  - message: Fixed impenetrable round-start resin not becoming vulnerable after 25
+      minutes.
+    type: Fix
+  id: 4034
+  time: '2026-12-05T00:42:28.612429+00:00'
+  url: null
+- author: DrSmugleaf
+  changes:
+  - message: Fix 3 server performance issues, specially during long rounds with many
+      players.
+    type: Fix
+  id: 4035
+  time: '2026-12-05T03:29:16.518907+00:00'
+  url: null
+- author: DrSmugleaf
+  changes:
+  - message: Fix not dead survs dropping their held items when attacked by a xeno.
+    type: Fix
+  id: 4036
+  time: '2026-12-05T03:30:44.288627+00:00'
+  url: null
+- author: Ian321
+  changes:
+  - message: The dropship consoles now only list active targets.
+    type: Fix
+  id: 4037
+  time: '2026-12-05T04:47:27.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11446
 Name: RMC14
 Order: -1

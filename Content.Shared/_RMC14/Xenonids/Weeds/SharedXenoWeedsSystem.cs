@@ -177,7 +177,9 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                     _appearance.SetData(weededEntity, WeededEntityLayers.Layer, false);
 
                 // Clean up any other weed entities spawned by this tile.
-                if (WeedableQuery.TryComp(weededEntity, out var weedable) && Exists(weedable.Entity))
+                if (_net.IsServer &&
+                    WeedableQuery.TryComp(weededEntity, out var weedable) &&
+                    Exists(weedable.Entity))
                 {
                     QueueDel(weedable.Entity);
                     weedable.Entity = null;

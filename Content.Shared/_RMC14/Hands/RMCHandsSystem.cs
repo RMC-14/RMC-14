@@ -301,6 +301,7 @@ public abstract partial class RMCHandsSystem : EntitySystem
     {
         canButNotPermaDead = false;
         if (!Resolve(target, ref target.Comp, false) ||
+            !_mobState.IsDead(target) ||
             !_whitelist.IsWhitelistPassOrNull(target.Comp.Whitelist, attacker) ||
             !TryComp(target, out HandsComponent? hands))
         {
