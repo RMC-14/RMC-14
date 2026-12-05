@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: Vermidia
-  changes:
-  - message: Fixed being able to use normal syringes without medical skill 2.
-    type: Fix
-  id: 3541
-  time: '2026-07-31T03:22:26.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10368
 - author: ThataKat
   changes:
   - message: '[PVE] The UNS Rover medbay now has advanced medical machines, and loose
@@ -4444,5 +4437,12 @@
   id: 4040
   time: '2026-12-05T22:46:57.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11452
+- author: Thereisabear
+  changes:
+  - message: Fixed Synths having human crit; again.
+    type: Fix
+  id: 4041
+  time: '2026-12-05T22:49:44.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11461
 Name: RMC14
 Order: -1
