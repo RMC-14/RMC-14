@@ -19,6 +19,7 @@
   - HospitalCorpsman
   spawnMenuRoleName: WEYA PMC Medic (PVE)
   greeting: rmc-job-greeting-pve-pmc
+  supervisors: rmc-job-supervisors-pmc-force-leader
   special:
   - !type:AddComponentSpecial
     components:

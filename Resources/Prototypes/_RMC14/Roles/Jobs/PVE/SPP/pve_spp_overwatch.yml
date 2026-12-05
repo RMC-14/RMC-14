@@ -17,6 +17,7 @@
   - ShipMasterAccess
   spawnMenuRoleName: SPP Platoon Commander (PVE)
   greeting: rmc-job-greeting-pve-spp
+  supervisors: rmc-job-supervisors-spp-naval-command
   special:
   - !type:AddComponentSpecial
     components:

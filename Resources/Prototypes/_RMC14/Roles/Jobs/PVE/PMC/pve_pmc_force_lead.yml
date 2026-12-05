@@ -15,6 +15,7 @@
   - SquadLeader
   spawnMenuRoleName: WEYA PMC Force Lead (PVE)
   greeting: rmc-job-greeting-pve-pmc
+  supervisors: rmc-job-supervisors-pmc-force-command
   special:
   - !type:AddComponentSpecial
     components:

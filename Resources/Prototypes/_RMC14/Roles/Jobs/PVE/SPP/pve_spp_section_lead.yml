@@ -13,6 +13,7 @@
   - SquadLeader
   spawnMenuRoleName: SPP Section Sergeant (PVE)
   greeting: rmc-job-greeting-pve-spp
+  supervisors: cm-job-supervisors-platco
   special:
   - !type:AddComponentSpecial
     components:
