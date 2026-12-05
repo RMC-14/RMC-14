@@ -154,6 +154,7 @@ public enum RMCGhostTargetSectionKind : byte
     Survivors,
     Escaped,
     Faction,
+    Department,
     Others,
     MarineOthers,
     Dead,
