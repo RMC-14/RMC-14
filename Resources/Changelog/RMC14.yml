@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: Vixting
-  changes:
-  - message: Fixed xenonids being able to interact with vehicle ammo loader
-    type: Fix
-  id: 3540
-  time: '2026-07-31T00:13:49.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10371
 - author: Vermidia
   changes:
   - message: Fixed being able to use normal syringes without medical skill 2.
@@ -4444,5 +4437,12 @@
   id: 4039
   time: '2026-12-05T22:29:11.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11456
+- author: ChaMaganera
+  changes:
+  - message: Marines no longer stay prone after explosions
+    type: Fix
+  id: 4040
+  time: '2026-12-05T22:46:57.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11452
 Name: RMC14
 Order: -1
