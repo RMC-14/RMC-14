@@ -94,7 +94,10 @@ public abstract class SharedSynthSystem : EntitySystem
             Dirty(ent.Owner, fixedIdentity);
         }
 
-        if (TryComp<MobThresholdsComponent>(ent.Owner, out var thresholds))
+        var hasGeneration = TryComp<SynthGenerationComponent>(ent.Owner, out var generation) &&
+                            generation.Generation != null;
+
+        if (!hasGeneration && TryComp<MobThresholdsComponent>(ent.Owner, out var thresholds))
             _mobThreshold.SetMobStateThreshold(ent.Owner, ent.Comp.CritThreshold, MobState.Critical, thresholds);
 
         if (TryComp<RMCHealthIconsComponent>(ent.Owner, out var healthIcons))
