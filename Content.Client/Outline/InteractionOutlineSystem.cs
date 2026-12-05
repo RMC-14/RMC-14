@@ -70,7 +70,10 @@ public sealed partial class InteractionOutlineSystem : EntitySystem
 
     private void OnShutdown(Entity<InteractionOutlineComponent> ent, ref ComponentShutdown args)
     {
-        RemoveOutline(ent);
+        // RMC14
+        _sprite.RemovePostShader(ent.Owner, ContentPostShaderIds.InteractionOutline);
+        ent.Comp.Active = false;
+        // RMC14
 
         if (_lastHoveredEntity == ent.Owner)
             _lastHoveredEntity = null;
