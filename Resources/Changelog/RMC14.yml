@@ -1,17 +1,4 @@
 ﻿Entries:
-- author: ThataKat
-  changes:
-  - message: '[PVE] The UNS Rover medbay now has advanced medical machines, and loose
-      prep room ammo has been stored in boxes.'
-    type: Add
-  - message: '[PVE] FORECON surplus uniform vendors now stock modular armor and webbing
-      instead of standard armor.'
-    type: Tweak
-  - message: '[PVE] FORECON utility vendors now stock M1911 handguns.'
-    type: Tweak
-  id: 3542
-  time: '2026-07-31T05:40:01.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10417
 - author: Scyarah
   changes:
   - message: Added the "Apex" name prefix as a new playtime reward for xenos
@@ -4444,5 +4431,12 @@
   id: 4041
   time: '2026-12-05T22:49:44.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11461
+- author: x5tink
+  changes:
+  - message: Shortened the Custom Auto Injector names and added better descriptions.
+    type: Tweak
+  id: 4042
+  time: '2026-12-05T23:38:51.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11470
 Name: RMC14
 Order: -1
