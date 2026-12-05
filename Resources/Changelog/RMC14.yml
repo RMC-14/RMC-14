@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: NotActuallyMarty
-  changes:
-  - message: You can now unbuckle people by alt-clicking them.
-    type: Fix
-  id: 3532
-  time: '2026-07-29T17:43:40.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9665
 - author: GNUtopia
   changes:
   - message: The XM88 now has a visual indicator for when it can be refired, much
@@ -4445,5 +4438,13 @@
   id: 4031
   time: '2026-12-04T20:56:34.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11406
+- author: Vermidia
+  changes:
+  - message: Fixed spray acid and lingering acid's blocking bullets. Despoiler acid
+      and lingering acid no longer have larger hitboxes then normal spray.
+    type: Fix
+  id: 4032
+  time: '2026-12-05T00:00:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11423
 Name: RMC14
 Order: -1
