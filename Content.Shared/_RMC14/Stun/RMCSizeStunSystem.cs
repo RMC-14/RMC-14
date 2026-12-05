@@ -68,7 +68,7 @@ public sealed class RMCSizeStunSystem : EntitySystem
         SubscribeLocalEvent<RMCStunOnTriggerComponent, RMCTriggerEvent>(OnStunOnTrigger);
 
         SubscribeLocalEvent<RMCUnconsciousComponent, ComponentStartup>(OnUnconsciousStart);
-        SubscribeLocalEvent<RMCUnconsciousComponent, ComponentShutdown>(OnUnconsciousEnd);
+        SubscribeLocalEvent<RMCUnconsciousComponent, ComponentRemove>(OnUnconsciousEnd);
         SubscribeLocalEvent<RMCUnconsciousComponent, StatusEffectEndedEvent>(OnUnconsciousUpdate);
         SubscribeLocalEvent<RMCUnconsciousComponent, PointAttemptEvent>(OnUnconsciousPointAttempt);
         SubscribeLocalEvent<RMCUnconsciousComponent, StandAttemptEvent>(OnUnconsciousStandAttempt);
