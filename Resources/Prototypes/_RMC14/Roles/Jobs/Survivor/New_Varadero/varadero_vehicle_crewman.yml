@@ -69,7 +69,7 @@
     jumpsuit: RMCJumpsuitMarineNVUtility
     ears: RMCHeadsetMarineNV
     gloves: RMCHandsVeteran
-    id: CMIDCardStandardDogtag
+    id: RMCDogtagNV
     pocket1: RMCPouchSurvivalFill
     pocket2: RMCPouchToolsFill
     back: RMCSatchelNV

@@ -73,7 +73,7 @@
     uniform: RMCJumpsuitMarineNVMedic
     back: RMCSatchelLightpack5Slot
     pocket1: RMCPouchSurvivalFill
-    id: CMIDCardColonistDoctor
+    id: RMCDogtagNV
   storage:
     back:
     - RMCJacketWindbreakerFirstResponder

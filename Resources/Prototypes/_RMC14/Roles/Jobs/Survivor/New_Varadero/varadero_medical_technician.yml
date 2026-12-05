@@ -73,7 +73,7 @@
     shoes: CMBootsUrbanFilled
     back: RMCSatchelNV
     pocket1: RMCPouchSurvivalFill
-    id: CMIDCardColonistDoctor
+    id: RMCDogtagNV
   storage:
     back:
     - CMSheetMetal20
