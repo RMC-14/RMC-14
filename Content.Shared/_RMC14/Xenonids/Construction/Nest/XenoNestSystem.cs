@@ -227,6 +227,7 @@ public sealed class XenoNestSystem : EntitySystem
 
     private void OnNestedAdd(Entity<XenoNestedComponent> ent, ref ComponentStartup args)
     {
+        _actionBlocker.UpdateCanMove(ent);
         _parasite.RefreshIncubationMultipliers(ent.Owner);
     }
 
