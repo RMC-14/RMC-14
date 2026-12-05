@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server._RMC14.Rules.DistressSignal;
+using Content.Server._RMC14.Xenonids.Hive;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Body.Components;
@@ -76,6 +77,7 @@ public sealed partial class RMCGhostTargetSystem : EntitySystem
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private IAdminManager _adminManager = default!;
     [Dependency] private FollowerSystem _follower = default!;
+    [Dependency] private XenoHiveSystem _hive = default!;
     [Dependency] private JobSystem _jobs = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private MobThresholdSystem _mobThreshold = default!;
@@ -1175,11 +1177,7 @@ public sealed partial class RMCGhostTargetSystem : EntitySystem
 
         if (TryComp(uid, out XenoComponent? xeno))
         {
-            var isRuler = xeno.Role == XenoQueenJob || xeno.Role == XenoKingJob;
-            AddMembership(
-                target,
-                RMCGhostTargetSectionKind.Xenos,
-                new RMCGhostTargetSortKey(isRuler ? 1 : 0, xeno.Tier));
+            AddXenoMembership(store, target, xeno);
             return;
         }
 
@@ -1203,10 +1201,47 @@ public sealed partial class RMCGhostTargetSystem : EntitySystem
         var authorityLevel = GetMarineAuthorityLevel(target.Uid);
         if (!_squad.TryGetMemberSquad(target.Uid, out var squad))
         {
-            RMCGhostTargetSortKey? sortKey = authorityLevel is { } level
-                ? new RMCGhostTargetSortKey(level)
+            var jobId = CompOrNull<OriginalRoleComponent>(target.Uid)?.Job;
+            if (jobId == null && _jobs.MindTryGetJob(GetMindId(target.Uid), out var mindJob))
+                jobId = mindJob.ID;
+
+            DepartmentPrototype? department = null;
+            if (jobId is { } id &&
+                !_jobs.TryGetPrimaryDepartment(id, out department))
+            {
+                _jobs.TryGetDepartment(id, out department);
+            }
+
+            if (department == null)
+            {
+                RMCGhostTargetSortKey? sortKey = authorityLevel is { } level
+                    ? new RMCGhostTargetSortKey(level)
+                    : null;
+                AddMembership(target, RMCGhostTargetSectionKind.MarineOthers, sortKey);
+                return;
+            }
+
+            var departmentKey = new RMCGhostTargetSectionKey(
+                RMCGhostTargetSectionKind.Department,
+                department.ID);
+            if (!store.Sections.TryGetValue(departmentKey, out var departmentSection))
+            {
+                departmentSection = new RMCGhostTargetStoredSection(
+                    departmentKey,
+                    EmptyTitle,
+                    Loc.GetString(department.Name),
+                    department.Color,
+                    true,
+                    true);
+                var marines = GetSection(store, RMCGhostTargetSectionKind.Marines);
+                AddChildSection(marines, departmentSection);
+                store.Sections.Add(departmentKey, departmentSection);
+            }
+
+            RMCGhostTargetSortKey? departmentSortKey = authorityLevel is { } departmentAuthority
+                ? new RMCGhostTargetSortKey(departmentAuthority)
                 : null;
-            AddMembership(target, RMCGhostTargetSectionKind.MarineOthers, sortKey);
+            target.Memberships.Add(new RMCGhostTargetMembership(departmentKey, departmentSortKey));
             return;
         }
 
@@ -1240,6 +1275,43 @@ public sealed partial class RMCGhostTargetSystem : EntitySystem
         }
 
         target.Memberships.Add(new RMCGhostTargetMembership(key, squadSortKey));
+    }
+
+    private void AddXenoMembership(
+        RMCGhostTargetStoreComponent store,
+        RMCGhostTargetRecord target,
+        XenoComponent xeno)
+    {
+        var isRuler = xeno.Role == XenoQueenJob || xeno.Role == XenoKingJob;
+        var sortKey = new RMCGhostTargetSortKey(isRuler ? 1 : 0, xeno.Tier);
+
+        if (_hive.GetHive(target.Uid) is not { } hive)
+        {
+            AddMembership(target, RMCGhostTargetSectionKind.XenoOthers, sortKey);
+            return;
+        }
+
+        // TODO RMC14, hive colors?
+        var color = Color.FromHex("#472f4f");
+
+        var key = new RMCGhostTargetSectionKey(
+            RMCGhostTargetSectionKind.Hive,
+            Entity: GetNetEntity(hive));
+        if (!store.Sections.TryGetValue(key, out var section))
+        {
+            section = new RMCGhostTargetStoredSection(
+                key,
+                EmptyTitle,
+                Name(hive),
+                AdjustLightness(color, -0.1f),
+                true,
+                true);
+            var xenos = GetSection(store, RMCGhostTargetSectionKind.Xenos);
+            AddChildSection(xenos, section);
+            store.Sections.Add(key, section);
+        }
+
+        target.Memberships.Add(new RMCGhostTargetMembership(key, sortKey));
     }
 
     private void AddMemberships(
@@ -1437,6 +1509,15 @@ public sealed partial class RMCGhostTargetSystem : EntitySystem
             true);
         store.Sections.Add(marineOthers.Key, marineOthers);
         AddChildSection(GetSection(store, RMCGhostTargetSectionKind.Marines), marineOthers);
+
+        var xenoOthers = new RMCGhostTargetStoredSection(
+            new RMCGhostTargetSectionKey(RMCGhostTargetSectionKind.XenoOthers),
+            OthersTitle,
+            null,
+            Color.FromHex("#3c3c3c"),
+            true);
+        store.Sections.Add(xenoOthers.Key, xenoOthers);
+        AddChildSection(GetSection(store, RMCGhostTargetSectionKind.Xenos), xenoOthers);
     }
 
     private void AddRootSection(

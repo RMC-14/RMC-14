@@ -18,11 +18,30 @@ public sealed partial class GunAkimboSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private INetConfigurationManager _netConfig = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<GunDualWieldingComponent, GunShotEvent>(OnDualWieldingGunShot);
         SubscribeLocalEvent<GunDualWieldingComponent, OnEmptyGunShotEvent>(OnDualWieldingEmptyGunShot);
+
+        Subs.CVar(_config, RMCCVars.RMCAkimboMode, OnAkimboModeChanged);
+    }
+
+    private void OnAkimboModeChanged(int mode)
+    {
+        if (!_net.IsClient ||
+            _player.LocalEntity is not { } user ||
+            !TryComp(user, out HandsComponent? hands))
+        {
+            return;
+        }
+
+        foreach (var held in _hands.EnumerateHeld((user, hands)))
+        {
+            if (HasComp<GunDualWieldingComponent>(held))
+                _gun.RefreshModifiers(held);
+        }
     }
 
     private void OnDualWieldingGunShot(Entity<GunDualWieldingComponent> gun, ref GunShotEvent args)
@@ -81,6 +100,15 @@ public sealed partial class GunAkimboSystem : EntitySystem
                dualWielding.WeaponGroup != GunDualWieldingGroup.None &&
                TryComp(user, out HandsComponent? hands) &&
                _hands.IsHolding((user, hands), gun);
+    }
+
+    public bool IsDualWieldPenalized(
+        EntityUid user,
+        Entity<GunDualWieldingComponent> gun,
+        Entity<GunDualWieldingComponent> otherGun)
+    {
+        return gun.Comp.WeaponGroup == otherGun.Comp.WeaponGroup ||
+               GetAkimboMode(user) != GunAkimboMode.KeepActiveHand;
     }
 
     public bool CanFireOffHand(EntityUid user, EntityUid gun)

@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.IdentityManagement;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Medical.Unrevivable;
@@ -13,6 +14,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.Traits.Assorted;
@@ -33,7 +35,9 @@ public sealed partial class TacticalMapSystem
         TimeSpan UnrevivableStart,
         TimeSpan UnrevivableEnd,
         string Name,
-        string? Role);
+        string? Role,
+        TacticalMapTileFlags RoofBlocked,
+        float RoofRange);
 
     private HashSet<EntityUid> _dirtyTracked = new();
     private const string EmptyJobIconState = "empty";
@@ -65,6 +69,7 @@ public sealed partial class TacticalMapSystem
         SubscribeLocalEvent<UnrevivableComponent, ComponentRemove>(OnAppearanceSourceChanged);
 
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
+        SubscribeLocalEvent<RoofingEntityChangedEvent>(OnRoofingChanged);
     }
 
     private void OnTrackedMapInit(Entity<TacticalMapTrackedComponent> ent, ref MapInitEvent args)
@@ -124,6 +129,12 @@ public sealed partial class TacticalMapSystem
     {
         RemoveFromChannels(ent);
         _dirtyTracked.Remove(ent);
+    }
+
+    private void OnRoofingChanged(ref RoofingEntityChangedEvent args)
+    {
+        if (TryComp(args.Roof, out ActiveTacticalMapTrackedComponent? active))
+            MarkTrackedDirty(active, args.Roof, false, true);
     }
 
     private void OnAppearanceSourceChanged<TComp, TEvent>(Entity<TComp> ent, ref TEvent args) where TComp : IComponent
@@ -218,7 +229,9 @@ public sealed partial class TacticalMapSystem
             comp.UnrevivableEnd,
             comp.Opacity,
             comp.Name,
-            comp.Role);
+            comp.Role,
+            comp.RoofBlocked,
+            comp.RoofRange);
     }
 
     private bool TryGetTrackedPosition(EntityUid uid, out Entity<TacticalMapComponent> map, out Vector2i indices)
@@ -266,6 +279,8 @@ public sealed partial class TacticalMapSystem
         comp.UnrevivableEnd = appearance.UnrevivableEnd;
         comp.Name = appearance.Name;
         comp.Role = appearance.Role;
+        comp.RoofBlocked = appearance.RoofBlocked;
+        comp.RoofRange = appearance.RoofRange;
     }
 
     private Appearance GetAppearance(EntityUid ent)
@@ -315,8 +330,42 @@ public sealed partial class TacticalMapSystem
             }
         }
 
+        var roofBlocked = TacticalMapTileFlags.None;
+        var roofRange = 0f;
+        if (TryComp(ent, out RoofingEntityComponent? roof))
+        {
+            roofBlocked = GetRoofBlocked(roof);
+            roofRange = roof.Range;
+        }
+
         var role = HasComp<XenoComponent>(ent) ? null : GetRoleName(ent);
-        return new Appearance(icon, background, color, opacity, flags, start, end, Name(ent), role);
+        return new Appearance(icon, background, color, opacity, flags, start, end, Name(ent), role, roofBlocked, roofRange);
+    }
+
+    // yes it not pretty
+    private static TacticalMapTileFlags GetRoofBlocked(RoofingEntityComponent roof)
+    {
+        var blocked = TacticalMapTileFlags.None;
+        if (!roof.CanCAS)
+            blocked |= TacticalMapTileFlags.CAS;
+        if (!roof.CanMortarFire)
+            blocked |= TacticalMapTileFlags.MortarFire;
+        if (!roof.CanMortarPlace)
+            blocked |= TacticalMapTileFlags.MortarPlacement;
+        if (!roof.CanLase)
+            blocked |= TacticalMapTileFlags.Lase;
+        if (!roof.CanMedevac)
+            blocked |= TacticalMapTileFlags.Medevac;
+        if (!roof.CanParadrop)
+            blocked |= TacticalMapTileFlags.Paradrop;
+        if (!roof.CanOrbitalBombard)
+            blocked |= TacticalMapTileFlags.OrbitalBombard;
+        if (!roof.CanSupplyDrop)
+            blocked |= TacticalMapTileFlags.SupplyDrop;
+        if (!roof.CanFulton)
+            blocked |= TacticalMapTileFlags.Fulton;
+
+        return blocked;
     }
 
     // for things no channel shows, so they can still be recorded
@@ -357,7 +406,9 @@ public sealed partial class TacticalMapSystem
             appearance.UnrevivableEnd,
             appearance.Opacity,
             appearance.Name,
-            appearance.Role);
+            appearance.Role,
+            appearance.RoofBlocked,
+            appearance.RoofRange);
         return true;
     }
 
@@ -460,6 +511,14 @@ public sealed partial class TacticalMapSystem
                     case TacticalMapChannelScope.Hive when hive != null:
                         _channelBuffer.Add(GetOrCreateChannel(map, id, hive));
                         break;
+                    case TacticalMapChannelScope.Hive when !HasComp<HiveMemberComponent>(ent):
+                        foreach (var (key, channel) in map.Comp.Channels)
+                        {
+                            if (key.Prototype == id.Id && key.Owner != null && !TerminatingOrDeleted(channel))
+                                _channelBuffer.Add(channel);
+                        }
+
+                        break;
                 }
             }
         }
@@ -560,6 +619,10 @@ public sealed partial class TacticalMapSystem
     {
         // no chaining reveals
         if (!source.Feed.Blips.TryGetValue(net, out var blip) || source.Feed.Revealed.Contains(net))
+            return;
+
+        // only mobs
+        if (!HasComp<MobStateComponent>(GetEntity(net)))
             return;
 
         // the receiver already tracks it for real

@@ -86,7 +86,7 @@
     - id: leader
       name: rmc-ert-role-xeno-leader
       ghostRoleEntityPool:
-      - entity: RMCXenoRavagerERTMainHive
+      - entity: RMCXenoRavagerERTFeralHive
         weight: 1
       - entity: RMCXenoPraetorianERTFeralHive
         weight: 1

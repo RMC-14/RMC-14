@@ -1,33 +1,4 @@
 ﻿Entries:
-- author: SharkSnake98
-  changes:
-  - message: Changed the atmos scanner sprite to be more dynamic
-    type: Tweak
-  id: 3538
-  time: '2026-07-30T18:14:33.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9942
-- author: wheelwrightt
-  changes:
-  - message: Fixed defibrillators being blocked from being put into medical bags without
-      the medical skill.
-    type: Fix
-  id: 3539
-  time: '2026-07-31T00:11:22.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9392
-- author: Vixting
-  changes:
-  - message: Fixed xenonids being able to interact with vehicle ammo loader
-    type: Fix
-  id: 3540
-  time: '2026-07-31T00:13:49.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10371
-- author: Vermidia
-  changes:
-  - message: Fixed being able to use normal syringes without medical skill 2.
-    type: Fix
-  id: 3541
-  time: '2026-07-31T03:22:26.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10368
 - author: ThataKat
   changes:
   - message: '[PVE] The UNS Rover medbay now has advanced medical machines, and loose
@@ -4444,5 +4415,34 @@
   id: 4037
   time: '2026-12-05T04:47:27.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11446
+- author: TheFairyKings
+  changes:
+  - message: Despoiler Bubbles being offset wrong
+    type: Fix
+  id: 4038
+  time: '2026-12-05T22:21:26.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11441
+- author: Vermidia
+  changes:
+  - message: Fixed being unable to have a 1 letter postfix when you first unlock postfixes.
+      You can no longer have a 1 digit postfix.
+    type: Fix
+  id: 4039
+  time: '2026-12-05T22:29:11.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11456
+- author: ChaMaganera
+  changes:
+  - message: Marines no longer stay prone after explosions
+    type: Fix
+  id: 4040
+  time: '2026-12-05T22:46:57.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11452
+- author: Thereisabear
+  changes:
+  - message: Fixed Synths having human crit; again.
+    type: Fix
+  id: 4041
+  time: '2026-12-05T22:49:44.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11461
 Name: RMC14
 Order: -1

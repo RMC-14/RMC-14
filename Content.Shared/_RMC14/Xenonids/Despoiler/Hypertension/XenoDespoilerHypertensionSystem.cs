@@ -38,7 +38,7 @@ public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
 
     private void OnDamageTaken(Entity<XenoDespoilerHypertensionComponent> ent, ref DamageChangedEvent args)
     {
-        if (!args.DamageIncreased || args.DamageDelta is not { } delta)
+        if (!args.DamageIncreased || args.DamageDelta is not { } delta || _timing.ApplyingState)
             return;
 
         _hyper.AddPoints(ent, (float) delta.GetTotal());

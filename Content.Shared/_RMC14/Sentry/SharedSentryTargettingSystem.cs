@@ -24,16 +24,21 @@ public abstract partial class SharedSentryTargetingSystem : EntitySystem
 
     public static readonly Dictionary<string, EntProtoId<IFFFactionComponent>> SentryFactionToIff = new()
     {
+        // Keep in sync with:
+        // - Resources/Prototypes/_RMC14/Entities/iff_factions.yml
+        // - Resources/Prototypes/_RMC14/Factions/rmc_factions.yml
         { "UNMC", "FactionMarine" },
+        { "Bureau", "FactionMarine" },
+        { "Provost", "FactionMarine" },
         { "CLF", "FactionCLF" },
         { "SPP", "FactionSPP" },
         { "Halcyon", "FactionHalcyon" },
         { "WeYa", "FactionWeYa" },
-        { "VAI", "FactionVAI" },
         { "Civilian", "FactionSurvivor" },
         { "RoyalMarines", "FactionRoyalMarines" },
-        { "Bureau", "FactionBureau" },
-        { "TSE", "FactionTSE" }
+        { "TSE", "FactionTSE" },
+        { "AEGIS", "FactionAEGIS" },
+        { "HEFA", "FactionHEFA" },
     };
 
     public static readonly HashSet<string> SentryAllowedFactions = SentryFactionToIff.Keys.ToHashSet();

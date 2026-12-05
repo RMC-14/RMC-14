@@ -55,7 +55,7 @@
     shoes: CMBootsUrbanFilled
     back: CMSatchelLiaisonSecure
     belt: RMCBeltHolsterPistol
-    id: CMIDCardGold
+    id: RMCIDCardGoldNVCommander
     pocket1: RMCPouchSurvivalFill
     pocket2: RMCPouchGeneralLarge
   storage:

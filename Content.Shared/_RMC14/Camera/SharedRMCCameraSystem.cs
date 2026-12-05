@@ -282,7 +282,11 @@ public abstract partial class SharedRMCCameraSystem : EntitySystem
                 }
 
                 if (comp.CurrentCamera == camera)
+                {
                     comp.CurrentCamera = null;
+                    Refresh((uid, comp), camera);
+                    continue;
+                }
 
                 Dirty(uid, comp);
             }

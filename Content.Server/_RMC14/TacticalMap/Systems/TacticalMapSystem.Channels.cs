@@ -151,7 +151,21 @@ public sealed partial class TacticalMapSystem
         Dirty(uid, channel);
         map.Comp.Channels[key] = uid;
         MarkAllSessionsDirty();
+
+        if (channel.Scope == TacticalMapChannelScope.Hive)
+            MarkHivelessTrackedDirty(map);
+
         return uid;
+    }
+
+    private void MarkHivelessTrackedDirty(EntityUid map)
+    {
+        var tracked = EntityQueryEnumerator<ActiveTacticalMapTrackedComponent>();
+        while (tracked.MoveNext(out var uid, out var active))
+        {
+            if (active.Map == map && !HasComp<HiveMemberComponent>(uid))
+                MarkTrackedDirty(active, uid, true, false);
+        }
     }
 
     private void DeleteChannel(EntityUid channel)

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._RMC14.Mentor;
 using Content.Client._RMC14.Mobs.Ghosts;
+using Content.Client._RMC14.UserInterface.Systems.Chat;
 using Content.Client.Administration.Managers;
 using Content.Client.Chat;
 using Content.Client.Chat.Managers;
@@ -1049,6 +1050,11 @@ public sealed partial class ChatUIController : UIController
         }
 
         // Color any words chosen by the client.
+        // RMC14
+        if (_highlightsColor != null)
+            msg.WrappedMessage = RMCChatHighlightLinks.HighlightNameLinks(msg.WrappedMessage, _highlights, _highlightsColor);
+        // RMC14
+
         foreach (var highlight in _highlights)
         {
             msg.WrappedMessage = SharedChatSystem.InjectTagAroundString(msg, highlight, "color", _highlightsColor);

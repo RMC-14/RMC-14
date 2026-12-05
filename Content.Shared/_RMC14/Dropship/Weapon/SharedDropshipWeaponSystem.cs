@@ -328,6 +328,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnDropshipTargetMapInit(Entity<DropshipTargetComponent> ent, ref MapInitEvent args)
     {
+        if (HasComp<DropshipLingeringTargetComponent>(ent))
+            return;
+
         var netEnt = GetNetEntity(ent);
         var terminals = EntityQueryEnumerator<DropshipTerminalWeaponsComponent>();
         while (terminals.MoveNext(out var uid, out var terminal))
@@ -378,12 +381,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 {
                     var proxy = SpawnAttachedTo(null, Transform(dropshipTarget).Coordinates);
 
+                    EnsureComp<DropshipLingeringTargetComponent>(proxy);
+
                     var proxyTarget = EnsureComp<DropshipTargetComponent>(proxy);
                     proxyTarget.Abbreviation = targetComponent.Abbreviation;
                     proxyTarget.IsTargetableByWeapons = false;
                     proxyTarget.Eyes[uid] = oldEye;
-
-                    EnsureComp<DropshipLingeringTargetComponent>(proxy);
 
                     var proxyDespawn = EnsureComp<TimedDespawnComponent>(proxy);
                     proxyDespawn.Lifetime = (float) terminal.LingeringCameraDuration.TotalSeconds;
@@ -394,6 +397,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                         Dirty(oldEye, eyeTarget);
                     }
 
+                    // the eye is parented to the target, so move it or it gets deleted with the target
+                    _transform.SetParent(oldEye, proxy);
                     targetComponent.Eyes.Remove(uid);
 
                     Dirty(proxy, proxyTarget);
@@ -426,11 +431,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             Dirty(uid, terminal);
         }
 
-        if (_net.IsServer && TryComp(dropshipTarget, out MetaDataComponent? metaData) && metaData.EntityPrototype is { } prototype)
+        if (_net.IsServer && TryComp(dropshipTarget, out MetaDataComponent? metaData) && metaData.EntityPrototype != null)
         {
             RemComp<RMCCameraComponent>(dropshipTarget);
             RemComp<EyeComponent>(dropshipTarget);
-            _rmcCamera.RefreshCameras(prototype);
         }
 
         if (_net.IsClient)
