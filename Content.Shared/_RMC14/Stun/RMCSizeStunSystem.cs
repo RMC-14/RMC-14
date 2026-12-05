@@ -372,7 +372,7 @@ public sealed class RMCSizeStunSystem : EntitySystem
 
     private void OnUnconsciousStandAttempt(Entity<RMCUnconsciousComponent> ent, ref StandAttemptEvent args)
     {
-        if (ent.Comp.Running)
+        if (ent.Comp.LifeStage <= ComponentLifeStage.Running)
             args.Cancel();
     }
 
