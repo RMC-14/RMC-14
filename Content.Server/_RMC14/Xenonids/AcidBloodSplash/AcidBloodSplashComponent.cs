@@ -59,6 +59,13 @@ public sealed partial class AcidBloodSplashComponent : Component
     public float BruteDamageProbabilityModificator = 5f;
 
     /// <summary>
+    ///     how much the chance goes up in percents when the hit lands anywhere but the chest
+    ///     only projectiles say where they land so everything else counts as not the chest
+    /// </summary>
+    [DataField]
+    public float NonChestProbabilityModificator = 5f;
+
+    /// <summary>
     /// How much probability of trigger acid splash increase with additional damage
     /// </summary>
     [DataField]

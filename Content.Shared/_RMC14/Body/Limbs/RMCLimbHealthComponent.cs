@@ -1,0 +1,71 @@
+using Content.Shared._RMC14.Body.Zones;
+using Robust.Shared.GameStates;
+using Robust.Shared.Timing;
+
+namespace Content.Shared._RMC14.Body.Limbs;
+
+/// <summary>
+///     splits the mob's brute and burn across its limbs
+///     the totals stay on the damageable component and the limbs always add up to them
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(RMCLimbHealthSystem))]
+public sealed partial class RMCLimbHealthComponent : Component
+{
+    // a limb only gets an entry once it takes damage, eyes and mouth count as the head so they never get one
+    [DataField, AutoNetworkedField]
+    public Dictionary<RMCTargetZone, RMCLimb> Limbs = new();
+
+    /// <summary>
+    ///     one bit per zone for every limb the mob still has
+    ///     the server fills it in when body parts are attached or removed so hits never have to look through the body
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public ushort PresentLimbs;
+
+    // the human limbs and also where a stray hit lands on mobs that dont track limb health
+    public static readonly IReadOnlyDictionary<RMCTargetZone, RMCLimbDefinition> DefaultDefinitions =
+        new Dictionary<RMCTargetZone, RMCLimbDefinition>
+        {
+            [RMCTargetZone.Chest] = new(200, null, 70, 0.4f),
+            [RMCTargetZone.Abdomen] = new(200, RMCTargetZone.Chest, 30, 0.4f),
+            [RMCTargetZone.Head] = new(60, RMCTargetZone.Chest, 15, 0.2f),
+            [RMCTargetZone.LeftArm] = new(35, RMCTargetZone.Chest, 25, 0.05f),
+            [RMCTargetZone.RightArm] = new(35, RMCTargetZone.Chest, 25, 0.05f),
+            [RMCTargetZone.LeftHand] = new(30, RMCTargetZone.LeftArm, 7, 0.05f),
+            [RMCTargetZone.RightHand] = new(30, RMCTargetZone.RightArm, 7, 0.05f),
+            [RMCTargetZone.LeftLeg] = new(35, RMCTargetZone.Abdomen, 25, 0.05f),
+            [RMCTargetZone.RightLeg] = new(35, RMCTargetZone.Abdomen, 25, 0.05f),
+            [RMCTargetZone.LeftFoot] = new(30, RMCTargetZone.LeftLeg, 10, 0.05f),
+            [RMCTargetZone.RightFoot] = new(30, RMCTargetZone.RightLeg, 10, 0.05f),
+        };
+
+    [DataField]
+    public Dictionary<RMCTargetZone, RMCLimbDefinition> Definitions = new(DefaultDefinitions);
+
+    /// <summary>
+    ///     where something thrown lands when nobody aimed it like stuff flung by an explosion
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public RMCTargetZone UnaimedThrowZone = RMCTargetZone.Chest;
+
+    /// <summary>
+    ///     how often an unaimed throw lands on that zone instead of a random other limb
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float UnaimedThrowZoneChance = 0.75f;
+
+    // set by SetNextHit right before a damage call and used up by it
+    [ViewVariables]
+    public RMCLimbHit? NextHit;
+
+    [ViewVariables]
+    public GameTick NextHitTick;
+
+    // where the damage being applied right now lands, decided before armour runs
+    [ViewVariables]
+    public RMCLimbHit? CurrentHit;
+
+    [ViewVariables]
+    public GameTick CurrentHitTick;
+}
