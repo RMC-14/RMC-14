@@ -1,4 +1,0 @@
-author: DrSmugleaf
-changes:
-  - type: Fix
-    message: Fix 3 server performance issues, specially during long rounds with many players.
