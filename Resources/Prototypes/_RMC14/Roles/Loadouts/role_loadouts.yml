@@ -959,6 +959,7 @@
   id: JobRMCSyntheticColony
   points: 7
   groups:
+  - SynthGenRMC
   - EyewearRMC
   - MasksRMC
   - PaperworkRMC
