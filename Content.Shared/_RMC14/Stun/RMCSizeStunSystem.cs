@@ -334,7 +334,7 @@ public sealed class RMCSizeStunSystem : EntitySystem
         EnsureComp<DeafComponent>(ent);
     }
 
-    private void OnUnconsciousEnd(Entity<RMCUnconsciousComponent> ent, ref ComponentShutdown args)
+    private void OnUnconsciousEnd(Entity<RMCUnconsciousComponent> ent, ref ComponentRemove args)
     {
         var time = _timing.CurTime;
         if (!_status.TryGetTime(ent, "Stun", out var statusTime) || statusTime.Value.Item2 < time)
