@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: SharkSnake98
-  changes:
-  - message: Changed the atmos scanner sprite to be more dynamic
-    type: Tweak
-  id: 3538
-  time: '2026-07-30T18:14:33.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9942
 - author: wheelwrightt
   changes:
   - message: Fixed defibrillators being blocked from being put into medical bags without
@@ -4444,5 +4437,12 @@
   id: 4037
   time: '2026-12-05T04:47:27.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11446
+- author: TheFairyKings
+  changes:
+  - message: Despoiler Bubbles being offset wrong
+    type: Fix
+  id: 4038
+  time: '2026-12-05T22:21:26.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11441
 Name: RMC14
 Order: -1
