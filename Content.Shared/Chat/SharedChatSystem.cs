@@ -97,7 +97,8 @@ public abstract partial class SharedChatSystem : EntitySystem
         if (!ChatNameLinks || !Exists(entity))
             return FormattedMessage.EscapeText(name);
 
-        var link = $"[textlink=\"{name.Replace('"', '\'')}\" entity=\"{GetNetEntity(entity)}\"";
+        var escapedName = FormattedMessage.EscapeStringParameter(name.Replace('"', '\''));
+        var link = $"[textlink=\"{escapedName}\" entity=\"{GetNetEntity(entity)}\"";
         if (color is { } linkColor)
             link += $" color=\"{linkColor.ToHex()}\"";
 

@@ -172,7 +172,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
             return;
 
         var childCount = Contents.ChildCount; // RMC14
-        Contents.AddMessage(formatted);
+        Contents.AddMessage(formatted, tagsAllowed: null);
 
         // RMC14
         if (RepeatQueue.Count > 0 && RepeatQueue.Last().Index == Contents.EntryCount - 1)

@@ -57,7 +57,7 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
             }
 
             var childCount = contents.ChildCount;
-            contents.SetMessage(old.Index, copy);
+            contents.SetMessage(old.Index, copy, tagsAllowed: null);
             old.TagControls = contents.Children.Skip(childCount).ToList();
             repeated = true;
             break;
