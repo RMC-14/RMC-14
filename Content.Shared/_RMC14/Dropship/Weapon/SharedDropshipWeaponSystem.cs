@@ -329,6 +329,9 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnDropshipTargetMapInit(Entity<DropshipTargetComponent> ent, ref MapInitEvent args)
     {
+        if (HasComp<DropshipLingeringTargetComponent>(ent))
+            return;
+
         var netEnt = GetNetEntity(ent);
         var terminals = EntityQueryEnumerator<DropshipTerminalWeaponsComponent>();
         while (terminals.MoveNext(out var uid, out var terminal))
@@ -379,12 +382,12 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
                 {
                     var proxy = Spawn(null, Transform(dropshipTarget).Coordinates);
 
+                    EnsureComp<DropshipLingeringTargetComponent>(proxy);
+
                     var proxyTarget = EnsureComp<DropshipTargetComponent>(proxy);
                     proxyTarget.Abbreviation = targetComponent.Abbreviation;
                     proxyTarget.IsTargetableByWeapons = false;
                     proxyTarget.Eyes[uid] = oldEye;
-
-                    EnsureComp<DropshipLingeringTargetComponent>(proxy);
 
                     var proxyDespawn = EnsureComp<TimedDespawnComponent>(proxy);
                     proxyDespawn.Lifetime = (float) terminal.LingeringCameraDuration.TotalSeconds;
@@ -395,6 +398,8 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
                         Dirty(oldEye, eyeTarget);
                     }
 
+                    // the eye is parented to the target, so move it or it gets deleted with the target
+                    _transform.SetParent(oldEye, proxy);
                     targetComponent.Eyes.Remove(uid);
 
                     Dirty(proxy, proxyTarget);
