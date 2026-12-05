@@ -5,6 +5,7 @@ using Robust.Client.ResourceManagement;
 using Robust.Shared.GameStates;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Client.Explosion;
 
@@ -49,6 +50,9 @@ public sealed class ExplosionOverlaySystem : EntitySystem
         component.ExplosionType = state.ExplosionType;
         component.SpaceMatrix = state.SpaceMatrix;
         component.SpaceTileSize = state.SpaceTileSize;
+        component.RMCStartTime = state.RMCStartTime; // RMC14
+        component.RMCParticlesOverride = state.RMCParticlesOverride; // RMC14
+        component.RMCDirection = state.RMCDirection; // RMC14
     }
 
     private void OnCompRemove(EntityUid uid, ExplosionVisualsComponent component, ComponentRemove args)
@@ -83,6 +87,16 @@ public sealed class ExplosionOverlaySystem : EntitySystem
 
         textures.FireColor = type.FireColor;
         textures.IntensityPerState = type.IntensityPerState;
+        // RMC14
+        textures.RMCType = type;
+        textures.RMCSeed = uid.Id;
+        if (type.PowerPerIntensity > 0)
+        {
+            AddAllFrames(textures.RMCSmokeFrames, type.TexturePath, type.SmokeStates);
+            if (type.SparkTexturePath is { } sparkPath)
+                AddAllFrames(textures.RMCSparkFrames, sparkPath, type.SparkStates);
+        }
+        // RMC14
 
         var fireRsi = _resCache.GetResource<RSIResource>(type.TexturePath).RSI;
         foreach (var state in fireRsi)
@@ -92,6 +106,20 @@ public sealed class ExplosionOverlaySystem : EntitySystem
                 break;
         }
     }
+
+    // RMC14
+    private void AddAllFrames(List<Texture> frames, ResPath path, List<string> states)
+    {
+        var rsi = _resCache.GetResource<RSIResource>(path).RSI;
+        foreach (var state in rsi)
+        {
+            if (states.Count > 0 && !states.Contains(state.StateId.Name ?? string.Empty))
+                continue;
+
+            frames.AddRange(state.GetFrames(RsiDirection.South));
+        }
+    }
+    // RMC14
 
     public override void Shutdown()
     {

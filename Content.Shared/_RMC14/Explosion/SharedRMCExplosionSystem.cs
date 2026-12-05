@@ -1,5 +1,5 @@
-using Content.Shared._RMC14.Armor;
 using System.Numerics;
+using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.BlurredVision;
 using Content.Shared._RMC14.Deafness;
 using Content.Shared._RMC14.Slow;
@@ -14,8 +14,10 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.Explosion;
 using Content.Shared.Explosion.Components;
 using Content.Shared.FixedPoint;
+using Content.Shared.Flash;
 using Content.Shared.Flash.Components;
 using Content.Shared.Inventory;
+using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Standing;
 using Content.Shared.StatusEffect;
@@ -40,6 +42,7 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
     [Dependency] private readonly EntityWhitelistSystem _entityWhitelist = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly RMCSizeStunSystem _sizeStun = default!;
     [Dependency] private readonly StandingStateSystem _standing = default!;
@@ -56,6 +59,8 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
     private static readonly ProtoId<DamageTypePrototype> StructuralDamage = "Structural";
     private static readonly ProtoId<StatusEffectPrototype> FlashedKey = "Flashed";
     private static readonly ProtoId<StatusEffectPrototype> BlindKey = "Blinded";
+
+    private const int ItemDestroyedMessages = 6;
 
     private readonly HashSet<Entity<RMCWallExplosionDeletableComponent>> _walls = new();
 
@@ -163,7 +168,15 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
             var bombArmorMult = (100 - ev.ExplosionArmor) * 0.01;
             var severity = factor * 5;
 
-            _statusEffects.TryAddStatusEffect<FlashedComponent>(ent, FlashedKey, ent.Comp.BlindTime * bombArmorMult, true);
+            if (damage >= ent.Comp.FlashThreshold)
+            {
+                var flashAttempt = new FlashAttemptEvent(ent, null, null);
+                RaiseLocalEvent(ent, ref flashAttempt, true);
+                if (!flashAttempt.Cancelled)
+                    _statusEffects.TryAddStatusEffect<FlashedComponent>(ent, FlashedKey, ent.Comp.BlindTime * bombArmorMult, true);
+            }
+
+            // TODO RMC14 ear damage, cm13 adds severity * 0.15
             _deafness.TryDeafen(ent, TimeSpan.FromSeconds(severity * 0.5), true);
 
             var knockBackDistance = (float)Math.Clamp(severity / 5 / dir.Length(), 0.5, Math.Max(severity / 10, 0.5));
@@ -256,6 +269,12 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
         if (_acid.TryConsumeGunSecondWind(ent))
             return;
 
+        if (damage <= ent.Comp.LowIntensityDamageThreshold || damage > ent.Comp.HighIntensityDamageThreshold)
+        {
+            var msg = Loc.GetString($"rmc-explosion-item-destroyed-{_random.Next(1, ItemDestroyedMessages + 1)}", ("item", ent.Owner));
+            _popup.PopupCoordinates(msg, Transform(ent).Coordinates, PopupType.MediumCaution);
+        }
+
         QueueDel(ent);
     }
 
@@ -340,6 +359,7 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
         RaiseLocalEvent(target, ref exv);
     }
 
+    // TODO RMC14 dense mobs absorb blast power in cm13 (20 humanoid/xeno, 40 big)
     private void OnProneMultBeforeExplosionReceived(Entity<RMCProneExplosionMultComponent> ent, ref BeforeExplosionRecievedEvent args)
     {
         if (args.IsAtEpicenter == null)
@@ -356,9 +376,6 @@ public abstract class SharedRMCExplosionSystem : EntitySystem
 
     public void DoEffect(Entity<CMExplosionEffectComponent> ent)
     {
-        if (ent.Comp.ShockWave is { } shockwave)
-            SpawnNextToOrDrop(shockwave, ent);
-
         if (ent.Comp.Explosion is { } explosion)
             SpawnNextToOrDrop(explosion, ent);
 

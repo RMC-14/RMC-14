@@ -1,6 +1,10 @@
 using System.Numerics;
-using Content.Shared._RMC14.Explosion.Components;
+using Content.Client.Explosion;
+using Content.Client._RMC14.Timing;
+using Content.Shared._RMC14.Explosion;
+using Content.Shared.Explosion.Components;
 using Robust.Client.Graphics;
+using Robust.Client.Timing;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 
@@ -10,8 +14,9 @@ public sealed class RMCExplosionShockWaveOverlay : Overlay, IEntityEventSubscrib
 {
     [Dependency] private readonly IEntityManager _entMan = default!;
     [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IClientGameTiming _timing = default!;
 
-    private SharedTransformSystem? _xformSystem;
+    private static readonly ProtoId<ShaderPrototype> ShockWaveShader = "RMCShockWave";
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;
@@ -26,48 +31,69 @@ public sealed class RMCExplosionShockWaveOverlay : Overlay, IEntityEventSubscrib
     public RMCExplosionShockWaveOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _shader = _prototypeManager.Index<ShaderPrototype>("RMCShockWave").Instance().Duplicate();
+        _shader = _prototypeManager.Index(ShockWaveShader).Instance().Duplicate();
     }
 
     private readonly Vector2[] _positions = new Vector2[MaxCount];
+    private readonly float[] _radii = new float[MaxCount];
     private readonly float[] _falloffPower = new float[MaxCount];
     private readonly float[] _sharpness = new float[MaxCount];
     private readonly float[] _width = new float[MaxCount];
+    private readonly float[] _strength = new float[MaxCount];
     private int _count;
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        if (args.Viewport.Eye == null || _xformSystem is null && !_entMan.TrySystem(out _xformSystem))
+        if (args.Viewport.Eye == null)
             return false;
 
-        var query = _entMan.EntityQueryEnumerator<RMCExplosionShockWaveComponent, TransformComponent>();
-
         _count = 0;
+        var time = _timing.LastRealTime();
 
-        while (query.MoveNext(out var uid, out var distortion, out var xform))
+        var explosions = _entMan.EntityQueryEnumerator<ExplosionVisualsComponent, ExplosionVisualsTexturesComponent>();
+        while (_count < MaxCount && explosions.MoveNext(out _, out var visuals, out var textures))
         {
-            if (xform.MapID != args.MapId)
+            if (textures.RMCType is not { } type ||
+                type.PowerPerIntensity <= 0 ||
+                visuals.Epicenter.MapId != args.MapId)
+            {
+                continue;
+            }
+
+            var shockWave = type.ShockWave;
+            var power = RMCExplosionVisuals.EpicenterPower(visuals.Intensity, type.PowerPerIntensity);
+            if (power < shockWave.MinPower)
                 continue;
 
-            var mapPos = _xformSystem.GetWorldPosition(uid);
+            var radius = power / shockWave.PowerPerRadius;
+            var duration = RMCExplosionVisuals.ShockWaveDuration(shockWave, power);
+            var progress = (time - visuals.RMCStartTime).TotalSeconds / duration;
+            if (progress is < 0 or >= 1)
+                continue;
 
-            var tempCoords = args.Viewport.WorldToLocal(mapPos);
-
-            // normalized coords, 0 - 1 plane. This is pure hell, we subtract 1 because fragment calculates from the bottom and local goes from the top of the viewport
-            tempCoords.Y = 1 - (tempCoords.Y / args.Viewport.Size.Y);
-            tempCoords.X /= args.Viewport.Size.X;
-
-            _positions[_count] = tempCoords;
-            _falloffPower[_count] = distortion.FalloffPower;
-            _sharpness[_count] = distortion.Sharpness;
-            _width[_count] = distortion.Width;
-            _count++;
-
-            if (_count == MaxCount)
-                break;
+            var ringRadius = shockWave.StartRadius + (radius * shockWave.EndRadiusMultiplier - shockWave.StartRadius) * (float) progress;
+            var damp = Math.Clamp((power - shockWave.DampStartPower) / (shockWave.DampFullPower - shockWave.DampStartPower), 0, 1);
+            var strength = MathHelper.Lerp(1, shockWave.MinStrength, damp);
+            AddWave(args, shockWave, visuals.Epicenter.Position, ringRadius, strength);
         }
 
         return _count > 0;
+    }
+
+    private void AddWave(in OverlayDrawArgs args, RMCExplosionShockWaveVisuals shockWave, Vector2 worldPos, float radius, float strength)
+    {
+        var viewportSize = args.Viewport.Size;
+        var local = args.Viewport.WorldToLocal(worldPos);
+        var edge = args.Viewport.WorldToLocal(worldPos + new Vector2(radius, 0));
+
+        // normalized coords, 0 - 1 plane. This is pure hell, we subtract 1 because fragment calculates from the bottom and local goes from the top of the viewport
+        _positions[_count] = new Vector2(local.X / viewportSize.X, 1 - local.Y / viewportSize.Y);
+        _radii[_count] = (edge - local).Length() / viewportSize.X;
+        _falloffPower[_count] = shockWave.FalloffPower;
+        _sharpness[_count] = shockWave.Sharpness;
+        _width[_count] = shockWave.Width;
+        _strength[_count] = strength;
+        _count++;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -75,13 +101,14 @@ public sealed class RMCExplosionShockWaveOverlay : Overlay, IEntityEventSubscrib
         if (ScreenTexture == null || args.Viewport.Eye == null)
             return;
 
-        _shader?.SetParameter("renderScale", args.Viewport.RenderScale * args.Viewport.Eye.Scale);
-        _shader?.SetParameter("count", _count);
-        _shader?.SetParameter("position", _positions);
-        _shader?.SetParameter("falloffPower", _falloffPower);
-        _shader?.SetParameter("sharpness", _sharpness);
-        _shader?.SetParameter("width", _width);
-        _shader?.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+        _shader.SetParameter("count", _count);
+        _shader.SetParameter("position", _positions);
+        _shader.SetParameter("radius", _radii);
+        _shader.SetParameter("falloffPower", _falloffPower);
+        _shader.SetParameter("sharpness", _sharpness);
+        _shader.SetParameter("width", _width);
+        _shader.SetParameter("strength", _strength);
+        _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
 
         var worldHandle = args.WorldHandle;
         worldHandle.UseShader(_shader);

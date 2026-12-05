@@ -35,8 +35,8 @@
     totalIntensity: 800
     canCreateVacuum: false
   - type: CMExplosionEffect
-  - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: RMCMortarShellFallingHE
   - type: ActivateMortarShellOnSpawn
 
 - type: entity
@@ -56,8 +56,8 @@
   - type: TileFireOnTrigger
     spawn: RMCTileFireGreen
     range: 5
-  - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: RMCMortarShellFallingIncendiary
   - type: ActivateMortarShellOnSpawn
 
 - type: entity
@@ -91,8 +91,8 @@
     containers:
       cluster-payload: !type:Container
   - type: CMExplosionEffect
-  - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: RMCMortarShellFallingFrag
   - type: ActivateMortarShellOnSpawn
 
 - type: entity
@@ -134,7 +134,7 @@
       params:
         volume: -6
     impactEffects:
-    - RMCEffectExplosionParticle
+    - RMCEffectGauImpact
 
 - type: entity
   parent: RMCDropshipGauBurst
@@ -190,6 +190,7 @@
   components:
   - type: ActivateDropshipWeaponOnSpawn
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFalling
     rounds: 1
     maxRounds: 1
     roundsPerShot: 1
@@ -219,6 +220,7 @@
   name: GBU-67 'Keeper II' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFallingKeeper
     travelTime: 2
     explosion:
       total: 694
@@ -231,6 +233,7 @@
   name: AGM-99 'Napalm' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFallingNapalm
     travelTime: 6
     explosion:
       total: 1749
@@ -247,6 +250,7 @@
   name: AGM-184 'Harpoon II' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFallingHarpoon
     travelTime: 5
     explosion:
       total: 1702
@@ -259,6 +263,7 @@
   name: BLU-200 'Dragon's Breath' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFallingThermobaric
     travelTime: 5
     implosion:
       pullRange: 5.5
@@ -278,6 +283,7 @@
   name: AGM-227 'Banshee' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFallingBanshee
     travelTime: 6
     explosion:
       total: 1768
@@ -297,6 +303,7 @@
   components:
   - type: ActivateDropshipWeaponOnSpawn
   - type: DropshipAmmo
+    fallEffect: RMCDropshipMiniRocketFalling
     rounds: 6
     maxRounds: 6
     roundsPerShot: 1
@@ -326,6 +333,7 @@
   name: AGR-59-I 'Mini-Mike' explosion
   components:
   - type: DropshipAmmo
+    fallEffect: RMCDropshipMiniRocketFallingIncendiary
     fire:
       type: RMCTileFireMiniMike
       range: 1
