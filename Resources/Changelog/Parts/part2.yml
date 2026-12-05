@@ -1,0 +1,4 @@
+author: DrSmugleaf
+changes:
+  - type: Fix
+    message: Fix not dead survs dropping their held items when attacked by a xeno.
