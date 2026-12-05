@@ -127,6 +127,9 @@
   name: humvee cannon
   description: A fixed forward cannon for a humvee hardpoint.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCGunFiringSmoke
   - type: Sprite
     state: humveecannon
   - type: HardpointItem
@@ -204,6 +207,9 @@
   name: humvee launcher
   description: A launcher hardpoint for a humvee.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCLauncherMuzzleSmoke
   - type: Sprite
     state: humveelauncher
   - type: HardpointItem

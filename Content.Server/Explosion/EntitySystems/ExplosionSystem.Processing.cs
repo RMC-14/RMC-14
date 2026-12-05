@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.Atmos.EntitySystems;
+using Content.Server._RMC14.Explosion;
 using Content.Shared._RMC14.Explosion;
 using Content.Shared.CCVar;
 using Content.Shared.Damage;
@@ -147,6 +148,12 @@ public sealed partial class ExplosionSystem
             {
                 var comp = EnsureComp<TimedDespawnComponent>(_activeExplosion.VisualEnt);
                 comp.Lifetime = _cfg.GetCVar(CCVars.ExplosionPersistence);
+
+                // RMC14
+                var rmcFinishedEv = new RMCExplosionFinishedEvent(comp.Lifetime);
+                RaiseLocalEvent(_activeExplosion.VisualEnt, ref rmcFinishedEv);
+                comp.Lifetime = rmcFinishedEv.Lifetime;
+                // RMC14
                 _appearance.SetData(_activeExplosion.VisualEnt, ExplosionAppearanceData.Progress, int.MaxValue);
                 _activeExplosion = null;
             }
@@ -216,7 +223,8 @@ public sealed partial class ExplosionSystem
         float? fireStacks,
         EntityUid? cause,
         Vector2? throwDirection,
-        EntityUid? user)
+        EntityUid? user,
+        bool hideShockwaveSmoke = false) // RMC14
     {
         var size = grid.Comp.TileSize;
         var gridBox = new Box2(tile * size, (tile + 1) * size).Scale(0.9f);
@@ -262,7 +270,7 @@ public sealed partial class ExplosionSystem
             }
         }
 
-        if (!tileBlocked)
+        if (!tileBlocked && !hideShockwaveSmoke) // RMC14
             Spawn(ShockwaveSmoke, new EntityCoordinates(grid.Owner, tile));
 
         // Next, we get the intersecting entities AGAIN, but purely for throwing. This way, glass shards spawned from
@@ -915,7 +923,8 @@ sealed class Explosion
                     ExplosionType.FireStacks,
                     Cause,
                     ThrowDirection,
-                    User);
+                    User,
+                    ExplosionType.PowerPerIntensity > 0); // RMC14
 
                 // If the floor is not blocked by some dense object, damage the floor tiles.
                 if (canDamageFloor)
@@ -978,6 +987,7 @@ public sealed class QueuedExplosion(ExplosionPrototype proto)
     public int MaxTileBreak;
     public bool CanCreateVacuum;
     public EntityUid? Cause; // The entity that exploded, for logging purposes.
+    public string? RMCParticlesOverride; // RMC14
     public Vector2? ThrowDirection; // RMC14
     public EntityUid? User; // RMC14
 }

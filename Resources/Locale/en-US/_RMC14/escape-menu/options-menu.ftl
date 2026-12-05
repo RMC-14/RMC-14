@@ -46,3 +46,9 @@ ui-options-function-rmc-vehicle-safety = Toggle safety mode
 ui-options-function-smart-equip-uniform = Smart-equip to uniform
 ui-options-function-smart-equip-armor = Smart-equip to armor
 ui-options-function-smart-equip-helmet = Smart-equip to helmet
+
+ui-options-particles-label = Particle Quality:
+ui-options-particles-off = Off
+ui-options-particles-low = Low
+ui-options-particles-medium = Medium
+ui-options-particles-high = High

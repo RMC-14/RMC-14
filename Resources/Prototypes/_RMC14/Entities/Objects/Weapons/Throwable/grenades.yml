@@ -5,6 +5,8 @@
   name: grenade
   description: Duck and cover.
   components:
+  - type: RMCExplosionParticlesOverride
+    particles: RMCExplosionParticlesGrenade
   - type: Explosive
     explosionType: RMC
   - type: ExplosionResistance
@@ -99,7 +101,6 @@
   - type: Ammo
   - type: CMExplosionEffect
   - type: CMVocalizeTrigger
-  - type: RMCScorchEffect
   - type: Tag
     tags:
     - Grenade
@@ -399,6 +400,11 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Grenades/molotov.rsi
+  - type: ParticleOnThrown
+    effects:
+    - RMCMolotovFlame
+    - RMCMolotovSmoke
+    requirePrimed: true
   - type: OnUseTimerTrigger
     examinable: false
   - type: RandomTimerTrigger
@@ -433,7 +439,6 @@
       cluster-payload: !type:Container
   - type: CMExplosionEffect
   - type: CMVocalizeTrigger
-  - type: RMCScorchEffect
   - type: Tag
     tags:
     - Grenade
@@ -455,7 +460,6 @@
     spawn: RMCTileFire
   - type: Ammo
   - type: CMVocalizeTrigger
-  - type: RMCScorchEffect
   - type: Tag
     tags:
     - Grenade
@@ -482,7 +486,6 @@
   - type: Ammo
   - type: CMExplosionEffect
   - type: CMVocalizeTrigger
-  - type: RMCScorchEffect
   - type: Tag
     tags:
     - Grenade
@@ -498,14 +501,6 @@
     state: grenade
   - type: TimedDespawn
     lifetime: 0.6
-
-- type: entity
-  id: RMCExplosionEffectGrenadeShockWave
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: TimedDespawn
-    lifetime: 0.5
-  - type: RMCExplosionShockWave
 
 - type: entity
   id: CMExplosionEffectShrapnel1
@@ -624,7 +619,6 @@
     maxShrapnel: 0
   - type: ExplodeOnTrigger
   - type: CMVocalizeTrigger
-  - type: RMCScorchEffect
 
 - type: Tag
   id: RMCGrenadeHEDP

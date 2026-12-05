@@ -1,0 +1,158 @@
+
+- type: entity
+  id: RMCExplosionParticlesDefault
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ExplosionParticles
+    tiers:
+    - minPower: 0
+      effects:
+      - RMCExplosionSmokeTiny
+      tileColorEffects:
+      - effect: RMCExplosionFallingDebrisTiny
+        brightness: 0.7
+        fallback: "#5E4A30"
+      - effect: RMCExplosionDirtKickupTiny
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      waterEffects:
+      - RMCExplosionWaterSmokeTiny
+      - RMCExplosionWaterFallingTiny
+      - RMCExplosionWaterSplashTiny
+    - minPower: 50
+      flash: RMCExplosionFlash
+      effects:
+      - RMCExplosionSmokeWaveSmall
+      - RMCExplosionSmokeSmall
+      tileColorEffects:
+      - effect: RMCExplosionDirtKickup
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      - effect: RMCExplosionFallingDebrisSmall
+        brightness: 0.7
+        fallback: "#5E4A30"
+      - effect: RMCExplosionDirtKickupLargeSmall
+        brightness: 1.4
+      waterEffects:
+      - RMCExplosionWaterWaveSmall
+      - RMCExplosionWaterSmoke
+      - RMCExplosionWaterSplash
+      - RMCExplosionWaterFalling
+      - RMCExplosionWaterSplashLarge
+    - minPower: 100.001
+      flash: RMCExplosionFlash
+      effects:
+      - RMCExplosionSmokeWave
+      - RMCExplosionSmoke
+      tileColorEffects:
+      - effect: RMCExplosionDirtKickup
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      - effect: RMCExplosionFallingDebris
+        brightness: 0.7
+        fallback: "#5E4A30"
+      - effect: RMCExplosionDirtKickupLarge
+        brightness: 1.4
+      waterEffects:
+      - RMCExplosionWaterWave
+      - RMCExplosionWaterSmoke
+      - RMCExplosionWaterSplash
+      - RMCExplosionWaterFalling
+      - RMCExplosionWaterSplashLarge
+    - minPower: 300.001
+      flash: RMCExplosionFlash
+      effects:
+      - RMCExplosionSmokeWaveDeva
+      - RMCExplosionSmokeDeva
+      tileColorEffects:
+      - effect: RMCExplosionDirtKickup
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      - effect: RMCExplosionFallingDebris
+        brightness: 0.7
+        fallback: "#5E4A30"
+      - effect: RMCExplosionDirtKickupLargeDeva
+        brightness: 1.4
+      waterEffects:
+      - RMCExplosionWaterWaveDeva
+      - RMCExplosionWaterSmoke
+      - RMCExplosionWaterSplash
+      - RMCExplosionWaterFalling
+      - RMCExplosionWaterSplashLarge
+
+- type: entity
+  parent: RMCExplosionParticlesDefault
+  id: RMCExplosionParticlesGrenade
+  components:
+  - type: ExplosionParticles
+    tiers:
+    - minPower: 0
+      effects:
+      - RMCExplosionSmokeTiny
+      tileColorEffects:
+      - effect: RMCExplosionFallingDebrisTiny
+        brightness: 0.7
+        fallback: "#5E4A30"
+      - effect: RMCExplosionDirtKickupTiny
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      waterEffects:
+      - RMCExplosionWaterSmokeTiny
+      - RMCExplosionWaterFallingTiny
+      - RMCExplosionWaterSplashTiny
+
+- type: entity
+  id: RMCExplosionParticlesBreachingCharge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ExplosionParticles
+    smokeWave: false
+    tiers:
+    - minPower: 0
+      directionalEffects:
+      - effect: RMCBreachingChargeBackPuff
+        offset: -0.45
+        angle: 180
+      - effect: RMCBreachingChargeSmoke
+        offset: 0.5
+      - effect: RMCBreachingChargeDebris
+        offset: 0.5
+      - effect: RMCBreachingChargeFlash
+        offset: 0.5
+      - effect: RMCBreachingChargeSparks
+        offset: 0.5
+
+- type: entity
+  id: RMCExplosionParticlesGau
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ExplosionParticles
+    tiers:
+    - minPower: 0
+      effects:
+      - RMCGauFlash
+      - RMCGauSmoke
+      tileColorEffects:
+      - effect: RMCGauDirtSpike
+        brightness: 1.7
+        fallback: "#BA9F6D"
+      - effect: RMCGauDebris
+        brightness: 0.7
+        fallback: "#5E4A30"
+      waterEffects:
+      - RMCGauFlash
+      - RMCGauWaterSpike
+      - RMCGauWaterDroplets
+      surfaces:
+      - tiles:
+        - RMCPlanetSnow0
+        - RMCPlanetSnow1
+        - RMCPlanetSnow2
+        - RMCPlanetSnow3
+        - RMCPlanetSnow4
+        - RMCPlanetSnow1Brown
+        effects:
+        - RMCGauFlash
+        - RMCGauSnowSpike
+        - RMCGauSnowDebris
+        - RMCGauSmoke

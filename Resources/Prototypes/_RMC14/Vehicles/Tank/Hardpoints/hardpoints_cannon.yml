@@ -4,6 +4,11 @@
   name: LTB cannon
   description: A light tank cannon hardpoint.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCCannonMuzzleFlash
+    - RMCCannonMuzzleSmoke
+    - RMCCannonBlastDust
   - type: Sprite
     state: ltb_cannon
   - type: HardpointItem
@@ -71,6 +76,9 @@
   name: LTAAAP minigun
   description: A light anti-air minigun hardpoint.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCGunFiringSmoke
   - type: Sprite
     state: ltaaap_minigun
   - type: HardpointItem
@@ -162,6 +170,10 @@
   name: ACE autocannon
   description: An ACE autocannon hardpoint.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCAutocannonMuzzleFlash
+    - RMCAutocannonMuzzleSmoke
   - type: Sprite
     state: ace_autocannon
   - type: HardpointItem
@@ -188,6 +200,7 @@
     overlayDamagedState: ace_autocannon_1
   - type: GunUseGunOrigin
   - type: GunIgnoreContainerOwnerCollision
+  - type: GunIgnorePrediction
   - type: Gun
     fireRate: 1.4286
     projectileSpeed: 50
@@ -230,6 +243,10 @@
   name: DRGN flamer
   description: A DRGN flamer hardpoint.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCFlamerNozzleFlame
+    - RMCFlamerNozzleSmoke
   - type: Sprite
     state: drgn_flamer
   - type: HardpointItem
@@ -262,6 +279,7 @@
   - type: UserIFF
     factions:
     - FactionMarine
+  - type: GunIgnorePrediction
   - type: Gun
     fireRate: 0.5
     projectileSpeed: 20

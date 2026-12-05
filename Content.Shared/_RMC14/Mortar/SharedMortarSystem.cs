@@ -8,6 +8,7 @@ using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Rangefinder;
 using Content.Shared._RMC14.Rules;
+using Content.Shared._RMC14.Sprite;
 using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Administration.Logs;
@@ -57,6 +58,7 @@ public abstract class SharedMortarSystem : EntitySystem
     [Dependency] private readonly RMCMapSystem _rmcMap = default!;
     [Dependency] private readonly RMCPlanetSystem _rmcPlanet = default!;
     [Dependency] private readonly SkillsSystem _skills = default!;
+    [Dependency] private readonly RMCSpriteDescentSystem _spriteDescent = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
@@ -289,13 +291,16 @@ public abstract class SharedMortarSystem : EntitySystem
         var time = _timing.CurTime;
         mortar.Comp.LastFiredAt = time;
 
+        var landAt = time + travelTime + shell.ImpactDelay;
         var active = new ActiveMortarShellComponent
         {
             User = user,
             Coordinates = _transform.ToCoordinates(coordinates),
             WarnAt = time + travelTime,
             ImpactWarnAt = time + travelTime + shell.ImpactWarningDelay,
-            LandAt = time + travelTime + shell.ImpactDelay,
+            LandAt = landAt,
+            FallEffect = shell.FallEffect,
+            FallAt = landAt - _spriteDescent.GetDuration(shell.FallEffect),
         };
 
         AddComp(shellId, active, true);
@@ -567,13 +572,16 @@ public abstract class SharedMortarSystem : EntitySystem
             return;
 
         var time = _timing.CurTime;
+        var landAt = time + shell.TravelDelay + shell.ImpactDelay;
 
         var active = new ActiveMortarShellComponent
         {
             Coordinates = _transform.ToCoordinates(coords),
             WarnAt = time + shell.TravelDelay,
             ImpactWarnAt = time + shell.TravelDelay + shell.ImpactWarningDelay,
-            LandAt = time + shell.TravelDelay + shell.ImpactDelay,
+            LandAt = landAt,
+            FallEffect = shell.FallEffect,
+            FallAt = landAt - _spriteDescent.GetDuration(shell.FallEffect),
         };
 
         AddComp(explosion, active, true);
@@ -607,6 +615,12 @@ public abstract class SharedMortarSystem : EntitySystem
                     active.WarnRange,
                     "rmc-mortar-shell-impact-warning",
                     "rmc-mortar-shell-impact-warning-above");
+            }
+
+            if (active.FallEffect is { } fallEffect && time >= active.FallAt)
+            {
+                active.FallEffect = null;
+                SpawnAtPosition(fallEffect, active.Coordinates);
             }
 
             if (time >= active.LandAt)
