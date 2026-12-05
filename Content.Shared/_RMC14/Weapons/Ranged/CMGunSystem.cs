@@ -160,6 +160,7 @@ public sealed class CMGunSystem : EntitySystem
         SubscribeLocalEvent<GunDualWieldingComponent, GotEquippedHandEvent>(OnDualWieldingEquippedHand);
         SubscribeLocalEvent<GunDualWieldingComponent, GotUnequippedHandEvent>(OnDualWieldingUnequippedHand);
         SubscribeLocalEvent<GunDualWieldingComponent, GunRefreshModifiersEvent>(OnDualWieldingRefreshModifiers);
+        SubscribeLocalEvent<GunDualWieldingComponent, AttemptShootEvent>(OnDualWieldingAttemptShoot);
 
         SubscribeLocalEvent<UnremoveableComponent, RMCItemDropAttemptEvent>(OnUnremoveableDropAttempt);
 
@@ -345,9 +346,7 @@ public sealed class CMGunSystem : EntitySystem
 
             var accuracyMultiplier = weapon.Comp.ModifiedAccuracyMultiplier;
             if (TryComp(weapon.Owner, out GunDualWieldingComponent? dualWielding) &&
-                dualWielding.WeaponGroup != GunDualWieldingGroup.None &&
-                TryGetGunUser(weapon.Owner, out var user) &&
-                TryGetOtherDualWieldedGun(user, (weapon.Owner, dualWielding), out _))
+                IsDualWieldPenalized((weapon.Owner, dualWielding)))
             {
                 var shotSeed = TryComp(weapon.Owner, out GunComponent? gun) ? gun.NextFire.Ticks : 0;
                 var akimboRandom = new Xoshiro128P((long) t << 32 | (uint) netId, shotSeed);
@@ -767,10 +766,14 @@ public sealed class CMGunSystem : EntitySystem
 
     private void OnDualWieldingRefreshModifiers(Entity<GunDualWieldingComponent> gun, ref GunRefreshModifiersEvent args)
     {
-        if (gun.Comp.WeaponGroup == GunDualWieldingGroup.None || !TryGetGunUser(gun, out var user))
-            return;
+        var penalized = IsDualWieldPenalized(gun);
+        if (gun.Comp.PenaltyApplied != penalized)
+        {
+            gun.Comp.PenaltyApplied = penalized;
+            Dirty(gun);
+        }
 
-        if (!TryGetOtherDualWieldedGun(user, gun, out _))
+        if (!penalized)
             return;
 
         args.CameraRecoilScalar += gun.Comp.RecoilModifier;
@@ -791,6 +794,20 @@ public sealed class CMGunSystem : EntitySystem
         {
             args.Skip = true;
         }
+    }
+
+    private void OnDualWieldingAttemptShoot(Entity<GunDualWieldingComponent> gun, ref AttemptShootEvent args)
+    {
+        if (gun.Comp.PenaltyApplied != IsDualWieldPenalized(gun))
+            _gun.RefreshModifiers(gun.Owner);
+    }
+
+    private bool IsDualWieldPenalized(Entity<GunDualWieldingComponent> gun)
+    {
+        return gun.Comp.WeaponGroup != GunDualWieldingGroup.None &&
+               TryGetGunUser(gun, out var user) &&
+               TryGetOtherDualWieldedGun(user, gun, out var otherGun) &&
+               _akimbo.IsDualWieldPenalized(user, gun, otherGun);
     }
 
     private bool TryGetOtherDualWieldedGun(EntityUid user, Entity<GunDualWieldingComponent> gun, out Entity<GunDualWieldingComponent> otherGun)
