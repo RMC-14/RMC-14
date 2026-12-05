@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Crest;
 using Content.Shared._RMC14.Xenonids.Fortify;
+using Content.Shared._RMC14.Xenonids.Lunge;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Buckle.Components;
@@ -351,6 +352,9 @@ public sealed class RMCPullingSystem : EntitySystem
         var attackEvent = new LightAttackEvent(GetNetEntity(pulledUid), GetNetEntity(ent), GetNetCoordinates(pulledUid.ToCoordinates()));
         if (_rmcMelee.AttemptOverrideAttack(pulledUid, ent, ent, attackEvent, out var attack, out var cancelled, BarricadeCheckRange))
         {
+            if (TryComp(ent.Owner, out XenoActiveLungeComponent? activeLunge) && activeLunge.AllowPullThroughBarbedBarricade)
+                return;
+
             if (attack is LightAttackEvent { Target: not null } light)
             {
                 var target = GetEntity(light.Target.Value);
@@ -557,7 +561,7 @@ public sealed class RMCPullingSystem : EntitySystem
             args.Range = 4.0f;
         }
     }
-    
+
     public override void Update(float frameTime)
     {
         var blockDeadActive = EntityQueryEnumerator<BlockPullingDeadActiveComponent, PullerComponent>();
