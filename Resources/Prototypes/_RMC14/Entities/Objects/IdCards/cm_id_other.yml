@@ -393,6 +393,7 @@
 - type: entity
   parent: CMIDCardStandardDogtag
   id: RMCDogtagNV
+  suffix: Varadero Survivor
   components:
   - type: ItemIFF
     factions:
@@ -402,6 +403,7 @@
 - type: entity
   parent: CMIDCardGold
   id: RMCIDCardGoldNVCommander
+  suffix: Varadero Survivor Commander
   components:
   - type: ItemIFF
     factions:
