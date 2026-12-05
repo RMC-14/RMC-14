@@ -30,7 +30,7 @@ namespace Content.Shared.Examine
         [Dependency] private QueenEyeSystem _queenEye = default!;
 
         // RMC14 start - weather examine range.
-        [Dependency] private readonly RMCWeatherSystem _rmcWeather = default!;
+        [Dependency] private RMCWeatherSystem _rmcWeather = default!;
         // RMC14 end
 
         public const float MaxRaycastRange = 100;

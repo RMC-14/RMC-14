@@ -27,7 +27,7 @@ public abstract partial class SharedStationSpawningSystem : EntitySystem
     [Dependency] private SharedTransformSystem _xformSystem = default!;
 
     // RMC14
-    [Dependency] private readonly RMCStorageSystem _rmcStorage = default!;
+    [Dependency] private RMCStorageSystem _rmcStorage = default!;
 
     private EntityQuery<HandsComponent> _handsQuery;
     private EntityQuery<InventoryComponent> _inventoryQuery;

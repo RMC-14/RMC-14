@@ -39,7 +39,7 @@ public sealed partial class TacticalMapSystem
         _channelPrototypes.Clear();
         foreach (var proto in _prototypes.EnumeratePrototypes<EntityPrototype>())
         {
-            if (proto.Abstract || !proto.TryGetComponent(out TacticalMapChannelComponent? channel, _compFactory))
+            if (proto.Abstract || !proto.TryComp(out TacticalMapChannelComponent? channel, _compFactory))
                 continue;
 
             _channelPrototypes.Add((proto.ID, channel));

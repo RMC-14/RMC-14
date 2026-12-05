@@ -11,7 +11,7 @@ public sealed partial class UseDelaySystem : EntitySystem
     [Dependency] private MetaDataSystem _metadata = default!;
 
     // RMC14
-    [Dependency] private readonly RMCTimingSystem _rmcTiming = default!;
+    [Dependency] private RMCTimingSystem _rmcTiming = default!;
 
     private const string DefaultId = "default";
 

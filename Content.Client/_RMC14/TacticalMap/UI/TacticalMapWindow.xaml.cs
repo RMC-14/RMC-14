@@ -11,7 +11,7 @@ namespace Content.Client._RMC14.TacticalMap.UI;
 [GenerateTypedNameReferences]
 public sealed partial class TacticalMapWindow : RMCPopOutWindow
 {
-    [Dependency] private readonly TacticalMapSettingsManager _settings = default!;
+    [Dependency] private TacticalMapSettingsManager _settings = default!;
 
     private bool _poppedOut;
 

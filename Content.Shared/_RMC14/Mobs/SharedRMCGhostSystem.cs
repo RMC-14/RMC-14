@@ -7,11 +7,11 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Mobs;
 
-public abstract class SharedRMCGhostSystem : EntitySystem
+public abstract partial class SharedRMCGhostSystem : EntitySystem
 {
-    [Dependency] protected readonly SharedActionsSystem Actions = default!;
-    [Dependency] protected readonly IConfigurationManager Config = default!;
-    [Dependency] protected readonly IGameTiming GameTiming = default!;
+    [Dependency] protected SharedActionsSystem Actions = default!;
+    [Dependency] protected IConfigurationManager Config = default!;
+    [Dependency] protected IGameTiming GameTiming = default!;
 
     private const ChatChannel PostDeathMutedChannels = ChatChannel.Local | ChatChannel.Whisper | ChatChannel.Radio |
                                                        ChatChannel.Emotes | ChatChannel.Dead;

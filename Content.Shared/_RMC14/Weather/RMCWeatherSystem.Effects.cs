@@ -18,10 +18,10 @@ namespace Content.Shared._RMC14.Weather;
 
 public sealed partial class RMCWeatherSystem
 {
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedDecalSystem _decals = default!;
-    [Dependency] private readonly SharedRMCFlammableSystem _flammable = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedDecalSystem _decals = default!;
+    [Dependency] private SharedRMCFlammableSystem _flammable = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
 
     private const int GameplayBatchSize = 32;
     private const int DecalBatchSize = 64;

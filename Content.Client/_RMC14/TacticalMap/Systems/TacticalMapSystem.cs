@@ -5,9 +5,9 @@ using Robust.Shared.Map.Components;
 
 namespace Content.Client._RMC14.TacticalMap;
 
-public sealed class TacticalMapSystem : SharedTacticalMapSystem
+public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
 {
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     // channel -> feed. the channels LiveFeed field isnt networked, so this is filled from feed states
     private readonly Dictionary<EntityUid, EntityUid> _liveFeeds = new();

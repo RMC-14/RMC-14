@@ -13,7 +13,7 @@ public static class TacticalMapRadiusPreview
     public static (int Min, int Max) GetMortarRange(IPrototypeManager prototypes, IComponentFactory factory, (int Min, int Max) fallback)
     {
         if (!prototypes.TryIndex(MortarKit, out var proto) ||
-            !proto.TryGetComponent(out MortarComponent? mortar, factory))
+            !proto.TryComp(out MortarComponent? mortar, factory))
         {
             return fallback;
         }
@@ -36,7 +36,7 @@ public static class TacticalMapRadiusPreview
     private static float GetRoofRange(IPrototypeManager prototypes, IComponentFactory factory, EntProtoId id, float fallback)
     {
         if (!prototypes.TryIndex(id, out var proto) ||
-            !proto.TryGetComponent(out RoofingEntityComponent? roofing, factory) ||
+            !proto.TryComp(out RoofingEntityComponent? roofing, factory) ||
             roofing.Range <= 0f)
         {
             return fallback;

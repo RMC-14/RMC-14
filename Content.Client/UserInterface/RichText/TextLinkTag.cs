@@ -1,14 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using Robust.Client.Graphics;
+using Content.Client._RMC14.UserInterface;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.RichText;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Chat;
-using Robust.Client.ResourceManagement;
 
 namespace Content.Client.UserInterface.RichText;
 
@@ -29,9 +27,8 @@ namespace Content.Client.UserInterface.RichText;
 public sealed partial class TextLinkTag : IMarkupTagHandler
 {
     [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private MarkupTagManager _markupTags = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
-    [Dependency] private IResourceCache _cache = default!;
-    [Dependency] private IPrototypeManager _prototype = default!;
 
     public string Name => "textlink";
     public static Color DefaultLinkColor => Color.CornflowerBlue;
@@ -104,7 +101,8 @@ public sealed partial class TextLinkTag : IMarkupTagHandler
                 ? fontId
                 : BoldTag.BoldFont;
 
-            linkLabel.FontOverride = FontTag.CreateFont(new Stack<Font>(), node, _cache, _prototype, font);
+            var fontTag = new MarkupNode("font", new MarkupParameter(font), node.Attributes);
+            linkLabel.FontOverride = _markupTags.ResolveFont(linkLabel, fontTag);
         }
 
         // Must be runnable from a pre-connected context!

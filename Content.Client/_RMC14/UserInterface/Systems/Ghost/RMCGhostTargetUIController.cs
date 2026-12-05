@@ -7,12 +7,12 @@ using ClientGhostSystem = Content.Client.Ghost.GhostSystem;
 
 namespace Content.Client._RMC14.UserInterface.Systems.Ghost;
 
-public sealed class RMCGhostTargetUIController :
+public sealed partial class RMCGhostTargetUIController :
     UIController,
     IOnSystemChanged<ClientGhostSystem>,
     IOnSystemChanged<RMCGhostTargetSystem>
 {
-    [Dependency] private readonly IEntityNetworkManager _net = default!;
+    [Dependency] private IEntityNetworkManager _net = default!;
 
     private readonly RMCGhostTargetRequestState _requests = new();
     private RMCGhostTargetWindow? _window;

@@ -12,13 +12,13 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Hypertension;
 
-public sealed class XenoDespoilerHypertensionSystem : EntitySystem
+public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
 {
-    [Dependency] private readonly XenoDespoilerHypertensionSystem _hyper = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _xenoHive = default!;
-    [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
+    [Dependency] private XenoDespoilerHypertensionSystem _hyper = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedXenoHiveSystem _xenoHive = default!;
+    [Dependency] private XenoSpitSystem _xenoSpit = default!;
 
     private EntityQuery<XenoComponent> _xenoQuery;
     private EntityQuery<XenoDespoilerHypertensionComponent> _hyperQuery;

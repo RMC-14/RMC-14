@@ -313,7 +313,7 @@ public abstract partial class SharedGunSystem
             return true;
         }
 
-        if (!protoEnt.TryGetComponent(out TagComponent? tags, Factory))
+        if (!protoEnt.TryComp(out TagComponent? tags, Factory))
             return false;
 
         return whitelist.RequireAll

@@ -137,7 +137,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
                 );
             }
 
-            PredictedQueueDel(damage.Owner);
+            QueueDel(damage.Owner);
         }
         else
         {
@@ -193,7 +193,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
             damage.Comp.DestroyDamage > FixedPoint2.Zero &&
             damageable.TotalDamage >= damage.Comp.DestroyDamage)
         {
-            PredictedQueueDel(damage.Owner);
+            QueueDel(damage.Owner);
         }
 
         if (damage.Comp.Unanchor &&

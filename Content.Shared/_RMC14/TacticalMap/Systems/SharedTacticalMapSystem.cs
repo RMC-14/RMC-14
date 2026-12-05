@@ -12,14 +12,14 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.TacticalMap;
 
-public abstract class SharedTacticalMapSystem : EntitySystem
+public abstract partial class SharedTacticalMapSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly XenoEvolutionSystem _evolution = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly SquadSystem _squad = default!;
-    [Dependency] protected readonly SharedUserInterfaceSystem UI = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private XenoEvolutionSystem _evolution = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private SquadSystem _squad = default!;
+    [Dependency] protected SharedUserInterfaceSystem UI = default!;
 
     public int LineLimit { get; private set; }
     public int LabelLimit { get; private set; }
