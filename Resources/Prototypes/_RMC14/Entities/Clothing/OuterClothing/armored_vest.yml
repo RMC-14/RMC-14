@@ -16,6 +16,8 @@
     bullet: 20
     bio: 20
     explosionArmor: 10
+    coverage:
+    - Torso
   - type: CMHardArmor
   - type: RMCNameItemOnVend
     item: Armor
@@ -53,6 +55,8 @@
     bullet: 20
     bio: 10
     explosionArmor: 10
+    coverage:
+    - Torso
 
 - type: entity
   parent: RMCArmorVest
@@ -88,6 +92,8 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/bulletproof/vest.rsi
   - type: CMArmor # TODO 20 internal damage armor
     bullet: 30
+    coverage:
+    - Torso
 
 - type: entity
   parent: RMCArmorBulletproof
@@ -112,6 +118,8 @@
     bullet: 20
     bio: 0
     explosionArmor: 0
+    coverage:
+    - Torso #Unsure if correct coverage due to no parity for this item
   - type: Item
     size: Huge
   - type: InteractedBlacklist
@@ -183,6 +191,8 @@
     bullet: 10
     bio: 0
     explosionArmor: 0
+    coverage:
+    - Torso
 
 - type: entity
   parent: RMCArmorVestIntel
@@ -210,6 +220,8 @@
     bullet: 10
     bio: 10
     explosionArmor: 0
+    coverage:
+    - Torso
 #    rad: 10
 #    internal: 10
 
@@ -239,6 +251,8 @@
   - type: CMArmor
     melee: 0
     bullet: 10
+    coverage:
+    - Torso
   - type: ItemCamouflage
     camouflageVariations:
       Jungle: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/standard/jungle.rsi

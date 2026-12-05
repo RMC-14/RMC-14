@@ -9,6 +9,8 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Misc/biosuit.rsi
   - type: CMArmor
     bio: 100 # CLOTHING_ARMOR_HARDCORE
+    coverage:
+    - AllButHead
 
 - type: entity
   parent: RMCBaseBioSuit
@@ -81,6 +83,8 @@
     bio: 15
     bullet: 10
     explosionArmor: 10
+    coverage:
+    - AllButHead
   - type: CMHardArmor
   - type: RMCArmorSpeedTier
     speedTier: heavy

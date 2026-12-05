@@ -37,6 +37,11 @@
   - type: Tag
     tags:
     - RMCSynthAllowedArmor
+  - type: CMArmor
+    coverage:
+    - Chest
+    - Arms
+
 
 - type: entity
   abstract: True
@@ -333,6 +338,9 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/tanker.rsi
   - type: CMArmor
     melee: 10
+    coverage:
+    - Chest
+    - Arms
 
 # Auxiliary Supply Officer
 - type: entity
@@ -425,6 +433,8 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/pilot.rsi
   - type: CMArmor
     melee: 10
+    coverage:
+    - Torso
   - type: FoldableClothing
     foldedEquippedPrefix: jacket
     foldedHeldPrefix: jacket
@@ -442,6 +452,9 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/CO/jacket.rsi
   - type: CMArmor
     melee: 10
+    coverage:
+    - Chest
+    - Arms
 
 - type: entity
   parent: CMCoatCO
@@ -606,6 +619,9 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/coat_formal.rsi
   - type: CMArmor
     melee: 10
+    coverage:
+    - Chest
+    - Arms
 
 - type: entity
   parent: RMCBaseJacket

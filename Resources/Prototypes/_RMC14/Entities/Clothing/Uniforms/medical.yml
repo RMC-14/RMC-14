@@ -7,16 +7,22 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/cmo.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    bio: 15
 
 # Research
 - type: entity
   parent: RMCMarineUniformBase
   id: CMJumpsuitResearch
-  name: reseacher clothes
+  name: researcher clothes
   description: A simple set of civilian clothes worn by researchers.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/research.rsi
+  - type: CMArmor
+    bio: 10
 
 - type: entity
   parent: RMCMarineUniformBase
@@ -26,6 +32,10 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/research_director.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    bio: 15
 
 # Scrubs
 - type: entity
@@ -36,6 +46,10 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Scrubs/blue.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    bio: 15
 
 - type: entity
   parent: CMScrubsBlue
