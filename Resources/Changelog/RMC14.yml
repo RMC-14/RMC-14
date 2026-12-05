@@ -1,12 +1,4 @@
 ﻿Entries:
-- author: wheelwrightt
-  changes:
-  - message: Fixed defibrillators being blocked from being put into medical bags without
-      the medical skill.
-    type: Fix
-  id: 3539
-  time: '2026-07-31T00:11:22.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9392
 - author: Vixting
   changes:
   - message: Fixed xenonids being able to interact with vehicle ammo loader
@@ -4444,5 +4436,13 @@
   id: 4038
   time: '2026-12-05T22:21:26.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11441
+- author: Vermidia
+  changes:
+  - message: Fixed being unable to have a 1 letter postfix when you first unlock postfixes.
+      You can no longer have a 1 digit postfix.
+    type: Fix
+  id: 4039
+  time: '2026-12-05T22:29:11.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11456
 Name: RMC14
 Order: -1
