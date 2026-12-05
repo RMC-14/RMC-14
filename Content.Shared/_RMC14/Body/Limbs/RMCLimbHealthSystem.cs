@@ -254,17 +254,19 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     /// <summary>
     ///     picks any limb weighted by its size missing limbs included and the same seed always picks the same limb
     ///     mobs without limb health pick from the human limbs
+    ///     the excluded limb never gets picked and eyes or mouth exclude the head
     /// </summary>
-    public RMCTargetZone PickWeightedZone(Entity<RMCLimbHealthComponent?> ent, long seed)
+    public RMCTargetZone PickWeightedZone(Entity<RMCLimbHealthComponent?> ent, long seed, RMCTargetZone? exclude = null)
     {
         var definitions = Resolve(ent, ref ent.Comp, false)
             ? ent.Comp.Definitions
             : RMCLimbHealthComponent.DefaultDefinitions;
 
+        exclude = exclude?.ToDamageZone();
         _weights.Clear();
         foreach (var zone in Zones)
         {
-            if (definitions.TryGetValue(zone, out var definition) && definition.HitWeight > 0)
+            if (zone != exclude && definitions.TryGetValue(zone, out var definition) && definition.HitWeight > 0)
                 _weights[zone] = definition.HitWeight;
         }
 

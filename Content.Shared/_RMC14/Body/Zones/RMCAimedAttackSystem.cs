@@ -89,8 +89,8 @@ public sealed class RMCAimedAttackSystem : EntitySystem
         }
 
         var clicked = IsClickedTarget(args.Projectile, ent);
-        var aimedPenalty = ent.Comp.PenalizeDirectHits
-            ? ent.Comp.Penalties.GetValueOrDefault(GetAimedZone((args.Projectile, projectile)))
+        var aimedPenalty = clicked && ent.Comp.PenalizeDirectHits
+            ? ent.Comp.Penalties.GetValueOrDefault(GetAimedZone((args.Projectile, projectile), ent))
             : FixedPoint2.Zero;
 
         // a roll that only just hits strays onto a random limb and anyone who wasnt clicked always takes a random limb
@@ -116,7 +116,7 @@ public sealed class RMCAimedAttackSystem : EntitySystem
         // the clicked target takes the shot on the aimed zone unless it nearly missed
         if (IsClickedTarget(ent, args.Target) && !HasComp<RMCProjectileNearMissComponent>(ent))
         {
-            args.Hit = RMCLimbHit.Aimed(GetAimedZone(ent));
+            args.Hit = RMCLimbHit.Aimed(GetAimedZone(ent, args.Target));
             return;
         }
 
@@ -144,26 +144,74 @@ public sealed class RMCAimedAttackSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    ///     a point blank shot lands on the zone the shooter aims at extra pellets included
+    ///     call it right before each projectile hits
+    /// </summary>
+    public void AimPointBlank(EntityUid target, EntityUid shooter)
+    {
+        _limbHealth.SetNextHit(target, RMCLimbHit.Aimed(_zone.GetZone(shooter)));
+    }
+
     // whether this is the mob the shooter clicked on rather than someone in the way
     private bool IsClickedTarget(EntityUid projectile, EntityUid target)
     {
         return TryComp(projectile, out TargetedProjectileComponent? targeted) && targeted.Target == target;
     }
 
-    // gun shots go for the shooters zone and anything that cant aim like a sentry or a xeno projectile goes for the chest
-    private RMCTargetZone GetAimedZone(Entity<ProjectileComponent> projectile)
+    // gun shots go for the shooters zone and spits go for any limb but that one
+    // extra pellets and droplets and anything else that cant aim like a sentry go for the chest
+    private RMCTargetZone GetAimedZone(Entity<ProjectileComponent> projectile, EntityUid target)
     {
-        return HasComp<GunComponent>(projectile.Comp.Weapon) && projectile.Comp.Shooter is { } shooter
-            ? _zone.GetZone(shooter)
-            : RMCTargetZone.Chest;
+        if (projectile.Comp.Shooter is not { } shooter)
+            return RMCTargetZone.Chest;
+
+        if (HasComp<GunComponent>(projectile.Comp.Weapon))
+            return IsExtraPellet(projectile) ? RMCTargetZone.Chest : _zone.GetZone(shooter);
+
+        // only the first projectile of a volley is the spit itself and the rest are extra droplets
+        if (HasComp<RMCProjectileScrambledZoneComponent>(projectile) &&
+            TryComp(projectile, out RMCProjectileAccuracyComponent? accuracy) &&
+            GetShotIndex(accuracy) == 0)
+        {
+            return PickSpitZone((projectile, accuracy), target, _zone.GetZone(shooter));
+        }
+
+        return RMCTargetZone.Chest;
+    }
+
+    // a shell fires its first pellet and then its extra ones so every pellet but the first of each shell is extra
+    private bool IsExtraPellet(EntityUid projectile)
+    {
+        return TryComp(projectile, out ProjectileSpreadComponent? spread) &&
+               spread.Count > 1 &&
+               TryComp(projectile, out RMCProjectileAccuracyComponent? accuracy) &&
+               GetShotIndex(accuracy) % spread.Count != 0;
+    }
+
+    // the top half of the gun seed is which projectile of the shot this is
+    private static long GetShotIndex(RMCProjectileAccuracyComponent accuracy)
+    {
+        return accuracy.GunSeed >> 32;
+    }
+
+    private RMCTargetZone PickStrayZone(Entity<RMCProjectileAccuracyComponent> projectile, EntityUid target)
+    {
+        return _limbHealth.PickWeightedZone(target, GetShotSeed(projectile, target));
+    }
+
+    // mixed one more step than a stray so where a spit lands has nothing to do with where it would stray
+    private RMCTargetZone PickSpitZone(Entity<RMCProjectileAccuracyComponent> projectile, EntityUid target, RMCTargetZone aimed)
+    {
+        var seed = new SplitMix64(GetShotSeed(projectile, target)).Next();
+        return _limbHealth.PickWeightedZone(target, seed, aimed);
     }
 
     // seeded off the same shot and target as the accuracy roll so client and server and the later hit all pick the same limb
-    // the shot seed gets mixed first so where a stray lands has nothing to do with the roll
-    private RMCTargetZone PickStrayZone(Entity<RMCProjectileAccuracyComponent> projectile, EntityUid target)
+    // the shot seed gets mixed first so where a shot lands has nothing to do with the roll
+    private long GetShotSeed(Entity<RMCProjectileAccuracyComponent> projectile, EntityUid target)
     {
         var shot = new SplitMix64(projectile.Comp.GunSeed).Next();
-        var seed = shot ^ ((long) projectile.Comp.Tick << 32 | (uint) GetNetEntity(target).Id);
-        return _limbHealth.PickWeightedZone(target, seed);
+        return shot ^ ((long) projectile.Comp.Tick << 32 | (uint) GetNetEntity(target).Id);
     }
 }
