@@ -5,7 +5,12 @@ namespace Content.Shared._RMC14.Body.Limbs;
 /// <summary>
 ///     how a piece of damage lands on a mob's limbs
 /// </summary>
-public readonly record struct RMCLimbHit(RMCLimbHitMode Mode, RMCTargetZone? Zone = null, float SpreadChance = 0.8f, float AimChance = 1f)
+public readonly record struct RMCLimbHit(
+    RMCLimbHitMode Mode,
+    RMCTargetZone? Zone = null,
+    float SpreadChance = 0.8f,
+    float AimChance = 1f,
+    RMCTargetZone? MissingLimbZone = null)
 {
     // one random limb weighted by size, what anything that doesn't say gets
     public static readonly RMCLimbHit Random = new(RMCLimbHitMode.Limb);
@@ -23,9 +28,10 @@ public readonly record struct RMCLimbHit(RMCLimbHitMode Mode, RMCTargetZone? Zon
     public static readonly RMCLimbHit Explosion = new(RMCLimbHitMode.Explosion);
 
     // lands on the zone by chance otherwise on a random other limb
-    public static RMCLimbHit Aimed(RMCTargetZone zone, float chance = 1f)
+    // landing on a limb the mob doesnt have throws the damage away unless theres a missing limb zone to land on instead
+    public static RMCLimbHit Aimed(RMCTargetZone zone, float chance = 1f, RMCTargetZone? missingLimbZone = null)
     {
-        return new RMCLimbHit(RMCLimbHitMode.Limb, zone, AimChance: chance);
+        return new RMCLimbHit(RMCLimbHitMode.Limb, zone, AimChance: chance, MissingLimbZone: missingLimbZone);
     }
 }
 

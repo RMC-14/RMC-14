@@ -18,4 +18,11 @@ public sealed partial class RMCTargetZoneComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float UnarmedAimChance = 0.7f;
+
+    /// <summary>
+    ///     where punches and slashes go when they land on a limb the target doesnt have
+    ///     null means they lose their damage
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public RMCTargetZone? UnarmedMissingLimbZone;
 }

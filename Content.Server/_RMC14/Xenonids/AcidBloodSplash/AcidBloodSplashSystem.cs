@@ -18,6 +18,8 @@ using Content.Server._RMC14.Decals;
 using Content.Server.Spawners.Components;
 using Content.Shared.Body.Events;
 using Content.Shared.Effects;
+using Content.Shared._RMC14.Body.Limbs;
+using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.Stun;
 
 namespace Content.Server._RMC14.Xenonids.AcidBloodSplash;
@@ -29,6 +31,7 @@ public sealed class AcidBloodSplashSystem : EntitySystem
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly SharedRMCEmoteSystem _emote = default!;
     [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
+    [Dependency] private readonly RMCLimbHealthSystem _limbHealth = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
@@ -158,9 +161,13 @@ public sealed class AcidBloodSplashSystem : EntitySystem
             }
         }
 
+        // asks the projectile or weapon where it landed and anything that doesnt say counts as not the chest
+        if (_limbHealth.AskSource(ent, args.DamageDelta, args.Tool)?.Zone != RMCTargetZone.Chest)
+            triggerProbability += ent.Comp.NonChestProbabilityModificator;
+
         triggerProbability /= 100f; // Reduce the value to decimal
 
-        // TODO: increase probability from sharp and edge weapon + from damage in chest
+        // TODO: increase probability from sharp and edge weapon
 
         if (_random.NextFloat() > triggerProbability)
             return;

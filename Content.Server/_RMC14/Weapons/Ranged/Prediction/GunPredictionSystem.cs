@@ -2,6 +2,7 @@
 using Content.Server.Movement.Components;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Projectiles;
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.GameTicking;
 using Content.Shared.Projectiles;
@@ -24,6 +25,7 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
     [Dependency] private readonly SharedPhysicsSystem _physics = default!;
     [Dependency] private readonly SharedProjectileSystem _projectile = default!;
     [Dependency] private readonly RMCLagCompensationSystem _rmcLagCompensation = default!;
+    [Dependency] private readonly RMCProjectileSystem _rmcProjectile = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
 
@@ -242,6 +244,8 @@ public sealed class GunPredictionSystem : SharedGunPredictionSystem
             if (_logHits)
                 Log.Info("hit");
 
+            // the shooters client already rolled this as a hit so the roll here only decides whether it nearly missed
+            _rmcProjectile.RollAccuracy(projectile, hit, alreadyHit: true);
             _projectile.ProjectileCollide((projectile, projectileComp, projectilePhysics), hit, true);
         }
     }

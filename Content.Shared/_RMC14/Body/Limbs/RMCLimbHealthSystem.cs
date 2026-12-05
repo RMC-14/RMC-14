@@ -73,7 +73,15 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
         // heals and spread damage pick their limbs when they are applied
         if (hit.Mode != RMCLimbHitMode.Spread && IsDamage(args.Damage))
-            hit = hit with { Zone = PickZone(ent, hit, args.Damage, args.Source) };
+        {
+            var zone = PickZone(ent, hit, args.Damage, args.Source);
+
+            // some hits like xeno slashes go somewhere else instead of losing their damage on a missing limb
+            if (hit.MissingLimbZone is { } instead && IsMissing(ent.AsNullable(), zone))
+                zone = instead.ToDamageZone();
+
+            hit = hit with { Zone = zone };
+        }
 
         ent.Comp.CurrentHit = hit;
         ent.Comp.CurrentHitTick = _timing.CurTick;
@@ -218,7 +226,11 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return ent.Comp.NextHitTick == _timing.CurTick ? hit : null;
     }
 
-    private RMCLimbHit? AskSource(EntityUid target, DamageSpecifier damage, EntityUid? source)
+    /// <summary>
+    ///     asks whatever is dealing the damage where on the target it lands and gives null when it doesnt say
+    ///     never asks the target itself
+    /// </summary>
+    public RMCLimbHit? AskSource(EntityUid target, DamageSpecifier damage, EntityUid? source)
     {
         // never ask the mob itself
         if (source is not { } sourceUid || sourceUid == target || TerminatingOrDeleted(sourceUid))

@@ -141,64 +141,72 @@ public sealed class RMCProjectileSystem : EntitySystem
         var ev = new RMCBeforeProjectileAccuracyEvent(projectile);
         RaiseLocalEvent(args.OtherEntity, ref ev);
 
-        if (!ev.GuaranteedMiss)
-        {
-            if (projectile.Comp.ForceHit || projectile.Comp.ShotFrom == null)
-                return;
-
-            if (!TryComp(projectile.Owner, out ProjectileComponent? projectileComponent))
-                return;
-
-            if (!TryComp(args.OtherEntity, out EvasionComponent? evasionComponent))
-                return;
-
-            var accuracy = projectile.Comp.Accuracy;
-            var targetCoords = _transform.GetMoverCoordinates(args.OtherEntity);
-            var distance = (targetCoords.Position - projectile.Comp.ShotFrom.Value.Position).Length();
-
-            foreach (var threshold in projectile.Comp.Thresholds)
-            {
-                var pastRange = distance - threshold.Range;
-
-                if (threshold.Buildup)
-                {
-                    if (pastRange >= 0)
-                        continue;
-
-                    accuracy += threshold.Falloff * pastRange;
-                    continue;
-                }
-
-                if (pastRange <= 0)
-                    continue;
-
-                accuracy -= threshold.Falloff * pastRange;
-            }
-
-            if (!_examine.InRangeUnOccluded(_transform.ToMapCoordinates(projectile.Comp.ShotFrom.Value), _transform.ToMapCoordinates(targetCoords), distance, null))
-                accuracy += (int)AccuracyModifiers.TargetOccluded;
-
-            if (!projectile.Comp.IgnoreFriendlyEvasion && IsProjectileTargetFriendly(projectile.Owner, args.OtherEntity))
-                accuracy -= evasionComponent.ModifiedEvasionFriendly;
-
-            accuracy -= evasionComponent.ModifiedEvasion;
-
-            accuracy = accuracy > projectile.Comp.MinAccuracy ? accuracy : projectile.Comp.MinAccuracy;
-
-            var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(args.OtherEntity).Id).NextFloat(0f, 100f);
-
-            // anything that depends on the roll itself like near misses changes the hit chance here
-            var rolled = new RMCProjectileAccuracyRolledEvent(projectile, accuracy, random);
-            RaiseLocalEvent(args.OtherEntity, ref rolled);
-
-            if (rolled.Accuracy >= random)
-                return;
-        }
+        if (!ev.GuaranteedMiss && RollAccuracy(projectile.AsNullable(), args.OtherEntity))
+            return;
 
         args.Cancelled = true;
 
         projectile.Comp.Dodged.Add(netOther);
         Dirty(projectile);
+    }
+
+    /// <summary>
+    ///     rolls whether a projectile hits a target and gives true on a hit
+    ///     anything that skips the roll like a forced hit always hits
+    ///     pass already hit for a hit that skipped the collision roll like one the shooters client reported
+    ///     so the roll only decides things like whether it nearly missed
+    /// </summary>
+    public bool RollAccuracy(Entity<RMCProjectileAccuracyComponent?> projectile, EntityUid target, bool alreadyHit = false)
+    {
+        if (!Resolve(projectile, ref projectile.Comp, false) ||
+            projectile.Comp.ForceHit ||
+            projectile.Comp.ShotFrom is not { } shotFrom ||
+            !HasComp<ProjectileComponent>(projectile) ||
+            !TryComp(target, out EvasionComponent? evasionComponent))
+        {
+            return true;
+        }
+
+        var accuracy = projectile.Comp.Accuracy;
+        var targetCoords = _transform.GetMoverCoordinates(target);
+        var distance = (targetCoords.Position - shotFrom.Position).Length();
+
+        foreach (var threshold in projectile.Comp.Thresholds)
+        {
+            var pastRange = distance - threshold.Range;
+
+            if (threshold.Buildup)
+            {
+                if (pastRange >= 0)
+                    continue;
+
+                accuracy += threshold.Falloff * pastRange;
+                continue;
+            }
+
+            if (pastRange <= 0)
+                continue;
+
+            accuracy -= threshold.Falloff * pastRange;
+        }
+
+        if (!_examine.InRangeUnOccluded(_transform.ToMapCoordinates(shotFrom), _transform.ToMapCoordinates(targetCoords), distance, null))
+            accuracy += (int)AccuracyModifiers.TargetOccluded;
+
+        if (!projectile.Comp.IgnoreFriendlyEvasion && IsProjectileTargetFriendly(projectile.Owner, target))
+            accuracy -= evasionComponent.ModifiedEvasionFriendly;
+
+        accuracy -= evasionComponent.ModifiedEvasion;
+
+        accuracy = accuracy > projectile.Comp.MinAccuracy ? accuracy : projectile.Comp.MinAccuracy;
+
+        var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(target).Id).NextFloat(0f, 100f);
+
+        // anything that depends on the roll itself like near misses changes the hit chance here
+        var rolled = new RMCProjectileAccuracyRolledEvent(projectile, accuracy, random, alreadyHit);
+        RaiseLocalEvent(target, ref rolled);
+
+        return rolled.Accuracy >= random;
     }
 
     private bool IsProjectileTargetFriendly(EntityUid projectile, EntityUid target)

@@ -42,7 +42,7 @@ public sealed class RMCAimedAttackSystem : EntitySystem
     // raised on the target before a swing so a weapon aimed at a limb the target doesnt have never swings
     private void OnGettingAttackedAttempt(Entity<RMCLimbHealthComponent> ent, ref GettingAttackedAttemptEvent args)
     {
-        // punches and slashes still swing and just lose their damage if they land on the missing limb
+        // punches and slashes still swing and either lose their damage on the missing limb or land somewhere else like the chest
         if (args.Cancelled || args.Disarm || args.Weapon is not { } weapon || weapon == args.Attacker)
             return;
 
@@ -58,8 +58,11 @@ public sealed class RMCAimedAttackSystem : EntitySystem
             return;
 
         // a mob swinging with itself is a punch or slash so it only lands on the aimed zone some of the time
-        var chance = args.Used == args.User ? aimer.UnarmedAimChance : 1f;
-        _limbHealth.SetNextHit(ent.AsNullable(), RMCLimbHit.Aimed(aimer.Selected, chance));
+        var hit = args.Used == args.User
+            ? RMCLimbHit.Aimed(aimer.Selected, aimer.UnarmedAimChance, aimer.UnarmedMissingLimbZone)
+            : RMCLimbHit.Aimed(aimer.Selected);
+
+        _limbHealth.SetNextHit(ent.AsNullable(), hit);
     }
 
     // raised on the target right before the thrown damage
@@ -105,7 +108,7 @@ public sealed class RMCAimedAttackSystem : EntitySystem
 
         if (direct)
             RemComp<RMCProjectileNearMissComponent>(args.Projectile);
-        else if (args.Accuracy >= args.Roll)
+        else if (args.AlreadyHit || args.Accuracy >= args.Roll)
             EnsureComp<RMCProjectileNearMissComponent>(args.Projectile);
     }
 
