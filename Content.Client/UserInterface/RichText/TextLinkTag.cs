@@ -40,6 +40,7 @@ public sealed partial class TextLinkTag : IMarkupTagHandler
     private const string ColorOverrideAttributeName = "color"; // DefaultLinkColor override
     private const string UseEntityNameColorAttributeName = "entitynamecolor"; // entity links only: opt into per-entity name coloring
     private const string FontAttributeName = "font"; // RMC14 entity links only: font prototype, defaults to bold
+    private const string FullNameAttributeName = "fullname"; // RMC14 entity links only: name for name color when some link is split by chat highlights
 
     private delegate bool TryResolveLink(MarkupNode node, out LinkData data);
     private readonly (string AttributeName, TryResolveLink Resolver)[] _resolvers; // for parsing link to correct resolver
