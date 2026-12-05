@@ -373,6 +373,7 @@ public sealed class RMCPullingSystem : EntitySystem
     {
         if (!TryComp(args.Pulled, out PullableComponent? pullable) ||
             pullable.Puller is not { } currentPuller ||
+            ent.Owner == currentPuller ||
             !TryComp(args.Pulled, out BeingPulledComponent? beingPulled) ||
             _timing.CurTime >= beingPulled.StartedAt + _xenoPullPriority)
         {
