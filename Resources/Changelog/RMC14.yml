@@ -1,23 +1,4 @@
 ﻿Entries:
-- author: Thereisabear
-  changes:
-  - message: New dead examine text for Synths so you know when a Synthetic Reset key
-      will work, instead of silently consuming the charge.
-    type: Add
-  - message: Fixed Gen 2 & 3 synths not having their proper health
-    type: Fix
-  - message: Fixed Synth self repair taking too long (30s to 3s).
-    type: Fix
-  id: 3535
-  time: '2026-07-30T12:53:59.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10422
-- author: SharkSnake98
-  changes:
-  - message: Changed a few liaison clothing option sprites
-    type: Tweak
-  id: 3536
-  time: '2026-07-30T17:46:07.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9796
 - author: IceNoobXD
   changes:
   - message: Made it now easier to differentiate the updated/cancelled squad objectives!
@@ -4447,6 +4428,21 @@
     type: Fix
   id: 4034
   time: '2026-12-05T00:42:28.612429+00:00'
+  url: null
+- author: DrSmugleaf
+  changes:
+  - message: Fix 3 server performance issues, specially during long rounds with many
+      players.
+    type: Fix
+  id: 4035
+  time: '2026-12-05T03:29:16.518907+00:00'
+  url: null
+- author: DrSmugleaf
+  changes:
+  - message: Fix not dead survs dropping their held items when attacked by a xeno.
+    type: Fix
+  id: 4036
+  time: '2026-12-05T03:30:44.288627+00:00'
   url: null
 Name: RMC14
 Order: -1
