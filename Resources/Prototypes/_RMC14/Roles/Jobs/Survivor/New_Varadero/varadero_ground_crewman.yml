@@ -68,7 +68,7 @@
   equipment:
     ears: RMCHeadsetMarineNV
     gloves: CMHandsInsulated
-    id: CMIDCardStandardDogtag
+    id: RMCDogtagNV
     pocket1: RMCPouchSurvivalFill
     back: RMCSatchelNV
     shoes: CMBootsUrbanFilled

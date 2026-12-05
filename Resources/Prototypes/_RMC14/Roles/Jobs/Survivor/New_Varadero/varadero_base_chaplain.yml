@@ -56,7 +56,7 @@
   id: RMCGearSurvivorVaraderoChaplain
   equipment:
     ears: RMCHeadsetMarineNV
-    id: CMIDCardStandardDogtag
+    id: RMCDogtagNV
     jumpsuit: RMCJumpsuitMarineNV
     outerClothing: RMCClothingPriestRobes
     back: CMSatchel

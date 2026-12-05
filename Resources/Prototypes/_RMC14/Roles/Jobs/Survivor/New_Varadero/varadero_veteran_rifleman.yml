@@ -68,7 +68,7 @@
     ears: RMCHeadsetMarineNV
     belt: RMCBeltNV
     gloves: CMHandsBrown
-    id: CMIDCardStandardDogtag
+    id: RMCDogtagNV
     pocket1: RMCPouchSurvivalFill
     back: RMCSatchelNV
     shoes: CMBootsUrbanFilled
