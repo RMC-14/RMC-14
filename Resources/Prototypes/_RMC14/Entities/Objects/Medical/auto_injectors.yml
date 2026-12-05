@@ -326,7 +326,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorBase
   id: RMCMedicAutoInjector15
-  name: M(6x15u) Autoinjector
+  name: Medic (6x15u) Autoinjector
   description: A Medical series autoinjector designed to fit inside and refill from reagent canister pouches. Has a similar lock to pill bottles, and fits up to 6 injections.
   components:
   - type: Sprite
@@ -353,7 +353,7 @@
 - type: entity
   parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector1
-  name: M(6x1u) Autoinjector
+  name: Medic (6x1u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -373,7 +373,7 @@
 - type: entity
   parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector5
-  name: M(6x5u) Autoinjector
+  name: Medic (6x5u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -393,7 +393,7 @@
 - type: entity
   parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector10
-  name: M(6x10u) Autoinjector
+  name: Medic (6x10u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -413,7 +413,7 @@
 - type: entity
   parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector20
-  name: M(6x20u) Autoinjector
+  name: Medic (6x20u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -433,7 +433,7 @@
 - type: entity
   parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector30
-  name: M(6x30u) Autoinjector
+  name: Medic (6x30u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -709,7 +709,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorBase
   id: RMCMedicAutoInjectorCS5
-  name: C(3x5u) Autoinjector
+  name: Custom (3x5u) Autoinjector
   description: A Custom series autoinjector designed to fit inside and refill from reagent canister pouches. Doesn't require any training, and fits up to 3 injections.
   components:
   - type: Sprite
@@ -731,7 +731,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorCS5
   id: RMCMedicAutoInjectorCS15
-  name: C(3x15u) Autoinjector
+  name: Custom (3x15u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -751,7 +751,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorCS5
   id: RMCMedicAutoInjectorCS30
-  name: C(3x30u) Autoinjector
+  name: Custom (3x30u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -771,7 +771,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorCS5
   id: RMCMedicAutoInjectorCS60
-  name: C(3x60u) Autoinjector
+  name: Custom (3x60u) Autoinjector
   components:
   - type: Sprite
     layers:
