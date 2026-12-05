@@ -117,11 +117,6 @@ namespace Content.Shared.Ghost
             if (args.Handled)
                 return;
 
-            // RMC14
-            if (TryComp(args.Target, out TransformComponent? xform) && xform.MapID == MapId.Nullspace)
-                return;
-            // RMC14
-
             args.Handled = true;
 
             if (!args.Pure)
