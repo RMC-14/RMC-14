@@ -427,11 +427,10 @@ public abstract class SharedDropshipWeaponSystem : EntitySystem
             Dirty(uid, terminal);
         }
 
-        if (_net.IsServer && TryComp(dropshipTarget, out MetaDataComponent? metaData) && metaData.EntityPrototype is { } prototype)
+        if (_net.IsServer && TryComp(dropshipTarget, out MetaDataComponent? metaData) && metaData.EntityPrototype != null)
         {
             RemComp<RMCCameraComponent>(dropshipTarget);
             RemComp<EyeComponent>(dropshipTarget);
-            _rmcCamera.RefreshCameras(prototype);
         }
 
         if (_net.IsClient)
