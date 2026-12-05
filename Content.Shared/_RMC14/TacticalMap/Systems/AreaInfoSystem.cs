@@ -17,7 +17,6 @@ public sealed partial class AreaInfoSystem : EntitySystem
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private AreaSystem _area = default!;
     [Dependency] private IConfigurationManager _config = default!;
-    [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private InventorySystem _inv = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private IGameTiming _timing = default!;
