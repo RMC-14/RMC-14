@@ -587,8 +587,6 @@ public sealed partial class TacticalMapView : Control
 
     private void LoadPreviewRanges()
     {
-        Map.HiveCoreRange = TacticalMapRadiusPreview.GetHiveCoreRange(_prototypes, _componentFactory, Map.HiveCoreRange);
-        Map.HivePylonRange = TacticalMapRadiusPreview.GetHivePylonRange(_prototypes, _componentFactory, Map.HivePylonRange);
         _mortarRange = TacticalMapRadiusPreview.GetMortarRange(_prototypes, _componentFactory, _mortarRange);
     }
 

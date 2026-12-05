@@ -517,6 +517,14 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
             return;
 
         args.Handled = true;
+        if (!TryGetSelectedSquad(ent, out var squad) ||
+            !TryComp(args.Target, out SquadMemberComponent? member) ||
+            member.Squad != squad.Owner)
+        {
+            _popup.PopupCursor("You need to be overwatching that marines squad.", args.Actor, PopupType.MediumCaution);
+            return;
+        }
+
         if (!ent.Comp.ShowHidden && IsHidden(ent, GetNetEntity(args.Target)))
         {
             _popup.PopupCursor("That marine is hidden from overwatch.", args.Actor, PopupType.MediumCaution);
