@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Squads;
+using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.TacticalMap;
 using Content.Shared.Actions;
 using Content.Shared.Inventory;
@@ -51,6 +52,7 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
     [Dependency] private readonly SquadSystem _squad = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
+    [Dependency] private readonly RMCUnrevivableSystem _unrevivable = default!;
 
     // shared by every job so together they stay within the 1 time limit
     private readonly JobQueue _jobQueue = new(JobTime);
@@ -70,6 +72,7 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
         InitializeViewers();
         InitializeGrant();
         InitializeBaseMap();
+        InitializeGhosts();
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
 
