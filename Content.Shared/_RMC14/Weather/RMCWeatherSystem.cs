@@ -738,7 +738,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         weatherAcid ??= EnsureComp<RMCWeatherDilutedAcidComponent>(uid);
 
         weatherAcid.LastWeatherSequence = eventSequence;
-        Dirty(uid, weatherAcid);
         return true;
     }
 

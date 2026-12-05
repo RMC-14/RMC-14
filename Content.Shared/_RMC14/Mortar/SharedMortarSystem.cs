@@ -464,7 +464,8 @@ public abstract class SharedMortarSystem : EntitySystem
         var args = new DoAfterArgs(EntityManager, user, mortar.Comp.DeployDelay, ev, mortar)
         {
             BreakOnMove = true,
-            BreakOnHandChange = true,
+            BreakOnHandChange = false,
+            NeedHand = true,
             RootEntity = true,
         };
 

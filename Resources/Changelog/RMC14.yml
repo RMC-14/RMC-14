@@ -1,81 +1,4 @@
 ﻿Entries:
-- author: Dygon
-  changes:
-  - message: Fix planet side xenonids not turning into burrowed larva when hijack
-      starts.
-    type: Fix
-  id: 3528
-  time: '2026-07-28T23:43:39.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10382
-- author: Dygon
-  changes:
-  - message: Fixed the dazed status effect not disabling any abilities for it's duration.
-    type: Fix
-  id: 3529
-  time: '2026-07-28T23:43:54.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10493
-- author: kleinerstation13
-  changes:
-  - message: Renamed Survivor Camp on Fiorina to Cargo Comms Relay
-    type: Tweak
-  id: 3530
-  time: '2026-07-28T23:54:24.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10462
-- author: GrigoriyGalintano
-  changes:
-  - message: Fixed xenos being able to fish.
-    type: Fix
-  id: 3531
-  time: '2026-07-29T01:14:10.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10133
-- author: NotActuallyMarty
-  changes:
-  - message: You can now unbuckle people by alt-clicking them.
-    type: Fix
-  id: 3532
-  time: '2026-07-29T17:43:40.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9665
-- author: GNUtopia
-  changes:
-  - message: The XM88 now has a visual indicator for when it can be refired, much
-      like shotguns.
-    type: Tweak
-  id: 3533
-  time: '2026-07-30T03:36:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10017
-- author: Thereisabear
-  changes:
-  - message: Fixed double Boiler announcement at T3 unlock.
-    type: Fix
-  id: 3534
-  time: '2026-07-30T08:01:53.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10498
-- author: Thereisabear
-  changes:
-  - message: New dead examine text for Synths so you know when a Synthetic Reset key
-      will work, instead of silently consuming the charge.
-    type: Add
-  - message: Fixed Gen 2 & 3 synths not having their proper health
-    type: Fix
-  - message: Fixed Synth self repair taking too long (30s to 3s).
-    type: Fix
-  id: 3535
-  time: '2026-07-30T12:53:59.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10422
-- author: SharkSnake98
-  changes:
-  - message: Changed a few liaison clothing option sprites
-    type: Tweak
-  id: 3536
-  time: '2026-07-30T17:46:07.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9796
-- author: IceNoobXD
-  changes:
-  - message: Made it now easier to differentiate the updated/cancelled squad objectives!
-    type: Add
-  id: 3537
-  time: '2026-07-30T18:07:03.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10569
 - author: SharkSnake98
   changes:
   - message: Changed the atmos scanner sprite to be more dynamic
@@ -4136,7 +4059,7 @@
 - author: GrigoriyGalintano
   changes:
   - message: Added M44 heavy speed loaders. Landing three hits before their buildup
-      decays briefly knocks down smaller xenomorphs.
+      decays briefly knocks down smaller xenonids.
     type: Add
   id: 3995
   time: '2026-11-29T04:25:05.0000000+00:00'
@@ -4439,5 +4362,87 @@
   id: 4027
   time: '2026-12-04T04:45:49.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/10240
+- author: DrSmugleaf
+  changes:
+  - message: Added a popup and examine text on talls that will drop their items when
+      attacked by xenonids. Non-survivors must be perma-dead before they will drop
+      their items.
+    type: Tweak
+  id: 4028
+  time: '2026-12-04T12:31:59.062004+00:00'
+  url: null
+- author: MoonlightHollow
+  changes:
+  - message: Removed the Golden Guns and the one off Mateba from CO loadout.
+    type: Remove
+  id: 4029
+  time: '2026-12-04T17:36:33.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11377
+- author: BadaBoomie
+  changes:
+  - message: Adds the bomber jacket as a playtime reward to the loadouts of DP and
+      GP. It requires 50 hours of playtime on either role.
+    type: Add
+  id: 4030
+  time: '2026-12-04T17:36:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11326
+- author: Thereisabear
+  changes:
+  - message: Fixed mortar and eggs not cancelling the do-after if thrown while deploying
+      or planting.
+    type: Fix
+  - message: Fixed Egg sprite disappearing from right hand if picked up with right
+      hand.
+    type: Fix
+  id: 4031
+  time: '2026-12-04T20:56:34.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11406
+- author: Vermidia
+  changes:
+  - message: Fixed spray acid and lingering acid's blocking bullets. Despoiler acid
+      and lingering acid no longer have larger hitboxes then normal spray.
+    type: Fix
+  id: 4032
+  time: '2026-12-05T00:00:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11423
+- author: Dygon
+  changes:
+  - message: JIMA flags can now be stored in the construction rig.
+    type: Fix
+  id: 4033
+  time: '2026-12-05T00:02:22.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11417
+- author: DrSmugleaf
+  changes:
+  - message: Fixed rounds not automatically ending.
+    type: Fix
+  - message: Fixed impenetrable round-start resin not becoming vulnerable after 25
+      minutes.
+    type: Fix
+  id: 4034
+  time: '2026-12-05T00:42:28.612429+00:00'
+  url: null
+- author: DrSmugleaf
+  changes:
+  - message: Fix 3 server performance issues, specially during long rounds with many
+      players.
+    type: Fix
+  id: 4035
+  time: '2026-12-05T03:29:16.518907+00:00'
+  url: null
+- author: DrSmugleaf
+  changes:
+  - message: Fix not dead survs dropping their held items when attacked by a xeno.
+    type: Fix
+  id: 4036
+  time: '2026-12-05T03:30:44.288627+00:00'
+  url: null
+- author: Ian321
+  changes:
+  - message: The dropship consoles now only list active targets.
+    type: Fix
+  id: 4037
+  time: '2026-12-05T04:47:27.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11446
 Name: RMC14
 Order: -1

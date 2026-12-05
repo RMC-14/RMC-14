@@ -300,6 +300,8 @@ public sealed class XenoEggSystem : EntitySystem
             BreakOnMove = true,
             BlockDuplicate = true,
             DuplicateCondition = DuplicateConditions.SameEvent,
+            BreakOnHandChange = false,
+            NeedHand = true,
             RootEntity = true
         };
 

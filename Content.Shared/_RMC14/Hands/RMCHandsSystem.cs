@@ -1,7 +1,11 @@
 using System.Linq;
+using Content.Shared._RMC14.Intel;
+using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Storage;
+using Content.Shared._RMC14.Survivor;
 using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared.Clothing.Components;
+using Content.Shared.Examine;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -19,6 +23,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Hands;
@@ -35,8 +40,10 @@ public abstract class RMCHandsSystem : EntitySystem
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly RMCStorageSystem _rmcStorage = default!;
+    [Dependency] private readonly RMCUnrevivableSystem _rmcUnrevivable = default!;
     [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
     [Dependency] private readonly SharedStorageSystem _storage = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     public override void Initialize()
     {
@@ -50,6 +57,7 @@ public abstract class RMCHandsSystem : EntitySystem
         SubscribeLocalEvent<ClothingComponent, GetVerbsEvent<InteractionVerb>>(OnClothingGetInteractionVerbs, after: [typeof(SharedItemSystem)]);
         SubscribeLocalEvent<ClothingComponent, InteractHandEvent>(OnClothingInteractHand, before: [typeof(SharedItemSystem)]);
         SubscribeLocalEvent<ClothingComponent, ContainerGettingInsertedAttemptEvent>(OnClothingGettingInsertedAttempt);
+        SubscribeLocalEvent<DropHeldOnDeadAttackedComponent, ExaminedEvent>(OnDropHeldOnDeadAttackedExamined);
     }
 
     private void OnXenoHandsMapInit(Entity<GiveHandsComponent> ent, ref MapInitEvent args)
@@ -222,6 +230,17 @@ public abstract class RMCHandsSystem : EntitySystem
         args.Cancel();
     }
 
+    private void OnDropHeldOnDeadAttackedExamined(Entity<DropHeldOnDeadAttackedComponent> ent, ref ExaminedEvent args)
+    {
+        using (args.PushGroup(nameof(DropHeldOnDeadAttackedComponent)))
+        {
+            if (CanDropHeldOnDeadAttacked(args.Examined, args.Examiner, out var canButNotPermaDead))
+                args.PushMarkup("[color=cyan]They will drop their items if attacked![/color]");
+            else if (canButNotPermaDead)
+                args.PushMarkup("[color=cyan]They need to be permanently dead before they will drop their items when attacked![/color]");
+        }
+    }
+
     private bool CanStartDelayedInventoryPickup(Entity<ClothingComponent> ent, EntityUid user, HandsComponent? hands = null)
     {
         return TryGetEmptyActiveHand(user, hands) &&
@@ -275,11 +294,45 @@ public abstract class RMCHandsSystem : EntitySystem
 
     public bool CanDropHeldOnDeadAttacked(Entity<DropHeldOnDeadAttackedComponent?> target, EntityUid attacker)
     {
+        return CanDropHeldOnDeadAttacked(target, attacker, out _);
+    }
+
+    public bool CanDropHeldOnDeadAttacked(Entity<DropHeldOnDeadAttackedComponent?> target, EntityUid attacker, out bool canButNotPermaDead, bool popup = true)
+    {
+        canButNotPermaDead = false;
         if (!Resolve(target, ref target.Comp, false) ||
             !_mobState.IsDead(target) ||
             !_whitelist.IsWhitelistPassOrNull(target.Comp.Whitelist, attacker) ||
             !TryComp(target, out HandsComponent? hands))
         {
+            return false;
+        }
+
+        if (!_hands.EnumerateHeld((target, hands)).Any(i => !HasComp<VirtualItemComponent>(i) && _hands.CanDrop(target.Owner, i, false)))
+            return false;
+
+        // Please lord clean later me clean this up
+        // We want to exclude survs here, at least until they go up to the Almayer or 15/20 mins pass
+        if (!_rmcUnrevivable.IsPermaDead(target) &&
+            !HasComp<IntelRescueSurvivorObjectiveComponent>(target) &&
+            !HasComp<RMCSurvivorComponent>(target) &&
+            !HasComp<EquipSurvivorPresetComponent>(target))
+        {
+            if (popup)
+            {
+                var time = _timing.CurTime;
+                if (time >= target.Comp.LastPopup + target.Comp.PopupCooldown)
+                {
+                    _popup.PopupPredicted("They need to be permanently dead before they will let go of their items!",
+                        target,
+                        attacker,
+                        PopupType.SmallCaution);
+                }
+
+                target.Comp.LastPopup = time;
+            }
+
+            canButNotPermaDead = true;
             return false;
         }
 

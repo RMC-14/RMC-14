@@ -1,5 +1,4 @@
 using Content.Shared._RMC14.CCVar;
-using Content.Shared.GameTicking;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Weapons.Ranged.Components;
@@ -8,7 +7,6 @@ using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
-using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Weapons.Ranged;
 
@@ -21,14 +19,9 @@ public sealed class GunAkimboSystem : EntitySystem
     [Dependency] private readonly INetConfigurationManager _netConfig = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-
-    private readonly Dictionary<EntityUid, (EntityUid Gun, GameTick Tick)> _pendingOffHandShots = new();
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
-
         SubscribeLocalEvent<GunDualWieldingComponent, GunShotEvent>(OnDualWieldingGunShot);
         SubscribeLocalEvent<GunDualWieldingComponent, OnEmptyGunShotEvent>(OnDualWieldingEmptyGunShot);
 
@@ -51,15 +44,8 @@ public sealed class GunAkimboSystem : EntitySystem
         }
     }
 
-    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
-    {
-        _pendingOffHandShots.Clear();
-    }
-
     private void OnDualWieldingGunShot(Entity<GunDualWieldingComponent> gun, ref GunShotEvent args)
     {
-        QueueOffHandShot(gun, args.User);
-
         if (TryComp(gun.Owner, out GunComponent? gunComp) && gunComp.BurstActivated)
             return;
 
@@ -69,20 +55,6 @@ public sealed class GunAkimboSystem : EntitySystem
     private void OnDualWieldingEmptyGunShot(Entity<GunDualWieldingComponent> gun, ref OnEmptyGunShotEvent args)
     {
         HandleAlternateHands(gun);
-    }
-
-    private void QueueOffHandShot(Entity<GunDualWieldingComponent> gun, EntityUid user)
-    {
-        if (!TryComp(user, out HandsComponent? hands) ||
-            !TryComp(gun.Owner, out GunComponent? gunComp) ||
-            _hands.GetActiveItem((user, hands)) != gun.Owner ||
-            GetAkimboMode(user, gunComp) != GunAkimboMode.FireBoth ||
-            !TryGetOtherDualWieldedGun((user, hands), gun, out var otherGun, out _))
-        {
-            return;
-        }
-
-        _pendingOffHandShots[user] = (otherGun.Owner, _timing.CurTick);
     }
 
     private void HandleAlternateHands(Entity<GunDualWieldingComponent> gun)
@@ -139,23 +111,21 @@ public sealed class GunAkimboSystem : EntitySystem
                GetAkimboMode(user) != GunAkimboMode.KeepActiveHand;
     }
 
-    public bool HasPendingOffHandShot(EntityUid user, EntityUid gun)
+    public bool CanFireOffHand(EntityUid user, EntityUid gun)
     {
-        return _pendingOffHandShots.TryGetValue(user, out var pending) &&
-               pending.Gun == gun &&
-               pending.Tick == _timing.CurTick;
-    }
-
-    public bool TryConsumeOffHandShot(EntityUid user, EntityUid gun)
-    {
-        if (!_pendingOffHandShots.Remove(user, out var pending) ||
-            pending.Gun != gun ||
-            pending.Tick != _timing.CurTick)
+        if (!TryComp(user, out HandsComponent? hands) ||
+            _hands.GetActiveItem((user, hands)) is not { } active ||
+            active == gun ||
+            !TryComp(active, out GunComponent? activeGun) ||
+            !TryComp(active, out GunDualWieldingComponent? activeDualWielding) ||
+            GetAkimboMode(user, activeGun) != GunAkimboMode.FireBoth ||
+            !TryGetOtherDualWieldedGun((user, hands), (active, activeDualWielding), out var otherGun, out _) ||
+            otherGun.Owner != gun)
         {
             return false;
         }
 
-        return IsHeldDualWieldGun(user, gun);
+        return activeGun.ShotCounter > 0 || activeGun.BurstActivated;
     }
 
     public bool TryGetOtherDualWieldedGun(

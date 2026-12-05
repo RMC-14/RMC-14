@@ -976,6 +976,7 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
         if (offsetDelta == Vector2.Zero)
         {
             _eye.SetOffset(eye.Owner, Vector2.Zero);
+            SetViewerOffset(eye.Owner, Vector2.Zero);
             return;
         }
 
@@ -986,6 +987,11 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
         );
 
         _eye.SetOffset(eye.Owner, offsetDelta);
+        SetViewerOffset(eye.Owner, offsetDelta);
+    }
+
+    protected virtual void SetViewerOffset(EntityUid watcher, Vector2 offset)
+    {
     }
 
     private (List<OverwatchSquad> Squads, Dictionary<NetEntity, List<OverwatchMarine>> Marines) GetOverwatchData(OverwatchConsoleComponent console)
