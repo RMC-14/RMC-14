@@ -14,7 +14,7 @@ rmc-job-greeting-pve-unmc-forecon = You are a member of Force Reconnaissance (FO
 
 rmc-job-greeting-pve-spp = You are a member of the 17th Vega Naval Infantry of the Socialist Progressive Peoples (SPP)!
 
-    The 17th Vega Naval Infantry of the SSV Deyneka, while one of many infantry sections, is tasked with responding to distress calls and fulfilling the orders of High Command. With a ship built to weather any storm, the 17th carries the torch of the Socialist Progressive Peoples through the most unforgiving regions of the sector.
+    The 17th Vega Naval Infantry of the SSV Deyneka, while one of many infantry sections, is tasked with responding to distress calls and fulfilling the orders of High Command. With a ship built to weather any storm, the 17th carries the torch of the Socialist Progressive Peoples through the most unforgiving regions of space.
 
     If you are unsure what your role does, make sure to read the player guide.
 
