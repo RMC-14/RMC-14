@@ -20,6 +20,8 @@
     melee: 30
     bullet: 30
     explosionArmor: 10
+    coverage:
+    - Torso
   - type: CMHardArmor
   - type: RMCNameItemOnVend
     item: Armor
@@ -39,6 +41,10 @@
     melee: 30
     bullet: 10
     explosionArmor: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: CMArmorRiot

@@ -17,6 +17,8 @@
     speedTier: light
   - type: CMArmor
     explosionArmor: 50
+    coverage:
+    - AllButHead
 
 - type: entity
   parent: RMCSuitBombSuit
