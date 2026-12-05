@@ -116,7 +116,7 @@ public sealed partial class TacticalMapControl
         var crtOverlay = CrtOverlay ? _crtOverlayTexture : null;
         var glowPadding = new Vector2(GlowPadding, GlowPadding) * scale;
         if (crtOverlay != null)
-            UseCrtShader(handle, _crtGlowShader, crtOverlay, GlowScale, GlowPadding, CrtGlowStrength);
+            UseCrtShader(handle, _crtGlowShader, crtOverlay, GlowScale, GlowPadding, CrtGlowStrength, scale);
 
         handle.DrawTextureRect(_base!.Glow,
             new UIBox2(topLeft - glowPadding, rect.BottomRight + glowPadding),
@@ -127,7 +127,7 @@ public sealed partial class TacticalMapControl
         handle.DrawTextureRect(_base.Backdrop, new UIBox2(topLeft - outlinePadding, rect.BottomRight + outlinePadding));
 
         if (crtOverlay != null)
-            UseCrtShader(handle, _crtShader, crtOverlay, 1, 0, CrtStrength);
+            UseCrtShader(handle, _crtShader, crtOverlay, 1, 0, CrtStrength, scale);
 
         handle.DrawTextureRect(_base.Map, rect);
         handle.UseShader(null);
@@ -139,14 +139,17 @@ public sealed partial class TacticalMapControl
         Texture overlay,
         int texelsPerTile,
         int paddingTiles,
-        float strength)
+        float strength,
+        float pixelsPerTile)
     {
         var overlayTexels = CrtTexelsPerTile / texelsPerTile;
         var offset = new Vector2(-CrtTileOffset - paddingTiles, CrtTileOffset - paddingTiles) * texelsPerTile;
         shader.SetParameter("overlay_texture", overlay);
         shader.SetParameter("overlay_scale", new Vector2(overlayTexels / overlay.Width, overlayTexels / overlay.Height));
         shader.SetParameter("overlay_offset", offset);
+        shader.SetParameter("overlay_texel", new Vector2(1f / overlay.Width, 1f / overlay.Height));
         shader.SetParameter("overlay_strength", strength);
+        shader.SetParameter("overlay_density", CrtTexelsPerTile / MathF.Max(pixelsPerTile, 0.001f));
         handle.UseShader(shader);
     }
 
