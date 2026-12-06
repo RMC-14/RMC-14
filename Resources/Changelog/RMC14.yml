@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: Dalothis
-  changes:
-  - message: Added landing lights to CORSAT landing zones
-    type: Add
-  id: 3544
-  time: '2026-07-31T12:54:49.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10609
 - author: Thereisabear
   changes:
   - message: Fixed unanchored barricades stacking on top of anchored barricades when
@@ -4444,5 +4437,12 @@
   id: 4043
   time: '2026-12-06T00:20:33.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11498
+- author: Vixting
+  changes:
+  - message: Fixed you no longer get removed from raffle on going crit
+    type: Fix
+  id: 4044
+  time: '2026-12-06T01:00:54.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11499
 Name: RMC14
 Order: -1
