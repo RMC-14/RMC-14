@@ -4,7 +4,7 @@ meta:
   engineVersion: 297.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/06/2026 17:32:20
+  time: 12/06/2026 18:29:40
   entityCount: 22503
 maps:
 - 1
@@ -80402,7 +80402,7 @@ entities:
       pos: -89.5,-19.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -23292.95
+      secondsUntilStateChange: -23293.902
   - uid: 4516
     components:
     - type: Transform
@@ -80437,7 +80437,7 @@ entities:
       pos: -91.5,-33.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -5252.819
+      secondsUntilStateChange: -5253.771
   - uid: 4522
     components:
     - type: Transform
@@ -80490,7 +80490,7 @@ entities:
       pos: -114.5,-10.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -16571.564
+      secondsUntilStateChange: -16572.518
   - uid: 4532
     components:
     - type: Transform

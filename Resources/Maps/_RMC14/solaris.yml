@@ -4,7 +4,7 @@ meta:
   engineVersion: 297.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/06/2026 17:18:43
+  time: 12/06/2026 18:29:05
   entityCount: 30337
 maps:
 - 1
@@ -288,37 +288,37 @@ entities:
     - type: Roof
       data: {}
     - type: RMCWeatherCycle
-      minTimeBetweenEvents: 1200
-      minTimeBetweenChecks: 900
-      minCheckVariance: 600
-      startChance: 0.3
       weatherEvents:
-      - lightningSound: !type:SoundCollectionSpecifier
+      - weatherType: RMCSolarisDust
+        screenOverlay: Low
+        name: Duststorm
+        lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
         lightningEffects:
         - RMCColorSequenceLightningSharpPeak
         - RMCColorSequenceLightningFlicker
         fireSmotheringStrength: 1
-        cleansDecals: false
         effectMessage: rmc-weather-effect-dust
-        weatherType: RMCSolarisDust
-        screenOverlay: Low
         duration: 600
-        name: Duststorm
         displayName: rmc-weather-name-duststorm
-      - lightningSound: !type:SoundCollectionSpecifier
+        cleansDecals: False
+      - weatherType: RMCSolarisSand
+        screenOverlay: Medium
+        name: Sandstorm
+        lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
         lightningEffects:
         - RMCColorSequenceLightningSharpPeak
         - RMCColorSequenceLightningFlicker
         fireSmotheringStrength: 2
-        cleansDecals: false
         effectMessage: rmc-weather-effect-sand
-        weatherType: RMCSolarisSand
-        screenOverlay: Medium
         duration: 360
-        name: Sandstorm
         displayName: rmc-weather-name-sandstorm
+        cleansDecals: False
+      startChance: 0.3
+      minTimeBetweenEvents: 1200
+      minTimeBetweenChecks: 900
+      minCheckVariance: 600
     - type: RMCAmbientLightEffects
     - type: MapGrid
       chunks:
@@ -53470,7 +53470,7 @@ entities:
         DoorStatus: True
     - type: Door
       state: Opening
-      secondsUntilStateChange: -57226.273
+      secondsUntilStateChange: -57227.25
   - uid: 133
     components:
     - type: MetaData
@@ -53966,7 +53966,7 @@ entities:
         DoorStatus: True
     - type: Door
       state: Opening
-      secondsUntilStateChange: -59305.707
+      secondsUntilStateChange: -59306.684
   - uid: 200
     components:
     - type: Transform
@@ -53978,7 +53978,7 @@ entities:
         DoorStatus: True
     - type: Door
       state: Opening
-      secondsUntilStateChange: -59306.74
+      secondsUntilStateChange: -59307.715
   - uid: 201
     components:
     - type: Transform
@@ -54011,7 +54011,7 @@ entities:
       pos: 127.5,-79.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -61749.375
+      secondsUntilStateChange: -61750.35
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -54083,7 +54083,7 @@ entities:
       pos: 77.5,-75.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -58310.74
+      secondsUntilStateChange: -58311.715
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -54104,7 +54104,7 @@ entities:
       pos: 80.5,-75.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -58310.44
+      secondsUntilStateChange: -58311.418
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -54209,7 +54209,7 @@ entities:
       pos: 63.5,-64.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -58772.066
+      secondsUntilStateChange: -58773.043
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -54606,7 +54606,7 @@ entities:
       pos: 68.5,-33.5
     - type: Door
       state: Opening
-      secondsUntilStateChange: -59954.53
+      secondsUntilStateChange: -59955.508
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -60003,7 +60003,7 @@ entities:
       lastOpeningAt: 865.2991347
     - type: Door
       state: Opening
-      secondsUntilStateChange: -60004.633
+      secondsUntilStateChange: -60005.61
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -60018,7 +60018,7 @@ entities:
       lastOpeningAt: 865.2991347
     - type: Door
       state: Opening
-      secondsUntilStateChange: -60004.633
+      secondsUntilStateChange: -60005.61
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -60549,7 +60549,7 @@ entities:
       lastOpeningAt: 2393.0309403
     - type: Door
       state: Opening
-      secondsUntilStateChange: -58476.9
+      secondsUntilStateChange: -58477.875
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -60565,7 +60565,7 @@ entities:
       lastOpeningAt: 2393.0309403
     - type: Door
       state: Opening
-      secondsUntilStateChange: -58476.9
+      secondsUntilStateChange: -58477.875
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -60581,7 +60581,7 @@ entities:
       lastOpeningAt: 2078.4979215
     - type: Door
       state: Opening
-      secondsUntilStateChange: -58791.434
+      secondsUntilStateChange: -58792.41
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
@@ -60597,7 +60597,7 @@ entities:
       lastOpeningAt: 2078.4979215
     - type: Door
       state: Opening
-      secondsUntilStateChange: -58791.434
+      secondsUntilStateChange: -58792.41
     - type: DeviceLinkSource
       lastSignals:
         DoorStatus: True
