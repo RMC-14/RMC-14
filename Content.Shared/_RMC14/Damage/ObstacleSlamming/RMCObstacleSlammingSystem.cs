@@ -28,6 +28,7 @@ public sealed partial class RMCObstacleSlammingSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedColorFlashEffectSystem _color = default!;
     [Dependency] private RMCSizeStunSystem _size = default!;
@@ -48,6 +49,7 @@ public sealed partial class RMCObstacleSlammingSystem : EntitySystem
     {
         var user = args.Thrown;
         var obstacle = args.Target;
+        var predictedBy = args.Component.PredictedBy;
 
         if (args.Handled)
             return;
@@ -79,6 +81,7 @@ public sealed partial class RMCObstacleSlammingSystem : EntitySystem
             return;
 
         ent.Comp.LastHit = _timing.CurTime;
+        Dirty(ent, ent.Comp);
 
         var damageAmount = (1 + ent.Comp.MobSizeCoefficient / ((int)size + 1)) * ent.Comp.ThrowSpeedCoefficient * speed;
         var damage = new DamageSpecifier
@@ -87,7 +90,10 @@ public sealed partial class RMCObstacleSlammingSystem : EntitySystem
         };
 
         _damageable.TryChangeDamage(user, damage);
-        _color.RaiseEffect(Color.Red, new List<EntityUid>() { user }, Filter.Pvs(user));
+        if (_net.IsClient && _player.LocalEntity == predictedBy)
+            _color.RaiseEffect(Color.Red, new List<EntityUid>() { user }, Filter.Local());
+        else if (_net.IsServer)
+            _color.RaiseEffect(Color.Red, new List<EntityUid>() { user }, Filter.Pvs(user).RemoveWhereAttachedEntity(e => e == predictedBy));
 
         if (TryComp<RMCObstacleSlamBonusEffectsComponent>(user, out var bonus))
         {
@@ -105,14 +111,16 @@ public sealed partial class RMCObstacleSlammingSystem : EntitySystem
             _size.KnockBack(user, _transform.GetMapCoordinates(obstacle), ent.Comp.KnockbackPower, ent.Comp.KnockbackPower, knockBackSpeed: ent.Comp.KnockBackSpeed);
         }
 
-        if (_timing.IsFirstTimePredicted)
-            _audio.PlayPvs(ent.Comp.SoundHit, obstacle);
+        _audio.PlayPredicted(ent.Comp.SoundHit, obstacle, predictedBy);
 
-        if (_net.IsServer)
-            SpawnAttachedTo(ent.Comp.HitEffect, user.ToCoordinates());
+        if (_net.IsServer || _player.LocalEntity == predictedBy)
+            PredictedSpawnAttachedTo(ent.Comp.HitEffect, user.ToCoordinates());
 
         var selfMessage = Loc.GetString("rmc-obstacle-slam-self", ("ent", user), ("object", Identity.Name(obstacle, EntityManager, user)));
-        _popup.PopupClient(selfMessage, user, user, PopupType.MediumCaution);
+        if (user == predictedBy)
+            _popup.PopupClient(selfMessage, user, user, PopupType.MediumCaution);
+        else if (_net.IsServer)
+            _popup.PopupEntity(selfMessage, user, user, PopupType.MediumCaution);
 
         var others = Filter.PvsExcept(user).Recipients;
         foreach (var other in others)
@@ -121,7 +129,10 @@ public sealed partial class RMCObstacleSlammingSystem : EntitySystem
                 continue;
 
             var otherMessage = Loc.GetString("rmc-obstacle-slam-others", ("ent", Identity.Name(user, EntityManager, otherEnt)), ("object", Identity.Name(obstacle, EntityManager, otherEnt)));
-            _popup.PopupEntity(otherMessage, user, otherEnt, PopupType.MediumCaution);
+            if (otherEnt == predictedBy)
+                _popup.PopupClient(otherMessage, user, otherEnt, PopupType.MediumCaution);
+            else if (_net.IsServer)
+                _popup.PopupEntity(otherMessage, user, otherEnt, PopupType.MediumCaution);
         }
 
         args.Handled = true;
