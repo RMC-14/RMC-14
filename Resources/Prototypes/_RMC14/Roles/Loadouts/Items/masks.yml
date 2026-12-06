@@ -54,6 +54,41 @@
   groupBy: "wrap"
 
 - type: loadout
+  id: MaskScarfYellowRMC
+  cost: 2
+  equipment:
+    mask: RMCMaskScarfYellowDown
+  groupBy: "wrap"
+
+- type: loadout
+  id: MaskScarfPurpleRMC
+  cost: 2
+  equipment:
+    mask: RMCMaskScarfPurpleDown
+  groupBy: "wrap"
+
+- type: loadout
+  id: MaskScarfBlueRMC
+  cost: 2
+  equipment:
+    mask: RMCMaskScarfBlueDown
+  groupBy: "wrap"
+
+- type: loadout
+  id: MaskScarfForestGreenRMC
+  cost: 2
+  equipment:
+    mask: RMCMaskScarfForestGreenDown
+  groupBy: "wrap"
+
+- type: loadout
+  id: MaskScarfKhakiRMC
+  cost: 2
+  equipment:
+    mask: RMCMaskScarfKhakiDown
+  groupBy: "wrap"
+
+- type: loadout
   id: MaskScarfBlackRMC
   cost: 2
   equipment:

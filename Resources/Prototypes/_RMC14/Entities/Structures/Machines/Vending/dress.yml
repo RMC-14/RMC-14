@@ -378,6 +378,11 @@
       - id: CMMaskGas
       - id: RMCMaskScarfSquad
       - id: RMCMaskScarfRedDown
+      - id: RMCMaskScarfYellowDown
+      - id: RMCMaskScarfPurpleDown
+      - id: RMCMaskScarfDeltaDown
+      - id: RMCMaskScarfForestGreenDown
+      - id: RMCMaskScarfKhaki
       - id: RMCMaskScarfBlackDown
       - id: RMCMaskScarfGrayDown
       - id: RMCMaskScarfGreenDown
