@@ -2087,13 +2087,6 @@ Entries:
   url: https://github.com/RMC-14/RMC-14/pull/11494
 - author: kleinerstation13
   changes:
-  - message: Synth armor no longer benefits from move order
-    type: Tweak
-  id: 4164
-  time: '2026-12-06T02:07:17.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11503
-- author: kleinerstation13
-  changes:
   - message: Fixed survivors not being able to benefit from JIMA planted flag bonuses
     type: Fix
   id: 4165
