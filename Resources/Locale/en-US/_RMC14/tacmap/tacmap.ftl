@@ -111,14 +111,11 @@ ui-tactical-map-color-purple = Purple
 ui-tactical-map-color-green = Green
 ui-tactical-map-color-brown = Brown
 
-ui-tactical-map-labels-mode-area = Area
-ui-tactical-map-labels-mode-tactical = Tactical
 ui-tactical-map-labels-mode-none = Labels
 
 ui-tactical-map-follow-player-active = Stop
 ui-tactical-map-follow-player-inactive = Centre
 
-ui-tactical-map-cooldown-seconds = {$seconds}
 
 ui-tactical-map-tunnel-info = Tunnel: {$name}
 
