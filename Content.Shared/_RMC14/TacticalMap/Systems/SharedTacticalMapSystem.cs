@@ -1,7 +1,9 @@
 using System.Linq;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Marines.Squads;
+using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Inventory;
@@ -261,6 +263,23 @@ public abstract class SharedTacticalMapSystem : EntitySystem
         var ev = new TacticalMapCanDrawEvent(actor, channel);
         RaiseLocalEvent(viewer, ref ev);
         return !ev.Cancelled;
+    }
+
+    protected bool IsCoordinateGridPublisher(EntityUid actor, EntityUid viewer, TacticalMapChannelComponent channel)
+    {
+        return channel.Scope switch
+        {
+            TacticalMapChannelScope.Faction => HasComp<MarineCommunicationsComputerComponent>(viewer) &&
+                TryComp(viewer, out TacticalMapComputerComponent? computer) &&
+                computer.Factions.Contains(channel.Faction),
+            TacticalMapChannelScope.Hive => viewer == actor &&
+                HasComp<XenoOvipositorCapableComponent>(actor) &&
+                TryComp(actor, out HiveMemberComponent? member) &&
+                member.Hive is { } hive &&
+                TryGetNetEntity(hive, out var owner) &&
+                channel.OwnerId == owner,
+            _ => false,
+        };
     }
 
     public void OpenComputerMap(Entity<TacticalMapComputerComponent?> computer, EntityUid user)

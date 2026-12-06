@@ -20,6 +20,7 @@ public sealed class TacticalMapCanvasDraft(EntityUid channel)
     public bool Submitted { get; private set; }
     public readonly List<TacticalMapStroke> Strokes = new();
     public readonly Dictionary<Vector2i, TacticalMapLabelData> Labels = new();
+    public TacticalMapCoordinateGrid? CoordinateGrid { get; private set; }
 
     private bool _dirty;
 
@@ -53,6 +54,7 @@ public sealed class TacticalMapCanvasDraft(EntityUid channel)
         }
 
         BaseVersion = layer.Version;
+        CoordinateGrid = null;
         Dirty = false;
         Submitted = false;
         _undo.Clear();
@@ -61,6 +63,12 @@ public sealed class TacticalMapCanvasDraft(EntityUid channel)
     public void MarkSubmitted()
     {
         Submitted = true;
+    }
+
+    public void SetCoordinateGrid(TacticalMapCoordinateGrid grid)
+    {
+        CoordinateGrid = grid;
+        Dirty = true;
     }
 
     public void Checkpoint()

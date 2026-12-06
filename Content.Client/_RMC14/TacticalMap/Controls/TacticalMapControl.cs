@@ -41,6 +41,8 @@ public sealed partial class TacticalMapControl : Control
     private const float ClickTolerance = 8f;
     private const float MapTileOpacity = 0.75f;
 
+    private static readonly ProtoId<ShaderPrototype> CoordinateGridShader = "RMCTacMapCoordinateGrid";
+
     private static readonly ResPath RotStageRsi = new("/Textures/_RMC14/Interface/map_blips/Other/rot_stage.rsi");
     public static readonly SpriteSpecifier.Rsi BackgroundRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi"), "background");
     private static readonly SpriteSpecifier.Rsi DefibbableRsi = new(RotStageRsi, "defibbable");
@@ -63,6 +65,7 @@ public sealed partial class TacticalMapControl : Control
     private readonly SpriteSystem _sprite;
     private readonly AreaSystem _area;
     private readonly TacticalMapSystem _tacticalMapSystem;
+    private readonly ShaderInstance _coordinateGridShader;
     private readonly ShaderInstance _gridShader;
     private readonly ShaderInstance _crtShader;
     private readonly ShaderInstance _crtGlowShader;
@@ -129,6 +132,7 @@ public sealed partial class TacticalMapControl : Control
         _sprite = _entMan.System<SpriteSystem>();
         _area = _entMan.System<AreaSystem>();
         _tacticalMapSystem = _entMan.System<TacticalMapSystem>();
+        _coordinateGridShader = _prototypes.Index(CoordinateGridShader).InstanceUnique();
         _gridShader = _prototypes.Index<ShaderPrototype>("RMCTacMapGrid").InstanceUnique();
         _crtShader = _prototypes.Index<ShaderPrototype>("RMCTacMapCrt").InstanceUnique();
         _crtGlowShader = _prototypes.Index<ShaderPrototype>("RMCTacMapCrt").InstanceUnique();
@@ -162,7 +166,10 @@ public sealed partial class TacticalMapControl : Control
 
         _toolActive = false;
         _tool?.Cancel();
+        var wasEnabled = GetCoordinateGrid().Enabled;
         Draft = draft;
+        if (wasEnabled != GetCoordinateGrid().Enabled)
+            ClampView();
     }
 
     public void NotifyDraftChanged()
@@ -228,8 +235,21 @@ public sealed partial class TacticalMapControl : Control
 
     public void SetLayers(IReadOnlyList<TacticalMapCanvasLayer> layers)
     {
+        var wasEnabled = GetCoordinateGrid().Enabled;
         _layers.Clear();
         _layers.AddRange(layers);
+        _publishedCoordinateGrid = TacticalMapCoordinateGrid.Default;
+        foreach (var layer in _layers)
+        {
+            if (!layer.CoordinateGrid.Enabled)
+                continue;
+
+            _publishedCoordinateGrid = layer.CoordinateGrid;
+            break;
+        }
+
+        if (wasEnabled != GetCoordinateGrid().Enabled)
+            ClampView();
     }
 
     public void SetTrails(IReadOnlyList<TacticalMapTrail> trails, float from, float to)
