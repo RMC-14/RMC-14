@@ -1,33 +1,5 @@
 AdminOnly: false
 Entries:
-- author: shoehornn
-  changes:
-  - message: Chat highlights work on speaker names again.
-    type: Fix
-  id: 4152
-  time: '2026-12-05T22:45:43.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11477
-- author: IceNoobXD
-  changes:
-  - message: Added Cryo Cells to chances claim!
-    type: Add
-  id: 4153
-  time: '2026-12-05T22:47:33.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11481
-- author: Thereisabear
-  changes:
-  - message: Fixed the Ghost Vision persisting unintentionally.
-    type: Fix
-  id: 4154
-  time: '2026-12-05T22:50:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11479
-- author: Vermidia
-  changes:
-  - message: Fixed hypertension, soak damage, and hedgehog shards sometimes fake increasing from healing.
-    type: Fix
-  id: 4155
-  time: '2026-12-05T22:51:01.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11485
 - author: Ian321
   changes:
   - message: AEGIS sentries no longer shoot at AEGIS.
@@ -4044,5 +4016,33 @@ Entries:
   id: 4652
   time: '2026-12-06T09:08:23.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11517
+- author: Vixting
+  changes:
+  - message: Fixed tacmap update timer
+    type: Fix
+  id: 4653
+  time: '2026-12-06T13:21:56.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11518
+- author: Vixting
+  changes:
+  - message: Fixed tp link being present in chat bubbles
+    type: Fix
+  id: 4654
+  time: '2026-12-06T13:22:56.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11523
+- author: Dygon
+  changes:
+  - message: Fixed paradropping sometimes causing a sprite to show at the wrong location even after landing.
+    type: Fix
+  id: 4655
+  time: '2026-12-06T13:24:42.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11524
+- author: Dygon
+  changes:
+  - message: Trying to login to an ARES terminal no longer wipes your access.
+    type: Fix
+  id: 4656
+  time: '2026-12-06T13:25:52.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11525
 Name: RMC14
 Order: -1
