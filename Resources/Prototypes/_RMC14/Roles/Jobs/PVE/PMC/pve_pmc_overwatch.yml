@@ -17,6 +17,8 @@
   - MarineMain
   - RMCWeYa
   spawnMenuRoleName: WEYA PMC Force Command (PVE)
+  greeting: rmc-job-greeting-pve-pmc
+  supervisors: rmc-job-supervisors-pmc-dispatch
   special:
   - !type:AddComponentSpecial
     components:

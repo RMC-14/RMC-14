@@ -12,6 +12,8 @@
   accessGroups:
   - SmartGunOperator
   spawnMenuRoleName: FORECON Smartgunner (PVE)
+  greeting: rmc-job-greeting-pve-unmc-forecon
+  supervisors: cm-job-supervisors-sl
   special:
   - !type:AddComponentSpecial
     components:
