@@ -48,11 +48,12 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.Dropship;
 
-public sealed class DropshipSystem : SharedDropshipSystem
+public sealed partial class DropshipSystem : SharedDropshipSystem
 {
     [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
     [Dependency] private readonly RMCAlertLevelSystem _alertLevel = default!;
     [Dependency] private readonly AppearanceSystem _appearance = default!;
+    [Dependency] private readonly AreaSystem _area = default!;
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly ContainerSystem _container = default!;
     [Dependency] private readonly DoorSystem _door = default!;
@@ -64,16 +65,15 @@ public sealed class DropshipSystem : SharedDropshipSystem
     [Dependency] private readonly PhysicsSystem _physics = default!;
     [Dependency] private readonly PointLightSystem _pointLight = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedRMCExplosionSystem _rmcExplosion = default!;
+    [Dependency] private readonly SharedRMCFlammableSystem _rmcFlammable = default!;
+    [Dependency] private readonly RMCPvsSystem _rmcPvs = default!;
     [Dependency] private readonly ShuttleSystem _shuttle = default!;
     [Dependency] private readonly SkillsSystem _skills = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly TransformSystem _transform = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
     [Dependency] private readonly SharedXenoAnnounceSystem _xenoAnnounce = default!;
-    [Dependency] private readonly SharedRMCFlammableSystem _rmcFlammable = default!;
-    [Dependency] private readonly SharedRMCExplosionSystem _rmcExplosion = default!;
-    [Dependency] private readonly RMCPvsSystem _rmcPvs = default!;
-    [Dependency] private readonly AreaSystem _area = default!;
 
     private EntityQuery<DockingComponent> _dockingQuery;
     private EntityQuery<DoorComponent> _doorQuery;
@@ -98,10 +98,15 @@ public sealed class DropshipSystem : SharedDropshipSystem
     private bool _hijack;
 
     private const float DepartureLocationSearchRange = 12;
+    private const float DropshipStartupTimeSeconds = 10;
+    private const float DropshipTravelTimeSeconds = 100;
+    private const float DropshipPrearrivalTimeSeconds = 10;
+    private const float DropshipRechargeTimeSeconds = 120;
 
     public override void Initialize()
     {
         base.Initialize();
+        InitializeAutopilot();
 
         _dockingQuery = GetEntityQuery<DockingComponent>();
         _doorQuery = GetEntityQuery<DoorComponent>();
@@ -133,8 +138,8 @@ public sealed class DropshipSystem : SharedDropshipSystem
             subs =>
             {
                 subs.Event<DropshipLockdownMsg>(OnDropshipNavigationLockdownMsg);
-                subs.Event<DropshipRemoteControlToggleMsg>(OnDropshipRemoteControlToggleMsg);
                 subs.Event<DropshipLaunchAlarmToggleMsg>(OnDropshipLaunchAlarmToggleMsg);
+                subs.Event<DropshipNavigationAutopilotDisableMsg>(OnDropshipNavigationAutopilotDisableMsg);
             });
 
         Subs.CVar(_config, RMCCVars.RMCLandingZonePrimaryAutoMinutes, v => _lzPrimaryAutoDelay = TimeSpan.FromMinutes(v), true);
@@ -260,6 +265,7 @@ public sealed class DropshipSystem : SharedDropshipSystem
         }
 
         RefreshUI();
+        RefreshRemoteControlConsoles();
     }
 
     private void OnBeforeFTLStarted(Entity<DropshipComponent> ent, ref BeforeFTLStartedEvent args)
@@ -270,6 +276,7 @@ public sealed class DropshipSystem : SharedDropshipSystem
     private void OnRefreshUI<T>(Entity<DropshipComponent> ent, ref T args)
     {
         RefreshUI();
+        RefreshRemoteControlConsoles();
     }
 
     private void OnFtlRequested<T>(Entity<DropshipComponent> ent, ref T args)
@@ -295,7 +302,10 @@ public sealed class DropshipSystem : SharedDropshipSystem
 
     private void OnDropshipNavigationLockdownMsg(Entity<DropshipNavigationComputerComponent> ent, ref DropshipLockdownMsg args)
     {
-        if (_transform.GetGrid(ent.Owner) is not { } grid ||
+        if (!CanUseNavigationConsole(ent, args.Actor) ||
+            !Enum.IsDefined(args.DoorLocation) ||
+            (!ent.Comp.ShowIndividualDoorControls && args.DoorLocation != DoorLocation.None) ||
+            _transform.GetGrid(ent.Owner) is not { } grid ||
             !TryComp(grid, out DropshipComponent? dropship) ||
             dropship.Crashed)
         {
@@ -322,16 +332,11 @@ public sealed class DropshipSystem : SharedDropshipSystem
         OnRefreshUI((grid, dropship), ref args);
     }
 
-    private void OnDropshipRemoteControlToggleMsg(Entity<DropshipNavigationComputerComponent> ent, ref DropshipRemoteControlToggleMsg args)
-    {
-        ent.Comp.RemoteControl = !ent.Comp.RemoteControl;
-        Dirty(ent, ent.Comp);
-        RefreshUI();
-    }
-
     private void OnDropshipLaunchAlarmToggleMsg(Entity<DropshipNavigationComputerComponent> ent, ref DropshipLaunchAlarmToggleMsg args)
     {
-        if (!TryGetGridDropship(ent, out var dropship))
+        if (!ent.Comp.ShowLaunchAlarmControls ||
+            !CanUseNavigationConsole(ent, args.Actor) ||
+            !TryGetGridDropship(ent, out var dropship))
             return;
 
         if (TryComp(dropship, out FTLComponent? ftl) &&
@@ -362,7 +367,6 @@ public sealed class DropshipSystem : SharedDropshipSystem
     private void OnNavigationLockout(Entity<DropshipNavigationComputerComponent> ent, ref DropshipLockoutDoAfterEvent args)
     {
         ent.Comp.LockedOutUntil = _timing.CurTime + ent.Comp.LockoutDuration;
-        ent.Comp.RemoteControl = false;
         Dirty(ent);
 
         _ui.CloseUis(ent.Owner);
@@ -584,7 +588,15 @@ public sealed class DropshipSystem : SharedDropshipSystem
         Dirty(shuttle, dropship);
     }
 
-    public override bool FlyTo(Entity<DropshipNavigationComputerComponent> computer, EntityUid destination, EntityUid? user, bool hijack = false, float? startupTime = null, float? hyperspaceTime = null, bool offset = false)
+    public override bool FlyTo(
+        Entity<DropshipNavigationComputerComponent> computer,
+        EntityUid destination,
+        EntityUid? user,
+        bool hijack = false,
+        float? startupTime = null,
+        float? hyperspaceTime = null,
+        bool offset = false,
+        DropshipLaunchSource source = DropshipLaunchSource.ManualNavigation)
     {
         if (user != null &&
             !CanPlayerLaunchToDestination(computer, destination, out var playerRouteReason))
@@ -596,7 +608,7 @@ public sealed class DropshipSystem : SharedDropshipSystem
             return false;
         }
 
-        base.FlyTo(computer, destination, user, hijack, startupTime, hyperspaceTime);
+        base.FlyTo(computer, destination, user, hijack, startupTime, hyperspaceTime, offset, source);
 
         _hijack = hijack;
         var dropshipId = Transform(computer).GridUid;
@@ -659,6 +671,18 @@ public sealed class DropshipSystem : SharedDropshipSystem
             EnsureComp<DropshipInFlyByComponent>(dropshipId.Value);
         }
 
+        var autopilot = EnsureComp<DropshipAutopilotComponent>(dropshipId.Value);
+        if (source == DropshipLaunchSource.RoundInit &&
+            newDestination != null &&
+            ResolveDestinationKind((destination, newDestination)) == DropshipDestinationKind.Hangar)
+        {
+            autopilot.RouteHangar ??= destination;
+            autopilot.Delay = ClampAutopilotDelay(autopilot.Delay == TimeSpan.Zero ? _autopilotDefaultDelay : autopilot.Delay);
+            Dirty(dropshipId.Value, autopilot);
+        }
+
+        DisableAutopilotForManualOverride((dropshipId.Value, dropship), autopilot, source, user);
+
         if (TryComp(dropship.Destination, out DropshipDestinationComponent? oldDestination))
         {
             SetDestinationShip((dropship.Destination.Value, oldDestination), null);
@@ -668,6 +692,9 @@ public sealed class DropshipSystem : SharedDropshipSystem
         {
             SetDestinationShip((destination, newDestination), dropshipId);
         }
+
+        if (!hijack && !computer.Comp.RequiresRestrictedDestination)
+            startupTime ??= DropshipStartupTimeSeconds;
 
         var calculateTravelTime = hyperspaceTime == null;
         var hasSkill = user != null && _skills.HasSkill(user.Value, computer.Comp.Skill, computer.Comp.MultiplierSkillLevel);
@@ -689,7 +716,9 @@ public sealed class DropshipSystem : SharedDropshipSystem
                 }
                 else
                 {
-                    hyperspaceTime = _shuttle.DefaultTravelTime;
+                    hyperspaceTime = computer.Comp.RequiresRestrictedDestination
+                        ? _shuttle.DefaultTravelTime
+                        : DropshipTravelTimeSeconds;
                     if (hasSkill)
                         hyperspaceTime *= computer.Comp.SkillTravelMultiplier;
                 }
@@ -699,7 +728,10 @@ public sealed class DropshipSystem : SharedDropshipSystem
         if (!hijack)
         {
             var rechargeMultiplier = hasSkill ? computer.Comp.SkillRechargeMultiplier : 1f;
-            dropship.RechargeTime = TimeSpan.FromSeconds(_config.GetCVar(CCVars.FTLCooldown) * rechargeMultiplier);
+            var rechargeTime = computer.Comp.RequiresRestrictedDestination
+                ? _config.GetCVar(CCVars.FTLCooldown)
+                : DropshipRechargeTimeSeconds;
+            dropship.RechargeTime = TimeSpan.FromSeconds(rechargeTime * rechargeMultiplier);
 
             foreach (var point in dropship.AttachmentPoints)
             {
@@ -724,7 +756,9 @@ public sealed class DropshipSystem : SharedDropshipSystem
             }
 
             if (calculateTravelTime)
-                hyperspaceTime += _config.GetCVar(CCVars.FTLArrivalTime);
+                hyperspaceTime += computer.Comp.RequiresRestrictedDestination
+                    ? _config.GetCVar(CCVars.FTLArrivalTime)
+                    : DropshipPrearrivalTimeSeconds;
         }
 
         dropship.Destination = destination;
@@ -814,6 +848,8 @@ public sealed class DropshipSystem : SharedDropshipSystem
         _adminLog.Add(LogType.RMCDropshipLaunch,
             $"{ToPrettyString(user):player} {(hijack ? "hijacked" : "launched")} {ToPrettyString(dropshipId):dropship} to {ToPrettyString(destination):destination}");
 
+        RefreshUI(computer);
+        RefreshRemoteControlConsoles();
         return true;
     }
 
@@ -1297,6 +1333,8 @@ public sealed class DropshipSystem : SharedDropshipSystem
             return;
 
         var doorLockStatus = GetDoorLockStatus(grid);
+        computer.Comp.DoorLockStatus = doorLockStatus;
+        computer.Comp.Autopilot = GetNavigationAutopilotStatus(grid);
 
         if (!TryComp(grid, out FTLComponent? ftl) ||
             !ftl.Running ||
@@ -1342,8 +1380,10 @@ public sealed class DropshipSystem : SharedDropshipSystem
                 }
             }
 
-            var state = new DropshipNavigationDestinationsBuiState(flyBy, destinations, doorLockStatus, computer.Comp.RemoteControl, computer.Comp.LaunchAlarmStatus);
-            _ui.SetUiState(computer.Owner, DropshipNavigationUiKey.Key, state);
+            computer.Comp.FlyBy = flyBy;
+            computer.Comp.Destinations = destinations;
+            computer.Comp.TravelState = null;
+            Dirty(computer);
             return;
         }
 
@@ -1364,8 +1404,11 @@ public sealed class DropshipSystem : SharedDropshipSystem
             }
         }
 
-        var travelState = new DropshipNavigationTravellingBuiState(ftl.State, ftl.StateTime, destinationName, departureName, doorLockStatus, computer.Comp.RemoteControl, computer.Comp.LaunchAlarmStatus);
-        _ui.SetUiState(computer.Owner, DropshipNavigationUiKey.Key, travelState);
+        computer.Comp.TravelState = ftl.State;
+        computer.Comp.TravelTime = ftl.StateTime;
+        computer.Comp.TravelDestination = destinationName;
+        computer.Comp.TravelDeparture = departureName;
+        Dirty(computer);
     }
 
     protected override bool IsShuttle(EntityUid dropship)
@@ -1641,6 +1684,8 @@ public sealed class DropshipSystem : SharedDropshipSystem
                 continue;
             }
         }
+
+        UpdateAutopilots(time);
 
         if (Count<PrimaryLandingZoneComponent>() > 0)
             return;
