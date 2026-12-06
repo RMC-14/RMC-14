@@ -90,6 +90,11 @@
     damage:
       types:
         Heat: 25
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          RMCBallisticHit
   - type: RMCDefibrillatorBlocked
     popup: defibrillator-xeno
     showOnExamine: false

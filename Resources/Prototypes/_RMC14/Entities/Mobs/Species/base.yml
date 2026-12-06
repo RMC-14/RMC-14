@@ -120,6 +120,11 @@
     damage:
       types:
         Heat: 1
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          RMCBallisticHit
   - type: RMCRevivable
   - type: RMCMedicalExamine
   - type: FireVisuals
