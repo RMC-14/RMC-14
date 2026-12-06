@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Client._RMC14.LinkAccount;
 using Content.Client.UserInterface.Screens;
 using Content.Shared._RMC14.CCVar;
@@ -81,6 +81,7 @@ public sealed partial class MiscTab : Control
         Control.AddOptionCheckBox(RMCCVars.RMCHiveLeaderTackleXenos, RMCHiveLeaderTackleXenos);
         Control.AddOptionCheckBox(RMCCVars.RMCShowNewPlayerIcons, RMCShowNewPlayerIcons);
         Control.AddOptionCheckBox(RMCCVars.RMCLarvaQueueVictimPriorityEnabled, RMCLarvaQueueVictimPriority);
+        Control.AddOptionCheckBox(RMCCVars.RMCUnrestOnMove, RMCUnrestOnMove);
         Control.AddOptionDropDown(RMCCVars.RMCXenoDefaultNightVision, RMCXenoNightVisionDefault, xenoNightVisionEntries);
 
         Control.Initialize();

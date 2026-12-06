@@ -1,9 +1,13 @@
-﻿using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Evasion;
 using Content.Shared._RMC14.Projectiles;
+using Content.Shared._RMC14.Vents;
 using Content.Shared._RMC14.Xenonids.Charge;
 using Content.Shared._RMC14.Xenonids.Construction.Events;
+using Content.Shared._RMC14.Xenonids.Construction.Tunnel;
 using Content.Shared._RMC14.Xenonids.Crest;
+using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Fling;
 using Content.Shared._RMC14.Xenonids.Fortify;
 using Content.Shared._RMC14.Xenonids.Gut;
@@ -17,13 +21,14 @@ using Content.Shared._RMC14.Xenonids.Sweep;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Interaction.Events;
-using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Configuration;
 using Robust.Shared.Physics.Events;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Rest;
@@ -33,6 +38,8 @@ public sealed partial class XenoRestSystem : EntitySystem
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private INetConfigurationManager _netConfig = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -62,6 +69,7 @@ public sealed partial class XenoRestSystem : EntitySystem
         SubscribeLocalEvent<XenoRestingComponent, AttemptMobCollideEvent>(OnXenoRestingMobCollide);
         SubscribeLocalEvent<XenoRestingComponent, AttemptMobTargetCollideEvent>(OnXenoRestingMobTargetCollide);
         SubscribeLocalEvent<XenoRestingComponent, PreventCollideEvent>(OnXenoRestingPreventCollide);
+        SubscribeLocalEvent<XenoRestingComponent, MoveInputEvent>(OnXenoRestingMoveInput);
 
         SubscribeLocalEvent<ActionBlockIfRestingComponent, RMCActionUseAttemptEvent>(OnXenoRestingActionUseAttempt);
     }
@@ -234,6 +242,21 @@ public sealed partial class XenoRestSystem : EntitySystem
         }
     }
 
+    private void OnXenoRestingMoveInput(Entity<XenoRestingComponent> ent, ref MoveInputEvent args)
+    {
+        if (ent.Comp.Running
+            && (~args.OldMovement & args.Entity.Comp.HeldMoveButtons & MoveButtons.AnyDirection) != 0 // a new movement key was pressed DOWN
+            && _player.TryGetSessionByEntity(ent, out var session)
+            && (_netConfig.GetClientCVar(session.Channel, RMCCVars.RMCUnrestOnMove)
+                || HasComp<XenoAttachedOvipositorComponent>(ent)
+                || HasComp<VentCrawlingComponent>(ent)
+                || HasComp<InXenoTunnelComponent>(ent))
+            )
+        {
+            TryRestAction(ent.Owner);
+        }
+    }
+
     public bool IsResting(Entity<XenoRestingComponent?> ent)
     {
         return Resolve(ent, ref ent.Comp, false);
@@ -241,6 +264,9 @@ public sealed partial class XenoRestSystem : EntitySystem
 
     public bool TryRestAction(Entity<XenoComponent?> ent, bool ignoreCooldown = false, bool ignoreEnabled = false)
     {
+        if (!_timing.InSimulation)
+            return false;
+
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
@@ -261,18 +287,5 @@ public sealed partial class XenoRestSystem : EntitySystem
 
         // Xeno had no rest action for some reason.
         return false;
-    }
-
-    public override void Update(float frameTime)
-    {
-        base.Update(frameTime);
-
-        // If a resting xeno tries to move while resting, unrest them if possible.
-        var query = EntityQueryEnumerator<XenoRestingComponent, InputMoverComponent>();
-        while (query.MoveNext(out var xeno, out var rest, out var mover))
-        {
-            if (rest.Running && mover.HasDirectionalMovement)
-                TryRestAction(xeno);
-        }
     }
 }
