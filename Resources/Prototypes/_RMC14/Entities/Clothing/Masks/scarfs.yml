@@ -48,7 +48,7 @@
   parent: RMCBaseScarfMask
   id: RMCMaskScarfSquad
   name: UNMC squad tactical wrap
-  suffix: DO NOT MAP
+  suffix: Squad, DO NOT MAP
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/squad.rsi
@@ -69,6 +69,7 @@
   parent: RMCMaskScarfSquad
   id: RMCMaskScarfAlpha
   name: alpha tactical wrap
+  suffix: Squad
   description: A tactical wrap used by soldiers to conceal their face.
   components:
   - type: Sprite
@@ -87,6 +88,7 @@
   parent: RMCMaskScarfSquad
   id: RMCMaskScarfBravo
   name: bravo tactical wrap
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/bravo.rsi
@@ -102,6 +104,7 @@
   parent: RMCMaskScarfSquad
   id: RMCMaskScarfCharlie
   name: charlie tactical wrap
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/charlie.rsi
@@ -117,6 +120,7 @@
   parent: RMCMaskScarfSquad
   id: RMCMaskScarfDelta
   name: delta tactical wrap
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/delta.rsi
@@ -132,6 +136,7 @@
   parent: RMCMaskScarfSquad
   id: RMCMaskScarfEcho
   name: echo tactical wrap
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/echo.rsi
@@ -147,6 +152,7 @@
   parent: RMCMaskScarfSquad
   id: RMCMaskScarfFoxtrot
   name: foxtrot tactical wrap
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/foxtrot.rsi
@@ -420,7 +426,7 @@
   parent: RMCBaseScarfMask
   id: RMCMaskNeckerchiefSquad
   name: UNMC squad neckerchief
-  suffix: DO NOT MAP
+  suffix: Squad, DO NOT MAP
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/squad.rsi
@@ -442,6 +448,7 @@
   parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefAlpha
   name: alpha neckerchief
+  suffix: Squad
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
   components:
   - type: Sprite
@@ -461,6 +468,7 @@
   parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefBravo
   name: bravo neckerchief
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/bravo.rsi
@@ -476,6 +484,7 @@
   parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefCharlie
   name: charlie neckerchief
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/charlie.rsi
@@ -491,6 +500,7 @@
   parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefDelta
   name: delta neckerchief
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/delta.rsi
@@ -506,6 +516,7 @@
   parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefEcho
   name: echo neckerchief
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/echo.rsi
@@ -521,6 +532,7 @@
   parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefFoxtrot
   name: foxtrot neckerchief
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/foxtrot.rsi
@@ -531,6 +543,8 @@
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefFoxtrot]
   id: RMCMaskNeckerchiefFoxtrotDown
   name: foxtrot neckerchief
+
+# COLORED
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
