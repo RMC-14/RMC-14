@@ -469,7 +469,7 @@
 - type: entity
   parent: SquadBase
   id: SquadMarineVaradero
-  name: Garrison Forces
+  name: Garrison Force
   components:
   - type: SquadTeam
     color: "#3b62a7" # Shares the same color as the generic UNMC squad for now
