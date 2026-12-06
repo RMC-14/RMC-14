@@ -111,6 +111,7 @@
     key: fences
     mode: NoSprite
 
+
 - type: entity
   parent: RMCFenceDoor
   id: RMCFenceDoorSPP
