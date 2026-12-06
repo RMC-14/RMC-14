@@ -417,7 +417,7 @@
 - type: entity
   parent: RMCBaseScarfMask
   id: RMCMaskNeckerchiefAlpha
-  name: neckerchief
+  name: alpha neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
   components:
   - type: Sprite
@@ -431,11 +431,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefAlpha]
   id: RMCMaskNeckerchiefAlphaDown
-  name: neckerchief
+  name: alpha neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefBravo
+  name: bravo neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/bravo.rsi
@@ -445,11 +446,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefBravo]
   id: RMCMaskNeckerchiefBravoDown
-  name: neckerchief
+  name: bravo neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefCharlie
+  name: charlie neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/charlie.rsi
@@ -459,11 +461,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefCharlie]
   id: RMCMaskNeckerchiefCharlieDown
-  name: neckerchief
+  name: charlie neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefDelta
+  name: delta neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/delta.rsi
@@ -473,11 +476,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefDelta]
   id: RMCMaskNeckerchiefDeltaDown
-  name: neckerchief
+  name: delta neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefEcho
+  name: echo neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/echo.rsi
@@ -487,11 +491,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefEcho]
   id: RMCMaskNeckerchiefEchoDown
-  name: neckerchief
+  name: echo neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefFoxtrot
+  name: foxtrot neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/foxtrot.rsi
@@ -501,11 +506,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefFoxtrot]
   id: RMCMaskNeckerchiefFoxtrotDown
-  name: neckerchief
+  name: foxtrot neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefTan
+  name: tan neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/tan.rsi
@@ -515,11 +521,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefTan]
   id: RMCMaskNeckerchiefTanDown
-  name: neckerchief
+  name: tan neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefBlack
+  name: black neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/black.rsi
@@ -529,11 +536,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefBlack]
   id: RMCMaskNeckerchiefBlackDown
-  name: neckerchief
+  name: black neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefGray
+  name: gray neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/gray.rsi
@@ -543,11 +551,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefGray]
   id: RMCMaskNeckerchiefGrayDown
-  name: neckerchief
+  name: gray neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefGreen
+  name: green neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/green.rsi
@@ -557,7 +566,7 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefGreen]
   id: RMCMaskNeckerchiefGreenDown
-  name: neckerchief
+  name: green neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
@@ -581,6 +590,7 @@
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefWhite
+  name: white neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/white.rsi
@@ -590,12 +600,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefWhite]
   id: RMCMaskNeckerchiefWhiteDown
-  name: neckerchief
+  name: white neckerchief
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha
   id: RMCMaskNeckerchiefRed
-  name: neckerchief
+  name: red neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
   components:
   - type: Sprite
@@ -606,4 +616,4 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefRed]
   id: RMCMaskNeckerchiefRedDown
-  name: neckerchief
+  name: red neckerchief
