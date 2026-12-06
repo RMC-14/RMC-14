@@ -164,7 +164,7 @@ rmc-job-greeting-varadero = It's been days since the military's retreat from the
 
 rmc-job-prefix-survivor-varadero-rifleman = UNMC RFN
 
-rmc-job-name-survivor-commander-new-varadero = Base Commander
+rmc-job-name-survivor-commander-new-varadero = Commander
 rmc-job-prefix-survivor-varadero-commander = UNMC CDR
 
 rmc-job-name-survivor-varadero-synth = Support Synthetic
@@ -172,8 +172,8 @@ rmc-job-prefix-survivor-varadero-synth = UNMC SYN
 
 rmc-job-name-surivor-beach-bum = Beach Bum
 
-rmc-job-name-survivor-varadero-chaplain = Base Chaplain
-rmc-job-prefix-survivor-varadero-chaplain = UNMC CHAP
+rmc-job-name-survivor-varadero-radio-operator = Radio Operator
+rmc-job-prefix-survivor-varadero-radio-operator = UNMC RO
 
 rmc-job-name-survivor-varadero-un-asst-rep = UN Assistant Representative
 rmc-job-prefix-survivor-varadero-un-asst-rep = UN AST REP
