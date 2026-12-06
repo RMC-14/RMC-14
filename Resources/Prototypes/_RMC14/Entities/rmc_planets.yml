@@ -82,6 +82,14 @@
       scenarioProbability: 0.2
     - scenarioName: none # 80% chance of regular surv. Reduce to 70% once CLF survs are in.
       scenarioProbability: 0.8
+    survivorJobs:
+    - RMCSurvivorCommandingOfficer: 1
+    - CMSurvivorEngineer: 4
+    - CMSurvivorDoctor: 3
+    - CMSurvivorSecurity: 2
+    - CMSurvivorCorporate: 2
+    - CMSurvivorScientist: 2
+    - CMSurvivor: 2
     survivorJobVariants:
       RMCSurvivorCommandingOfficer:
       - CMSurvivorSolarisCMBMarshal: 1
@@ -394,6 +402,14 @@
     nightmareScenarios: # 100% chance of regular survivors, reduce to 0.9 once CLF survs are in
     - scenarioName: none
       scenarioProbability: 1
+    survivorJobs:
+    - RMCSurvivorCommandingOfficer: 1
+    - CMSurvivorEngineer: 4
+    - CMSurvivorDoctor: 3
+    - CMSurvivorSecurity: 2
+    - CMSurvivorCorporate: 2
+    - CMSurvivorScientist: 2
+    - CMSurvivor: 2
     survivorJobVariants:
       RMCSurvivorCommandingOfficer:
       - RMCSurvivorCommanderNewVaradero: 1

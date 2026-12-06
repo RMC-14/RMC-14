@@ -27,7 +27,10 @@ public sealed partial class CMDistressSignalRuleSystem
         if (!comp.SpawnSurvivors || comp.SurvivorJobs.Count == 0)
             return;
 
-        if (ActiveNightmareScenario == null)
+        var scenarioJobs = SelectedPlanetMap?.Comp.SurvivorJobScenarios;
+        if (string.IsNullOrEmpty(ActiveNightmareScenario) ||
+            scenarioJobs == null ||
+            !scenarioJobs.ContainsKey(ActiveNightmareScenario))
         {
             var compCopy = comp;
             IEnumerable<(ProtoId<JobPrototype> Job, int Amount)> jobs = comp.SurvivorJobs
