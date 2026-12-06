@@ -1,7 +1,7 @@
-﻿- type: entity
+- type: entity
   parent: Dropper
-  description: A dropper. Transfers 5 units.
-  id: RMCDropper
+  description: A dropper. Transfers 1 or 5 units.
+  id: RMCDropper #TODO RMC14 allow rates of 1, 2, 3, 4, or 5
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Chemistry/dropper.rsi
