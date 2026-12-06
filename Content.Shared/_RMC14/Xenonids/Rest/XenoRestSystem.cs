@@ -244,7 +244,8 @@ public sealed partial class XenoRestSystem : EntitySystem
 
     private void OnXenoRestingMoveInput(Entity<XenoRestingComponent> ent, ref MoveInputEvent args)
     {
-        if (ent.Comp.Running
+        if (_timing.InSimulation
+            && ent.Comp.Running
             && (~args.OldMovement & args.Entity.Comp.HeldMoveButtons & MoveButtons.AnyDirection) != 0 // a new movement key was pressed DOWN
             && _player.TryGetSessionByEntity(ent, out var session)
             && (_netConfig.GetClientCVar(session.Channel, RMCCVars.RMCUnrestOnMove)
@@ -264,9 +265,6 @@ public sealed partial class XenoRestSystem : EntitySystem
 
     public bool TryRestAction(Entity<XenoComponent?> ent, bool ignoreCooldown = false, bool ignoreEnabled = false)
     {
-        if (!_timing.InSimulation)
-            return false;
-
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
