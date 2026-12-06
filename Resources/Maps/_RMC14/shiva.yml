@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Map
-  engineVersion: 264.0.2
+  engineVersion: 264.0.16
   forkId: ""
   forkVersion: ""
-  time: 11/27/2026 22:11:37
-  entityCount: 19498
+  time: 12/06/2026 00:48:15
+  entityCount: 19504
 maps:
 - 1
 grids:
@@ -46086,11 +46086,6 @@ entities:
     - type: Transform
       pos: 159.5,6.5
       parent: 1
-  - uid: 1547
-    components:
-    - type: Transform
-      pos: 163.5,19.5
-      parent: 1
   - uid: 1548
     components:
     - type: Transform
@@ -49926,15 +49921,15 @@ entities:
       parent: 1
 - proto: CMStasisBagFolded
   entities:
+  - uid: 1547
+    components:
+    - type: Transform
+      pos: 213.5,157.5
+      parent: 1
   - uid: 2255
     components:
     - type: Transform
       pos: 208.5,134.5
-      parent: 1
-  - uid: 2256
-    components:
-    - type: Transform
-      pos: 213.5,157.5
       parent: 1
 - proto: CMStockPartMatterAdvanced
   entities:
@@ -58586,28 +58581,6 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 42.5,15.5
       parent: 1
-- proto: CryoPod
-  entities:
-  - uid: 3155
-    components:
-    - type: Transform
-      pos: 187.5,157.5
-      parent: 1
-  - uid: 3156
-    components:
-    - type: Transform
-      pos: 188.5,157.5
-      parent: 1
-  - uid: 3157
-    components:
-    - type: Transform
-      pos: 189.5,157.5
-      parent: 1
-  - uid: 3158
-    components:
-    - type: Transform
-      pos: 190.5,157.5
-      parent: 1
 - proto: DecalSpawnerBloodSplatters
   entities:
   - uid: 3159
@@ -58615,35 +58588,13 @@ entities:
     - type: Transform
       pos: 150.5,143.5
       parent: 1
-- proto: DoorXenoResin
+- proto: DoorXenoResinImpenetrable
   entities:
   - uid: 3160
     components:
     - type: Transform
-      pos: 176.5,150.5
+      pos: 203.5,152.5
       parent: 1
-  - uid: 3161
-    components:
-    - type: Transform
-      pos: 176.5,148.5
-      parent: 1
-  - uid: 3162
-    components:
-    - type: Transform
-      pos: 180.5,148.5
-      parent: 1
-  - uid: 3163
-    components:
-    - type: Transform
-      pos: 194.5,120.5
-      parent: 1
-  - uid: 3164
-    components:
-    - type: Transform
-      pos: 195.5,120.5
-      parent: 1
-- proto: DoorXenoResinImpenetrable
-  entities:
   - uid: 3165
     components:
     - type: Transform
@@ -58776,7 +58727,7 @@ entities:
       pos: 198.5,44.5
       parent: 1
     - type: Door
-      secondsUntilStateChange: -7813.4927
+      secondsUntilStateChange: -8986.082
       state: Opening
   - uid: 3195
     components:
@@ -58938,16 +58889,6 @@ entities:
     - type: Transform
       pos: 215.5,139.5
       parent: 1
-  - uid: 3227
-    components:
-    - type: Transform
-      pos: 194.5,120.5
-      parent: 1
-  - uid: 3228
-    components:
-    - type: Transform
-      pos: 195.5,120.5
-      parent: 1
   - uid: 3229
     components:
     - type: Transform
@@ -58963,15 +58904,10 @@ entities:
     - type: Transform
       pos: 199.5,119.5
       parent: 1
-  - uid: 3232
-    components:
-    - type: Transform
-      pos: 194.5,120.5
-      parent: 1
   - uid: 3233
     components:
     - type: Transform
-      pos: 195.5,120.5
+      pos: 203.5,147.5
       parent: 1
   - uid: 3234
     components:
@@ -59066,41 +59002,17 @@ entities:
   - uid: 3252
     components:
     - type: Transform
-      pos: 198.5,149.5
+      pos: 203.5,148.5
       parent: 1
   - uid: 3253
     components:
     - type: Transform
-      pos: 198.5,148.5
+      pos: 203.5,149.5
       parent: 1
   - uid: 3254
     components:
     - type: Transform
-      pos: 198.5,147.5
-      parent: 1
-  - uid: 3255
-    components:
-    - type: Transform
-      pos: 202.5,151.5
-      parent: 1
-    - type: Physics
-      canCollide: False
-    - type: Airtight
-      airBlocked: False
-    - type: Occluder
-      enabled: False
-    - type: Door
-      secondsUntilStateChange: -17313.596
-      state: Denying
-  - uid: 3256
-    components:
-    - type: Transform
-      pos: 202.5,152.5
-      parent: 1
-  - uid: 3257
-    components:
-    - type: Transform
-      pos: 202.5,153.5
+      pos: 203.5,153.5
       parent: 1
   - uid: 3258
     components:
@@ -59131,6 +59043,16 @@ entities:
     components:
     - type: Transform
       pos: 163.5,19.5
+      parent: 1
+  - uid: 18301
+    components:
+    - type: Transform
+      pos: 203.5,151.5
+      parent: 1
+  - uid: 18304
+    components:
+    - type: Transform
+      pos: 194.5,119.5
       parent: 1
   - uid: 18553
     components:
@@ -59186,6 +59108,11 @@ entities:
     components:
     - type: Transform
       pos: 207.5,44.5
+      parent: 1
+  - uid: 19499
+    components:
+    - type: Transform
+      pos: 195.5,119.5
       parent: 1
 - proto: DrinkJuiceLimeCarton
   entities:
@@ -59438,6 +59365,14 @@ entities:
     components:
     - type: Transform
       pos: 119.5,91.5
+      parent: 1
+- proto: GasThermoMachineFreezer
+  entities:
+  - uid: 3255
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 192.5,155.5
       parent: 1
 - proto: Igniter
   entities:
@@ -65366,11 +65301,6 @@ entities:
     - type: Transform
       pos: 196.5,120.5
       parent: 1
-  - uid: 4415
-    components:
-    - type: Transform
-      pos: 197.5,120.5
-      parent: 1
   - uid: 4416
     components:
     - type: Transform
@@ -66600,6 +66530,11 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 103.5,103.5
+      parent: 1
+  - uid: 14266
+    components:
+    - type: Transform
+      pos: 197.5,120.5
       parent: 1
 - proto: RCMWallShivaIce
   entities:
@@ -113646,6 +113581,11 @@ entities:
     - type: Transform
       pos: 206.5472,145.6715
       parent: 1
+  - uid: 19504
+    components:
+    - type: Transform
+      pos: 213.5,157.5
+      parent: 1
 - proto: RMCBrownMessagingServer
   entities:
   - uid: 13563
@@ -115987,6 +115927,28 @@ entities:
     - type: Transform
       pos: 166.5,49.5
       parent: 1
+- proto: RMCCryoCell
+  entities:
+  - uid: 2256
+    components:
+    - type: Transform
+      pos: 188.5,157.5
+      parent: 1
+  - uid: 3155
+    components:
+    - type: Transform
+      pos: 187.5,157.5
+      parent: 1
+  - uid: 3156
+    components:
+    - type: Transform
+      pos: 189.5,157.5
+      parent: 1
+  - uid: 3157
+    components:
+    - type: Transform
+      pos: 190.5,157.5
+      parent: 1
 - proto: RMCCurtainBlack
   entities:
   - uid: 13899
@@ -116812,11 +116774,19 @@ entities:
     - type: Transform
       pos: 172.5,97.5
       parent: 1
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
   - uid: 14003
     components:
     - type: Transform
       pos: 171.5,102.5
       parent: 1
+    missingComponents:
+    - RMCBreachingCharge
+    - ProjectileGrenade
+    - ClusterLimitHits
 - proto: RMCExtendedEmergencyOxygenTankFilled
   entities:
   - uid: 14004
@@ -117794,6 +117764,11 @@ entities:
       parent: 1
 - proto: RMCFogWallWeed
   entities:
+  - uid: 3256
+    components:
+    - type: Transform
+      pos: 203.5,146.5
+      parent: 1
   - uid: 14190
     components:
     - type: Transform
@@ -118158,16 +118133,6 @@ entities:
     components:
     - type: Transform
       pos: 200.5,120.5
-      parent: 1
-  - uid: 14266
-    components:
-    - type: Transform
-      pos: 197.5,120.5
-      parent: 1
-  - uid: 14267
-    components:
-    - type: Transform
-      pos: 196.5,120.5
       parent: 1
   - uid: 14268
     components:
@@ -118813,6 +118778,73 @@ entities:
     - type: Transform
       pos: 124,24
       parent: 1
+- proto: RMCGasPipeBend
+  entities:
+  - uid: 3158
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 187.5,156.5
+      parent: 1
+  - uid: 3227
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 191.5,155.5
+      parent: 1
+- proto: RMCGasPipeHalf
+  entities:
+  - uid: 3164
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 192.5,156.5
+      parent: 1
+  - uid: 3232
+    components:
+    - type: Transform
+      pos: 190.5,157.5
+      parent: 1
+  - uid: 19500
+    components:
+    - type: Transform
+      pos: 189.5,157.5
+      parent: 1
+  - uid: 19501
+    components:
+    - type: Transform
+      pos: 188.5,157.5
+      parent: 1
+  - uid: 19502
+    components:
+    - type: Transform
+      pos: 187.5,157.5
+      parent: 1
+- proto: RMCGasPipeTJunction
+  entities:
+  - uid: 3161
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 189.5,156.5
+      parent: 1
+  - uid: 3162
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 190.5,156.5
+      parent: 1
+  - uid: 3163
+    components:
+    - type: Transform
+      pos: 191.5,156.5
+      parent: 1
+  - uid: 15219
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 188.5,156.5
+      parent: 1
 - proto: RMCGeneratorFusionCell
   entities:
   - uid: 14391
@@ -118880,8 +118912,6 @@ entities:
       pos: 166.5,84.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14403
@@ -118890,8 +118920,6 @@ entities:
       pos: 167.5,83.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14404
@@ -118900,8 +118928,6 @@ entities:
       pos: 167.5,82.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14405
@@ -118910,8 +118936,6 @@ entities:
       pos: 167.5,81.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14406
@@ -118920,8 +118944,6 @@ entities:
       pos: 166.5,80.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14407
@@ -118930,8 +118952,6 @@ entities:
       pos: 165.5,80.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14408
@@ -118940,8 +118960,6 @@ entities:
       pos: 186.5,133.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14409
@@ -118950,8 +118968,6 @@ entities:
       pos: 187.5,133.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14410
@@ -118960,8 +118976,6 @@ entities:
       pos: 188.5,136.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14411
@@ -118970,8 +118984,6 @@ entities:
       pos: 188.5,138.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14412
@@ -118980,8 +118992,6 @@ entities:
       pos: 188.5,139.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14413
@@ -118990,8 +119000,6 @@ entities:
       pos: 188.5,137.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14414
@@ -119000,8 +119008,6 @@ entities:
       pos: 186.5,139.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14415
@@ -119010,8 +119016,6 @@ entities:
       pos: 186.5,137.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14416
@@ -119020,8 +119024,6 @@ entities:
       pos: 186.5,136.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14417
@@ -119030,8 +119032,6 @@ entities:
       pos: 187.5,142.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14418
@@ -119040,8 +119040,6 @@ entities:
       pos: 186.5,142.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14419
@@ -119050,8 +119048,6 @@ entities:
       pos: 55.5,154.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
   - uid: 14420
@@ -119060,8 +119056,6 @@ entities:
       pos: 59.5,154.5
       parent: 1
     missingComponents:
-    - MarineMapTracked
-    - XenoMapTracked
     - TacticalMapTracked
     - TacticalMapIcon
 - proto: RMCGirderDisplaced
@@ -123920,6 +123914,12 @@ entities:
       parent: 1
 - proto: RMCLightFixtureDoubleOffset
   entities:
+  - uid: 14267
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 202.5,149.5
+      parent: 1
   - uid: 15120
     components:
     - type: Transform
@@ -124476,8 +124476,7 @@ entities:
   - uid: 15215
     components:
     - type: Transform
-      rot: 3.141592653589793 rad
-      pos: 202.5,149.5
+      pos: 202.5,151.5
       parent: 1
   - uid: 15216
     components:
@@ -124495,11 +124494,6 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 209.5,157.5
-      parent: 1
-  - uid: 15219
-    components:
-    - type: Transform
-      pos: 202.5,151.5
       parent: 1
   - uid: 15220
     components:
@@ -140004,6 +139998,22 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 29.5,128.5
       parent: 1
+- proto: RMCUniversalRecorder
+  entities:
+  - uid: 3228
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 156.5,137.5
+      parent: 1
+    - type: UniversalRecorderRuntime
+  - uid: 19503
+    components:
+    - type: Transform
+      rot: 3.141592653589793 rad
+      pos: 163.5,131.5
+      parent: 1
+    - type: UniversalRecorderRuntime
 - proto: RMCUtilityAttachmentPoint
   entities:
   - uid: 17869
@@ -142474,25 +142484,10 @@ entities:
       parent: 1
 - proto: WallXenoResin
   entities:
-  - uid: 18301
-    components:
-    - type: Transform
-      pos: 180.5,149.5
-      parent: 1
-  - uid: 18302
-    components:
-    - type: Transform
-      pos: 176.5,149.5
-      parent: 1
   - uid: 18303
     components:
     - type: Transform
       pos: 176.5,53.5
-      parent: 1
-  - uid: 18304
-    components:
-    - type: Transform
-      pos: 152.5,12.5
       parent: 1
 - proto: WallXenoResinImpenetrable
   entities:
@@ -142515,6 +142510,21 @@ entities:
     components:
     - type: Transform
       pos: 172.5,18.5
+      parent: 1
+  - uid: 3257
+    components:
+    - type: Transform
+      pos: 196.5,119.5
+      parent: 1
+  - uid: 4415
+    components:
+    - type: Transform
+      pos: 197.5,119.5
+      parent: 1
+  - uid: 18302
+    components:
+    - type: Transform
+      pos: 152.5,12.5
       parent: 1
   - uid: 18305
     components:
