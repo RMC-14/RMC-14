@@ -1,5 +1,8 @@
 using System.Linq;
 using Content.Client._RMC14.Chat;
+// RMC14
+using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.RichText;
 using Content.Client.UserInterface.Systems.Chat.Controls;
 using Content.Shared.Chat;
 using Content.Shared.Input;
@@ -18,10 +21,10 @@ namespace Content.Client.UserInterface.Systems.Chat.Widgets;
 
 [GenerateTypedNameReferences]
 [Virtual]
-public partial class ChatBox : UIWidget
+public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 {
-    [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly ILogManager _log = default!;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private ILogManager _log = default!;
 
     private readonly ISawmill _sawmill;
     private readonly ChatUIController _controller;
@@ -33,7 +36,7 @@ public partial class ChatBox : UIWidget
     // RMC14
     public readonly Queue<RepeatedMessage> RepeatQueue = new();
     // RMC14
-    private readonly HashSet<string> _whitelist = ["mono", "scramble", "bolditalic", "bold", "bullet", "color", "cmdlink", "font", "head", "italic", "langicon"];
+    private readonly HashSet<string> _whitelist = ["mono", "scramble", "bolditalic", "bold", "bullet", "color", "font", "head", "italic", "langicon", "textlink"];
     // RMC14
 
     public ChatBox()
@@ -100,6 +103,29 @@ public partial class ChatBox : UIWidget
         }
     }
 
+    /// <summary>
+    /// Calls update function on every child <see cref="TextLinkLabel"/> in the ChatBox's OutputPanel "Contents"
+    /// </summary>
+    public void UpdateTextLinkLabelProperties(SharedChatSystem? sharedChatSys)
+    {
+        foreach (var contentsChild in Contents.Children)
+        {
+            if (contentsChild is TextLinkLabel textLinkLabel)
+            {
+                textLinkLabel.UpdateLabelProperties(sharedChatSys);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sends a message to the server when this chat message is clicked.
+    /// </summary>
+    /// <param name="netEntity">Target entity of our event</param>
+    public void HandleClick(NetEntity netEntity)
+    {
+        _entManager.RaisePredictiveEvent(new ChatLinkClickedRequestEvent(netEntity));
+    }
+
     private void OnChannelFilter(ChatChannel channel, bool active)
     {
         Contents.Clear();
@@ -145,11 +171,12 @@ public partial class ChatBox : UIWidget
         if (_entManager.SystemOrNull<RMCChatSystem>()?.TryRepetition(this, Contents, formatted, sender, unwrapped, channel, repeatCheckSender, languageIcon) ?? false)
             return;
 
-        Contents.AddMessage(formatted);
+        var childCount = Contents.ChildCount; // RMC14
+        Contents.AddMessage(formatted, tagsAllowed: null);
 
         // RMC14
-        if (!string.IsNullOrWhiteSpace(languageIcon) && RepeatQueue.Count > 0)
-            RepeatQueue.Last().IconControl = Contents.Children.OfType<LanguageIconTag.LanguageIconControl>().LastOrDefault();
+        if (RepeatQueue.Count > 0 && RepeatQueue.Last().Index == Contents.EntryCount - 1)
+            RepeatQueue.Last().TagControls = Contents.Children.Skip(childCount).ToList();
     }
 
     // RMC14

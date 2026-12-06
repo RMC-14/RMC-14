@@ -14,12 +14,12 @@ using Robust.Shared.Configuration;
 
 namespace Content.Client._RMC14.TacticalMap.UI;
 
-public sealed class TacticalMapViewBinder : IDisposable
+public sealed partial class TacticalMapViewBinder : IDisposable
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly ILogManager _log = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private ILogManager _log = default!;
+    [Dependency] private IPlayerManager _player = default!;
 
     private readonly ISawmill _sawmill;
     private readonly TacticalMapSystem _tacticalMap;

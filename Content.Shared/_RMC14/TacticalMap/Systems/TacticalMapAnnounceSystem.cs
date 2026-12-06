@@ -4,10 +4,10 @@ using Content.Shared._RMC14.Xenonids.Announce;
 
 namespace Content.Shared._RMC14.TacticalMap;
 
-public sealed class TacticalMapAnnounceSystem : EntitySystem
+public sealed partial class TacticalMapAnnounceSystem : EntitySystem
 {
-    [Dependency] private readonly SharedMarineAnnounceSystem _marineAnnounce = default!;
-    [Dependency] private readonly SharedXenoAnnounceSystem _xenoAnnounce = default!;
+    [Dependency] private SharedMarineAnnounceSystem _marineAnnounce = default!;
+    [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
 
     public override void Initialize()
     {

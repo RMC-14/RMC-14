@@ -4,9 +4,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Access;
 
-public sealed class RMCAccessSystem : EntitySystem
+public sealed partial class RMCAccessSystem : EntitySystem
 {
-    [Dependency] private readonly AccessReaderSystem _access = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
 
     public bool HasAccessLevel(EntityUid user, ProtoId<AccessLevelPrototype> accessLevel)
     {

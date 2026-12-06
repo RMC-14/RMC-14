@@ -5,7 +5,7 @@
   name: rmc-job-name-contractor-medic
   playTimeTracker: RMCJobContractorMedic
   ranks:
-    RMCRankAEGISMedicalSpecialist: []
+    RMCRankAEGISSpecialist: []
   startingGear: RMCGearContractorMedic
   icon: RMCJobIconAEGISMedic
   spawnMenuRoleName: AEGIS Contractor Medical Specialist

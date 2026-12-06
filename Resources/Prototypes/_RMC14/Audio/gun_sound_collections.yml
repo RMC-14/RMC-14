@@ -78,10 +78,10 @@
   - /Audio/_RMC14/Weapons/Guns/Gunshots/gun_m10_auto_pistol2.ogg
 
 - type: soundCollection
-  id: RMCType71Shoot
+  id: RMCKP71Shoot
   files:
-  - /Audio/_RMC14/Weapons/Guns/Gunshots/gun_type71.ogg
-  - /Audio/_RMC14/Weapons/Guns/Gunshots/gun_type71_2.ogg
+  - /Audio/_RMC14/Weapons/Guns/Gunshots/gun_kp71.ogg
+  - /Audio/_RMC14/Weapons/Guns/Gunshots/gun_kp71_2.ogg
 
 - type: soundCollection
   id: RMCFlamerColonyShoot

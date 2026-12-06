@@ -39,7 +39,7 @@ public sealed partial class TacticalMapSystem
         _channelPrototypes.Clear();
         foreach (var proto in _prototypes.EnumeratePrototypes<EntityPrototype>())
         {
-            if (proto.Abstract || !proto.TryGetComponent(out TacticalMapChannelComponent? channel, _compFactory))
+            if (proto.Abstract || !proto.TryComp(out TacticalMapChannelComponent? channel, _compFactory))
                 continue;
 
             _channelPrototypes.Add((proto.ID, channel));
@@ -141,7 +141,11 @@ public sealed partial class TacticalMapSystem
             EnsureComp<TacticalMapSnapshotComponent>(uid);
 
             var feed = Spawn(LiveFeedPrototype, MapCoordinates.Nullspace);
-            EnsureComp<TacticalMapLiveFeedComponent>(feed).Channel = uid;
+            var liveFeed = EnsureComp<TacticalMapLiveFeedComponent>(feed);
+            liveFeed.Channel = uid;
+            liveFeed.ChannelAssignedTick = _timing.CurTick;
+            Dirty(feed, liveFeed);
+
             channel.LiveFeed = feed;
 
             if (owner != null && HasComp<HiveComponent>(owner))
@@ -151,7 +155,21 @@ public sealed partial class TacticalMapSystem
         Dirty(uid, channel);
         map.Comp.Channels[key] = uid;
         MarkAllSessionsDirty();
+
+        if (channel.Scope == TacticalMapChannelScope.Hive)
+            MarkHivelessTrackedDirty(map);
+
         return uid;
+    }
+
+    private void MarkHivelessTrackedDirty(EntityUid map)
+    {
+        var tracked = EntityQueryEnumerator<ActiveTacticalMapTrackedComponent>();
+        while (tracked.MoveNext(out var uid, out var active))
+        {
+            if (active.Map == map && !HasComp<HiveMemberComponent>(uid))
+                MarkTrackedDirty(active, uid, true, false);
+        }
     }
 
     private void DeleteChannel(EntityUid channel)

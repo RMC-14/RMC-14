@@ -17,19 +17,19 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
 
-public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
+public sealed partial class XenoDespoilerAcidBarrageSystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private SharedRMCEmoteSystem _rmcEmote = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private XenoProjectileSystem _xenoProjectile = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
 
     private EntityQuery<XenoDespoilerBarrageComponent> _barrageQuery;
     private EntityQuery<XenoDespoilerArmedBarrageComponent> _armedQuery;
@@ -75,7 +75,8 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
             return;
 
         if (!_barrageQuery.TryComp(uid, out var barrageComp) ||
-            !_armedQuery.HasComp(uid) ||
+            !_armedQuery.TryComp(uid, out var armed) ||
+            !armed.Running ||
             _chargingQuery.HasComp(uid))
         {
             return;
@@ -104,7 +105,8 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not { } uid)
             return;
 
-        if (!_chargingQuery.TryComp(uid, out var charge))
+        if (!_chargingQuery.TryComp(uid, out var charge)
+            || !charge.Running)
             return;
 
         if (!_actionBlocker.CanConsciouslyPerformAction(uid))
@@ -220,6 +222,9 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         var query = EntityQueryEnumerator<XenoDespoilerChargingBarrageComponent>();
         while (query.MoveNext(out var uid, out var charge))
         {
+            if (!charge.Running)
+                continue;
+
             if (!_actionBlocker.CanConsciouslyPerformAction(uid))
             {
                 ResetBarrage(uid);
