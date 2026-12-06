@@ -92,9 +92,6 @@
   - type: Tag
     tags:
     - RMCSynthAllowedArmor
-  - type: RemoveComponents
-    components:
-    - type: MoveOrderArmor
 
 - type: entity
   parent: RMCArmorSPPSupportSynth
@@ -308,9 +305,6 @@
   - type: Tag
     tags:
     - RMCSynthAllowedArmor
-  - type: RemoveComponents
-    components:
-    - type: MoveOrderArmor
 
 # SPP coats
 - type: entity

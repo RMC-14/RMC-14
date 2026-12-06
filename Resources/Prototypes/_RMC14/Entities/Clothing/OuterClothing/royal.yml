@@ -194,9 +194,6 @@
     - type: Tag
       tags:
         - RMCSynthAllowedArmor
-    - type: RemoveComponents
-      components:
-      - type: MoveOrderArmor
 
 - type: entity
   parent: RMCArmorParaSynthVest
