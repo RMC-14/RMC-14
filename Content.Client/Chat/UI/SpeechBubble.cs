@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.RichText;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Language.Prototypes;
@@ -338,6 +339,12 @@ namespace Content.Client.Chat.UI
 
             bubbleHeader.SetMessage(ExtractAndFormatSpeechSubstring(message, "BubbleHeader", fontColor), AllowedTags);
             // RMC14
+            foreach (var control in bubbleHeader.Controls)
+            {
+                if (control is TextLinkLabel link)
+                    link.UpdateLabelProperties(null, clickable: false);
+            }
+
             headerContainer.AddChild(bubbleHeader);
             // RMC14
             bubbleContent.SetMessage(ExtractAndFormatSpeechSubstring(message, "BubbleContent", fontColor));
