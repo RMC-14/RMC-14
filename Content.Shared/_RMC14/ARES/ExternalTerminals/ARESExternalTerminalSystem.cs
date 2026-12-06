@@ -116,7 +116,7 @@ public sealed partial class ARESExternalTerminalSystem : EntitySystem
             $"{idCard.Comp.FullName}'s ID card was used to log into the ARES system.");
 
         ent.Comp.LoggedIn = true;
-        ent.Comp.Accesses = access.Tags;
+        ent.Comp.Accesses = new(access.Tags);
         ent.Comp.LoggedInUser = $"{idCard.Comp.FullName} ({idCard.Comp._jobTitle})";
 
         // logs are special...
