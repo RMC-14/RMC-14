@@ -149,12 +149,12 @@
 
 - type: entity
   parent: RMCPouchMagazineLarge
-  id: RMCPouchMagazineType64
-  suffix: Filled, Type 64
+  id: RMCPouchMagazinePPZ64
+  suffix: Filled, PPZ-64
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineSMGType64
+    - id: RMCMagazineSMGPPZ64
       amount: 4
 
 - type: entity

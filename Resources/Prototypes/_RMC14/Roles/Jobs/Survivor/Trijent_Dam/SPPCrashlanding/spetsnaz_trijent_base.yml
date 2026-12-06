@@ -43,7 +43,7 @@
     - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71 ] # 2/5 chance for KP-71
     - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71K ]
     - [ RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCWeaponShotgunType23 ]
-    - [ RMCMagazineSMGType64, RMCMagazineSMGType64, RMCWeaponSMGType64 ]
+    - [ RMCMagazineSMGPPZ64, RMCMagazineSMGPPZ64, RMCWeaponSMGPPZ64 ]
     primaryWeaponChance: 1
 
 - type: entity
@@ -57,7 +57,7 @@
     - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71 ] # 2/5 chance for KP-71
     - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71K ]
     - [ RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCWeaponShotgunType23 ]
-    - [ RMCMagazineSMGType64, RMCMagazineSMGType64, RMCWeaponSMGType64 ]
+    - [ RMCMagazineSMGPPZ64, RMCMagazineSMGPPZ64, RMCWeaponSMGPPZ64 ]
     primaryWeaponChance: 1
     randomGearOther:
     - # Armor
@@ -83,7 +83,7 @@
     - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71 ] # 2/5 chance for KP-71
     - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71K ]
     - [ RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCWeaponShotgunType23 ]
-    - [ RMCMagazineSMGType64, RMCMagazineSMGType64, RMCWeaponSMGType64 ]
+    - [ RMCMagazineSMGPPZ64, RMCMagazineSMGPPZ64, RMCWeaponSMGPPZ64 ]
     primaryWeaponChance: 1
     randomGearOther:
     - # Armor

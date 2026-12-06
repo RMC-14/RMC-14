@@ -106,7 +106,7 @@
     - WeaponShotgunCustomBuilt: CMShellShotgunBuckshot
     - RMCWeaponShotgunM12: CMShellShotgunBuckshot
     - RMCWeaponSMGMP27: RMCMagazineSMGMP27
-    - RMCWeaponSMGType64: RMCMagazineSMGType64
+    - RMCWeaponSMGPPZ64: RMCMagazineSMGPPZ64
     - WeaponSMGMAC15: RMCMagazineSMGMAC15
     - RMCWeaponSMGUZI: RMCMagazineSMGUZI
     - RMCWeaponRifleMAR30: RMCMagazineRifleMAR40

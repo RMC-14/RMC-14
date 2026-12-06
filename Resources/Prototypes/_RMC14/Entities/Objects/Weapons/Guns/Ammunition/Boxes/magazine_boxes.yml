@@ -2345,11 +2345,11 @@
         tags:
         - RMCMagazineSMGM63HEAP
 
-# Type 64
+# PPZ-64
 - type: entity
   parent: RMCBoxMagazineSMGBase
-  id: RMCBoxMagazineSMGType64Empty
-  name: magazine box (Type 64 x 12)
+  id: RMCBoxMagazineSMGPPZ64Empty
+  name: magazine box (PPZ-64 x 12)
   components:
   - type: Sprite
     layers:
@@ -2375,26 +2375,26 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineSMGType64
+        - RMCMagazineSMGPPZ64
 
 - type: entity
-  parent: RMCBoxMagazineSMGType64Empty
-  id: RMCBoxMagazineSMGType64
+  parent: RMCBoxMagazineSMGPPZ64Empty
+  id: RMCBoxMagazineSMGPPZ64
   suffix: Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineSMGType64
+    startingItem: RMCMagazineSMGPPZ64
     count: 12
     slot:
       whitelist:
         tags:
-        - RMCMagazineSMGType64
+        - RMCMagazineSMGPPZ64
 
-# Type 64 Rubber
+# PPZ-64 Rubber
 - type: entity
   parent: RMCBoxMagazineSMGBase
-  id: RMCBoxMagazineSMGType64RubberEmpty
-  name: magazine box (rubber Type 64 x 12)
+  id: RMCBoxMagazineSMGPPZ64RubberEmpty
+  name: magazine box (rubber PPZ-64 x 12)
   components:
   - type: Sprite
     layers:
@@ -2420,20 +2420,20 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineSMGType64Rubber
+        - RMCMagazineSMGPPZ64Rubber
 
 - type: entity
-  parent: RMCBoxMagazineSMGType64RubberEmpty
-  id: RMCBoxMagazineSMGType64Rubber
+  parent: RMCBoxMagazineSMGPPZ64RubberEmpty
+  id: RMCBoxMagazineSMGPPZ64Rubber
   suffix: Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineSMGType64Rubber
+    startingItem: RMCMagazineSMGPPZ64Rubber
     count: 12
     slot:
       whitelist:
         tags:
-        - RMCMagazineSMGType64Rubber
+        - RMCMagazineSMGPPZ64Rubber
 
 # L7A3 HESH
 
