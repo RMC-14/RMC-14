@@ -315,9 +315,6 @@
   - type: Tag
     tags:
     - RMCSynthAllowedArmor
-  - type: RemoveComponents
-    components:
-    - type: MoveOrderArmor
 
 # CBRN
 - type: entity
