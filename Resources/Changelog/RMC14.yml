@@ -1,1031 +1,5 @@
 AdminOnly: false
 Entries:
-- author: GNUtopia
-  changes:
-  - message: The underbarrel flamer can now switch to an intense firing mode with the unique action key
-    type: Add
-  - message: The underbarrel flamer in standard mode now always has 5 range
-    type: Tweak
-  id: 3906
-  time: '2026-11-22T03:41:24.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9314
-- author: Dutch-VanDerLinde
-  changes:
-  - message: Firearms 2 now reduces scatter as intended.
-    type: Tweak
-  - message: Being dazed or unskilled will apply a wield delay penalty.
-    type: Tweak
-  - message: Marines with Firearms 0 using civilian-usable weapons (such as SMGs or pistols) will have less-harsh scatter penalties
-    type: Tweak
-  id: 3907
-  time: '2026-11-22T03:40:26.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/8876
-- author: august-sun
-  changes:
-  - message: FTLs are now able to unlock APC covers in colonies.
-    type: Tweak
-  id: 3908
-  time: '2026-11-22T03:43:01.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/8896
-- author: to4no_fix
-  changes:
-  - message: Broadcast via megaphone now increases the range of your voice by 50%.
-    type: Add
-  - message: Broadcasting via megaphone now increases the font size of your chat message from 12 to 16.
-    type: Add
-  id: 3909
-  time: '2026-11-22T03:43:46.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9059
-- author: Ian321
-  changes:
-  - message: The scuttle explosion should now hopefully kill everyone.
-    type: Fix
-  - message: The scuttle explosion now disables APCs and pumps.
-    type: Fix
-  id: 3910
-  time: '2026-11-22T03:44:47.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10439
-- author: wheelwrightt
-  changes:
-  - message: Pressing tab will now go to the next input box in UIs like the mortar, supply drop and overwatch windows
-    type: Tweak
-  id: 3911
-  time: '2026-11-22T03:46:02.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10537
-- author: IceNoobXD
-  changes:
-  - message: Executive Bodyguard, Halcyon Liaison, and Corporate Liaison job icons now change depending on their rank. You can always change your rank in the loadout menu! (The TacMap icon does not change, so as not to add more confusion about what job/role that is.)
-    type: Add
-  - message: Added all missing Halcyon job icons!
-    type: Add
-  id: 3912
-  time: '2026-11-22T03:49:07.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10648
-- author: carccborg
-  changes:
-  - message: CAS missiles have been adjusted to use values to produce explosions which more closely resemble their intended damage.
-    type: Tweak
-  id: 3913
-  time: '2026-11-22T03:53:50.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10647
-- author: Vermidia
-  changes:
-  - message: Xenos can now fish using tailstab on water (this only triggers on a tail stab miss). Additionally tail seize can also be used to fish, if it fails to hit anyone. Flurry can also be used to fish somewhat. Defender tail slam can fish, but is much worse than other xenos' tail stabs.
-    type: Add
-  id: 3914
-  time: '2026-11-22T04:04:43.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10593
-- author: carccborg
-  changes:
-  - message: Grenades have been adjusted to use values to produce explosions which more closely resemble their intended damage.
-    type: Tweak
-  id: 3915
-  time: '2026-11-22T04:03:44.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10650
-- author: carccborg
-  changes:
-  - message: Explosion armor now uses the correct equation
-    type: Fix
-  - message: Humanoids now use the correct explosive damage coefficient
-    type: Fix
-  id: 3916
-  time: '2026-11-22T04:03:17.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10590
-- author: IceNoobXD
-  changes:
-  - message: Added a few more gear options to the loadouts!
-    type: Add
-  id: 3917
-  time: '2026-11-22T04:12:06.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10848
-- author: Ozehk
-  changes:
-  - message: Added a Military Police squad, with a unique overwatch console usable by the entire department to overwatch it.
-    type: Add
-  id: 3918
-  time: '2026-11-22T04:13:42.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10874
-- author: carccborg
-  changes:
-  - message: Attached bayonets, combat knives, and machetes now have the proper tool qualities
-    type: Fix
-  id: 3919
-  time: '2026-11-22T04:15:23.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10665
-- author: carccborg
-  changes:
-  - message: HE mortar shells have been adjusted to use values to produce explosions which more closely resemble their intended damage.
-    type: Tweak
-  id: 3920
-  time: '2026-11-22T04:19:00.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10717
-- author: Vermidia
-  changes:
-  - message: Epinephrine is now cream-colored, many other med chemical colors have been desaturated.
-    type: Tweak
-  id: 3921
-  time: '2026-11-22T04:21:05.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10640
-- author: Vixting
-  changes:
-  - message: Ghost visibility has been adjusted
-    type: Tweak
-  - message: Ghost appearance is now saved & restored on reconnecting
-    type: Add
-  id: 3922
-  time: '2026-11-22T22:15:11.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11166
-- author: GrigoriyGalintano
-  changes:
-  - message: Added proper and knee pushups for organic humanoids and synthetics.
-    type: Add
-  id: 3923
-  time: '2026-11-22T22:21:03.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10794
-- author: Arykh
-  changes:
-  - message: Added Cryo Cells!
-    type: Add
-  - message: Removed Clone/Genetic healing from Dylovene. To heal Clone/Genetic damage, use a Cryo Cell with a beaker containing Cryoxadone and/or Clonexadone.
-    type: Remove
-  - message: Fixed the AutoDoc, Body Scanner, and Sleeper not stunning on exit.
-    type: Fix
-  - message: Fixed being able to instantly enter the AutoDoc and Sleeper via Alt-Click.
-    type: Fix
-  id: 3924
-  time: '2026-11-23T00:26:02.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10815
-- author: RerBreab
-  changes:
-  - message: Some items can now be freely equipped/unequipped while devoured.
-    type: Tweak
-  - message: Bayonets are now able to be stored in boots while devoured.
-    type: Fix
-  id: 3925
-  time: '2026-11-23T03:19:14.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10686
-- author: GrigoriyGalintano
-  changes:
-  - message: Added intercom functionality. Use `:i`, `.i`, or `#i` next to an intercom to broadcast over its selected channel.
-    type: Add
-  - message: Changed the SPP medical radio prefix from `:i` to `#m`.
-    type: Tweak
-  id: 3926
-  time: '2026-11-23T03:48:05.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10653
-- author: yagwog
-  changes:
-  - message: Added ability for the queen to banish xenonids, then also later re-admit them to the hive.
-    type: Add
-  id: 3927
-  time: '2026-11-23T03:51:24.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/8576
-- author: kleinerstation13
-  changes:
-  - message: FORECON Commander now has a random chance to spawn with either a Mateba, Custom Peregrine Handcannon or M1911C service pistol
-    type: Tweak
-  id: 3928
-  time: '2026-11-23T19:03:21.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11167
-- author: TadJohnson00
-  changes:
-  - message: Added in-hand and fill sprites for faction mugs. Now you can rep your respective factions. Cheers/prost/geonbae/kanpai/et cetera!
-    type: Add
-  id: 3929
-  time: '2026-11-23T21:45:34.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10595
-- author: Vixting
-  changes:
-  - message: Infector now only receives priority for there victim(s) instead of global
-    type: Fix
-  - message: Fixed denying victim priority clearing infector priority
-    type: Fix
-  id: 3930
-  time: '2026-11-23T22:39:16.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10635
-- author: kleinerstation13
-  changes:
-  - message: Added Roughneck civilian survivor variant for Trijent Dam
-    type: Add
-  id: 3931
-  time: '2026-11-23T22:40:20.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10178
-- author: YO0teacher
-  changes:
-  - message: Added UI and keybinds to control overwatch camera zoom
-    type: Add
-  id: 3932
-  time: '2026-11-23T22:45:02.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9095
-- author: GrigoriyGalintano
-  changes:
-  - message: Fixed saving, loading, and commenting on coordinates in the Overwatch console.
-    type: Fix
-  id: 3933
-  time: '2026-11-23T22:51:04.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10587
-- author: ChaMaganera
-  changes:
-  - message: Sorokyne corpses are now SPP colonists
-    type: Tweak
-  id: 3934
-  time: '2026-11-23T23:02:28.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10551
-- author: MidZik
-  changes:
-  - message: Fixed xeno movement mispredicting when trying to move after a leap.
-    type: Fix
-  - message: Leaping xenos no longer hit things they are leaping away from.
-    type: Tweak
-  id: 3935
-  time: '2026-11-23T23:54:40.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11171
-- author: MidZik
-  changes:
-  - message: Fixed charger's charge not working on the backside of barricades.
-    type: Fix
-  - message: Fixed charger's charge colliding with some things it shouldn't collide with, such as thrown items or walls/barricades it was charging parallel to.
-    type: Fix
-  - message: Charger's charge no longer collides with lessers and parasites.
-    type: Tweak
-  id: 3936
-  time: '2026-11-23T23:58:01.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11175
-- author: MidZik
-  changes:
-  - message: Base crusher's Charge now refunds 10 plasma and gets its cooldown reduced by 5 seconds when damaging anything that isn't a mob, barricade, sentry, or flag.
-    type: Tweak
-  id: 3937
-  time: '2026-11-24T00:11:39.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11174
-- author: '- Simon'
-  changes:
-  - message: Fax Responders for WeYa and Free Press! A new role with a 75 hour requirement designed to correspond with their related departments and to offer assistance / RP for them.
-    type: Add
-  id: 3938
-  time: '2026-11-24T00:26:49.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10942
-- author: IceNoobXD
-  changes:
-  - message: DCC's jobicon now gets the officer outline/colors once they reach the Warrant officer rank!
-    type: Add
-  id: 3939
-  time: '2026-11-24T01:24:38.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11168
-- author: SharkSnake98
-  changes:
-  - message: Added the WEYA Ration pack  to the CL's automated storage briefcase for 10 points
-    type: Add
-  - message: Added the Black Tactical Cap to the EB's equipment vendor
-    type: Add
-  - message: 'Added 3 new Timelocked EB Cosmetics: The WEYA Security Division Patch, Weston-Yamada Canteen and Blue Security Uniform at Bronze, Silver, and Gold respectively'
-    type: Add
-  - message: 'Added 1 new Timelocked CL Cosmetic: The WEYA Communications Division Patch, unlocked at Bronze'
-    type: Add
-  id: 3940
-  time: '2026-11-24T01:29:11.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10324
-- author: kleinerstation13
-  changes:
-  - message: Replaced MP27's in admin armory with M20A rifles on Solaris
-    type: Tweak
-  id: 3941
-  time: '2026-11-24T01:37:49.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11148
-- author: wheelwrightt
-  changes:
-  - message: Welding protection now darkens FoV when flipped down.
-    type: Add
-  id: 3942
-  time: '2026-11-24T01:40:16.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10553
-- author: ShepardToTheStars
-  changes:
-  - message: Knives no longer quick-equip to the mask slot on 'use'. They can still be put in the mask slot normally.
-    type: Tweak
-  id: 3943
-  time: '2026-11-24T01:43:33.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11147
-- author: BreakpointDebug1234
-  changes:
-  - message: Minor QoL fixes for some of the ERT roles.
-    type: Tweak
-  id: 3944
-  time: '2026-11-24T02:05:51.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11075
-- author: Dygon
-  changes:
-  - message: Fixed larva queue wait times sometimes being much longer than intended after dying.
-    type: Fix
-  - message: Fixed ghosts displaying an incorrect time since death.
-    type: Fix
-  - message: Players now remain in the larva queue and can receive larva offers while controlling any mob on the Thunderdome map.
-    type: Fix
-  id: 3945
-  time: '2026-11-24T02:36:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11173
-- author: BarteG44
-  changes:
-  - message: Added SensorMate HUD, a glasses version of the basic medical visor buy to squad vendors
-    type: Add
-  id: 3946
-  time: '2026-11-24T02:47:32.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9548
-- author: MidZik
-  changes:
-  - message: Invisible scouts are harder to see, especially on weeds.
-    type: Tweak
-  - message: Invisible lurkers are significantly harder to see, especially on weeds.
-    type: Tweak
-  - message: Invisible snipers are significantly easier to see. They will now be slightly easier to see than scouts.
-    type: Tweak
-  - message: Invisible reactive tarps are slightly harder to see.
-    type: Tweak
-  - message: Fixed invisible lurkers being highlighted when moused over.
-    type: Fix
-  id: 3947
-  time: '2026-11-24T05:06:15.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11082
-- author: Vermidia
-  changes:
-  - message: Carrot Juice no longer gives nutriment and oculine - it heals eye damage directly and acts like other juices otherwise.
-    type: Tweak
-  id: 3948
-  time: '2026-11-24T05:15:40.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10645
-- author: Vermidia
-  changes:
-  - message: Nutriment is now available in chem dispensers for free.
-    type: Tweak
-  id: 3949
-  time: '2026-11-24T05:15:13.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10678
-- author: Dygon
-  changes:
-  - message: The Queen can now remotely remove structures by clicking their icon on the map. Built structures will be removed after 5 minutes, unbuilt structures will be removed instantly.
-    type: Tweak
-  - message: Unbuilt xenonid structures now have a transparent icon on the map.
-    type: Tweak
-  id: 3950
-  time: '2026-11-24T06:03:37.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10696
-- author: Vermidia
-  changes:
-  - message: Added music when King spawns from a cocoon. Said track that plays no longer plays during hijack.
-    type: Add
-  id: 3951
-  time: '2026-11-24T06:13:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10436
-- author: Dygon
-  changes:
-  - message: Putting a gun inside a bag or holster mid-burst now prevents it from shooting.
-    type: Fix
-  id: 3952
-  time: '2026-11-24T06:15:58.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9811
-- author: CyberTropic
-  changes:
-  - message: P.A.C.M.A.N. portable generator (phoron fueled, 5kW power output).
-    type: Add
-  - message: S.U.P.E.R.P.A.C.M.A.N. portable generator (uranium fueled, 15kW power output).
-    type: Add
-  - message: Xenonids can sabotage portable generators, but smaller xenos will be too weak to do so.
-    type: Add
-  id: 3953
-  time: '2026-11-24T06:21:48.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10604
-- author: SharkSnake98
-  changes:
-  - message: Added the CMB Marksman Role
-    type: Add
-  - message: Added the TSEPA Marksman Role
-    type: Add
-  - message: Added the TR76S Police Marksman Rifle
-    type: Add
-  id: 3954
-  time: '2026-11-24T06:31:11.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/8290
-- author: Arykh, DrSmugleaf
-  changes:
-  - message: 'Added the following chemical properties for a future medical update: cardiotoxic, hemolytic, hemorrhaging, hemositic, hepatotoxic, hypermetabolic, igniting, intravenous, nephrotoxic, neuropathic, neurotoxic, oculotoxic, pneumotoxic, alcoholic, antispasmodic, cryometabolizing, excreting, hallucinogenic, hyperthermic, neuroinhibiting, and thanatometabolizing.'
-    type: Add
-  id: 3955
-  time: '2026-11-24T06:41:05.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9544
-- author: GrigoriyGalintano
-  changes:
-  - message: Universal recorder playback and transcripts now respect spoken languages.
-    type: Fix
-  id: 3956
-  time: '2026-11-24T06:43:57.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10637
-- author: BreakpointDebug1234
-  changes:
-  - message: Added basic medical HUDs to CE and LO helmets
-    type: Add
-  - message: LO & RTs now spawn with fingerless gloves
-    type: Tweak
-  id: 3957
-  time: '2026-11-24T06:44:59.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11119
-- author: kleinerstation13
-  changes:
-  - message: Fixed Hybrisa Commercial Pilot survivor job not having tacmap icons
-    type: Fix
-  id: 3958
-  time: '2026-11-24T06:47:22.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9891
-- author: Vermidia
-  changes:
-  - message: Fixed throws having no cooldown. The same item can't be thrown again for 1s, except nades (which are 0.5s).
-    type: Fix
-  id: 3959
-  time: '2026-11-24T06:49:21.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11107
-- author: Ian321
-  changes:
-  - message: '[Admin] Ghost bar spawner.'
-    type: Add
-  - message: Foxtrot now spawn looking like your character but still with a random name.
-    type: Tweak
-  - message: Foxtrot now appear after being assigned.
-    type: Tweak
-  id: 3960
-  time: '2026-11-24T06:51:34.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10192
-- author: Vixting
-  changes:
-  - message: The playtime requirment for evolving to Queen is now applied, it can be bypassed after 2.5m elapsing of no one evolving to Queen
-    type: Add
-  id: 3961
-  time: '2026-11-24T06:54:21.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10544
-- author: keegaroo65
-  changes:
-  - message: Added an orange location ping for xenos to see where whoever they're watching is on the Tactical Map
-    type: Add
-  id: 3962
-  time: '2026-11-24T06:58:50.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9445
-- author: keegaroo65
-  changes:
-  - message: Fixed the Tactical Map disappearing when you evolve or devolve (doesn't pop out automatically)
-    type: Fix
-  id: 3963
-  time: '2026-11-24T07:15:47.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9330
-- author: NotInButIn
-  changes:
-  - message: Fixed the loadout window locking up after saving a character with an over-budget loadout selection.
-    type: Fix
-  id: 3964
-  time: '2026-11-24T07:24:06.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10431
-- author: ArdyTheApe
-  changes:
-  - message: Added 3 new French recipes! Cassoulet, Bouillabaisse, and Bourguignon stew can now be prepared in the Mess Hall.
-    type: Add
-  id: 3965
-  time: '2026-11-24T07:35:36.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10501
-- author: J C Denton
-  changes:
-  - message: Fixed absurdly sharp katana mentioning RMC instead of CM.
-    type: Fix
-  id: 3966
-  time: '2026-11-24T08:28:57.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9515
-- author: IceNoobXD
-  changes:
-  - message: Shiva has now unique colonist corpses which are in snow gear!
-    type: Tweak
-  - message: Minor map changes to Shiva inserts!
-    type: Tweak
-  - message: the AEGIS corpse now longer uses upstream gear!
-    type: Tweak
-  id: 3967
-  time: '2026-11-24T08:43:13.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11072
-- author: Thereisabear
-  changes:
-  - message: Fixed reinforced barricades not having the proper acid coefficient. 1 -> 1.15
-    type: Fix
-  id: 3968
-  time: '2026-11-24T22:03:32.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11194
-- author: yagwog
-  changes:
-  - message: Brains can no longer speak to you in LOOC
-    type: Fix
-  id: 3969
-  time: '2026-11-24T22:14:25.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11197
-- author: GrigoriyGalintano
-  changes:
-  - message: Fixed hardcoded text in the intel objectives window.
-    type: Fix
-  id: 3970
-  time: '2026-11-24T22:30:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10376
-- author: MidZik
-  changes:
-  - message: Fixed un-shootable sprites getting in the way of shooting guns at sprites underneath them, such as vines on top of eggs.
-    type: Fix
-  - message: Marines prefer to target enemies when shooting guns, in cases where sprites are overlapping. (This does not mean you can shoot through allies!)
-    type: Tweak
-  id: 3971
-  time: '2026-11-25T01:20:56.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11201
-- author: Simon
-  changes:
-  - message: Fixed oversight that allows size to be used within markup tags
-    type: Fix
-  id: 3972
-  time: '2026-11-25T20:49:55.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11212
-- author: Ian321
-  changes:
-  - message: Lifeboats and escape pods should no longer crash-land out of bounds on most maps.
-    type: Fix
-  id: 3973
-  time: '2026-11-27T17:33:12.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11225
-- author: Vermidia
-  changes:
-  - message: Fixed m2c not using up fuel on repair.
-    type: Fix
-  id: 3974
-  time: '2026-11-28T12:37:58.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11253
-- author: MidZik
-  changes:
-  - message: Fixed use delay mispredicts, where actions such as opening or closing a breech or wielding a gun would be undone if you did it right as the cooldown ran out.
-    type: Fix
-  id: 3975
-  time: '2026-11-28T12:40:30.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11239
-- author: stuff3541
-  changes:
-  - message: SEA, CO, XO, and others being able to spend their vender points in RFN equipment rack.
-    type: Fix
-  - message: '"Synthetic Body Armor System" can now be worn by synths'
-    type: Fix
-  - message: Synth now have new player vision
-    type: Tweak
-  id: 3976
-  time: '2026-11-28T12:42:15.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11237
-- author: MidZik
-  changes:
-  - message: Fixed some stuttering Charger Crusher encountered when they hit something during a charge.
-    type: Fix
-  id: 3977
-  time: '2026-11-28T12:51:18.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11219
-- author: CatAndHats
-  changes:
-  - message: Removed ponchos from loadouts and the surplus vendor
-    type: Remove
-  id: 3978
-  time: '2026-11-28T20:22:04.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11230
-- author: GrigoriyGalintano
-  changes:
-  - message: Breaching charges now fire shrapnel through breached obstacles. Standard charges fire lethal metal fragments, while X17 and TSEPA charges fire stamina-damaging rubber pellets.
-    type: Add
-  - message: Added 80mm fragmentation mortar shells, available in mortar kits, Requisitions, and the Royal Marines vendor.
-    type: Add
-  - message: Fixed shrapnel passing through closed barricades. Open folding barricades still allow it through.
-    type: Fix
-  id: 3979
-  time: '2026-11-28T20:56:20.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10698
-- author: kleinerstation13
-  changes:
-  - message: Added L115A1 HEDP and L117A1 HIDP grenades for RCM, Type 8 WP and Type 6 Shrapnel grenades for SPP
-    type: Add
-  id: 3980
-  time: '2026-11-28T21:02:59.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9844
-- author: Thereisabear
-  changes:
-  - message: Fixed spawn satchels potentially expanding past its max storage capacity.
-    type: Fix
-  - message: Fixes some survivor roles not getting their 20metal in their bags.
-    type: Fix
-  - message: Fixed startingGear loadouts not respecting storage sizes
-    type: Fix
-  id: 3981
-  time: '2026-11-28T21:05:40.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11199
-- author: PursuitInAshes
-  changes:
-  - message: Significantly altered UNMC synthetic loadouts.
-    type: Tweak
-  id: 3982
-  time: '2026-11-28T21:15:31.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11250
-- author: GrigoriyGalintano
-  changes:
-  - message: Added deployable Field Camera Tripods for squad Overwatch.
-    type: Add
-  id: 3983
-  time: '2026-11-28T21:42:03.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10562
-- author: Vermidia
-  changes:
-  - message: Fixed runner, lurker, vampire lurker, ravager, and hedgehog ravager attack speeds being too low. Berserker's attack rate per rage was also too high, it's now lower.
-    type: Fix
-  - message: Fixed vampire lurker, charger crusher, and designer hivelord being faster than intended, and hedgehog ravager being slower than intended. Charger crusher and Vampire lurker get some bonus speed on weeds now.
-    type: Fix
-  id: 3984
-  time: '2026-11-28T21:51:11.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11220
-- author: IceNoobXD
-  changes:
-  - message: Added 4 new inserts to shiva north LZ2 each one having a 17% chance of rolling and altering the appearance of the outer LZ walls!
-    type: Add
-  id: 3985
-  time: '2026-11-28T21:59:07.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11217
-- author: IceNoobXD
-  changes:
-  - message: Added Santa with his gun, the Festeba a high explosive shooting Mateba. So you don't want to be on his naughty list!
-    type: Add
-  - message: Added RMC unique presents which can be found under the christmas tree or in santa's gift bag. Merry Christmas!
-    type: Add
-  id: 3986
-  time: '2026-11-28T22:26:18.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11155
-- author: TadJohnson00
-  changes:
-  - message: '[PVE] Adds three new uniform options for Freelancers, available in their vendor.'
-    type: Add
-  - message: Freelancer medics now correctly receive surgical webbing attached to their uniform on spawn.
-    type: Tweak
-  id: 3987
-  time: '2026-11-28T22:38:05.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11183
-- author: SharkSnake98
-  changes:
-  - message: Changed firestation semiotic to match new style
-    type: Tweak
-  id: 3988
-  time: '2026-11-28T23:54:11.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11273
-- author: kleinerstation13
-  changes:
-  - message: Added JIMA plantable flag variants to Sorokyne, Solaris PMC insert and Hybrisa
-    type: Add
-  id: 3989
-  time: '2026-11-28T23:53:26.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11146
-- author: x5tink
-  changes:
-  - message: Loadout pts incrase with Job Playtime
-    type: Add
-  - message: Loadout screen now shows point costs next to item names.
-    type: Add
-  - message: lowered max picks in each loadout category
-    type: Tweak
-  id: 3990
-  time: '2026-11-28T23:57:07.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9122
-- author: GrigoriyGalintano
-  changes:
-  - message: The Groundside Operations Console now provides command, emergency, Primary LZ, High Command, medal, Overwatch, and orbital cannon status functions through a dedicated interface.
-    type: Add
-  - message: Command staff can use paired Keycard Authentication Devices to engage or disengage the global orbital bombardment safety.
-    type: Add
-  - message: The Command Tablet now has a dedicated interface for announcements, medals, the Tactical Map, and evacuation controls.
-    type: Tweak
-  - message: Overwatch can now send a private announcement to the selected squad's Squad Leader.
-    type: Tweak
-  - message: Added Accessibility settings for disabling CRT visual effects or switching CRT interfaces to the standard Nano theme.
-    type: Tweak
-  - message: Official Squad Leaders now automatically replace temporary Acting Squad Leaders when spawning or returning from cryostorage.
-    type: Fix
-  - message: Improved Overwatch validation, state synchronization, and role summary localization.
-    type: Fix
-  id: 3991
-  time: '2026-11-29T02:45:23.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10519
-- author: carccborg
-  changes:
-  - message: The HE orbital now properly fires its clearing charge first.
-    type: Fix
-  - message: HE and cluster orbitals have been adjusted to use values to produce explosions which more closely resemble their intended damage.
-    type: Tweak
-  id: 3992
-  time: '2026-11-29T02:48:33.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11280
-- author: GrigoriyGalintano
-  changes:
-  - message: Added stationary and portable crew monitors for tracking personnel with active uniform sensors.
-    type: Add
-  id: 3993
-  time: '2026-11-29T03:07:47.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10758
-- author: GrigoriyGalintano
-  changes:
-  - message: Added RMC map weather cycles with warning, active weather, and cooldown behavior.
-    type: Add
-  - message: Added bad-weather visibility obstruction that limits examine and click-through behavior for exposed players.
-    type: Add
-  - message: Added physical weather and storm sirens for map-local weather warnings.
-    type: Add
-  - message: Bad weather can now smother exposed burning entities, campfires, and tile fires, dilute exposed xeno acid, and clean exposed cleanable decals.
-    type: Add
-  - message: Added the `rmcweather` admin command for checking, starting, and ending map weather events.
-    type: Add
-  id: 3994
-  time: '2026-11-29T03:59:21.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9907
-- author: GrigoriyGalintano
-  changes:
-  - message: Added M44 heavy speed loaders. Landing three hits before their buildup decays briefly knocks down smaller xenonids.
-    type: Add
-  id: 3995
-  time: '2026-11-29T04:25:05.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10679
-- author: IlyaBokovenko
-  changes:
-  - message: The tactical map now shows the name of the current planet in its header.
-    type: Add
-  - message: Xenos can watch another xeno by clicking their blip on the tactical map while the queen is on the ovipositor. This can be turned off in the options.
-    type: Add
-  - message: Ghosts can teleport by clicking anywhere on the tactical map. This can be turned off in the options.
-    type: Add
-  id: 3996
-  time: '2026-11-29T05:11:40.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10636
-- author: BadaBoomie
-  changes:
-  - message: Renamed the MK221 tactical stock to XM38 tactical stock.
-    type: Fix
-  id: 3997
-  time: '2026-11-29T05:16:04.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11232
-- author: Arykh
-  changes:
-  - message: Updated the absurdly sharp katana.
-    type: Add
-  id: 3998
-  time: '2026-11-29T05:17:05.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10969
-- author: Vermidia
-  changes:
-  - message: Fixed healer drone sacrifice adding their own crit health to the amount healed. Healer drones sacrifice no longer works if they're crit.
-    type: Fix
-  id: 3999
-  time: '2026-11-30T05:39:24.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11292
-- author: GrigoriyGalintano
-  changes:
-  - message: Command can now request ERT from the groundside operations console and command tablet.
-    type: Add
-  id: 4000
-  time: '2026-11-30T05:42:56.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11286
-- author: Vermidia
-  changes:
-  - message: Fixed helmet functional limited slots whitelist. Cassette tapes + pouches now use up cosmetic slots, most packaged snacks use a functional slot except a few, and you can now fit cards, card hands, and decks into cosmetic slots. Single flares, droppers, slices, bars use up functional slots now.
-    type: Fix
-  id: 4001
-  time: '2026-11-30T05:45:16.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11281
-- author: MidZik
-  changes:
-  - message: Fixed lurkers briefly becoming completely visible when taking damage.
-    type: Fix
-  id: 4002
-  time: '2026-11-30T06:09:38.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11297
-- author: Vixting
-  changes:
-  - message: Xenos can no longer override another xeno from pulling if they are in the same hive & are not the queen or a hiveleader for 2s.
-    type: Tweak
-  id: 4003
-  time: '2026-11-30T06:11:10.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9508
-- author: Vermidia
-  changes:
-  - message: Spore and alacrit fruit effects are now shown as alerts.
-    type: Tweak
-  id: 4004
-  time: '2026-11-30T06:13:50.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11296
-- author: Vermidia
-  changes:
-  - message: Fixed CPR not breaking if you had no empty hands.
-    type: Fix
-  id: 4005
-  time: '2026-11-30T06:15:57.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11283
-- author: SurfinNinja1
-  changes:
-  - message: The majority of CM13's food sprites have been ported over to RMC, but are not yet implimented.
-    type: Add
-  - message: Chocolate Syrup has been added.
-    type: Add
-  - message: fixed some broken recipes
-    type: Fix
-  id: 4006
-  time: '2026-11-30T09:06:28.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11259
-- author: DrSmugleaf
-  changes:
-  - message: Fixed getting damaged by covered toxic water when first approaching it.
-    type: Fix
-  id: 4007
-  time: '2026-11-30T21:14:34.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11304
-- author: noctyrnal
-  changes:
-  - message: Changed the sprites for the round start invincible resin
-    type: Tweak
-  id: 4008
-  time: '2026-11-30T21:57:30.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11310
-- author: ShepardToTheStars
-  changes:
-  - message: Intel documents and items now properly spawn inside filing cabinets instead of outside.
-    type: Fix
-  id: 4009
-  time: '2026-11-30T22:02:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11306
-- author: Vixting
-  changes:
-  - message: New tacmap design
-    type: Add
-  - message: Each squad now has its own layer on the tacmap, these can be drawn on, labels, ect. Will be separated for each squad. Current squad being overwatched can be drawn for, ground side operations console can select individual layers to drawn on. Updating a layer other than global marine layer will have no cooldown but will not update blip locations.
-    type: Add
-  - message: Tacmap replay system, at the end of the round you can access this replay system to view a replay of the round.
-    type: Add
-  - message: You can now click on a blip whilst overwatching to overwatch that marine.
-    type: Add
-  - message: Xenos can spectate sisters by clicking on their blip provided the tacmap is live (queen in ovi), queen can do this whenever she wants.
-    type: Add
-  - message: Hovering over a blip will now display what it is
-    type: Add
-  - message: Focus mode, which will hide all UI other than the map itself whilst the cursor is not on the tacmap.
-    type: Add
-  - message: Eraser tool, can erase drawn lines.
-    type: Add
-  - message: Square tool, drawn squares.
-    type: Add
-  - message: Labels & map labels are now shown together by default.
-    type: Add
-  - message: Overlays - show radius of weedkiller & corresponding roof levels.
-    type: Add
-  - message: Are name is now displayed of where you hove over on the tacmap.
-    type: Add
-  - message: Right click context menu. Can place down mortar markers to show mortar radius.
-    type: Add
-  - message: Visibility layers can be toggled.
-    type: Add
-  - message: Marine tacmap can be granted using the identification console.
-    type: Add
-  - message: Senior command headsets now provide a live tacmap.
-    type: Add
-  - message: Can now change color with map popped out.
-    type: Fix
-  - message: tacmap access is now based on your headset
-    type: Tweak
-  id: 4010
-  time: '2026-11-30T22:23:45.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9194
-- author: GNUtopia
-  changes:
-  - message: Advanced and Type 71-F integrated UBFs now fire the same flame irrespective of fuel.
-    type: Fix
-  id: 4011
-  time: '2026-12-01T01:23:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11317
-- author: GrigoriyGalintano, to4no_fix
-  changes:
-  - message: Added a new ghost target window with grouped targets, search, status information, and follower counts.
-    type: Fix
-  id: 4012
-  time: '2026-12-01T01:23:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10602
-- author: NikidodikYT, TheFairyKings, DrSmugleaf
-  changes:
-  - message: Added the Despoiler, a new Tier 3 xeno that evolves from Spitter. Sprites by TheFairyKings.
-    type: Add
-  id: 4013
-  time: '2026-12-01T01:23:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11184
-- author: kleinerstation13
-  changes:
-  - message: Added a CO Survivor variant on Trijent Dam for the SPP Airborne insert
-    type: Add
-  id: 4014
-  time: '2026-12-01T03:02:12.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10747
-- author: Vermidia
-  changes:
-  - message: Fixed most acid sprays doing too much damage on cross and not enough on spawning on someone.
-    type: Fix
-  - message: Fixed acid sprays not doing bonus damage on applying acid to barricades and slightly too much on damage over time.
-    type: Fix
-  id: 4015
-  time: '2026-12-02T00:22:34.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11327
-- author: MidZik
-  changes:
-  - message: Fixed some more rubberbanding that sometimes occurred when leaping (Leap, Pounce, Dash, Rush, Assault).
-    type: Fix
-  id: 4016
-  time: '2026-12-02T00:25:28.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11330
-- author: Big Tobacco
-  changes:
-  - message: Smokeables now last their parity length, pipe 200s, cig 10 min, cigar 30, premium cigar 50, havanian 240
-    type: Tweak
-  id: 4017
-  time: '2026-12-02T00:28:54.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11335
-- author: noctyrnal
-  changes:
-  - message: Despoiler now gets a red outline when they empower.
-    type: Add
-  id: 4018
-  time: '2026-12-02T00:33:56.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11342
-- author: Vermidia
-  changes:
-  - message: Added overlays for leap and charge range.
-    type: Add
-  id: 4019
-  time: '2026-12-02T00:56:09.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11343
-- author: MrFish-100
-  changes:
-  - message: Added option to disable repeating do-after for eating/drinking.
-    type: Add
-  id: 4020
-  time: '2026-12-02T00:58:18.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10920
-- author: SharkSnake98
-  changes:
-  - message: Added new sprites for Business Cards and Cardholders
-    type: Add
-  id: 4021
-  time: '2026-12-02T07:30:23.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11344
-- author: Vermidia
-  changes:
-  - message: '[PVE] Added military dogs.'
-    type: Add
-  id: 4022
-  time: '2026-12-02T23:09:53.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10837
-- author: Thereisabear
-  changes:
-  - message: Fixed bullets spawning on character as individual entities when transferring between FN9000 Mags.
-    type: Fix
-  id: 4023
-  time: '2026-12-04T04:29:19.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11397
-- author: GrigoriyGalintano
-  changes:
-  - message: Weather and storm sirens now look properly mounted on walls.
-    type: Fix
-  id: 4024
-  time: '2026-12-04T04:30:06.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11289
-- author: yagwog
-  changes:
-  - message: TV's can now be adjusted to view new correspondent cameras
-    type: Tweak
-  id: 4025
-  time: '2026-12-04T04:36:54.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11393
-- author: kleinerstation13
-  changes:
-  - message: QYJ-72 bipod no longer reduces its' firerate
-    type: Tweak
-  - message: ZHNK-72 revolver now has 40 AP instead of 20
-    type: Tweak
-  - message: Fixed QYJ-72 burst having too low of a firerate
-    type: Fix
-  id: 4026
-  time: '2026-12-04T04:37:16.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11394
-- author: Aurallianz
-  changes:
-  - message: Paper can be faxed with color!
-    type: Fix
-  id: 4027
-  time: '2026-12-04T04:45:49.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10240
-- author: DrSmugleaf
-  changes:
-  - message: Added a popup and examine text on talls that will drop their items when attacked by xenonids. Non-survivors must be perma-dead before they will drop their items.
-    type: Tweak
-  id: 4028
-  time: '2026-12-04T12:31:59.062004+00:00'
 - author: MoonlightHollow
   changes:
   - message: Removed the Golden Guns and the one off Mateba from CO loadout.
@@ -4000,5 +2974,1015 @@ Entries:
   id: 4405
   time: '2026-12-06T03:26:05.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11506
+- author: SharkSnake98
+  changes:
+  - message: Changed the cost of watches to one point.
+    type: Tweak
+  id: 4406
+  time: '2026-11-18T23:03:05.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10598
+- author: Hank-Hill-Propane-Man
+  changes:
+  - message: You no longer need to open Pill Bottles in any Medical Pouch that fit Pill Bottles to take out Pills from them.
+    type: Add
+  id: 4407
+  time: '2026-11-18T23:03:52.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10583
+- author: TadJohnson00
+  changes:
+  - message: Adds the marine all-weather coat, a new outerwear item. Available in vendors where service jackets are stocked.
+    type: Add
+  id: 4408
+  time: '2026-11-19T01:18:38.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9966
+- author: TadJohnson00
+  changes:
+  - message: Adjusted the sprites for most of the UNMC's peaked caps; they should generally fit better on characters' heads.
+    type: Tweak
+  id: 4409
+  time: '2026-11-19T01:19:41.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9965
+- author: Dygon
+  changes:
+  - message: Fixed the evacuation fuel progress sometimes permanently staying at 0%.
+    type: Fix
+  id: 4410
+  time: '2026-11-19T05:21:52.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10600
+- author: SabreML
+  changes:
+  - message: Xeno weeds won't disappear naturally until every source node in range is destroyed, rather than just the one which spawned them.
+    type: Add
+  id: 4411
+  time: '2026-11-19T05:45:32.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10357
+- author: Hank-Hill-Propane-Man
+  changes:
+  - message: Added M276 G8-A general utility pouch compatibility to Suit Storage for External Webbing
+    type: Add
+  id: 4412
+  time: '2026-11-19T10:11:05.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10863
+- author: BreakpointDebug1234
+  changes:
+  - message: ICB liasion (ERT) now gets a recorder and an sidearm.
+    type: Add
+  id: 4413
+  time: '2026-11-19T10:11:38.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10449
+- author: SharkSnake98
+  changes:
+  - message: Removed the ability for desk-lamps to be stored in hats, belts, or on suitstorage
+    type: Remove
+  - message: Changed it so desk-lamps can be stored inside of bags.
+    type: Tweak
+  id: 4414
+  time: '2026-11-19T10:22:52.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10695
+- author: ThataKat
+  changes:
+  - message: '[PVE] PMC Vendor contents have been tweaked. They now contain more WeYa affiliated gear and more general utilities.'
+    type: Tweak
+  id: 4415
+  time: '2026-11-19T16:00:52.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10881
+- author: IceNoobXD
+  changes:
+  - message: Chance's Claim is also a victim of the map parity passover! It added vehicle blockers to the reactor entrances, made the pipes appear below the planet tiles, replaced the full m34 fuel tank and nailgun magazine boxes with empty ones, replaced a few of the lathes with non-functional once and added way more props!
+    type: Tweak
+  id: 4416
+  time: '2026-11-20T00:06:54.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10826
+- author: Vermidia
+  changes:
+  - message: Fixed shields of different types not stacking together. Shields with effects (King, vanguard, etc) will apply their effects when processing damage in order, and will stop processing if damage taken would be 0 (aka if unstable was active and hedgehog uses spike shield, spikes would not shoot out until unstable shield runs out).
+    type: Fix
+  - message: Fixed vanguard shield not properly counting the vanguard's slashes as being in combat, and not updating last combat time if the vanguard shield wasn't present (It should no longer fail to regen sometimes).
+    type: Fix
+  id: 4417
+  time: '2026-11-20T00:16:02.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10994
+- author: zuedev
+  changes:
+  - message: The mentorhelp rate limit is now enforced.
+    type: Fix
+  id: 4418
+  time: '2026-11-20T00:21:33.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10909
+- author: MidZik
+  changes:
+  - message: Doors, your own sprite, and other unpullable things no longer interfere with trying to grab something under them.
+    type: Fix
+  id: 4419
+  time: '2026-11-20T00:22:59.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10951
+- author: kleinerstation13
+  changes:
+  - message: Added the M20 Assault Rifle, currently admin spawn only
+    type: Add
+  id: 4420
+  time: '2026-11-20T00:31:56.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10853
+- author: Jawel722
+  changes:
+  - message: The guidebook window can now be resized horizontally by dragging its side edges.
+    type: Tweak
+  id: 4421
+  time: '2026-11-20T00:34:01.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10442
+- author: MidZik
+  changes:
+  - message: Fixed marines not being able to pick up undeployed sentries while in combat mode.
+    type: Fix
+  - message: Fixed xenos not being able to attack certain items, like potted plants.
+    type: Fix
+  id: 4422
+  time: '2026-11-20T00:40:09.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10955
+- author: MidZik
+  changes:
+  - message: Open doors will no longer block melees/tackles against entities under their sprite.
+    type: Fix
+  - message: Tile fires no longer block melee attacks against walls.
+    type: Fix
+  - message: Fixed some props/items blocking melee attacks or tackles, such as puddles or undeployed sentries.
+    type: Fix
+  - message: Fixed xeno sound spam with rotary phones.
+    type: Fix
+  - message: Xenos will no longer be blocked by friendly xenos when trying to tackle or melee enemy marines.
+    type: Tweak
+  - message: Marines will no longer be blocked by allied marines when trying to melee xenos, weeds, or resin.
+    type: Tweak
+  id: 4423
+  time: '2026-11-20T00:51:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10952
+- author: Vermidia
+  changes:
+  - message: Carriers can now use Retrieve Egg/Carrier's Bond to add/remove parasites from eggmorphers.
+    type: Add
+  - message: Fixed Retrieve Egg & Carrier's Bond requiring you to specifically click an egg/parasite to mass collect them (it works as long as the click was close enough).
+    type: Fix
+  id: 4424
+  time: '2026-11-20T00:52:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10341
+- author: Vermidia
+  changes:
+  - message: Fixed marines not attempting CPR on unconscious marines that have oxygen damage.
+    type: Fix
+  id: 4425
+  time: '2026-11-20T00:57:27.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10935
+- author: Bagietens
+  changes:
+  - message: Added three-quarter night vision for xenos and ghosts
+    type: Add
+  id: 4426
+  time: '2026-11-20T00:58:27.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10715
+- author: SabreML
+  changes:
+  - message: Added chat highlights for Xenonid prefix+postfix names, and Marine nicknames.
+    type: Add
+  id: 4427
+  time: '2026-11-20T01:07:49.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10956
+- author: Vixting
+  changes:
+  - message: Added ability to break open pill containers with a knife, scattering 3- pills in the process. Doing so breaks the container requiring it to be fixed by someone with surgery skill using a wirecutter
+    type: Add
+  id: 4428
+  time: '2026-11-20T01:23:53.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10913
+- author: Vixting
+  changes:
+  - message: Shaking now removes 12s instead of 6s
+    type: Fix
+  - message: Shaking is now scaled by endurance
+    type: Fix
+  id: 4429
+  time: '2026-11-20T01:24:27.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10905
+- author: Vixting
+  changes:
+  - message: On successful revive you are now paralyzed for 20 seconds scaled by your endurance level
+    type: Add
+  id: 4430
+  time: '2026-11-20T01:24:47.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10903
+- author: NakataRin
+  changes:
+  - message: Added an announcement for xenos when queen enters/leaves ovi
+    type: Add
+  id: 4431
+  time: '2026-11-20T01:25:15.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10897
+- author: DimFlower
+  changes:
+  - message: Added Surgery 1 to MARSOC jobs
+    type: Add
+  id: 4432
+  time: '2026-11-20T01:47:31.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/7855
+- author: Vexerot
+  changes:
+  - message: Larva spawning on the hive core or queen, or respawning from a healer drone's sacrifice or an acid runner's detonation, now get a brief window of invulnerability.
+    type: Add
+  id: 4433
+  time: '2026-11-20T01:57:51.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10310
+- author: sporkyz
+  changes:
+  - message: Defender Tailsweep is now lag compensated
+    type: Fix
+  id: 4434
+  time: '2026-11-20T01:59:50.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10607
+- author: Vermidia
+  changes:
+  - message: Fixed crusher charge not stunning for enough time (2s -> 4s) and not having frontal armor on the windup.
+    type: Fix
+  id: 4435
+  time: '2026-11-20T02:00:22.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10709
+- author: IceNoobXD
+  changes:
+  - message: Added new insert to Kutjevo Refinery! Cave Hold (10%), Northroad Garage with a fixable van (25%), LZ2 Containers(30%), an Flightcontrol extension (30%), Parasite examination (30%), WeYa Office (30%)!
+    type: Add
+  id: 4436
+  time: '2026-11-20T02:00:51.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10865
+- author: Vixting
+  changes:
+  - message: Added shotgun dual tubes, new keybind. Action loads the shell in the other tube on switching.
+    type: Add
+  id: 4437
+  time: '2026-11-20T02:02:38.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10925
+- author: Vixting
+  changes:
+  - message: Getting your larvae from yourself bursting is now a setting. You no longer have to remain in your body (can ghost). Only applies if your body is nested.
+    type: Tweak
+  - message: Reduced larvae offer time to 15s
+    type: Tweak
+  id: 4438
+  time: '2026-11-20T02:11:45.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10762
+- author: SharkSnake98
+  changes:
+  - message: Changed the SFX of the SSG-45.
+    type: Tweak
+  id: 4439
+  time: '2026-11-20T02:21:34.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10795
+- author: ChaMaganera
+  changes:
+  - message: Makes the pulling target always be able to be targeted in harm mode.
+    type: Add
+  id: 4440
+  time: '2026-11-20T02:34:43.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10592
+- author: Vermidia
+  changes:
+  - message: Added reagent fill visuals to reagent pouches.
+    type: Add
+  - message: Changed how hypospray medical vendor refilling works - they can now refill any type of vial with the refillable chemical they started with.
+    type: Tweak
+  - message: Hyposprays can now inject in 1u, 20u, and 25u increments.
+    type: Tweak
+  id: 4441
+  time: '2026-11-20T03:33:31.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10434
+- author: Dygon
+  changes:
+  - message: Combat Technicians can now obtain a JIMA planted flag from their vendor. When active, it grants nearby marines Level 4 Focus and Hold orders and can be targeted by dropships. It can be upgraded to an Extended Flag (90% increased buff range) or a Warbanner (longer buff duration, no collision, and additionally grants the Move order).
+    type: Add
+  - message: Sentries can no longer be placed on the same tile as an HMG.
+    type: Fix
+  id: 4442
+  time: '2026-11-20T03:38:22.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9519
+- author: SharkSnake98
+  changes:
+  - message: Added 4 new large shipping containers and 2 small shipping containers
+    type: Add
+  - message: Added 2 new posters
+    type: Add
+  - message: Added the Halcyon mug
+    type: Add
+  id: 4443
+  time: '2026-11-20T03:42:40.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9935
+- author: CatAndHats
+  changes:
+  - message: Ported new Surplus Uniform vendor sprite
+    type: Add
+  id: 4444
+  time: '2026-11-20T03:48:30.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11126
+- author: TadJohnson00
+  changes:
+  - message: Added external webbing to vendors for multiple shipside roles.
+    type: Add
+  id: 4445
+  time: '2026-11-20T03:53:41.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/8901
+- author: kleinerstation13
+  changes:
+  - message: Added the M48A4 service pistol for marine loadouts
+    type: Add
+  id: 4446
+  time: '2026-11-20T03:56:17.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10427
+- author: Sifb26
+  changes:
+  - message: All squad marines now have a CO and XO tracker
+    type: Add
+  id: 4447
+  time: '2026-11-20T04:01:37.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9721
+- author: SaloEater
+  changes:
+  - message: Hivelord designer can now replace her own design nodes without breaking them first.
+    type: Add
+  id: 4448
+  time: '2026-11-20T05:24:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9908
+- author: SabreML
+  changes:
+  - message: Added an overlay for the 'Dig Tunnel' ability to highlight all valid tiles.
+    type: Add
+  id: 4449
+  time: '2026-11-20T05:29:28.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10759
+- author: Vexerot
+  changes:
+  - message: Queen now differentiates between immature and mature to properly persist ability bar ordering.
+    type: Fix
+  id: 4450
+  time: '2026-11-20T05:30:46.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10673
+- author: Vermidia
+  changes:
+  - message: Vanguard blitz is now lag compensated.
+    type: Fix
+  id: 4451
+  time: '2026-11-20T05:33:17.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10608
+- author: Vermidia
+  changes:
+  - message: Fixed how spitter/acider/etc lingering acid works. Acid of all tiers now does the same damage, that is multiplied by 2x, x3, and x4 at 21, 30, and 50 respectively. Higher acid tiers have a longer max duration instead, and now acid applying moves generally prolong the duration of the acid instead of replacing it. Attempting to extinguish acid removes 27 seconds from the duration instead of having a resist count. Sprites have changed slightly.
+    type: Fix
+  - message: Fixed non-spitter sprays enhancing acid. Spitter acid spray now does 25 extra damage on successful enhancing/duration prolonging.
+    type: Fix
+  id: 4452
+  time: '2026-11-20T05:34:31.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10215
+- author: butchcats
+  changes:
+  - message: Fixes an issue that allowed 'double-offsetting' CAS missiles, resulting in missiles being offset up to 6 tiles away from the original CAS mark.
+    type: Fix
+  id: 4453
+  time: '2026-11-20T05:37:31.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10843
+- author: Vixting
+  changes:
+  - message: Cades now block projectiles based on distance
+    type: Add
+  - message: You can now target cades with projectiles
+    type: Add
+  id: 4454
+  time: '2026-11-20T05:39:09.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10756
+- author: '- Simon'
+  changes:
+  - message: '[date] tag to show current round date into paperwork!'
+    type: Add
+  - message: '[time] tag to show current time into paperwork'
+    type: Add
+  - message: "[operation] tag to show what's the name of the operation in paperwork"
+    type: Add
+  - message: '[ship] tag to paste the name of the ship into paperwork'
+    type: Add
+  - message: '[planet] tag to paste the name of the planet in paperwork'
+    type: Add
+  - message: changed behavior when viewing other peoples documents in edit mode.
+    type: Fix
+  id: 4455
+  time: '2026-11-20T05:40:35.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10571
+- author: Vermidia
+  changes:
+  - message: Fixed converted fragile eggs on hiveweeds still being called fragile.
+    type: Fix
+  id: 4456
+  time: '2026-11-20T05:42:09.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10575
+- author: Vermidia
+  changes:
+  - message: Fixed 50 or greater oxygen damage not causing marines to go unconscious.
+    type: Fix
+  id: 4457
+  time: '2026-11-20T05:43:46.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10929
+- author: Vermidia
+  changes:
+  - message: Added ability previews for High Gallop, Scissor Cut, Tail Lash, and Flurry.
+    type: Add
+  - message: Fixed burrow landing preview being tile locked (the ability itself is not).
+    type: Fix
+  - message: Fixed Vampire Lurker Flurry being a horizontal 1x2 instead of a vertical 1x3.
+    type: Fix
+  id: 4458
+  time: '2026-11-20T05:45:46.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10644
+- author: Vermidia
+  changes:
+  - message: You can now shake backpacks/satchels (its a verb) in hand or on your back to remove the rightmost (or leftmost if storage draw mode is set to last) item from them.
+    type: Add
+  id: 4459
+  time: '2026-11-20T05:46:28.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10870
+- author: Vermidia
+  changes:
+  - message: Fixed AI parasites having too high infect range (3 -> 1.5), taking too long to check for jumps (5 -> 2.5s) having varying idle time (it's always 4s now) and not trying enough jumps (5 max before going to dying mode).
+    type: Fix
+  - message: Fixed carrier's 'carrier's bond' action throw cooldown being too high, and now retrieve also has a cooldown, both are seperate (0.5 seconds each). Carrier also throws much faster now, and parasite stun is slightly lower. Range is also higher at about 6~ tiles.
+    type: Fix
+  - message: Fixed dropping parasites not having a 2.5 second cooldown. This does not effect the throw parasite action.
+    type: Fix
+  id: 4460
+  time: '2026-11-20T05:47:21.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10340
+- author: Vermidia
+  changes:
+  - message: Fixed being able to shake marines that are unconscious/critical with oxygen damage.
+    type: Fix
+  id: 4461
+  time: '2026-11-20T05:49:14.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10936
+- author: Vermidia
+  changes:
+  - message: Changed all of sentinels abilities to now work off a new paratoxin stack mechanic. See the guidebook for more information.
+    type: Tweak
+  - message: Sentinel spit and queen neurotoxin now go over allied xenos.
+    type: Tweak
+  - message: Fixed Lurker's flurry and tail jab getting slightly more damage than intended from frenzy.
+    type: Fix
+  - message: Fixed many actions that were supposed to be disabled by daze not being disabled. Also fixed actions that weren't supposed to be effected by daze being affected.
+    type: Fix
+  - message: Fixed queen's spits not being seperated out into seperate actions like vanguard cleave etc. Their icons should now be more distinct.
+    type: Fix
+  id: 4462
+  time: '2026-11-20T05:51:08.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10734
+- author: Vermidia
+  changes:
+  - message: Changed how autoinjectors are named. Every skilless autoinjector is now an EZ, and one-use injectors note themselves as such. Custom autoinjectors no longer have names such as (C-S), instead named by (inject_amount), or (usesXinject_amount) in the medilathe.
+    type: Tweak
+  - message: Autoinjector color tags are now based on their inject amount instead of total capacity.
+    type: Tweak
+  id: 4463
+  time: '2026-11-20T05:52:06.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10921
+- author: Vermidia
+  changes:
+  - message: Fixed xenos not being able to have a letter-number postfix before 300 hours (ex. XX-000-A9).
+    type: Fix
+  id: 4464
+  time: '2026-11-20T05:52:55.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10548
+- author: Vermidia
+  changes:
+  - message: Fixed a lot of lights not turning off when infected/dead.
+    type: Fix
+  id: 4465
+  time: '2026-11-20T05:53:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10378
+- author: Vermidia
+  changes:
+  - message: Fixed explosions not doing half damage to prone targets (including targets right on the epicenter)
+    type: Fix
+  - message: Fixed various actions (PBs, ammo stuns, retrieve, vehicle colliding & running over, etc) not counting xeno resting as prone.
+    type: Fix
+  id: 4466
+  time: '2026-11-20T05:56:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10661
+- author: yagwog
+  changes:
+  - message: 'Hiveteams: Xenonids now properly get tracked through evolution and other phases.'
+    type: Fix
+  - message: 'Hiveteams: Xenonids outside of ent load range will be visible if not seen prior'
+    type: Fix
+  - message: 'Hiveteams: UI will now update live'
+    type: Fix
+  - message: Hiveteams window will now be accessible in a view only state to hive team members so they can see who's in their team.
+    type: Add
+  id: 4467
+  time: '2026-11-20T05:58:34.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10928
+- author: Thereisabear
+  changes:
+  - message: Fixed character sprites staying prone after a knockdown/infection mispredict rollback.
+    type: Fix
+  id: 4468
+  time: '2026-11-20T06:01:23.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10713
+- author: TheFairyKings
+  changes:
+  - message: Added Witch Queen
+    type: Add
+  id: 4469
+  time: '2026-11-20T06:04:56.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10808
+- author: Vixting
+  changes:
+  - message: Queen eye is now visible to xenonids in the same hive & ghosts.
+    type: Add
+  id: 4470
+  time: '2026-11-20T06:05:33.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9611
+- author: MidZik
+  changes:
+  - message: Queen and king can be dragged by xenos. They make sounds while being dragged.
+    type: Tweak
+  id: 4471
+  time: '2026-11-20T06:06:17.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9944
+- author: sporkyz
+  changes:
+  - message: Parasites no longer get locked out of hiding permanently after attempting a lunge under an airlock.
+    type: Fix
+  id: 4472
+  time: '2026-11-20T06:07:48.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10364
+- author: Vermidia
+  changes:
+  - message: Fixed how AP rocket direct hit damage is handled. It's properly treated as explosive damage with 100 AP, and does more damage to humanoids. HE rocket direct hits will also do a ton of damage to humanoids with 100 AP.
+    type: Fix
+  id: 4473
+  time: '2026-11-20T06:10:18.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10668
+- author: ffxivsidehoes
+  changes:
+  - message: Changed window chatsan from tall membrane to glass membrane.
+    type: Tweak
+  id: 4474
+  time: '2026-11-20T06:11:08.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10832
+- author: kleinerstation13
+  changes:
+  - message: Added unique sounds for 15+ weapons
+    type: Add
+  - message: Changed pistol cocking sounds
+    type: Tweak
+  id: 4475
+  time: '2026-11-20T06:14:21.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10816
+- author: LeoKarz
+  changes:
+  - message: Strained xenos can now reset their strain from the De-Evolve menu. The first reset is free, after that there is a 40-minute cooldown. Evolving or devolving resets this cooldown.
+    type: Add
+  id: 4476
+  time: '2026-11-20T06:18:23.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10971
+- author: MidZik
+  changes:
+  - message: Burrowed larva now fully count for the purposes of determining T2 and T3 slots. For example, 30 burrowed larva now give 6 T3 slots, instead of ~2.2 T3 slots.
+    type: Tweak
+  - message: Late joining marines in the first 15 minutes now give the same amount of burrowed larva as if they had readied up. After the first 15 minutes, they give significantly more burrowed larva, based on the autobalance value.
+    type: Tweak
+  - message: Slightly reduced survivor counts at some player counts. In effect, about 25% of rounds with player counts between 45-120 will have one less survivor.
+    type: Tweak
+  id: 4477
+  time: '2026-11-20T06:24:42.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10530
+- author: Vermidia
+  changes:
+  - message: Made ravager super empowered outline clearer.
+    type: Tweak
+  id: 4478
+  time: '2026-11-20T06:31:01.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10967
+- author: '- Simon'
+  changes:
+  - message: Business cards added to the game, they work how you expect they would work
+    type: Add
+  id: 4479
+  time: '2026-11-20T07:35:25.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10934
+- author: Vixting
+  changes:
+  - message: Your ghost sprite will now use the sprite you died / ghosted as
+    type: Add
+  id: 4480
+  time: '2026-11-20T07:38:15.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10355
+- author: wheelwrightt
+  changes:
+  - message: Intel database computer that allows any user the view the current intel tech tree objectives.
+    type: Add
+  id: 4481
+  time: '2026-11-20T07:42:46.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9480
+- author: TadJohnson00
+  changes:
+  - message: The HK MP5 has been renamed to the PCAC5 and received a new sprite.
+    type: Tweak
+  id: 4482
+  time: '2026-11-20T07:43:45.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9828
+- author: Vixting
+  changes:
+  - message: The following doafters are now rooted (preventing you getting pushed whilst performing it) sniper aimed shot, spotter lasing, acid shroud, xeno construction & repair, tool usage, construction, entrenching tool, sandbags, removing / placing barbed wire, folding barricades, weld repairing, deploying weapon mounts, deploying mortar, powerloader stuff, coms tower, ghillie suit, vendor hack,
+    type: Add
+  id: 4483
+  time: '2026-11-20T07:48:39.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10944
+- author: MidZik
+  changes:
+  - message: Xeno designated construction announcements work again.
+    type: Fix
+  id: 4484
+  time: '2026-11-20T07:50:26.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10372
+- author: SabreML
+  changes:
+  - message: Xenonid structures now show how damaged they are when examined.
+    type: Add
+  - message: Added extra examine text to egg morphers, recovery nodes, plasma trees, and weedbound structures.
+    type: Add
+  - message: Examining Alacrit fruit now shows its speed boost as a percent increase to your caste's base speed, rather than just its value of '0.2'.
+    type: Add
+  - message: Observers can now see tunnel names and egg morpher details.
+    type: Add
+  id: 4485
+  time: '2026-11-20T07:51:16.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10552
+- author: IceNoobXD
+  changes:
+  - message: Added another braincell to the intel UI, it will now no-longer reset your tab and searchbar when a new clue gets added to the database!
+    type: Add
+  id: 4486
+  time: '2026-11-20T07:51:55.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10512
+- author: Sifb26
+  changes:
+  - message: The EB vendor has been adjusted to allow bodyguards of all ranks access longarms
+    type: Tweak
+  id: 4487
+  time: '2026-11-20T07:53:08.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11063
+- author: TadJohnson00
+  changes:
+  - message: Added the M276 'Sam Browne' duty belt, available in the the SecTech and MP, SEA, and CO equipment vendors.
+    type: Add
+  id: 4488
+  time: '2026-11-20T07:54:09.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9995
+- author: SharkSnake98
+  changes:
+  - message: Added 2 Feroxi tails with varients and an Earless head option!
+    type: Add
+  id: 4489
+  time: '2026-11-20T07:55:08.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/8154
+- author: JustSomeGalSS13
+  changes:
+  - message: Made the action buttons for scopes more descriptive of what they do.
+    type: Tweak
+  id: 4490
+  time: '2026-11-20T07:55:40.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9743
+- author: MoonlightHollow
+  changes:
+  - message: Updated some of RCM ranks and jobs names to follow rest of the faction.
+    type: Tweak
+  id: 4491
+  time: '2026-11-20T07:58:32.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9896
+- author: Ian321
+  changes:
+  - message: Motion and data detectors stay on when they are attached to a sling strap.
+    type: Tweak
+  - message: Items can now be holstered into the sling strap.
+    type: Tweak
+  id: 4492
+  time: '2026-11-20T08:01:22.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9273
+- author: ThataKat
+  changes:
+  - message: "[PVE] Sun Riders' roles now have rank preference options, chosen in the jobs tab."
+    type: Add
+  id: 4493
+  time: '2026-11-20T08:02:20.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10074
+- author: stuff3541
+  changes:
+  - message: Engi skill now multiplies attachment and detachment speed of dropship parts.
+    type: Fix
+  id: 4494
+  time: '2026-11-20T08:10:11.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10972
+- author: TadJohnson00
+  changes:
+  - message: The M16 has been renamed to the CR16 and received a new sprite.
+    type: Tweak
+  id: 4495
+  time: '2026-11-20T18:18:19.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9953
+- author: IceNoobXD
+  changes:
+  - message: Changed the job icons from a lot of UNMC jobs to be more in line with their cmss13 counterpart!
+    type: Tweak
+  - message: SEA's border is now grey. They are not officers, so should not have brown borders. They do have a colored 'A', though.
+    type: Tweak
+  - message: Adds TacMap Icons Provost roles!
+    type: Add
+  - message: Added unique hudsquad icons for the seperate correspondent roles and made them show next to their sprites in-game!
+    type: Tweak
+  id: 4496
+  time: '2026-11-20T23:12:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10655
+- author: wheelwrightt
+  changes:
+  - message: Coordinates can now be copied to clipboard when using rangefinder.
+    type: Add
+  id: 4497
+  time: '2026-11-21T00:52:09.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10536
+- author: wheelwrightt
+  changes:
+  - message: Tacmap UI now correctly updates new objectives when the UI is open.
+    type: Fix
+  id: 4498
+  time: '2026-11-21T01:10:58.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9311
+- author: GrigoriyGalintano
+  changes:
+  - message: Completed intel objectives no longer reappear or remain stuck in the Marine Tech Tree Objectives UI.
+    type: Fix
+  id: 4499
+  time: '2026-11-21T03:07:46.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10453
+- author: Dygon
+  changes:
+  - message: Praetorian acid ball projectiles no longer disappear when hitting friendly xeno structures.
+    type: Fix
+  - message: Praetorian acid ball projectiles now stop when hitting xenos or marines.
+    type: Fix
+  - message: Shooting an acid ball against a wall no longer makes all payload projectiles hit the wall.
+    type: Fix
+  - message: Acid ball payload projectiles no longer disappear when hitting friendly xenos.
+    type: Fix
+  id: 4500
+  time: '2026-11-21T03:11:25.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10435
+- author: Vixting
+  changes:
+  - message: Ported ghost chat watch from upstream, can be disabled in the settings. Adds a button to messages to move your ghost to the author.
+    type: Add
+  - message: Added xeno hivemind messages will now have a (w) button attached to them allowing you to watch that xeno through xeno watch system.
+    type: Add
+  id: 4501
+  time: '2026-11-21T03:36:35.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10293
+- author: Vixting
+  changes:
+  - message: Added a option to enabled centred chat window to the options menu, showing a preview of the message you are writing.
+    type: Add
+  id: 4502
+  time: '2026-11-21T03:40:51.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10277
+- author: wheelwrightt
+  changes:
+  - message: Different color options for the nightvision visor (can be set in the options menu)
+    type: Add
+  id: 4503
+  time: '2026-11-21T03:58:56.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10242
+- author: MidZik
+  changes:
+  - message: Fixed spore fruit not applying its cooldown reduction to some abilities.
+    type: Fix
+  id: 4504
+  time: '2026-11-21T04:15:40.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10169
+- author: MidZik
+  changes:
+  - message: Xeno actions/abilties should have fewer mispredicts and hit their targets more reliably.
+    type: Fix
+  - message: Ghost/fake actions should no longer occur.
+    type: Fix
+  - message: Melee hits and interactions (shaking, patting, pulling) should be more reliable. In particular, meleeing or interacting with entities moving towards you should be more reliable.
+    type: Fix
+  id: 4505
+  time: '2026-11-21T04:47:34.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10103
+- author: MidZik
+  changes:
+  - message: Smoke grenade smoke spreads out about 10x faster.
+    type: Tweak
+  - message: Boiler clouds spread out about 2x faster.
+    type: Tweak
+  - message: Boiler acid gas deals significantly less damage on the edges, the same damage next to the center, and more damage exactly at the center.
+    type: Tweak
+  - message: Multiple damage-over-time gasses can affect you at the same time now. For each category of damage, you get damaged by the most damaging one.
+    type: Fix
+  - message: Instant-spread smokes (e.g. phosphorus from sentries) no longer spread onto walls.
+    type: Fix
+  id: 4506
+  time: '2026-11-21T04:54:03.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9700
+- author: PursuitInAshes
+  changes:
+  - message: Removed the LV-624 MMI.
+    type: Remove
+  id: 4507
+  time: '2026-11-21T04:59:09.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11131
+- author: MidZik
+  changes:
+  - message: Fixed being unable to use abilities on targets under your own sprite.
+    type: Fix
+  - message: Fixed being unable to use abilities on targets under irrelevant entities, such as doors or potted plants.
+    type: Fix
+  - message: Fixed some unmissable abilities becoming unselected when clicking an invalid target.
+    type: Fix
+  - message: Xenos should no longer be blocked by friendly xenos when trying to use offensive abilities on enemies under them.
+    type: Tweak
+  - message: Xenos should no longer be blocked by enemies when trying to use friendly abilities on allied xenos under them.
+    type: Tweak
+  id: 4508
+  time: '2026-11-21T04:59:43.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10959
+- author: Tuna224
+  changes:
+  - message: Changed Parasite and Lesser Drone mute from three minutes to one.
+    type: Tweak
+  id: 4509
+  time: '2026-11-21T22:52:48.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9618
+- author: TwistedCicrularConvexLens
+  changes:
+  - message: Flares now correctly let you know when they're spent on examination.
+    type: Fix
+  id: 4510
+  time: '2026-11-21T23:02:16.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9094
+- author: SharkSnake98
+  changes:
+  - message: Added the ability to see reagents in a glass.
+    type: Add
+  id: 4511
+  time: '2026-11-21T23:03:33.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10526
+- author: SabreML
+  changes:
+  - message: Made the larva queue popup remain open when the escape key is pressed.
+    type: Tweak
+  id: 4512
+  time: '2026-11-21T23:18:22.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10681
+- author: Thereisabear
+  changes:
+  - message: Fixed daze duration against Xenonids being too high, it is now scaled by its intended 0.667x. This makes a baton against the Queen only lock her abilities for 2.7 seconds, instead of 4 seconds.
+    type: Fix
+  - message: Fixed slowing modifiers for Xenonids being slightly too high. (0.75 -> 0.7)
+    type: Fix
+  - message: Fixed barricade leap stuns being too low (2 -> 2.6 seconds)
+    type: Fix
+  id: 4513
+  time: '2026-11-21T23:24:03.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11159
+- author: Ian321
+  changes:
+  - message: The amount of player controlled parasites is now limited to a fourth of living xenos, or 2, whichever is larger.
+    type: Tweak
+  id: 4514
+  time: '2026-11-21T23:27:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9911
+- author: kleinerstation13
+  changes:
+  - message: Resprited the Basira rifle and gave it new firing sounds
+    type: Tweak
+  id: 4515
+  time: '2026-11-21T23:30:00.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10013
+- author: IceNoobXD
+  changes:
+  - message: Added the CO's secure safe and locker, both with contents, and the telescopic baton!
+    type: Add
+  id: 4516
+  time: '2026-11-21T23:33:10.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9547
+- author: Vixting
+  changes:
+  - message: Added the akimbo duel wielding, allowing you to switch between firing both guns, alternating hands, or single fire. Can be adjusted from the options menu.
+    type: Add
+  id: 4517
+  time: '2026-11-22T00:51:49.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9614
+- author: CyberTropic
+  changes:
+  - message: Added blood spill decals when wounded.
+    type: Add
+  id: 4518
+  time: '2026-11-22T00:54:17.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9886
+- author: wheelwrightt
+  changes:
+  - message: The language tab can be opened and languages themselves can be cycled via a settable keybind in the options menu.
+    type: Add
+  id: 4519
+  time: '2026-11-22T03:17:04.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10205
+- author: BreakpointDebug1234
+  changes:
+  - message: Purchased OBs now come in an crate containing solid fuel.
+    type: Tweak
+  id: 4520
+  time: '2026-11-22T03:18:46.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10400
+- author: kleinerstation13
+  changes:
+  - message: Resprited flare packs
+    type: Tweak
+  id: 4521
+  time: '2026-11-22T03:19:33.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/10107
+- author: kleinerstation13
+  changes:
+  - message: Added M1911C service pistol and Mateba 2006M CO sidearm options
+    type: Add
+  - message: Added M1911 HI and HIAP ammo and magazines
+    type: Add
+  id: 4522
+  time: '2026-11-22T03:27:41.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9863
+- author: MidZik
+  changes:
+  - message: Larva rank is now based off overall xeno playtime, instead of larva playtime.
+    type: Tweak
+  id: 4523
+  time: '2026-11-22T03:30:28.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9826
+- author: Ilysssa
+  changes:
+  - message: Minor redesign and recolour of Executive Selects.
+    type: Tweak
+  - message: Executive select packs now comes with their black phosphor cigarettes.
+    type: Add
+  - message: Executive select minis are now back in stock.
+    type: Add
+  - message: Sprites for Zippos.
+    type: Add
+  - message: Fixed some cig packs having unfiltered cigs.
+    type: Fix
+  - message: Cheap Lighter in-hand sprite.
+    type: Fix
+  id: 4524
+  time: '2026-11-22T03:37:49.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9670
+- author: InspectorJele
+  changes:
+  - message: Semiotics recieved new sprites
+    type: Add
+  id: 4525
+  time: '2026-11-22T03:38:49.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/9883
+- author: kleinerstation13
+  changes:
+  - message: Synth armor no longer benefits from move order
+    type: Tweak
+  id: 4526
+  time: '2026-12-06T02:07:17.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11503
+- author: Dygon, DrSmugleaf
+  changes:
+  - message: Fixed the game crashing when you tried to build a node as a designer hivelord.
+    type: Fix
+  - message: Fixed weapon attachments not being visible on the weapon sprite.
+    type: Fix
+  - message: Fixed an error that had a chance to flash your screen whenever someone used a 80mm fragmentation mortar shell, fragmentation mortar explosion, XM51, U7 underbarrel, and U3 underbarrel.
+    type: Fix
+  - message: Fixed your screen flashing when following someone as a ghost.
+    type: Fix
+  id: 4527
+  time: '2026-12-06T08:24:48.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11516
+- author: DrSmugleaf
+  changes:
+  - message: Fixed speech bubbles not showing the speaker's name even if you have the setting enabled in the General tab, which defaults to on already.
+    type: Fix
+  id: 4528
+  time: '2026-12-06T08:56:08.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11515
+- author: MidZik
+  changes:
+  - message: Automatically unresting on movement as a xeno is now a toggle-able option.
+    type: Add
+  id: 4529
+  time: '2026-12-06T08:59:47.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11513
 Name: RMC14
 Order: -1
