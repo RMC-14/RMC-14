@@ -45,7 +45,7 @@
 # SQUADS
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfSquad
   name: UNMC squad tactical wrap
   suffix: DO NOT MAP
@@ -54,6 +54,8 @@
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/squad.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/squad.rsi
+  - type: IdentityBlocker
+    coverage: MOUTH
   - type: RMCMapToSquad
     map:
       SquadAlpha: RMCMaskScarfAlphaDown
@@ -64,7 +66,7 @@
       SquadFoxtrot: RMCMaskScarfFoxtrotDown
 
 - type: entity
-  parent: RMCBaseScarfMask
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfAlpha
   name: alpha tactical wrap
   description: A tactical wrap used by soldiers to conceal their face.
@@ -82,7 +84,7 @@
   name: alpha tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfBravo
   name: bravo tactical wrap
   components:
@@ -97,7 +99,7 @@
   name: bravo tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfCharlie
   name: charlie tactical wrap
   components:
@@ -112,7 +114,7 @@
   name: charlie tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfDelta
   name: delta tactical wrap
   components:
@@ -127,7 +129,7 @@
   name: delta tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfEcho
   name: echo tactical wrap
   components:
@@ -142,7 +144,7 @@
   name: echo tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfFoxtrot
   name: foxtrot tactical wrap
   components:
@@ -416,6 +418,28 @@
 
 - type: entity
   parent: RMCBaseScarfMask
+  id: RMCMaskNeckerchiefSquad
+  name: UNMC squad neckerchief
+  suffix: DO NOT MAP
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/squad.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/squad.rsi
+  - type: Tag
+    tags:
+    - RMCK9Wearable
+  - type: RMCMapToSquad
+    map:
+      SquadAlpha: RMCMaskNeckerchiefAlpha
+      SquadBravo: RMCMaskNeckerchiefBravo
+      SquadCharlie: RMCMaskNeckerchiefCharlie
+      SquadDelta: RMCMaskNeckerchiefDelta
+      SquadEcho: RMCMaskNeckerchiefEcho
+      SquadFoxtrot: RMCMaskNeckerchiefFoxtrot
+
+- type: entity
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefAlpha
   name: alpha neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
@@ -434,7 +458,7 @@
   name: alpha neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefBravo
   name: bravo neckerchief
   components:
@@ -449,7 +473,7 @@
   name: bravo neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefCharlie
   name: charlie neckerchief
   components:
@@ -464,7 +488,7 @@
   name: charlie neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefDelta
   name: delta neckerchief
   components:
@@ -479,7 +503,7 @@
   name: delta neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefEcho
   name: echo neckerchief
   components:
@@ -494,7 +518,7 @@
   name: echo neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefFoxtrot
   name: foxtrot neckerchief
   components:
@@ -566,26 +590,7 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefGreen]
   id: RMCMaskNeckerchiefGreenDown
-  name: green neckerchief
-
-- type: entity
-  parent: RMCMaskNeckerchiefAlpha
-  id: RMCMaskNeckerchiefSquad
-  name: UNMC squad neckerchief
-  suffix: DO NOT MAP
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/squad.rsi
-  - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/squad.rsi
-  - type: RMCMapToSquad
-    map:
-      SquadAlpha: RMCMaskNeckerchiefAlpha
-      SquadBravo: RMCMaskNeckerchiefBravo
-      SquadCharlie: RMCMaskNeckerchiefCharlie
-      SquadDelta: RMCMaskNeckerchiefDelta
-      SquadEcho: RMCMaskNeckerchiefEcho
-      SquadFoxtrot: RMCMaskNeckerchiefFoxtrot
+  name: green neckerchie
 
 - type: entity
   parent: RMCMaskNeckerchiefAlpha

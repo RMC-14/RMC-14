@@ -107,7 +107,7 @@
       SquadIntel: CMHeadBandIntel
 
 - type: entity
-  parent: CMHeadBandGreen
+  parent: RMCHeadBandSquad
   id: CMHeadBandAlpha
   name: alpha headband
   description: Piece of cloth in colors of your squad.
@@ -125,7 +125,7 @@
       state: hat
 
 - type: entity
-  parent: CMHeadBandAlpha
+  parent: RMCHeadBandSquad
   id: CMHeadBandBravo
   name: bravo headband
   components:
@@ -142,7 +142,7 @@
       state: hat
 
 - type: entity
-  parent: CMHeadBandAlpha
+  parent: RMCHeadBandSquad
   id: CMHeadBandCharlie
   name: charlie headband
   components:
@@ -159,7 +159,7 @@
       state: hat
 
 - type: entity
-  parent: CMHeadBandAlpha
+  parent: RMCHeadBandSquad
   id: CMHeadBandDelta
   name: delta headband
   components:
@@ -176,7 +176,7 @@
       state: hat
 
 - type: entity
-  parent: CMHeadBandAlpha
+  parent: RMCHeadBandSquad
   id: CMHeadBandEcho
   name: echo headband
   components:
@@ -193,7 +193,7 @@
       state: hat
 
 - type: entity
-  parent: CMHeadBandAlpha
+  parent: RMCHeadBandSquad
   id: CMHeadBandFoxtrot
   name: foxtrot headband
   components:
@@ -211,7 +211,7 @@
 
 # Role specific
 - type: entity
-  parent: CMHeadBandRed
+  parent: RMCHeadBandSquad
   id: CMHeadBandIntel
   name: intel headband
   description: A piece of cloth that belonged to an experienced special forces operative, nobody seems to recall his name though. Viper..? Serpent..?
