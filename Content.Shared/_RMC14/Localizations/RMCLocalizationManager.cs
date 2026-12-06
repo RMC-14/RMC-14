@@ -10,9 +10,12 @@ public sealed partial class RMCLocalizationManager
 {
     [Dependency] private IEntityManager _entity = default!;
     [Dependency] private ILocalizationManager _loc = default!;
+    [Dependency] private ILogManager _log = default!;
 
     public void Initialize(CultureInfo culture)
     {
+        _log.GetSawmill("loc").Level = LogLevel.Error;
+
         // This fixes identity popups breaking with grammar functions
         // Apparently no one has ever thought of doing this before which is awesome
         _loc.AddFunction(culture, "GENDER", FuncGender);
