@@ -1,0 +1,8 @@
+author: DrSmugleaf
+changes:
+- type: Fix
+  message: Fix former Patrons not getting their figurine spawning in their hand after their membership runs out if they had no custom figurine data stored before it ran out. Figurines will now always continue to spawn in your hand as before, even if you unsubscribe from the Patreon. Randomly spawned ones on the map are still active Patrons only, as before.
+- type: Fix
+  message: Fixed the Patron figurine editor giving an error for new figurines if you try to save before re-selecting your character. It will now always choose your first character by default.
+- type: Fix
+  message: Fixed the Patron figurine editor not working when trying to toggle the fold/jacket/sleeves of clothing.
