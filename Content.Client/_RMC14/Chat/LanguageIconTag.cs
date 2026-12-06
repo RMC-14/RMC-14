@@ -50,6 +50,7 @@ public sealed partial class LanguageIconTag : IMarkupTagHandler
         {
             HorizontalAlignment = HAlignment.Left;
             VerticalAlignment = VAlignment.Top;
+            ReservesSpace = true;
             _icon = new TextureRect
             {
                 Texture = texture,
