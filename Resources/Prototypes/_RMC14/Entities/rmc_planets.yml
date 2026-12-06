@@ -29,29 +29,29 @@
       - RMCSurvivorHybrisaTMCCMiner: -1
       - CMSurvivorPriest: 1
       CMSurvivorCorporate:
-      - CMSurvivorLV624CorporateLiaison: 2
+      - CMSurvivorLV624CorporateLiaison: -1
       CMSurvivorDoctor:
-      - CMSurvivorLV624MedicalTechnician: 3
+      - CMSurvivorLV624MedicalTechnician: -1
       CMSurvivorEngineer:
-      - CMSurvivorLV624Engineer: 2
-      - CMSurvivorLV624CargoTechnician: 2
+      - CMSurvivorLV624Engineer: -1
+      - CMSurvivorLV624CargoTechnician: -1
       CMSurvivorSecurity:
-      - CMSurvivorGoon: 2
-      - CMSurvivorCMBDeputy: 2
-      - CMSurvivorLV624SecurityGuard: 2
+      - CMSurvivorGoon: -1
+      - CMSurvivorCMBDeputy: -1
+      - CMSurvivorLV624SecurityGuard: -1
       CMSurvivorScientist:
-      - CMSurvivorLV624Archeologist: 2
+      - CMSurvivorLV624Archeologist: -1
     survivorJobScenarios:
       asset_protection: # Corporate Dome Goons, order of job priority for goons. Scientist is overriden into doctor.
       - CMSurvivorCorporate: 1
       - CMSurvivorEngineer: 1
       - CMSurvivorDoctor: 1
       - CMSurvivorSecurity: 1
-      - CMSurvivor: -1
+      - CMSurvivor: 3
     survivorJobVariantScenarios:
       asset_protection: # Corporate Dome Goons
         CMSurvivor:
-        - CMSurvivorLV624CorporateDomeGoon: -1
+        - CMSurvivorLV624CorporateDomeGoon: 3
         CMSurvivorCorporate:
         - CMSurvivorLV624CorporateDomeCL: 1
         CMSurvivorDoctor:
@@ -60,8 +60,6 @@
         - CMSurvivorLV624CorporateDomeGoonEngineer: 1
         CMSurvivorSecurity:
         - CMSurvivorLV624CorporateDomeGoonLead: 1
-        CMSurvivorScientist:
-        - CMSurvivor: 0
     survivorJobOverrideScenarios:
       asset_protection: # Corporate Dome Goons
         CMSurvivorScientist: CMSurvivorDoctor
@@ -84,14 +82,6 @@
       scenarioProbability: 0.2
     - scenarioName: none # 80% chance of regular surv. Reduce to 70% once CLF survs are in.
       scenarioProbability: 0.8
-    survivorJobs:
-    - RMCSurvivorCommandingOfficer: 1
-    - CMSurvivor: -1
-    - CMSurvivorCorporate: 2
-    - CMSurvivorDoctor: 3
-    - CMSurvivorEngineer: 4
-    - CMSurvivorSecurity: 2
-    - CMSurvivorScientist: 2
     survivorJobVariants:
       RMCSurvivorCommandingOfficer:
       - CMSurvivorSolarisCMBMarshal: 1
@@ -123,7 +113,7 @@
       - CMSurvivorDoctor: 1
       - CMSurvivorSecurity: 1
       - CMSurvivorCorporate: 1
-      - CMSurvivor: -1
+      - CMSurvivor: 3
     survivorJobVariantScenarios:
       crashlanding_offices: # PMC
         RMCSurvivorCommandingOfficer:
@@ -137,7 +127,7 @@
         CMSurvivorEngineer:
         - RMCSurvivorSolarisPMCEngineer: 1
         CMSurvivor:
-        - RMCSurvivorSolarisPMCStandard: -1
+        - RMCSurvivorSolarisPMCStandard: 3
       # clfmining:
       #   CMSurvivor:
       #   - : 1
@@ -192,12 +182,12 @@
       - RMCSurvivorShivasResearcher: -1
     survivorJobScenarios:
       panic_room_hold:
+      - CMSurvivorEngineer: 2
+      - CMSurvivorDoctor: 2
+      - CMSurvivorScientist: 2
       - CMSurvivorSecurity: 1
       - CMSurvivor: 2
       - CMSurvivorCorporate: 1
-      - CMSurvivorDoctor: 2
-      - CMSurvivorEngineer: 2
-      - CMSurvivorScientist: 2
     survivorJobVariantScenarios:
       panic_room_hold:
         CMSurvivorSecurity:
@@ -239,16 +229,16 @@
       - CMSurvivorGangLeader: -1
       - CMSurvivorPrisoner: -1
       CMSurvivorCorporate:
-      - CMSurvivorFiorinaCorporateLiaison: 2
+      - CMSurvivorFiorinaCorporateLiaison: -1
       CMSurvivorDoctor:
-      - CMSurvivorFiorinaDoctor: 3
+      - CMSurvivorFiorinaDoctor: -1
       CMSurvivorEngineer:
-      - CMSurvivorFiorinaEngineer: 2
+      - CMSurvivorFiorinaEngineer: -1
       CMSurvivorSecurity:
-      - CMSurvivorFiorinaPrisonGuard: 2
-      - CMSurvivorFiorinaRiotOfficer: 2
+      - CMSurvivorFiorinaPrisonGuard: -1
+      - CMSurvivorFiorinaRiotOfficer: -1
       CMSurvivorScientist:
-      - CMSurvivorFiorinaResearcher: 2
+      - CMSurvivorFiorinaResearcher: -1
     survivorJobScenarios:
       riot_in_progress: # Riot In Progress CMB Team. One as the main CMB RCTL, two as specialized roles, the rest as supporting officers.
         - CMSurvivor: -1
@@ -262,7 +252,7 @@
         - RMCSurvivorFiorinaRiotInProgressCMBRiotControlMedicalTechnician: 1
         CMSurvivor:
         - RMCSurvivorFiorinaRiotInProgressCMBRiotControlTeamLeader: 1
-        - RMCSurvivorFiorinaRiotInProgressCMBOfficer: -1
+        - RMCSurvivorFiorinaRiotInProgressCMBOfficer: 4
     survivorJobOverrideScenarios:
       riot_in_progress: # Riot In Progress job overrides.
         CMSurvivorCorporate: CMSurvivor
@@ -291,31 +281,31 @@
       - CMSurvivor: -1
       - RMCSurvivorCivilianUnique: -1
       - RMCSurvivorHybrisaTMCCMiner: -1
-      - CMSurvivorTrijentChaplain: 1
-      - CMSurvivorTrijentRoughneck: 1
-      - RMCSurvivorHybrisaFireProtectionSpecialist: 1
+      - CMSurvivorTrijentChaplain: -1
+      - CMSurvivorTrijentRoughneck: -1
+      - RMCSurvivorHybrisaFireProtectionSpecialist: -1
       CMSurvivorCorporate:
-      - CMSurvivorICB: 1
-      - CMSurvivorTrijentCorporate: 1
+      - CMSurvivorICB: -1
+      - CMSurvivorTrijentCorporate: -1
       CMSurvivorDoctor:
-      - RMCSurvivorHybrisaEMTParamedic: 3
-      - CMSurvivorTrijentDoctor: 3
+      - RMCSurvivorHybrisaEMTParamedic: -1
+      - CMSurvivorTrijentDoctor: -1
       CMSurvivorEngineer:
-      - CMSurvivorTrijentEngiHydro: 2
-      - CMSurvivorTrijentDamTech: 2
-      - CMSurvivorTrijentTrucker: 2
+      - CMSurvivorTrijentEngiHydro: -1
+      - CMSurvivorTrijentDamTech: -1
+      - CMSurvivorTrijentTrucker: -1
       CMSurvivorSecurity:
-      - RMCSurvivorTrijentGoon: 1
-      - CMSurvivorCMBDeputy: 1
+      - RMCSurvivorTrijentGoon: -1
+      - CMSurvivorCMBDeputy: -1
       CMSurvivorScientist:
-      - CMSurvivorTrijentResearcher: 2
+      - CMSurvivorTrijentResearcher: -1
     survivorJobScenarios:
       spp_spetsnaz_trijent:
       - RMCSurvivorCommandingOfficer: 1
       - CMSurvivorDoctor: 1
       - CMSurvivorEngineer: 1
       - CMSurvivorSecurity: 2
-      - CMSurvivor: -1
+      - CMSurvivor: 3
     survivorJobVariantScenarios:
       spp_spetsnaz_trijent:
         RMCSurvivorCommandingOfficer:
@@ -328,7 +318,7 @@
         - RMCSurvivorSPPSpetsnazTrijentSL: 1
         - RMCSurvivorSPPSpetsnazTrijentSpec: 1
         CMSurvivor:
-        - RMCSurvivorSPPSpetsnazTrijentOperator: -1
+        - RMCSurvivorSPPSpetsnazTrijentOperator: 3
     survivorJobOverrideScenarios:
       spp_spetsnaz_trijent:
         CMSurvivorScientist: CMSurvivorDoctor
@@ -404,14 +394,6 @@
     nightmareScenarios: # 100% chance of regular survivors, reduce to 0.9 once CLF survs are in
     - scenarioName: none
       scenarioProbability: 1
-    survivorJobs:
-    - RMCSurvivorCommandingOfficer: 1
-    - CMSurvivor: -1
-    - CMSurvivorCorporate: 2
-    - CMSurvivorDoctor: 3
-    - CMSurvivorEngineer: 4
-    - CMSurvivorSecurity: 2
-    - CMSurvivorScientist: 2
     survivorJobVariants:
       RMCSurvivorCommandingOfficer:
       - RMCSurvivorCommanderNewVaradero: 1
@@ -420,22 +402,22 @@
       - RMCSurvivorHybrisaTMCCMiner: -1
       - RMCSurvivorNewVaraderoRadioOperator: -1
       CMSurvivorCorporate:
-      - RMCSurvivorNewVaraderoResearchDirector: 1
-      - RMCSurvivorNewVaraderoUNRepresentative: 1
+      - RMCSurvivorNewVaraderoResearchDirector: -1
+      - RMCSurvivorNewVaraderoUNRepresentative: -1
       CMSurvivorDoctor:
-      - CMSurvivorMedicalTechnician: 3
-      - RMCSurvivorAirportFirefighter: 3
+      - CMSurvivorMedicalTechnician: -1
+      - RMCSurvivorAirportFirefighter: -1
       CMSurvivorEngineer:
-      - RMCSurvivorUNMCPilot: 2
-      - RMCSurvivorUNMCVehicleCrewman: 2
-      - RMCSurvivorUNMCGroundCrewman: 2
+      - RMCSurvivorUNMCPilot: -1
+      - RMCSurvivorUNMCVehicleCrewman: -1
+      - RMCSurvivorUNMCGroundCrewman: -1
       CMSurvivorSecurity:
-      - RMCSurvivorUNMCRifleman: 2
-      - RMCSurvivorUNMCVeteranRifleman: 2
+      - RMCSurvivorUNMCRifleman: -1
+      - RMCSurvivorUNMCVeteranRifleman: -1
       CMSurvivorScientist:
-      - RMCSurvivorNewVaraderoXenoarchaeologist: 2
-      - RMCSurvivorNewVaraderoXenobiologist: 2
-      - RMCSurvivorNewVaraderoResearcher: 2
+      - RMCSurvivorNewVaraderoXenoarchaeologist: -1
+      - RMCSurvivorNewVaraderoXenobiologist: -1
+      - RMCSurvivorNewVaraderoResearcher: -1
 
 - type: entity
   id: RMCPlanetKutjevo
@@ -457,19 +439,19 @@
     survivorJobVariants:
       CMSurvivor:
       - CMSurvivor: -1
-      - RMCSurvivorKutjevoChaplain: 1
+      - RMCSurvivorKutjevoChaplain: -1
       CMSurvivorCorporate:
-      - RMCSurvivorKutjevoCorporate: 2
+      - RMCSurvivorKutjevoCorporate: -1
       CMSurvivorDoctor:
-      - RMCSurvivorKutjevoDoctor: 3
+      - RMCSurvivorKutjevoDoctor: -1
       CMSurvivorEngineer:
-      - RMCSurvivorKutjevoEngineer: 4
-      - RMCSurvivorKutjevoTrucker: 4
+      - RMCSurvivorKutjevoEngineer: -1
+      - RMCSurvivorKutjevoTrucker: -1
       CMSurvivorSecurity:
-      - RMCSurvivorKutjevoCMBDeputy: 1
-      - RMCSurvivorKutjevoGoon: 1
+      - RMCSurvivorKutjevoCMBDeputy: -1
+      - RMCSurvivorKutjevoGoon: -1
       CMSurvivorScientist:
-      - RMCSurvivorKutjevoResearcher: 2
+      - RMCSurvivorKutjevoResearcher: -1
 
 - type: entity
   id: RMCPlanetChances
@@ -530,28 +512,28 @@
       CMSurvivor:
       - RMCSurvivorHybrisaCivilian: -1
       - RMCSurvivorHybrisaTMCCMiner: -1
-      - RMCSurvivorHybrisaGrindBarista: 1
-      - RMCSurvivorHybrisaMaterialReprocessingTechnician: 1
-      - RMCSurvivorHybrisaOfficeWorker: 1
-      - RMCSurvivorHybrisaPizzaGalaxy: 1
-      - RMCSurvivorHybrisaWeyamartEmployee: 1
-      - RMCSurvivorHybrisaFireProtectionSpecialist: 1
+      - RMCSurvivorHybrisaGrindBarista: -1
+      - RMCSurvivorHybrisaMaterialReprocessingTechnician: -1
+      - RMCSurvivorHybrisaOfficeWorker: -1
+      - RMCSurvivorHybrisaPizzaGalaxy: -1
+      - RMCSurvivorHybrisaWeyamartEmployee: -1
+      - RMCSurvivorHybrisaFireProtectionSpecialist: -1
       CMSurvivorCorporate:
-      - RMCSurvivorHybrisaCorporateLiaison: 2
-      - RMCSurvivorHybrisaCommercialPilot: 2
+      - RMCSurvivorHybrisaCorporateLiaison: -1
+      - RMCSurvivorHybrisaCommercialPilot: -1
       CMSurvivorDoctor:
-      - RMCSurvivorHybrisaMedicalDoctor: 3
-      - RMCSurvivorHybrisaEMTParamedic: 3
+      - RMCSurvivorHybrisaMedicalDoctor: -1
+      - RMCSurvivorHybrisaEMTParamedic: -1
       CMSurvivorEngineer:
-      - RMCSurvivorHybrisaConstructionWorker: 2
-      - RMCSurvivorHybrisaEngineer: 2
-      - RMCSurvivorHybrisaHeavyVehicleOperator: 2
+      - RMCSurvivorHybrisaConstructionWorker: -1
+      - RMCSurvivorHybrisaEngineer: -1
+      - RMCSurvivorHybrisaHeavyVehicleOperator: -1
       CMSurvivorSecurity:
-      - RMCSurvivorHybrisaCorporateSecurity: 2
-      - RMCSurvivorHybrisaTSEPAConstable: 2
+      - RMCSurvivorHybrisaCorporateSecurity: -1
+      - RMCSurvivorHybrisaTSEPAConstable: -1
       CMSurvivorScientist:
-      - RMCSurvivorHybrisaXenoarchaeologist: 2
-      - RMCSurvivorHybrisaXenobiologist: 2
+      - RMCSurvivorHybrisaXenoarchaeologist: -1
+      - RMCSurvivorHybrisaXenobiologist: -1
     survivorJobScenarios:
       tse_airbase: # Order of job priority for paramarines. Scientist is overriden into doctor, Corporate into survivor
       - RMCSurvivorCommandingOfficer: 1
@@ -559,7 +541,7 @@
       - CMSurvivorDoctor: 1
       - CMSurvivorEngineer: 1
       - CMSurvivorSecurity: 2
-      - CMSurvivor: -1
+      - CMSurvivor: 3
     survivorJobVariantScenarios:
       tse_airbase: # RCM Paramarines
         RMCSurvivorCommandingOfficer:
@@ -574,7 +556,7 @@
         - RMCSurvivorParaTeamLeader: 1
         - RMCSurvivorParaPilot: 1
         CMSurvivor:
-        - RMCSurvivorParamarine: -1
+        - RMCSurvivorParamarine: 3
     survivorJobOverrideScenarios:
       tse_airbase: # RCM Paramarines
         CMSurvivorScientist: CMSurvivorDoctor
@@ -605,19 +587,19 @@
       CMSurvivor:
       - CMJobSurvivorSoroCivilian: -1
       - CMJobSurvivorSoroMiner: -1
-      - CMJobSurvivorFireProtectionSpecialist: 1
+      - CMJobSurvivorFireProtectionSpecialist: -1
       CMSurvivorCorporate:
-      - CMJobSurvivorHalcyonDynamicsLiaison: 2
+      - CMJobSurvivorHalcyonDynamicsLiaison: -1
       CMSurvivorDoctor:
-      - CMJobSurvivorMoHDoctor: 3
+      - CMJobSurvivorMoHDoctor: -1
       CMSurvivorEngineer:
-      - CMJobSurvivorInfrastructureEngineer: 2
-      - CMJobSurvivorReactorTechnician: 2
+      - CMJobSurvivorInfrastructureEngineer: -1
+      - CMJobSurvivorReactorTechnician: -1
       CMSurvivorSecurity:
-      - CMJobSurvivorArmedPoliceOfficer: 2
-      - CMJobSurvivorArmyReservist: 2
+      - CMJobSurvivorArmedPoliceOfficer: -1
+      - CMJobSurvivorArmyReservist: -1
       CMSurvivorScientist:
-      - CMJobSurvivorMSCResearcher: 2
+      - CMJobSurvivorMSCResearcher: -1
 #    survivorJobVariantScenarios:
 #      clfcamp:
 #        CMSurvivor:
@@ -641,7 +623,7 @@
       - CMSurvivorEngineer: 1
       - CMSurvivorDoctor: 1
       - CMSurvivorSecurity: 2
-      - CMSurvivor: -1
+      - CMSurvivor: 3
     survivorJobVariantScenarios:
       spp_spetsnaz:
         CMSurvivorSecurity:
@@ -652,7 +634,7 @@
         CMSurvivorEngineer:
         - RMCSurvivorSPPSpetsnazSapper: 1
         CMSurvivor:
-        - RMCSurvivorSPPSpetsnazOperator: -1
+        - RMCSurvivorSPPSpetsnazOperator: 3
     survivorJobOverrideScenarios: # Scientist rolls for Spetsnaz medic
       spp_spetsnaz :
         CMSurvivorScientist: CMSurvivorDoctor
