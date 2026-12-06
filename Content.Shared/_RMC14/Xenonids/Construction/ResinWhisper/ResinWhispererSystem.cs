@@ -39,7 +39,7 @@ public sealed partial class ResinWhispererSystem : EntitySystem
         var user = args.User;
         args.Verbs.Add(new AlternativeVerb()
         {
-            Text = "Open Door",
+            Text = Loc.GetString("rmc-xeno-resin-whisperer-verb-open-door"),
             Impact = LogImpact.Low,
             Act = () =>
             {

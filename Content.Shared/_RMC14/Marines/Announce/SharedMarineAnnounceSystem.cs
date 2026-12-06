@@ -474,7 +474,7 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
         {
             foreach (var faction in idCardIff.Factions)
             {
-                _core.CreateARESLog(faction, LogCat, $"{Name(sender)} sent an announcement: {message}");
+                _core.CreateARESLog(faction, LogCat, Loc.GetString("rmc-ares-log-announcement", ("user", Name(sender)), ("message", message)));
             }
         }
     }

@@ -15,9 +15,9 @@ public sealed partial class Thermostabilizing : RMCChemicalEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return $"Stabilizes body temperature to [color=green]{Atmospherics.NormalBodyTemperature}ºC[/color], by [color=green]{40f * PotencyPerSecond * 1.5f}ºC[/color] at a time.\n" +
-               $"Overdoses cause [color=red]40[/color] seconds of unconsciousness.\n" +
-               $"Critical overdoses cause a [color=red]5%[/color] chance to inflict [color=red]10[/color] seconds of unconsciousness";
+        return Loc.GetString("rmc-reagent-effect-guidebook-thermostabilizing",
+            ("temperature", (Atmospherics.NormalBodyTemperature).ToString()),
+            ("change", (40f * PotencyPerSecond * 1.5f).ToString()));
     }
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
