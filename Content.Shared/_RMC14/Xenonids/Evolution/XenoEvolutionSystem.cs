@@ -1074,6 +1074,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         _jitter.DoJitter(cand.Owner, evo.Comp.EvolutionDelay, true, 80, 8, true);
         _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-start-others", ("xeno", cand.Owner)), cand.Owner, Filter.PvsExcept(cand.Owner), true, PopupType.Medium);
         _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-start-self"), cand.Owner, cand.Owner, PopupType.Medium);
+        _audio.PlayGlobal(evo.Comp.RaffleWonSound, cand.Owner);
         return true;
     }
 

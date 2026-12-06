@@ -1,24 +1,4 @@
 ﻿Entries:
-- author: ThataKat
-  changes:
-  - message: '[PVE] The UNS Rover medbay now has advanced medical machines, and loose
-      prep room ammo has been stored in boxes.'
-    type: Add
-  - message: '[PVE] FORECON surplus uniform vendors now stock modular armor and webbing
-      instead of standard armor.'
-    type: Tweak
-  - message: '[PVE] FORECON utility vendors now stock M1911 handguns.'
-    type: Tweak
-  id: 3542
-  time: '2026-07-31T05:40:01.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10417
-- author: Scyarah
-  changes:
-  - message: Added the "Apex" name prefix as a new playtime reward for xenos
-    type: Add
-  id: 3543
-  time: '2026-07-31T12:18:44.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/8770
 - author: Dalothis
   changes:
   - message: Added landing lights to CORSAT landing zones
@@ -4444,5 +4424,25 @@
   id: 4041
   time: '2026-12-05T22:49:44.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11461
+- author: x5tink
+  changes:
+  - message: Shortened the Custom Auto Injector names and added better descriptions.
+    type: Tweak
+  id: 4042
+  time: '2026-12-05T23:38:51.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11470
+- author: kleinerstation13
+  changes:
+  - message: Renamed the New Varadero UNMC survivor squad
+    type: Tweak
+  - message: Replaced survivor Chaplain role with Radio Operator on New Varadero
+    type: Tweak
+  - message: Fixed New Varadero survivors not spawning with a squad
+    type: Fix
+  - message: Varadero Researchers and RD get WeYa access like intended
+    type: Fix
+  id: 4043
+  time: '2026-12-06T00:20:33.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11498
 Name: RMC14
 Order: -1

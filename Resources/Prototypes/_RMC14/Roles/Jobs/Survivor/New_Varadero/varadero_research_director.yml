@@ -15,6 +15,7 @@
   hasIcon: false
   accessGroups:
   - Colony
+  - ColonistCorporate
   special:
   - !type:AddComponentSpecial
     components:

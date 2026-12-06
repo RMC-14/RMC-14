@@ -112,6 +112,7 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
 
         if (queued)
         {
+            control.Button.Pressed = true;
             control.Button.OnPressed += _ => SendPredictedMessage(new XenoLeaveRaffleBuiMsg());
         }
         else
