@@ -30,14 +30,14 @@ public sealed partial class TacticalMapView : Control
     private const float StaleFadeEnd = 1200f;
     private const float StaleMinAlpha = 0.5f;
 
-    [Dependency] private readonly IClipboardManager _clipboard = default!;
-    [Dependency] private readonly IComponentFactory _componentFactory = default!;
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly TacticalMapSettingsManager _settings = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IUserInterfaceManager _ui = default!;
+    [Dependency] private IClipboardManager _clipboard = default!;
+    [Dependency] private IComponentFactory _componentFactory = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private TacticalMapSettingsManager _settings = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
 
     private readonly SpriteSystem _sprite;
     private readonly List<TacticalMapMapOption> _maps = new();

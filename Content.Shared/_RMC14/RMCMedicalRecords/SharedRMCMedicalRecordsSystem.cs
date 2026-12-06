@@ -22,15 +22,15 @@ namespace Content.Shared._RMC14.RMCMedicalRecords;
 ///     Creates <see cref="RMCMedicalRecord"/> entries in the station record set when a general record is created.
 ///     Also manages entity-bound scan data on <see cref="RMCLastBodyScanResultComponent"/>.
 /// </summary>
-public abstract class SharedRMCMedicalRecordsSystem : EntitySystem
+public abstract partial class SharedRMCMedicalRecordsSystem : EntitySystem
 {
-    [Dependency] private readonly SharedBodySystem _body = default!;
-    [Dependency] private readonly HealthScannerSystem _healthScanner = default!;
-    [Dependency] private readonly SharedRMCBloodstreamSystem _rmcBloodstream = default!;
-    [Dependency] private readonly RMCReagentSystem _rmcReagent = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    //[Dependency] private readonly StationRecordsSystem _stationRecords = default!;
-    [Dependency] private readonly SharedGameTicker _ticker = default!;
+    [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private HealthScannerSystem _healthScanner = default!;
+    [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
+    [Dependency] private RMCReagentSystem _rmcReagent = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    //[Dependency] private StationRecordsSystem _stationRecords = default!;
+    [Dependency] private SharedGameTicker _ticker = default!;
 
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
@@ -89,7 +89,7 @@ public abstract class SharedRMCMedicalRecordsSystem : EntitySystem
             Text = Loc.GetString("rmc-records-examine-verb-text"),
             Message = verbMessage,
             Category = VerbCategory.Examine,
-            Icon = new SpriteSpecifier.Texture(new("/Textures/_RMC14/Objects/Misc/paper.rsi/folder_blue.png")),
+            Icon = new SpriteSpecifier.Rsi(new("/Textures/_RMC14/Objects/Misc/paper.rsi"), "folder_blue"),
             Disabled = !hasScan,
         };
 

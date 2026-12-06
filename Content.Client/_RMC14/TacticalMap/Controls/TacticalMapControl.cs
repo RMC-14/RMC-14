@@ -41,6 +41,8 @@ public sealed partial class TacticalMapControl : Control
     private const float ClickTolerance = 8f;
     private const float MapTileOpacity = 0.75f;
 
+    private static readonly ProtoId<ShaderPrototype> GridShader = "RMCTacMapGrid";
+    private static readonly ProtoId<ShaderPrototype> CrtShader = "RMCTacMapCrt";
     private static readonly ResPath RotStageRsi = new("/Textures/_RMC14/Interface/map_blips/Other/rot_stage.rsi");
     public static readonly SpriteSpecifier.Rsi BackgroundRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi"), "background");
     private static readonly SpriteSpecifier.Rsi DefibbableRsi = new(RotStageRsi, "defibbable");
@@ -55,10 +57,10 @@ public sealed partial class TacticalMapControl : Control
     private static readonly Color OrbitalBombardCoverColor = Color.FromHex("#9B59B6");
     private static readonly Color CasCoverColor = Color.FromHex("#4FD2A3");
 
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly SpriteSystem _sprite;
     private readonly AreaSystem _area;
@@ -129,9 +131,9 @@ public sealed partial class TacticalMapControl : Control
         _sprite = _entMan.System<SpriteSystem>();
         _area = _entMan.System<AreaSystem>();
         _tacticalMapSystem = _entMan.System<TacticalMapSystem>();
-        _gridShader = _prototypes.Index<ShaderPrototype>("RMCTacMapGrid").InstanceUnique();
-        _crtShader = _prototypes.Index<ShaderPrototype>("RMCTacMapCrt").InstanceUnique();
-        _crtGlowShader = _prototypes.Index<ShaderPrototype>("RMCTacMapCrt").InstanceUnique();
+        _gridShader = _prototypes.Index(GridShader).InstanceUnique();
+        _crtShader = _prototypes.Index(CrtShader).InstanceUnique();
+        _crtGlowShader = _prototypes.Index(CrtShader).InstanceUnique();
         if (_resourceCache.TryGetResource<TextureResource>(CrtOverlayPath, out var crtOverlay))
             _crtOverlayTexture = crtOverlay.Texture;
         MouseFilter = MouseFilterMode.Stop;

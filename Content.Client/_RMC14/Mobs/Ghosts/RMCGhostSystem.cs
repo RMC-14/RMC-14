@@ -6,10 +6,10 @@ using Robust.Client.Player;
 
 namespace Content.Client._RMC14.Mobs.Ghosts
 {
-    public sealed class RMCGhostSystem : SharedRMCGhostSystem
+    public sealed partial class RMCGhostSystem : SharedRMCGhostSystem
     {
-        [Dependency] private readonly IPlayerManager _player = default!;
-        [Dependency] private readonly SharedPopupSystem _popup = default!;
+        [Dependency] private IPlayerManager _player = default!;
+        [Dependency] private SharedPopupSystem _popup = default!;
 
         private const ChatChannel PostDeathMutedChannels = ChatChannel.Local | ChatChannel.Whisper | ChatChannel.Radio | ChatChannel.Emotes | ChatChannel.Dead;
 

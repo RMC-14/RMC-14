@@ -19,22 +19,22 @@ using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Embrace;
 
-public sealed class XenoDespoilerCausticEmbraceSystem : EntitySystem
+public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
 {
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
-    [Dependency] private readonly RMCPseudoRandomSystem _rmcPseudoRandom = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly XenoLeapSystem _xenoLeap = default!;
-    [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
-    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedRMCEmoteSystem _rmcEmote = default!;
+    [Dependency] private RMCPseudoRandomSystem _rmcPseudoRandom = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private XenoLeapSystem _xenoLeap = default!;
+    [Dependency] private XenoSpitSystem _xenoSpit = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
+    [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private INetManager _net = default!;
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
 
     private readonly HashSet<Entity<MobStateComponent>> _hit = new();

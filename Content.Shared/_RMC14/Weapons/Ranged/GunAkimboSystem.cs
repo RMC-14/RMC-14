@@ -10,15 +10,15 @@ using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Weapons.Ranged;
 
-public sealed class GunAkimboSystem : EntitySystem
+public sealed partial class GunAkimboSystem : EntitySystem
 {
-    [Dependency] private readonly CMGunSystem _cmGun = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly INetConfigurationManager _netConfig = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
+    [Dependency] private CMGunSystem _cmGun = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private INetConfigurationManager _netConfig = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
 
     public override void Initialize()
     {

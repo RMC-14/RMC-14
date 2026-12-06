@@ -7,11 +7,11 @@ namespace Content.Server.IgnitionSource;
 
 public sealed partial class IgnitionSourceSystem : SharedIgnitionSourceSystem
 {
-    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private AtmosphereSystem _atmosphere = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     // RMC14
-    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private IConfigurationManager _config = default!;
 
     private bool _enabled;
 

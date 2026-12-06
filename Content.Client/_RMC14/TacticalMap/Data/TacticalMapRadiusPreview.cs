@@ -10,7 +10,7 @@ public static class TacticalMapRadiusPreview
     public static (int Min, int Max) GetMortarRange(IPrototypeManager prototypes, IComponentFactory factory, (int Min, int Max) fallback)
     {
         if (!prototypes.TryIndex(MortarKit, out var proto) ||
-            !proto.TryGetComponent(out MortarComponent? mortar, factory))
+            !proto.TryComp(out MortarComponent? mortar, factory))
         {
             return fallback;
         }

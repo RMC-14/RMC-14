@@ -10,11 +10,11 @@ using Robust.Shared.Timing;
 namespace Content.Server.Light.EntitySystems
 {
     [UsedImplicitly]
-    public sealed class RMCExpendableLightSystem : EntitySystem
+    public sealed partial class RMCExpendableLightSystem : EntitySystem
     {
-        [Dependency] private readonly ExpendableLightSystem _light = default!;
-        [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-        [Dependency] private readonly IGameTiming _timing = default!;
+        [Dependency] private ExpendableLightSystem _light = default!;
+        [Dependency] private SharedPhysicsSystem _physics = default!;
+        [Dependency] private IGameTiming _timing = default!;
 
         public override void Initialize()
         {
