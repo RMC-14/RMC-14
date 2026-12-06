@@ -167,7 +167,7 @@
 # COLOURS
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfRed
   name: red tactical wrap
   components:
@@ -182,7 +182,7 @@
   name: red tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfBravo
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfYellow
   name: yellow tactical wrap
   components:
@@ -197,7 +197,7 @@
   name: yellow tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfCharlie
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfPurple
   name: purple tactical wrap
   components:
@@ -212,7 +212,7 @@
   name: purple tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfDelta
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfBlue
   name: blue tactical wrap
   components:
@@ -227,7 +227,7 @@
   name: blue tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfEcho
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfForestGreen
   name: forest green tactical wrap
   components:
@@ -242,7 +242,7 @@
   name: forest green tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfFoxtrot
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfKhaki
   name: khaki tactical wrap
   components:
@@ -257,7 +257,7 @@
   name: khaki tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfBlack
   name: black tactical wrap
   components:
@@ -272,7 +272,7 @@
   name: black tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfGray
   name: grey tactical wrap
   components:
@@ -287,7 +287,7 @@
   name: grey tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfGreen
   name: green tactical wrap
   components:
@@ -302,7 +302,7 @@
   name: green tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfTan
   name: tan tactical wrap
   components:
@@ -547,7 +547,7 @@
 # COLORED
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskNeckerchiefTan
   name: tan neckerchief
   components:
@@ -555,6 +555,9 @@
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/tan.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/tan.rsi
+  - type: Tag
+    tags:
+    - RMCK9Wearable
 
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefTan]
@@ -562,7 +565,7 @@
   name: tan neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefBlack
   name: black neckerchief
   components:
@@ -577,7 +580,7 @@
   name: black neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefGray
   name: gray neckerchief
   components:
@@ -592,7 +595,7 @@
   name: gray neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefGreen
   name: green neckerchief
   components:
@@ -607,7 +610,7 @@
   name: green neckerchie
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefWhite
   name: white neckerchief
   components:
@@ -622,7 +625,7 @@
   name: white neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefRed
   name: red neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
@@ -638,7 +641,7 @@
   name: red neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefBravo
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefYellow
   name: yellow neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
@@ -654,7 +657,7 @@
   name: yellow neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefCharlie
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefPurple
   name: purple neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
@@ -670,7 +673,7 @@
   name: purple neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefDelta
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefBlue
   name: delta neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
@@ -686,7 +689,7 @@
   name: blue neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefEcho
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefForestGreen
   name: forest green neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
@@ -702,7 +705,7 @@
   name: forest green neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefFoxtrot
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefKhaki
   name: khaki neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
