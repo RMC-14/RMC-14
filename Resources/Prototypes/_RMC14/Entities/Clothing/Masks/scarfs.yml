@@ -675,7 +675,7 @@
 - type: entity
   parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefBlue
-  name: delta neckerchief
+  name: blue neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
   components:
   - type: Sprite
