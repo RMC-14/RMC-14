@@ -1,11 +1,4 @@
 ﻿Entries:
-- author: wheelwrightt
-  changes:
-  - message: Converted fishing sounds to mono.
-    type: Tweak
-  id: 3546
-  time: '2026-07-31T23:08:20.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10356
 - author: SharkSnake98
   changes:
   - message: Replaced the generic shuttles in the CLF & CMB ERT areas with the custom
@@ -4444,5 +4437,16 @@
   id: 4045
   time: '2026-12-06T01:03:13.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11495
+- author: DrSmugleaf
+  changes:
+  - message: Fixed the health analyzer UI and temperature reading glitching out when
+      switching targets, and the pulse reading rapidly changing when first switching
+      targets.
+    type: Fix
+  - message: Fixed there being a short delay to open the body scanner console UI.
+    type: Fix
+  id: 4046
+  time: '2026-12-06T02:09:21.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11491
 Name: RMC14
 Order: -1
