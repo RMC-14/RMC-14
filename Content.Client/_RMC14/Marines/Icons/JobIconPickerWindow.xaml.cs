@@ -83,10 +83,13 @@ public sealed partial class JobIconPickerWindow : DefaultWindow
         var icons = new List<(ResPath Rsi, string State)>();
         foreach (var file in _resourceCache.ContentFindFiles(JobIconsRoot))
         {
-            if (file.Filename != "meta.json")
+            if (file.Filename != "meta.json" && file.Extension != "rsic")
                 continue;
 
             var rsiDir = file.Directory;
+            if (file.Extension == "rsic")
+                rsiDir = file.WithExtension("rsi");
+
             if (!_resourceCache.TryGetResource<RSIResource>(rsiDir, out var rsiRes))
                 continue;
 
