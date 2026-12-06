@@ -770,7 +770,7 @@
       SquadIntel: RMCHeadBeretSquadIntel
 
 - type: entity
-  parent: CMHeadBeret
+  parent: RMCHeadBeretSquad
   id: RMCHeadBeretSquadAlpha
   name: UNMC squad beret
   description: Often found atop heads, slightly less found on those still attached.
@@ -782,7 +782,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/SquadBeret/alpha.rsi
 
 - type: entity
-  parent: RMCHeadBeretSquadAlpha
+  parent: RMCHeadBeretSquad
   id: RMCHeadBeretSquadBravo
   description: It has quite a lot of debris on it, the person wearing this probably moves less than a wall.
   suffix: Bravo
@@ -793,7 +793,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/SquadBeret/bravo.rsi
 
 - type: entity
-  parent: RMCHeadBeretSquadAlpha
+  parent: RMCHeadBeretSquad
   id: RMCHeadBeretSquadCharlie
   description: Still has some morning toast crumbs on it.
   suffix: Charlie
@@ -804,7 +804,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/SquadBeret/charlie.rsi
 
 - type: entity
-  parent: RMCHeadBeretSquadAlpha
+  parent: RMCHeadBeretSquad
   id: RMCHeadBeretSquadDelta
   description: Hard to consider protection, but these types of people don't seek protection.
   suffix: Delta
@@ -815,7 +815,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/SquadBeret/delta.rsi
 
 - type: entity
-  parent: RMCHeadBeretSquadAlpha
+  parent: RMCHeadBeretSquad
   id: RMCHeadBeretSquadEcho
   description: Tightly woven, as it should be.
   suffix: Echo
@@ -826,7 +826,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/SquadBeret/echo.rsi
 
 - type: entity
-  parent: RMCHeadBeretSquadAlpha
+  parent: RMCHeadBeretSquad
   id: RMCHeadBeretSquadFoxtrot
   description: Looks and feels starched, cold to the touch.
   suffix: Foxtrot
@@ -837,7 +837,7 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/SquadBeret/foxtrot.rsi
 
 - type: entity
-  parent: RMCHeadBeretSquadAlpha
+  parent: RMCHeadBeretSquad
   id: RMCHeadBeretSquadIntel
   description: Looks more intelligent than the person wearing it.
   suffix: Intel
