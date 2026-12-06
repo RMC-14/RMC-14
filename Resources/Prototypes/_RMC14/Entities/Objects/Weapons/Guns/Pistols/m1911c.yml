@@ -7,7 +7,7 @@
   - type: RMCSelectiveFire
     scatterWielded: 6
     scatterUnwielded: 6
-    baseFireRate: 4
+    baseFireRate: 2 # Intentional diversion
     burstScatterMult: 5
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 1.25
