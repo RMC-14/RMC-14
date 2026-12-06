@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Movement;
+using Content.Shared._RMC14.RMCMedicalRecords;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Damage;
 using Content.Shared.Interaction;
@@ -8,17 +9,20 @@ using Content.Shared.Popups;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Medical.BodyScanner;
 
-public abstract class SharedBodyScannerSystem : EntitySystem
+public sealed class BodyScannerSystem : EntitySystem
 {
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly ISharedPlayerManager _player = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedRMCMedicalRecordsSystem _rmcMedicalRecords = default!;
     [Dependency] private readonly RMCMovementSystem _rmcMovement = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
@@ -149,8 +153,18 @@ public abstract class SharedBodyScannerSystem : EntitySystem
         OnConsoleScan(console, occupant, args.User);
     }
 
-    protected virtual void OnConsoleScan(Entity<BodyScannerConsoleComponent> console, EntityUid occupant, EntityUid user)
+    private void OnConsoleScan(Entity<BodyScannerConsoleComponent> console, EntityUid occupant, EntityUid user)
     {
+        _rmcMedicalRecords.UpdateMedicalRecordFromScan(occupant, console.Comp.DetailLevel);
+
+        if (!_player.TryGetSessionByEntity(user, out var session))
+            return;
+
+        var ev = new OpenStoredScanEvent(GetNetEntity(occupant));
+        if (_net.IsClient)
+            RaiseLocalEvent(ev);
+        else
+            RaiseNetworkEvent(ev, session);
     }
 
     protected bool TryGetLinkedScanner(Entity<BodyScannerConsoleComponent> console, out Entity<BodyScannerComponent> scanner)

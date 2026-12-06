@@ -26,7 +26,9 @@ public readonly record struct HealthScanState(
     string Pulse,
     Solution? Chemicals,
     bool Bleeding,
-    HealthScanDetailLevel DetailLevel);
+    HealthScanDetailLevel DetailLevel,
+    bool UnpredictedTemperature
+);
 
 /// <summary>
 ///     Thin BUI wrapper around <see cref="HealthScanState"/> for the health analyzer live-update path.

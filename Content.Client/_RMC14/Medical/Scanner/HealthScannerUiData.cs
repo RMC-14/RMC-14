@@ -215,9 +215,16 @@ public sealed class HealthScannerUiData
         var temperatureMsg = new FormattedMessage();
         if (uiState.Temperature is { } temperatureKelvin)
         {
-            var celsius = TemperatureHelpers.KelvinToCelsius(temperatureKelvin);
-            var fahrenheit = TemperatureHelpers.KelvinToFahrenheit(temperatureKelvin);
-            temperatureMsg.AddText($"{celsius:F1}ºC ({fahrenheit:F1}ºF)");
+            if (uiState.UnpredictedTemperature)
+            {
+                temperatureMsg.AddText("Measuring...");
+            }
+            else
+            {
+                var celsius = TemperatureHelpers.KelvinToCelsius(temperatureKelvin);
+                var fahrenheit = TemperatureHelpers.KelvinToFahrenheit(temperatureKelvin);
+                temperatureMsg.AddText($"{celsius:F1}ºC ({fahrenheit:F1}ºF)");
+            }
         }
         else
         {
