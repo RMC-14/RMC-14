@@ -3,21 +3,21 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Shared._RMC14.Areas;
-using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Sentry;
+using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Xenonids.Announce;
 using Content.Shared._RMC14.Xenonids.Construction.Events;
 using Content.Shared._RMC14.Xenonids.Construction.Nest;
-using Content.Shared._RMC14.Xenonids.Evolution;
-using Content.Shared._RMC14.Xenonids.Eye;
-using Content.Shared._RMC14.Vehicle;
-using Content.Shared._RMC14.Xenonids.Hive;
-using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Designer;
 using Content.Shared._RMC14.Xenonids.Designer.Events;
+using Content.Shared._RMC14.Xenonids.Evolution;
+using Content.Shared._RMC14.Xenonids.Eye;
+using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Events;
@@ -41,7 +41,6 @@ using Content.Shared.Popups;
 using Content.Shared.Projectiles;
 using Content.Shared.Prototypes;
 using Content.Shared.Tag;
-using Content.Shared.Vehicle.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
@@ -926,7 +925,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         if (HasComp<HiveConstructionRequiresSpaceComponent>(target))
         {
             var mapCoords = _transform.GetMapCoordinates(target);
-            if (!CanPlaceSpaceRequiringStructurePopup(mapCoords, (gridId, grid), xeno.Owner, MetaData(target).EntityName))
+            if (!CanPlaceSpaceRequiringStructurePopup(target, mapCoords, (gridId, grid), xeno.Owner, MetaData(target).EntityName))
             {
                 return;
             }
@@ -1633,7 +1632,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
             if (choiceProto.HasComponent<HiveConstructionRequiresSpaceComponent>(_compFactory))
             {
-                if (!CanPlaceSpaceRequiringStructurePopup(_transform.ToMapCoordinates(target), (gridId, grid), xeno.Owner, choiceProto.Name, popup))
+                if (!CanPlaceSpaceRequiringStructurePopup(xeno, _transform.ToMapCoordinates(target), (gridId, grid), xeno.Owner, choiceProto.Name, popup))
                 {
                     return false;
                 }
@@ -1748,11 +1747,32 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         return supported;
     }
 
-    private bool CanPlaceSpaceRequiringStructurePopup(MapCoordinates mapCoords, Entity<MapGridComponent> map, EntityUid user, string structName, bool popup = true)
+    private bool CanPlaceSpaceRequiringStructurePopup(EntityUid target,
+        MapCoordinates mapCoords,
+        Entity<MapGridComponent> map,
+        EntityUid user,
+        string structName,
+        bool popup = true)
     {
         var mapId = mapCoords.MapId;
         var aabbRange = new Box2(mapCoords.X - 1.5F, mapCoords.Y - 1.5F, mapCoords.X + 1.5F, mapCoords.Y + 1.5F);
-        var nearHiveLimitedStructure = _entityLookup.AnyComponentsIntersecting(typeof(HiveConstructionLimitedComponent), mapId, aabbRange);
+
+        // TODO RMC14 clean this up, it probably still needs to be a box so it works properly with tile centered structures
+        var nearHiveLimitedStructure = false;
+        var allNear = _entityLookup.GetEntitiesIntersecting(mapId, aabbRange);
+        foreach (var id in allNear)
+        {
+            if (!HasComp<HiveConstructionLimitedComponent>(id))
+                continue;
+
+            // Otherwise it will block itself
+            if (id == target)
+                continue;
+
+            nearHiveLimitedStructure = true;
+            break;
+        }
+
         var centerTile = _mapSystem.GetTileRef(map, mapCoords);
         var userCoords = _transform.ToCoordinates(user, mapCoords);
 
