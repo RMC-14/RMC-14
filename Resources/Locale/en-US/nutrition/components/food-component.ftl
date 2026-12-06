@@ -27,3 +27,14 @@ food-system-verb-eat = Eat
 food-system-force-feed = {CAPITALIZE(THE($user))} is trying to feed you something!
 food-system-force-feed-success = {CAPITALIZE(THE($user))} forced you to eat something! {$flavors}
 food-system-force-feed-success-user = You successfully feed {THE($target)}
+
+# Organs
+
+organ-start-self = You shouldn't eat that!
+organ-nom-self = You think you're going to be sick...
+
+food-system-force-feed-organ-user = You try to feed {THE($target)} the {THE($food)}...
+food-system-force-feed-organ-victim = {CAPITALIZE(THE($user))} is trying to feed you {THE($food)}!
+
+food-system-force-feed-organ-success-user = You forced {THE($target)} to eat {THE($food)}.
+food-system-force-feed-organ-success-victim = {CAPITALIZE(THE($user))} forced you to eat {THE($food)}!

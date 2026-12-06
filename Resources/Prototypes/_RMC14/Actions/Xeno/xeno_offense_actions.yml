@@ -157,6 +157,12 @@
       state: tail_attack_acid
 
 - type: entity
+  parent: ActionXenoTailStabCorrosive
+  id: ActionXenoTailStabDespoiler
+  name: Finishing Tail Stab
+  description: Strikes the targeted enemy or barricade. The cooldown is faster if you miss. You deal extra armor-piercing damage to targets covered in acid. The stronger the acid the more damage and armor-piercing.
+
+- type: entity
   parent: CMGuidebookActionXenoBase
   id: RMCGuidebookActionXenoTailStabSentinel
   categories: [ HideSpawnMenu ]
@@ -692,7 +698,7 @@
     priorityWhitelist:
       components:
       - Xeno
-      - Marine   
+      - Marine
   - type: WorldTargetAction
     event: !type:XenoBoneChipsActionEvent
   - type: ActionTargetHiveAlly
@@ -883,7 +889,7 @@
       state: ready_charge
     useDelay: 14
   - type: TargetAction
-    range: 7
+    range: 15
     checkCanAccess: false
   - type: WorldTargetAction
     event: !type:XenoChargeActionEvent
@@ -1845,3 +1851,51 @@
       scatter: 60
       windupReductionPerStack: 0.1
       plasmaCost: 55
+
+- type: entity
+  parent: ActionXenoBase
+  id: RMCActionXenoDespoilerAcidBarrage
+  name: Acid Barrage (100)
+  description: Activate and hold to charge up spit, then release to fire in the direction aimed. The longer you hold, the more projectiles spat. Being empowered adds even more projectiles to the volley. You can move while charging. [color=red]This cannot hit anyone within a 3.5 tile range![/color]
+  components:
+  - type: Action
+    icon:
+      sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_ability_icons.rsi
+      state: acid_barrage
+  - type: InstantAction
+    event: !type:XenoDespoilerAcidBarrageActionEvent
+  - type: XenoActionPlasma
+    cost: 100
+
+- type: entity
+  parent: ActionXenoLeap
+  id: RMCActionXenoDespoilerCausticEmbrace
+  name: Caustic Embrace (100)
+  description: Leap toward a destination with an acid splash when unempowered. Empowered instead lets you strike a chosen target up to 5 tiles away for high damage and covering them in strong, armor-weakening acid.
+  components:
+  - type: Action
+    icon:
+      sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_ability_icons.rsi
+      state: caustic_embrace
+    useDelay: 12
+  - type: TargetAction
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:XenoLeapActionEvent
+
+- type: entity
+  parent: ActionXenoBase
+  id: RMCActionXenoDespoilerOozingWounds
+  name: Oozing Wounds (100)
+  description: Creates a ring of acid spray around you, that has a chance of leaving behind lingering acid. The radius grows under when you're under 70% health, and even more under 30%. The empowered version stuns and covers foes in acid.
+  components:
+  - type: Action
+    icon:
+      sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_ability_icons.rsi
+      state: oozing_wounds
+    useDelay: 25
+  - type: InstantAction
+    event: !type:XenoDespoilerOozingWoundsActionEvent
+  - type: XenoActionPlasma
+    cost: 100
+

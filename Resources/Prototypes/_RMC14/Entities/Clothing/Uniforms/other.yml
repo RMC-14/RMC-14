@@ -286,7 +286,7 @@
   parent: RMCMarineUniformBase
   id: RMCJumpsuitRedShorts
   name: red athletic shorts
-  description: 95% Polyester, 5% Spandex! 
+  description: 95% Polyester, 5% Spandex!
   suffix: athletic
   components:
   - type: Sprite
@@ -677,3 +677,145 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/frontier.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/frontier.rsi
+
+# Contractor
+- type: entity
+  parent: RMCArmoredUniformBase
+  id: RMCJumpsuitContractor
+  name: AEGIS operations uniform
+  description: Standard-issue uniform for AEGIS operators in the field. They have shards of light Kevlar to help protect against stabbing weapons and bullets.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/contractor.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/contractor.rsi
+
+- type: entity
+  parent: RMCJumpsuitContractor
+  id: RMCJumpsuitContractorWebbingGrenade
+  suffix: Webbing, Grenades
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorGrenade
+
+- type: entity
+  parent: RMCJumpsuitContractor
+  id: RMCJumpsuitContractorEngineer
+  suffix: Webbing, Engineer
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCToolWebbingFilled
+
+- type: entity
+  parent: RMCJumpsuitContractor
+  id: RMCJumpsuitContractorMedic
+  suffix: Webbing, Medic
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingSurgicalGreen
+
+- type: entity
+  parent: RMCJumpsuitContractor
+  id: RMCJumpsuitContractorMAR50
+  suffix: Webbing, Machinegunner, MAR50
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorMAR50
+
+- type: entity
+  parent: RMCJumpsuitContractor
+  id: RMCJumpsuitContractorHAR
+  suffix: Webbing, Machinegunner, HAR
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorHAR
+
+- type: entity
+  parent: RMCJumpsuitContractor
+  id: RMCJumpsuitContractorMAR40
+  suffix: Webbing, MAR40
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorMAR40
+
+- type: entity
+  parent: RMCJumpsuitContractor
+  id: RMCJumpsuitContractorL42
+  suffix: Webbing, L42
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorL42AAP
+
+- type: entity
+  parent: RMCJumpsuitContractor
+  id: RMCJumpsuitContractorM54C
+  suffix: Webbing, M54C
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorM54Ext
+
+- type: entity
+  parent: RMCJumpsuitContractor
+  id: RMCJumpsuitContractorCovert
+  name: AEGIS special operations uniform
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/contractor_covert.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/contractor_covert.rsi
+
+- type: entity
+  parent: RMCJumpsuitContractorCovert
+  id: RMCJumpsuitContractorWebbingGrenadeCovert
+  suffix: Webbing, Grenades
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorGrenade
+
+- type: entity
+  parent: RMCJumpsuitContractorCovert
+  id: RMCJumpsuitContractorEngineerCovert
+  suffix: Webbing, Engineer
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCToolWebbingFilled
+
+- type: entity
+  parent: RMCJumpsuitContractorCovert
+  id: RMCJumpsuitContractorMedicCovert
+  suffix: Webbing, Medic
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingSurgicalGreen
+
+- type: entity
+  parent: RMCJumpsuitContractorCovert
+  id: RMCJumpsuitContractorMAR40Covert
+  suffix: Webbing, MAR40
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorMAR40
+
+- type: entity
+  parent: RMCJumpsuitContractorCovert
+  id: RMCJumpsuitContractorL42Covert
+  suffix: Webbing, L42
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorL42AAP
+
+- type: entity
+  parent: RMCJumpsuitContractor
+  id: RMCJumpsuitContractorHARAPCovert
+  suffix: Webbing, Machinegunner, HAR AP
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorHARAP
+
+- type: entity
+  parent: RMCJumpsuitContractorCovert
+  id: RMCJumpsuitContractorM54CCovert
+  suffix: Webbing, M54C
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingContractorM54Ext

@@ -29,3 +29,14 @@
     tags:
     - Pickaxe
   - type: DeleteOnExplosion
+
+- type: entity
+  parent: RMCPickaxe
+  id: RMCPickaxeSilver
+  name: silver pickaxe
+  description: This makes no metallurgical sense.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Melee/silver_pickaxe.rsi
+  - type: Item
+    sprite: _RMC14/Objects/Weapons/Melee/silver_pickaxe.rsi

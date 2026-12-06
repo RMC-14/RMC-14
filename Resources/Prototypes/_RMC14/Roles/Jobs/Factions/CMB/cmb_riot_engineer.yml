@@ -1,0 +1,102 @@
+- type: job
+  parent: CMBureauDeputy
+  id: CMBureauRiotEngineer
+  access: [ CMAccessERT ]
+  name: rmc-job-name-bureau-riot-control-engineer
+  playTimeTracker: RMCJobBureauRiotEngineer
+  startingGear: RMCGearBureauRiotEngineer
+  spawnMenuRoleName: CMB Riot Control Breaching Technician
+  icon: "RMCJobIconCMBRiotInProgressBreachingTechnician"
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - Bureau
+    - type: Language
+      spokenLanguages:
+      - English
+      - Japanese
+      understoodLanguages:
+      - English
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetCMBEngineer
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-bureau-riot-control-breaching-technician
+    - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+        state: engi
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: background_cmb
+
+- type: entity
+  parent: RMCRandomHumanoidBureauDeputy
+  id: RMCRandomHumanoidBureauRiotEngineer
+  name: bureau ghost role riot control engineer
+  suffix: Spawner, Player, Friendly, Riot
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCBureauRiotEngineer
+
+- type: randomHumanoidSettings
+  parent: RMCBureauDeputy
+  id: RMCBureauRiotEngineer
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-bureau-riot-control-engineer
+    job: CMBureauRiotEngineer
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobMilitaryPolice
+      time: 18000 # 5 Hours
+    - !type:RoleTimeRequirement
+      role: CMJobCombatTech
+      time: 18000 # 5 Hours
+
+- type: startingGear
+  id: RMCGearBureauRiotEngineer
+  equipment:
+    head: RMCArmorHelmetM10CMBEngineer
+    eyes: RMCGlassesSecuritySwat
+    ears: RMCHeadsetDistressBureau
+    back: RMCSatchelLightpackWelderBlack
+    gloves: RMCHandsVeteran
+    jumpsuit: RMCSwatCMBUniformEngineer
+    outerClothing: RMCArmorM4RMedium
+    belt: RMCBeltXM51 # TODO RMC14: Cobra cmb belt
+    shoes: RMCBootsPMCFilled
+    id: RMCIDCardCMBDeputy
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchMagazineLargeCR16
+    suitstorage: RMCWeaponRifleCR16A5
+  storage:
+    belt:
+    - RMCShellShotgunBreaching
+    - RMCShellShotgunBreaching
+    - RMCShellShotgunBreaching
+    - RMCShellShotgunBreaching
+    - RMCShellShotgunBreaching
+    - RMCShellShotgunBreaching
+    - RMCShellShotgunBreaching
+    - RMCWeaponShotgunXM51CMB
+    outerClothing:
+    - RMCMagazineRifleCR16Ext
+    - RMCMagazineRifleCR16Ext
+    - CMMRE
+    back: # TODO RMC14: tactical toolkit. they also get a radio here for some reason but why even??
+    - CMGrenadeFragOld
+    - CMSheetMetal50
+    - RMCZipties
+    - RMCZipties
+    - CMSheetPlasteel50
+    - CMStunbaton
+
+- type: playTimeTracker
+  id: RMCJobBureauRiotEngineer

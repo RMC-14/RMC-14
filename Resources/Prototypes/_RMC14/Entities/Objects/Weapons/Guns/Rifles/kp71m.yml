@@ -1,0 +1,116 @@
+﻿- type: entity
+  parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
+  name: KP-71M Uragan-1 assault carbine
+  id: RMCWeaponRifleKP71M
+  description: The Uragan-1 is a modernised variant of the KP-71K carbine. While it retains many of its' original parts, a large number of improvements have been made, such as revised furniture and an updated cycling mechanism, alongside provisions for the mounting of modern optical equipment, such as smart scopes. Due to the comparatively expensive cost of the modernisation package and the presence of less standardized components in the design, it has mostly been relegated for use in elite units within the Armed Forces. This specific rifle seems to have been modified heavily to suit the needs of its' user.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/type73.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/type73.rsi
+  - type: ContainerContainer
+    containers:
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+  - type: Gun
+    shotsPerBurst: 4
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    soundGunshot:
+      collection: RMCKP71Shoot
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    - FullAuto
+    recoilWielded: 0.1
+    recoilUnwielded: 2
+    scatterWielded: 6
+    scatterUnwielded: 14
+    baseFireRate: 4
+    burstScatterMult: 1
+    modifiers:
+      Burst:
+        fireDelay: 0.0666
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.35
+    accuracyMultiplierUnwielded: 0.80
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazineRifleKP71
+          - RMCMagazineRifleKP71AP
+          - RMCMagazineRifleKP71HEAP
+          - RMCMagazineRifleKP71Rubber
+  - type: GunDamageModifier
+    multiplier: 1
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        locked: true
+        startingAttachable: RMCAttachmentSuppressor
+        whitelist:
+          tags:
+          - RMCAttachmentSuppressor
+      rmc-aslot-rail:
+        locked: true
+        startingAttachable: RMCAttachmentS42xTelescopicMiniscope
+        whitelist:
+          tags:
+          - RMCAttachmentS42xTelescopicMiniscope #it needs the ability to hide the exsisting sprite of a attachment while keeping the functionality
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentLaserSight
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentUnderbarrelExtinguisher
+          - RMCAttachmentMiniFlamethrower
+          - RMCAttachmentBurstFireAssembly
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-barrel: 0.8125, 0.0625
+      rmc-aslot-rail: 0.0625, 0.275
+      rmc-aslot-underbarrel: 0.375, -0.1875
+  - type: ItemCamouflage
+    camouflageVariations: { }
+  - type: Tag
+    tags:
+    - RMCWeaponRifleKP71M
+
+- type: entity
+  parent: RMCWeaponRifleKP71M
+  id: RMCWeaponRifleKP71MFilled
+  suffix: Filled
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazineRifleKP71
+          - RMCMagazineRifleKP71AP
+          - RMCMagazineRifleKP71HEAP
+          - RMCMagazineRifleKP71Rubber
+        startingItem: RMCMagazineRifleKP71AP
+
+- type: Tag
+  id: RMCWeaponRifleKP71M

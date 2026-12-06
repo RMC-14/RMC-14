@@ -55,7 +55,7 @@ public sealed partial class Neurotoxic : RMCChemicalEffect
 
         if (ProbHundred(10))
         {
-            var chat = System<SharedCMChatSystem>(args);
+            var chat = System<SharedRMCChatSystem>(args);
             chat.Emote(args.TargetEntity, "drools");
         }
     }

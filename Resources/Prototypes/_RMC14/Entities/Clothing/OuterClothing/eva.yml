@@ -68,7 +68,7 @@
     autoRot: true
     netsync: false
     color: "#FFFFFF"
-    mask: /Textures/_RMC14/Effects/LightMasks/wide_ellipsis.png
+    lightMask: RMCWideEllipse
   - type: RemoveComponents
     components:
     - type: Storage
