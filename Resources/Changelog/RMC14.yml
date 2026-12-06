@@ -1,12 +1,4 @@
 ﻿Entries:
-- author: Thereisabear
-  changes:
-  - message: Fixed unanchored barricades stacking on top of anchored barricades when
-      upgraded.
-    type: Fix
-  id: 3545
-  time: '2026-07-31T19:57:13.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10489
 - author: wheelwrightt
   changes:
   - message: Converted fishing sounds to mono.
@@ -4444,5 +4436,13 @@
   id: 4044
   time: '2026-12-06T01:00:54.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11499
+- author: DrSmugleaf
+  changes:
+  - message: Made the MS-11 smart refill tank reagent fill sprite wider, so that it's
+      easier to see what's inside them without squinting really hard.
+    type: Tweak
+  id: 4045
+  time: '2026-12-06T01:03:13.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11495
 Name: RMC14
 Order: -1
