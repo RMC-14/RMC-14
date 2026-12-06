@@ -136,6 +136,9 @@ public sealed partial class XenoSpitSystem : EntitySystem
 
     public void ApplyAcid(EntityUid ent, XenoAcidTypeComponent acid)
     {
+        if (_mobState.IsDead(ent))
+            return;
+
         var acidComp = EnsureComp<UserAcidedComponent>(ent);
         UpdateAcid((ent, acidComp), acid);
     }
@@ -159,8 +162,8 @@ public sealed partial class XenoSpitSystem : EntitySystem
         else
             ProlongAcid((acided, acided.Comp), newAcid.DurationAdd);
 
-        UpdateAppearance(acided);
         Dirty(acided);
+        UpdateAppearance(acided);
 
         _alerts.ShowAlert(acided, FireAlert);
     }
@@ -187,9 +190,6 @@ public sealed partial class XenoSpitSystem : EntitySystem
 
         //Acid stuff
         UpdateAcid((acided, acided.Comp), acidType);
-
-        Dirty(acided);
-        UpdateAppearance((acided, acided.Comp));
         return true;
     }
 
