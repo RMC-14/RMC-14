@@ -213,6 +213,19 @@ namespace Content.Client.Chat.UI
 
     public sealed class TextSpeechBubble : SpeechBubble
     {
+        // RMC14
+        private static readonly Type[] AllowedTags =
+        [
+            typeof(BoldItalicTag),
+            typeof(BoldTag),
+            typeof(BulletTag),
+            typeof(ColorTag),
+            typeof(HeadingTag),
+            typeof(ItalicTag),
+            typeof(TextLinkTag),
+        ];
+        // END RMC14
+
         public TextSpeechBubble(ChatMessage message, EntityUid senderEntity, string speechStyleClass, Color? fontColor = null)
             : base(message, senderEntity, speechStyleClass, fontColor)
         {
@@ -225,8 +238,9 @@ namespace Content.Client.Chat.UI
                 MaxWidth = SpeechMaxWidth,
             };
 
-            label.SetMessage(FormatSpeech(message.WrappedMessage, fontColor));
-
+            // RMC14
+            label.SetMessage(FormatSpeech(message.WrappedMessage, fontColor), AllowedTags);
+            // END RMC14
             var panel = new PanelContainer
             {
                 StyleClasses = { "speechBox", speechStyleClass },
