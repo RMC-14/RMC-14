@@ -56,10 +56,10 @@
       preset: RMCSurvivorPresetRiotInProgressCMBTL
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/military_police.rsi
         state: cmp
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
     - type: JobPrefix
       prefix: rmc-job-prefix-survivor-riot-TL
@@ -107,8 +107,8 @@
     - [ RMCPouchShotgunFilledPolicing, RMCWeaponShotgunM12 ]
     - [ RMCPouchShotgunFilledPolicing, RMCWeaponShotgunM12 ]
     - [ RMCPouchShotgunFilledPolicing, RMCWeaponShotgunM12 ]
-    - [ RMCPouchMagazineFilledM16, RMCWeaponRifleM16A5, RMCExplosiveBreachingCharge ]
-    - [ RMCPouchMagazineFilledM16, RMCWeaponRifleM16A5, RMCExplosiveBreachingCharge ]
+    - [ RMCPouchMagazineFilledCR16, RMCWeaponRifleCR16A5, RMCExplosiveBreachingCharge ]
+    - [ RMCPouchMagazineFilledCR16, RMCWeaponRifleCR16A5, RMCExplosiveBreachingCharge ]
     - [ RMCPouchMagazineFilledPCAC5, RMCWeaponSMGPCAC5A5, RMCMotionDetectorCompact ]
     - [ RMCPouchMagazineFilledPCAC5, RMCWeaponSMGPCAC5A5, RMCMotionDetectorCompact ]
     primaryWeaponChance: 1

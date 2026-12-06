@@ -12,10 +12,10 @@ public static class AegisSharedAnnouncement
     public static void AnnounceToBoth(IEntitySystemManager sysMan, string message)
     {
         var marineAnnounce = sysMan.GetEntitySystem<SharedMarineAnnounceSystem>();
-        marineAnnounce.AnnounceHighCommand(Loc.GetString("rmc-aegis-announcement-marine"));
+        marineAnnounce.AnnounceHighCommand(Loc.GetString("rmc-aegis-event-announcement-marines"));
 
         var xenoAnnounce = sysMan.GetEntitySystem<SharedXenoAnnounceSystem>();
-        xenoAnnounce.AnnounceAll(default, $"\n{Loc.GetString("rmc-aegis-announcement-xeno")}\n\n", null);
+        xenoAnnounce.AnnounceAll(default, Loc.GetString("rmc-aegis-event-announcement-xenos"), null);
     }
 }
 

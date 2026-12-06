@@ -17,6 +17,7 @@ rmc-ui-humanoid = Humanoid
 rmc-ui-tier = Tier {$tier}
 
 rmc-ui-admin = RMC Admin UI
+rmc-ui-ert-requests = ERT Requests
 rmc-ui-rejuvenate-nearby-marines = Rejuvenate all nearby marines
 rmc-ui-chat-bans = Chat Bans
 rmc-ui-delay-round-end = Delay round end
@@ -35,3 +36,4 @@ rmc-admin-ui-xeno-tier = Tier {$tier}: {$amount} xenos
 rmc-admin-ui-tacmap-round = Round {$round} by {$actor}
 rmc-admin-ui-tacmap-selected-none = Selected: None
 rmc-admin-ui-tacmap-selected = Selected: Round {$round} by {$actor}
+rmc-admin-ui-tacmap-selected-missing = Selected: Round {$round} by {$actor} (map no longer exists)

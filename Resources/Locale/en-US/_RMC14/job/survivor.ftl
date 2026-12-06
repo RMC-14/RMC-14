@@ -164,7 +164,7 @@ rmc-job-greeting-varadero = It's been days since the military's retreat from the
 
 rmc-job-prefix-survivor-varadero-rifleman = UNMC RFN
 
-rmc-job-name-survivor-commander-new-varadero = Base Commander
+rmc-job-name-survivor-commander-new-varadero = Commander
 rmc-job-prefix-survivor-varadero-commander = UNMC CDR
 
 rmc-job-name-survivor-varadero-synth = Support Synthetic
@@ -172,8 +172,8 @@ rmc-job-prefix-survivor-varadero-synth = UNMC SYN
 
 rmc-job-name-surivor-beach-bum = Beach Bum
 
-rmc-job-name-survivor-varadero-chaplain = Base Chaplain
-rmc-job-prefix-survivor-varadero-chaplain = UNMC CHAP
+rmc-job-name-survivor-varadero-radio-operator = Radio Operator
+rmc-job-prefix-survivor-varadero-radio-operator = UNMC RO
 
 rmc-job-name-survivor-varadero-un-asst-rep = UN Assistant Representative
 rmc-job-prefix-survivor-varadero-un-asst-rep = UN AST REP
@@ -289,7 +289,7 @@ rmc-job-prefix-fire-protection-specialist = FPPB
 
 rmc-job-name-survivor-soro-miner = Jùtóu Combine - Shakhtyor
 
-rmc-job-name-survivor-halcyon-dynamics-liaison = Halcyon Dynamics - Corporate Liaison
+rmc-job-name-survivor-halcyon-liaison = Halcyon - Corporate Liaison
 
 # Sorokyne SPP special forces insert survs
 
@@ -328,6 +328,8 @@ rmc-job-name-spetsnaz-synth = Spetsnaz SRU Synthetic
 rmc-job-prefix-soro-spetsnaz-synth = B/SRU SYN
 
 # Trijent survs
+
+rmc-job-name-survivor-trijent-roughneck = Roughneck
 
 rmc-job-name-survivor-trijent-chaplain = Trijent Dam Chaplain
 
@@ -373,6 +375,9 @@ rmc-job-prefix-trijent-spetsnaz-spec = D/SRU SPEC
 rmc-job-prefix-trijent-spetsnaz-operator = D/SRU OPR
 
 rmc-job-prefix-trijent-spetsnaz-synth = D/SRU SYN
+
+rmc-job-name-trijent-spetsnaz-commander = Spetsnaz Commander
+rmc-job-prefix-trijent-spetsnaz-commander = D/SRU CDR
 
 # Fiorina Science Annex Survs
 
@@ -599,6 +604,8 @@ rmc-job-greeting-shivas-panic-room-engineer = You are an Engineer on the Colony!
   You are an Engineer working on 'Ifrit' for Weston-Yamada. This whole outbreak has been a giant mess, you and all other Company personnel ran to the Operations Panic Room, until you heard shooting outside and closed the shutters. You are running low on food, water and ammunition for the weapons. You remember that the xenonids seem to be able to see in the dark, as you saw one grab a co-worker trying to fix the generators after the power went out. In their attempts at trying to breach in, the so called 'xenonids' have tried attacking the shutters, but to no avail. They will soon try again. You must survive and find a way to contact Weston-Yamada.
 
   You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
+
+rmc-job-name-survivor-corpse-colonial-division-manager = Colonial Division Manager
 
 # Tyrargo Rift survs
 

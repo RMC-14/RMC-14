@@ -3,7 +3,7 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._RMC14.Medical.BodyScanner;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(SharedBodyScannerSystem))]
+[Access(typeof(BodyScannerSystem))]
 public sealed partial class InsideBodyScannerComponent : Component
 {
     [DataField, AutoNetworkedField]

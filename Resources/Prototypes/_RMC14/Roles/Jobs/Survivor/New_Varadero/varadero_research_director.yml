@@ -7,10 +7,15 @@
   greeting: rmc-job-greeting-varadero
   spawnMenuRoleName: New Varadero Research Director (NV Survivor)
   ranks:
+    RMCRankCivilianRegentsProfessor:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorScientist
+      time: 252000 # 70 hours
     RMCRankCivilianProfessor: []
   hasIcon: false
   accessGroups:
   - Colony
+  - ColonistCorporate
   special:
   - !type:AddComponentSpecial
     components:
@@ -27,10 +32,10 @@
       - WeYa
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/goon.rsi
         state: goon_sci_lead
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_pmc
     - type: JobPrefix
       prefix: rmc-job-prefix-survivor-new-varadero-rd

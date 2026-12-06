@@ -25,23 +25,30 @@
     - type: InnateCommandSpeech
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
+    - type: Language
+      spokenLanguages:
+      - Spanish
+      - English
+      understoodLanguages:
+      - Spanish
+      - English
+      currentLanguage: English
+      defaultLanguage: English
     - type: NpcFactionMember
       factions:
       - UNMC
       - Civilian
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/command.rsi
         state: xo
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_unmc
     - type: JobPrefix
       prefix: rmc-job-prefix-survivor-varadero-commander
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
   hidden: true
   useLoadoutOfJob: RMCSurvivorCommandingOfficer # for inheritance
 
@@ -54,8 +61,8 @@
     outerClothing: CMCoatCOFormalWhite
     shoes: CMBootsUrbanFilled
     back: CMSatchelLiaisonSecure
-    belt: RMCMatebaBeltForeconFilled # TODO RMC14: M1911 CO Variant (PR #9863). Mateba for now since both guns are about equal in power
-    id: CMIDCardGold
+    belt: RMCBeltHolsterPistol
+    id: RMCIDCardGoldNVCommander
     pocket1: RMCPouchSurvivalFill
     pocket2: RMCPouchGeneralLarge
   storage:
@@ -64,6 +71,11 @@
     - CMPenFountain
     back:
     - CMSheetMetal20
+    belt:
+    - CMMagazinePistolM1911
+    - CMMagazinePistolM1911
+    - CMMagazinePistolM1911
+    - RMCWeaponPistolM1911C
 
 - type: entity
   parent: CMSpawnPointJobBase

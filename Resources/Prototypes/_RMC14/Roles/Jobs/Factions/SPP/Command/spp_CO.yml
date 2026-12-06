@@ -72,7 +72,7 @@
     outerClothing: RMCCoatSPPSeniorFilled
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponRifleType71
+    suitstorage: RMCWeaponRifleKP71
     id: RMCIDSPPCard
     belt: RMCBeltHolsterPistolSPPT73
     back: RMCSatchelSPP
@@ -80,10 +80,11 @@
     pocket2: RMCPouchGeneralLargeFilledSPPCommand
   storage:
     back:
+    - RMCTabletSPP
     - RMCMegaphone
     - RMCMotionDetector
     - CMFireExtinguisher
-    - CMMRE
+    - RMCMRESPP
 
 - type: playTimeTracker
   id: CMJobSPPCO

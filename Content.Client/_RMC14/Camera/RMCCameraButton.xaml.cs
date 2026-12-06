@@ -7,6 +7,8 @@ namespace Content.Client._RMC14.Camera;
 [GenerateTypedNameReferences]
 public sealed partial class RMCCameraButton : Button
 {
+    public NetEntity Camera;
+
     public RMCCameraButton()
     {
         RobustXamlLoader.Load(this);

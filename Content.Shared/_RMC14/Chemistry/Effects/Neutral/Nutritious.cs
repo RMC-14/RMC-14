@@ -9,21 +9,23 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Nutritious : RMCChemicalEffect
 {
+    public override string Abbreviation => "NTR";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        var updatedFactor = NutrimentFactor + Potency;
+        var updatedFactor = NutrimentFactor + Level;
         return Loc.GetString("rmc-reagent-effect-guidebook-nutritious",
-            ("nutrients", (updatedFactor * ActualPotency).ToString()));
+            ("nutrients", (updatedFactor * Potency).ToString()));
     }
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var mobState = args.EntityManager.System<MobStateSystem>();
+        var mobState = System<MobStateSystem>(args);
         if (mobState.IsDead(args.TargetEntity))
             return;
 
-        var hungerSys = args.EntityManager.System<HungerSystem>();
-        var updatedFactor = NutrimentFactor + Potency;
-        hungerSys.ModifyHunger(args.TargetEntity, updatedFactor * ActualPotency); // Half because chemicals tick every second
+        var hunger = System<HungerSystem>(args);
+        var updatedFactor = NutrimentFactor + Level;
+        hunger.ModifyHunger(args.TargetEntity, updatedFactor * Potency); // Half because chemicals tick every second
     }
 }

@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids.Announce;
+using Content.Shared._RMC14.Xenonids.Banish;
 using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.JoinXeno;
@@ -43,39 +44,39 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Xenonids.Evolution;
 
-public sealed class XenoEvolutionSystem : EntitySystem
+public sealed partial class XenoEvolutionSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _action = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly ClimbSystem _climb = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly FollowerSystem _follower = default!;
-    [Dependency] private readonly SharedGameTicker _gameTicker = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedJitteringSystem _jitter = default!;
-    [Dependency] private readonly IMapManager _map = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedXenoAnnounceSystem _xenoAnnounce = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _xenoHive = default!;
-    [Dependency] private readonly SharedXenoWeedsSystem _xenoWeeds = default!;
+    [Dependency] private SharedActionsSystem _action = default!;
+    [Dependency] private ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private ClimbSystem _climb = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private FollowerSystem _follower = default!;
+    [Dependency] private SharedGameTicker _gameTicker = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
+    [Dependency] private SharedXenoHiveSystem _xenoHive = default!;
+    [Dependency] private SharedXenoWeedsSystem _xenoWeeds = default!;
 
     private TimeSpan _evolutionPointsRequireOvipositorAfter;
     private TimeSpan _evolutionAccumulatePointsBefore;
     private TimeSpan _evolveSameCasteCooldown;
     private TimeSpan _earlyEvoBoostBefore;
+    private TimeSpan _queenRequirementGracePeriod;
     private const string RaffleGraceHealth = "rmc-xeno-evolution-raffle-grace-health";
 
     private readonly TimeSpan _raffleGracePeriod = TimeSpan.FromSeconds(30);
@@ -131,6 +132,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
         Subs.CVar(_config, RMCCVars.RMCEvolutionPointsAccumulateBeforeMinutes, v => _evolutionAccumulatePointsBefore = TimeSpan.FromMinutes(v), true);
         Subs.CVar(_config, RMCCVars.RMCXenoEvolveSameCasteCooldownSeconds, v => _evolveSameCasteCooldown = TimeSpan.FromSeconds(v), true);
         Subs.CVar(_config, RMCCVars.RMCXenoEarlyEvoPointBoostBeforeMinutes, v => _earlyEvoBoostBefore = TimeSpan.FromMinutes(v), true);
+        Subs.CVar(_config, RMCCVars.RMCXenoQueenRequirementGracePeriodMinutes, v => _queenRequirementGracePeriod = TimeSpan.FromMinutes(v), true);
     }
 
     private void OnXenoOpenDevolveAction(Entity<XenoDevolveComponent> xeno, ref XenoOpenDevolveActionEvent args)
@@ -244,6 +246,9 @@ public sealed class XenoEvolutionSystem : EntitySystem
             Log.Warning($"{ToPrettyString(actor)} sent an invalid strain choice: {args.Choice}.");
             return;
         }
+
+        if (!BanishedCheckPopup(xeno, false))
+            return;
 
         if (!ContainedCheckPopup(xeno))
             return;
@@ -410,8 +415,27 @@ public sealed class XenoEvolutionSystem : EntitySystem
         return false;
     }
 
+    private bool BanishedCheckPopup(EntityUid xeno, bool predicted = true, bool doPopup = true)
+    {
+        if (!HasComp<XenoBanishComponent>(xeno))
+            return true;
+
+        if (!doPopup)
+            return false;
+
+        if (predicted)
+            _popup.PopupClient(Loc.GetString("rmc-xeno-evolution-failed-banished"), xeno, xeno, PopupType.MediumCaution);
+        else
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-failed-banished"), xeno, xeno, PopupType.MediumCaution);
+
+        return false;
+    }
+
     private bool CanEvolvePopup(Entity<XenoEvolutionComponent> xeno, EntProtoId newXeno, bool doPopup = true, bool ignoreEvolvesTo = false, List<XenoTierReservation>? reserved = null, bool ignoreFixable = false)
     {
+        if (!BanishedCheckPopup(xeno, false, doPopup))
+            return false;
+
         var isEarlyEvo = xeno.Comp.EarlyEvolvesTo.Contains(newXeno);
         if (!ignoreEvolvesTo &&
             !xeno.Comp.EvolvesTo.Contains(newXeno) && !xeno.Comp.EvolvesToWithoutPoints.Contains(newXeno) && !isEarlyEvo)
@@ -437,15 +461,47 @@ public sealed class XenoEvolutionSystem : EntitySystem
         if (!ignoreFixable && !ContainedCheckPopup(xeno, doPopup))
             return false;
 
-        if (prototype.HasComponent<XenoEvolutionGranterComponent>(_compFactory) && HiveHasLivingQueen(xeno.Owner))
+        if (prototype.HasComponent<XenoEvolutionGranterComponent>(_compFactory))
         {
-            if (doPopup)
-                _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-failed-queen-exists"), xeno, xeno, PopupType.MediumCaution);
-            return false;
+            if (HiveHasLivingQueen(xeno.Owner))
+            {
+                if (doPopup)
+                    _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-failed-queen-exists"), xeno, xeno, PopupType.MediumCaution);
+                return false;
+            }
+
+            var queenEvolvableAt = _xenoHive.GetHive(xeno.Owner) is { } hive
+                ? hive.Comp.NewQueenAt ?? _gameTicker.RoundStartTimeSpan
+                : _gameTicker.RoundStartTimeSpan;
+
+            var graceLeft = queenEvolvableAt + _queenRequirementGracePeriod - _timing.CurTime;
+            if (graceLeft > TimeSpan.Zero)
+            {
+                var allowedEv = new XenoEvolveQueenAllowedEvent(xeno.Owner);
+                RaiseLocalEvent(ref allowedEv);
+                if (!allowedEv.Allowed)
+                {
+                    if (doPopup)
+                    {
+                        var msg = Loc.GetString("rmc-xeno-evolution-failed-queen-requirement-minutes",
+                            ("minutes", graceLeft.Minutes),
+                            ("seconds", graceLeft.Seconds));
+                        if (graceLeft.Minutes == 0)
+                        {
+                            msg = Loc.GetString("rmc-xeno-evolution-failed-queen-requirement-seconds",
+                                ("seconds", graceLeft.Seconds));
+                        }
+
+                        _popup.PopupEntity(msg, xeno, xeno, PopupType.MediumCaution);
+                    }
+
+                    return false;
+                }
+            }
         }
 
         // TODO RMC14 revive jelly when added should not bring back dead queens
-        if (prototype.TryGetComponent(out XenoEvolutionCappedComponent? capped, _compFactory) &&
+        if (prototype.TryComp(out XenoEvolutionCappedComponent? capped, _compFactory) &&
             HasLiving<XenoEvolutionCappedComponent>(capped.Max, e => e.Comp.Id == capped.Id))
         {
             if (doPopup)
@@ -472,7 +528,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
 
         if (!ignoreFixable && TryComp<RestrictEvolveOffWeedsComponent>(xeno.Owner, out var comp))
         {
-            var coordinates = _transform.GetMoverCoordinates(xeno).SnapToGrid(EntityManager, _map);
+            var coordinates = _transform.GetMoverCoordinates(xeno).SnapToGrid(EntityManager);
             if (_transform.GetGrid(coordinates) is not { } gridUid ||
                 !TryComp(gridUid, out MapGridComponent? grid))
             {
@@ -491,7 +547,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
             }
         }
 
-        prototype.TryGetComponent(out XenoComponent? newXenoComp, _compFactory);
+        prototype.TryComp(out XenoComponent? newXenoComp, _compFactory);
         if (newXenoComp != null &&
             newXenoComp.UnlockAt > _gameTicker.RoundDuration())
         {
@@ -618,11 +674,8 @@ public sealed class XenoEvolutionSystem : EntitySystem
 
     private void OnRaffleCandidateMobStateChanged(Entity<XenoRaffleCandidateComponent> ent, ref MobStateChangedEvent args)
     {
-        if (_net.IsClient || args.NewMobState == MobState.Alive)
+        if (_net.IsClient || args.NewMobState != MobState.Dead)
             return;
-
-        if (args.NewMobState == MobState.Critical)
-            _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-raffle-left-crit"), ent, ent, PopupType.MediumCaution);
 
         LeaveRaffle(ent.Owner);
     }
@@ -638,7 +691,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
     private bool TryEnterRaffle(Entity<XenoEvolutionComponent> xeno, EntProtoId target)
     {
         if (!_prototypes.TryIndex(target, out var proto) ||
-            !proto.TryGetComponent(out XenoComponent? targetXeno, _compFactory))
+            !proto.TryComp(out XenoComponent? targetXeno, _compFactory))
         {
             return false;
         }
@@ -716,7 +769,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
     private bool ShouldRaffle(Entity<XenoEvolutionComponent> xeno, EntProtoId target)
     {
         if (!_prototypes.TryIndex(target, out var proto) ||
-            !proto.TryGetComponent(out XenoComponent? targetXeno, _compFactory) ||
+            !proto.TryComp(out XenoComponent? targetXeno, _compFactory) ||
             _xenoHive.GetHive(xeno.Owner) is not { } hive)
         {
             return false;
@@ -792,7 +845,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
                 continue;
 
             if (_prototypes.TryIndex(current, out var proto) &&
-                proto.TryGetComponent(out XenoEvolutionComponent? evolution, _compFactory))
+                proto.TryComp(out XenoEvolutionComponent? evolution, _compFactory))
             {
                 Enqueue(evolution);
             }
@@ -809,18 +862,18 @@ public sealed class XenoEvolutionSystem : EntitySystem
         var current = target;
         while (visited.Add(current.Id) &&
                _prototypes.TryIndex(current, out var proto) &&
-               proto.TryGetComponent(out XenoDevolveComponent? devolve, _compFactory) &&
+               proto.TryComp(out XenoDevolveComponent? devolve, _compFactory) &&
                devolve.DevolvesTo.Length > 0)
         {
             var next = devolve.DevolvesTo[0];
             if (!_prototypes.TryIndex(next, out var nextProto) ||
-                !nextProto.TryGetComponent(out XenoComponent? nextXeno, _compFactory) ||
+                !nextProto.TryComp(out XenoComponent? nextXeno, _compFactory) ||
                 nextXeno.Tier <= currentTier)
             {
                 break;
             }
 
-            if (nextProto.TryGetComponent(out XenoEvolutionComponent? nextEvo, _compFactory))
+            if (nextProto.TryComp(out XenoEvolutionComponent? nextEvo, _compFactory))
                 cost += nextEvo.Max;
 
             current = next;
@@ -1018,6 +1071,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
         _jitter.DoJitter(cand.Owner, evo.Comp.EvolutionDelay, true, 80, 8, true);
         _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-start-others", ("xeno", cand.Owner)), cand.Owner, Filter.PvsExcept(cand.Owner), true, PopupType.Medium);
         _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-start-self"), cand.Owner, cand.Owner, PopupType.Medium);
+        _audio.PlayGlobal(evo.Comp.RaffleWonSound, cand.Owner);
         return true;
     }
 
@@ -1060,7 +1114,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
 
         if (TryComp<RestrictEvolveOffWeedsComponent>(xeno.Owner, out var restrict))
         {
-            var coordinates = _transform.GetMoverCoordinates(xeno.Owner).SnapToGrid(EntityManager, _map);
+            var coordinates = _transform.GetMoverCoordinates(xeno.Owner).SnapToGrid(EntityManager);
             if (_transform.GetGrid(coordinates) is not { } gridUid ||
                 !TryComp(gridUid, out MapGridComponent? grid))
             {
@@ -1256,7 +1310,7 @@ public sealed class XenoEvolutionSystem : EntitySystem
     private EntityUid TransferXeno(EntityUid xeno, EntProtoId proto)
     {
         var coordinates = _transform.GetMoverCoordinates(xeno);
-        var newXeno = Spawn(proto, coordinates);
+        var newXeno = SpawnAttachedTo(proto, coordinates);
         _xenoHive.SetSameHive(xeno, newXeno);
 
         RemComp<CanBeLarvaQueuedComponent>(xeno);
@@ -1317,6 +1371,9 @@ public sealed class XenoEvolutionSystem : EntitySystem
 
     private void TryDevolve(Entity<XenoDevolveComponent> xeno, EntProtoId to, bool damagedCheck = true)
     {
+        if (!BanishedCheckPopup(xeno))
+            return;
+
         if (damagedCheck && !DamagedCheckPopup(xeno))
             return;
 
