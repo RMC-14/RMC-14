@@ -146,12 +146,6 @@ public abstract partial class SharedRMCChatSystem : EntitySystem
             return false;
         }
 
-        if (_rmcGhost.ShouldMutePostDeathChat(player, channel))
-        {
-            message = Loc.GetString("rmc-ghost-post-death-chat-send-blocked");
-            return false;
-        }
-
         return true;
     }
 }

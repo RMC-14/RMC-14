@@ -118,9 +118,7 @@ public sealed partial class HealthScannerSystem : EntitySystem
 
         _audio.PlayPredicted(scanner.Comp.Sound, scanner, args.User);
         _ui.OpenUi(scanner.Owner, HealthScannerUIKey.Key, args.User);
-
-        if (_timing.IsFirstTimePredicted)
-            UpdateUI(scanner);
+        UpdateUI(scanner);
     }
 
     /// <param name="scanner">The Health Scanner</param>
@@ -189,8 +187,14 @@ public sealed partial class HealthScannerSystem : EntitySystem
         if (!_rmcHands.TryGetHolder(scanner, out var user) || !_interact.InRangeAndAccessible(user, scanner.Comp.Target.Value))
             return;
 
-        FixedPoint2 blood = 0;
-        FixedPoint2 maxBlood = 0;
+        var state = GetScanState(target, scanner.Comp.DetailLevel);
+        _ui.SetUiState(scanner.Owner, HealthScannerUIKey.Key, new HealthScannerBuiState(state));
+    }
+
+    public HealthScanState GetScanState(EntityUid target, HealthScanDetailLevel detailLevel)
+    {
+        var blood = FixedPoint2.Zero;
+        var maxBlood = FixedPoint2.Zero;
         if (_rmcBloodstream.TryGetBloodSolution(target, out var bloodstream))
         {
             blood = bloodstream.Volume;
@@ -207,9 +211,21 @@ public sealed partial class HealthScannerSystem : EntitySystem
         var woundTypes = wound != null ? wound.WoundGroups : new();
         var mobState = TryComp<MobStateComponent>(target, out var mob) ? mob.CurrentState : MobState.Alive;
 
-        var state = new HealthScanState(GetNetEntity(target), mobState, damage, wounds, woundTypes, blood, maxBlood, temperature, pulse, chemicals, bleeding, scanner.Comp.DetailLevel);
-
-        _ui.SetUiState(scanner.Owner, HealthScannerUIKey.Key, new HealthScannerBuiState(state));
+        return new HealthScanState(
+            GetNetEntity(target),
+            mobState,
+            damage,
+            wounds,
+            woundTypes,
+            blood,
+            maxBlood,
+            temperature,
+            pulse,
+            chemicals,
+            bleeding,
+            detailLevel,
+            _net.IsClient // TODO RMC14 predict temperature
+        );
     }
 
     public override void Update(float frameTime)

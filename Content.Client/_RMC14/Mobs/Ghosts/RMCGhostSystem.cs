@@ -1,4 +1,6 @@
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Mobs;
+using Content.Shared.Chat;
 using Content.Shared.Popups;
 using Robust.Client.Player;
 
@@ -8,6 +10,8 @@ namespace Content.Client._RMC14.Mobs.Ghosts
     {
         [Dependency] private IPlayerManager _player = default!;
         [Dependency] private SharedPopupSystem _popup = default!;
+
+        private const ChatChannel PostDeathMutedChannels = ChatChannel.Local | ChatChannel.Whisper | ChatChannel.Radio | ChatChannel.Emotes | ChatChannel.Dead;
 
         public override void Initialize()
         {
@@ -41,6 +45,20 @@ namespace Content.Client._RMC14.Mobs.Ghosts
             Actions.RemoveAction(uid, comp.ToggleXenoHudEntity);
             Actions.RemoveAction(uid, comp.ToggleDeadChatEntity);
             Actions.RemoveAction(uid, comp.FindParasiteEntity);
+        }
+
+        public bool ShouldMutePostDeathChat(ChatChannel channel)
+        {
+            if ((channel & PostDeathMutedChannels) == 0 ||
+                !Config.GetCVar(RMCCVars.RMCPostDeathChatMute) ||
+                _player.LocalEntity is not { } localEntity ||
+                !TryComp(localEntity, out CMGhostComponent? ghost) ||
+                ghost.PostDeathChatMutedUntil is not { } mutedUntil)
+            {
+                return false;
+            }
+
+            return GameTiming.RealTime < mutedUntil;
         }
     }
 }

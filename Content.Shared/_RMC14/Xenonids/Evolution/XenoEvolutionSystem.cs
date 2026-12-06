@@ -674,11 +674,8 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
     private void OnRaffleCandidateMobStateChanged(Entity<XenoRaffleCandidateComponent> ent, ref MobStateChangedEvent args)
     {
-        if (_net.IsClient || args.NewMobState == MobState.Alive)
+        if (_net.IsClient || args.NewMobState != MobState.Dead)
             return;
-
-        if (args.NewMobState == MobState.Critical)
-            _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-raffle-left-crit"), ent, ent, PopupType.MediumCaution);
 
         LeaveRaffle(ent.Owner);
     }

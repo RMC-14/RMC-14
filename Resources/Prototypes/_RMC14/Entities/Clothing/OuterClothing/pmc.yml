@@ -158,6 +158,9 @@
   - type: Tag
     tags:
     - RMCSynthAllowedArmor
+  - type: RemoveComponents
+    components:
+    - type: MoveOrderArmor
 
 - type: entity
   parent: CMArmorM4PMCSynth
