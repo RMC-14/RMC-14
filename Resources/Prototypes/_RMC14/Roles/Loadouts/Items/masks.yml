@@ -166,6 +166,41 @@
   groupBy: "neckerchief"
 
 - type: loadout
+  id: NeckerchiefYellowRMC
+  cost: 2
+  equipment:
+    mask: RMCMaskNeckerchiefYellow
+  groupBy: "neckerchief"
+
+- type: loadout
+  id: NeckerchiefPurpleRMC
+  cost: 2
+  equipment:
+    mask: RMCMaskNeckerchiefPurple
+  groupBy: "neckerchief"
+
+- type: loadout
+  id: NeckerchiefBlueRMC
+  cost: 2
+  equipment:
+    mask: RMCMaskNeckerchiefBlue
+  groupBy: "neckerchief"
+
+- type: loadout
+  id: NeckerchiefForestGreenRMC
+  cost: 2
+  equipment:
+    mask: RMCMaskNeckerchiefForestGreen
+  groupBy: "neckerchief"
+
+- type: loadout
+  id: NeckerchiefKhakiRMC
+  cost: 2
+  equipment:
+    mask: RMCMaskNeckerchiefKhaki
+  groupBy: "neckerchief"
+
+- type: loadout
   id: TornScarfBlackRMC
   cost: 2
   equipment:

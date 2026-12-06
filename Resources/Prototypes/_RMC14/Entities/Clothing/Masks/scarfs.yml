@@ -617,3 +617,83 @@
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefRed]
   id: RMCMaskNeckerchiefRedDown
   name: red neckerchief
+
+- type: entity
+  parent: RMCMaskNeckerchiefBravo
+  id: RMCMaskNeckerchiefYellow
+  name: yellow neckerchief
+  description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/bravo.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/bravo.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskNeckerchiefYellow]
+  id: RMCMaskNeckerchiefYellowDown
+  name: yellow neckerchief
+
+- type: entity
+  parent: RMCMaskNeckerchiefCharlie
+  id: RMCMaskNeckerchiefPurple
+  name: purple neckerchief
+  description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/charlie.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/charlie.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskNeckerchiefPurple]
+  id: RMCMaskNeckerchiefPurpleDown
+  name: purple neckerchief
+
+- type: entity
+  parent: RMCMaskNeckerchiefDelta
+  id: RMCMaskNeckerchiefBlue
+  name: delta neckerchief
+  description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/delta.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/delta.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskNeckerchiefBlue]
+  id: RMCMaskNeckerchiefBlueDown
+  name: blue neckerchief
+
+- type: entity
+  parent: RMCMaskNeckerchiefEcho
+  id: RMCMaskNeckerchiefForestGreen
+  name: forest green neckerchief
+  description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/echo.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/echo.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskNeckerchiefForestGreen]
+  id: RMCMaskNeckerchiefForestGreenDown
+  name: forest green neckerchief
+
+- type: entity
+  parent: RMCMaskNeckerchiefFoxtrot
+  id: RMCMaskNeckerchiefKhaki
+  name: khaki neckerchief
+  description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/foxtrot.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/foxtrot.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskNeckerchiefKhaki]
+  id: RMCMaskNeckerchiefKhakiDown
+  name: khaki neckerchief
