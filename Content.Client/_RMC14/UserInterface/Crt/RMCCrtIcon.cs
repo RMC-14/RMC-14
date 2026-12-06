@@ -12,7 +12,7 @@ public sealed class RMCCrtIcon : TextureRect, IRMCCrtThemedControl
 {
     public static readonly ResPath DefaultRsiPath = new("/Textures/_RMC14/Interface/CRT/crt_icons.rsi");
 
-    private static readonly ISawmill Log = Logger.GetSawmill("rmc-crt");
+    private static readonly ISawmill CrtSawmill = Logger.GetSawmill("rmc-crt");
 
     private readonly IResourceCache _resourceCache;
     private string? _iconState;
@@ -120,12 +120,12 @@ public sealed class RMCCrtIcon : TextureRect, IRMCCrtThemedControl
             }
 
             Texture = null;
-            Log.Warning($"CRT icon state '{IconState}' does not exist in '{RsiPath}'.");
+            CrtSawmill.Warning($"CRT icon state '{IconState}' does not exist in '{RsiPath}'.");
         }
         catch (Exception exception)
         {
             Texture = null;
-            Log.Error($"Failed to load CRT icon state '{IconState}' from '{RsiPath}': {exception}");
+            CrtSawmill.Error($"Failed to load CRT icon state '{IconState}' from '{RsiPath}': {exception}");
         }
     }
 }

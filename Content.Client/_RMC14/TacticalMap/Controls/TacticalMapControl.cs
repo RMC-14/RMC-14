@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.TacticalMap;
@@ -40,8 +41,9 @@ public sealed partial class TacticalMapControl : Control
     private const float ClickTolerance = 8f;
     private const float MapTileOpacity = 0.75f;
 
+    private static readonly ProtoId<ShaderPrototype> GridShader = "RMCTacMapGrid";
+    private static readonly ProtoId<ShaderPrototype> CrtShader = "RMCTacMapCrt";
     private static readonly ResPath RotStageRsi = new("/Textures/_RMC14/Interface/map_blips/Other/rot_stage.rsi");
-    private static readonly ResPath StructuresRsi = new("/Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi");
     public static readonly SpriteSpecifier.Rsi BackgroundRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi"), "background");
     private static readonly SpriteSpecifier.Rsi DefibbableRsi = new(RotStageRsi, "defibbable");
     private static readonly SpriteSpecifier.Rsi Defibbable2Rsi = new(RotStageRsi, "defibbable2");
@@ -52,25 +54,29 @@ public sealed partial class TacticalMapControl : Control
     private static readonly SpriteSpecifier.Rsi HiveLeaderRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi"), "xenoleader");
     private static readonly SpriteSpecifier.Rsi MortarRsi = new(new ResPath("/Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi"), "mortar");
     private static readonly ResPath CrtOverlayPath = new("/Textures/_RMC14/Interface/TacticalMap/crt_overlay.png");
-    private const string HiveCoreState = "core";
-    private const string HivePylonState = "pylon";
+    private static readonly Color OrbitalBombardCoverColor = Color.FromHex("#9B59B6");
+    private static readonly Color CasCoverColor = Color.FromHex("#4FD2A3");
 
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly SpriteSystem _sprite;
     private readonly AreaSystem _area;
     private readonly TacticalMapSystem _tacticalMapSystem;
     private readonly ShaderInstance _gridShader;
     private readonly ShaderInstance _crtShader;
+    private readonly ShaderInstance _crtGlowShader;
     private readonly Texture? _crtOverlayTexture;
 
     private readonly Dictionary<SpriteSpecifier.Rsi, SpriteSpecifier.Rsi> _icons = new();
     private readonly List<TacticalMapBlipView> _blips = new();
     private readonly List<int> _structureBlips = new();
     private readonly List<(Vector2i Tile, Color Color)> _structureTiles = new();
+    private readonly Dictionary<Vector2i, TacticalMapTileFlags> _structureBlocked = new();
+    private List<(Vector2i Indices, TacticalMapTileFlags Blocked, float Range)> _roofs = new();
+    private List<(Vector2i Indices, TacticalMapTileFlags Blocked, float Range)> _roofsBuffer = new();
     private readonly List<TacticalMapCanvasLayer> _layers = new();
     private IReadOnlyList<TacticalMapTrail> _trails = Array.Empty<TacticalMapTrail>();
     private float _trailsFrom;
@@ -99,8 +105,6 @@ public sealed partial class TacticalMapControl : Control
     public bool LabelsEnabled { get; set; } = true;
     public TacticalMapLabelMode LabelMode { get; set; } = TacticalMapLabelMode.All;
     public TacticalMapOverlays Overlays { get; set; }
-    public float HiveCoreRange { get; set; } = 11.848f;
-    public float HivePylonRange { get; set; } = 8.463f;
     public bool PointMode { get; set; }
     public NetEntity? HighlightedTrail { get; set; }
     public bool CrtOverlay { get; set; } = true;
@@ -127,8 +131,9 @@ public sealed partial class TacticalMapControl : Control
         _sprite = _entMan.System<SpriteSystem>();
         _area = _entMan.System<AreaSystem>();
         _tacticalMapSystem = _entMan.System<TacticalMapSystem>();
-        _gridShader = _prototypes.Index<ShaderPrototype>("RMCTacMapGrid").InstanceUnique();
-        _crtShader = _prototypes.Index<ShaderPrototype>("RMCTacMapCrt").InstanceUnique();
+        _gridShader = _prototypes.Index(GridShader).InstanceUnique();
+        _crtShader = _prototypes.Index(CrtShader).InstanceUnique();
+        _crtGlowShader = _prototypes.Index(CrtShader).InstanceUnique();
         if (_resourceCache.TryGetResource<TextureResource>(CrtOverlayPath, out var crtOverlay))
             _crtOverlayTexture = crtOverlay.Texture;
         MouseFilter = MouseFilterMode.Stop;
@@ -171,7 +176,24 @@ public sealed partial class TacticalMapControl : Control
     {
         _blips.Clear();
         _blips.AddRange(blips);
+        _structureBlips.Clear();
+        _roofsBuffer.Clear();
+        for (var i = 0; i < _blips.Count; i++)
+        {
+            var blip = _blips[i].Blip;
+            if (!IsStructureBlip(blip))
+                continue;
+
+            _structureBlips.Add(i);
+            _roofsBuffer.Add((blip.Indices, blip.RoofBlocked, blip.RoofRange));
+        }
+
+        if (_roofsBuffer.SequenceEqual(_roofs))
+            return;
+
+        (_roofs, _roofsBuffer) = (_roofsBuffer, _roofs);
         RebuildStructureOverlays();
+        RebuildMortarTiles();
     }
 
     public void SetSelf(NetEntity? entity, Vector2i? indices, TacticalMapBlip? blip = null)
@@ -233,10 +255,7 @@ public sealed partial class TacticalMapControl : Control
         _mortarTiles.Clear();
     }
 
-    public bool IsMortarMarkerTile(Vector2i indices)
-    {
-        return _mortarCenter == indices || _mortarTiles.Contains(indices);
-    }
+    public bool HasMortarMarker => _mortarCenter != null;
 
     private void RebuildMortarTiles()
     {
@@ -256,7 +275,7 @@ public sealed partial class TacticalMapControl : Control
 
                 var tile = new Vector2i(center.X + dx, center.Y + dy);
                 if (TryGetTileFlags(tile, out var packed) &&
-                    (TacticalMapChunk.GetEffectiveFlags(packed) & TacticalMapTileFlags.MortarFire) != 0)
+                    (GetEffectiveFlags(tile, packed) & TacticalMapTileFlags.MortarFire) != 0)
                 {
                     _mortarTiles.Add(tile);
                 }
@@ -264,21 +283,19 @@ public sealed partial class TacticalMapControl : Control
         }
     }
 
-    // shades what hive cores (ob) & pylons (cas) protect, only on tiles where the area would allow it
+    // only from structure blips this viewer can see
+    private TacticalMapTileFlags GetEffectiveFlags(Vector2i tile, uint packed)
+    {
+        return TacticalMapChunk.GetAreaFlags(packed) & ~_structureBlocked.GetValueOrDefault(tile);
+    }
+
+    // shades what roofing structures protect from ob & cas, only on tiles where the area would allow it
     private void RebuildStructureOverlays()
     {
-        _structureBlips.Clear();
         _structureTiles.Clear();
-        for (var i = 0; i < _blips.Count; i++)
+        _structureBlocked.Clear();
+        foreach (var (indices, blocked, range) in _roofs)
         {
-            var blip = _blips[i].Blip;
-            if (!IsStructureBlip(blip, out var core))
-                continue;
-
-            _structureBlips.Add(i);
-            var range = core ? HiveCoreRange : HivePylonRange;
-            var filter = core ? TacticalMapTileFlags.OrbitalBombard : TacticalMapTileFlags.CAS;
-            var color = core ? Color.FromHex("#9B59B6") : Color.FromHex("#4FD2A3");
             var max = (int) MathF.Ceiling(range);
             var rangeSquared = range * range;
             for (var dx = -max; dx <= max; dx++)
@@ -288,30 +305,28 @@ public sealed partial class TacticalMapControl : Control
                     if (dx * dx + dy * dy > rangeSquared)
                         continue;
 
-                    var tile = new Vector2i(blip.Indices.X + dx, blip.Indices.Y + dy);
-                    if (TryGetTileFlags(tile, out var packed) &&
-                        (TacticalMapChunk.GetAreaFlags(packed) & filter) != 0)
-                    {
-                        _structureTiles.Add((tile, color));
-                    }
+                    var tile = new Vector2i(indices.X + dx, indices.Y + dy);
+                    _structureBlocked[tile] = _structureBlocked.GetValueOrDefault(tile) | blocked;
                 }
             }
         }
+
+        foreach (var (tile, blocked) in _structureBlocked)
+        {
+            if (!TryGetTileFlags(tile, out var packed))
+                continue;
+
+            var covered = TacticalMapChunk.GetAreaFlags(packed) & blocked;
+            if ((covered & TacticalMapTileFlags.OrbitalBombard) != 0)
+                _structureTiles.Add((tile, OrbitalBombardCoverColor));
+            else if ((covered & TacticalMapTileFlags.CAS) != 0)
+                _structureTiles.Add((tile, CasCoverColor));
+        }
     }
 
-    private static bool IsStructureBlip(TacticalMapBlip blip, out bool core)
+    private static bool IsStructureBlip(TacticalMapBlip blip)
     {
-        core = false;
-        if (blip.Icon.RsiPath != StructuresRsi)
-            return false;
-
-        if (blip.Icon.RsiState == HiveCoreState)
-        {
-            core = true;
-            return true;
-        }
-
-        return blip.Icon.RsiState == HivePylonState;
+        return blip.RoofBlocked != TacticalMapTileFlags.None && blip.RoofRange > 0f;
     }
 
     private bool TryFindHoveredBlip(Vector2 pixel, out TacticalMapBlip found)
@@ -421,7 +436,7 @@ public sealed partial class TacticalMapControl : Control
             _areaLabels.GetValueOrDefault(indices),
             FindTacticalLabel(indices)?.Text,
             TacticalMapChunk.GetAreaFlags(packed),
-            TacticalMapChunk.GetRoofBlocked(packed),
+            _structureBlocked.GetValueOrDefault(indices),
             linkedLz);
     }
 

@@ -32,6 +32,7 @@ public sealed partial class TacticalMapControl
     private const float CrtTexelsPerTile = 2f;
     private const float CrtStrength = 1f;
     private const float CrtTileOffset = 0.5f / CrtTexelsPerTile;
+    private const float CrtGlowStrength = 3f;
     private const float TooltipOffset = 14f;
     private const float RouteThickness = 2.5f;
     private const float RouteGlowScale = 3.5f;
@@ -112,27 +113,44 @@ public sealed partial class TacticalMapControl
     // glow, then the black outline, then the map on top
     private void DrawBase(DrawingHandleScreen handle, Vector2 topLeft, UIBox2 rect, float scale)
     {
+        var crtOverlay = CrtOverlay ? _crtOverlayTexture : null;
         var glowPadding = new Vector2(GlowPadding, GlowPadding) * scale;
+        if (crtOverlay != null)
+            UseCrtShader(handle, _crtGlowShader, crtOverlay, GlowScale, GlowPadding, CrtGlowStrength, scale);
+
         handle.DrawTextureRect(_base!.Glow,
             new UIBox2(topLeft - glowPadding, rect.BottomRight + glowPadding),
             Color.White.WithAlpha(GlowAlpha));
+        handle.UseShader(null);
 
         var outlinePadding = new Vector2(OutlineTiles, OutlineTiles) * scale;
         handle.DrawTextureRect(_base.Backdrop, new UIBox2(topLeft - outlinePadding, rect.BottomRight + outlinePadding));
 
-        if (!CrtOverlay || _crtOverlayTexture == null)
-        {
-            handle.DrawTextureRect(_base.Map, rect);
-            return;
-        }
+        if (crtOverlay != null)
+            UseCrtShader(handle, _crtShader, crtOverlay, 1, 0, CrtStrength, scale);
 
-        _crtShader.SetParameter("overlay_texture", _crtOverlayTexture);
-        _crtShader.SetParameter("overlay_scale", new Vector2(CrtTexelsPerTile / _crtOverlayTexture.Width, CrtTexelsPerTile / _crtOverlayTexture.Height));
-        _crtShader.SetParameter("overlay_offset", new Vector2(-CrtTileOffset, CrtTileOffset));
-        _crtShader.SetParameter("overlay_strength", CrtStrength);
-        handle.UseShader(_crtShader);
         handle.DrawTextureRect(_base.Map, rect);
         handle.UseShader(null);
+    }
+
+    private static void UseCrtShader(
+        DrawingHandleScreen handle,
+        ShaderInstance shader,
+        Texture overlay,
+        int texelsPerTile,
+        int paddingTiles,
+        float strength,
+        float pixelsPerTile)
+    {
+        var overlayTexels = CrtTexelsPerTile / texelsPerTile;
+        var offset = new Vector2(-CrtTileOffset - paddingTiles, CrtTileOffset - paddingTiles) * texelsPerTile;
+        shader.SetParameter("overlay_texture", overlay);
+        shader.SetParameter("overlay_scale", new Vector2(overlayTexels / overlay.Width, overlayTexels / overlay.Height));
+        shader.SetParameter("overlay_offset", offset);
+        shader.SetParameter("overlay_texel", new Vector2(1f / overlay.Width, 1f / overlay.Height));
+        shader.SetParameter("overlay_strength", strength);
+        shader.SetParameter("overlay_density", CrtTexelsPerTile / MathF.Max(pixelsPerTile, 0.001f));
+        handle.UseShader(shader);
     }
 
     private void DrawOverlays(DrawingHandleScreen handle, UIBox2 rect)
@@ -607,7 +625,7 @@ public sealed partial class TacticalMapControl
         for (var i = 0; i < _blips.Count; i++)
         {
             var view = _blips[i];
-            if (IsStructureBlip(view.Blip, out _))
+            if (IsStructureBlip(view.Blip))
                 continue;
 
             // DrawSelf handles it when we have our own position, otherwise ping the feed copy

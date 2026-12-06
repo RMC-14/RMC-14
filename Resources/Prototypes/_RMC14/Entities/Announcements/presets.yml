@@ -52,6 +52,32 @@
     fadeOut: 0.5
 
 - type: entity
+  parent: RMCAnnouncementMarineCommand
+  id: RMCAnnouncementSPPCommand
+  categories: [ HideSpawnMenu ]
+  name: SPP Command
+  components:
+  - type: RMCAnnouncementPreset
+    textColor: "#FFB8B0"
+    accentColor: "#E0382B"
+    portraitBackgroundColor: "#2D0A0A"
+    portraitShader: RMCSPPAnnouncementGrid
+    title: rmc-announcement-title-command-spp
+
+- type: entity
+  parent: RMCAnnouncementMarineCommand
+  id: RMCAnnouncementPMCCommand
+  categories: [ HideSpawnMenu ]
+  name: PMC Command
+  components:
+  - type: RMCAnnouncementPreset
+    textColor: "#FFE7A8"
+    accentColor: "#D6A920"
+    portraitBackgroundColor: "#2D220A"
+    portraitShader: RMCPMCAnnouncementGrid
+    title: rmc-announcement-title-command-pmc
+
+- type: entity
   parent: RMCAnnouncementBase
   id: RMCAnnouncementOverwatch
   categories: [ HideSpawnMenu ]

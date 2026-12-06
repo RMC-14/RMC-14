@@ -7,15 +7,12 @@ using Content.Shared._RMC14.Announce;
 using Content.Shared._RMC14.ARES;
 using Content.Shared._RMC14.ARES.Logs;
 using Content.Shared._RMC14.Dropship;
-using Content.Shared._RMC14.Intel;
-using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.Marines.GroundsideOperations;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Rules;
 using Content.Shared.Chat;
 using Content.Shared.Database;
-using Content.Shared.Ghost;
 using Content.Shared.Radio;
 using Robust.Server.Audio;
 using Robust.Shared.Audio;
@@ -24,18 +21,18 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._RMC14.Marines;
 
-public sealed class MarineAnnounceSystem : SharedMarineAnnounceSystem
+public sealed partial class MarineAnnounceSystem : SharedMarineAnnounceSystem
 {
-    [Dependency] private readonly IAdminLogManager _adminLogs = default!;
-    [Dependency] private readonly RMCAlertLevelSystem _alertLevel = default!;
-    [Dependency] private readonly RMCAnnouncementOverlaySystem _announcementOverlay = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly ARESCoreSystem _core = default!;
-    [Dependency] private readonly CMDistressSignalRuleSystem _distressSignal = default!;
-    [Dependency] private readonly SharedDropshipSystem _dropship = default!;
-    [Dependency] private readonly RadioSystem _radio = default!;
-    [Dependency] private readonly SquadSystem _squad = default!;
+    [Dependency] private IAdminLogManager _adminLogs = default!;
+    [Dependency] private RMCAlertLevelSystem _alertLevel = default!;
+    [Dependency] private RMCAnnouncementOverlaySystem _announcementOverlay = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private ARESCoreSystem _core = default!;
+    [Dependency] private CMDistressSignalRuleSystem _distressSignal = default!;
+    [Dependency] private SharedDropshipSystem _dropship = default!;
+    [Dependency] private RadioSystem _radio = default!;
+    [Dependency] private SquadSystem _squad = default!;
 
     private static readonly EntProtoId<ARESLogTypeComponent> LogCat = "ARESTabAnnouncementLogs";
 
@@ -143,14 +140,7 @@ public sealed class MarineAnnounceSystem : SharedMarineAnnounceSystem
         Filter? filter = null,
         RMCAnnouncementOverlay? overlay = null)
     {
-        filter ??= Filter.Empty()
-            .AddWhereAttachedEntity(e =>
-                HasComp<MarineComponent>(e) ||
-                HasComp<GhostComponent>(e)
-            );
-
-        // Filter out non rescued survivors.
-        filter.RemoveWhereAttachedEntity(HasComp<IntelRescueSurvivorObjectiveComponent>);
+        filter ??= GetAnnouncementFilter();
 
         _chatManager.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, message, default, false, true, null);
         _audio.PlayGlobal(sound ?? DefaultAnnouncementSound, filter, true, AudioParams.Default.WithVolume(-2f));

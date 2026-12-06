@@ -11,16 +11,16 @@ using Robust.Shared.Player;
 
 namespace Content.Client.Ghost
 {
-    public sealed class GhostSystem : SharedGhostSystem
+    public sealed partial class GhostSystem : SharedGhostSystem
     {
-        [Dependency] private readonly IClientConsoleHost _console = default!;
-        [Dependency] private readonly IPlayerManager _playerManager = default!;
-        [Dependency] private readonly SharedActionsSystem _actions = default!;
-        [Dependency] private readonly PointLightSystem _pointLightSystem = default!;
-        [Dependency] private readonly ContentEyeSystem _contentEye = default!;
-        [Dependency] private readonly SpriteSystem _sprite = default!;
+        [Dependency] private IClientConsoleHost _console = default!;
+        [Dependency] private IPlayerManager _playerManager = default!;
+        [Dependency] private SharedActionsSystem _actions = default!;
+        [Dependency] private PointLightSystem _pointLightSystem = default!;
+        [Dependency] private ContentEyeSystem _contentEye = default!;
+        [Dependency] private SpriteSystem _sprite = default!;
         //RMC14
-        [Dependency] private readonly IOverlayManager _overlay = default!;
+        [Dependency] private IOverlayManager _overlay = default!;
 
         public int AvailableGhostRoleCount { get; private set; }
 
@@ -160,7 +160,10 @@ namespace Content.Client.Ghost
             if (uid != _playerManager.LocalEntity)
                 return;
 
-            _overlay.RemoveOverlay<HalfNightVisionBrightnessOverlay>(); //RMC14
+            // RMC14
+            _overlay.RemoveOverlay<HalfNightVisionBrightnessOverlay>();
+            _overlay.RemoveOverlay<ThreeQuartersVisionBrightnessOverlay>();
+            // RMC14
 
             GhostVisibility = false;
             PlayerRemoved?.Invoke(component);
@@ -187,7 +190,10 @@ namespace Content.Client.Ghost
         {
             GhostVisibility = false;
             PlayerDetached?.Invoke();
-            _overlay.RemoveOverlay<HalfNightVisionBrightnessOverlay>(); //RMC14
+            // RMC14
+            _overlay.RemoveOverlay<HalfNightVisionBrightnessOverlay>();
+            _overlay.RemoveOverlay<ThreeQuartersVisionBrightnessOverlay>();
+            // RMC14
         }
 
         private void OnGhostWarpsResponse(GhostWarpsResponseEvent msg)

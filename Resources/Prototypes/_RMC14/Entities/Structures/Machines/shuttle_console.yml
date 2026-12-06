@@ -29,6 +29,7 @@
   - type: Sprite
     state: console
   - type: DropshipNavigationComputer
+    deniedLandingTags: ["ert"]
   - type: ActivatableUI
     key: enum.DropshipNavigationUiKey.Key
   - type: AccessReader
@@ -50,6 +51,7 @@
   - type: Sprite
     state: syndishuttle
   - type: DropshipNavigationComputer
+    deniedLandingTags: []
     hijackable: false
     requiresRestrictedDestination: true
     shuttleDockingClass: Standard
@@ -115,7 +117,7 @@
     state: comm_alt
 
 - type: entity
-  parent: CMComputerDropshipNavigation
+  parent: CMComputerDropshipNavigationERT
   id: CMComputerDropshipNavigationERTTSE
   name: transport shuttle
   description: A transport shuttle flight computer.
@@ -129,13 +131,27 @@
     anchored: false
 
 - type: entity
-  parent: CMComputerDropshipNavigation
+  parent: CMComputerDropshipNavigationERT
   id: CMComputerDropshipNavigationERTCLF
   name: transport shuttle
   description: A transport shuttle flight computer.
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Dropships/clf.rsi
+    state: 93
+  - type: DropshipNavigationComputer
+    hijackable: false
+  - type: Transform
+    anchored: false
+
+- type: entity
+  parent: CMComputerDropshipNavigationERT
+  id: CMComputerDropshipNavigationERTWEYA
+  name: transport shuttle
+  description: A transport shuttle flight computer.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Dropships/weya.rsi
     state: 93
   - type: DropshipNavigationComputer
     hijackable: false
@@ -272,6 +288,7 @@
   - type: WallMount
     arc: 360
   - type: DropshipNavigationComputer
+    deniedLandingTags: ["ert"]
   - type: ActivatableUI
     key: enum.DropshipNavigationUiKey.Key
   - type: AccessReader
@@ -290,7 +307,7 @@
     energy: 1
     offset: "0,0"
     color: "#FFEFD2"
-    mask: /Textures/_RMC14/Effects/LightMasks/quad_cone.png
+    lightMask: RMCQuadCone
 
 - type: entity
   parent: CMBaseStructure
@@ -329,7 +346,7 @@
     energy: 1
     offset: "0,0"
     color: "#FFEFD2"
-    mask: /Textures/_RMC14/Effects/LightMasks/quad_cone.png
+    lightMask: RMCQuadCone
   - type: ActivatableUI
     key: enum.DropshipTerminalWeaponsUi.Key
   - type: ActivatableUIRequiresAccess
@@ -358,6 +375,19 @@
   - type: FTLSmashImmune
   - type: NoFTL
   - type: CrashLandingBlocked
+
+- type: entity
+  parent: CMDropshipDestination
+  id: RMCDropshipDestinationERTDebug
+  name: dropship ERT destination
+  description: Defines a location for ERT to land.
+  suffix: Debug, ERT
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: DropshipDestination
+    landingClasses: [ Internal, ExternalSide ]
+    landingTags: [ mainship, ert, internal, external_side ]
 
 - type: entity
   parent: CMDropshipDestination
@@ -393,7 +423,7 @@
   suffix: Shuttle, Internal
   components:
   - type: DropshipDestination
-    dockBounds: "-4,-8.5,4,6.5"
+    dockBounds: "-4,-8.5,4,7"
     reserved: true
     landingClasses: [ Internal ]
     landingTags: [ mainship, ert, internal ]

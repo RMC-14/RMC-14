@@ -29,11 +29,11 @@ rmc-job-prefix-bureau-riot-control-medic = CMB MED
 
 rmc-ghost-name-bureau-riot-control-engineer = CMB Riot Control Breaching Technician (Friendly)
 rmc-job-name-bureau-riot-control-engineer = CMB Riot Control Breaching Technician
-rmc-job-prefix-bureau-riot-control-engineer = CMB BTC
+rmc-job-prefix-bureau-riot-control-engineer = CMB BT
 
 rmc-ghost-name-bureau-riot-control-specialist = CMB Riot Control SWAT Specialist (Friendly)
 rmc-job-name-bureau-riot-control-specialist = CMB Riot Control SWAT Specialist
-rmc-job-prefix-bureau-riot-control-specialist = CMB SPT
+rmc-job-prefix-bureau-riot-control-specialist = CMB SPEC
 
 rmc-job-name-bureau-riot-control-medical-technician = CMB Medical Technician
 rmc-job-prefix-bureau-riot-control-medical-technician = CMB MT

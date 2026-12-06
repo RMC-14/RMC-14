@@ -30,14 +30,14 @@ public sealed partial class TacticalMapView : Control
     private const float StaleFadeEnd = 1200f;
     private const float StaleMinAlpha = 0.5f;
 
-    [Dependency] private readonly IClipboardManager _clipboard = default!;
-    [Dependency] private readonly IComponentFactory _componentFactory = default!;
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly TacticalMapSettingsManager _settings = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IUserInterfaceManager _ui = default!;
+    [Dependency] private IClipboardManager _clipboard = default!;
+    [Dependency] private IComponentFactory _componentFactory = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private TacticalMapSettingsManager _settings = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
 
     private readonly SpriteSystem _sprite;
     private readonly List<TacticalMapMapOption> _maps = new();
@@ -63,6 +63,7 @@ public sealed partial class TacticalMapView : Control
     private bool _objectivesVisible;
     private bool _overlaysVisible;
     private bool _displayVisible;
+    private bool _background;
     private (int Min, int Max) _mortarRange = (15, 65);
     private TacticalMapContextPopup? _contextPopup;
 
@@ -128,6 +129,7 @@ public sealed partial class TacticalMapView : Control
         PopoutButton.OnPressed += _ => PopoutRequested?.Invoke();
         CloseButton.OnPressed += _ => CloseRequested?.Invoke();
         CrtButton.OnPressed += _ => ToggleCrt();
+        BackgroundButton.OnPressed += _ => ToggleBackground();
         BlipSizeSlider.OnValueChanged += args =>
         {
             Map.BlipSizeMultiplier = args.Value;
@@ -433,7 +435,7 @@ public sealed partial class TacticalMapView : Control
         };
 
         popup.ApplyTheme(_theme);
-        popup.SetInfo(info, adminGhost, canLabel, Map.IsMortarMarkerTile(indices), adminGhost);
+        popup.SetInfo(info, adminGhost, canLabel, Map.HasMortarMarker, adminGhost);
         popup.Open(UIBox2.FromDimensions(screen, new Vector2(1, 1)));
         popup.SetPositionLast();
     }
@@ -553,6 +555,14 @@ public sealed partial class TacticalMapView : Control
         UpdateButtons();
     }
 
+    private void ToggleBackground()
+    {
+        _background = !_background;
+        _settings.Background = _background;
+        UpdateButtons();
+        UpdatePanels();
+    }
+
     private void LoadSettings()
     {
         Map.BlipSizeMultiplier = _settings.BlipSize;
@@ -569,6 +579,7 @@ public sealed partial class TacticalMapView : Control
         Map.LabelMode = _settings.LabelMode;
         Map.LabelsEnabled = _settings.LabelsEnabled;
         Map.CrtOverlay = _settings.CrtEffect;
+        _background = _settings.Background;
         _objectivesVisible = _settings.ObjectivesVisible;
         _overlaysVisible = _settings.OverlaysVisible;
         _displayVisible = _settings.DisplayVisible;
@@ -576,8 +587,6 @@ public sealed partial class TacticalMapView : Control
 
     private void LoadPreviewRanges()
     {
-        Map.HiveCoreRange = TacticalMapRadiusPreview.GetHiveCoreRange(_prototypes, _componentFactory, Map.HiveCoreRange);
-        Map.HivePylonRange = TacticalMapRadiusPreview.GetHivePylonRange(_prototypes, _componentFactory, Map.HivePylonRange);
         _mortarRange = TacticalMapRadiusPreview.GetMortarRange(_prototypes, _componentFactory, _mortarRange);
     }
 
@@ -613,7 +622,11 @@ public sealed partial class TacticalMapView : Control
     private void UpdatePanels()
     {
         var showUi = !_focus || _focusHovered;
-        WindowFrame.Kind = showUi ? TacticalMapPanelKind.Frame : TacticalMapPanelKind.None;
+        if (!showUi)
+            WindowFrame.Kind = TacticalMapPanelKind.None;
+        else
+            WindowFrame.Kind = _background ? TacticalMapPanelKind.Window : TacticalMapPanelKind.Frame;
+
         TitleBar.Visible = showUi;
         Toolbar.Visible = showUi;
         StatusBar.Visible = showUi;
@@ -647,6 +660,7 @@ public sealed partial class TacticalMapView : Control
         SettingsButton.Active = _displayVisible;
         FocusButton.Active = _focus;
         CrtButton.Active = Map.CrtOverlay;
+        BackgroundButton.Active = _background;
     }
 
     private void UpdateBlipSizeLabel()

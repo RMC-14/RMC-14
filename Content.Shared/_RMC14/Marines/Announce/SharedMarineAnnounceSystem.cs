@@ -8,21 +8,26 @@ using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Overwatch;
+using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.TacticalMap;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared.Access.Systems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.Ghost;
 using Content.Shared.Interaction;
-using Content.Shared.NPC.Systems;
+using Content.Shared.Inventory;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.NPC.Prototypes;
 using Content.Shared.Popups;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Radio;
 using Robust.Shared.Audio;
 using Robust.Shared.Configuration;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -31,26 +36,28 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Marines.Announce;
 
-public abstract class SharedMarineAnnounceSystem : EntitySystem
+public abstract partial class SharedMarineAnnounceSystem : EntitySystem
 {
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly ARESCoreSystem _core = default!;
-    [Dependency] private readonly DialogSystem _dialog = default!;
-    [Dependency] private readonly SharedIdCardSystem _idCard = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedMarineControlComputerSystem _marineControlComputer = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedPowerReceiverSystem _powerReceiver = default!;
-    [Dependency] private readonly SharedRankSystem _rankSystem = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly SquadSystem _squad = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private ARESCoreSystem _core = default!;
+    [Dependency] private DialogSystem _dialog = default!;
+    [Dependency] private SharedIdCardSystem _idCard = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedMarineControlComputerSystem _marineControlComputer = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
+    [Dependency] private SharedRankSystem _rankSystem = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private SquadSystem _squad = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     public static readonly SoundSpecifier DefaultAnnouncementSound = new SoundPathSpecifier("/Audio/_RMC14/Announcements/Marine/notice2.ogg");
     public static readonly SoundSpecifier DefaultSquadSound = new SoundPathSpecifier("/Audio/_RMC14/Effects/tech_notification.ogg");
@@ -59,6 +66,7 @@ public abstract class SharedMarineAnnounceSystem : EntitySystem
     public int CharacterLimit = 1000;
 
     private static readonly EntProtoId<ARESLogTypeComponent> LogCat = "ARESTabAnnouncementLogs";
+    private static readonly ProtoId<NpcFactionPrototype> MarineFaction = "UNMC";
 
     public override void Initialize()
     {
@@ -192,14 +200,7 @@ public abstract class SharedMarineAnnounceSystem : EntitySystem
         if (closeCommunicationsUi)
             _ui.CloseUi(ent.Owner, MarineCommunicationsComputerUI.Key);
 
-        Filter? filter = null;
-        if (ent.Comp.AnnounceFactions.Count > 0)
-        {
-            var factions = ent.Comp.AnnounceFactions;
-            filter = Filter.Empty().AddWhereAttachedEntity(e =>
-                HasComp<GhostComponent>(e) || _npcFaction.IsMemberOfAny(e, factions));
-        }
-
+        var filter = GetAnnouncementFilter(ent.Comp.AnnounceFactions);
         var author = ent.Comp.AnnounceAuthor is { } authorId ? Loc.GetString(authorId) : null;
         AnnounceSigned(actor, message, author: author, name: ent.Comp.AnnounceName, filter: filter, overlay: ent.Comp.AnnouncementOverlay);
 
@@ -308,6 +309,57 @@ public abstract class SharedMarineAnnounceSystem : EntitySystem
     {
         if (TryComp(ent, out MarineCommunicationsComputerComponent? communications))
             OnMarineCommunicationsMedalMsg((ent.Owner, communications), ref args);
+    }
+
+    public Filter GetAnnouncementFilter(List<ProtoId<NpcFactionPrototype>>? factions = null)
+    {
+        factions ??= new List<ProtoId<NpcFactionPrototype>> { MarineFaction };
+        return Filter.Empty().AddWhereAttachedEntity(e => CanReceiveAnnouncement(e, factions));
+    }
+
+    public Filter GetShipFilter(MapId map)
+    {
+        return Filter.Empty().AddWhereAttachedEntity(e =>
+            HasComp<GhostComponent>(e) || HasComp<MarineComponent>(e) && _transform.GetMapId(e) == map);
+    }
+
+    private bool CanReceiveAnnouncement(EntityUid uid, List<ProtoId<NpcFactionPrototype>> factions)
+    {
+        if (HasComp<GhostComponent>(uid))
+            return true;
+
+        if (!HasComp<MarineComponent>(uid) ||
+            !_mobState.IsAlive(uid) ||
+            HasComp<RMCUnconsciousComponent>(uid) ||
+            HasComp<SleepingComponent>(uid))
+        {
+            return false;
+        }
+
+        if (factions.Contains(MarineFaction) && HasComp<AlmayerComponent>(Transform(uid).MapUid))
+            return true;
+
+        return IsWearingHeadset(uid, factions);
+    }
+
+    private bool IsWearingHeadset(EntityUid uid, List<ProtoId<NpcFactionPrototype>> factions)
+    {
+        if (!_inventory.TryGetContainerSlotEnumerator(uid, out var slots, SlotFlags.EARS))
+            return false;
+
+        while (slots.NextItem(out var item))
+        {
+            if (!TryComp(item, out ReceiveAnnouncementsComponent? receive))
+                continue;
+
+            foreach (var faction in receive.Factions)
+            {
+                if (factions.Contains(faction))
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     public virtual void AnnounceRadio(

@@ -85,6 +85,8 @@
   name: PMC headset
   description: A special headset used by corporate personnel.
   components:
+  - type: ReceiveAnnouncements
+    factions: [ WeYa ]
   - type: GrantTacticalMap
     grantMap: true
     factions: []
@@ -110,6 +112,8 @@
   description: A special headset used by corporate personnel.
   suffix: PVE
   components:
+  - type: ReceiveAnnouncements
+    factions: [ WeYa ]
   - type: GrantTacticalMap
     grantMap: true
     factions: []
@@ -153,6 +157,8 @@
   description: A special headset used by corporate personnel.
   suffix: Director
   components:
+  - type: ReceiveAnnouncements
+    factions: [ WeYa ]
   - type: GrantTacticalMap
     grantMap: true
     factions: []
@@ -493,6 +499,8 @@
   name: SPP D/SRU headset
   description: A special headset used by the SPP Group 'D' Spetsnaz Recon Unit.
   components:
+  - type: ReceiveAnnouncements
+    factions: [ SPP ]
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: sptz_headset
@@ -522,6 +530,8 @@
   name: SPP B/SRU headset
   description: A special headset used by the SPP Group 'B' Spetsnaz Recon Unit.
   components:
+  - type: ReceiveAnnouncements
+    factions: [ SPP ]
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: vai_headset

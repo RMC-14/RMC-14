@@ -24,6 +24,8 @@ public sealed class RMCWeatherFullscreenOverlay : Overlay
     private const float FadeInPerSecond = 1.8f;
     private const float FadeOutPerSecond = 2.4f;
 
+    private static readonly ProtoId<ShaderPrototype> WeatherShader = "RMCWeatherPersonalOverlay";
+
     private readonly IEntityManager _entity;
     private readonly IPlayerManager _player;
     private readonly WeatherSystem _weather;
@@ -59,7 +61,7 @@ public sealed class RMCWeatherFullscreenOverlay : Overlay
         _transform = transform;
         _lookup = lookup;
         _timing = timing;
-        _shader = prototypes.Index<ShaderPrototype>("RMCWeatherPersonalOverlay").InstanceUnique();
+        _shader = prototypes.Index(WeatherShader).InstanceUnique();
         // Draw above night vision and xeno world-info overlays so weather limits their visibility.
         ZIndex = 3;
     }

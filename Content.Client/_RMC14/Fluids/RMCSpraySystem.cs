@@ -15,15 +15,15 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._RMC14.Fluids;
 
-public sealed class RMCSpraySystem : SharedRMCSpraySystem
+public sealed partial class RMCSpraySystem : SharedRMCSpraySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly ItemToggleSystem _itemToggle = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly UseDelaySystem _useDelay = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private ItemToggleSystem _itemToggle = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private UseDelaySystem _useDelay = default!;
 
     public override void Initialize()
     {
@@ -79,7 +79,7 @@ public sealed class RMCSpraySystem : SharedRMCSpraySystem
         var direction = Vector2.Normalize(delta);
 
         // just one puff right away until the real ones show up
-        var puff = EntityManager.PredictedSpawn(spray.SprayedPrototype, origin.Offset(direction * 0.75f), rotation: direction.ToWorldAngle());
+        var puff = PredictedSpawn(spray.SprayedPrototype, origin.Offset(direction * 0.75f), rotation: direction.ToWorldAngle());
         _sprite.SetColor(puff, solution.GetColor(_prototype).WithAlpha(1f));
         _audio.PlayPredicted(spray.SpraySound, ent, user, spray.SpraySound.Params.WithVariation(0.125f));
 

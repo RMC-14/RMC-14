@@ -1,8 +1,7 @@
 - type: entity
+  abstract: true
   parent: BaseItem
-  id: RMCTabletCO
-  name: command tablet
-  description: A portable command interface used by top brass, capable of issuing commands over long ranges to their linked computer. Built to withstand a nuclear bomb.
+  id: RMCTabletBase
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Devices/command_tablet.rsi
@@ -11,9 +10,6 @@
     size: Normal
   - type: ActivatableUI
     key: enum.MarineCommunicationsComputerUI.Key
-  - type: ActivatableUIRequiresAccess
-  - type: AccessReader
-    access: [ [ "RMCAccessSeniorCommand" ] ]
   - type: UserInterface
     interfaces:
       enum.MarineCommunicationsComputerUI.Key:
@@ -39,31 +35,17 @@
     isCorrodible: false
 
 - type: entity
-  parent: BaseItem
-  id: RMCTabletFactionBase
-  abstract: true
+  parent: RMCTabletBase
+  id: RMCTabletCO
+  name: command tablet
+  description: A portable command interface used by top brass, capable of issuing commands over long ranges to their linked computer. Built to withstand a nuclear bomb.
   components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Devices/command_tablet.rsi
-    state: cotablet
-  - type: Item
-    size: Normal
-  - type: ActivatableUI
-    key: enum.MarineCommunicationsComputerUI.Key
-  - type: UserInterface
-    interfaces:
-      enum.MarineCommunicationsComputerUI.Key:
-        type: MarineCommunicationsComputerBui
-      enum.TacticalMapComputerUi.Key:
-        type: TacticalMapComputerBui
-  - type: Tag
-    tags:
-    - CommandTablet
-  - type: Corrodible
-    isCorrodible: false
+  - type: ActivatableUIRequiresAccess
+  - type: AccessReader
+    access: [ [ "RMCAccessSeniorCommand" ] ]
 
 - type: entity
-  parent: RMCTabletFactionBase
+  parent: RMCTabletBase
   id: RMCTabletSPP
   name: SPP field commander's tablet
   description: A special device used by field SPP commanders.
@@ -71,17 +53,18 @@
   - type: MarineCommunicationsComputer
     canCreateEcho: false
     canDesignateLZ: false
+    canGiveMedals: false
+    canInitiateEvac: false
     canTransmitDistress: false
-    announcementOverlay: null
+    announcementOverlay: RMCAnnouncementSPPCommand
     announceAuthor: rmc-announcement-author-spp
     announceFactions: [ SPP ]
   - type: TacticalMapComputer
     factions: [ SPP ]
     squadGroups: [ SPP ]
-    canDraw: true
 
 - type: entity
-  parent: RMCTabletFactionBase
+  parent: RMCTabletBase
   id: RMCTabletPMC
   name: site director's tablet
   description: A special device used by corporate PMC directors.
@@ -89,14 +72,15 @@
   - type: MarineCommunicationsComputer
     canCreateEcho: false
     canDesignateLZ: false
+    canGiveMedals: false
+    canInitiateEvac: false
     canTransmitDistress: false
-    announcementOverlay: null
+    announcementOverlay: RMCAnnouncementPMCCommand
     announceAuthor: rmc-announcement-author-pmc
     announceFactions: [ WeYa ]
   - type: TacticalMapComputer
     factions: [ WeYa ]
     squadGroups: [ WeYa ]
-    canDraw: true
 
 - type: Tag
   id: CommandTablet

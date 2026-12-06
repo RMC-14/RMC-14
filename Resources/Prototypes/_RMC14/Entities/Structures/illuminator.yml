@@ -55,6 +55,6 @@
     energy: 2
     offset: "0, 1"
     color: "#ECFFFF"
-    mask: /Textures/_RMC14/Effects/LightMasks/quad_cone.png
+    lightMask: RMCQuadCone
   - type: Sprite
     state: illuminator_on

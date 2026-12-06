@@ -107,6 +107,7 @@ rmc-other-credits-tab = Other
 rmc-ui-chat-preview = Show typed messages as a centred preview in the middle of the screen
 rmc-ui-auto-punctuate = Automatically punctuate in-character messages
 rmc-ui-auto-eject-magazines = Automatically eject magazines from guns
+rmc-ui-options-repeating-food-doafter = Automatically repeat eating and drinking
 rmc-ui-damage-yourself = Enable being able to hurt yourself with melee and guns
 rmc-ui-hive-leader-tackle-xenos = Tackle other xenos as hive leader.
 rmc-ui-show-new-player-icons = Show new player icons as mentor or department head roles
