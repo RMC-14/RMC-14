@@ -141,7 +141,11 @@ public sealed partial class TacticalMapSystem
             EnsureComp<TacticalMapSnapshotComponent>(uid);
 
             var feed = Spawn(LiveFeedPrototype, MapCoordinates.Nullspace);
-            EnsureComp<TacticalMapLiveFeedComponent>(feed).Channel = uid;
+            var liveFeed = EnsureComp<TacticalMapLiveFeedComponent>(feed);
+            liveFeed.Channel = uid;
+            liveFeed.ChannelAssignedTick = _timing.CurTick;
+            Dirty(feed, liveFeed);
+
             channel.LiveFeed = feed;
 
             if (owner != null && HasComp<HiveComponent>(owner))

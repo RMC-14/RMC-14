@@ -170,7 +170,8 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem
         var channel = GetNetEntity(comp.Channel) ?? NetEntity.Invalid;
 
         // same delta scheme as the base map, per blip
-        if (args.FromTick <= comp.CreationTick)
+        // The feed spawns with CreationTick at zero, so use the tick when we set its channel
+        if (args.FromTick <= comp.CreationTick || args.FromTick <= comp.ChannelAssignedTick)
         {
             args.State = new TacticalMapLiveFeedState(channel, new Dictionary<NetEntity, TacticalMapBlip>(comp.Blips));
             return;
