@@ -46,6 +46,7 @@
   id: RMCGearForeconSL
   equipment:
     ears: RMCHeadsetForeconSL
+    back: RMCBackpackRTOBrokenMarineForeconSurvivorFill
 
 - type: entity
   parent: CMSpawnPointJobBase
