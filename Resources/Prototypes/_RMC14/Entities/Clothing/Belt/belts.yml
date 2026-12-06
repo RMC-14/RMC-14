@@ -211,6 +211,7 @@
       - Welder
       - PowerCell
       - TrayScanner
+      - RMCDemolitionsScanner
       - GasAnalyzer
       - LightReplacer
       - EntrenchingTool
@@ -256,6 +257,7 @@
       - Welder
       - PowerCell
       - TrayScanner
+      - RMCDemolitionsScanner
       - GasAnalyzer
       - LightReplacer
       - EntrenchingTool
@@ -325,6 +327,7 @@
       - Welder
       - PowerCell
       - TrayScanner
+      - RMCDemolitionsScanner
       - GasAnalyzer
       - LightReplacer
       - EntrenchingTool
