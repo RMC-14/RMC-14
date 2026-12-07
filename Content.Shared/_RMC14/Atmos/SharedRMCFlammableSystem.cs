@@ -429,7 +429,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        spawned ??= new HashSet<EntityCoordinates>();
+        spawned ??= new HashSet<EntityCoordinates> { coordinates };
         foreach (var cardinal in _rmcMap.CardinalDirections)
         {
             var target = coordinates.Offset(cardinal);
