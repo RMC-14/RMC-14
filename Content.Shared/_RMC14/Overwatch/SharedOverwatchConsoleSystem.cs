@@ -42,34 +42,34 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Overwatch;
 
-public abstract class SharedOverwatchConsoleSystem : EntitySystem
+public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
 {
     private const string AdministratorGroup = "ADMINISTRATOR";
 
-    [Dependency] protected readonly ISharedPlayerManager Player = default!;
-    [Dependency] protected readonly SharedTransformSystem TransformSystem = default!;
+    [Dependency] protected ISharedPlayerManager Player = default!;
+    [Dependency] protected SharedTransformSystem TransformSystem = default!;
 
-    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly ARESCoreSystem _core = default!;
-    [Dependency] private readonly DialogSystem _dialog = default!;
-    [Dependency] private readonly SharedEyeSystem _eye = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedMarineAnnounceSystem _marineAnnounce = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly OrbitalCannonSystem _orbitalCannon = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
-    [Dependency] private readonly SharedRMCOverwatchTripodCameraSystem _tripod = default!;
-    [Dependency] private readonly SquadSystem _squad = default!;
-    [Dependency] private readonly SharedSupplyDropSystem _supplyDrop = default!;
-    [Dependency] private readonly SharedTacticalMapSystem _tacticalMap = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private ARESCoreSystem _core = default!;
+    [Dependency] private DialogSystem _dialog = default!;
+    [Dependency] private SharedEyeSystem _eye = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedMarineAnnounceSystem _marineAnnounce = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private OrbitalCannonSystem _orbitalCannon = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedRMCChatSystem _rmcChat = default!;
+    [Dependency] private SharedRMCOverwatchTripodCameraSystem _tripod = default!;
+    [Dependency] private SquadSystem _squad = default!;
+    [Dependency] private SharedSupplyDropSystem _supplyDrop = default!;
+    [Dependency] private SharedTacticalMapSystem _tacticalMap = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
 
     private EntityQuery<ActorComponent> _actor;
@@ -517,6 +517,14 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
             return;
 
         args.Handled = true;
+        if (!TryGetSelectedSquad(ent, out var squad) ||
+            !TryComp(args.Target, out SquadMemberComponent? member) ||
+            member.Squad != squad.Owner)
+        {
+            _popup.PopupCursor("You need to be overwatching that marines squad.", args.Actor, PopupType.MediumCaution);
+            return;
+        }
+
         if (!ent.Comp.ShowHidden && IsHidden(ent, GetNetEntity(args.Target)))
         {
             _popup.PopupCursor("That marine is hidden from overwatch.", args.Actor, PopupType.MediumCaution);
@@ -960,7 +968,7 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
     private void ApplyCameraOffset(NetEntity actorNetEntity, OverwatchDirection direction)
     {
         if (!TryGetEntity(actorNetEntity, out var watchedUid) ||
-            !EntityManager.TryGetComponent<EyeComponent>(watchedUid.Value, out var eye) ||
+            !TryComp<EyeComponent>(watchedUid.Value, out var eye) ||
             !HasComp<OverwatchWatchingComponent>(GetEntity(actorNetEntity)))
             return;
 
@@ -976,6 +984,7 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
         if (offsetDelta == Vector2.Zero)
         {
             _eye.SetOffset(eye.Owner, Vector2.Zero);
+            SetViewerOffset(eye.Owner, Vector2.Zero);
             return;
         }
 
@@ -986,6 +995,11 @@ public abstract class SharedOverwatchConsoleSystem : EntitySystem
         );
 
         _eye.SetOffset(eye.Owner, offsetDelta);
+        SetViewerOffset(eye.Owner, offsetDelta);
+    }
+
+    protected virtual void SetViewerOffset(EntityUid watcher, Vector2 offset)
+    {
     }
 
     private (List<OverwatchSquad> Squads, Dictionary<NetEntity, List<OverwatchMarine>> Marines) GetOverwatchData(OverwatchConsoleComponent console)

@@ -8,7 +8,7 @@
   - RMCXenoMobCollision
   id: RMCXenoDespoiler
   name: Despoiler
-  description: A massive, hunched xenomorph with hyper-pressurized acid sacs lining its spine. Steam hisses from cracks in its carapace.
+  description: An emaciated acidic terror, barely alive and constantly leaking acid.
   components:
   - type: Sprite
     sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler.rsi
@@ -21,29 +21,13 @@
       visible: false
     - map: [ "enum.XenoInhandVisualLayers.Right" ]
       visible: false
+    - map: [ "catalyzeBubbles" ]
+      sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_catalyze.rsi
+      state: bubbles
+      visible: false
     - map: [ "enum.RMCShieldVisuals.Base" ]
       sprite: _RMC14/Effects/xeno_shields.rsi
       visible: false
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeCircle
-          radius: 0.35
-        density: 200
-        mask:
-        - MobMask
-        - BarbedBarricade
-        - BarricadeImpassable
-        layer:
-        - MobLayer
-      fix2:
-        shape:
-          !type:PhysShapeCircle
-          radius: 0.45
-        density: 200
-        layer:
-        - BulletImpassable
   - type: MobState
     allowedStates:
     - Alive
@@ -63,7 +47,7 @@
     - ActionXenoRest
     - ActionXenoRegurgitate
     - ActionXenoWatch
-    - ActionXenoTailStab
+    - ActionXenoTailStabDespoiler
     - ActionXenoAcidStrong
     - RMCActionXenoDespoilerAcidBarrage
     - RMCActionXenoDespoilerCausticEmbrace
@@ -101,9 +85,12 @@
     damage:
       types:
         Slash: 25
-  - type: XenoDespoiler
+  - type: XenoDespoilerBarrage
+  - type: XenoCatalyze
+  - type: XenoFinishingTailStab
   - type: XenoDespoilerHypertension
   - type: XenoDespoilerCausticEmbrace
+  - type: XenoOozingWounds
   - type: Tackle
     chance: 0.25
     stunMin: 3
@@ -126,27 +113,25 @@
       whitelist:
         components:
         - XenoHeavy
-  - type: PointLight
-    enabled: true
-    radius: 1.7
-    softness: 1
-    color: "#83ff66"
-    autoRot: true
   - type: RMCSize
     size: Big
   - type: RMCXenoDamageVisuals
     prefix: despoiler
+  - type: GenericVisualizer
+    visuals:
+      enum.CatalyzeVisuals.Bubbles:
+        catalyzeBubbles:
+          True: {visible: true}
+          False: {visible: false}
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
-      state: boiler
-  - type: Flammable
-    damage:
-      types:
-        Heat: 3
+      state: despoiler
   - type: FixedIdentity
     name: rmc-job-name-xeno-despoiler
   - type: RMCActionOrder
     id: RMCXenoDespoiler
   - type: IntelRecoverCorpseObjectiveOnDeath
-    value: 0.3
+    value: 0.7
+  - type: RMCSurgeryXenoHeart
+    item: RMCOrganXenoHeartT3

@@ -57,7 +57,7 @@ public sealed partial class MarineCommunicationsComputerComponent : Component
     public LocId? AnnounceAuthor;
 
     [DataField, AutoNetworkedField]
-    public List<ProtoId<NpcFactionPrototype>> AnnounceFactions = new();
+    public List<ProtoId<NpcFactionPrototype>>? AnnounceFactions;
 
     [DataField, AutoNetworkedField]
     public bool CanDesignateLZ = true;

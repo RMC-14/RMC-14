@@ -12,16 +12,15 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Hypertension;
 
-public sealed class XenoDespoilerHypertensionSystem : EntitySystem
+public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
 {
-    [Dependency] private readonly XenoDespoilerHypertensionSystem _hyper = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _xenoHive = default!;
-    [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
+    [Dependency] private XenoDespoilerHypertensionSystem _hyper = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedXenoHiveSystem _xenoHive = default!;
+    [Dependency] private XenoSpitSystem _xenoSpit = default!;
 
     private EntityQuery<XenoComponent> _xenoQuery;
-    private EntityQuery<XenoDespoilerComponent> _despoilerQuery;
     private EntityQuery<XenoDespoilerHypertensionComponent> _hyperQuery;
     private EntityQuery<MarineComponent> _marineQuery;
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
@@ -29,7 +28,6 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
     public override void Initialize()
     {
         _xenoQuery = GetEntityQuery<XenoComponent>();
-        _despoilerQuery = GetEntityQuery<XenoDespoilerComponent>();
         _hyperQuery = GetEntityQuery<XenoDespoilerHypertensionComponent>();
         _marineQuery = GetEntityQuery<MarineComponent>();
         _userAcidedQuery = GetEntityQuery<UserAcidedComponent>();
@@ -40,7 +38,7 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
 
     private void OnDamageTaken(Entity<XenoDespoilerHypertensionComponent> ent, ref DamageChangedEvent args)
     {
-        if (!args.DamageIncreased || args.DamageDelta is not { } delta)
+        if (!args.DamageIncreased || args.DamageDelta is not { } delta || _timing.ApplyingState)
             return;
 
         _hyper.AddPoints(ent, (float) delta.GetTotal());
@@ -73,7 +71,6 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
             return;
 
         if (!_xenoQuery.HasComp(ent) ||
-            !_despoilerQuery.TryComp(ent, out var despoilerComp) ||
             !_hyperQuery.TryComp(ent, out var hyper))
         {
             return;
@@ -90,7 +87,7 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
             if (hyper != null && hyper.Stacks >= ent.Comp.EnhanceStacksThreshold)
             {
                 if (!_userAcidedQuery.HasComp(hit))
-                    _xenoSpit.ApplyOrExtendAcid(hit, despoilerComp.Acid);
+                    _xenoSpit.ApplyOrExtendAcid(hit, ent.Comp.Acid);
 
                 if (_userAcidedQuery.TryComp(hit, out var acided))
                     _xenoSpit.ReduceNextMultiplierTime((hit, acided), TimeSpan.FromSeconds((hyper.Stacks - 2) * 5));
@@ -128,10 +125,11 @@ public sealed class XenoDespoilerHypertensionSystem : EntitySystem
         ent.Comp.Points += amount;
         ent.Comp.LastCombatAt = _timing.CurTime;
 
-        while (ent.Comp.Points >= ent.Comp.PointsPerStack && ent.Comp.Stacks < ent.Comp.MaxStacks)
+        while (ent.Comp.Points >= ent.Comp.PointsPerStack)
         {
             ent.Comp.Points -= ent.Comp.PointsPerStack;
-            ent.Comp.Stacks++;
+            if (ent.Comp.Stacks < ent.Comp.MaxStacks)
+                ent.Comp.Stacks++;
         }
 
         if (ent.Comp.Stacks >= ent.Comp.MaxStacks)

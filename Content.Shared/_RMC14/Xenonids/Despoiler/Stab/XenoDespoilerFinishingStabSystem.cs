@@ -1,65 +1,31 @@
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared.Damage;
-using Content.Shared.Weapons.Melee.Events;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Stab;
 
-public sealed class XenoDespoilerFinishingStabSystem : EntitySystem
+public sealed partial class XenoDespoilerFinishingStabSystem : EntitySystem
 {
-    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
 
     private EntityQuery<UserAcidedComponent> _acidQuery;
-    private EntityQuery<XenoDespoilerAcidTierComponent> _tierQuery;
 
     public override void Initialize()
     {
         _acidQuery = GetEntityQuery<UserAcidedComponent>();
-        _tierQuery = GetEntityQuery<XenoDespoilerAcidTierComponent>();
 
-        SubscribeLocalEvent<XenoDespoilerComponent, RMCGetTailStabBonusDamageEvent>(OnGetTailStabBonus);
-        SubscribeLocalEvent<XenoDespoilerComponent, MeleeHitEvent>(OnMeleeHit);
+        SubscribeLocalEvent<XenoFinishingTailStabComponent, XenoAfterTailStabEvent>(OnTailstabHit);
     }
 
-    private void OnGetTailStabBonus(Entity<XenoDespoilerComponent> ent, ref RMCGetTailStabBonusDamageEvent args)
+    private void OnTailstabHit(Entity<XenoFinishingTailStabComponent> ent, ref XenoAfterTailStabEvent args)
     {
-        EnsureComp<XenoDespoilerTailStabPendingComponent>(ent);
-    }
-
-    private void OnMeleeHit(Entity<XenoDespoilerComponent> ent, ref MeleeHitEvent args)
-    {
-        if (!RemComp<XenoDespoilerTailStabPendingComponent>(ent))
+        if (!_acidQuery.TryComp(args.Hit, out var acidComp))
             return;
 
-        foreach (var target in args.HitEntities)
-        {
-            if (!_acidQuery.HasComp(target))
-                continue;
+        var bonus = ent.Comp.TailStabDamagePerAcidTier * acidComp.Tier;
+        if (bonus.GetTotal() <= 0)
+            return;
 
-            var tier = ConsumeAcidTier(target);
-            if (tier <= 0)
-                continue;
-
-            var bonus = ent.Comp.TailStabDamage * tier;
-            if (bonus.GetTotal() <= 0)
-                continue;
-
-            _damageable.TryChangeDamage(target, new DamageSpecifier(bonus), ignoreResistances: true, origin: ent);
-        }
-    }
-
-    public int ConsumeAcidTier(EntityUid target)
-    {
-        if (!_tierQuery.TryComp(target, out var tier) || tier.Tier <= 0)
-            return 0;
-
-        var previous = tier.Tier;
-        tier.Tier--;
-        if (tier.Tier <= 0)
-            RemComp<XenoDespoilerAcidTierComponent>(target);
-        else
-            Dirty(target, tier);
-
-        return previous;
+        _damageable.TryChangeDamage(args.Hit, new DamageSpecifier(bonus), ignoreResistances: true, origin: ent, armorPiercing: acidComp.Tier * ent.Comp.APPerAcidTier);
     }
 }

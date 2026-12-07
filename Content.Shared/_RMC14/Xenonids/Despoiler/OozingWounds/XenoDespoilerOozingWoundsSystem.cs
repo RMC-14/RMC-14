@@ -1,58 +1,56 @@
-using System.Numerics;
 using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.OnCollide;
+using Content.Shared._RMC14.Random;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
-using Content.Shared._RMC14.Xenonids.Despoiler.Lingering;
 using Content.Shared._RMC14.Xenonids.Despoiler.Spray;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Spray;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
-using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Random;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
+using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.OozingWounds;
 
-public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
+public sealed partial class XenoDespoilerOozingWoundsSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly MobThresholdSystem _mobThresholds = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private MobThresholdSystem _mobThresholds = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedOnCollideSystem _collide = default!;
+    [Dependency] private RMCPseudoRandomSystem _rmcPseudoRandom = default!;
 
     private EntityQuery<XenoDespoilerAcidSprayComponent> _sprayQuery;
-    private EntityQuery<XenoDespoilerLingeringAcidComponent> _lingeringQuery;
 
     public override void Initialize()
     {
         _sprayQuery = GetEntityQuery<XenoDespoilerAcidSprayComponent>();
-        _lingeringQuery = GetEntityQuery<XenoDespoilerLingeringAcidComponent>();
 
-        SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerOozingWoundsActionEvent>(OnUse);
+        SubscribeLocalEvent<XenoOozingWoundsComponent, XenoDespoilerOozingWoundsActionEvent>(OnUse);
     }
 
-    private void OnUse(Entity<XenoDespoilerComponent> ent, ref XenoDespoilerOozingWoundsActionEvent args)
+    private void OnUse(Entity<XenoOozingWoundsComponent> ent, ref XenoDespoilerOozingWoundsActionEvent args)
     {
         if (args.Handled)
-            return;
-
-        if (!TryComp(args.Action, out XenoDespoilerOozingWoundsActionComponent? action))
             return;
 
         if (!_rmcActions.TryUseAction(args))
             return;
 
-        var empowered = _despoilerCatalyze.TakeEmpowerment(ent.AsNullable());
+        var empowered = _despoilerCatalyze.TakeEmpowerment(ent.Owner);
 
-        var severity = ComputeSeverity(ent, action);
-        var radius = action.BaseRadius + severity;
+        var severity = ComputeSeverity(ent, args);
+        var radius = args.BaseRadius + severity;
         var origin = Transform(ent).Coordinates;
-        var sprayProto = empowered ? action.AcidSprayEmpoweredProto : action.AcidSprayProto;
+        var sprayProto = empowered ? args.AcidSprayEmpoweredProto : args.AcidSprayProto;
         var now = _timing.CurTime;
 
         var pending = EnsureComp<XenoDespoilerOozingWoundsPendingComponent>(ent);
@@ -70,46 +68,45 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
 
                 var cheby = Math.Max(Math.Abs(dx), Math.Abs(dy));
                 var tile = origin.Offset(new Vector2(dx, dy)).SnapToGrid(EntityManager);
-                var spawnDelay = action.DistanceDelayPerTile * cheby;
-
-                var telegraph = PredictedSpawnAtPosition(action.TelegraphProto, tile);
-                _hive.SetSameHive(ent.Owner, telegraph);
-
-                if (spawnDelay > TimeSpan.Zero)
-                    EnsureComp<TimedDespawnComponent>(telegraph).Lifetime = (float)spawnDelay.TotalSeconds;
+                var spawnDelay = args.DistanceDelayPerTile * cheby;
 
                 pending.Pending.Add(new XenoDespoilerOozingWoundsPendingTile
                 {
                     SpawnAt = now + spawnDelay,
                     Tile = GetNetCoordinates(tile),
                     SprayProto = sprayProto,
-                    PuddleProto = action.LingeringAcidProto,
-                    PuddleChance = action.LingeringAcidChance,
+                    PuddleProto = args.LingeringAcidProto,
+                    PuddleChance = args.LingeringAcidChance,
                 });
             }
         }
 
-        if (action.CastSound is { } sound)
+        Dirty(ent, pending);
+
+        if (args.CastSound is { } sound)
             _audio.PlayPredicted(sound, ent, ent);
 
         args.Handled = true;
     }
 
-    private int ComputeSeverity(EntityUid uid, XenoDespoilerOozingWoundsActionComponent action)
+    private int ComputeSeverity(EntityUid uid, XenoDespoilerOozingWoundsActionEvent action)
     {
         if (!TryComp(uid, out DamageableComponent? dmg))
             return 0;
 
-        if (!_mobThresholds.TryGetThresholdForState(uid, MobState.Dead, out var deadThreshold) ||
-            deadThreshold <= 0)
+        if (!_mobThresholds.TryGetIncapThreshold(uid, out var critThreshold) ||
+            critThreshold <= 0)
         {
             return 0;
         }
 
-        var hpFrac = 1f - Math.Clamp((float)(dmg.TotalDamage / deadThreshold.Value), 0f, 1f);
+        var hpFrac = 1f - Math.Clamp((float)(dmg.TotalDamage / critThreshold.Value), 0f, 1f);
 
         var severity = 0;
-        if (hpFrac <= action.SeverityHpThreshold)
+        if (hpFrac <= action.FirstSeverityHpThreshold)
+            severity++;
+
+        if (hpFrac <= action.SecondSeverityHpThreshold)
             severity++;
 
         return severity;
@@ -121,6 +118,8 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
         var query = EntityQueryEnumerator<XenoDespoilerOozingWoundsPendingComponent>();
         while (query.MoveNext(out var caster, out var pending))
         {
+            var xoroshiro = _rmcPseudoRandom.GetXoroshiro64S(caster);
+            pending.Chain ??= _collide.SpawnChain();
             for (var i = pending.Pending.Count - 1; i >= 0; i--)
             {
                 var entry = pending.Pending[i];
@@ -138,6 +137,10 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
 
                 var spray = PredictedSpawnAtPosition(entry.SprayProto, coords);
                 _hive.SetSameHive(caster, spray);
+                var splatter = EnsureComp<XenoAcidSplatterComponent>(spray);
+                splatter.Xeno = caster;
+                Dirty(spray, splatter);
+                _collide.SetChain(spray, pending.Chain.Value);
 
                 if (_sprayQuery.TryComp(spray, out var sprayComp))
                 {
@@ -145,17 +148,14 @@ public sealed class XenoDespoilerOozingWoundsSystem : EntitySystem
                     Dirty(spray, sprayComp);
                 }
 
-                if (!_random.Prob(entry.PuddleChance))
+                if (!_rmcPseudoRandom.Prob(ref xoroshiro, entry.PuddleChance))
                     continue;
 
                 var puddle = PredictedSpawnAtPosition(entry.PuddleProto, coords);
                 _hive.SetSameHive(caster, puddle);
-                if (!_lingeringQuery.TryComp(puddle, out var puddleComp))
-                    continue;
-
-                puddleComp.Caster = caster;
-                Dirty(puddle, puddleComp);
             }
+
+            Dirty(caster, pending);
 
             if (pending.Pending.Count == 0)
                 RemCompDeferred<XenoDespoilerOozingWoundsPendingComponent>(caster);

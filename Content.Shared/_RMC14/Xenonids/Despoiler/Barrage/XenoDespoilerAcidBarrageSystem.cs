@@ -17,21 +17,21 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
 
-public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
+public sealed partial class XenoDespoilerAcidBarrageSystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private SharedRMCEmoteSystem _rmcEmote = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private XenoProjectileSystem _xenoProjectile = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
 
-    private EntityQuery<XenoDespoilerComponent> _despoilerQuery;
+    private EntityQuery<XenoDespoilerBarrageComponent> _barrageQuery;
     private EntityQuery<XenoDespoilerArmedBarrageComponent> _armedQuery;
     private EntityQuery<XenoDespoilerChargingBarrageComponent> _chargingQuery;
     private EntityQuery<XenoDespoilerAcidBarrageProjectileComponent> _projectileQuery;
@@ -40,20 +40,20 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
 
     public override void Initialize()
     {
-        _despoilerQuery = GetEntityQuery<XenoDespoilerComponent>();
+        _barrageQuery = GetEntityQuery<XenoDespoilerBarrageComponent>();
         _armedQuery = GetEntityQuery<XenoDespoilerArmedBarrageComponent>();
         _chargingQuery = GetEntityQuery<XenoDespoilerChargingBarrageComponent>();
         _projectileQuery = GetEntityQuery<XenoDespoilerAcidBarrageProjectileComponent>();
 
-        SubscribeLocalEvent<XenoDespoilerComponent, XenoDespoilerAcidBarrageActionEvent>(OnAction);
+        SubscribeLocalEvent<XenoDespoilerBarrageComponent, XenoDespoilerAcidBarrageActionEvent>(OnAction);
 
         SubscribeAllEvent<XenoDespoilerBarrageStartChargeRequest>(OnStartChargeRequest);
         SubscribeAllEvent<XenoDespoilerBarrageFireRequest>(OnFireRequest);
     }
 
-    private void OnAction(Entity<XenoDespoilerComponent> ent, ref XenoDespoilerAcidBarrageActionEvent args)
+    private void OnAction(Entity<XenoDespoilerBarrageComponent> ent, ref XenoDespoilerAcidBarrageActionEvent args)
     {
-        if (args.Handled || !HasComp<XenoDespoilerAcidBarrageActionComponent>(args.Action))
+        if (args.Handled)
             return;
 
         if (_armedQuery.HasComp(ent))
@@ -74,8 +74,9 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not { } uid)
             return;
 
-        if (!_despoilerQuery.TryComp(uid, out var despoilerComp) ||
-            !_armedQuery.HasComp(uid) ||
+        if (!_barrageQuery.TryComp(uid, out var barrageComp) ||
+            !_armedQuery.TryComp(uid, out var armed) ||
+            !armed.Running ||
             _chargingQuery.HasComp(uid))
         {
             return;
@@ -90,7 +91,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         var charging = EnsureComp<XenoDespoilerChargingBarrageComponent>(uid);
         charging.StartedAt = _timing.CurTime;
         charging.ExpiresAt = _timing.CurTime + action.MaxChargeTime;
-        charging.Empowered = _despoilerCatalyze.IsEmpowered((uid, despoilerComp));
+        charging.Empowered = _despoilerCatalyze.IsEmpowered(uid);
         charging.Target = msg.Target;
         charging.SpeedMultiplier = action.ChargingSpeedMultiplier;
         Dirty(uid, charging);
@@ -104,10 +105,8 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not { } uid)
             return;
 
-        if (!TryComp(uid, out XenoDespoilerComponent? comp))
-            return;
-
-        if (!_chargingQuery.TryComp(uid, out var charge))
+        if (!_chargingQuery.TryComp(uid, out var charge)
+            || !charge.Running)
             return;
 
         if (!_actionBlocker.CanConsciouslyPerformAction(uid))
@@ -125,7 +124,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         {
             FireVolley((uid, charge), action, coords);
             _actions.SetCooldown((actionEnt.Owner, null), action.PostFireCooldown);
-            _despoilerCatalyze.TakeEmpowerment((uid, comp));
+            _despoilerCatalyze.TakeEmpowerment(uid);
         }
 
         ResetBarrage(uid);
@@ -145,13 +144,12 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
 
     private bool TryGetBarrageAction(EntityUid xeno,
         out Entity<ActionComponent> actionEnt,
-        [NotNullWhen(true)] out XenoDespoilerAcidBarrageActionComponent? action)
+        [NotNullWhen(true)] out XenoDespoilerAcidBarrageActionEvent? action)
     {
-        foreach (var entry in _rmcActions.GetActionsWithEvent<XenoDespoilerAcidBarrageActionEvent>(xeno))
+        foreach (var entry in _actions.GetActions(xeno))
         {
-            if (!TryComp(entry.Owner, out XenoDespoilerAcidBarrageActionComponent? barrage))
+            if (_actions.GetEvent(entry) is not XenoDespoilerAcidBarrageActionEvent { } barrage)
                 continue;
-
             actionEnt = entry;
             action = barrage;
             return true;
@@ -163,7 +161,7 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
     }
 
     private void FireVolley(Entity<XenoDespoilerChargingBarrageComponent> ent,
-        XenoDespoilerAcidBarrageActionComponent action,
+        XenoDespoilerAcidBarrageActionEvent action,
         EntityCoordinates target)
     {
         var heldFor = _timing.CurTime - ent.Comp.StartedAt;
@@ -224,6 +222,9 @@ public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
         var query = EntityQueryEnumerator<XenoDespoilerChargingBarrageComponent>();
         while (query.MoveNext(out var uid, out var charge))
         {
+            if (!charge.Running)
+                continue;
+
             if (!_actionBlocker.CanConsciouslyPerformAction(uid))
             {
                 ResetBarrage(uid);
