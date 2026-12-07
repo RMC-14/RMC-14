@@ -19,6 +19,7 @@ public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedXenoHiveSystem _xenoHive = default!;
     [Dependency] private XenoSpitSystem _xenoSpit = default!;
+    [Dependency] private XenoSystem _xeno = default!;
 
     private EntityQuery<XenoComponent> _xenoQuery;
     private EntityQuery<XenoDespoilerHypertensionComponent> _hyperQuery;
@@ -76,13 +77,14 @@ public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
             return;
         }
 
+        var didHit = false;
+
         foreach (var hit in args.HitEntities)
         {
-            if (hit == ent.Owner || _xenoHive.FromSameHiveOrAlly(ent.Owner, hit))
+            if (!_xeno.CanAbilityAttackTarget(ent, hit))
                 continue;
 
-            if (_mobState.IsDead(hit))
-                return;
+            didHit = true;
 
             if (hyper != null && hyper.Stacks >= ent.Comp.EnhanceStacksThreshold)
             {
@@ -98,7 +100,7 @@ public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
         }
 
         // Extra damage is calculated after the hypertension increase
-        if (!TryGetHyperBurn(ent, out var burn))
+        if (!didHit || !TryGetHyperBurn(ent, out var burn))
             return;
 
         if (TryComp(ent, out XenoFrenzyPheromonesComponent? frenzy))
