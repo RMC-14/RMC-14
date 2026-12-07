@@ -39,7 +39,7 @@
     channel: Equipment
     requestedMode: Idle
   - type: Charger
-    # CM13: 15,000 W * 0.006 CELLRATE / 2s process tick = 45 charge/s
+    # CM13: 15,000 W * 0.006 CELLRATE / 2s process tick = 45 W/s
     chargeRate: 45
     chargeLevelSteps: 6
   - type: ItemSlots
