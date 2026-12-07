@@ -47,8 +47,8 @@ public sealed partial class OverwatchConsoleSystem : SharedOverwatchConsoleSyste
         SubscribeLocalEvent<OverwatchCameraAdjustOffsetMsg>(OnCameraAdjustOffset);
         SubscribeLocalEvent<OverwatchRelayedSoundComponent, ComponentRemove>(OnRelayedRemove);
         SubscribeLocalEvent<OverwatchRelayedSoundComponent, EntityTerminatingEvent>(OnRelayedRemove);
-        SubscribeLocalEvent<OverwatchWatchingComponent, ComponentStartup>(OnStartWatching);
-        SubscribeLocalEvent<OverwatchWatchingComponent, ComponentShutdown>(OnStopWatching);
+        SubscribeLocalEvent<OverwatchWatchingComponent, ComponentStartup>(SetOverwatchContext);
+        SubscribeLocalEvent<OverwatchWatchingComponent, ComponentShutdown>(RestorePreviousContext);
 
         CommandBinds.Builder
         .Bind(CMKeyFunctions.RMCCameraAdjustNorth,
@@ -118,9 +118,9 @@ public sealed partial class OverwatchConsoleSystem : SharedOverwatchConsoleSyste
             Unwatch(local, session);
     }
 
-    private void SetOverwatchContext(EntityUid watcher)
+    private void SetOverwatchContext(Entity<OverwatchWatchingComponent> ent, ref ComponentStartup args)
     {
-        if (_player.LocalEntity != watcher)
+        if (_player.LocalEntity != ent.Owner)
             return;
 
         var contexts = _input?.Contexts;
@@ -131,9 +131,9 @@ public sealed partial class OverwatchConsoleSystem : SharedOverwatchConsoleSyste
         contexts.SetActiveContext("overwatch");
     }
 
-    private void RestorePreviousContext(EntityUid watcher)
+    private void RestorePreviousContext(Entity<OverwatchWatchingComponent> ent, ref ComponentShutdown args)
     {
-        if (_player.LocalEntity != watcher || _input?.Contexts is not { } contexts)
+        if (_player.LocalEntity != ent.Owner || _input?.Contexts is not { } contexts)
             return;
 
         if (!string.IsNullOrEmpty(_previousContext) && contexts.Exists(_previousContext))
@@ -142,22 +142,6 @@ public sealed partial class OverwatchConsoleSystem : SharedOverwatchConsoleSyste
             contexts.SetActiveContext("human");
 
         _previousContext = null;
-    }
-
-    private void OnStartWatching(Entity<OverwatchWatchingComponent> ent, ref ComponentStartup args)
-    {
-        if (_player.LocalEntity != ent.Owner)
-            return;
-
-        SetOverwatchContext(ent.Owner);
-    }
-
-    private void OnStopWatching(Entity<OverwatchWatchingComponent> ent, ref ComponentShutdown args)
-    {
-        if (_player.LocalEntity != ent.Owner)
-            return;
-
-        RestorePreviousContext(ent.Owner);
     }
 
     protected override void Watch(Entity<ActorComponent?, EyeComponent?> watcher, Entity<OverwatchCameraComponent?> toWatch)
