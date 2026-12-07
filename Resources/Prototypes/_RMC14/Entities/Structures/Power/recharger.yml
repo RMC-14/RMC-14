@@ -37,8 +37,10 @@
     idleLoad: 4
     activeLoad: 15000
     channel: Equipment
+    requestedMode: Idle
   - type: Charger
-    chargeRate: 1000
+    # CM13: 15,000 W * 0.006 CELLRATE / 2s process tick = 45 charge/s
+    chargeRate: 45
     chargeLevelSteps: 6
   - type: ItemSlots
     slots:
