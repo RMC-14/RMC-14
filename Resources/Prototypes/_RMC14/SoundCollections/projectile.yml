@@ -12,9 +12,11 @@
 - type: soundCollection
   id: RMCBallisticBounce
   files:
-    - /Audio/Weapons/Guns/Hits/ric1.ogg
-    - /Audio/Weapons/Guns/Hits/ric2.ogg
-    - /Audio/Weapons/Guns/Hits/ric3.ogg
-    - /Audio/Weapons/Guns/Hits/ric4.ogg
-    - /Audio/Weapons/Guns/Hits/ric5.ogg
-
+    - /Audio/_RMC14/Bullets/bullet_ricochet1.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet2.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet3.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet4.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet5.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet6.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet7.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet8.ogg
