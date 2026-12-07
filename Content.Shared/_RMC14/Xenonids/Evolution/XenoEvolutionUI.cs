@@ -17,20 +17,20 @@ public sealed class XenoEvolveBuiState : BoundUserInterfaceState
     public readonly HashSet<string> RaffleGatedTargets;
 
     public readonly List<string> LeapfrogTargets;
-    public readonly bool PhaseAActive;
+    public readonly HashSet<int> OpenRaffleTiers;
 
     public XenoEvolveBuiState(
         bool lackingOvipositor,
         Dictionary<string, int> raffleCandidates,
         HashSet<string> raffleGatedTargets,
         List<string> leapfrogTargets,
-        bool phaseAActive)
+        HashSet<int> openRaffleTiers)
     {
         LackingOvipositor = lackingOvipositor;
         RaffleCandidates = raffleCandidates;
         RaffleGatedTargets = raffleGatedTargets;
         LeapfrogTargets = leapfrogTargets;
-        PhaseAActive = phaseAActive;
+        OpenRaffleTiers = openRaffleTiers;
     }
 }
 

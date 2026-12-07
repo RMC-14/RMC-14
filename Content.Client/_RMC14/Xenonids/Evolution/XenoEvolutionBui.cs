@@ -29,8 +29,6 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
     private readonly Dictionary<EntProtoId, XenoChoiceControl> _evolutionControls = new();
     private readonly Dictionary<EntProtoId, XenoChoiceControl> _strainControls = new();
 
-    private bool _phaseAActive;
-
     public XenoEvolutionBui(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
         _sprite = EntMan.System<SpriteSystem>();
@@ -84,7 +82,7 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
         control.Button.Disabled = false;
     }
 
-    private void AddRaffleChoice(EntProtoId targetId, int candidateCount, bool queued)
+    private void AddRaffleChoice(EntProtoId targetId, XenoEvolveBuiState? state, bool queued)
     {
         if (_window is not { IsOpen: true })
             return;
@@ -94,9 +92,14 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
 
         var control = new XenoChoiceControl();
 
-        var name = $"{target.Name} ({candidateCount})";
+        var name = $"{target.Name} ({GetCandidateCount(state, targetId)})";
+
+        EntMan.TryGetComponent(Owner, out XenoRaffleCandidateComponent? candidate);
+        if (queued && candidate is { Bumped: true })
+            name = $"{name} - Priority";
+
         if (queued &&
-            EntMan.TryGetComponent(Owner, out XenoRaffleCandidateComponent? candidate) &&
+            candidate != null &&
             candidate.Leapfrog &&
             candidate.RaffleCost > FixedPoint2.Zero)
         {
@@ -124,7 +127,10 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
         control.Button.Disabled = false;
         _evolutionControls[targetId] = control;
 
-        var container = _phaseAActive ? _window.RaffleContainer : _window.EvolutionsContainer;
+        var inRaffleTab = state != null &&
+                          target.TryComp(out XenoComponent? targetXeno, _compFactory) &&
+                          state.OpenRaffleTiers.Contains(targetXeno.Tier);
+        var container = inRaffleTab ? _window.RaffleContainer : _window.EvolutionsContainer;
         container.AddChild(control);
     }
 
@@ -190,7 +196,6 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
         _evolutionControls.Clear();
 
         var state = State as XenoEvolveBuiState;
-        _phaseAActive = state?.PhaseAActive ?? false;
         EntMan.TryGetComponent(Owner, out XenoRaffleCandidateComponent? myCandidate);
 
         var hasQueenAlive = HiveHasLivingQueen();
@@ -226,7 +231,7 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
                     continue;
 
                 var queued = myCandidate != null && myCandidate.Target == targetId;
-                AddRaffleChoice(targetId, GetCandidateCount(state, targetId), queued);
+                AddRaffleChoice(targetId, state, queued);
             }
         }
 
@@ -234,11 +239,12 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
             !string.IsNullOrEmpty(myCandidate.Target.Id) &&
             !_evolutionControls.ContainsKey(myCandidate.Target))
         {
-            AddRaffleChoice(myCandidate.Target, GetCandidateCount(state, myCandidate.Target), true);
+            AddRaffleChoice(myCandidate.Target, state, true);
         }
 
-        _window.TabContainer.SetTabVisible(1, _phaseAActive);
-        if (!_phaseAActive && _window.TabContainer.CurrentTab == 1)
+        var raffleTabVisible = _window.RaffleContainer.ChildCount > 0;
+        _window.TabContainer.SetTabVisible(1, raffleTabVisible);
+        if (!raffleTabVisible && _window.TabContainer.CurrentTab == 1)
             _window.TabContainer.CurrentTab = 0;
 
         _window.Separator.Visible = _window.EvolutionsContainer.Children.Any(child => child.Visible) &&
@@ -270,13 +276,13 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
         var queued = myCandidate != null && myCandidate.Target == evolutionId;
         if (queued)
         {
-            AddRaffleChoice(evolutionId, GetCandidateCount(state, evolutionId), true);
+            AddRaffleChoice(evolutionId, state, true);
             return;
         }
 
         if (state != null && state.RaffleGatedTargets.Contains(evolutionId.Id))
         {
-            AddRaffleChoice(evolutionId, GetCandidateCount(state, evolutionId), false);
+            AddRaffleChoice(evolutionId, state, false);
             return;
         }
 
