@@ -1,53 +1,105 @@
+- type: entity
+  parent: BaseItem
+  id: RMCSeedBase
+  abstract: true
+  components:
+  - type: SolutionContainerManager
+  - type: Sprite
+    sprite: _RMCObjects/Specific/Hydroponics/seeds.rsi
+    layers:
+    - state: seed
+  - type: Item
+    size: Tiny
+  - type: ItemSlots
+  - type: ContainerContainer
+    containers:
+      paper_label: !type:ContainerSlot
 
 - type: entity
-  parent: SeedBase
-  name: packet of plump spores
-  id: PlumpSeeds
+  parent: RMCSeedBase
+  name: packet of cherry pits
+  id: RMCCherrySeeds
   components:
   - type: Seed
-    seedId: plump
+    seedId: rmccherry
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/cherry.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of plump spores
+  id: RMCPlumpSeeds
+  components:
+  - type: Seed
+    seedId: rmcplump
   - type: Sprite
     sprite: _RMC14/Objects/Kitchen/Plants/plump.rsi
 
 - type: entity
-  parent: SeedBase
+  parent: RMCSeedBase
   name: packet of grass seeds
-  id: GrassSeeds
+  id: RMCGrassSeeds
   components:
   - type: Seed
-    seedId: grass
+    seedId: rmcgrass
   - type: Sprite
     sprite: _RMC14/Objects/Kitchen/Plants/grass.rsi
 
 - type: entity
-  parent: SeedBase
+  parent: RMCSeedBase
   name: packet of white beet seeds
-  id: WhiteBeetSeeds
+  id: RMCWhiteBeetSeeds
   components:
   - type: Seed
-    seedId: whitebeet
+    seedId: rmcwhitebeet
   - type: Sprite
     sprite: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
 
 - type: entity
-  parent: SeedBase
+  parent: RMCSeedBase
   name: packet of peanut seeds
-  id: PeanutSeeds
+  id: RMCPeanutSeeds
   components:
   - type: Seed
-    seedId: peanut
+    seedId: rmcpeanut
   - type: Sprite
     sprite: _RMC14/Objects/Kitchen/Plants/peanut.rsi
 
 - type: entity
-  parent: SeedBase
+  parent: RMCSeedBase
   name: packet of sunflower seeds
-  id: SunflowerSeeds
+  id: RMCSunflowerSeeds
   components:
   - type: Seed
-    seedId: sunflower
+    seedId: rmcsunflower
   - type: Sprite
     sprite: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
+
+- type: seed
+  id: rmccherry
+  name: rmc-seeds-cherry-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-cherry-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/cherry.rsi
+  packetPrototype: RMCCherrySeeds
+  harvestRepeat: Repeat
+  productPrototypes:
+  - RMCFoodCherry
+  lifespan: 50
+  maturation: 5
+  production: 5
+  yield: 3
+  potency: 10
+  growthStages: 5
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
 
 - type: seed
   id: plump
