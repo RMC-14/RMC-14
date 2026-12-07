@@ -8,6 +8,7 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
+using Content.Shared.Rejuvenate;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -60,6 +61,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         SubscribeLocalEvent<RMCLimbHealthComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<RMCLimbHealthComponent, BodyPartAddedEvent>(OnBodyPartAdded);
         SubscribeLocalEvent<RMCLimbHealthComponent, BodyPartRemovedEvent>(OnBodyPartRemoved);
+        SubscribeLocalEvent<RMCLimbHealthComponent, RejuvenateEvent>(OnRejuvenate);
 
         Subs.CVar(_config, RMCCVars.RMCLimbsCanBreak, v => _limbsCanBreak = v, true);
     }
@@ -170,6 +172,13 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     private void OnBodyPartRemoved(Entity<RMCLimbHealthComponent> ent, ref BodyPartRemovedEvent args)
     {
         UpdatePresentLimbs(ent);
+    }
+    private void OnRejuvenate(Entity<RMCLimbHealthComponent> ent, ref RejuvenateEvent args)
+    {
+        foreach (var zone in Zones)
+        {
+            SetFlags(ent, zone, RMCLimbFlags.None);
+        }
     }
 
     // adds to an existing change for the same limb so each limb raises one event per damage change
@@ -381,8 +390,16 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         if (ent.Comp.PresentLimbs == present)
             return;
 
+        var lost = (ushort) (ent.Comp.PresentLimbs & ~present);
         ent.Comp.PresentLimbs = present;
         Dirty(ent);
+
+        // a limb that comes off takes its broken bone and splint with it
+        foreach (var zone in Zones)
+        {
+            if (IsPresent(lost, zone))
+                SetFlags(ent, zone, RMCLimbFlags.None);
+        }
     }
 
     private void GetPresentOrAllLimbs(Entity<RMCLimbHealthComponent> ent, List<RMCTargetZone> limbs)
@@ -643,13 +660,28 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return true;
     }
 
-    // undamaged limbs drop their entry so only damaged limbs get sent to clients
+    // a limb with no damage and no flags drops its entry so healthy limbs never get sent to clients
     private static void SetLimb(Entity<RMCLimbHealthComponent> ent, RMCTargetZone zone, RMCLimb limb)
     {
-        if (limb.Brute == FixedPoint2.Zero && limb.Burn == FixedPoint2.Zero)
+        if (limb.Brute == FixedPoint2.Zero && limb.Burn == FixedPoint2.Zero && limb.Flags == RMCLimbFlags.None)
             ent.Comp.Limbs.Remove(zone);
         else
             ent.Comp.Limbs[zone] = limb;
+    }
+
+    // writes the flags on one limb and lets anything that cares know they changed
+    private bool SetFlags(Entity<RMCLimbHealthComponent> ent, RMCTargetZone zone, RMCLimbFlags flags)
+    {
+        var limb = ent.Comp.Limbs.GetValueOrDefault(zone);
+        if (limb.Flags == flags)
+            return false;
+
+        SetLimb(ent, zone, limb with { Flags = flags });
+        Dirty(ent);
+
+        var ev = new RMCLimbFlagsChangedEvent(zone, limb.Flags, flags);
+        RaiseLocalEvent(ent, ref ev);
+        return true;
     }
 
     private FixedPoint2 SumLimbs(Entity<RMCLimbHealthComponent> ent, LimbGroup group)
@@ -715,7 +747,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     }
 
     /// <summary>
-    ///     the damage on a limb, eyes and mouth count as the head
+    ///     the damage and flags on a limb with eyes and mouth counting as the head
     /// </summary>
     public RMCLimb GetLimb(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone)
     {
@@ -723,6 +755,51 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             return default;
 
         return ent.Comp.Limbs.GetValueOrDefault(zone.ToDamageZone());
+    }
+
+    /// <summary>
+    ///     whether a limb has every one of these flags with eyes and mouth counting as the head
+    /// </summary>
+    public bool HasLimbFlags(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone, RMCLimbFlags flags)
+    {
+        return GetLimb(ent, zone).Flags.HasFlag(flags);
+    }
+
+    /// <summary>
+    ///     turns these flags on for a limb with eyes and mouth counting as the head,
+    ///     a nanosplint is still a splint so nanosplinted turns splinted on too,
+    ///     gives false when they were all on already or the mob doesnt have that limb
+    /// </summary>
+    public bool AddLimbFlags(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone, RMCLimbFlags flags)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        zone = zone.ToDamageZone();
+        if (!ent.Comp.Definitions.ContainsKey(zone) || IsMissing(ent, zone))
+            return false;
+
+        if (flags.HasFlag(RMCLimbFlags.Nanosplinted))
+            flags |= RMCLimbFlags.Splinted;
+
+        return SetFlags((ent, ent.Comp), zone, ent.Comp.Limbs.GetValueOrDefault(zone).Flags | flags);
+    }
+
+    /// <summary>
+    ///     turns these flags off for a limb with eyes and mouth counting as the head,
+    ///     taking the splint off takes a nanosplint with it,
+    ///     gives false when none of them were on
+    /// </summary>
+    public bool RemoveLimbFlags(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone, RMCLimbFlags flags)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        if (flags.HasFlag(RMCLimbFlags.Splinted))
+            flags |= RMCLimbFlags.Nanosplinted;
+
+        zone = zone.ToDamageZone();
+        return SetFlags((ent, ent.Comp), zone, ent.Comp.Limbs.GetValueOrDefault(zone).Flags & ~flags);
     }
 
     public bool TryGetDefinition(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone, out RMCLimbDefinition definition)

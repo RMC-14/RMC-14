@@ -12,7 +12,11 @@ namespace Content.Shared._RMC14.Body.Limbs;
 [Access(typeof(RMCLimbHealthSystem))]
 public sealed partial class RMCLimbHealthComponent : Component
 {
-    // a limb only gets an entry once it takes damage, eyes and mouth count as the head so they never get one
+    /// <summary>
+    ///     the damage and flags like a broken bone for every limb that has any so healthy limbs never get sent,
+    ///     flags live here rather than on the body parts because the abdomen has no part yet and clients dont always know another mobs parts,
+    ///     eyes and mouth count as the head so they never get an entry
+    /// </summary>
     [DataField, AutoNetworkedField]
     public Dictionary<RMCTargetZone, RMCLimb> Limbs = new();
 
