@@ -1856,7 +1856,7 @@
   parent: ActionXenoBase
   id: RMCActionXenoDespoilerAcidBarrage
   name: Acid Barrage (100)
-  description: Activate and hold to charge up spit, then release to fire in the direction aimed. The longer you hold, the more projectiles spat. Being empowered adds even more projectiles to the volley. You can move while charging. [color=red]This cannot hit anyone within a 3.5 tile range![/color]
+  description: Activate and hold to charge up spit, then release to fire in the direction aimed. The longer you hold, the more projectiles spat. Being empowered adds even more projectiles to the volley. Your spit leaves behind lingering acid puddles, and if they hit a target, covers them in acid. You can move while charging. [color=red]This cannot hit anyone within a 3.5 tile range![/color]
   components:
   - type: Action
     icon:
@@ -1871,7 +1871,7 @@
   parent: ActionXenoLeap
   id: RMCActionXenoDespoilerCausticEmbrace
   name: Caustic Embrace (100)
-  description: Leap toward a destination with an acid splash when unempowered. Empowered instead lets you strike a chosen target up to 5 tiles away for high damage and covering them in strong, armor-weakening acid.
+  description: Leap toward a destination with an acid splash around you that can leave lingering acid puddles when unempowered. Empowered instead lets you strike a chosen target up to 5 tiles away for high damage and covering them in strong, armor-weakening acid.
   components:
   - type: Action
     icon:
@@ -1887,7 +1887,7 @@
   parent: ActionXenoBase
   id: RMCActionXenoDespoilerOozingWounds
   name: Oozing Wounds (100)
-  description: Creates a ring of acid spray around you, that has a chance of leaving behind lingering acid. The radius grows when you're under 70% health, and even more under 30%. The empowered version stuns and covers foes in acid.
+  description: Creates a ring of acid spray around you that covers foes in acid, and has a chance of leaving behind lingering acid. The radius grows when you're under 70% health, and even more under 30%. The empowered version stuns and covers foes in a stronger acid.
   components:
   - type: Action
     icon:
