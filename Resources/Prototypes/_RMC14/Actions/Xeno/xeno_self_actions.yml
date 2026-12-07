@@ -553,7 +553,7 @@
   parent: ActionXenoBase
   id: RMCActionXenoDespoilerCatalyze
   name: Catalyze
-  description: Spend 1 Hypertension stack to empower your next active ability. If not used in the next 10 seconds you lose the empower.[color=yellow] You gain hypertension by slashing or getting hurt. After 10 seconds without doing either you start losing stacks. For each stack your slashes do extra burn damage, and at +3 stacks your slashes coat foes in acid.[/color]
+  description: Spend 1 Hypertension stack to empower your next active ability. If not used in the next 10 seconds you lose the empower.[color=yellow] You gain hypertension by slashing or getting hurt. After 10 seconds without doing either you start losing stacks. For each stack your slashes do extra burn damage, and at 3 or more stacks your slashes coat foes in acid.[/color]
   components:
   - type: Action
     icon:
