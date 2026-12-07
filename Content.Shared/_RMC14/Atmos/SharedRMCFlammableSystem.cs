@@ -13,6 +13,7 @@ using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.Coordinates;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -1033,10 +1034,11 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
     {
         try
         {
-            var applyQuery = EntityQueryEnumerator<RMCIgniteOnCollideComponent>();
-            while (applyQuery.MoveNext(out var uid, out var apply))
+            var applyQuery = EntityQueryEnumerator<RMCIgniteOnCollideComponent, TransformComponent>();
+            while (applyQuery.MoveNext(out var uid, out var apply, out var xform))
             {
-                var enumerator = _rmcMap.GetAnchoredEntitiesEnumerator(uid);
+                var coords = xform.ParentUid == xform.GridUid ? xform.Coordinates : uid.ToCoordinates();
+                var enumerator = _rmcMap.GetAnchoredEntitiesEnumerator(coords);
                 while (enumerator.MoveNext(out var contact))
                 {
                     TryIgnite((uid, apply), contact, true);
