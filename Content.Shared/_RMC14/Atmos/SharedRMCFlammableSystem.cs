@@ -798,7 +798,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         return _blockTileFireQuery.HasComp(uid) || HasComp<VehicleRideSurfaceRiderComponent>(uid);
     }
 
-    private void TryIgnite(Entity<RMCIgniteOnCollideComponent> ent, EntityUid other, bool checkIgnited)
+    private void TryIgnite(Entity<RMCIgniteOnCollideComponent> ent, EntityUid other, bool checkIgnited, bool? bothAnchored = null)
     {
         // This will ignite too much during hijack otherwise, including fires
         if (!HasComp<DamageableComponent>(other))
@@ -814,8 +814,13 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         var flammableEnt = new Entity<FlammableComponent?>(other, _flammableQuery.CompOrNull(other));
 
         // Skip anchored entities without FlammableComponent unless this fire can reduce their armor
-        if (flammableEnt.Comp == null && isTileFire && Transform(other).Anchored && Transform(ent).Anchored && !CanApplyFireArmorDebuff(ent.Comp, other))
-            return;
+        if (flammableEnt.Comp == null && isTileFire)
+        {
+            bothAnchored ??= Transform(other).Anchored && Transform(ent).Anchored;
+
+            if (bothAnchored is true && !CanApplyFireArmorDebuff(ent.Comp, other))
+                return;
+        }
 
         EnsureComp<SteppingOnFireComponent>(other);
         if (flammableEnt.Comp == null)
@@ -1041,7 +1046,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
                 var enumerator = _rmcMap.GetAnchoredEntitiesEnumerator(coords);
                 while (enumerator.MoveNext(out var contact))
                 {
-                    TryIgnite((uid, apply), contact, true);
+                    TryIgnite((uid, apply), contact, true, xform.Anchored);
                 }
 
                 if (apply.InitDamaged)
