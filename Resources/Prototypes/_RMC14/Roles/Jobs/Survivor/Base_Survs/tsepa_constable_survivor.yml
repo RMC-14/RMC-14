@@ -51,6 +51,7 @@
     shoes: RMCShoesJackboots
     back: CMSatchelSecuritySurvivorFill
     pocket1: RMCPouchSurvivalFill
+    head: RMCHeadCapTSEPAPeaked
 
 - type: entity
   parent: RMCSurvivorPresetSecurity
@@ -60,7 +61,7 @@
   components:
   - type: EntityPreset
     randomOutfits:
-    - [ RMCHeadCapTSEPAPeaked, RMCCoatTSEPA ]
-    - [ RMCHeadCapTSEPAPeaked, RMCCoatTSEPAFormal ]
-    - [ RMCHeadCapTSEPAPeaked, RMCCoatTSEPAHighVisVest ]
-    - [ RMCHeadCapTSEPAPeaked, RMCCoatTSEPAHighVis ]
+    - [ RMCCoatTSEPA ]
+    - [ RMCCoatTSEPAFormal ]
+    - [ RMCCoatTSEPAHighVisVest ]
+    - [ RMCCoatTSEPAHighVis ]
