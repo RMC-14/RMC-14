@@ -800,11 +800,11 @@ namespace Content.Shared.Preferences
                     var end = i == xenoName.Length - 1;
 
                     // Number
-                    if (end && numberEndingAllowed && c >= '0' && c <= '9')
+                    if (end && numberEndingAllowed && c >= '0' && c <= '9' && xenoName.Length > 1)
                         continue;
 
                     // Not a letter or end isn't a number
-                    if ((c < 'A' || c > 'Z') || (end && onlyEndWithNumber))
+                    if ((c < 'A' || c > 'Z') || (end && onlyEndWithNumber && xenoName.Length > 1))
                         return string.Empty;
                 }
 

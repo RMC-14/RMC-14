@@ -10,9 +10,9 @@ internal interface IRMCCrtAppearanceManager
     event Action<RMCCrtAppearanceSettings>? AppearanceChanged;
 }
 
-internal sealed class RMCCrtAppearanceManager : IRMCCrtAppearanceManager, IPostInjectInit
+internal sealed partial class RMCCrtAppearanceManager : IRMCCrtAppearanceManager, IPostInjectInit
 {
-    [Dependency] private readonly IConfigurationManager _configuration = default!;
+    [Dependency] private IConfigurationManager _configuration = default!;
 
     public RMCCrtAppearanceSettings Settings { get; private set; } = new(true, true);
 

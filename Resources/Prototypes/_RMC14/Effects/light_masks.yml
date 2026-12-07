@@ -1,0 +1,27 @@
+- type: lightMask
+  id: RMCQuadCone
+  maskPath: /Textures/_RMC14/Effects/LightMasks/quad_cone.png
+  lightCones:
+  - direction: 0
+    innerWidth: 35
+    outerWidth: 90
+  - direction: 90
+    innerWidth: 35
+    outerWidth: 90
+  - direction: 180
+    innerWidth: 35
+    outerWidth: 90
+  - direction: 270
+    innerWidth: 35
+    outerWidth: 90
+
+- type: lightMask
+  id: RMCWideEllipse
+  maskPath: /Textures/_RMC14/Effects/LightMasks/wide_ellipsis.png
+  lightCones:
+  - direction: 90
+    innerWidth: 80
+    outerWidth: 180
+  - direction: -90
+    innerWidth: 80
+    outerWidth: 180

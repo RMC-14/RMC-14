@@ -4,10 +4,10 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.TacticalMap;
 
-public sealed class TacMapLiveUpdateSystem : EntitySystem
+public sealed partial class TacMapLiveUpdateSystem : EntitySystem
 {
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {

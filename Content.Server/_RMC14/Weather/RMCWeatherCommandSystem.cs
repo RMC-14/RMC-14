@@ -11,12 +11,12 @@ namespace Content.Server._RMC14.Weather;
 /// <summary>
 ///     Server-side admin command and audit announcements for manually controlling RMC weather cycles.
 /// </summary>
-public sealed class RMCWeatherCommandSystem : EntitySystem
+public sealed partial class RMCWeatherCommandSystem : EntitySystem
 {
-    [Dependency] private readonly IConsoleHost _console = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
-    [Dependency] private readonly RMCWeatherSystem _weather = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private IConsoleHost _console = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private RMCWeatherSystem _weather = default!;
+    [Dependency] private SharedMapSystem _map = default!;
 
     public override void Initialize()
     {

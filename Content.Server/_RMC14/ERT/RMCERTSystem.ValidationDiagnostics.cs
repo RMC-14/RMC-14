@@ -66,7 +66,7 @@ public sealed partial class RMCERTSystem
         _calls.Clear();
         foreach (var prototype in _prototypes.EnumeratePrototypes<EntityPrototype>())
         {
-            if (prototype.Abstract || !prototype.TryGetComponent<RMCERTCallComponent>(out var component, _componentFactory))
+            if (prototype.Abstract || !prototype.TryComp<RMCERTCallComponent>(out var component, _componentFactory))
                 continue;
 
             var call = new RMCERTCall(prototype, component);

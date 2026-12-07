@@ -13,9 +13,9 @@ using Robust.Shared.Timing;
 namespace Content.Client._RMC14.Intel;
 
 [UsedImplicitly]
-public sealed class TechControlConsoleBui : BoundUserInterface
+public sealed partial class TechControlConsoleBui : BoundUserInterface
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     private TechControlConsoleWindow? _window;
     private TechControlConsoleOptionWindow? _optionWindow;
@@ -41,7 +41,7 @@ public sealed class TechControlConsoleBui : BoundUserInterface
         if (!EntMan.TryGetComponent(Owner, out TechControlConsoleComponent? console))
             return;
 
-        _window.Options.DisposeAllChildren();
+        _window.Options.RemoveAllChildren();
         for (var i = console.Tree.Options.Count - 1; i >= 0; i--)
         {
             var header = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
@@ -72,6 +72,27 @@ public sealed class TechControlConsoleBui : BoundUserInterface
                     continue;
 
                 var optionControl = new Control();
+                var unlocked = option.Purchased;
+
+                // 1. background (unlocked green / locked red)
+                var background = unlocked ? console.BackgroundUnlockedRsi : console.BackgroundLockedRsi;
+                optionControl.AddChild(new TextureRect
+                {
+                    Texture = spriteSystem.RsiStateLike(background).Default,
+                    TextureScale = new Vector2(2, 2),
+                    MouseFilter = Control.MouseFilterMode.Ignore,
+                });
+
+                // 2. lines, tinted per option
+                optionControl.AddChild(new TextureRect
+                {
+                    Texture = spriteSystem.RsiStateLike(console.LinesRsi).Default,
+                    TextureScale = new Vector2(2, 2),
+                    Modulate = option.LinesColor ?? Color.White,
+                    MouseFilter = Control.MouseFilterMode.Ignore,
+                });
+
+                // 3. icon
                 var texture = spriteSystem.RsiStateLike(option.Icon).Default;
                 optionControl.AddChild(new TextureButton
                 {
@@ -79,7 +100,8 @@ public sealed class TechControlConsoleBui : BoundUserInterface
                     SetSize = new Vector2(64, 64),
                 });
 
-                var overlay = option.Purchased ? console.UnlockedRsi : console.LockedRsi;
+                // 4. marine / marine_locked frame, always on top (also the clickable button)
+                var overlay = unlocked ? console.UnlockedRsi : console.LockedRsi;
                 var optionButton = new TextureButton
                 {
                     TextureNormal = spriteSystem.RsiStateLike(overlay).Default,
@@ -131,7 +153,7 @@ public sealed class TechControlConsoleBui : BoundUserInterface
         _optionWindow.DescriptionLabel.Text = Localize(option.Description);
         _optionWindow.CostLabel.Text = $"{option.CurrentCost}";
 
-        _optionWindow.Statistics.DisposeAllChildren();
+        _optionWindow.Statistics.RemoveAllChildren();
         var hasStats = false;
 
         if (option.Repurchasable)

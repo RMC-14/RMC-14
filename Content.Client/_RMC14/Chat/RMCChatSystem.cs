@@ -9,9 +9,9 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._RMC14.Chat;
 
-public sealed class RMCChatSystem : SharedRMCChatSystem
+public sealed partial class RMCChatSystem : SharedRMCChatSystem
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private IConfigurationManager _config = default!;
 
     private int _repeatHistory;
 
@@ -57,7 +57,7 @@ public sealed class RMCChatSystem : SharedRMCChatSystem
             }
 
             var childCount = contents.ChildCount;
-            contents.SetMessage(old.Index, copy);
+            contents.SetMessage(old.Index, copy, tagsAllowed: null);
             old.TagControls = contents.Children.Skip(childCount).ToList();
             repeated = true;
             break;
