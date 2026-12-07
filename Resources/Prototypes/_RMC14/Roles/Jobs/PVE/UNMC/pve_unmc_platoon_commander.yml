@@ -1,6 +1,7 @@
 - type: job
   parent: CMStaffOfficer
   id: CMPVEPlatoonCommander
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-unmc
   name: cm-job-name-platoon-commander
   description: cm-job-description-platoon-commander
   playTimeTracker: CMJobPVEPlatoonCommander

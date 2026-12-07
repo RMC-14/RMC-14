@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCSPPPlatCoPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-spp
   name: rmc-job-name-spp-overwatch
   description: rmc-job-description-spp-overwatch
   playTimeTracker: RMCJobSPPPlatCoPVE

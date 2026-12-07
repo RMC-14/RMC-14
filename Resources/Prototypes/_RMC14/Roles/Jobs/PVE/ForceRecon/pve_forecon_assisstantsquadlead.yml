@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCFORECONPVEAssistantSL
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-forecon
   name: rmc-job-name-pve-forecon-assistant-lead
   description: cm-job-description-fireteam-leader
   playTimeTracker: CMJobFORECONPVEAssistantSL

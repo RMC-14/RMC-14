@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCFORECONPVESmartgunner
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-forecon
   name: rmc-job-name-pve-forecon-smartgunner
   description: cm-job-description-smart-gun-operator
   playTimeTracker: CMJobFORECONPVESmartgunner

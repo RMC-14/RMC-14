@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCSPPHeavyGunnerPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-spp
   name: rmc-job-name-spp-gunner
   description: rmc-job-description-spp-gunner-pve
   playTimeTracker: RMCJobSPPHeavyGunnerPVE

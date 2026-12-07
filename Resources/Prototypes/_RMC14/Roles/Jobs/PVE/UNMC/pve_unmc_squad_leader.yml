@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobSquadBase
   id: CMPVESquadLeader
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-unmc
   name: cm-job-name-squad-leader
   description: cm-job-description-fireteam-leader
   playTimeTracker: CMJobPVESquadLeader

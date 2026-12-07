@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCCLFCommanderPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-clf
   name: rmc-job-name-clf-pve-commander
   description: rmc-ghost-role-information-clf-pve-description
   playTimeTracker: CMJobCLFCommanderPVE

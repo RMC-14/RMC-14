@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCFORECONPVESquadLead
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-forecon
   name: rmc-job-name-pve-forecon-squad-lead
   description: cm-job-description-squad-leader
   playTimeTracker: CMJobFORECONPVESquadLead
