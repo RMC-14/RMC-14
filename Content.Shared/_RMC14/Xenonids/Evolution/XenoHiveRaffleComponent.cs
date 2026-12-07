@@ -22,4 +22,7 @@ public sealed partial class XenoHiveRaffleComponent : Component
     {
         [3] = new() { "CMXenoRavager", "CMXenoPraetorian", "RMCXenoCrusher", "RMCXenoBoiler", "RMCXenoDespoiler" },
     };
+
+    [ViewVariables]
+    public Dictionary<int, XenoRaffleTierInfo> LastSentTiers = new();
 }

@@ -10,6 +10,7 @@ using Content.Shared.Mobs.Systems;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._RMC14.Xenonids.Evolution;
@@ -28,6 +29,7 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
 
     private readonly Dictionary<EntProtoId, XenoChoiceControl> _evolutionControls = new();
     private readonly Dictionary<EntProtoId, XenoChoiceControl> _strainControls = new();
+    private readonly HashSet<(BoxContainer Container, int Tier)> _raffleHeaders = new();
 
     public XenoEvolutionBui(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
@@ -95,9 +97,6 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
         var name = $"{target.Name} ({GetCandidateCount(state, targetId)})";
 
         EntMan.TryGetComponent(Owner, out XenoRaffleCandidateComponent? candidate);
-        if (queued && candidate is { Bumped: true })
-            name = $"{name} - Priority";
-
         if (queued &&
             candidate != null &&
             candidate.Leapfrog &&
@@ -127,11 +126,38 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
         control.Button.Disabled = false;
         _evolutionControls[targetId] = control;
 
+        int? tier = target.TryComp(out XenoComponent? targetXeno, _compFactory) ? targetXeno.Tier : null;
         var inRaffleTab = state != null &&
-                          target.TryComp(out XenoComponent? targetXeno, _compFactory) &&
-                          state.OpenRaffleTiers.Contains(targetXeno.Tier);
+                          tier != null &&
+                          state.OpenRaffleTiers.Contains(tier.Value);
         var container = inRaffleTab ? _window.RaffleContainer : _window.EvolutionsContainer;
+        if (tier != null)
+            AddRaffleHeader(container, tier.Value, state);
+
         container.AddChild(control);
+    }
+
+    private void AddRaffleHeader(BoxContainer container, int tier, XenoEvolveBuiState? state)
+    {
+        if (state == null ||
+            !state.RaffleTiers.TryGetValue(tier, out var info) ||
+            !_raffleHeaders.Add((container, tier)))
+        {
+            return;
+        }
+
+        var tierText = info.Max >= 0
+            ? $"Tier {tier}: {info.Used}/{info.Max} slots · {info.Waiting} waiting"
+            : $"Tier {tier}: {info.Waiting} waiting";
+
+        var tierLabel = new Label
+        {
+            Text = tierText,
+            HorizontalAlignment = Control.HAlignment.Center,
+            Margin = new Thickness(0, 4, 0, 0),
+        };
+        tierLabel.StyleClasses.Add("LabelBold");
+        container.AddChild(tierLabel);
     }
 
     private void AddStrain(EntProtoId strainId)
@@ -194,6 +220,7 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
         _window.EvolutionsContainer.RemoveAllChildren();
         _window.RaffleContainer.RemoveAllChildren();
         _evolutionControls.Clear();
+        _raffleHeaders.Clear();
 
         var state = State as XenoEvolveBuiState;
         EntMan.TryGetComponent(Owner, out XenoRaffleCandidateComponent? myCandidate);
