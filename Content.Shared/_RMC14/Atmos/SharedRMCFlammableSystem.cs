@@ -1085,14 +1085,21 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
                     continue;
                 }
 
+                TileFireVisuals stage;
                 if (time < fire.SpawnedAt + fire.BigFireDuration)
-                    _appearance.SetData(uid, TileFireLayers.Base, TileFireVisuals.Four);
+                    stage = TileFireVisuals.Four;
                 else if (timeLeft < fire.Duration * 0.33)
-                    _appearance.SetData(uid, TileFireLayers.Base, TileFireVisuals.One);
+                    stage = TileFireVisuals.One;
                 else if (timeLeft < fire.Duration * 0.66)
-                    _appearance.SetData(uid, TileFireLayers.Base, TileFireVisuals.Two);
+                    stage = TileFireVisuals.Two;
                 else
-                    _appearance.SetData(uid, TileFireLayers.Base, TileFireVisuals.Three);
+                    stage = TileFireVisuals.Three;
+
+                if (fire.LastVisualStage == stage)
+                    continue;
+
+                _appearance.SetData(uid, TileFireLayers.Base, stage);
+                fire.LastVisualStage = stage;
             }
         }
         catch (Exception e)
