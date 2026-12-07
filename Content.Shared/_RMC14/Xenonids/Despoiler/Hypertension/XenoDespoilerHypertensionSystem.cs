@@ -97,6 +97,8 @@ public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
 
             if (hyper != null && _marineQuery.HasComp(hit))
                 _hyper.AddSlashPoints((ent, hyper));
+
+            break;
         }
 
         // Extra damage is calculated after the hypertension increase
