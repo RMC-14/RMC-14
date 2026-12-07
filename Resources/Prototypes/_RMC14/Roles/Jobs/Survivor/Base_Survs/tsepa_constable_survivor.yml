@@ -1,0 +1,66 @@
+﻿- type: job
+  parent: CMSurvivorSecurity
+  id: RMCSurvivorTSEPAConstable
+  name: rmc-job-name-tsepa-constable
+  description: cm-job-description-survivor
+  ranks:
+    RMCRankTSEPASergeant:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 630000 # 175 hours
+    RMCRankTSEPASeniorConstable:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 252000 # 70 hours
+    RMCRankTSEPAConstable: []
+  startingGear: RMCGearSurvivorTSEPAConstable
+  accessGroups:
+  - ColonistCMBSurvivor
+  - ColonistTSEPA
+  spawnMenuRoleName: TSEPA Constable (Survivor)
+  icon: "RMCJobIconTSEPAConstable"
+  hasIcon: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorMarshal
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - TSE
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetTSEPAConstable
+    - type: JobPrefix
+      prefix: rmc-job-prefix-tsepa-constable
+
+- type: startingGear
+  parent: RMCGearSurvivorBase
+  id: RMCGearSurvivorTSEPAConstable
+  equipment:
+    id: RMCIDCardTSEPASurvivor
+    jumpsuit: RMCJumpsuitTSEPA
+    ears: RMCHeadsetTSEPA
+    pocket2: RMCPouchMagazineLarge
+    eyes: RMCGlassesSecurityBlue
+    gloves: RMCHandsVeteran
+    shoes: RMCShoesJackboots
+    back: CMSatchelSecuritySurvivorFill
+    pocket1: RMCPouchSurvivalFill
+
+- type: entity
+  parent: RMCSurvivorPresetSecurity
+  id: RMCSurvivorPresetTSEPAConstable
+  name: constable colonist preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomOutfits:
+    - [ RMCHeadCapTSEPAPeaked, RMCCoatTSEPA ]
+    - [ RMCHeadCapTSEPAPeaked, RMCCoatTSEPAFormal ]
+    - [ RMCHeadCapTSEPAPeaked, RMCCoatTSEPAHighVisVest ]
+    - [ RMCHeadCapTSEPAPeaked, RMCCoatTSEPAHighVis ]
