@@ -1,4 +1,3 @@
-using System.Linq;
 using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Chemistry;
 using Content.Shared._RMC14.Chemistry.Reagent;
@@ -71,6 +70,8 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private EntityLookupSystem _entityLookup = default!;
 
+    private const float StandingFireLookupRadius = 0.35f;
+
     private static readonly ProtoId<ReagentPrototype> WaterReagent = "Water";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
@@ -83,6 +84,9 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
     private EntityQuery<ProjectileComponent> _projectileQuery;
     private EntityQuery<TileFireComponent> _tileFireQuery;
     private EntityQuery<InventoryComponent> _inventoryQuery;
+
+    private readonly HashSet<EntityUid> _steppingContacts = new();
+    private readonly HashSet<Entity<RMCIgniteOnCollideComponent>> _nearbyFires = new();
 
     public override void Initialize()
     {
@@ -318,7 +322,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
 
     private void OnSteppingOnFireRemoved(Entity<SteppingOnFireComponent> ent, ref ComponentRemove args)
     {
-        _armor.UpdateArmorValue((ent, null));
+        UpdateSteppingArmor(ent);
     }
 
     private void OnSteppingOnFireGetArmor(Entity<SteppingOnFireComponent> ent, ref CMGetArmorEvent args)
@@ -799,15 +803,21 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         if (!HasComp<DamageableComponent>(other))
             return;
 
-        if (_tileFireQuery.HasComp(ent.Owner) && ShouldIgnoreTileFire(other))
+        var isTileFire = _tileFireQuery.HasComp(ent);
+        if (isTileFire && ShouldIgnoreTileFire(other))
         {
             RemCompDeferred<SteppingOnFireComponent>(other);
             return;
         }
 
+        var flammableEnt = new Entity<FlammableComponent?>(other, _flammableQuery.CompOrNull(other));
+
+        // Skip anchored entities without FlammableComponent unless this fire can reduce their armor
+        if (flammableEnt.Comp == null && isTileFire && Transform(other).Anchored && Transform(ent).Anchored && !CanApplyFireArmorDebuff(ent.Comp, other))
+            return;
+
         EnsureComp<SteppingOnFireComponent>(other);
-        var flammableEnt = new Entity<FlammableComponent?>(other, null);
-        if (!Resolve(flammableEnt, ref flammableEnt.Comp, false))
+        if (flammableEnt.Comp == null)
             return;
 
         var wasOnFire = IsOnFire(flammableEnt);
@@ -845,30 +855,42 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
             _damageable.TryChangeDamage(flammableEnt, flammableEnt.Comp.Damage * ent.Comp.Intensity, true);
     }
 
-    private void ApplyTileEffect(Entity<SteppingOnFireComponent> ent, RMCIgniteOnCollideComponent ignite, EntityUid fireEntity)
+    private bool CanApplyFireArmorDebuff(RMCIgniteOnCollideComponent fire, EntityUid target)
     {
-        if (ShouldIgnoreTileFire(ent.Owner))
+        if (fire.ArmorMultiplier < 1 && fire.TileDamage is not null)
+            return _entityWhitelist.IsWhitelistPassOrNull(fire.ArmorWhitelist, target);
+
+        return false;
+    }
+
+    private void UpdateSteppingArmor(Entity<SteppingOnFireComponent> ent, RMCIgniteOnCollideComponent? fire = null)
+    {
+        var multiplier = 1.0;
+        if (fire != null && CanApplyFireArmorDebuff(fire, ent))
         {
-            RemCompDeferred<SteppingOnFireComponent>(ent);
-            return;
+            multiplier = fire.ArmorMultiplier;
+            if (TryComp<RMCFireArmorDebuffModifierComponent>(ent, out var mod))
+                multiplier *= mod.DebuffModifier;
         }
 
-        var timing = _timing.CurTime;
+        if (ent.Comp.ArmorMultiplier.Equals(multiplier))
+            return;
 
+        ent.Comp.ArmorMultiplier = multiplier;
+        Dirty(ent);
+
+        _armor.UpdateArmorValue((ent, null));
+    }
+
+    private void ApplyTileEffect(Entity<SteppingOnFireComponent> ent, RMCIgniteOnCollideComponent ignite, EntityUid fireEntity)
+    {
+        UpdateSteppingArmor(ent, ignite);
         if (ignite.TileDamage is not { } tile)
             return;
 
+        var timing = _timing.CurTime;
         var stepping = ent.Comp;
         var uid = ent.Owner;
-
-        if (ignite.ArmorMultiplier < stepping.ArmorMultiplier &&
-            _entityWhitelist.IsWhitelistPassOrNull(ignite.ArmorWhitelist, uid))
-        {
-            stepping.ArmorMultiplier = ignite.ArmorMultiplier;
-            if (TryComp<RMCFireArmorDebuffModifierComponent>(uid, out var mod))
-                stepping.ArmorMultiplier *= mod.DebuffModifier;
-            _armor.UpdateArmorValue((uid, null));
-        }
 
         var coords = _transform.GetMoverCoordinates(uid);
         if (stepping.LastPosition is { } last &&
@@ -923,7 +945,32 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         }
 
         stepping.LastPosition = coords;
-        Dirty(ent);
+    }
+
+    private bool TryGetSteppingFire(Entity<PhysicsComponent?> ent, out Entity<RMCIgniteOnCollideComponent> fire)
+    {
+        _steppingContacts.Clear();
+        _physics.GetContactingEntities(ent, _steppingContacts, approximate: true);
+        foreach (var contact in _steppingContacts)
+        {
+            if (!_igniteOnCollideQuery.TryComp(contact, out var ignite))
+                continue;
+
+            fire = (contact, ignite);
+            return true;
+        }
+
+        // Static bodies do not produce contacts with static tile fires
+        _nearbyFires.Clear();
+        _entityLookup.GetEntitiesInRange(Transform(ent).Coordinates, StandingFireLookupRadius, _nearbyFires);
+        foreach (var nearby in _nearbyFires)
+        {
+            fire = nearby;
+            return true;
+        }
+
+        fire = default;
+        return false;
     }
 
     /// <summary>
@@ -1118,34 +1165,18 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
             var steppingQuery = EntityQueryEnumerator<SteppingOnFireComponent, PhysicsComponent>();
             while (steppingQuery.MoveNext(out var uid, out var stepping, out var body))
             {
-                stepping.ArmorMultiplier = 1;
-                Dirty(uid, stepping);
-
-                var isStepping = false;
-                foreach (var contact in _physics.GetContactingEntities(uid, body, approximate: true))
+                if (ShouldIgnoreTileFire(uid) || !TryGetSteppingFire((uid, body), out var fire))
                 {
-                    if (!_igniteOnCollideQuery.TryComp(contact, out var ignite))
-                        continue;
-
-                    ApplyTileEffect((uid, stepping), ignite, contact);
-                    isStepping = true;
-                    break;
+                    UpdateSteppingArmor((uid, stepping));
+                    RemCompDeferred(uid, stepping);
+                    continue;
                 }
 
-                // Entities with a static body type do not have any contacts with tile fires, so we do another standing on fire check.
-                if (!isStepping)
-                {
-                    var nearbyEntities = _entityLookup.GetEntitiesInRange<RMCIgniteOnCollideComponent>(Transform(uid).Coordinates, 0.35f);
-                    if (nearbyEntities.Count != 0)
-                    {
-                        var nearbyEntity = nearbyEntities.First();
-                        ApplyTileEffect((uid, stepping), nearbyEntity.Comp, nearbyEntity.Owner);
-                        isStepping = true;
-                    }
-                }
+                var previousState = (stepping.LastPosition, stepping.Distance, stepping.UpdateAt);
+                ApplyTileEffect((uid, stepping), fire.Comp, fire.Owner);
 
-                if (!isStepping)
-                    RemCompDeferred<SteppingOnFireComponent>(uid);
+                if (previousState != (stepping.LastPosition, stepping.Distance, stepping.UpdateAt))
+                    Dirty(uid, stepping);
             }
         }
         catch (Exception e)
