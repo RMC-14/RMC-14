@@ -1856,7 +1856,7 @@
   parent: ActionXenoBase
   id: RMCActionXenoDespoilerAcidBarrage
   name: Acid Barrage (100)
-  description: Activate and hold to charge up spit, then release to fire in the direction aimed. The longer you hold, the more projectiles spat. Being empowered adds even more projectiles to the volley. Your spit leaves behind lingering acid puddles, and if they hit a target, covers them in acid. You can move while charging. [color=red]This cannot hit anyone within a 3.5 tile range![/color]
+  description: Activate and hold to charge up spit, then release to fire in the direction aimed. The longer you hold, the more projectiles spat. Your spit leaves behind lingering acid puddles, and if they hit a target, covers them in acid. Being empowered adds even more projectiles to the volley. You can move while charging. [color=red]This cannot hit anyone within a 3.5 tile range![/color]
   components:
   - type: Action
     icon:
