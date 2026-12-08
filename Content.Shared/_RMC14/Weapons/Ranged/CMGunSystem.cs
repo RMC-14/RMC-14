@@ -509,7 +509,7 @@ public sealed class CMGunSystem : EntitySystem
                 Dirty(projectile, projectileComp);
             }
 
-            _aimedAttack.AimPointBlank(gunComp.Target.Value, user);
+            _aimedAttack.AimPointBlank(projectile, user);
             _projectile.ProjectileCollide((projectile, projectileComp, physicsComp), gunComp.Target.Value);
         }
 
