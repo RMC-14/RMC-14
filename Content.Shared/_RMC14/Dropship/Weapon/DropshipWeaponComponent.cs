@@ -39,15 +39,15 @@ public sealed partial class DropshipWeaponComponent : Component
     ///     Specifies if the weapon attach sprite should depend on AmmoSpriteStates.
     ///     Intended only for use with the rocket pod loading single-shot missiles.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool UseAmmoSpriteState = false;
 
     /// <summary>
     ///     Changes the installed and loaded sprite of a weapon based off the ammo type loaded.
     ///     Intended only for use with the rocket pod loading single-shot missiles.
     /// </summary>
-    [DataField]
-    public Dictionary<string, string>? AmmoSpriteStates = new();
+    [DataField, AutoNetworkedField]
+    public Dictionary<string, string>? AmmoSpriteStates;
 
     /// <summary>
     ///     Specifies the ammo threshold at which the loaded ammo sprite changes.

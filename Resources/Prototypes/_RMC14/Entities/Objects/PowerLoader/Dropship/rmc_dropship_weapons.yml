@@ -75,7 +75,7 @@
       state: rocket_pod_loaded
     ammoSpriteStates:
       widowmaker: rocket_pod_loaded
-      paveway: rocket_pod_loadedk
+      keeper: rocket_pod_loadedk
       banshee: rocket_pod_loadedb
       thermobaric: rocket_pod_loadedf
       napalm: rocket_pod_loadedn
