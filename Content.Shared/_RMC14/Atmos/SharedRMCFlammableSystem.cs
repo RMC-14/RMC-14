@@ -79,12 +79,14 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
     private static readonly ProtoId<DamageTypePrototype> HeatDamage = "Heat";
 
     private EntityQuery<BlockTileFireComponent> _blockTileFireQuery;
+    private EntityQuery<DamageableComponent> _damageableQuery;
     private EntityQuery<DoorComponent> _doorQuery;
     private EntityQuery<FlammableComponent> _flammableQuery;
     private EntityQuery<RMCIgniteOnCollideComponent> _igniteOnCollideQuery;
     private EntityQuery<ProjectileComponent> _projectileQuery;
     private EntityQuery<TileFireComponent> _tileFireQuery;
     private EntityQuery<InventoryComponent> _inventoryQuery;
+    private EntityQuery<VehicleRideSurfaceRiderComponent> _vehicleRiderQuery;
 
     private readonly HashSet<EntityUid> _steppingContacts = new();
     private readonly HashSet<Entity<RMCIgniteOnCollideComponent>> _nearbyFires = new();
@@ -92,12 +94,14 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
     public override void Initialize()
     {
         _blockTileFireQuery = GetEntityQuery<BlockTileFireComponent>();
+        _damageableQuery = GetEntityQuery<DamageableComponent>();
         _doorQuery = GetEntityQuery<DoorComponent>();
         _flammableQuery = GetEntityQuery<FlammableComponent>();
         _igniteOnCollideQuery = GetEntityQuery<RMCIgniteOnCollideComponent>();
         _projectileQuery = GetEntityQuery<ProjectileComponent>();
         _tileFireQuery = GetEntityQuery<TileFireComponent>();
         _inventoryQuery = GetEntityQuery<InventoryComponent>();
+        _vehicleRiderQuery = GetEntityQuery<VehicleRideSurfaceRiderComponent>();
 
         SubscribeLocalEvent<IgniteOnProjectileHitComponent, ProjectileHitEvent>(OnIgniteOnProjectileHit);
 
@@ -795,13 +799,13 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
 
     private bool ShouldIgnoreTileFire(EntityUid uid)
     {
-        return _blockTileFireQuery.HasComp(uid) || HasComp<VehicleRideSurfaceRiderComponent>(uid);
+        return _blockTileFireQuery.HasComp(uid) || _vehicleRiderQuery.HasComp(uid);
     }
 
     private void TryIgnite(Entity<RMCIgniteOnCollideComponent> ent, EntityUid other, bool checkIgnited, bool? bothAnchored = null)
     {
         // This will ignite too much during hijack otherwise, including fires
-        if (!HasComp<DamageableComponent>(other))
+        if (!_damageableQuery.HasComp(other))
             return;
 
         var isTileFire = _tileFireQuery.HasComp(ent);
@@ -1043,7 +1047,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
             while (applyQuery.MoveNext(out var uid, out var apply, out var xform))
             {
                 var coords = xform.ParentUid == xform.GridUid ? xform.Coordinates : uid.ToCoordinates();
-                var enumerator = _rmcMap.GetAnchoredEntitiesEnumerator(coords);
+                var enumerator = _rmcMap.GetAnchoredEntitiesEnumerator(xform.GridUid, coords);
                 while (enumerator.MoveNext(out var contact))
                 {
                     TryIgnite((uid, apply), contact, true, xform.Anchored);
