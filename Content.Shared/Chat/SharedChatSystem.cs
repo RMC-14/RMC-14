@@ -15,7 +15,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.Chat;
 
-public abstract class SharedChatSystem : EntitySystem
+public abstract partial class SharedChatSystem : EntitySystem
 {
     public const char RadioCommonPrefix = ';';
     public const char RadioChannelPrefix = ':';
@@ -40,11 +40,11 @@ public abstract class SharedChatSystem : EntitySystem
 
     public bool ChatNameLinks { get; private set; }
 
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly XenoEvolutionSystem _xenoEvolution = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private XenoEvolutionSystem _xenoEvolution = default!;
 
     // RMC14
     public FrozenDictionary<string, RadioChannelPrototype> _channelLookup = default!;
@@ -97,7 +97,8 @@ public abstract class SharedChatSystem : EntitySystem
         if (!ChatNameLinks || !Exists(entity))
             return FormattedMessage.EscapeText(name);
 
-        var link = $"[textlink=\"{name.Replace('"', '\'')}\" entity=\"{GetNetEntity(entity)}\"";
+        var escapedName = FormattedMessage.EscapeStringParameter(name.Replace('"', '\''));
+        var link = $"[textlink=\"{escapedName}\" entity=\"{GetNetEntity(entity)}\"";
         if (color is { } linkColor)
             link += $" color=\"{linkColor.ToHex()}\"";
 

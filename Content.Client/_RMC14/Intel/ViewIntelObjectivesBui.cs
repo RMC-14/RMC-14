@@ -262,7 +262,7 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
             TabContainer.SetTabTitle(tab.Scroll, tabTitle);
         }
 
-        tab.Container.DisposeAllChildren();
+        tab.Container.RemoveAllChildren();
 
         var sortedClues = cluesArray.OrderBy(c => StripMarkup(c).ToLowerInvariant());
 

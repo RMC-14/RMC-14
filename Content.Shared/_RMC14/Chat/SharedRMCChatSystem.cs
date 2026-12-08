@@ -11,11 +11,11 @@ using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Chat;
 
-public abstract class SharedRMCChatSystem : EntitySystem
+public abstract partial class SharedRMCChatSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly SharedRMCGhostSystem _rmcGhost = default!;
-    [Dependency] private readonly SquadSystem _squadSystem = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedRMCGhostSystem _rmcGhost = default!;
+    [Dependency] private SquadSystem _squadSystem = default!;
 
     public override void Initialize()
     {
@@ -143,12 +143,6 @@ public abstract class SharedRMCChatSystem : EntitySystem
         if (ServerIsChatBanned(player, channel))
         {
             message = Loc.GetString("rmc-chat-bans-banned");
-            return false;
-        }
-
-        if (_rmcGhost.ShouldMutePostDeathChat(player, channel))
-        {
-            message = Loc.GetString("rmc-ghost-post-death-chat-send-blocked");
             return false;
         }
 

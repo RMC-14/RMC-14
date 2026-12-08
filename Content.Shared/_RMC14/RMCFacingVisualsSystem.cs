@@ -14,9 +14,9 @@ public enum RMCFacingVisuals : byte
     Facing,
 }
 
-public sealed class RMCFacingVisualsSystem : EntitySystem
+public sealed partial class RMCFacingVisualsSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
 
     public override void Initialize()
     {

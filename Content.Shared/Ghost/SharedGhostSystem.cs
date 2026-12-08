@@ -16,10 +16,10 @@ namespace Content.Shared.Ghost
     /// System for the <see cref="GhostComponent"/>.
     /// Prevents ghosts from interacting when <see cref="GhostComponent.CanGhostInteract"/> is false.
     /// </summary>
-    public abstract class SharedGhostSystem : EntitySystem
+    public abstract partial class SharedGhostSystem : EntitySystem
     {
-        [Dependency] private readonly FollowerSystem _follower = default!;
-        [Dependency] protected readonly SharedPopupSystem Popup = default!;
+        [Dependency] private FollowerSystem _follower = default!;
+        [Dependency] protected SharedPopupSystem Popup = default!;
 
         public override void Initialize()
         {
@@ -116,11 +116,6 @@ namespace Content.Shared.Ghost
         {
             if (args.Handled)
                 return;
-
-            // RMC14
-            if (TryComp(args.Target, out TransformComponent? xform) && xform.MapID == MapId.Nullspace)
-                return;
-            // RMC14
 
             args.Handled = true;
 

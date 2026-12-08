@@ -22,14 +22,14 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._RMC14.Medical.CrewMonitoring;
 
-public sealed class RMCCrewMonitorSystem : SharedRMCCrewMonitorSystem
+public sealed partial class RMCCrewMonitorSystem : SharedRMCCrewMonitorSystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly RMCCrewMonitorDataSystem _data = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private RMCCrewMonitorDataSystem _data = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
 
     private static readonly ProtoId<DamageGroupPrototype> AirlossGroup = "Airloss";
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";

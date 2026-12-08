@@ -14,18 +14,18 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Soak;
 
-public sealed class XenoSoakSystem : EntitySystem
+public sealed partial class XenoSoakSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _action = default!;
-    [Dependency] private readonly SharedAuraSystem _aura = default!;
-    [Dependency] private readonly XenoPlasmaSystem _plasma = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly DamageableSystem _damage = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly SharedRMCDamageableSystem _rmcDamageable = default!;
-    [Dependency] private readonly SharedXenoHealSystem _heal = default!;
+    [Dependency] private SharedActionsSystem _action = default!;
+    [Dependency] private SharedAuraSystem _aura = default!;
+    [Dependency] private XenoPlasmaSystem _plasma = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
+    [Dependency] private SharedXenoHealSystem _heal = default!;
 
     public override void Initialize()
     {
@@ -67,7 +67,7 @@ public sealed class XenoSoakSystem : EntitySystem
 
     private void OnXenoSoakingDamageChanged(Entity<XenoSoakingDamageComponent> xeno, ref DamageChangedEvent args)
     {
-        if (!args.DamageIncreased || args.DamageDelta == null || args.DamageDelta.GetTotal() < 0 || !xeno.Comp.Running)
+        if (!args.DamageIncreased || args.DamageDelta == null || _timing.ApplyingState || !xeno.Comp.Running)
             return;
 
         xeno.Comp.DamageAccumulated += args.DamageDelta.GetTotal().Float();

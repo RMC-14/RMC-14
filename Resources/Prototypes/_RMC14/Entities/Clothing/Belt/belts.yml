@@ -264,6 +264,7 @@
       - Sentry
       - EmptySandbag
       - FullSandbag
+      - PlantedFlag
   - type: IgnoreContentsSize
     items:
       components:
@@ -272,6 +273,7 @@
       - Material
       - Sentry
       - FullSandbag
+      - PlantedFlag
 
 - type: entity
   parent: CMBeltUtility
