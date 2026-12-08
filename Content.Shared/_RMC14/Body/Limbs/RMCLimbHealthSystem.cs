@@ -1,6 +1,8 @@
+using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Damage;
+using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Random;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
@@ -8,6 +10,7 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
+using Content.Shared.Inventory;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
@@ -24,10 +27,12 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly SkillsSystem _skills = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
+    private static readonly EntProtoId<SkillDefinitionComponent> EnduranceSkill = "RMCSkillEndurance";
 
     // every zone in order so limbs always get listed the same way on client and server and seeded rolls match
     private static readonly RMCTargetZone[] Zones = Enum.GetValues<RMCTargetZone>();
@@ -800,6 +805,61 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
         zone = zone.ToDamageZone();
         return SetFlags((ent, ent.Comp), zone, ent.Comp.Limbs.GetValueOrDefault(zone).Flags & ~flags);
+    }
+
+    /// <summary>
+    ///     the internal armour on a limb from whatever is worn over it plus some for each endurance level,
+    ///     eyes and mouth count as the head
+    /// </summary>
+    public int GetInternalArmor(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return 0;
+
+        var ev = new CMGetArmorEvent(GetArmorSlots(zone.ToDamageZone()));
+        RaiseLocalEvent(ent, ref ev);
+        return ev.InternalDamage + _skills.GetSkill(ent.Owner, EnduranceSkill) * ent.Comp.InternalArmorPerEndurance;
+    }
+
+    /// <summary>
+    ///     how much of a hit gets past the internal armour on a limb to break a bone or hurt whats inside,
+    ///     each step of armour cuts the hit a bit and whatever is left under the armour gets stopped completely,
+    ///     the armour gets weaker the more brute the limb had before the hit so a hurt limb breaks easier
+    /// </summary>
+    /// <param name="damage">the hit after whatever scaling the caller wants</param>
+    /// <param name="bruteBefore">the brute on the limb before this hit landed</param>
+    public double ReduceInternalDamage(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone, double damage, FixedPoint2 bruteBefore)
+    {
+        if (damage <= 0)
+            return 0;
+
+        if (!Resolve(ent, ref ent.Comp, false))
+            return damage;
+
+        zone = zone.ToDamageZone();
+        var armor = GetInternalArmor(ent, zone);
+        if (armor <= 0)
+            return damage;
+
+        var integrity = 1.0;
+        if (ent.Comp.Definitions.TryGetValue(zone, out var definition) && definition.MaxHealth > FixedPoint2.Zero)
+            integrity = Math.Clamp((definition.MaxHealth - bruteBefore).Double() / definition.MaxHealth.Double(), 0, 1);
+
+        damage /= Math.Pow(1 + ent.Comp.InternalArmorStepStrength * integrity, (double) armor / ent.Comp.InternalArmorStep);
+        return damage < armor * integrity ? 0 : damage;
+    }
+
+    // what is worn over each limb
+    // TODO RMC14 go by what the armour says it covers instead of by slot
+    private static SlotFlags GetArmorSlots(RMCTargetZone zone)
+    {
+        return zone switch
+        {
+            RMCTargetZone.Head => SlotFlags.HEAD,
+            RMCTargetZone.LeftHand or RMCTargetZone.RightHand => SlotFlags.GLOVES,
+            RMCTargetZone.LeftFoot or RMCTargetZone.RightFoot => SlotFlags.FEET,
+            _ => SlotFlags.OUTERCLOTHING | SlotFlags.INNERCLOTHING,
+        };
     }
 
     public bool TryGetDefinition(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone, out RMCLimbDefinition definition)

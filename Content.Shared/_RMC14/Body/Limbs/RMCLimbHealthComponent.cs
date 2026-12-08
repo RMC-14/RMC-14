@@ -59,6 +59,25 @@ public sealed partial class RMCLimbHealthComponent : Component
     [DataField, AutoNetworkedField]
     public float UnaimedThrowZoneChance = 0.75f;
 
+    /// <summary>
+    ///     internal armour the mob gets on every limb for each endurance level
+    /// </summary>
+    [DataField]
+    public int InternalArmorPerEndurance = 5;
+
+    /// <summary>
+    ///     every this much internal armour cuts a hit getting inside a limb down one step
+    /// </summary>
+    [DataField]
+    public int InternalArmorStep = 5;
+
+    /// <summary>
+    ///     how hard one step cuts on a limb with no brute on it, 0.1 takes off about a tenth,
+    ///     it fades to nothing as the limb fills up with brute
+    /// </summary>
+    [DataField]
+    public double InternalArmorStepStrength = 0.1;
+
     // set by SetNextHit right before a damage call and used up by it
     [ViewVariables]
     public RMCLimbHit? NextHit;
