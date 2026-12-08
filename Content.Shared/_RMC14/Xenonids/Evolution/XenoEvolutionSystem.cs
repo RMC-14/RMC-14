@@ -730,7 +730,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         return true;
     }
 
-    private bool CanRaffleFor(Entity<XenoEvolutionComponent> xeno, XenoHiveRaffleComponent raffle, EntProtoId target, int targetTier, out bool leapfrog)
+    private bool CanRaffleFor(Entity<XenoEvolutionComponent> xeno, XenoHiveRaffleComponent raffle, EntProtoId target, int targetTier, out bool leapfrog, bool held = false)
     {
         leapfrog = false;
         if (!raffle.RaffleTiers.TryGetValue(targetTier, out var phaseAEnabled))
@@ -739,7 +739,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         if (IsDirectEvolution(xeno, target))
             return true;
 
-        var phaseAOpen = phaseAEnabled && !raffle.PhaseAClosedTiers.Contains(targetTier);
+        var phaseAOpen = phaseAEnabled && (held || !raffle.PhaseAClosedTiers.Contains(targetTier));
         var currentTier = CompOrNull<XenoComponent>(xeno)?.Tier ?? 0;
         if (!phaseAOpen || currentTier >= targetTier || !IsInEvolutionLine(xeno, target))
             return false;
@@ -757,7 +757,8 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         }
 
         var xeno = new Entity<XenoEvolutionComponent>(newXeno, evolution);
-        if (!CanRaffleFor(xeno, EnsureHiveRaffle(hive), old.Target, old.Tier, out var leapfrog))
+        var held = old.Bumped || old.GraceUntil != null;
+        if (!CanRaffleFor(xeno, EnsureHiveRaffle(hive), old.Target, old.Tier, out var leapfrog, held))
             return false;
 
         var cand = EnsureComp<XenoRaffleCandidateComponent>(newXeno);
@@ -765,7 +766,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         cand.Tier = old.Tier;
         cand.Leapfrog = leapfrog;
         cand.RaffleCost = leapfrog ? ComputeLeapfrogCost(xeno, old.Target) : FixedPoint2.Zero;
-        cand.Bumped = old.Bumped;
+        cand.Bumped = held;
         cand.DrawsLost = old.DrawsLost;
 
         var progress = old.Leapfrog
