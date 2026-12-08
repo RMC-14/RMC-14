@@ -12,9 +12,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Criticalstabilize : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
-    private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "CTS";
 
     private static readonly FixedPoint2 HumanMaxHealth = 100;
     private static readonly FixedPoint2 HealPerSecond = 0.5;

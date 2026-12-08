@@ -9,7 +9,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Nephrotoxic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
+    public override string Abbreviation => "NPT";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -18,7 +18,7 @@ public sealed partial class Nephrotoxic : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var suppress = -Potency;
+        var suppress = -Level;
         SuppressMutationSlot(args.EntityManager, plant, "Light Tolerance", suppress);
         SuppressMutationSlot(args.EntityManager, plant, "Weed Tolerance", suppress);
         SuppressMutationSlot(args.EntityManager, plant, "Toxin Tolerance", suppress);

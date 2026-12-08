@@ -13,9 +13,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Oculopeutic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> BluntType = "Blunt";
-    private static readonly ProtoId<DamageTypePrototype> HeatType = "Heat";
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
+    public override string Abbreviation => "OCP";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -39,7 +37,7 @@ public sealed partial class Oculopeutic : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        EnableMutationSlot(args.EntityManager, plant, "Potency", 1f);
+        EnableMutationSlot(args.EntityManager, plant, "Level", 1f);
         EnableMutationSlot(args.EntityManager, plant, "Bioluminescence", 1f);
         EnableMutationSlot(args.EntityManager, plant, "Flowers", 1f);
     }

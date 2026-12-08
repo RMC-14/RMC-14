@@ -7,6 +7,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Fertilizing : RMCChemicalEffect
 {
+    public override string Abbreviation => "FER";
+
     [DataField]
     public float HealthMod = 0.8f;
 
@@ -26,7 +28,7 @@ public sealed partial class Fertilizing : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var amount = Potency * (float) args.Quantity;
+        var amount = Level * (float) args.Quantity;
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
         plantTray.AdjustHealth((plant.Owner, plant.Comp, null), amount * HealthMod);
         AddYieldMod(args.EntityManager, plant, amount * YieldMod);

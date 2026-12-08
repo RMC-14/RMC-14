@@ -46,11 +46,11 @@
   - !type:SpillTileReaction
   fireProperties:
   - !type:Oxidizing
-    potency: 6
+    level: 6
   - !type:Fueling
-    potency: 7
+    level: 7
   - !type:Flowing
-    potency: 1
+    level: 1
   metabolisms:
     Poison:
       metabolismRate: 0.1
@@ -75,11 +75,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 15
+        level: 15
       - !type:Duration
-        potency: 50
+        level: 50
       - !type:Radius
-        potency: 5
+        level: 5
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -99,11 +99,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 45
+        level: 45
       - !type:Duration
-        potency: 10
+        level: 10
       - !type:Radius
-        potency: 5
+        level: 5
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -119,11 +119,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 30
+        level: 30
       - !type:Duration
-        potency: 20
+        level: 20
       - !type:Radius
-        potency: 5
+        level: 5
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -139,11 +139,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 15
+        level: 15
       - !type:Duration
-        potency: 20
+        level: 20
       - !type:Radius
-        potency: 5
+        level: 5
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -158,11 +158,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 30
+        level: 30
       - !type:Duration
-        potency: 20
+        level: 20
       - !type:Radius
-        potency: 7
+        level: 7
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -180,11 +180,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 15
+        level: 15
       - !type:Duration
-        potency: 50
+        level: 50
       - !type:Radius
-        potency: 7
+        level: 7
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -202,11 +202,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 40
+        level: 40
       - !type:Duration
-        potency: 40
+        level: 40
       - !type:Radius
-        potency: 6
+        level: 6
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -225,11 +225,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 15
+        level: 15
       - !type:Duration
-        potency: 50
+        level: 50
       - !type:Radius
-        potency: 6
+        level: 6
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -246,11 +246,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 15
+        level: 15
       - !type:Duration
-        potency: 50
+        level: 50
       - !type:Radius
-        potency: 6
+        level: 6
       - !type:FirePenetrating {}
 
 - type: reagent
@@ -268,11 +268,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 40
+        level: 40
       - !type:Duration
-        potency: 40
+        level: 40
       - !type:Radius
-        potency: 6
+        level: 6
       - !type:FirePenetrating {}
 
 - type: reagent
@@ -290,11 +290,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Intensity
-        potency: 50
+        level: 50
       - !type:Duration
-        potency: 30
+        level: 30
       - !type:Radius
-        potency: 6
+        level: 6
       - !type:FirePenetrating {}
 
 - type: reagent
@@ -308,17 +308,17 @@
   color: "#ff9300"
   fireProperties:
   - !type:Oxidizing
-    potency: 9
+    level: 9
   metabolisms:
     Poison:
       metabolismRate: 0.1
       effects:
       - !type:Corrosive
-        potency: 6
+        level: 6
       - !type:Toxic
-        potency: 6
+        level: 6
       - !type:Igniting
-        potency: 1
+        level: 1
   reactiveEffects: {}
 
 - type: reagent
@@ -335,15 +335,15 @@
   - !type:SpillTileReaction
   fireProperties:
   - !type:Flowing
-    potency: 3
+    level: 3
   - !type:Viscous
-    potency: 3
+    level: 3
   - !type:Fueling
-    potency: 2
+    level: 2
   metabolisms:
     Poison:
       metabolismRate: 0.1
       effects:
       - !type:Toxic
-        potency: 2
+        level: 2
   reactiveEffects: {}

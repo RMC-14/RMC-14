@@ -22,10 +22,10 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Corrosive : RMCChemicalEffect
 {
+    public override string Abbreviation => "CRS";
+
     public override bool ReactsOnTouch => true;
 
-    private static readonly ProtoId<DamageTypePrototype> BluntType = "Blunt";
-    private static readonly ProtoId<DamageTypePrototype> CausticType = "Caustic";
     private static readonly ProtoId<EmotePrototype> ScreamEmote = "Scream";
     private static readonly EntProtoId MoltenItem = "RMCGooeyGreyMass";
 
@@ -66,7 +66,7 @@ public sealed partial class Corrosive : RMCChemicalEffect
         }
 
         var touch = args.Method == ReactionMethod.Touch;
-        var meltChance = (float) ActualPotency * 0.03f;
+        var meltChance = (float) Potency * 0.03f;
         var random = IoCManager.Resolve<IRobustRandom>();
         var isHuman = entities.HasComponent<HumanoidAppearanceComponent>(target);
         if (touch && isHuman)
@@ -124,10 +124,10 @@ public sealed partial class Corrosive : RMCChemicalEffect
         // xenos are unacidable, skip the dmg & only get the toxic buildup
         if (entities.HasComponent<XenoComponent>(target))
         {
-            if (ActualPotency > 2f)
+            if (Potency > 2f)
             {
                 var toxicBuildup = entities.System<RMCToxicBuildupSystem>();
-                var magnitude = ActualPotency * volume * 0.25f;
+                var magnitude = Potency * volume * 0.25f;
                 toxicBuildup.AddBuildup(target, magnitude, 1f / 3f, 75f);
             }
 
@@ -158,7 +158,7 @@ public sealed partial class Corrosive : RMCChemicalEffect
             return;
 
         var random = IoCManager.Resolve<IRobustRandom>();
-        if (!random.Prob((float) ActualPotency * 0.1f))
+        if (!random.Prob((float) Potency * 0.1f))
             return;
 
         var coordinates = entities.System<SharedTransformSystem>().GetMoverCoordinates(target);
@@ -190,7 +190,7 @@ public sealed partial class Corrosive : RMCChemicalEffect
             return;
 
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
-        var amount = Potency * (float) args.Quantity;
+        var amount = Level * (float) args.Quantity;
         if (tray.WeedLevel > 0)
             plantTray.SetWeedLevel((trayUid, tray), MathF.Max(0f, tray.WeedLevel - amount));
 

@@ -6,6 +6,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Cryometabolizing : RMCChemicalEffect
 {
+    public override string Abbreviation => "CMB";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "The chemical is passively metabolized with no other effects in temperatures above 210 kelvin. Below however, the chemical will metabolize with increased effect.";
@@ -15,7 +17,7 @@ public sealed partial class Cryometabolizing : RMCChemicalEffect
     {
         var temperature = args.EntityManager.System<SharedRMCTemperatureSystem>();
         if (temperature.GetTemperature(args.TargetEntity) <= 210f)
-            boost += Potency * 0.5f;
+            boost += Level * 0.5f;
     }
 
     protected override bool ShouldCancel(EntityEffectReagentArgs args)

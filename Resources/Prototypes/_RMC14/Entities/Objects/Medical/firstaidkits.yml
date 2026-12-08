@@ -83,6 +83,14 @@
   id: CMFirstAidKitSurgery
   name: basic field surgery kit
   components:
+  - type: Sprite
+    layers:
+    - state: bezerk
+    - state: kit_empty
+      map: [ "openLayer" ]
+      visible: false
+  - type: Item
+    heldPrefix: bezerk
   - type: Storage
     maxItemSize: Small
     grid:
@@ -249,6 +257,19 @@
     - id: CMBurnKit10
       amount: 2
 #    - id: CMMedicalSplints5
+
+- type: entity
+  parent: CMAdvFirstAidKit
+  id: RMCAdvFirstAidKitFilledCommando
+  suffix: Filled, Commando, ERT
+  components:
+  - type: StorageFill # TODO RMC14: nano splint
+    contents:
+    - id: CMMedicalUpgradeKitFilledCommando
+      amount: 2
+    - id: CMPortableSurgicalBedSpawnFolded
+    - id: RMCSurgicalCaseFilledCommandoElite
+    - id: RMCSyringeCaseFilledCommandoERT
 
 - type: entity
   parent: CMFirstAidKit

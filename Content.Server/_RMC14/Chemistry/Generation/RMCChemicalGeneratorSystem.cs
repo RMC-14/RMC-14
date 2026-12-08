@@ -984,7 +984,7 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
         return false;
     }
 
-    private bool AppendReactants(StringBuilder sb, IEnumerable<KeyValuePair<string, ReactantPrototype>> reactants, bool isCatalyst)
+    private bool AppendReactants(StringBuilder sb, IEnumerable<KeyValuePair<ProtoId<ReagentPrototype>, ReactantPrototype>> reactants, bool isCatalyst)
     {
         var known = true;
         foreach (var (ingredientId, reactant) in reactants)
@@ -999,7 +999,7 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
                 continue;
             }
 
-            var name = _rmcReagent.TryIndex(ingredientId, out var ingredientReagent) ? ingredientReagent.LocalizedName : ingredientId;
+            var name = _rmcReagent.TryIndex(ingredientId, out var ingredientReagent) ? ingredientReagent.LocalizedName : ingredientId.Id;
             sb.AppendLine($"- {reactant.Amount} {name}");
         }
 
@@ -1163,7 +1163,7 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
             return false;
         }
 
-        reactants = existing.Reactants.Select(kv => (Id: kv.Key, Amount: (int) kv.Value.Amount, kv.Value.Catalyst)).ToList();
+        reactants = existing.Reactants.Select(kv => (Id: kv.Key.Id, Amount: (int) kv.Value.Amount, kv.Value.Catalyst)).ToList();
         return true;
     }
 

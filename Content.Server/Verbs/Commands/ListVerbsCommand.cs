@@ -6,10 +6,10 @@ using Robust.Shared.Console;
 
 namespace Content.Server.Verbs.Commands
 {
-    [AdminCommand(AdminFlags.Moderator)]
-    public sealed class ListVerbsCommand : IConsoleCommand
+    [AdminCommand(AdminFlags.Debug)] //RMC14 Moderator -> Debug
+    public sealed partial class ListVerbsCommand : IConsoleCommand
     {
-        [Dependency] private readonly IEntityManager _entManager = default!;
+        [Dependency] private IEntityManager _entManager = default!;
 
         public string Command => "listverbs";
         public string Description => Loc.GetString("list-verbs-command-description");

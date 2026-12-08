@@ -8,6 +8,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Special;
 
 public sealed partial class Curing : RMCChemicalEffect
 {
+    public override string Abbreviation => "CUR";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Binds to and neutralizes specific microbiological organisms.";
@@ -18,7 +20,7 @@ public sealed partial class Curing : RMCChemicalEffect
         if (IsReaction(args))
             return;
 
-        if (ActualPotency >= 2)
+        if (Potency >= 2)
             args.EntityManager.System<RMCXenoTransformationSystem>().Cure(args.TargetEntity);
     }
 

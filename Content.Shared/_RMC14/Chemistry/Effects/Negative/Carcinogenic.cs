@@ -9,8 +9,9 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Carcinogenic : RMCChemicalEffect
 {
+    public override string Abbreviation => "CRG";
+
     private static readonly ProtoId<DamageTypePrototype> CellularType = "Cellular";
-    private static readonly ProtoId<DamageTypePrototype> BluntType = "Blunt";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -21,7 +22,7 @@ public sealed partial class Carcinogenic : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var amount = Potency * (float) args.Quantity;
+        var amount = Level * (float) args.Quantity;
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
         if (plant.Comp.Tray is { } trayUid && GetTray(args.EntityManager, plant) is { } tray)
             plantTray.AdjustToxins((trayUid, tray), 1.5f * amount);

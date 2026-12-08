@@ -11,10 +11,10 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._RMC14.Xenonids.Construction;
 
 [UsedImplicitly]
-public sealed class XenoChooseStructureBui : BoundUserInterface
+public sealed partial class XenoChooseStructureBui : BoundUserInterface
 {
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
 
     private readonly SharedXenoHiveSystem _hive;
     private readonly SpriteSystem _sprite;

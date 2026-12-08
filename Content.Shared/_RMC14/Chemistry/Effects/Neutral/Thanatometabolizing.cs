@@ -10,14 +10,14 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Thanatometabolizing : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "TMB";
 
     private const float BloodVolumeNormal = 560f;
     private const float BloodVolumeOkay = 336f;
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return "Requires either low oxygen levels or low blood flow to function. Potency affects the efficiency of other properties in the mix.";
+        return "Requires either low oxygen levels or low blood flow to function. Level affects the efficiency of other properties in the mix.";
     }
 
     protected override bool ShouldCancel(EntityEffectReagentArgs args)
@@ -35,7 +35,7 @@ public sealed partial class Thanatometabolizing : RMCChemicalEffect
             return;
 
         var severity = MathF.Max(GetOxyLoss(args) / 10f, (BloodVolumeNormal - GetBloodVolume(args)) / BloodVolumeNormal);
-        effectiveness += Math.Clamp(severity * 0.1f * Potency, 0.1f, 1f);
+        effectiveness += Math.Clamp(severity * 0.1f * Level, 0.1f, 1f);
     }
 
     private static bool IsDead(EntityEffectReagentArgs args)

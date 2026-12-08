@@ -558,7 +558,7 @@ public sealed partial class RMCHallucinationStep
 }
 
 [DataRecord]
-public record struct RMCHallucinationFakeBlood(
+public partial record struct RMCHallucinationFakeBlood(
     EntityUid Grid,
     Vector2i Tile,
     [field: DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]

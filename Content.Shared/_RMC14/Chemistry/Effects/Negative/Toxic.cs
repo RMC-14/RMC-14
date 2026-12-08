@@ -13,9 +13,10 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Toxic : RMCChemicalEffect
 {
+    public override string Abbreviation => "TXC";
+
     public override bool ReactsOnTouch => true;
 
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -26,7 +27,7 @@ public sealed partial class Toxic : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var amount = Potency * (float) args.Quantity;
+        var amount = Level * (float) args.Quantity;
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
         plantTray.AdjustHealth((plant.Owner, plant.Comp, null), -1.5f * amount);
 
@@ -61,7 +62,7 @@ public sealed partial class Toxic : RMCChemicalEffect
             return;
 
         var damage = new DamageSpecifier();
-        damage.DamageDict[PoisonType] = ActualPotency;
+        damage.DamageDict[PoisonType] = Potency;
         damageable.TryChangeDamage(target, damage, true, interruptsDoAfters: false);
     }
 

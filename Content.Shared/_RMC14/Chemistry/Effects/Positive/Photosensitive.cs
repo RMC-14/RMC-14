@@ -10,6 +10,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Photosensitive : RMCChemicalEffect
 {
+    public override string Abbreviation => "PTS";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Not safe to administer. Supercharges photosynthesis, treated plants may become able to be harvested repeatedly.";

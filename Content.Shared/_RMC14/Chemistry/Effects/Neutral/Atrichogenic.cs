@@ -11,6 +11,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Atrichogenic : RMCChemicalEffect
 {
+    public override string Abbreviation => "ATR";
+
     private static readonly ProtoId<DamageTypePrototype> CellularType = "Cellular";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)

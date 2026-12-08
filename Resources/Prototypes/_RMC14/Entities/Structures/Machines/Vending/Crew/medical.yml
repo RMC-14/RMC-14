@@ -3,7 +3,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechCrewMedicalEquipment
-  name: ColMarTech medical equipment rack
+  name: ASRS medical equipment rack
   description: An automated equipment vendor for the Medical Department.
   components:
   - type: AccessReader
@@ -58,8 +58,6 @@
       jobs:
       - CMNurse
       entries:
-      - id: RMCScrubsLightBlue
-        recommended: true
       - id: RMCScrubsPharm
       - id: CMScrubsPurple
       - id: RMCScrubsOlive
@@ -74,8 +72,6 @@
       - RMCFieldDoctor
       - CMCMO
       entries:
-      - id: CMScrubsBlue
-        recommended: true
       - id: CMScrubsGreen
         recommended: true
       - id: RMCScrubsPharm
@@ -356,9 +352,6 @@
       entries:
       - id: CMBackpackMarine
         name: backpack
-        replaceSlot: back
-      - id: CMSatchelMarine
-        name: satchel
         replaceSlot: back
       - id: CMBackpackMedical
         replaceSlot: back

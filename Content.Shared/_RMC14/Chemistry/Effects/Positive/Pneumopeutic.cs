@@ -9,7 +9,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Pneumopeutic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "PNP";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {

@@ -17,9 +17,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Hemogenic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> BluntType = "Blunt";
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "HMG";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -28,7 +26,7 @@ public sealed partial class Hemogenic : RMCChemicalEffect
                        $"Overdoses cause [color=red]{PotencyPerSecond}[/color] toxin damage.\n" +
                        $"Critical overdoses cause [color=red]{PotencyPerSecond * 5}[/color] additional nutrient loss";
 
-        return ActualPotency > 3
+        return Potency > 3
             ? $"Deals [color=red]{PotencyPerSecond}[/color] brute, [color=red]{PotencyPerSecond * 2}[/color] airloss damage, and slows you down.\n{baseText}"
             : baseText;
     }
@@ -65,7 +63,7 @@ public sealed partial class Hemogenic : RMCChemicalEffect
         bloodstreamSystem.TryModifyBloodLevel((target, bloodstream), potency);
 
         var rmcBloodstreamSystem = entityManager.System<SharedRMCBloodstreamSystem>();
-        var shouldApplyDamage = ActualPotency > 3 &&
+        var shouldApplyDamage = Potency > 3 &&
                                 rmcBloodstreamSystem.TryGetBloodSolution(target, out var bloodSolution) &&
                                 bloodSolution.Volume > bloodstream.BloodMaxVolume + 10;
         if (!shouldApplyDamage)
@@ -76,7 +74,7 @@ public sealed partial class Hemogenic : RMCChemicalEffect
         damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
 
         var speedModifier = entityManager.System<RMCReagentSpeedModifierSystem>();
-        speedModifier.SetSpeedModifier(target, $"{args.Reagent?.ID}:{nameof(Hemogenic)}", ActualPotency);
+        speedModifier.SetSpeedModifier(target, $"{args.Reagent?.ID}:{nameof(Hemogenic)}", Potency);
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)

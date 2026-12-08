@@ -11,6 +11,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Special;
 
 public sealed partial class DNADisintegrating : RMCChemicalEffect
 {
+    public override string Abbreviation => "DDI";
+
     private static readonly ProtoId<DamageTypePrototype> CellularType = "Cellular";
     private static readonly FixedPoint2 TransformationThreshold = 150;
 

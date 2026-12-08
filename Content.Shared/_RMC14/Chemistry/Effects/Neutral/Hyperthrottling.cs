@@ -17,6 +17,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Hyperthrottling : RMCChemicalEffect
 {
+    public override string Abbreviation => "HTR";
+
     private static readonly EntProtoId<StatusEffectComponent> SeeingRainbows = "RMCStatusEffectSeeingRainbow";
     private static readonly EntProtoId HyperThrottleStatus = "RMCStatusEffectHyperThrottle";
 
@@ -34,7 +36,7 @@ public sealed partial class Hyperthrottling : RMCChemicalEffect
         }
 
         var speedModifier = args.EntityManager.System<RMCReagentSpeedModifierSystem>();
-        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Hyperthrottling)}", 3f * ActualPotency);
+        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Hyperthrottling)}", 3f * Potency);
 
         var status = args.EntityManager.System<SharedStatusEffectsSystem>();
         var timing = IoCManager.Resolve<IGameTiming>();
@@ -44,7 +46,7 @@ public sealed partial class Hyperthrottling : RMCChemicalEffect
         if (status.TryGetTime(args.TargetEntity, SeeingRainbows, out var time) && time.EndEffectTime is { } end)
             remaining = end - timing.CurTime;
 
-        var toAdd = TimeSpan.FromSeconds((double) ActualPotency);
+        var toAdd = TimeSpan.FromSeconds((double) Potency);
         if (remaining + toAdd > cap)
             toAdd = cap - remaining;
 
@@ -64,6 +66,6 @@ public sealed partial class Hyperthrottling : RMCChemicalEffect
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
         var knockOut = args.EntityManager.System<RMCSizeStunSystem>();
-        knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(ActualPotency * 4f));
+        knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(Potency * 4f));
     }
 }

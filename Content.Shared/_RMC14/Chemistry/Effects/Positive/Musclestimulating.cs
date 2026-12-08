@@ -16,9 +16,10 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Musclestimulating : RMCChemicalEffect
 {
+    public override string Abbreviation => "MST";
+
     public override bool ReactsOnTouch => true;
 
-    private static readonly ProtoId<DamageTypePrototype> BluntType = "Blunt";
 
     private const float NutritionDrain = 0.5f * 0.05f * 0.5f;
 
@@ -42,7 +43,7 @@ public sealed partial class Musclestimulating : RMCChemicalEffect
         }
 
         var speedModifier = args.EntityManager.System<RMCReagentSpeedModifierSystem>();
-        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Musclestimulating)}", -0.25f * ActualPotency);
+        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Musclestimulating)}", -0.25f * Potency);
 
         args.EntityManager.System<HungerSystem>().ModifyHunger(args.TargetEntity, -NutritionDrain);
 
@@ -64,7 +65,7 @@ public sealed partial class Musclestimulating : RMCChemicalEffect
         if (!isXenoHuman)
             return;
 
-        var potency = (float) ActualPotency;
+        var potency = (float) Potency;
         if (potency <= 0f)
             return;
 

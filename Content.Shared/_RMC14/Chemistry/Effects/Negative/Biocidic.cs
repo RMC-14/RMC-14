@@ -9,7 +9,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Biocidic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> BluntType = "Blunt";
+    public override string Abbreviation => "BCD";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -24,7 +24,7 @@ public sealed partial class Biocidic : RMCChemicalEffect
             return;
 
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
-        var amount = Potency * (float) args.Quantity;
+        var amount = Level * (float) args.Quantity;
         if (tray.WeedLevel > 0)
             plantTray.SetWeedLevel((trayUid, tray), MathF.Max(0f, tray.WeedLevel - amount));
 

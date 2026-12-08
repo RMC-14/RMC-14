@@ -6,6 +6,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Special;
 
 public sealed partial class Crossmetabolizing : RMCChemicalEffect
 {
+    public override string Abbreviation => "XMB";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Can be metabolized in certain non-human species.";
@@ -13,6 +15,6 @@ public sealed partial class Crossmetabolizing : RMCChemicalEffect
 
     protected override bool ShouldCancel(EntityEffectReagentArgs args)
     {
-        return Potency < 2 && !args.EntityManager.HasComponent<XenoComponent>(args.TargetEntity);
+        return Level < 2 && !args.EntityManager.HasComponent<XenoComponent>(args.TargetEntity);
     }
 }

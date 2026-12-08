@@ -24,6 +24,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Neurotoxic : RMCChemicalEffect
 {
+    public override string Abbreviation => "NRT";
+
     public override bool ReactsOnTouch => true;
 
     private static readonly EntProtoId ResistNeuroStatus = "RMCStatusEffectResistNeuro";
@@ -41,7 +43,7 @@ public sealed partial class Neurotoxic : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var suppress = -Potency;
+        var suppress = -Level;
         SuppressMutationSlot(args.EntityManager, plant, "Mutate Species", suppress);
     }
 
@@ -61,7 +63,7 @@ public sealed partial class Neurotoxic : RMCChemicalEffect
         var entities = args.EntityManager;
         var target = args.TargetEntity;
 
-        var potency = (float) ActualPotency;
+        var potency = (float) Potency;
         var volume = (float) args.Quantity;
         if (potency <= 0f || volume <= 0f)
             return;
@@ -96,11 +98,11 @@ public sealed partial class Neurotoxic : RMCChemicalEffect
     {
         // TODO RMC14: brain damage on overdose - 3 * potency brain damage per 2s tick
 
-        var cap = TimeSpan.FromSeconds(ActualPotency * 3f);
+        var cap = TimeSpan.FromSeconds(Potency * 3f);
         var timing = IoCManager.Resolve<IGameTiming>();
 
         var jitteriness = args.EntityManager.System<RMCJitterinessSystem>();
-        var jitterCap = (float) ActualPotency * 3f;
+        var jitterCap = (float) Potency * 3f;
         jitteriness.SetJitteriness(args.TargetEntity, MathF.Min(jitteriness.GetJitteriness(args.TargetEntity) + (float) potency, jitterCap));
 
         var random = IoCManager.Resolve<IRobustRandom>();
@@ -155,7 +157,7 @@ public sealed partial class Neurotoxic : RMCChemicalEffect
         slow.TrySuperSlowdown(target, TimeSpan.FromSeconds(8f));
         popup.PopupEntity(Loc.GetString("chem-neurotoxic-slowed", ("target", target)), target, PopupType.MediumCaution);
 
-        var duration = TimeSpan.FromSeconds(ActualPotency * 4f);
+        var duration = TimeSpan.FromSeconds(Potency * 4f);
 
         var inventory = entities.System<InventorySystem>();
         var armored = inventory.TryGetSlotEntity(target, "outerClothing", out var outer) &&

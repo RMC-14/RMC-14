@@ -10,6 +10,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Oxidizing : RMCChemicalEffect
 {
+    public override string Abbreviation => "OXI";
+
     public override bool ReactsOnTouch => true;
 
     private const int UTNapthalIntensity = 30;
@@ -41,10 +43,10 @@ public sealed partial class Oxidizing : RMCChemicalEffect
 
         var flammableSystem = args.EntityManager.System<SharedRMCFlammableSystem>();
 
-        var boost = MathF.Max(flammable.FireStacks, (float) args.Quantity * ActualPotency);
+        var boost = MathF.Max(flammable.FireStacks, (float) args.Quantity * Potency);
         flammableSystem.AdjustStacks((args.TargetEntity, flammable), boost);
 
-        if (ActualPotency <= 4f)
+        if (Potency <= 4f)
             return;
 
         flammableSystem.Ignite((args.TargetEntity, flammable), UTNapthalIntensity, (int) flammable.FireStacks, null);

@@ -17,6 +17,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Hypothermic : RMCChemicalEffect
 {
+    public override string Abbreviation => "HPO";
+
     private static readonly ProtoId<ReagentPrototype> Cryoxadone = "CMCryoxadone";
     private static readonly ProtoId<ReagentPrototype> Clonexadone = "CMClonexadone";
     private static readonly EntProtoId DrowsinessStatus = "StatusEffectDrowsiness";

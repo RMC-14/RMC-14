@@ -14,7 +14,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Euphoric : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "EPH";
+
     private static readonly ProtoId<EmotePrototype> CollapseEmote = "RMCCollapse";
 
     private static readonly ProtoId<EmotePrototype>[] Emotes =

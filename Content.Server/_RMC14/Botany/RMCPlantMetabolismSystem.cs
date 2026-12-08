@@ -71,7 +71,7 @@ public sealed class RMCPlantMetabolismSystem : EntitySystem
 
             reagentProto.ReactionPlant(plant.Value, entry, solution);
 
-            var args = new EntityEffectReagentArgs(plant.Value, EntityManager, null, solution, entry.Quantity, reagentProto, null, 1f);
+            var args = new EntityEffectReagentArgs(plant.Value, EntityManager, null, solution, entry.Quantity, reagentProto, null, 1f, null);
             foreach (var property in _rmcReagent.GetProperties(reagentProto.ID))
             {
                 if (property.ShouldApply(args, _random))

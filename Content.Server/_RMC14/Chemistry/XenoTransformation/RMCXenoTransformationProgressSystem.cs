@@ -277,7 +277,7 @@ public sealed class RMCXenoTransformationProgressSystem : EntitySystem
         _language.SetLanguage(uid, XenoLanguage);
 
         if (!HasComp<IntrinsicRadioTransmitterComponent>(uid))
-            AddComp(uid, new IntrinsicRadioTransmitterComponent { Channels = new HashSet<string>() });
+            AddComp(uid, new IntrinsicRadioTransmitterComponent { Channels = new() });
 
         Comp<IntrinsicRadioTransmitterComponent>(uid).Channels.Add(SharedChatSystem.HivemindChannel.Id);
         EnsureComp<ActiveRadioComponent>(uid).Channels.Add(SharedChatSystem.HivemindChannel.Id);

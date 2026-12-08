@@ -13,6 +13,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Hemositic : RMCChemicalEffect
 {
+    public override string Abbreviation => "HST";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Shows parasitic behavior towards live erythrocytes in order to produce more of itself.";

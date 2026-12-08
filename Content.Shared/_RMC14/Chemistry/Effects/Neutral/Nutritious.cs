@@ -10,7 +10,9 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Nutritious : RMCChemicalEffect
 {
-    private float NutritionPerSecond => (NutrimentFactor + Potency) * Potency * 0.5f;
+    public override string Abbreviation => "NTR";
+
+    private float NutritionPerSecond => (NutrimentFactor + Level) * Level * 0.5f;
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -19,7 +21,7 @@ public sealed partial class Nutritious : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var scaled = (float) ActualPotency * 2f * (float) args.Quantity;
+        var scaled = (float) Potency * 2f * (float) args.Quantity;
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
         if (plant.Comp.Tray is { } trayUid && GetTray(args.EntityManager, plant) is { } tray)
         {

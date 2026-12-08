@@ -11,6 +11,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Special;
 
 public sealed partial class Embryonic : RMCChemicalEffect
 {
+    public override string Abbreviation => "MYO";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Carries an infectious parasitic embryonic organism.";
@@ -31,7 +33,7 @@ public sealed partial class Embryonic : RMCChemicalEffect
             return;
         }
 
-        var slot = Math.Clamp((int) Potency, HiveSlots.Normal, HiveSlots.Delta);
+        var slot = Math.Clamp((int) Level, HiveSlots.Normal, HiveSlots.Delta);
         var hive = Ciphering.GetHiveBySlot(entities, slot);
         entities.System<SharedXenoParasiteSystem>().Infect(target, hive);
     }

@@ -93,6 +93,7 @@
     solution: egg
   - type: ExaminableSolution
     solution: egg
+  - type: BlockXenoConstruction
 
 - type: entity
   parent: BaseItem

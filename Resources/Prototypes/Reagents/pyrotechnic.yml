@@ -169,17 +169,19 @@
   reactiveEffects: {} # RMC14
   fireProperties: # RMC14
   - !type:Fueling
-    potency: 5
+    level: 5
   - !type:Oxidizing
-    potency: 3
+    level: 3
   - !type:Viscous
-    potency: 4
+    level: 4
+  overdose: 30
+  criticalOverdose: 50
   metabolisms:
     Poison:
       metabolismRate: 0.1
       effects:
       - !type:Toxic
-        potency: 1 #RMC14
+        level: 1 #RMC14
 
 - type: reagent
   id: Fluorosurfactant

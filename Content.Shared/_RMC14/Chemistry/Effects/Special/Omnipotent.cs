@@ -21,11 +21,9 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Special;
 
 public sealed partial class Omnipotent : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
-    private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
-    private static readonly ProtoId<DamageGroupPrototype> ToxinGroup = "Toxin";
+    public override string Abbreviation => "OMN";
+
     private static readonly ProtoId<DamageTypePrototype> CellularType = "Cellular";
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
 
     private static readonly EntProtoId<StatusEffectComponent> Hallucination = "RMCStatusEffectHallucination";
     private static readonly EntProtoId ConfusedStatus = "RMCStatusEffectConfused";
@@ -105,7 +103,7 @@ public sealed partial class Omnipotent : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var amount = Potency * (float) args.Quantity;
+        var amount = Level * (float) args.Quantity;
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
 
         if (plant.Comp.Tray is { } trayUid && GetTray(args.EntityManager, plant) is { } tray)

@@ -11,4 +11,13 @@ public sealed partial class AutoAssignHiveComponent : Component
 {
     [DataField, AutoNetworkedField]
     public int Hive = HiveSlots.Normal;
+
+    /// <summary>
+    /// Looks the hive up by entity name instead of <see cref="Hive"/> when set.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string? HiveName;
+
+    [DataField, AutoNetworkedField]
+    public bool CreateIfMissing;
 }

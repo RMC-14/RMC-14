@@ -10,6 +10,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Allergenic : RMCChemicalEffect
 {
+    public override string Abbreviation => "ALG";
+
     private static readonly ProtoId<EmotePrototype>[] Emotes =
     [
         "Sneeze",

@@ -8,6 +8,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Special;
 
 public sealed partial class Transforming : RMCChemicalEffect
 {
+    public override string Abbreviation => "HGN";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Alters the host psychologically and physically.";

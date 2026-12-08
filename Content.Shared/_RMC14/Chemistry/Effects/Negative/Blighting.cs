@@ -9,6 +9,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Blighting : RMCChemicalEffect
 {
+    public override string Abbreviation => "BLI";
+
     [DataField]
     public float PestMod = 2f;
 
@@ -28,7 +30,7 @@ public sealed partial class Blighting : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var amount = Potency * (float) args.Quantity;
+        var amount = Level * (float) args.Quantity;
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
         if (plant.Comp.Tray is { } trayUid && GetTray(args.EntityManager, plant) is { } tray)
         {

@@ -13,7 +13,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Nutritious
-        potency: 2
+        level: 2
         nutFactor: 1
         nutMetabolism: 0.1
 
@@ -50,7 +50,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Nutritious
-        potency: 2
+        level: 2
         nutFactor: 1
         nutMetabolism: 0.1
 
@@ -94,7 +94,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Nutritious
-        potency: 2
+        level: 2
 
 # Rice
 - type: reagent
@@ -111,7 +111,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Nutritious
-        potency: 2
+        level: 2
 
 # Capsaicin
 - type: reagent
@@ -128,4 +128,4 @@
       metabolismRate: 0.1
       effects:
       - !type:Hyperthermic
-        potency: 1
+        level: 1

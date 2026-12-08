@@ -13,13 +13,13 @@
     healthMod: 0.05
     yieldMod: 0.01
     nutrientMod: 1
-    potency: 1
+    level: 1
   metabolisms:
     Poison:
       metabolismRate: 0.1
       effects:
       - !type:Toxic
-        potency: 0.5
+        level: 0.5
 
 - type: reagent
   parent: CMReagent
@@ -37,7 +37,7 @@
     yieldMod: 0
     nutrientMod: 0.25
     lifespanMod: 0.2
-    potency: 1
+    level: 1
 
 - type: reagent
   parent: CMReagent
@@ -54,7 +54,7 @@
     healthMod: -0.01
     yieldMod: 0.1
     nutrientMod: 0.5
-    potency: 1
+    level: 1
 
 # ── Botany mutation special chems
 - type: reagent
@@ -71,7 +71,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Antiparasitic
-        potency: 1.5
+        level: 1.5
 
 - type: reagent
   parent: CMReagent
@@ -87,7 +87,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Carcinogenic
-        potency: 6
+        level: 6
 
 - type: reagent
   parent: CMReagent
@@ -105,13 +105,13 @@
       metabolismRate: 0.1
       effects:
       - !type:Hypnotic
-        potency: 7
+        level: 7
       - !type:Hypoxemic
-        potency: 6
+        level: 6
       - !type:Excreting
-        potency: 2
+        level: 2
       - !type:Hepatopeutic
-        potency: 2
+        level: 2
 
 - type: reagent
   parent: CMReagent
@@ -129,7 +129,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Cardiotoxic
-        potency: 3
+        level: 3
 
 - type: reagent
   parent: CMReagent
@@ -147,9 +147,9 @@
       metabolismRate: 0.1
       effects:
       - !type:Cardiopeutic
-        potency: 3
+        level: 3
       - !type:Trichogenic
-        potency: 1
+        level: 1
 
 - type: reagent
   parent: CMReagent
@@ -167,9 +167,9 @@
       metabolismRate: 0.1
       effects:
       - !type:Allergenic
-        potency: 6
+        level: 6
       - !type:Corrosive
-        potency: 3
+        level: 3
 
 - type: reagent
   parent: CMReagent
@@ -185,11 +185,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Electrogenetic
-        potency: 7
+        level: 7
       - !type:Intravenous
-        potency: 1
+        level: 1
       - !type:Neurotoxic
-        potency: 0.5
+        level: 0.5
 
 - type: reagent
   parent: CMReagent
@@ -207,6 +207,6 @@
       metabolismRate: 0.1
       effects:
       - !type:Intravenous
-        potency: 1
+        level: 1
       - !type:Neurotoxic
-        potency: 5
+        level: 5

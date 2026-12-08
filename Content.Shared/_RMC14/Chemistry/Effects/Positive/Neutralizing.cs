@@ -14,10 +14,10 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Neutralizing : RMCChemicalEffect
 {
+    public override string Abbreviation => "NEU";
+
     public override bool ReactsOnTouch => true;
 
-    private static readonly ProtoId<DamageTypePrototype> HeatType = "Heat";
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
 
     private const float PlasmaDrainMultiplier = 5f;
 
@@ -56,7 +56,7 @@ public sealed partial class Neutralizing : RMCChemicalEffect
             if (entities.TryGetComponent<XenoPlasmaComponent>(target, out var plasma))
             {
                 var plasmaSystem = entities.System<XenoPlasmaSystem>();
-                var drain = FixedPoint2.New(PlasmaDrainMultiplier * (float) args.Quantity * ActualPotency);
+                var drain = FixedPoint2.New(PlasmaDrainMultiplier * (float) args.Quantity * Potency);
                 plasmaSystem.RemovePlasma((target, plasma), drain);
                 entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-neutralizing-plasma-drained"), target, target, PopupType.SmallCaution);
             }

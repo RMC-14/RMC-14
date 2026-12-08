@@ -14,12 +14,11 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Special;
 
 public sealed partial class Hypergenetic : RMCChemicalEffect
 {
+    public override string Abbreviation => "HGN";
+
     public override bool ReactsOnTouch => true;
 
-    private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
 
-    private static readonly ProtoId<DamageTypePrototype> BluntType = "Blunt";
-    private static readonly ProtoId<DamageTypePrototype> HeatType = "Heat";
     private static readonly ProtoId<DamageTypePrototype> CellularType = "Cellular";
 
     private const float HealingReductionDissipation = 0.4f;
@@ -57,7 +56,7 @@ public sealed partial class Hypergenetic : RMCChemicalEffect
 
         var isHuman = isHumanoid && !entities.HasComponent<SynthComponent>(target);
 
-        var potency = (float) ActualPotency;
+        var potency = (float) Potency;
         var volume = (float) args.Quantity;
 
         var reduction = entities.System<RMCHealingReductionSystem>();

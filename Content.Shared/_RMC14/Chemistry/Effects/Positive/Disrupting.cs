@@ -12,6 +12,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Disrupting : RMCChemicalEffect
 {
+    public override string Abbreviation => "DSR";
+
     public override bool ReactsOnTouch => true;
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
@@ -45,7 +47,7 @@ public sealed partial class Disrupting : RMCChemicalEffect
             return;
 
         var volume = (float) args.Quantity;
-        var magnitude = volume * (float) ActualPotency * 1.2f;
+        var magnitude = volume * (float) Potency * 1.2f;
         var interference = entities.System<RMCHivemindInterferenceSystem>();
         interference.AddBuildup(target, magnitude, 1f, 90f);
     }
@@ -53,6 +55,6 @@ public sealed partial class Disrupting : RMCChemicalEffect
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
         var knockOut = args.EntityManager.System<RMCSizeStunSystem>();
-        knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(ActualPotency * 2f));
+        knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(Potency * 2f));
     }
 }

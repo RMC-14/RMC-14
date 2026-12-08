@@ -11,6 +11,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Special;
 
 public sealed partial class Encephalophrasive : RMCChemicalEffect
 {
+    public override string Abbreviation => "ESP";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Drastically increases the amplitude of the host's brain waves, allowing them to broadcast their mind.";

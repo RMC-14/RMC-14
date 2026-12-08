@@ -11,6 +11,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Psychostimulating : RMCChemicalEffect
 {
+    public override string Abbreviation => "PST";
+
     private static readonly EntProtoId ConfusedStatus = "RMCStatusEffectConfused";
     private static readonly EntProtoId<StatusEffectComponent> Hallucination = "RMCStatusEffectHallucination";
     private static readonly TimeSpan ReductionDelay = TimeSpan.FromMinutes(5);
@@ -32,7 +34,7 @@ public sealed partial class Psychostimulating : RMCChemicalEffect
         var popup = entities.System<SharedPopupSystem>();
         var throttle = entities.EnsureComponent<PsychostimulatingThrottleComponent>(target);
 
-        var tier = ActualPotency switch
+        var tier = Potency switch
         {
             1f => "1",
             2f => "2",
@@ -58,7 +60,7 @@ public sealed partial class Psychostimulating : RMCChemicalEffect
         if (tier == "max")
             status.TryRemoveStatusEffect(target, ConfusedStatus);
         else
-            status.TryAddTime(target, ConfusedStatus, TimeSpan.FromSeconds(-2f * ActualPotency));
+            status.TryAddTime(target, ConfusedStatus, TimeSpan.FromSeconds(-2f * Potency));
     }
 
     // TODO RMC14: brain damage on overdose - 0.5 * potency * delta_time (potency per 2s tick)

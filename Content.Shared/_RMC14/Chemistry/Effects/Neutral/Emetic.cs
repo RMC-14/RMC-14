@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Chemistry;
+using Content.Shared._RMC14.Medical.Vomit;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
@@ -10,7 +11,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Emetic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
+    public override string Abbreviation => "EME";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -25,7 +26,7 @@ public sealed partial class Emetic : RMCChemicalEffect
         var quantity = source.GetTotalPrototypeQuantity(reagent.ID);
 
         var random = IoCManager.Resolve<IRobustRandom>();
-        if (random.Prob((float) ActualPotency * (float) quantity * 0.005f))
+        if (random.Prob((float) Potency * (float) quantity * 0.005f))
         {
             var vomit = args.EntityManager.System<RMCVomitSystem>();
             vomit.StartVomit(args.TargetEntity);

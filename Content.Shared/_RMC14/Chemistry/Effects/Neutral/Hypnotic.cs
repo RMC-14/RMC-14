@@ -14,7 +14,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Hypnotic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "HYP";
+
     private static readonly ProtoId<EmotePrototype> YawnEmote = "Yawn";
     private static readonly EntProtoId ConfusedStatus = "RMCStatusEffectConfused";
     private static readonly EntProtoId ForcedSleepingStatus = "StatusEffectForcedSleeping";

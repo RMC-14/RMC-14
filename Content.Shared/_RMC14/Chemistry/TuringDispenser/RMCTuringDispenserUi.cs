@@ -37,11 +37,11 @@ public enum TuringDispenserOutputMode : byte
 
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct TuringProgramEntry(ProtoId<ReagentPrototype> Reagent, FixedPoint2 Amount);
+public readonly partial record struct TuringProgramEntry(ProtoId<ReagentPrototype> Reagent, FixedPoint2 Amount);
 
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct TuringBeakerOption(EntProtoId Id, FixedPoint2 MaxVolume, bool VendorStocked);
+public readonly partial record struct TuringBeakerOption(EntProtoId Id, FixedPoint2 MaxVolume, bool VendorStocked);
 
 [Serializable, NetSerializable]
 public sealed class RMCTuringDispenserRunProgramBuiMsg : BoundUserInterfaceMessage;

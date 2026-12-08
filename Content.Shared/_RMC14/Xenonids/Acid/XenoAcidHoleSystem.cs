@@ -15,7 +15,6 @@ using Content.Shared.Climbing.Components;
 using Content.Shared.Coordinates;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
-using Content.Shared.Damage.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.Components;
@@ -39,25 +38,24 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Xenonids.Acid;
 
-public sealed class XenoAcidHoleSystem : EntitySystem
+public sealed partial class XenoAcidHoleSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly OccluderSystem _occluder = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly RMCPullingSystem _pulling = default!;
-    [Dependency] private readonly RMCRepairableSystem _repairable = default!;
-    [Dependency] private readonly SharedRMCDamageableSystem _rmcDamageable = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly RMCSizeStunSystem _size = default!;
-    [Dependency] private readonly SharedStackSystem _stack = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly XenoClawsSystem _xenoClaws = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private OccluderSystem _occluder = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCPullingSystem _pulling = default!;
+    [Dependency] private RMCRepairableSystem _repairable = default!;
+    [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private RMCSizeStunSystem _size = default!;
+    [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private XenoClawsSystem _xenoClaws = default!;
 
     private EntityQuery<DamageableComponent> _damageableQuery;
     private EntityQuery<OccluderComponent> _occluderQuery;
@@ -67,7 +65,6 @@ public sealed class XenoAcidHoleSystem : EntitySystem
     private EntityQuery<XenoAcidHoleWallComponent> _holeWallQuery;
 
     private static readonly ProtoId<StackPrototype> PlasteelStack = "CMPlasteel";
-    private static readonly ProtoId<DamageGroupPrototype> AcidHoleDamage = "Brute";
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
     private static readonly EntProtoId DamagedGirderPrototype = "RMCGirderDamaged";
     private const CollisionGroup HoleBlockMask = CollisionGroup.Impassable |
@@ -103,6 +100,7 @@ public sealed class XenoAcidHoleSystem : EntitySystem
         SubscribeLocalEvent<XenoAcidHoleWallComponent, RMCRepairableTargetAttemptEvent>(OnWallRepairAttempt);
         SubscribeLocalEvent<XenoAcidHoleWallComponent, EntityTerminatingEvent>(OnWallTerminating);
 
+        SubscribeLocalEvent<XenoWallWeedsComponent, ActivateInWorldEvent>(OnWeededWallActivateInWorld);
         SubscribeLocalEvent<XenoWallWeedsComponent, InteractHandEvent>(OnWeededWallInteractHand, before: [typeof(XenoNestSystem)]);
         SubscribeLocalEvent<XenoWallWeedsComponent, InteractUsingEvent>(OnWeededWallInteractUsing, before: [typeof(XenoNestSystem)]);
     }
@@ -142,14 +140,6 @@ public sealed class XenoAcidHoleSystem : EntitySystem
         {
             wallComp.PendingDirection = null;
             return true;
-        }
-
-        if (_damageableQuery.TryComp(wall, out var damageable) &&
-            _receiverClawsQuery.TryComp(wall, out var receiver))
-        {
-            var targetDamage = FixedPoint2.New(receiver.MaxHealth * 0.9f);
-            if (damageable.TotalDamage < targetDamage)
-                SetWallDamage((wall, damageable), targetDamage);
         }
 
         var direction = wallComp.PendingDirection ?? Direction.South;
@@ -665,18 +655,12 @@ public sealed class XenoAcidHoleSystem : EntitySystem
         return true;
     }
 
-    private void SetWallDamage(Entity<DamageableComponent> wall, FixedPoint2 damage)
-    {
-        var damageSpecifier = new DamageSpecifier(_prototype.Index(AcidHoleDamage), damage);
-        _damageable.SetDamage(wall.Owner, wall.Comp, damageSpecifier);
-    }
-
     private void ReplaceWallWithDamagedGirder(Entity<XenoAcidHoleWallComponent> wall)
     {
         ClearHole(wall, deleteHole: true);
 
         var xform = Transform(wall);
-        var damagedGirder = Spawn(DamagedGirderPrototype, xform.Coordinates);
+        var damagedGirder = SpawnAttachedTo(DamagedGirderPrototype, xform.Coordinates);
         _transform.SetLocalRotation(damagedGirder, xform.LocalRotation);
         QueueDel(wall);
     }
@@ -760,6 +744,19 @@ public sealed class XenoAcidHoleSystem : EntitySystem
             return;
 
         TryStartCrawl(args.User, hole);
+    }
+
+    private void OnWeededWallActivateInWorld(Entity<XenoWallWeedsComponent> weeds, ref ActivateInWorldEvent args)
+    {
+        if (args.Handled ||
+            !TryGetWeededWallWithActiveHole(weeds.Owner, out var wall))
+        {
+            return;
+        }
+
+        var ev = new ActivateInWorldEvent(args.User, wall.Owner, args.Complex);
+        RaiseLocalEvent(wall.Owner, ev);
+        args.Handled = ev.Handled;
     }
 
     private void OnWeededWallInteractHand(Entity<XenoWallWeedsComponent> weeds, ref InteractHandEvent args)

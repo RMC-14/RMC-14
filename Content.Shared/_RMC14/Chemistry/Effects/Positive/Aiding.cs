@@ -13,7 +13,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Aiding : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
+    public override string Abbreviation => "AID";
+
     private static readonly ProtoId<DamageTypePrototype> CellularType = "Cellular";
 
     private static readonly EntProtoId ConfusedStatus = "RMCStatusEffectConfused";
@@ -30,7 +31,7 @@ public sealed partial class Aiding : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var scaled = Potency * (float) args.Quantity;
+        var scaled = Level * (float) args.Quantity;
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
         plantTray.AdjustMutationMod((plant.Owner, plant.Comp), -4f * scaled);
         AddYieldMod(args.EntityManager, plant, -4f * scaled);
@@ -39,7 +40,7 @@ public sealed partial class Aiding : RMCChemicalEffect
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
         var status = args.EntityManager.System<SharedStatusEffectsSystem>();
-        status.TryUpdateStatusEffectDuration(args.TargetEntity, ConfusedStatus, TimeSpan.FromSeconds(ActualPotency * 40f));
+        status.TryUpdateStatusEffectDuration(args.TargetEntity, ConfusedStatus, TimeSpan.FromSeconds(Potency * 40f));
 
         var damage = new DamageSpecifier();
         damage.DamageDict[PoisonType] = potency;
@@ -54,6 +55,6 @@ public sealed partial class Aiding : RMCChemicalEffect
         damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
 
         var knockOut = args.EntityManager.System<RMCSizeStunSystem>();
-        knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(ActualPotency * 40f));
+        knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(Potency * 40f));
     }
 }

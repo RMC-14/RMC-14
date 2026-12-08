@@ -1,7 +1,5 @@
 ﻿using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.List;
 
 namespace Content.Shared._RMC14.Botany;
 
@@ -21,14 +19,14 @@ public sealed partial class RMCPlantHarvestComponent : Component
     /// <summary>
     /// Rntity prototype this seed spawns when it gets harvested.
     /// </summary>
-    [DataField(customTypeSerializer: typeof(PrototypeIdListSerializer<EntityPrototype>)), AutoNetworkedField]
-    public List<string> ProductPrototypes = new();
+    [DataField, AutoNetworkedField]
+    public List<EntProtoId> ProductPrototypes = new();
 
     /// <summary>
     /// Entity prototype that is spawned when this plant is sampled/extracted into a seed packet.
     /// </summary>
-    [DataField(customTypeSerializer: typeof(PrototypeIdSerializer<EntityPrototype>)), AutoNetworkedField]
-    public string PacketPrototype = "SeedBase";
+    [DataField, AutoNetworkedField]
+    public EntProtoId PacketPrototype = "SeedBase";
 
     [DataField, AutoNetworkedField]
     public int Yield;

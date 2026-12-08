@@ -12,6 +12,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Excreting : RMCChemicalEffect
 {
+    public override string Abbreviation => "EXT";
+
     [DataField]
     public float ToxinsAmount = 1.5f;
 
@@ -37,7 +39,7 @@ public sealed partial class Excreting : RMCChemicalEffect
             return;
 
         var solutionContainer = args.EntityManager.System<SharedSolutionContainerSystem>();
-        solutionContainer.RemoveEachReagent(solutionEnt, Potency);
+        solutionContainer.RemoveEachReagent(solutionEnt, Level);
     }
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
@@ -46,7 +48,7 @@ public sealed partial class Excreting : RMCChemicalEffect
             return;
 
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
-        var scaled = (float) ActualPotency * 2f * (float) args.Quantity;
+        var scaled = (float) Potency * 2f * (float) args.Quantity;
         if (plant.Comp.Tray is { } trayUid && GetTray(args.EntityManager, plant) is { } tray)
         {
             plantTray.AdjustToxins((trayUid, tray), ToxinsAmount * scaled);
@@ -59,7 +61,7 @@ public sealed partial class Excreting : RMCChemicalEffect
             return;
 
         var random = IoCManager.Resolve<IRobustRandom>();
-        var level = Math.Max((int) (ActualPotency * 2f), 1);
+        var level = Math.Max((int) (Potency * 2f), 1);
 
         if (random.Next(0, level + 1) <= 0)
             return;
@@ -69,7 +71,7 @@ public sealed partial class Excreting : RMCChemicalEffect
         if (args.EntityManager.TryGetComponent<RMCPlantMetabolismComponent>(plant.Owner, out var metabolism))
         {
             plantTray.SetMetabolismRates((plant.Owner, metabolism),
-                metabolism.NutrientConsumption + NutrientConsumptionIncrease * (float) (ActualPotency * 2f), metabolism.WaterConsumption);
+                metabolism.NutrientConsumption + NutrientConsumptionIncrease * (float) (Potency * 2f), metabolism.WaterConsumption);
         }
 
         plantTray.SetPotencyCounter((plant.Owner, chemicals), 0f);

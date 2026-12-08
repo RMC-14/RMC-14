@@ -48,11 +48,11 @@
   alcohol: true # <RMC14>
   fireProperties:
   - !type:Fueling
-    potency: 3
+    level: 3
   - !type:Oxidizing
-    potency: 3
+    level: 3
   - !type:Flowing
-    potency: 2
+    level: 2
   burnColorMod: 2
   fireEntity: RMCTileFireEthanol # </RMC14>
   slipData:

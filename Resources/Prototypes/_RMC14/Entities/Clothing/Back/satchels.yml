@@ -112,7 +112,7 @@
     - id: CMFolderWhite
     - id: CMPenClicky
     - id: RMCRadioHandheldColonyOff
-    - id: CMClipboard # TODO RMC14 tape recorder
+    - id: RMCUniversalRecorder
     - id: CMCrowbar
 
 - type: entity
@@ -266,7 +266,8 @@
       - RMCScoutArmor
     denyReason: rmc-wear-scout-armor-required
   - type: ThermalCloak
-    opacity: 0.03 # Put to 0.03 for testing
+    opacity: 0.03922 # 10/255, rounded up
+    darkFactor: 0.45
     restrictWeapons: true
     cloakedHideLayers:
     - Hair
@@ -296,6 +297,9 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Back/Backpacks/SPP/scout_cloak.rsi
+  - type: Storage
+    grid:
+    - 0,0,20,1 # 21 slots
 
 - type: entity
   parent: CMSatchel
@@ -429,7 +433,7 @@
     contents:
     - id: RMCArmorProvostFlexi
     - id: RMCProvostClipboard
-    # TODO RMC14 provost office handheld beacon
+    - id: RMCHandheldDistressBeaconProvost
 
 - type: entity
   parent: CMSatchelSecurity
@@ -451,7 +455,7 @@
     contents:
     - id: RMCArmorProvostMarshal
     - id: RMCProvostClipboard
-    # TODO RMC14 provost office handheld beacon
+    - id: RMCHandheldDistressBeaconProvost
 
 - type: entity
   parent: CMSatchelSecurity
@@ -462,8 +466,8 @@
     contents:
     - id: RMCArmorProvostMarshal
     - id: RMCProvostClipboard
+    - id: RMCHandheldDistressBeaconProvost
     - id: RMCTabletCO
-    # TODO RMC14 provost office handheld beacon
 
 - type: entity
   parent: CMSatchelSecurity
@@ -474,8 +478,8 @@
     contents:
     - id: RMCArmorProvostMarshal
     - id: RMCProvostClipboard
+    - id: RMCHandheldDistressBeaconProvost
     - id: RMCTabletCO
-    # TODO RMC14 provost office handheld beacon
 
 - type: entity
   parent: CMSatchelSecurity
@@ -498,6 +502,30 @@
     - id: CMPenFountain
     - id: CMStampApproved
     - id: CMStampDenied
+
+- type: entity
+  parent: CMSatchelFilledFaxResponder
+  id: RMCSatchelFilledFaxResponderWeYa
+  suffix: Fax Responder, WeYa
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMPenFountain
+    - id: CMStampApproved
+    - id: CMStampDenied
+    - id: RMCPaperFaxTemplateWeYa
+
+- type: entity
+  parent: CMSatchelFilledFaxResponder
+  id: RMCSatchelFilledFaxResponderFreePress
+  suffix: Fax Responder, Free Press
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMPenFountain
+    - id: CMStampApproved
+    - id: CMStampDenied
+    - id: RMCPaperFaxTemplateFreePress
 
 - type: entity
   parent: CMSatchel
@@ -714,10 +742,10 @@
   - type: SolutionContainerManager
     solutions:
       tank:
-        maxVol: 250 # TODO RMC14 100 when welders are fixed
+        maxVol: 100
         reagents:
         - ReagentId: WeldingFuel
-          Quantity: 250
+          Quantity: 100
   - type: ReagentTank
     tankType: Fuel
   - type: DrainableSolution
@@ -770,11 +798,23 @@
   parent: RMCSatchelLightpack
   id: RMCSatchelTyrargo
   name: T13 MOLLE Satchel
-  suffix: UNMC
-  description: A tactical satchel manufactured by one of the Weston-Yamada subsidiaries. Very lightweight beltbag variant that utilizes UN standard MOLLE fastening systems. Can be often found in hands of colonial security and various private military groups.
+  description: A tactical satchel manufactured by Weston Yamada's R&D division. Very lightweight beltbag variant that utilizes UN standard MOLLE fastening systems. Can be often found in hands of colonial security and various private military groups.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Back/Satchels/Marines/molle.rsi
+  - type: Storage
+    grid:
+    - 0,0,14,1 # 15
+
+- type: entity
+  parent: RMCSatchelTyrargo
+  id: RMCSatchelNV
+  name: T14 MOLLE Satchel
+  suffix: UNMC
+  description: An UNMC standard-issue tactical satchel design manufactured on contract by Weston Yamada's R&D division in partnership with AEGIS Armaments. Very lightweight beltbag variant that utilizes UN standard MOLLE fastening systems.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Back/Satchels/Marines/molle_nv.rsi
 
 - type: entity
   parent: CMSatchel
@@ -793,7 +833,39 @@
     - id: CMCrowbar
 
 - type: entity
-  parent: CMSatchel
+  parent: CMSatchelSecurity
+  id: RMCSatchelCMBDeputyERTFilled
+  suffix: CMB Marshal, ERT, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponPistolHoldout
+    - id: RMCRadioHandheldColonyOff
+    - id: RMCFlashlight
+    # TODO RMC14 camera
+    - id: RMCUniversalRecorder
+    - id: CMCrowbar
+    - id: RMCZipties
+    - id: RMCGrenadeFlashBang
+
+- type: entity
+  parent: CMSatchelSecurity
+  id: RMCSatchelCMBMarshalERTFilled
+  suffix: CMB Marshal, ERT, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponPistolHoldout
+    # TODO RMC14 rubber pallet grenade
+    # TODO RMC14 CMB handled distress beacon
+    - id: RMCRadioHandheldColonyOff
+    - id: RMCFlashlight
+    # TODO RMC14 camera
+    - id: RMCUniversalRecorder
+    - id: CMCrowbar
+
+- type: entity
+  parent: CMSatchelLiaisonSecure
   id: RMCSatchelICBLiaisonFill
   suffix: Interstellar Commerce Bureau Liaison, Filled
   components:
@@ -859,6 +931,22 @@
 
 - type: entity
   parent: CMSatchel
+  id: RMCBackpackRTOBroken
+  name: broken UNMC radio telephone pack
+  description: A heavy-duty pack, used for telecommunications between central command. Commonly carried by RTOs. This one has had its' antenna damaged.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Back/Backpacks/Marines/rto/broken.rsi
+    layers:
+    - state: icon
+      map: [ "base" ]
+    - state: open
+      map: [ "openLayer" ]
+    - state: closed
+      map: [ "closedLayer" ]
+
+- type: entity
+  parent: CMSatchel
   id: RMCBackpackRTOPMCBroken
   name: broken We-Ya radio telephone pack
   description: A heavy-duty extended-pack, used for telecommunications between central command. Commonly carried by RTOs. This one bears the logo of Weston-Yamada and internal systems seem to be completely fried and broken.
@@ -878,6 +966,15 @@
 
 - type: entity
   parent: RMCBackpackRTO
+  id: RMCBackpackRTOSmall
+  name: UNMC small radio telephone pack
+  components:
+  - type: Storage
+    grid:
+    - 0,0,9,1 # 10
+
+- type: entity
+  parent: RMCBackpackRTO
   id: RMCBackpackRTOPMC
   name: We-Ya radio telephone pack
   description: A heavy-duty extended-pack, used for telecommunications between central command. Commonly carried by RTOs. This one bears the logo of Weston-Yamada.
@@ -891,6 +988,15 @@
     category: Weston-Yamada
   - type: ItemCamouflage
     camouflageVariations: {}
+
+- type: entity
+  parent: RMCBackpackRTOPMC
+  id: RMCBackpackRTOPMCSmall
+  name: We-Ya small radio telephone pack
+  components:
+  - type: Storage
+    grid:
+    - 0,0,9,1 # 10
 
 - type: entity
   parent: RMCBackpackRTO
@@ -909,6 +1015,15 @@
     camouflageVariations: {}
 
 - type: entity
+  parent: RMCBackpackRTOSPP
+  id: RMCBackpackRTOSPPSmall
+  name: SPP small radio telephone pack
+  components:
+  - type: Storage
+    grid:
+    - 0,0,9,1 # 10
+
+- type: entity
   parent: RMCBackpackRTO
   id: RMCBackpackRTOTSE
   name: TSE radio telephone pack
@@ -920,6 +1035,15 @@
     category: Three Suns Empire
   - type: ItemCamouflage
     camouflageVariations: {}
+
+- type: entity
+  parent: RMCBackpackRTOTSE
+  id: RMCBackpackRTOTSESmall
+  name: TSE small radio telephone pack
+  components:
+  - type: Storage
+    grid:
+    - 0,0,9,1 # 10
 
 - type: entity
   parent: RMCBackpackRTO
@@ -995,7 +1119,7 @@
     sprite: _RMC14/Objects/Clothing/Back/Satchels/Other/lightpack.rsi
   - type: Storage
     grid:
-    - 0,0,19,1 # 20
+    - 0,0,20,1 # 21
 
 - type: entity
   parent: RMCSatchelLightpack
@@ -1031,19 +1155,57 @@
   components:
   - type: StorageFill
     contents:
-    - id: CMMRE
-    - id: CMDefibrillator
-    - id: CMAdvFirstAidKitFilled
-    - id: CMRollerBedSpawnFolded
+    - id: RMCBoxAttachmentsFilled
 
 - type: entity
   parent: RMCSatchelLightpack
   id: RMCSatchelLightpackFreelancerStandard
-  suffix: Filled, Freelancer
+  suffix: Filled, Freelancer Standard
   components:
   - type: StorageFill
     contents:
-    - id: CMMRE
+    - id: RMCBoxAttachmentsFilled
+    - id: CMFirstAidKitFilled
+
+- type: entity
+  parent: RMCSatchelLightpack
+  id: RMCSatchelLightpackFreelancerRifleman
+  suffix: Filled, Freelancer Rifleman
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMGrenadeFragOld # TODO RMC14: Stick grenade
+      amount: 2
+    - id: CMCrowbar
+    - id: CMFirstAidKitFilled
+
+- type: entity
+  parent: RMCSatchelLightpack
+  id: RMCSatchelLightpackFreelancerShotgunner
+  suffix: Filled, Freelancer Shotgunner
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCBoxAttachmentsFilled
+    - id: CMGrenadeFragOld # TODO RMC14: Stick grenade
+      amount: 4
+    - id: RMCGrenadeIncendiary # TODO rmc14: ied_incendiary
+      amount: 2
+    - id: CMCrowbar
+    - id: CMFirstAidKitFilled
+    - id: CMGrenadeSmoke
+
+- type: entity
+  parent: RMCSatchelLightpack
+  id: RMCSatchelLightpackFreelancerMachinegunner
+  suffix: Filled, Freelancer Machinegunner
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM54CE2HT
+      amount: 2
+    - id: CMMagazineRifleM54CE2
+    - id: CMCrowbar
 
 - type: entity
   parent: RMCSatchelLightpack
@@ -1052,9 +1214,9 @@
   components:
   - type: StorageFill
     contents:
-    - id: CMMRE
+    - id: CMMRE # TODO RMC14: FSR ration
     - id: RMCRangefinder
-    - id: RMCExplosivePlastic
+    - id: CMGrenadeFragOld # TODO RMC14: Stick grenade
     - id: RMCExplosivePlastic
 
 - type: entity
@@ -1156,6 +1318,16 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Back/Satchels/Other/lightpack_welder.rsi
+  - type: Storage
+    grid:
+    - 0,0,19,1 # 20
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 180
+        reagents:
+        - ReagentId: WeldingFuel
+          Quantity: 180
 
 - type: entity
   parent: RMCSatchelLightpackWelder
@@ -1182,8 +1354,8 @@
     contents:
     - id: RMCMRESPP
     - id: CMFireExtinguisherPortable
-    - id: CMPackFlare
-    - id: CMPackFlare
+    - id: RMCPackFlareR44
+    - id: RMCPackFlareR44
 
 - type: entity
   parent: RMCSatchelSPP
@@ -1215,8 +1387,8 @@
   - type: StorageFill
     contents:
     - id: RMCRadioHandheldColony
-    - id: RMCMagazineRifleType71
-    - id: RMCMagazineRifleType71
+    - id: RMCMagazineRifleKP71
+    - id: RMCMagazineRifleKP71
 
 - type: entity
   parent: RMCSatchelSPPMedic
@@ -1322,6 +1494,21 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Back/Satchels/TSE/tsepa_standard.rsi
+
+- type: entity
+  parent: RMCSatchelMARSOC
+  id: RMCSatchelMARSOCFilled
+  name: UNMC SOF combat pack
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMGrenadeHighExplosive # TODO RMC14 M40/2 HEDP grenade
+      amount: 3
+    - id: RMCGrenadeWhitePhosphorusCompound
+      amount: 3
+    - id: RMCMotionDetector
+    # TODO RMC14 cermaic plate
 
 - type: entity
   parent: CMSatchel

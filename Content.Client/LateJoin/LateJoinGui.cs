@@ -23,15 +23,15 @@ using static Robust.Client.UserInterface.Controls.BoxContainer;
 
 namespace Content.Client.LateJoin
 {
-    public sealed class LateJoinGui : DefaultWindow
+    public sealed partial class LateJoinGui : DefaultWindow
     {
-        [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-        [Dependency] private readonly IClientConsoleHost _consoleHost = default!;
-        [Dependency] private readonly IConfigurationManager _configManager = default!;
-        [Dependency] private readonly IEntitySystemManager _entitySystem = default!;
-        [Dependency] private readonly JobRequirementsManager _jobRequirements = default!;
-        [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
-        [Dependency] private readonly ILogManager _logManager = default!;
+        [Dependency] private IPrototypeManager _prototypeManager = default!;
+        [Dependency] private IClientConsoleHost _consoleHost = default!;
+        [Dependency] private IConfigurationManager _configManager = default!;
+        [Dependency] private IEntitySystemManager _entitySystem = default!;
+        [Dependency] private JobRequirementsManager _jobRequirements = default!;
+        [Dependency] private IClientPreferencesManager _preferencesManager = default!;
+        [Dependency] private ILogManager _logManager = default!;
 
         public event Action<(NetEntity, string)> SelectedId;
 
@@ -88,6 +88,29 @@ namespace Content.Client.LateJoin
 
             if (!_gameTicker.DisallowedLateJoin && _gameTicker.StationNames.Count == 0)
                 _sawmill.Warning("No stations exist, nothing to display in late-join GUI");
+
+            // RMC14
+            // Gives a helpful message to let people know why they can't join the round as a marine
+            if (_gameTicker.DisallowedLateJoin)
+                _base.AddChild(new BoxContainer()
+                    {
+                        Children =
+                        {
+                            new PanelContainer()
+                            {
+                                Children =
+                                {
+                                    new RichTextLabel()
+                                    {
+                                        StyleClasses = { "LabelBig" },
+                                        Text = $"{Loc.GetString("rmc-lobby-late-join-hijack-1")}\n\n{Loc.GetString("rmc-lobby-late-join-hijack-2")}",
+                                        HorizontalAlignment = HAlignment.Center,
+                                    },
+                                }
+                            }
+                        }
+                    });
+            // RMC14
 
             foreach (var (id, name) in _gameTicker.StationNames)
             {

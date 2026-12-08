@@ -16,6 +16,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Hemorrhaging : RMCChemicalEffect
 {
+    public override string Abbreviation => "HMR";
+
     public override bool ReactsOnTouch => true;
 
     private const float TouchBleedMultiplier = 0.25f;
@@ -31,7 +33,7 @@ public sealed partial class Hemorrhaging : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var amount = 0.2f * Potency * (float) args.Quantity;
+        var amount = 0.2f * Level * (float) args.Quantity;
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
         plantTray.AdjustHealth((plant.Owner, plant.Comp, null), -amount);
         plantTray.AdjustMutationMod((plant.Owner, plant.Comp), amount);
@@ -79,7 +81,7 @@ public sealed partial class Hemorrhaging : RMCChemicalEffect
             return;
 
         var volume = (float) args.Quantity;
-        var magnitude = (float) ActualPotency * volume * TouchBleedMultiplier;
+        var magnitude = (float) Potency * volume * TouchBleedMultiplier;
         var buildup = entities.System<RMCHealingReductionSystem>();
         buildup.AddBuildup(target, magnitude, HealingReductionDissipation, HealingReductionMax);
     }

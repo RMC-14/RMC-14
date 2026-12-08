@@ -9,7 +9,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Hepatotoxic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
+    public override string Abbreviation => "HPT";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -18,7 +18,7 @@ public sealed partial class Hepatotoxic : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var suppress = -Potency;
+        var suppress = -Level;
         SuppressMutationSlot(args.EntityManager, plant, "Plant Cancer", suppress);
         SuppressMutationSlot(args.EntityManager, plant, "Gluttony", suppress);
     }

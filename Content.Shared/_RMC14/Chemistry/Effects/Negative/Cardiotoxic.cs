@@ -9,7 +9,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Cardiotoxic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "CDT";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -18,7 +18,7 @@ public sealed partial class Cardiotoxic : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var suppress = -Potency;
+        var suppress = -Level;
         SuppressMutationSlot(args.EntityManager, plant, "New Chems", suppress);
         SuppressMutationSlot(args.EntityManager, plant, "New Chems2", suppress);
         SuppressMutationSlot(args.EntityManager, plant, "New Chems3", suppress);

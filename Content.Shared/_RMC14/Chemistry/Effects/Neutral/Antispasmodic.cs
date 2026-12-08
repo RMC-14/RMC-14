@@ -14,7 +14,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Antispasmodic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "ASP";
 
     private static readonly ProtoId<EmotePrototype> Yawn = "Yawn";
 
@@ -26,7 +26,7 @@ public sealed partial class Antispasmodic : RMCChemicalEffect
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
         var speedModifier = args.EntityManager.System<RMCReagentSpeedModifierSystem>();
-        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Antispasmodic)}", ActualPotency);
+        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Antispasmodic)}", Potency);
 
         var random = IoCManager.Resolve<IRobustRandom>();
         if (random.Prob(0.05f))
@@ -39,7 +39,7 @@ public sealed partial class Antispasmodic : RMCChemicalEffect
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
         var speedModifier = args.EntityManager.System<RMCReagentSpeedModifierSystem>();
-        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Antispasmodic)}Overdose", 2f * ActualPotency);
+        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Antispasmodic)}Overdose", 2f * Potency);
 
         if (IoCManager.Resolve<IRobustRandom>().Prob(0.05f))
             args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-antispasmodic-weak"), args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
@@ -51,7 +51,7 @@ public sealed partial class Antispasmodic : RMCChemicalEffect
         if (random.Prob(0.15f * (float) potency))
         {
             var knockOut = args.EntityManager.System<RMCSizeStunSystem>();
-            knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(ActualPotency * 2f));
+            knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(Potency * 2f));
         }
 
         var damage = new DamageSpecifier();

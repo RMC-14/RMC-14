@@ -15,6 +15,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Hallucinogenic : RMCChemicalEffect
 {
+    public override string Abbreviation => "HLG";
+
     private static readonly EntProtoId<StatusEffectComponent> SeeingRainbows = "RMCStatusEffectSeeingRainbow";
     private static readonly EntProtoId<StatusEffectComponent> Hallucination = "RMCStatusEffectHallucination";
 
@@ -36,12 +38,12 @@ public sealed partial class Hallucinogenic : RMCChemicalEffect
         var status = args.EntityManager.System<SharedStatusEffectsSystem>();
         var timing = IoCManager.Resolve<IGameTiming>();
 
-        ApplyCapped(status, timing, args.TargetEntity, Hallucination, (float) potency, ActualPotency * 10f);
+        ApplyCapped(status, timing, args.TargetEntity, Hallucination, (float) potency, Potency * 10f);
 
-        if (ActualPotency > 2)
+        if (Potency > 2)
             args.EntityManager.System<RMCJitterinessSystem>().MakeJittery(args.TargetEntity, 2.5f);
 
-        ApplyCapped(status, timing, args.TargetEntity, SeeingRainbows, (float) potency * 2f, ActualPotency * 20f);
+        ApplyCapped(status, timing, args.TargetEntity, SeeingRainbows, (float) potency * 2f, Potency * 20f);
 
         var random = IoCManager.Resolve<IRobustRandom>();
         if (random.Prob(0.05f))

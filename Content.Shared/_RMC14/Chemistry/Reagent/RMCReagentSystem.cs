@@ -19,10 +19,10 @@ using ReactiveReagentEffectEntry = Content.Shared.Chemistry.Reagent.ReactiveReag
 
 namespace Content.Shared._RMC14.Chemistry.Reagent;
 
-public sealed class RMCReagentSystem : EntitySystem
+public sealed partial class RMCReagentSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly ISerializationManager _serialization = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private ISerializationManager _serialization = default!;
 
     public static readonly ProtoId<MetabolismGroupPrototype> GeneratedMetabolismGroup = "Poison";
     public static readonly EntProtoId GeneratedFireEntity = "RMCTileFireGenerated";
@@ -37,6 +37,7 @@ public sealed class RMCReagentSystem : EntitySystem
     private FrozenDictionary<string, Reagent> _reagents = FrozenDictionary<string, Reagent>.Empty;
     private FrozenDictionary<string, RMCChemicalEffect[]> _properties = FrozenDictionary<string, RMCChemicalEffect[]>.Empty;
     private readonly Dictionary<string, RMCGeneratedReagentData> _generated = new();
+    private bool _prototypesLoaded;
 
     public override void Initialize()
     {
@@ -97,6 +98,13 @@ public sealed class RMCReagentSystem : EntitySystem
     {
         _reagents = dict.ToFrozenDictionary();
         _properties = dict.ToFrozenDictionary(pair => pair.Key, pair => BuildProperties(pair.Value));
+        _prototypesLoaded = true;
+    }
+
+    private void EnsurePrototypesLoaded()
+    {
+        if (!_prototypesLoaded)
+            ReloadAllPrototypes();
     }
 
     private static RMCChemicalEffect[] BuildProperties(Reagent reagent)
@@ -123,7 +131,7 @@ public sealed class RMCReagentSystem : EntitySystem
             return;
 
         var quantity = args.Source?.GetReagentQuantity(args.ReagentQuantity.Reagent) ?? args.ReagentQuantity.Quantity;
-        var effectArgs = new EntityEffectReagentArgs(ent, EntityManager, null, args.Source, quantity, args.Reagent, args.Method, 1f);
+        var effectArgs = new EntityEffectReagentArgs(ent, EntityManager, null, args.Source, quantity, args.Reagent, args.Method, 1f, null);
         foreach (var property in args.Reagent.FireProperties)
         {
             if (property.ReactsOnTouch)
@@ -223,7 +231,7 @@ public sealed class RMCReagentSystem : EntitySystem
 
             var effect = _serialization.CreateCopy(propProto.Effect, notNullableOverride: true);
             if (effect is RMCChemicalEffect rmc)
-                rmc.Potency = prop.Level;
+                rmc.Level = prop.Level;
 
             effects.Add(effect);
             if (effect is RMCChemicalEffect { ReactsOnTouch: true })
@@ -311,17 +319,19 @@ public sealed class RMCReagentSystem : EntitySystem
 
     public Reagent Index(ProtoId<ReagentPrototype> id)
     {
+        EnsurePrototypesLoaded();
         return _reagents[id];
     }
 
     public bool TryIndex(ProtoId<ReagentPrototype> id, [NotNullWhen(true)] out Reagent? reagent)
     {
+        EnsurePrototypesLoaded();
         return _reagents.TryGetValue(id, out reagent);
     }
 
     public bool TryIndex(ReagentId id, [NotNullWhen(true)] out Reagent? reagent)
     {
-        return _reagents.TryGetValue(id.Prototype, out reagent);
+        return TryIndex(id.Prototype, out reagent);
     }
 
     public bool IsGenerated(ProtoId<ReagentPrototype> id)
@@ -331,6 +341,7 @@ public sealed class RMCReagentSystem : EntitySystem
 
     public IReadOnlyList<RMCChemicalEffect> GetProperties(ProtoId<ReagentPrototype> id)
     {
+        EnsurePrototypesLoaded();
         return _properties.TryGetValue(id, out var properties) ? properties : [];
     }
 

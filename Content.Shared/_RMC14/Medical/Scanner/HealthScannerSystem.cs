@@ -1,6 +1,7 @@
 using Content.Shared._RMC14.Body;
 using Content.Shared._RMC14.Hands;
 using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.Medical.Wounds;
 using Content.Shared._RMC14.Mobs;
 using Content.Shared._RMC14.Temperature;
 using Content.Shared.Body.Components;
@@ -8,39 +9,43 @@ using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Timing;
+using Content.Shared.UserInterface;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Medical.Scanner;
 
-public sealed class HealthScannerSystem : EntitySystem
+public sealed partial class HealthScannerSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedEntityStorageSystem _entityStorage = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedRMCBloodstreamSystem _rmcBloodstream = default!;
-    [Dependency] private readonly RMCHandsSystem _rmcHands = default!;
-    [Dependency] private readonly RMCPulseSystem _rmcPulse = default!;
-    [Dependency] private readonly SharedRMCTemperatureSystem _rmcTemperature = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly UseDelaySystem _useDelay = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
+    [Dependency] private RMCHandsSystem _rmcHands = default!;
+    [Dependency] private RMCPulseSystem _rmcPulse = default!;
+    [Dependency] private SharedRMCTemperatureSystem _rmcTemperature = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private UseDelaySystem _useDelay = default!;
+    [Dependency] private SharedInteractionSystem _interact = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<HealthScannerComponent, AfterInteractEvent>(OnAfterInteract);
         SubscribeLocalEvent<HealthScannerComponent, DoAfterAttemptEvent<HealthScannerDoAfterEvent>>(OnDoAfterAttempt);
         SubscribeLocalEvent<HealthScannerComponent, HealthScannerDoAfterEvent>(OnDoAfter);
+        SubscribeLocalEvent<HealthScannerComponent, ActivatableUIOpenAttemptEvent>(OnUIActivateAttempt);
     }
 
     private void OnAfterInteract(Entity<HealthScannerComponent> scanner, ref AfterInteractEvent args)
@@ -67,6 +72,19 @@ public sealed class HealthScannerSystem : EntitySystem
         }
 
         _doAfter.TryStartDoAfter(doAfter);
+    }
+
+    private void OnUIActivateAttempt(Entity<HealthScannerComponent> scanner, ref ActivatableUIOpenAttemptEvent args)
+    {
+        if (args.Cancelled)
+            return;
+
+        if (scanner.Comp.Target == null)
+        {
+            _popup.PopupClient(Loc.GetString("health-analyzer-window-no-patient-data-text"), scanner, args.User, PopupType.SmallCaution);
+
+            args.Cancel();
+        }
     }
 
     private void OnDoAfterAttempt(Entity<HealthScannerComponent> ent, ref DoAfterAttemptEvent<HealthScannerDoAfterEvent> args)
@@ -101,9 +119,7 @@ public sealed class HealthScannerSystem : EntitySystem
 
         _audio.PlayPredicted(scanner.Comp.Sound, scanner, args.User);
         _ui.OpenUi(scanner.Owner, HealthScannerUIKey.Key, args.User);
-
-        if (_timing.IsFirstTimePredicted)
-            UpdateUI(scanner);
+        UpdateUI(scanner);
     }
 
     /// <param name="scanner">The Health Scanner</param>
@@ -172,14 +188,21 @@ public sealed class HealthScannerSystem : EntitySystem
                 _ui.CloseUi(scanner.Owner, HealthScannerUIKey.Key);
 
             scanner.Comp.Target = null;
+            Dirty(scanner);
             return;
         }
 
-        if (!_rmcHands.TryGetHolder(scanner, out _))
+        if (!_rmcHands.TryGetHolder(scanner, out var user) || !_interact.InRangeAndAccessible(user, scanner.Comp.Target.Value))
             return;
 
-        FixedPoint2 blood = 0;
-        FixedPoint2 maxBlood = 0;
+        var state = GetScanState(target, scanner.Comp.DetailLevel);
+        _ui.SetUiState(scanner.Owner, HealthScannerUIKey.Key, new HealthScannerBuiState(state));
+    }
+
+    public HealthScanState GetScanState(EntityUid target, HealthScanDetailLevel detailLevel)
+    {
+        var blood = FixedPoint2.Zero;
+        var maxBlood = FixedPoint2.Zero;
         if (_rmcBloodstream.TryGetBloodSolution(target, out var bloodstream))
         {
             blood = bloodstream.Volume;
@@ -191,9 +214,27 @@ public sealed class HealthScannerSystem : EntitySystem
 
         var pulse = _rmcPulse.TryGetPulseReading(target, true, out _);
         var bleeding = _rmcBloodstream.IsBleeding(target);
-        var state = new HealthScanState(GetNetEntity(target), blood, maxBlood, temperature, pulse, chemicals, bleeding, scanner.Comp.DetailLevel, GetDiseases(target));
+        var damage = TryComp<DamageableComponent>(target, out var dam) ? dam.Damage : new();
+        var wounds = TryComp<WoundedComponent>(target, out var wound) ? wound.Wounds : new();
+        var woundTypes = wound != null ? wound.WoundGroups : new();
+        var mobState = TryComp<MobStateComponent>(target, out var mob) ? mob.CurrentState : MobState.Alive;
 
-        _ui.SetUiState(scanner.Owner, HealthScannerUIKey.Key, new HealthScannerBuiState(state));
+        return new HealthScanState(
+            GetNetEntity(target),
+            mobState,
+            damage,
+            wounds,
+            woundTypes,
+            blood,
+            maxBlood,
+            temperature,
+            pulse,
+            chemicals,
+            bleeding,
+            detailLevel,
+            _net.IsClient, // TODO RMC14 predict temperature
+            GetDiseases(target)
+        );
     }
 
     public override void Update(float frameTime)
@@ -209,7 +250,10 @@ public sealed class HealthScannerSystem : EntitySystem
                 continue;
 
             active.UpdateAt = time + active.UpdateCooldown;
-            UpdateUI((uid, active));
+
+            //Only update the UI if delay would be zero and its in our hands
+            if (_rmcHands.TryGetHolder(uid, out var user) && _skills.GetDelay(user, uid) <= TimeSpan.Zero)
+                UpdateUI((uid, active));
         }
     }
 }

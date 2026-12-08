@@ -14,7 +14,7 @@ public sealed class EncephalophrasiveSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
-    private static readonly EntProtoId WhisperAction = "ActionXenoPsychicWhisper";
+    private static readonly EntProtoId WhisperAction = "ActionXenoPsychic";
 
     private static readonly TimeSpan GracePeriod = TimeSpan.FromSeconds(3);
 

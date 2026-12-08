@@ -16,7 +16,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Hemolytic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "HML";
+
     private static readonly EntProtoId DrowsinessStatus = "StatusEffectDrowsiness";
 
     private static readonly ProtoId<EmotePrototype>[] YawnGaspEmotes =
@@ -48,7 +49,7 @@ public sealed partial class Hemolytic : RMCChemicalEffect
         }
 
         var status = args.EntityManager.System<SharedStatusEffectsSystem>();
-        var actualPotency = (float) ActualPotency;
+        var actualPotency = (float) Potency;
         var cap = TimeSpan.FromSeconds(15d * actualPotency);
         var remaining = TimeSpan.Zero;
         if (status.TryGetTime(args.TargetEntity, DrowsinessStatus, out var time) && time.EndEffectTime is { } end)
@@ -65,7 +66,7 @@ public sealed partial class Hemolytic : RMCChemicalEffect
             status.TryAddStatusEffectDuration(args.TargetEntity, DrowsinessStatus, toAdd);
 
         var speedModifier = args.EntityManager.System<RMCReagentSpeedModifierSystem>();
-        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Hemolytic)}", ActualPotency);
+        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Hemolytic)}", Potency);
 
         var random = IoCManager.Resolve<IRobustRandom>();
         if (random.Prob(0.05f))

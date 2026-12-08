@@ -10,6 +10,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Special;
 [Virtual]
 public partial class Ciphering : RMCChemicalEffect
 {
+    public override string Abbreviation => "CIP";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "This extremely complex chemical structure represents some kind of biological cipher.";
@@ -20,7 +22,7 @@ public partial class Ciphering : RMCChemicalEffect
         if (!args.EntityManager.TryGetComponent(args.TargetEntity, out VictimInfectedComponent? victim))
             return;
 
-        var level = Math.Clamp((int) Potency, HiveSlots.Normal, HiveSlots.Delta);
+        var level = Math.Clamp((int) Level, HiveSlots.Normal, HiveSlots.Delta);
         if (GetHiveBySlot(args.EntityManager, level) is not { } hive)
             return;
 

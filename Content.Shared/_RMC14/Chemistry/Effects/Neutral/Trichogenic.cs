@@ -15,7 +15,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Trichogenic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> BluntType = "Blunt";
+    public override string Abbreviation => "TRI";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -26,7 +26,7 @@ public sealed partial class Trichogenic : RMCChemicalEffect
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
         var random = IoCManager.Resolve<IRobustRandom>();
-        if (!random.Prob(0.025f * (float) ActualPotency))
+        if (!random.Prob(0.025f * (float) Potency))
             return;
 
         if (!args.EntityManager.TryGetComponent<HumanoidAppearanceComponent>(args.TargetEntity, out var humanoid))
@@ -80,7 +80,7 @@ public sealed partial class Trichogenic : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var scaled = (float) ActualPotency * 2f * (float) args.Quantity;
+        var scaled = (float) Potency * 2f * (float) args.Quantity;
         var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
         AddYieldMod(args.EntityManager, plant, 0.2f * scaled);
 
@@ -94,13 +94,13 @@ public sealed partial class Trichogenic : RMCChemicalEffect
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
         var random = IoCManager.Resolve<IRobustRandom>();
-        if (!random.Prob(0.025f * (float) ActualPotency))
+        if (!random.Prob(0.025f * (float) Potency))
             return;
 
         args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-trichogenic-itchy"), args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
 
         var damage = new DamageSpecifier();
-        damage.DamageDict[BluntType] = ActualPotency;
+        damage.DamageDict[BluntType] = Potency;
         damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
 

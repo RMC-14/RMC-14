@@ -10,6 +10,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Fueling : RMCChemicalEffect
 {
+    public override string Abbreviation => "FUL";
+
     public override bool ReactsOnTouch => true;
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
@@ -38,6 +40,6 @@ public sealed partial class Fueling : RMCChemicalEffect
             return;
 
         var flammableSystem = args.EntityManager.System<SharedRMCFlammableSystem>();
-        flammableSystem.AdjustStacks((args.TargetEntity, flammable), (float) args.Quantity * ActualPotency * 0.5f);
+        flammableSystem.AdjustStacks((args.TargetEntity, flammable), (float) args.Quantity * Potency * 0.5f);
     }
 }

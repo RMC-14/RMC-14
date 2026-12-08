@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Shared.Atmos;
 using Content.Shared._RMC14.Botany;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Botany;
@@ -12,7 +13,7 @@ public sealed class PlantGene
 
     public string? DisplayLabel;
 
-    public List<string>? ProductPrototypes;
+    public List<EntProtoId>? ProductPrototypes;
     public Dictionary<string, SeedChemQuantity>? Chemicals;
     public Dictionary<Gas, float>? ExudeGasses;
     public float? AlterTemperature;
@@ -67,7 +68,7 @@ public sealed class PlantGene
             case PlantGeneType.Products:
                 if (harvest != null)
                 {
-                    gene.ProductPrototypes = new List<string>(harvest.ProductPrototypes);
+                    gene.ProductPrototypes = new List<EntProtoId>(harvest.ProductPrototypes);
                     gene.HarvestRepeat = harvest.HarvestRepeat;
                 }
                 if (chemicals != null)

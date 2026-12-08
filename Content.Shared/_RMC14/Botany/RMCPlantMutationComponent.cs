@@ -1,7 +1,6 @@
 ﻿using Content.Shared.Random;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.List;
 
 namespace Content.Shared._RMC14.Botany;
 
@@ -33,8 +32,8 @@ public sealed partial class RMCPlantMutationComponent : Component
     /// <summary>
     /// Plant prototypes this plant may mutate into when prompted to.
     /// </summary>
-    [DataField(customTypeSerializer: typeof(PrototypeIdListSerializer<EntityPrototype>)), AutoNetworkedField]
-    public List<string> MutationPrototypes = new();
+    [DataField, AutoNetworkedField]
+    public List<EntProtoId> MutationPrototypes = new();
 
     [DataField, AutoNetworkedField]
     public RMCPlantMutationTier MutationTier = RMCPlantMutationTier.Normal;

@@ -18,16 +18,16 @@ using Robust.Shared.Player;
 
 namespace Content.Server._RMC14.Medical.Defibrillator;
 
-public sealed class RMCDefibrillatorSystem : SharedRMCDefibrillatorSystem
+public sealed partial class RMCDefibrillatorSystem : SharedRMCDefibrillatorSystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
-    [Dependency] private readonly EuiManager _eui = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly PowerCellSystem _powerCell = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private PowerCellSystem _powerCell = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private EuiManager _eui = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     private static readonly SoundSpecifier HeartbeatSound =
         new SoundPathSpecifier("/Audio/_RMC14/Effects/heart_beat_short.ogg", AudioParams.Default.WithVolume(-9f));

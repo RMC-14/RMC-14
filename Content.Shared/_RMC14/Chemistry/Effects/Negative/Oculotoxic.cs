@@ -9,6 +9,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Oculotoxic : RMCChemicalEffect
 {
+    public override string Abbreviation => "OCT";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Damages the eyes. Prevents potency and cosmetic mutations from occurring in plants.";
@@ -16,8 +18,8 @@ public sealed partial class Oculotoxic : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var suppress = -Potency;
-        SuppressMutationSlot(args.EntityManager, plant, "Potency", suppress);
+        var suppress = -Level;
+        SuppressMutationSlot(args.EntityManager, plant, "Level", suppress);
         SuppressMutationSlot(args.EntityManager, plant, "Bioluminescence", suppress);
         SuppressMutationSlot(args.EntityManager, plant, "Flowers", suppress);
     }

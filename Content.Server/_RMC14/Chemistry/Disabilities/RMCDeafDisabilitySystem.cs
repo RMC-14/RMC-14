@@ -12,7 +12,7 @@ namespace Content.Server._RMC14.Chemistry.Disabilities;
 public sealed class RMCDeafDisabilitySystem : EntitySystem
 {
     [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private readonly SharedRMCChatSystem _rmcChat = default!;
 
     public override void Initialize()
     {

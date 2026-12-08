@@ -34,7 +34,7 @@ public sealed class RMCTransmutationSystem : EntitySystem
         var roots = new Dictionary<string, List<ReagentQuantity>>();
         foreach (var quantity in contents)
         {
-            var id = quantity.Reagent.Prototype;
+            var id = quantity.Reagent.Prototype.Id;
             var root = _generator.TryGetOriginalId(id, out var originalId) ? originalId : id;
             roots.GetOrNew(root).Add(quantity);
         }

@@ -15,6 +15,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Neurocryogenic : RMCChemicalEffect
 {
+    public override string Abbreviation => "NRC";
+
     public override bool ReactsOnTouch => true;
 
     private const float CryoLiquidThreshold = 210f;
@@ -65,7 +67,7 @@ public sealed partial class Neurocryogenic : RMCChemicalEffect
             return;
 
         var volume = (float) args.Quantity;
-        var magnitude = (float) ActualPotency * volume * 0.5f;
+        var magnitude = (float) Potency * volume * 0.5f;
         var buildup = entities.System<RMCSpeedBuildupSystem>();
         buildup.AddBuildup(target, magnitude, dissipationRate: 0.4f, maxBuildup: 10f, increaseSpeed: false);
     }

@@ -17,19 +17,19 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Sentry.Laptop;
 
-public abstract class SharedSentryLaptopSystem : EntitySystem
+public abstract partial class SharedSentryLaptopSystem : EntitySystem
 {
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedSentryTargetingSystem _sentryTargeting = default!;
-    [Dependency] private readonly GunIFFSystem _iff = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedDeviceLinkSystem _deviceLink = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedSentryTargetingSystem _sentryTargeting = default!;
+    [Dependency] private GunIFFSystem _iff = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedDeviceLinkSystem _deviceLink = default!;
 
     private const float UpdateInterval = 1.0f;
 
@@ -683,16 +683,24 @@ public abstract class SharedSentryLaptopSystem : EntitySystem
 
     private NetEntity? GetSentryTarget(EntityUid sentry)
     {
-        if (TryComp<GunComponent>(sentry, out var gun) && gun.Target != null)
-            return GetNetEntity(gun.Target.Value);
+        if (TryComp<GunComponent>(sentry, out var gun) &&
+            gun.Target is { } target &&
+            !TerminatingOrDeleted(target))
+        {
+            return GetNetEntity(target);
+        }
 
         return null;
     }
 
     private string? GetSentryTargetName(EntityUid sentry)
     {
-        if (TryComp<GunComponent>(sentry, out var gun) && gun.Target is { } target)
+        if (TryComp<GunComponent>(sentry, out var gun) &&
+            gun.Target is { } target &&
+            !TerminatingOrDeleted(target))
+        {
             return GetTargetDisplayName(target);
+        }
 
         return null;
     }
@@ -713,7 +721,7 @@ public abstract class SharedSentryLaptopSystem : EntitySystem
             return Loc.GetString("cm-xeno-name");
         }
 
-        return Name(target);
+        return TryName(target, out var targetName) ? targetName : "Unknown";
     }
 
     private HashSet<string> GetSentryFriendlyFactions(EntityUid sentry)

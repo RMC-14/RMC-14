@@ -16,6 +16,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Cardiostabilizing : RMCChemicalEffect
 {
+    public override string Abbreviation => "CSL";
+
     private static readonly ProtoId<EmotePrototype>[] Emotes =
     [
         "RMCTwitch",
@@ -60,7 +62,7 @@ public sealed partial class Cardiostabilizing : RMCChemicalEffect
             return;
 
         var volume = (float) args.Quantity;
-        var maxHeal = (float) ActualPotency * volume * 0.8f;
+        var maxHeal = (float) Potency * volume * 0.8f;
         var neededHeal = (float) (damageableComp.TotalDamage - critThreshold) + 1f;
         var healAmount = MathF.Min(maxHeal, neededHeal);
         if (healAmount <= 0f)

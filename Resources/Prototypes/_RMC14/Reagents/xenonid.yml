@@ -67,10 +67,10 @@
       metabolismRate: 0.1
       effects:
       - !type:Corrosive
-        potency: 3
+        level: 3
   plantMetabolism:
   - !type:AcidBloodMutating
-    potency: 1
+    level: 1
 
 - type: reagent
   parent: RMCXenoBlood
@@ -86,11 +86,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Corrosive
-        potency: 6
+        level: 6
   plantMetabolism:
   - !type:AcidBloodMutating
     royal: true
-    potency: 1
+    level: 1
 
 # TODO RMC14: Hemositic NERVOUS disability on crit od
 - type: reagent
@@ -108,9 +108,9 @@
       metabolismRate: 0.1
       effects:
       - !type:Hemositic
-        potency: 2
+        level: 2
       - !type:DNADisintegrating
-        potency: 5
+        level: 5
 
 - type: reagent
   parent: CMReagent
@@ -128,9 +128,9 @@
       metabolismRate: 0.1
       effects:
       - !type:Hallucinogenic
-        potency: 8
+        level: 8
       - !type:Nervestimulating
-        potency: 2
+        level: 2
 
 - type: reagent
   parent: CMReagent
@@ -148,7 +148,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Hyperdensificating
-        potency: 1
+        level: 1
 
 - type: reagent
   parent: CMReagent
@@ -166,15 +166,15 @@
       methods: [ Touch, Injection ]
       effects:
       - !type:Musclestimulating
-        potency: 6
+        level: 6
   metabolisms:
     Poison:
       metabolismRate: 0.1
       effects:
       - !type:Neuropathic
-        potency: 2
+        level: 2
       - !type:Musclestimulating
-        potency: 6
+        level: 6
 
 - type: reagent
   parent: CMReagent
@@ -192,7 +192,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Hemositic
-        potency: 4
+        level: 4
       - !type:XenoEggPlasmaEmbryo {}
 
 - type: reagent
@@ -211,11 +211,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Neurotoxic
-        potency: 4
+        level: 4
       - !type:Excreting
-        potency: 2
+        level: 2
       - !type:Hallucinogenic
-        potency: 6
+        level: 6
 
 - type: reagent
   parent: CMReagent
@@ -233,7 +233,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Neuroshielding
-        potency: 1
+        level: 1
 
 - type: reagent
   parent: CMReagent
@@ -250,17 +250,17 @@
   - !type:SpillTileReaction
   fireProperties:
   - !type:Fueling
-    potency: 1
+    level: 1
   - !type:Viscous
-    potency: 3
+    level: 3
   metabolisms:
     Poison:
       metabolismRate: 0.1
       effects:
       - !type:Addictive
-        potency: 4
+        level: 4
       - !type:Nutritious
-        potency: 3
+        level: 3
 
 - type: reagent
   parent: CMReagent
@@ -275,13 +275,13 @@
   criticalOverdose: 50
   plantMetabolism:
   - !type:Blighting
-    potency: 1
+    level: 1
   metabolisms:
     Poison:
       metabolismRate: 0.1
       effects:
       - !type:Biocidic
-        potency: 2
+        level: 2
 
 - type: reagent
   parent: CMReagent
@@ -299,13 +299,13 @@
       metabolismRate: 0.1
       effects:
       - !type:Biocidic
-        potency: 4
+        level: 4
       - !type:Addictive
-        potency: 1
+        level: 1
       - !type:Hallucinogenic
-        potency: 4
+        level: 4
       - !type:Encrypted
-        potency: 1
+        level: 1
 
 - type: reagent
   parent: CMReagent
@@ -322,8 +322,8 @@
       metabolismRate: 0.1
       effects:
       - !type:Transformative
-        potency: 4
+        level: 4
       - !type:Nutritious
-        potency: 3
+        level: 3
       - !type:Hemogenic
-        potency: 1
+        level: 1

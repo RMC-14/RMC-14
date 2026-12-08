@@ -1,4 +1,3 @@
-using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Tether;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Hive;
@@ -8,20 +7,20 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Shields;
 
-public sealed class KingShieldSystem : EntitySystem
+public sealed partial class KingShieldSystem : EntitySystem
 {
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly XenoShieldSystem _shield = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly MobStateSystem _mob = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly MobThresholdSystem _threshold = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private XenoShieldSystem _shield = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private MobStateSystem _mob = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private MobThresholdSystem _threshold = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<KingShieldComponent, DamageModifyAfterResistEvent>(OnShieldDamage, before: [typeof(XenoShieldSystem)]);
+        SubscribeLocalEvent<KingShieldComponent, XenoShieldHitEvent>(OnShieldDamage);
         SubscribeLocalEvent<KingShieldComponent, RemovedShieldEvent>(OnShieldRemove);
 
         SubscribeLocalEvent<XenoBulwarkOfTheHiveComponent, XenoBulwarkOfTheHiveActionEvent>(OnXenoBulwarkOfTheHiveAction);
@@ -62,12 +61,9 @@ public sealed class KingShieldSystem : EntitySystem
         }
     }
 
-    private void OnShieldDamage(Entity<KingShieldComponent> xeno, ref DamageModifyAfterResistEvent args)
+    private void OnShieldDamage(Entity<KingShieldComponent> xeno, ref XenoShieldHitEvent args)
     {
-        if (!TryComp<XenoShieldComponent>(xeno, out var shield))
-            return;
-
-        if (!shield.Active || shield.Shield != XenoShieldSystem.ShieldType.King)
+        if (args.Shield.Shield != XenoShieldSystem.ShieldType.King)
             return;
 
         if (!_threshold.TryGetIncapThreshold(xeno, out var threshold))
@@ -76,7 +72,7 @@ public sealed class KingShieldSystem : EntitySystem
         var maxDamage = threshold * xeno.Comp.MaxDamagePercent;
 
         if (maxDamage != null)
-            args.Damage.ClampMax(maxDamage.Value);
+            args.Event.Damage.ClampMax(maxDamage.Value);
     }
 
     private void OnShieldRemove(Entity<KingShieldComponent> xeno, ref RemovedShieldEvent args)

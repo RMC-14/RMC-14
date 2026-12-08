@@ -12,7 +12,7 @@ namespace Content.Shared._RMC14.Chemistry.ReagentScanner;
 
 public sealed class RMCReagentScannerSystem : EntitySystem
 {
-    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
+    [Dependency] private readonly SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private readonly RMCReagentSystem _rmcReagent = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
 

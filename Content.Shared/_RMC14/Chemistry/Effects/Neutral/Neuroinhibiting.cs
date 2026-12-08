@@ -10,6 +10,10 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Neuroinhibiting : RMCChemicalEffect
 {
+    public override string Abbreviation => "NIH";
+
+    public override int? MaxLevel => 7;
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Inhibits neurological processes in the brain, which can result in sight, hearing, and speech impairments. Restoration will require surgery.";
@@ -17,7 +21,7 @@ public sealed partial class Neuroinhibiting : RMCChemicalEffect
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var p = ActualPotency;
+        var p = Potency;
         var target = args.TargetEntity;
         var entities = args.EntityManager;
 

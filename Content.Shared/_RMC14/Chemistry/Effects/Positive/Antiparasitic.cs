@@ -11,8 +11,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Antiparasitic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
-    private static readonly ProtoId<DamageTypePrototype> HeatType = "Heat";
+    public override string Abbreviation => "APS";
+
     private const float HostDamageMultiplier = 1.5f;
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
@@ -29,7 +29,7 @@ public sealed partial class Antiparasitic : RMCChemicalEffect
 
         var parasiteSystem = args.EntityManager.System<SharedXenoParasiteSystem>();
 
-        var delay = TimeSpan.FromSeconds((double) ActualPotency);
+        var delay = TimeSpan.FromSeconds((double) Potency);
         parasiteSystem.DelayBurst((args.TargetEntity, infected), delay);
 
         if (parasiteSystem.TryResistInfection((args.TargetEntity, infected)))

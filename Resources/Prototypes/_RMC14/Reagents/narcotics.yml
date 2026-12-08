@@ -15,9 +15,9 @@
       metabolismRate: 0.1
       effects:
       - !type:Hallucinogenic
-        potency: 2
+        level: 2
       - !type:Addictive
-        potency: 1
+        level: 1
 
 - type: reagent
   parent: RMCSpaceDrugs
@@ -26,9 +26,11 @@
   name: reagent-name-rmcpsilocybin
   desc: reagent-desc-rmcpsilocybin
   color: "#E700E7"
+  overdose: 30
+  criticalOverdose: 50
   metabolisms:
     Narcotic:
       metabolismRate: 0.1
       effects:
       - !type:Hallucinogenic
-        potency: 3
+        level: 3

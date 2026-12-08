@@ -9,7 +9,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Pneumotoxic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "PNT";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -18,7 +18,7 @@ public sealed partial class Pneumotoxic : RMCChemicalEffect
 
     protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var suppress = -Potency;
+        var suppress = -Level;
         SuppressMutationSlot(args.EntityManager, plant, "Endurance", suppress);
         SuppressMutationSlot(args.EntityManager, plant, "Production", suppress);
         SuppressMutationSlot(args.EntityManager, plant, "Lifespan", suppress);

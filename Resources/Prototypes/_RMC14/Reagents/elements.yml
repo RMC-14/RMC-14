@@ -58,11 +58,11 @@
       metabolismRate: 0.1
       effects:
       - !type:Biocidic
-        potency: 1
+        level: 1
       - !type:Pneumotoxic
-        potency: 3
+        level: 3
       - !type:Oculotoxic
-        potency: 1
+        level: 1
 
 - type: reagent
   parent: RMCReagentElement
@@ -98,7 +98,7 @@
       methods: [ Touch, Injection ]
       effects:
       - !type:Neutralizing
-        potency: 1
+        level: 1
   tileReactions:
   - !type:RMCNeutralizeTileReaction
   metabolisms:
@@ -106,9 +106,9 @@
       metabolismRate: 0.1
       effects:
       - !type:Toxic
-        potency: 1
+        level: 1
       - !type:Neutralizing
-        potency: 1
+        level: 1
 
 - type: reagent
   parent: RMCReagentElement
@@ -144,7 +144,7 @@
   intensityMod: -0.5
   fireProperties:
   - !type:Fueling
-    potency: 1
+    level: 1
   metabolisms:
     Medicine:
       metabolismRate: 0.01 # 1 every 200 seconds in CM?
@@ -169,7 +169,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Hemogenic
-        potency: 3
+        level: 3
 
 - type: reagent
   parent: RMCReagentElement
@@ -186,7 +186,7 @@
   intensityMod: 0.15
   fireProperties:
   - !type:Oxidizing
-    potency: 1
+    level: 1
   metabolisms:
     Poison:
       metabolismRate: 0.1
@@ -202,7 +202,7 @@
         emote: Laugh
         probability: 0.05
       - !type:Psychostimulating
-        potency: 1
+        level: 1
 
 - type: reagent
   parent: RMCReagentElement
@@ -215,14 +215,15 @@
   flavor: metallic
   color: "#484848"
   unknown: true
+  overdose: 30 # No overdose_critical
   reactiveEffects:
     RMCGenerated:
       methods: [ Touch, Injection ]
       effects:
       - !type:Neurocryogenic
-        potency: 1
+        level: 1
       - !type:Disrupting
-        potency: 1
+        level: 1
   metabolisms:
     Poison:
       metabolismRate: 0.1
@@ -231,11 +232,11 @@
         key: Stutter
         component: ScrambledAccent
       - !type:Neurotoxic
-        potency: 4
+        level: 4
       - !type:Neurocryogenic
-        potency: 1
+        level: 1
       - !type:Disrupting
-        potency: 1
+        level: 1
 
 - type: reagent
   parent: RMCReagentElement
@@ -294,9 +295,9 @@
       metabolismRate: 0.1
       effects:
       - !type:Carcinogenic
-        potency: 2
+        level: 2
       - !type:Hemorrhaging
-        potency: 1
+        level: 1
 #TODO organ damage on overdose/critical overdose
 
 - type: reagent
@@ -389,7 +390,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Carcinogenic
-        potency: 2
+        level: 2
 
 - type: reagent
   parent: RMCReagentElement
@@ -412,7 +413,7 @@
       - !type:ChemVomit
         probability: 0
       - !type:Hyperthermic
-        potency: 1
+        level: 1
 
 - type: reagent
   parent: RMCReagentElement
@@ -451,7 +452,7 @@
       - !type:AlcoholOnset
         boozePower: 5
       - !type:Alcoholic
-        potency: 5
+        level: 5
 
 - type: reagent
   parent: RMCReagentElement
@@ -470,7 +471,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Nutritious
-        potency: 1
+        level: 1
   metamorphicSprite:
     sprite: Objects/Consumable/Drinks/sugarglass.rsi
     state: icon_empty
@@ -496,9 +497,9 @@
       metabolismRate: 0.05
       effects:
       - !type:Toxic
-        potency: 1
+        level: 1
       - !type:Corrosive
-        potency: 3
+        level: 3
 
 - type: reagent
   parent: RMCReagentElement

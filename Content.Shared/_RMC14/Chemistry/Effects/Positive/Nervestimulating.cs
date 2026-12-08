@@ -16,11 +16,10 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Nervestimulating : RMCChemicalEffect
 {
+    public override string Abbreviation => "NST";
+
     public override bool ReactsOnTouch => true;
 
-    private static readonly ProtoId<DamageTypePrototype> BluntType = "Blunt";
-    private static readonly ProtoId<DamageTypePrototype> HeatType = "Heat";
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
     private static readonly EntProtoId ConfusedStatus = "RMCStatusEffectConfused";
     private static readonly EntProtoId DazedStatus = "Dazed";
     private static readonly EntProtoId DrowsinessStatus = "StatusEffectDrowsiness";
@@ -51,7 +50,7 @@ public sealed partial class Nervestimulating : RMCChemicalEffect
         oldStatus.TryRemoveTime(args.TargetEntity, KnockedDownStatus, ScaleIncapacitation(args, KnockedDownStatus, knockdownReduction));
         oldStatus.TryRemoveTime(args.TargetEntity, UnconsciousStatus, ScaleIncapacitation(args, UnconsciousStatus, knockdownReduction));
 
-        if (!(ActualPotency > 2))
+        if (!(Potency > 2))
             return;
 
         var stutter = args.EntityManager.System<SharedStutteringSystem>();
@@ -85,7 +84,7 @@ public sealed partial class Nervestimulating : RMCChemicalEffect
 
         var isXenoHuman = entities.HasComponent<XenoComponent>(target) ||
             entities.HasComponent<HumanoidAppearanceComponent>(target);
-        if (!isXenoHuman || !(ActualPotency > 3))
+        if (!isXenoHuman || !(Potency > 3))
             return;
 
         var oldStatus = entities.System<StatusEffectsSystem>();

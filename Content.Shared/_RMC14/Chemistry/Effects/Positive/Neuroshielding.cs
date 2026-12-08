@@ -12,6 +12,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Neuroshielding : RMCChemicalEffect
 {
+    public override string Abbreviation => "NRS";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Protects the brain from neurological damage caused by toxins.";

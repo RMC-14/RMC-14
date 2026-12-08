@@ -23,11 +23,9 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Defibrillating : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "DFB";
+
     private static readonly ProtoId<DamageTypePrototype> CellularType = "Cellular";
-    private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
-    private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
-    private static readonly ProtoId<DamageGroupPrototype> ToxinGroup = "Toxin";
 
     private static readonly ProtoId<EmotePrototype> Twitch = "RMCTwitch";
 
@@ -118,14 +116,14 @@ public sealed partial class Defibrillating : RMCChemicalEffect
             return true;
         }
 
-        if (ActualPotency < 1)
+        if (Potency < 1)
             return true;
 
         if (IoCManager.Resolve<IRobustRandom>().Prob(0.5f))
             entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-defibrillating-faint-spark"), target, target);
 
         var groupHeal = potency * 0.25f;
-        if (ActualPotency > 2)
+        if (Potency > 2)
             groupHeal += potency * 0.5f;
 
         var rmcDamageable = entities.System<SharedRMCDamageableSystem>();

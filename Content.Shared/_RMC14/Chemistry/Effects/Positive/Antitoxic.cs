@@ -12,7 +12,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Antitoxic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageGroupPrototype> ToxinGroup = "Toxin";
+    public override string Abbreviation => "ATX";
+
     private static readonly EntProtoId DrowsinessStatus = "StatusEffectDrowsiness";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
@@ -29,7 +30,7 @@ public sealed partial class Antitoxic : RMCChemicalEffect
             return;
 
         args.EntityManager.System<SharedRMCPlantTraySystem>()
-            .SetToxins((trayUid, tray), MathF.Max(0f, tray.Toxins - 1.5f * Potency));
+            .SetToxins((trayUid, tray), MathF.Max(0f, tray.Toxins - 1.5f * Level));
     }
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)

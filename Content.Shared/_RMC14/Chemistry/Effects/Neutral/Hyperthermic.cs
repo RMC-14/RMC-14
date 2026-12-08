@@ -16,6 +16,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Hyperthermic : RMCChemicalEffect
 {
+    public override string Abbreviation => "HPR";
+
     private static readonly float MaxTemperature = TemperatureHelpers.CelsiusToKelvin(120f);
     private static readonly ProtoId<EmotePrototype> GaspEmote = "Gasp";
 
@@ -40,9 +42,9 @@ public sealed partial class Hyperthermic : RMCChemicalEffect
         var newTemp = MathF.Min(MaxTemperature, temperature.GetTemperature(args.TargetEntity) + (float) potency * 2f);
         temperature.ForceChangeTemperature(args.TargetEntity, newTemp);
 
-        if (ActualPotency >= 2)
+        if (Potency >= 2)
         {
-            args.EntityManager.System<RMCDizzinessSystem>().MakeDizzy(args.TargetEntity, ActualPotency);
+            args.EntityManager.System<RMCDizzinessSystem>().MakeDizzy(args.TargetEntity, Potency);
 
             // TODO RMC14: pain (agony) - +potency halloss per 2s tick at potency 2+
         }

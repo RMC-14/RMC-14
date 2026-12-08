@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Chemistry.Effects.Positive;
 using Content.Shared._RMC14.Dizziness;
+using Content.Shared._RMC14.Medical.Vomit;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
@@ -15,8 +16,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Alcoholic : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    public override string Abbreviation => "AOL";
 
     private static readonly EntProtoId ConfusedStatus = "RMCStatusEffectConfused";
     private static readonly EntProtoId DrowsinessStatus = "StatusEffectDrowsiness";
@@ -35,7 +35,7 @@ public sealed partial class Alcoholic : RMCChemicalEffect
             return;
 
         var timing = IoCManager.Resolve<IGameTiming>();
-        var actualPotency = (float) ActualPotency;
+        var actualPotency = (float) Potency;
 
         var dizziness = args.EntityManager.System<RMCDizzinessSystem>();
         dizziness.AddDizzinessCapped(args.TargetEntity, 0.1f * actualPotency, 5f * actualPotency);
@@ -55,7 +55,7 @@ public sealed partial class Alcoholic : RMCChemicalEffect
         var random = IoCManager.Resolve<IRobustRandom>();
         var status = args.EntityManager.System<SharedStatusEffectsSystem>();
         var timing = IoCManager.Resolve<IGameTiming>();
-        var actualPotency = (float) ActualPotency;
+        var actualPotency = (float) Potency;
 
         var dizziness = args.EntityManager.System<RMCDizzinessSystem>();
         dizziness.AddDizzinessCapped(args.TargetEntity, 0.25f * actualPotency, 7.5f * actualPotency);
@@ -85,7 +85,7 @@ public sealed partial class Alcoholic : RMCChemicalEffect
         var status = args.EntityManager.System<SharedStatusEffectsSystem>();
         var timing = IoCManager.Resolve<IGameTiming>();
         var random = IoCManager.Resolve<IRobustRandom>();
-        var actualPotency = (float) ActualPotency;
+        var actualPotency = (float) Potency;
 
         var dizziness = args.EntityManager.System<RMCDizzinessSystem>();
         dizziness.AddDizzinessCapped(args.TargetEntity, 0.5f * actualPotency, 10f * actualPotency);

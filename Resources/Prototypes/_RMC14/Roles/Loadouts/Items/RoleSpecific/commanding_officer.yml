@@ -48,38 +48,69 @@
   equipment:
     id: CMIDCardCommandingOfficer
 
-- type: loadout
-  id: GoldMatebaRMC
-  effects:
-  - !type:JobRequirementLoadoutEffect
-    requirement:
-      !type:RoleTimeRequirement
-      role: CMJobCommandingOfficer
-      time: 900000 # 250 hrs
-  storage:
-    back:
-    - RMCMatebaCustomizationCaseLuxuryWeapon
 
 - type: loadout
-  id: GoldHandcannonRMC
+  id: SilverMatebaRMC
+  dummyEntity: RMCWeaponRevolverMatebaSilver
   effects:
   - !type:JobRequirementLoadoutEffect
     requirement:
       !type:RoleTimeRequirement
       role: CMJobCommandingOfficer
       time: 900000 # 250 hrs
+  equipment:
+    belt: RMCMatebaBeltLuxuriousFilledSilver
   storage:
     back:
-    - RMCWeaponPistolHandcannonGold
+    - RMCMatebaCustomizationCaseSilver
+  groupBy: "mateba"
 
 - type: loadout
   id: MatebaRMC
+  dummyEntity: RMCWeaponRevolverMateba
+  equipment:
+    belt: RMCMatebaBeltFilled
   storage:
     back:
-    - RMCMatebaCustomizationCaseWeapon
+    - RMCMatebaCustomizationCase
+  groupBy: "mateba"
 
 - type: loadout
   id: HandcannonRMC
-  storage:
-    back:
-    - RMCWeaponPistolHandcannonWinterWyvern
+  dummyEntity: RMCWeaponPistolHandcannonCustom
+  equipment:
+    belt: RMCPeregrineHandcannonBeltFilled
+  groupBy: "handcannon"
+
+- type: loadout
+  id: HandcannonPolishedRMC
+  dummyEntity: RMCWeaponPistolHandcannonPolished
+  equipment:
+    belt: RMCPolishedHandcannonBeltFilled
+  groupBy: "handcannon"
+
+- type: loadout
+  id: Mateba2006MRMC
+  dummyEntity: RMCWeaponRevolverMateba2006M
+  equipment:
+    belt: RMCMatebaBeltFilled2006M
+  groupBy: "mateba2006"
+
+- type: loadout
+  id: Mateba2006MRMCSilver
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: CMJobCommandingOfficer
+      time: 900000 # 250 hrs
+  dummyEntity: RMCWeaponRevolverMateba2006MSilver
+  equipment:
+    belt: RMCMatebaBeltFilled2006MSilver
+  groupBy: "mateba2006"
+
+- type: loadout
+  id: M1911CRMC
+  dummyEntity: RMCWeaponPistolM1911C
+  equipment:
+    belt: RMCM1911CBeltFilled

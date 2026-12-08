@@ -4,6 +4,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Special;
 
 public sealed partial class Radius : RMCChemicalEffect
 {
+    public override string Abbreviation => "RAD";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return "Controls the radius of a chemical fire, using unknown means.";

@@ -11,6 +11,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class Igniting : RMCChemicalEffect
 {
+    public override string Abbreviation => "IGT";
+
     private const int UTNapthalIntensity = 30;
     private const int UTNapthalDuration = 20;
     private static readonly Color UTNapthalBurnColor = Color.FromHex("#EE6515");
@@ -28,7 +30,7 @@ public sealed partial class Igniting : RMCChemicalEffect
         var target = args.TargetEntity;
         var flammableSystem = args.EntityManager.System<SharedRMCFlammableSystem>();
 
-        var boost = MathF.Max(flammable.FireStacks, ActualPotency * 30f);
+        var boost = MathF.Max(flammable.FireStacks, Potency * 30f);
 
         if (flammable.OnFire)
         {

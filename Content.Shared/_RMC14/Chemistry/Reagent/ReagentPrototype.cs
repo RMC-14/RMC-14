@@ -21,6 +21,9 @@ public enum ChemClass : byte
 public partial class ReagentPrototype
 {
     [DataField]
+    public bool IsCM { get; set; }
+
+    [DataField]
     public bool Unknown;
 
     [DataField]

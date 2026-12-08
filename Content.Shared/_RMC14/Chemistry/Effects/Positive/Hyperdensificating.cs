@@ -14,7 +14,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Hyperdensificating : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> BluntType = "Blunt";
+    public override string Abbreviation => "HDN";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -53,7 +53,7 @@ public sealed partial class Hyperdensificating : RMCChemicalEffect
             args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-hyperdensificating-hard-to-move"), args.TargetEntity, args.TargetEntity);
 
         var speedModifier = args.EntityManager.System<RMCReagentSpeedModifierSystem>();
-        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Hyperdensificating)}", 2f * ActualPotency);
+        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Hyperdensificating)}", 2f * Potency);
     }
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)

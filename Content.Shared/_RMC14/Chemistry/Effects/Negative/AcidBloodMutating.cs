@@ -12,6 +12,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Negative;
 
 public sealed partial class AcidBloodMutating : RMCChemicalEffect
 {
+    public override string Abbreviation => "ABM";
+
     [DataField]
     public bool Royal;
 

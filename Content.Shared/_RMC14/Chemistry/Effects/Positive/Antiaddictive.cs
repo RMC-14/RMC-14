@@ -10,6 +10,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Antiaddictive : RMCChemicalEffect
 {
+    public override string Abbreviation => "AAD";
+
     private static readonly EntProtoId<StatusEffectComponent> Hallucination = "RMCStatusEffectHallucination";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
@@ -28,6 +30,6 @@ public sealed partial class Antiaddictive : RMCChemicalEffect
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
         var status = args.EntityManager.System<SharedStatusEffectsSystem>();
-        status.TryUpdateStatusEffectDuration(args.TargetEntity, Hallucination, TimeSpan.FromSeconds(ActualPotency));
+        status.TryUpdateStatusEffectDuration(args.TargetEntity, Hallucination, TimeSpan.FromSeconds(Potency));
     }
 }

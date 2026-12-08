@@ -11,8 +11,7 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Painkilling : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
+    public override string Abbreviation => "PNK";
 
     private static readonly EntProtoId<StatusEffectComponent> Hallucination = "RMCStatusEffectHallucination";
 
@@ -37,7 +36,7 @@ public sealed partial class Painkilling : RMCChemicalEffect
         var effectivePotency = EffectivePotency(potency, args);
 
         var status = args.EntityManager.System<SharedStatusEffectsSystem>();
-        var floor = (float) EffectivePotency(ActualPotency, args) * 2f;
+        var floor = (float) EffectivePotency(Potency, args) * 2f;
         status.TryUpdateStatusEffectDuration(args.TargetEntity, Hallucination, TimeSpan.FromSeconds(floor));
 
         var damage = new DamageSpecifier();

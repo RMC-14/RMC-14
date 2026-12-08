@@ -16,7 +16,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Focusing : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
+    public override string Abbreviation => "FCS";
+
     private static readonly EntProtoId ConfusedStatus = "RMCStatusEffectConfused";
     private static readonly EntProtoId DrowsinessStatus = "StatusEffectDrowsiness";
     private static readonly ProtoId<StatusEffectPrototype> JitterStatus = "Jitter";
@@ -25,7 +26,7 @@ public sealed partial class Focusing : RMCChemicalEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        var focusing = ActualPotency >= 3
+        var focusing = Potency >= 3
             ? ". Also powerful enough to instantly cure mute and blindness."
             : ".";
 
@@ -56,7 +57,7 @@ public sealed partial class Focusing : RMCChemicalEffect
         var oldStatus = args.EntityManager.System<StatusEffectsSystem>();
         oldStatus.TryRemoveTime(args.TargetEntity, BlurStatus, TimeSpan.FromSeconds((float) potency * 4f));
 
-        if (!(ActualPotency >= 3))
+        if (!(Potency >= 3))
             return;
 
         oldStatus.TryRemoveStatusEffect(args.TargetEntity, TemporaryBlindnessSystem.BlindingStatusEffect);

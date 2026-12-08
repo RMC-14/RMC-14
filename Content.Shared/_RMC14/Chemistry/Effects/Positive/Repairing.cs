@@ -12,11 +12,10 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Repairing : RMCChemicalEffect
 {
+    public override string Abbreviation => "REP";
+
     public override bool ReactsOnTouch => true;
 
-    private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
-    private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
 
     private const float StructureHealMultiplier = 6f;
 
@@ -47,7 +46,7 @@ public sealed partial class Repairing : RMCChemicalEffect
             return;
         }
 
-        var heal = FixedPoint2.New(ActualPotency * StructureHealMultiplier);
+        var heal = FixedPoint2.New(Potency * StructureHealMultiplier);
         if (heal <= FixedPoint2.Zero)
             return;
 

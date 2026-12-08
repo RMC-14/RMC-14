@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Barricade;
 using Content.Shared._RMC14.CameraShake;
+using Content.Shared._RMC14.Fishing;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.GasToggle;
 using Content.Shared._RMC14.Xenonids.Neurotoxin;
@@ -10,6 +11,7 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Effects;
+using Content.Shared.Fishing;
 using Content.Shared.FixedPoint;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
@@ -29,27 +31,28 @@ using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.Stab;
 
-public abstract class SharedXenoTailStabSystem : EntitySystem
+public abstract partial class SharedXenoTailStabSystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedMeleeWeaponSystem _melee = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedDirectionalAttackBlockSystem _directionBlock = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
-    [Dependency] private readonly XenoRotateSystem _rotate = default!;
-    [Dependency] private readonly RMCDazedSystem _daze = default!;
-    [Dependency] private readonly RMCCameraShakeSystem _cameraShake = default!;
-    [Dependency] private readonly RMCSizeStunSystem _size = default!;
-    [Dependency] private readonly SharedStatusEffectsSystem _statusEffect = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedMeleeWeaponSystem _melee = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedDirectionalAttackBlockSystem _directionBlock = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private XenoRotateSystem _rotate = default!;
+    [Dependency] private RMCDazedSystem _daze = default!;
+    [Dependency] private RMCCameraShakeSystem _cameraShake = default!;
+    [Dependency] private RMCSizeStunSystem _size = default!;
+    [Dependency] private SharedRMCFishingSystem _fishing = default!;
+    [Dependency] private SharedStatusEffectsSystem _statusEffect = default!;
 
     private static readonly EntProtoId ResistNeuroStatus = "RMCStatusEffectResistNeuro";
 
@@ -105,7 +108,10 @@ public abstract class SharedXenoTailStabSystem : EntitySystem
         // TODO RMC14 lag compensation
         var damaged = false;
         var damage = new DamageSpecifier(stabStats.TailDamage);
-        var eve = new RMCGetTailStabBonusDamageEvent(new DamageSpecifier());
+
+        EntityUid? fishingCatch = null;
+
+        var eve = new RMCGetTailStabBonusDamageEvent(new DamageSpecifier(), ref stab.Comp.BonusDamageMult);
         RaiseLocalEvent(stab, ref eve);
         damage += eve.Damage;
         if (args.Entity == null ||
@@ -114,6 +120,9 @@ public abstract class SharedXenoTailStabSystem : EntitySystem
         {
             var missEvent = new MeleeHitEvent(new List<EntityUid>(), stab, stab, damage, null);
             RaiseLocalEvent(stab, missEvent);
+
+            if (TryComp<XenoFishingComponent>(stab, out var fisher))
+                _fishing.DoXenoFish((stab.Owner, fisher), args.Target, out fishingCatch);
 
             foreach (var action in _actions.GetActions(stab))
             {
@@ -245,6 +254,9 @@ public abstract class SharedXenoTailStabSystem : EntitySystem
                     msg = Loc.GetString("rmc-xeno-tail-stab-others", ("user", userName), ("target", hitName));
                     _popup.PopupEntity(msg, stab, othersFilter, true, PopupType.SmallCaution);
                 }
+
+                var afterEv = new XenoAfterTailStabEvent(hit);
+                RaiseLocalEvent(stab, ref afterEv);
             }
         }
 
@@ -257,7 +269,8 @@ public abstract class SharedXenoTailStabSystem : EntitySystem
                 _rotate.RotateXeno(stab, angle.GetDir());
             }
 
-            var sound = args.Entity != null && damaged && !TerminatingOrDeleted(args.Entity) && args.Entity != stab ? stabStats.SoundHit : stab.Comp.SoundMiss;
+            var hit = (args.Entity != null && damaged && !TerminatingOrDeleted(args.Entity) && args.Entity != stab) || fishingCatch != null;
+            var sound = hit ? stabStats.SoundHit : stab.Comp.SoundMiss;
             _audio.PlayPvs(sound, stab);
         }
 
