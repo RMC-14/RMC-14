@@ -206,9 +206,9 @@
 
 - type: seed
   id: rmcchiliice
-  name: rmc-seeds-chiliice-name
+  name: rmc-seeds-chili-ice-name
   noun: rmc-seeds-noun-seeds
-  displayName: rmc-seeds-chiliice-display-name
+  displayName: rmc-seeds-chili-ice-display-name
   plantRsi: _RMC14/Objects/Kitchen/Plants/chiliice.rsi
   packetPrototype: RMCChiliiceSeeds
   harvestRepeat: Repeat
@@ -284,9 +284,9 @@
 
 - type: seed
   id: rmcgoldapple
-  name: rmc-seeds-goldapple-name
+  name: rmc-seeds-apple-gold-name
   noun: rmc-seeds-noun-seeds
-  displayName: rmc-seeds-goldapple-display-name
+  displayName: rmc-seeds-apple-gold-display-name
   plantRsi: _RMC14/Objects/Kitchen/Plants/goldapple.rsi
   packetPrototype: RMCAppleGoldSeeds
   harvestRepeat: Repeat
