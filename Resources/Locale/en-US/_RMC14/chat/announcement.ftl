@@ -35,7 +35,7 @@ rmc-announcement-first-deployment-assignment-crew = Crew, {$warship}
 
 rmc-announcement-first-deployment-assignment-pve-unmc = United Nations Marine Corps, "Sun Riders"
 rmc-announcement-first-deployment-assignment-pve-forecon = UNMC Force Reconnaissance
-rmc-announcement-first-deployment-assignment-pve-spp = Socialist Progressive People's Naval Infantry, "17th Vega"
+rmc-announcement-first-deployment-assignment-pve-spp = Socialist Progressive Peoples' Naval Infantry, 17th Vega
 rmc-announcement-first-deployment-assignment-pve-rcm = Royal Crown Marines, "Whiskey Troop"
 rmc-announcement-first-deployment-assignment-pve-pmc = Weston-Yamada PMCs, "Azure-12"
 rmc-announcement-first-deployment-assignment-pve-clf = Colony Liberation Front
