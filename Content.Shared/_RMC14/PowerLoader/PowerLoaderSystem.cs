@@ -1163,7 +1163,7 @@ public sealed partial class PowerLoaderSystem : EntitySystem
                     rsi = weapon.AmmoAttachedSprite;
                     if (rsi != null)
                     {
-                        if (weapon.UseAmmoSpriteState && ammoType != null && weapon.AmmoAttachedSprite is { } defaultSprite && weapon.AmmoSpriteStates.TryGetValue(ammoType, out var ammoSprite))
+                        if (weapon.UseAmmoSpriteState && weapon.AmmoSpriteStates != null && ammoType != null && weapon.AmmoAttachedSprite is { } defaultSprite && weapon.AmmoSpriteStates.TryGetValue(ammoType, out var ammoSprite))
                         {
                             rsi = new SpriteSpecifier.Rsi(defaultSprite.RsiPath, ammoSprite);
                         }

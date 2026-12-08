@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.PowerLoader;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
@@ -7,7 +8,7 @@ using Robust.Shared.Utility;
 namespace Content.Shared._RMC14.Dropship.Weapon;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(SharedDropshipWeaponSystem))]
+[Access(typeof(SharedDropshipWeaponSystem), typeof(PowerLoaderSystem))]
 public sealed partial class DropshipWeaponComponent : Component
 {
     [DataField(required: true), AutoNetworkedField]
@@ -46,7 +47,7 @@ public sealed partial class DropshipWeaponComponent : Component
     ///     Intended only for use with the rocket pod loading single-shot missiles.
     /// </summary>
     [DataField]
-    public Dictionary<string, string> AmmoSpriteStates = new();
+    public Dictionary<string, string>? AmmoSpriteStates = new();
 
     /// <summary>
     ///     Specifies the ammo threshold at which the loaded ammo sprite changes.
