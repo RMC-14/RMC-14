@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   abstract: true
   parent: RMCDropshipAttachmentBase
   id: RMCDropshipAttachmentWeapon
@@ -63,6 +63,7 @@
   - type: DropshipWeapon
     abbreviation: MSL
     fireDelay: 5
+    useAmmoSpriteState: true
     weaponAttachedSprite:
       sprite: _RMC14/Objects/dropship_attachments.rsi
       state: rocket_pod_installed
@@ -72,6 +73,28 @@
     ammoAttachedSprite:
       sprite: _RMC14/Objects/dropship_attachments.rsi
       state: rocket_pod_loaded
+    ammoTypeSprites:
+      widowmaker:
+        sprite: _RMC14/Objects/dropship_attachments.rsi
+        state: rocket_pod_loaded
+      paveway:
+        sprite: _RMC14/Objects/dropship_attachments.rsi
+        state: rocket_pod_loadedk
+      napalm:
+        sprite: _RMC14/Objects/dropship_attachments.rsi
+        state: rocket_pod_loadedn
+      keeper:
+        sprite: _RMC14/Objects/dropship_attachments.rsi
+        state: rocket_pod_loadedk
+      harpoon:
+        sprite: _RMC14/Objects/dropship_attachments.rsi
+        state: rocket_pod_loadeds
+      banshee:
+        sprite: _RMC14/Objects/dropship_attachments.rsi
+        state: rocket_pod_loadedb
+      fatty:
+        sprite: _RMC14/Objects/dropship_attachments.rsi
+        state: rocket_pod_loadedf
 
 - type: entity
   parent: RMCDropshipAttachmentWeapon

@@ -35,6 +35,13 @@ public sealed partial class DropshipWeaponComponent : Component
     public SpriteSpecifier.Rsi? AmmoAttachedSprite;
 
     /// <summary>
+    ///     Specifies if the weapon attach sprite should depend on the ammo type loaded
+    ///     Intended only for use with the rocket pod loading single-shot missiles.
+    /// </summary>
+    [DataField]
+    public bool UseAmmoSpriteState = false;
+
+    /// <summary>
     ///     Specifies the ammo threshold at which the loaded ammo sprite changes.
     ///     Each threshold in this list requires a sprite with the base name of the fully loaded sprite, followed by "_ammo_count",
     ///     where "ammo_count" should be replaced with the actual number of rounds.
