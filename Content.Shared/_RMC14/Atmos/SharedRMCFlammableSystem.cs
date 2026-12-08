@@ -968,7 +968,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
 
         // Static bodies do not produce contacts with static tile fires
         _nearbyFires.Clear();
-        _entityLookup.GetEntitiesInRange(Transform(ent).Coordinates, StandingFireLookupRadius, _nearbyFires);
+        _entityLookup.GetEntitiesInRange(Transform(ent).Coordinates, StandingFireLookupRadius, _nearbyFires, LookupFlags.Static | LookupFlags.Sensors);
         foreach (var nearby in _nearbyFires)
         {
             fire = nearby;
