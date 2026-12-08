@@ -35,3 +35,14 @@
   name: delete crash landable on touch barrier
   components:
   - type: DeleteCrashLandableOnTouch
+
+- type: entity
+  parent: MarkerBase
+  id: RMCCrashLandBlocker
+  name: crash land blocker
+  suffix: RMC, Blocker
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    state: crash_land_blocker
+  - type: CrashLandingBlocked
