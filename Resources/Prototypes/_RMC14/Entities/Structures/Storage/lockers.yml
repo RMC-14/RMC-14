@@ -560,6 +560,15 @@
   - type: Sprite
     sprite: _RMC14/Structures/Storage/Lockers/mining.rsi
 
+- type: entity
+  parent: CMLockerPolice
+  id: RMCLockerTSEPAEquipment
+  name: TSEPA equipment locker
+  components:
+  - type: AccessReader
+    access: [["RMCAccessTSEPA", "CMAccessBrig"]]
+  - type: Sprite
+    sprite: _RMC14/Structures/Storage/Lockers/police_warrant.rsi
 
 # PVE
 

@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 264.0.2
+  engineVersion: 297.0.1
   forkId: ""
   forkVersion: ""
-  time: 04/21/2026 19:39:58
-  entityCount: 31
+  time: 12/08/2026 21:31:58
+  entityCount: 32
 maps: []
 grids:
 - 1
@@ -41,11 +41,11 @@ entities:
           version: 7
     - type: Broadphase
     - type: Physics
-      bodyStatus: InAir
-      angularDamping: 0.05
       linearDamping: 0.05
       fixedRotation: False
       bodyType: Dynamic
+      bodyStatus: InAir
+      angularDamping: 0.05
     - type: Fixtures
       fixtures: {}
     - type: OccluderTree
@@ -61,9 +61,9 @@ entities:
         version: 2
         nodes:
         - node:
-            cleanable: True
-            color: '#FFFFFFFF'
             id: Dirt
+            color: '#FFFFFFFF'
+            cleanable: True
           decals:
             1: 1,1
             2: 1,2
@@ -88,195 +88,204 @@ entities:
     - type: GasTileOverlay
     - type: RadiationGridResistance
     - type: ImplicitRoof
+    - type: ChunkContainer
+      chunkEntities: []
 - proto: CMRack
   entities:
   - uid: 3
     components:
     - type: Transform
-      pos: 1.5,3.5
       parent: 1
+      pos: 1.5,3.5
 - proto: CMVentPump
   entities:
   - uid: 25
     components:
     - type: Transform
+      parent: 1
       rot: 3.141592653589793 rad
       pos: 4.5,2.5
-      parent: 1
 - proto: DisposalBend
   entities:
   - uid: 22
     components:
     - type: Transform
-      pos: 5.5,2.5
       parent: 1
+      pos: 5.5,2.5
   - uid: 23
     components:
     - type: Transform
+      parent: 1
       rot: 3.141592653589793 rad
       pos: 4.5,2.5
-      parent: 1
 - proto: DisposalPipe
   entities:
   - uid: 20
     components:
     - type: Transform
-      pos: 5.5,0.5
       parent: 1
+      pos: 5.5,0.5
   - uid: 21
     components:
     - type: Transform
-      pos: 5.5,1.5
       parent: 1
+      pos: 5.5,1.5
   - uid: 24
     components:
     - type: Transform
+      parent: 1
       rot: 3.141592653589793 rad
       pos: 4.5,3.5
-      parent: 1
 - proto: RMCBasePropCasing11
   entities:
   - uid: 8
     components:
     - type: Transform
+      parent: 1
       rot: 1.5707963267948966 rad
       pos: 2.5661075,0.48125565
-      parent: 1
   - uid: 9
     components:
     - type: Transform
+      parent: 1
       rot: 1.5707963267948966 rad
       pos: 3.4549966,1.4257002
-      parent: 1
   - uid: 10
     components:
     - type: Transform
+      parent: 1
       rot: 1.5707963267948966 rad
       pos: 3.4063854,2.564589
-      parent: 1
   - uid: 11
     components:
     - type: Transform
-      pos: 5.3924966,1.4743112
       parent: 1
+      pos: 5.3924966,1.4743112
   - uid: 12
     components:
     - type: Transform
+      parent: 1
       rot: 1.5707963267948966 rad
       pos: 4.711941,0.25208902
-      parent: 1
   - uid: 13
     components:
     - type: Transform
+      parent: 1
       rot: 1.5707963267948966 rad
       pos: 6.635552,1.4673668
-      parent: 1
 - proto: RMCDecalSpawnerBloodSplatters
   entities:
   - uid: 16
     components:
     - type: Transform
-      pos: 0.5,1.5
       parent: 1
+      pos: 0.5,1.5
   - uid: 17
     components:
     - type: Transform
-      pos: 2.5,1.5
       parent: 1
+      pos: 2.5,1.5
+- proto: RMCDecalSpawnerGibsDrone
+  entities:
+  - uid: 32
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,2.5
 - proto: RMCDecalSpawnerXenoSplatters
   entities:
   - uid: 14
     components:
     - type: Transform
-      pos: 4.5,1.5
       parent: 1
+      pos: 4.5,1.5
   - uid: 15
     components:
     - type: Transform
-      pos: 7.5,2.5
       parent: 1
+      pos: 7.5,2.5
 - proto: RMCFlashlight
   entities:
   - uid: 5
     components:
     - type: Transform
-      pos: 1.5,2.5
       parent: 1
+      pos: 1.5,2.5
 - proto: RMCGasPipeStraight
   entities:
   - uid: 27
     components:
     - type: Transform
-      pos: 5.5,1.5
       parent: 1
+      pos: 5.5,1.5
   - uid: 28
     components:
     - type: Transform
-      pos: 5.5,0.5
       parent: 1
+      pos: 5.5,0.5
   - uid: 29
     components:
     - type: Transform
+      parent: 1
       rot: -1.5707963267948966 rad
       pos: 6.5,2.5
-      parent: 1
   - uid: 30
     components:
     - type: Transform
+      parent: 1
       rot: -1.5707963267948966 rad
       pos: 7.5,2.5
-      parent: 1
   - uid: 31
     components:
     - type: Transform
+      parent: 1
       rot: -1.5707963267948966 rad
       pos: 8.5,2.5
-      parent: 1
 - proto: RMCGasPipeTJunction
   entities:
   - uid: 26
     components:
     - type: Transform
-      pos: 5.5,2.5
       parent: 1
-- proto: RMCSpawnerCorpseDeputy
+      pos: 5.5,2.5
+- proto: RMCSpawnerCorpseConstable
   entities:
   - uid: 18
     components:
     - type: Transform
-      pos: 0.5,1.5
       parent: 1
+      pos: 0.5,1.5
 - proto: RMCSpawnerRandomGunCMB
   entities:
   - uid: 19
     components:
     - type: Transform
-      pos: 1.5,1.5
       parent: 1
+      pos: 1.5,1.5
 - proto: RMCSynthResetKey
   entities:
   - uid: 2
     components:
     - type: Transform
-      pos: 1.4706142,3.4967403
       parent: 1
+      pos: 1.4706142,3.4967403
 - proto: RMCTankReagentFuel
   entities:
   - uid: 6
     components:
     - type: Transform
-      pos: 0.5,0.5
       parent: 1
+      pos: 0.5,0.5
   - uid: 7
     components:
     - type: Transform
-      pos: 8.5,0.5
       parent: 1
+      pos: 8.5,0.5
 - proto: RMCWallBunker
   entities:
   - uid: 4
     components:
     - type: Transform
-      pos: 0.5,3.5
       parent: 1
+      pos: 0.5,3.5
 ...
