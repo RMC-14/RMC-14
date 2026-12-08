@@ -73,28 +73,13 @@
     ammoAttachedSprite:
       sprite: _RMC14/Objects/dropship_attachments.rsi
       state: rocket_pod_loaded
-    ammoTypeSprites:
-      widowmaker:
-        sprite: _RMC14/Objects/dropship_attachments.rsi
-        state: rocket_pod_loaded
-      paveway:
-        sprite: _RMC14/Objects/dropship_attachments.rsi
-        state: rocket_pod_loadedk
-      napalm:
-        sprite: _RMC14/Objects/dropship_attachments.rsi
-        state: rocket_pod_loadedn
-      keeper:
-        sprite: _RMC14/Objects/dropship_attachments.rsi
-        state: rocket_pod_loadedk
-      harpoon:
-        sprite: _RMC14/Objects/dropship_attachments.rsi
-        state: rocket_pod_loadeds
-      banshee:
-        sprite: _RMC14/Objects/dropship_attachments.rsi
-        state: rocket_pod_loadedb
-      fatty:
-        sprite: _RMC14/Objects/dropship_attachments.rsi
-        state: rocket_pod_loadedf
+    ammoSpriteStates:
+      widowmaker: rocket_pod_loaded
+      paveway: rocket_pod_loadedk
+      banshee: rocket_pod_loadedb
+      thermobaric: rocket_pod_loadedf
+      napalm: rocket_pod_loadedn
+      harpoon: rocket_pod_loadeds
 
 - type: entity
   parent: RMCDropshipAttachmentWeapon
