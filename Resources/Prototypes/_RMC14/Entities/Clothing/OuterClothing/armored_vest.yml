@@ -97,13 +97,13 @@
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/bulletproof/badge.rsi
 
-# M3-XL
+# M3-LBV
 - type: entity
   parent: [ClothingOuterBase, RMCAllowSuitStorageClothingArmorMP, BaseStorageItem, RMCBaseUniformAccessoryItemOuterClothing]
   id: RMCArmorVestXLBase
   abstract: true
-  name: M3-XL pattern armor vest
-  description: A type of body armor designed for protection against internal threats. It absorbs the impact of firearm projectiles, while retaining ease of movement. Does not protect against cuts, explosions or bio-threats. Not recommended for direct combat.
+  name: M3-LBV pattern load bearing vest
+  description: A type of load-bearing rig designed to carry various pieces of equipment and materiel whilst evenly distributing the weight across the body.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/standard/jungle.rsi
@@ -164,8 +164,8 @@
 - type: entity
   parent: RMCArmorVestXLBase
   id: RMCArmorVestMP
-  name: M3-XL pattern MP armor vest
-  description: A type of body armor designed for protection against internal threats. It absorbs the impact of firearm projectiles, while retaining ease of movement. Does not protect against cuts, explosions or bio-threats. Not recommended for direct combat or for deployment use against hostiles.
+  name: M3-LBV police pattern load bearing vest
+  description: A variant of the M3-LBV load bearing vest designed to carry various pieces of equipment and materiel whilst evenly distributing the weight across the body.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/mp.rsi
@@ -175,19 +175,26 @@
 - type: entity
   parent: RMCArmorVestXLBase
   id: RMCArmorVestIntel
-  name: M3-XL pattern intel armor vest
-  description: A type of body armor designed for mobility. It absorbs the impact of firearm projectiles, while retaining ease of movement. Does not protect against explosions, or bio-threats. Not recommended for direct combat.
+  name: M3-LBV intel pattern load bearing vest
+  description: A variant of the M3-LBV load bearing vest designed for use by intelligence officers. The shoulder pads have been removed in favor of ease of movement. It can carry various pieces of equipment and materiel whilst evenly distributing the weight across the body.
   components:
   - type: CMArmor
     melee: 10
     bullet: 10
     bio: 0
     explosionArmor: 0
+  - type: ItemCamouflage
+    camouflageVariations:
+      Jungle: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/standard/jungle.rsi
+      Desert: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/standard/desert.rsi
+      Snow: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/standard/snow.rsi
+      Classic: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/standard/classic.rsi
+      Urban: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/standard/urban.rsi
 
 - type: entity
   parent: RMCArmorVestIntel
   id: RMCArmorVestOfficer
-  name: M3-XL pattern officer armor vest
+  name: M3-LBV officer pattern load bearing vest
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/officer/classic-jungle.rsi
@@ -202,8 +209,8 @@
 - type: entity
   parent: RMCArmorVestOfficer
   id: RMCArmorVestSeniorOfficer
-  name: M3-XL pattern senior officer armor vest
-  description: A type of body armor designed for mobility with additional padding for senior officers. It absorbs the impact of firearm projectiles, while retaining ease of movement. Does not protect against explosions. Not recommended for direct combat.
+  name: M3-LBV senior officer pattern load bearing vest
+  description: A variant of the M3-LBV load bearing vest with additional padding designed for senior officers. It can carry various pieces of equipment and materiel whilst evenly distributing the weight across the body.
   components:
   - type: CMArmor
     melee: 10
@@ -216,8 +223,8 @@
 - type: entity
   parent: RMCArmorVestSeniorOfficer
   id: RMCArmorVestCommandingOfficer
-  name: M3-XL pattern commanding officer armor vest
-  description: A type of body armor designed for mobility with additional padding for commanding officers. It absorbs the impact of firearm projectiles, while retaining ease of movement. Does not protect against explosions. Not recommended for direct combat.
+  name: M3-LBV commanding officer pattern load bearing vest
+  description: A variant of the M3-LBV load bearing vest with additional padding designed for commanding officers. It can carry various pieces of equipment and materiel whilst evenly distributing the weight across the body.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/commanding_officer/jungle.rsi
@@ -233,8 +240,8 @@
 - type: entity
   parent: RMCArmorVestXLBase
   id: RMCArmorVestSquad
-  name: M3-XL pattern marine armor vest
-  description: A type of M3-XL body armor, standard issue for UNMC marines. The shoulder pads have been taken off for ease of movement. Not recommended for direct combat or for deployment use against hostiles.
+  name: M3-LBV marine pattern load bearing vest
+  description: A variant of the M3-LBV load bearing vest designed for use by UNMC infantry. The shoulder pads have been removed in favor of ease of movement. It can carry various pieces of equipment and materiel whilst evenly distributing the weight across the body.
   components:
   - type: CMArmor
     melee: 0
@@ -250,8 +257,8 @@
 - type: entity
   parent: RMCArmorVestSquad
   id: RMCArmorVestSquadLeader
-  name: M3-XL pattern squad leader armor vest
-  description: A type of M3-XL body armor, made specially for squad leaders, with a dedicated pouch for a box of zip ties. The shoulder pads have been taken off for ease of movement. Not recommended for direct combat or for deployment use against hostiles.
+  name: M3-LBV squad leader pattern load bearing vest
+  description: A variant of the M3-LBV load bearing vest, made specially for squad leaders, with a dedicated pouch for a box of zip ties. The shoulder pads have been removed in favor of ease of movement. It can carry various pieces of equipment and materiel whilst evenly distributing the weight across the body.
   suffix: Zipties
   components:
   - type: Storage
