@@ -1,0 +1,306 @@
+- type: entity
+  parent: BaseItem
+  id: RMCSeedBase
+  abstract: true
+  components:
+  - type: SolutionContainerManager
+  - type: Sprite
+    sprite: _RMCObjects/Specific/Hydroponics/seeds.rsi
+    layers:
+    - state: seed
+  - type: Item
+    size: Tiny
+  - type: ItemSlots
+  - type: ContainerContainer
+    containers:
+      paper_label: !type:ContainerSlot
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of apple seeds
+  id: RMCAppleSeeds
+  components:
+  - type: Seed
+    seedId: rmcapple
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/apple.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of banana seeds
+  id: RMCBananaSeeds
+  components:
+  - type: Seed
+    seedId: rmcbanana
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/banana.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of berry seeds
+  id: RMCBerrySeeds
+  components:
+  - type: Seed
+    seedId: rmcberry
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/berry.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of cabbage seeds
+  id: RMCCabbageSeeds
+  components:
+  - type: Seed
+    seedId: rmccabbage
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/cabbage.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of carrot seeds
+  id: RMCCarrotSeeds
+  components:
+  - type: Seed
+    seedId: rmccarrot
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/carrot.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of chanterelle spores
+  id: RMCChanterelleSeeds
+  components:
+  - type: Seed
+    seedId: rmcchanterelle
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/berry.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of cherry pits
+  id: RMCCherrySeeds
+  components:
+  - type: Seed
+    seedId: rmccherry
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/cherry.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of chili seeds
+  id: RMCChiliSeeds
+  components:
+  - type: Seed
+    seedId: rmcchili
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/chili.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of ice chili seeds
+  id: RMCChiliIceSeeds
+  components:
+  - type: Seed
+    seedId: rmcchiliice
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/chiliice.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of cocoa seeds
+  id: RMCCocoaSeeds
+  components:
+  - type: Seed
+    seedId: rmccocoa
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/cocoa.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of corn seeds
+  id: RMCCornSeeds
+  components:
+  - type: Seed
+    seedId: rmccorn
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/corn.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of golden apple seeds
+  id: RMCAppleGoldSeeds
+  components:
+  - type: Seed
+    seedId: rmccocoa
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/goldapple.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of grass seeds
+  id: RMCGrassSeeds
+  components:
+  - type: Seed
+    seedId: rmcgrass
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/grass.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of lime seeds
+  id: RMCLimeSeeds
+  components:
+  - type: Seed
+    seedId: rmclime
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/lime.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of mango seeds
+  id: RMCMangoSeeds
+  components:
+  - type: Seed
+    seedId: rmcmango
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/mango.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of orange seeds
+  id: RMCOrangeSeeds
+  components:
+  - type: Seed
+    seedId: rmcorange
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/orange.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of peanut seeds
+  id: RMCPeanutSeeds
+  components:
+  - type: Seed
+    seedId: rmcpeanut
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/peanut.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of plump spores
+  id: RMCPlumpSeeds
+  components:
+  - type: Seed
+    seedId: rmcplump
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/plump.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of poppy seeds
+  id: RMCPoppySeeds
+  components:
+  - type: Seed
+    seedId: rmcpoppy
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/poppy.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of potato seeds
+  id: RMCPotatoSeeds
+  components:
+  - type: Seed
+    seedId: rmcpotato
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/potato.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of pumpkin seeds
+  id: RMCPumpkinSeeds
+  components:
+  - type: Seed
+    seedId: rmcpumpkin
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/pumpkin.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of rice seeds
+  id: RMCRiceSeeds
+  components:
+  - type: Seed
+    seedId: rmcrice
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/rice.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of soybean seeds
+  id: RMCSoybeanSeeds
+  components:
+  - type: Seed
+    seedId: rmcsoybean
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/soybean.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of sugarcane seeds
+  id: RMCSugarcaneSeeds
+  components:
+  - type: Seed
+    seedId: rmcsugarcane
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/sugarcane.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of sunflower seeds
+  id: RMCSunflowerSeeds
+  components:
+  - type: Seed
+    seedId: rmcsunflower
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of tomato seeds
+  id: RMCTomatoSeeds
+  components:
+  - type: Seed
+    seedId: rmctomato
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/tomato.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of watermelon seeds
+  id: RMCWatermelonSeeds
+  components:
+  - type: Seed
+    seedId: rmcwatermelon
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/watermelon.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of wheat seeds
+  id: RMCWheatSeeds
+  components:
+  - type: Seed
+    seedId: rmcwheat
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/wheat.rsi
+
+- type: entity
+  parent: RMCSeedBase
+  name: packet of white beet seeds
+  id: RMCWhiteBeetSeeds
+  components:
+  - type: Seed
+    seedId: rmcwhitebeet
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi

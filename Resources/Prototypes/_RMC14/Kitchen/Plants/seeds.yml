@@ -1,309 +1,156 @@
-- type: entity
-  parent: BaseItem
-  id: RMCSeedBase
-  abstract: true
-  components:
-  - type: SolutionContainerManager
-  - type: Sprite
-    sprite: _RMCObjects/Specific/Hydroponics/seeds.rsi
-    layers:
-    - state: seed
-  - type: Item
-    size: Tiny
-  - type: ItemSlots
-  - type: ContainerContainer
-    containers:
-      paper_label: !type:ContainerSlot
 
-- type: entity
-  parent: RMCSeedBase
-  name: packet of apple seeds
-  id: RMCAppleSeeds
-  components:
-  - type: Seed
-    seedId: rmcapple
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/apple.rsi
+- type: seed
+  id: rmcapple
+  name: rmc-seeds-apple-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-apple-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/apple.rsi
+  packetPrototype: RMCAppleSeeds
+  harvestRepeat: Repeat
+  productPrototypes:
+  - RMCFoodApple
+  lifespan: 55
+  maturation: 6
+  production: 6
+  yield: 5
+  potency: 10
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
 
-- type: entity
-  parent: RMCSeedBase
-  name: packet of banana seeds
-  id: RMCBananaSeeds
-  components:
-  - type: Seed
-    seedId: rmcbanana
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/banana.rsi
+- type: seed
+  id: rmcapple
+  name: rmc-seeds-banana-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-banana-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/banana.rsi
+  packetPrototype: RMCAppleSeeds
+  harvestRepeat: Repeat
+  productPrototypes:
+  - RMCFoodBanana
+  lifespan: 50
+  maturation: 6
+  production: 6
+  yield: 3
+  potency: 10
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
 
-- type: entity
-  parent: RMCSeedBase
-  name: packet of berry seeds
-  id: RMCBerrySeeds
-  components:
-  - type: Seed
-    seedId: rmcberry
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/berry.rsi
+- type: seed
+  id: rmcberry
+  name: rmc-seeds-berry-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-berry-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/berry.rsi
+  packetPrototype: RMCBerrySeeds
+  harvestRepeat: Repeat
+  productPrototypes:
+  - RMCFoodBerries
+  lifespan: 20
+  maturation: 5
+  production: 5
+  yield: 2
+  potency: 10
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
 
-- type: entity
-  parent: RMCSeedBase
-  name: packet of cabbage seeds
-  id: RMCCabbageSeeds
-  components:
-  - type: Seed
-    seedId: rmccabbage
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/cabbage.rsi
+- type: seed
+  id: rmccabbage
+  name: rmc-seeds-cabbage-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-cabbage-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/cabbage.rsi
+  packetPrototype: RMCCabbageSeeds
+  productPrototypes:
+  - RMCFoodCabbage
+  lifespan: 50
+  maturation: 3
+  production: 5
+  yield: 4
+  potency: 10
+  growthStages: 1
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
 
-- type: entity
-  parent: RMCSeedBase
-  name: packet of carrot seeds
-  id: RMCCarrotSeeds
-  components:
-  - type: Seed
-    seedId: rmccarrot
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/carrot.rsi
+- type: seed
+  id: rmccarrot
+  name: rmc-seeds-carrot-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-carrot-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/carrot.rsi
+  packetPrototype: RMCCarrotSeeds
+  productPrototypes:
+  - RMCFoodCarrot
+  lifespan: 25
+  maturation: 10
+  production: 1
+  yield: 5
+  potency: 10
+  growthStages: 3
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
 
-- type: entity
-  parent: RMCSeedBase
-  name: packet of chanterelle spores
-  id: RMCChanterelleSeeds
-  components:
-  - type: Seed
-    seedId: rmcchanterelle
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/berry.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of cherry pits
-  id: RMCCherrySeeds
-  components:
-  - type: Seed
-    seedId: rmccherry
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/cherry.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of chili seeds
-  id: RMCChiliSeeds
-  components:
-  - type: Seed
-    seedId: rmcchili
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/chili.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of ice chili seeds
-  id: RMCChiliIceSeeds
-  components:
-  - type: Seed
-    seedId: rmcchiliice
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/chiliice.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of cocoa seeds
-  id: RMCCocoaSeeds
-  components:
-  - type: Seed
-    seedId: rmccocoa
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/cocoa.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of corn seeds
-  id: RMCCornSeeds
-  components:
-  - type: Seed
-    seedId: rmccorn
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/corn.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of golden apple seeds
-  id: RMCAppleGoldSeeds
-  components:
-  - type: Seed
-    seedId: rmccocoa
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/goldapple.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of grass seeds
-  id: RMCGrassSeeds
-  components:
-  - type: Seed
-    seedId: rmcgrass
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/grass.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of lime seeds
-  id: RMCLimeSeeds
-  components:
-  - type: Seed
-    seedId: rmclime
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/lime.rsi
-
-- type: entity
-  parent: SeedBase
-  name: packet of mango seeds
-  id: RMCMangoSeeds
-  components:
-  - type: Seed
-    seedId: rmcmango
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/mango.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of orange seeds
-  id: RMCOrangeSeeds
-  components:
-  - type: Seed
-    seedId: rmcorange
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/orange.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of peanut seeds
-  id: RMCPeanutSeeds
-  components:
-  - type: Seed
-    seedId: rmcpeanut
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/peanut.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of plump spores
-  id: RMCPlumpSeeds
-  components:
-  - type: Seed
-    seedId: rmcplump
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/plump.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of poppy seeds
-  id: RMCPoppySeeds
-  components:
-  - type: Seed
-    seedId: rmcpoppy
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/poppy.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of potato seeds
-  id: RMCPotatoSeeds
-  components:
-  - type: Seed
-    seedId: rmcpotato
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/potato.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of pumpkin seeds
-  id: RMCPumpkinSeeds
-  components:
-  - type: Seed
-    seedId: rmcpumpkin
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/pumpkin.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of rice seeds
-  id: RMCRiceSeeds
-  components:
-  - type: Seed
-    seedId: rmcrice
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/rice.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of soybean seeds
-  id: RMCSoybeanSeeds
-  components:
-  - type: Seed
-    seedId: rmcsoybean
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/soybean.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of sugarcane seeds
-  id: RMCSugarcaneSeeds
-  components:
-  - type: Seed
-    seedId: rmcsugarcane
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/sugarcane.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of sunflower seeds
-  id: RMCSunflowerSeeds
-  components:
-  - type: Seed
-    seedId: rmcsunflower
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of tomato seeds
-  id: RMCTomatoSeeds
-  components:
-  - type: Seed
-    seedId: rmctomato
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/tomato.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of watermelon seeds
-  id: RMCWatermelonSeeds
-  components:
-  - type: Seed
-    seedId: rmcwatermelon
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/watermelon.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of wheat seeds
-  id: RMCWheatSeeds
-  components:
-  - type: Seed
-    seedId: rmcwheat
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/wheat.rsi
-
-- type: entity
-  parent: RMCSeedBase
-  name: packet of white beet seeds
-  id: RMCWhiteBeetSeeds
-  components:
-  - type: Seed
-    seedId: rmcwhitebeet
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
+- type: seed
+  id: rmcchanterelle
+  name: rmc-seeds-chanterelle-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-chanterelle-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/chanterelle.rsi
+  packetPrototype: RMCChanterelleSeeds
+  productPrototypes:
+  - RMCFoodChanterelle
+  lifespan: 35
+  maturation: 7
+  production: 1
+  yield: 5
+  potency: 1
+  growthStages: 3
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
 
 - type: seed
   id: rmccherry
@@ -332,45 +179,20 @@
       PotencyDivisor: 25
 
 - type: seed
-  id: plump
-  name: seeds-plump-name
-  noun: seeds-noun-spores
-  displayName: seeds-plump-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/plump.rsi
-  packetPrototype: PlumpSeeds
-  productPrototypes:
-  - FoodMushroomPlump
-  lifespan: 25
-  maturation: 8
-  production: 7
-  yield: 4
-  potency: 1
-  growthStages: 3
-  lightTolerance: 6
-  waterConsumption: 0.60
-  nutrientConsumption: 0.50
-  idealHeat: 288
-  chemicals:
-    Nutriment:
-      Min: 1
-      Max: 25
-      PotencyDivisor: 25
-
-- type: seed
-  id: peanut
-  name: seeds-peanut-name
-  noun: seeds-noun-seeds
-  displayName: seeds-peanut-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/peanut.rsi
-  packetPrototype: PeanutSeeds
+  id: rmcchili
+  name: rmc-seeds-chili-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-chili-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/chili.rsi
+  packetPrototype: RMCChiliSeeds
   harvestRepeat: Repeat
   productPrototypes:
-  - FoodPeanut
-  lifespan: 55
-  maturation: 6
-  production: 6
-  yield: 6
-  potency: 10
+  - RMCFoodChili
+  lifespan: 20
+  maturation: 5
+  production: 5
+  yield: 4
+  potency: 20
   growthStages: 6
   lightTolerance: 6
   waterConsumption: 0.60
@@ -383,19 +205,72 @@
       PotencyDivisor: 25
 
 - type: seed
-  id: sunflower
-  name: seeds-sunflower-name
-  noun: seeds-noun-seeds
-  displayName: seeds-sunflower-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
-  packetPrototype: SunflowerSeeds
+  id: rmcchiliice
+  name: rmc-seeds-chiliice-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-chiliice-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/chiliice.rsi
+  packetPrototype: RMCChiliiceSeeds
+  harvestRepeat: Repeat
   productPrototypes:
-  - FoodSunflower
+  - RMCFoodChiliIce
+  lifespan: 20
+  maturation: 4
+  production: 4
+  yield: 4
+  potency: 20
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmccocoa
+  name: rmc-seeds-cocoa-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-cocoa-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/cocoa.rsi
+  packetPrototype: RMCCocoaSeeds
+  harvestRepeat: Repeat
+  productPrototypes:
+  - RMCFoodChiliIce
+  lifespan: 20
+  maturation: 5
+  production: 5
+  yield: 2
+  potency: 10
+  growthStages: 5
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmccorn
+  name: rmc-seeds-corn-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-corn-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/corn.rsi
+  packetPrototype: RMCCornSeeds
+  harvestRepeat: Repeat
+  productPrototypes:
+  - RMCFoodCorn
   lifespan: 25
-  maturation: 6
-  production: 7
-  yield: 5
-  potency: 1
+  maturation: 8
+  production: 6
+  yield: 3
+  potency: 20
   growthStages: 3
   lightTolerance: 6
   waterConsumption: 0.60
@@ -408,18 +283,19 @@
       PotencyDivisor: 25
 
 - type: seed
-  id: whitebeet
-  name: seeds-whitebeet-name
-  noun: seeds-noun-seeds
-  displayName: seeds-whitebeet-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
-  packetPrototype: WhiteBeetSeeds
+  id: rmcgoldapple
+  name: rmc-seeds-goldapple-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-goldapple-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/goldapple.rsi
+  packetPrototype: RMCAppleGoldSeeds
+  harvestRepeat: Repeat
   productPrototypes:
-  - FoodWhiteBeet
-  lifespan: 60
-  maturation: 6
-  production: 6
-  yield: 6
+  - RMCFoodGoldenApple
+  lifespan: 55
+  maturation: 10
+  production: 10
+  yield: 3
   potency: 10
   growthStages: 6
   lightTolerance: 6
@@ -458,6 +334,32 @@
       PotencyDivisor: 25
 
 - type: seed
+  id: rmclime
+  name: rmc-seeds-lime-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-lime-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/lime.rsi
+  packetPrototype: RMCLimeSeeds
+  harvestRepeat: Repeat
+  productPrototypes:
+  - RMCFoodLime
+  lifespan: 55
+  maturation: 6
+  production: 6
+  yield: 4
+  potency: 15
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
   id: rmcmango
   name: seeds-mango-name
   noun: seeds-noun-seeds
@@ -465,7 +367,7 @@
   plantRsi: _RMC14/Objects/Kitchen/Plants/mango.rsi
   packetPrototype: RMCMangoSeeds
   productPrototypes:
-    - RMCFoodMango
+  - RMCFoodMango
   harvestRepeat: Repeat
   lifespan: 55
   maturation: 6
@@ -481,4 +383,356 @@
     Vitamin:
       Min: 1
       Max: 4
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmcorange
+  name: rmc-seeds-orange-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-orange-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/orange.rsi
+  packetPrototype: RMCOrangeSeeds
+  harvestRepeat: Repeat
+  productPrototypes:
+  - RMCFoodOrange
+  lifespan: 60
+  maturation: 6
+  production: 6
+  yield: 4
+  potency: 5
+  growthStages: 1
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: peanut
+  name: seeds-peanut-name
+  noun: seeds-noun-seeds
+  displayName: seeds-peanut-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/peanut.rsi
+  packetPrototype: PeanutSeeds
+  productPrototypes:
+  - FoodPeanut
+  lifespan: 55
+  maturation: 6
+  production: 6
+  yield: 6
+  potency: 10
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: plump
+  name: seeds-plump-name
+  noun: seeds-noun-spores
+  displayName: seeds-plump-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/plump.rsi
+  packetPrototype: PlumpSeeds
+  productPrototypes:
+  - FoodMushroomPlump
+  lifespan: 25
+  maturation: 8
+  production: 7
+  yield: 4
+  potency: 1
+  growthStages: 3
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmcpoppy
+  name: rmc-seeds-poppy-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-poppy-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/poppy.rsi
+  packetPrototype: RMCPoppySeeds
+  productPrototypes:
+  - RMCFoodPoppy
+  lifespan: 25
+  maturation: 8
+  production: 6
+  yield: 6
+  potency: 20
+  growthStages: 3
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmcpotato
+  name: rmc-seeds-potato-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-potato-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/potato.rsi
+  packetPrototype: RMCPotatoSeeds
+  productPrototypes:
+  - RMCFoodPotato
+  lifespan: 30
+  maturation: 10
+  production: 1
+  yield: 4
+  potency: 10
+  growthStages: 4
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmcpumpkin
+  name: rmc-seeds-pumpkin-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-pumpkin-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/pumpkin.rsi
+  packetPrototype: RMCPumpkinSeeds
+  productPrototypes:
+  - RMCFoodPumpkin
+  lifespan: 50
+  maturation: 6
+  production: 6
+  yield: 3
+  potency: 10
+  growthStages: 3
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmcrice
+  name: rmc-seeds-rice-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-rice-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/rice.rsi
+  packetPrototype: RMCRiceSeeds
+  productPrototypes:
+  - RMCFoodRice
+  lifespan: 25
+  maturation: 6
+  production: 1
+  yield: 4
+  potency: 5
+  growthStages: 4
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmcsoybean
+  name: rmc-seeds-soybean-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-soybean-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/soybean.rsi
+  packetPrototype: RMCSoybeanSeeds
+  productPrototypes:
+  - RMCFoodSoybean
+  lifespan: 25
+  maturation: 4
+  production: 4
+  yield: 3
+  potency: 5
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmcsugarcane
+  name: rmc-seeds-sugarcane-name
+  noun: rmc-seeds-sugarcane-seeds
+  displayName: rmc-seeds-sugarcane-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/sugarcane.rsi
+  packetPrototype: RMCSugarcaneSeeds
+  productPrototypes:
+  - RMCFoodSugarcane
+  lifespan: 60
+  maturation: 3
+  production: 6
+  yield: 4
+  potency: 10
+  growthStages: 3
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: sunflower
+  name: seeds-sunflower-name
+  noun: seeds-noun-seeds
+  displayName: seeds-sunflower-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
+  packetPrototype: SunflowerSeeds
+  productPrototypes:
+  - FoodSunflower
+  lifespan: 25
+  maturation: 6
+  production: 7
+  yield: 5
+  potency: 1
+  growthStages: 3
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmctomato
+  name: rmc-seeds-tomato-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-tomato-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/tomato.rsi
+  packetPrototype: RMCTomatoSeeds
+  harvestRepeat: Repeat
+  productPrototypes:
+  - RMCFoodTomato
+  lifespan: 25
+  maturation: 8
+  production: 6
+  yield: 2
+  potency: 10
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmcwatermelon
+  name: rmc-seeds-watermelon-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-watermelon-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/watermelon.rsi
+  packetPrototype: RMCWatermelonSeeds
+  productPrototypes:
+  - RMCFoodWatermelon
+  lifespan: 50
+  maturation: 6
+  production: 6
+  yield: 3
+  potency: 1
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmcwheat
+  name: rmc-seeds-wheat-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-wheat-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/wheat.rsi
+  packetPrototype: RMCWheatSeeds
+  productPrototypes:
+  - RMCFoodWheat
+  lifespan: 25
+  maturation: 6
+  production: 1
+  yield: 4
+  potency: 5
+  growthStages: 4
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: whitebeet
+  name: seeds-whitebeet-name
+  noun: seeds-noun-seeds
+  displayName: seeds-whitebeet-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
+  packetPrototype: WhiteBeetSeeds
+  productPrototypes:
+  - FoodWhiteBeet
+  lifespan: 60
+  maturation: 6
+  production: 6
+  yield: 6
+  potency: 10
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
       PotencyDivisor: 25
