@@ -451,6 +451,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, CMArithrazine ]
   id: RMCRussianRed
+  chemClass: None
   name: reagent-name-rmcrussianred
   desc: reagent-desc-rmcrussianred
   color: "#ce2727"
