@@ -17,7 +17,7 @@
   accessGroups:
   - ColonistCMBSurvivor
   - ColonistTSEPA
-  spawnMenuRoleName: TSEPA Constable (Survivor)
+  spawnMenuRoleName: TSEPA Constable (Trijent Survivor)
   icon: "RMCJobIconTSEPAConstable"
   hasIcon: true
   special:
