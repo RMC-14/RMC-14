@@ -13,7 +13,7 @@ public abstract partial class SharedDropshipElectronicSystemSystem : EntitySyste
     [Dependency] private SharedRMCCameraSystem _rmcCamera = default!;
 
     private const int MinSpread = 0;
-    private const int MinBulletSpread = 1;
+    private const int MinBulletSpread = 0;
     private const float MinTravelTime = 1;
 
     public override void Initialize()
