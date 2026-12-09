@@ -38,8 +38,6 @@ public abstract partial class SharedDropshipElectronicSystemSystem : EntitySyste
                     continue;
 
                 args.Spread = Math.Max(MinSpread, args.Spread + targeting.SpreadModifier);
-                if (args.BulletSpread is { } bulletSpread)
-                    args.BulletSpread = Math.Max(MinBulletSpread, bulletSpread + targeting.BulletSpreadModifier);
                 args.TravelTime = TimeSpan.FromSeconds(Math.Max(MinTravelTime, args.TravelTime.TotalSeconds + targeting.TravelingTimeModifier.TotalSeconds));
                 return;
             }
