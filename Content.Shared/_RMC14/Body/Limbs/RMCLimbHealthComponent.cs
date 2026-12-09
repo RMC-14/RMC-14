@@ -21,7 +21,7 @@ public sealed partial class RMCLimbHealthComponent : Component
     public Dictionary<RMCTargetZone, RMCLimb> Limbs = new();
 
     /// <summary>
-    ///     one bit per zone for every limb the mob still has
+    ///     one bit per zone for every limb the mob still has,
     ///     the server fills it in when body parts are attached or removed so hits never have to look through the body
     /// </summary>
     [DataField, AutoNetworkedField]
@@ -31,17 +31,17 @@ public sealed partial class RMCLimbHealthComponent : Component
     public static readonly IReadOnlyDictionary<RMCTargetZone, RMCLimbDefinition> DefaultDefinitions =
         new Dictionary<RMCTargetZone, RMCLimbDefinition>
         {
-            [RMCTargetZone.Chest] = new(200, null, 70, 0.4f),
-            [RMCTargetZone.Abdomen] = new(200, RMCTargetZone.Chest, 30, 0.4f),
-            [RMCTargetZone.Head] = new(60, RMCTargetZone.Chest, 15, 0.2f),
-            [RMCTargetZone.LeftArm] = new(35, RMCTargetZone.Chest, 25, 0.05f),
-            [RMCTargetZone.RightArm] = new(35, RMCTargetZone.Chest, 25, 0.05f),
-            [RMCTargetZone.LeftHand] = new(30, RMCTargetZone.LeftArm, 7, 0.05f),
-            [RMCTargetZone.RightHand] = new(30, RMCTargetZone.RightArm, 7, 0.05f),
-            [RMCTargetZone.LeftLeg] = new(35, RMCTargetZone.Abdomen, 25, 0.05f),
-            [RMCTargetZone.RightLeg] = new(35, RMCTargetZone.Abdomen, 25, 0.05f),
-            [RMCTargetZone.LeftFoot] = new(30, RMCTargetZone.LeftLeg, 10, 0.05f),
-            [RMCTargetZone.RightFoot] = new(30, RMCTargetZone.RightLeg, 10, 0.05f),
+            [RMCTargetZone.Chest] = new(200, null, 70, 0.4f, 30),
+            [RMCTargetZone.Abdomen] = new(200, RMCTargetZone.Chest, 30, 0.4f, 30),
+            [RMCTargetZone.Head] = new(60, RMCTargetZone.Chest, 15, 0.2f, 30),
+            [RMCTargetZone.LeftArm] = new(35, RMCTargetZone.Chest, 25, 0.05f, 20),
+            [RMCTargetZone.RightArm] = new(35, RMCTargetZone.Chest, 25, 0.05f, 20),
+            [RMCTargetZone.LeftHand] = new(30, RMCTargetZone.LeftArm, 7, 0.05f, 20),
+            [RMCTargetZone.RightHand] = new(30, RMCTargetZone.RightArm, 7, 0.05f, 20),
+            [RMCTargetZone.LeftLeg] = new(35, RMCTargetZone.Abdomen, 25, 0.05f, 20),
+            [RMCTargetZone.RightLeg] = new(35, RMCTargetZone.Abdomen, 25, 0.05f, 20),
+            [RMCTargetZone.LeftFoot] = new(30, RMCTargetZone.LeftLeg, 10, 0.05f, 20),
+            [RMCTargetZone.RightFoot] = new(30, RMCTargetZone.RightLeg, 10, 0.05f, 20),
         };
 
     [DataField]

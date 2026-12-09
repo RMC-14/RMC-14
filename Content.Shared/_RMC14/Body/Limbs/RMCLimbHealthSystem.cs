@@ -56,7 +56,13 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         Burn,
     }
 
-    private readonly record struct LimbChange(RMCTargetZone Zone, bool Healed, bool Spillover, FixedPoint2 Brute, FixedPoint2 Burn);
+    private readonly record struct LimbChange(
+        RMCTargetZone Zone,
+        bool Healed,
+        bool Spillover,
+        FixedPoint2 Brute,
+        FixedPoint2 Burn,
+        FixedPoint2 IncomingBrute);
 
     public override void Initialize()
     {
@@ -154,7 +160,14 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             }
             else
             {
-                var damaged = new RMCLimbDamagedEvent(change.Zone, change.Brute, change.Burn, hit, change.Spillover, args.Origin, args.Tool);
+                var damaged = new RMCLimbDamagedEvent(change.Zone,
+                    change.Brute,
+                    change.Burn,
+                    change.IncomingBrute,
+                    hit,
+                    change.Spillover,
+                    args.Origin,
+                    args.Tool);
                 RaiseLocalEvent(ent, ref damaged);
             }
         }
@@ -187,10 +200,20 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     }
 
     // adds to an existing change for the same limb so each limb raises one event per damage change
-    private void RecordChange(RMCTargetZone zone, bool healed, bool spillover, FixedPoint2 brute, FixedPoint2 burn)
+    // a full limb the brute only passed through still gets one since bone breaks roll on everything that reached it
+    private void RecordChange(
+        RMCTargetZone zone,
+        bool healed,
+        bool spillover,
+        FixedPoint2 brute,
+        FixedPoint2 burn,
+        FixedPoint2 incomingBrute = default)
     {
-        if (_changes == null || (brute == FixedPoint2.Zero && burn == FixedPoint2.Zero))
+        if (_changes == null ||
+            (brute == FixedPoint2.Zero && burn == FixedPoint2.Zero && incomingBrute == FixedPoint2.Zero))
+        {
             return;
+        }
 
         for (var i = 0; i < _changes.Count; i++)
         {
@@ -198,11 +221,16 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             if (change.Zone != zone || change.Healed != healed || change.Spillover != spillover)
                 continue;
 
-            _changes[i] = change with { Brute = change.Brute + brute, Burn = change.Burn + burn };
+            _changes[i] = change with
+            {
+                Brute = change.Brute + brute,
+                Burn = change.Burn + burn,
+                IncomingBrute = change.IncomingBrute + incomingBrute,
+            };
             return;
         }
 
-        _changes.Add(new LimbChange(zone, healed, spillover, brute, burn));
+        _changes.Add(new LimbChange(zone, healed, spillover, brute, burn, incomingBrute));
     }
 
     /// <summary>
@@ -611,10 +639,11 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             if (!_limbsCanBreak || !ent.Comp.Definitions.TryGetValue(zone, out var definition))
             {
                 SetLimb(ent, zone, limb with { Brute = limb.Brute + brute, Burn = limb.Burn + burn });
-                RecordChange(zone, false, spillover, brute, burn);
+                RecordChange(zone, false, spillover, brute, burn, brute);
                 return;
             }
 
+            var incomingBrute = brute;
             var room = FixedPoint2.Max(FixedPoint2.Zero, definition.MaxHealth - limb.Brute - limb.Burn);
             var fitBrute = FixedPoint2.Min(brute, room);
             var fitBurn = FixedPoint2.Min(burn, room - fitBrute);
@@ -626,7 +655,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             if (overflow && TryPickSpillover(ent, zone, out var next))
             {
                 SetLimb(ent, zone, limb with { Brute = limb.Brute + fitBrute, Burn = limb.Burn + fitBurn });
-                RecordChange(zone, false, spillover, fitBrute, fitBurn);
+                RecordChange(zone, false, spillover, fitBrute, fitBurn, incomingBrute);
                 zone = next;
                 spillover = true;
                 continue;
@@ -634,7 +663,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
             // nowhere left to go so the rest stays here since the body already took it
             SetLimb(ent, zone, limb with { Brute = limb.Brute + fitBrute + brute, Burn = limb.Burn + fitBurn + burn });
-            RecordChange(zone, false, spillover, fitBrute + brute, fitBurn + burn);
+            RecordChange(zone, false, spillover, fitBrute + brute, fitBurn + burn, incomingBrute);
             return;
         }
     }
@@ -805,6 +834,22 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
         zone = zone.ToDamageZone();
         return SetFlags((ent, ent.Comp), zone, ent.Comp.Limbs.GetValueOrDefault(zone).Flags & ~flags);
+    }
+
+    /// <summary>
+    ///     fills the list with every limb that has all of these flags in zone order
+    /// </summary>
+    public void GetLimbsWithFlags(Entity<RMCLimbHealthComponent?> ent, RMCLimbFlags flags, List<RMCTargetZone> limbs)
+    {
+        limbs.Clear();
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        foreach (var zone in Zones)
+        {
+            if (ent.Comp.Limbs.TryGetValue(zone, out var limb) && limb.Flags.HasFlag(flags))
+                limbs.Add(zone);
+        }
     }
 
     /// <summary>

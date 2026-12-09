@@ -4,7 +4,9 @@ using Content.Shared.FixedPoint;
 namespace Content.Shared._RMC14.Body.Limbs;
 
 /// <summary>
-///     raised on the mob on the server for each limb that took damage, once the damage has been split across limbs
+///     raised on the mob on the server for each limb the damage reached once the damage has been split across limbs,
+///     brute and burn are what landed on the limb and incoming brute is all the brute that reached it,
+///     what spilled past it onto the next limb included so a full limb still gets this with nothing landing on it,
 ///     spillover is damage passed on from a full limb and should never take the limb it lands on off
 /// </summary>
 [ByRefEvent]
@@ -12,6 +14,7 @@ public readonly record struct RMCLimbDamagedEvent(
     RMCTargetZone Zone,
     FixedPoint2 Brute,
     FixedPoint2 Burn,
+    FixedPoint2 IncomingBrute,
     RMCLimbHit Hit,
     bool Spillover,
     EntityUid? Origin,
