@@ -1,6 +1,6 @@
 ﻿- type: job
   parent: CMSurvivorSecurity
-  id: RMCSurvivorTSEPAConstable
+  id: RMCSurvivorTrijentTSEPAConstable
   name: rmc-job-name-tsepa-constable
   description: cm-job-description-survivor
   ranks:
@@ -43,7 +43,7 @@
   id: RMCGearSurvivorTSEPAConstable
   equipment:
     id: RMCIDCardTSEPASurvivor
-    jumpsuit: RMCJumpsuitTSEPA
+    jumpsuit: RMCJumpsuitTSEPAWarm
     ears: RMCHeadsetTSEPA
     pocket2: RMCPouchMagazineLarge
     eyes: RMCGlassesSecurityBlue
