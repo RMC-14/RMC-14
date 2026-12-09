@@ -74,4 +74,41 @@ public sealed partial class RMCBonesComponent : Component
 
     [DataField, AutoNetworkedField]
     public TimeSpan FallKnockdown = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    ///     a hit on a splinted limb needs more brute than this landing on it to have a chance of pulling the splint apart
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public FixedPoint2 SplintBreakMinBrute = 5;
+
+    /// <summary>
+    ///     the chance a hit like that pulls the splint apart,
+    ///     each point of brute adds splint break chance per brute on top
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float SplintBreakChance = 0.5f;
+
+    [DataField, AutoNetworkedField]
+    public float SplintBreakChancePerBrute = 0.025f;
+
+    [DataField, AutoNetworkedField]
+    public SoundSpecifier SplintBreakSound = new SoundPathSpecifier("/Audio/_RMC14/Medical/splintbreaks.ogg", AudioParams.Default.WithVolume(-14f));
+
+    /// <summary>
+    ///     how long taking splints off takes before the medical skill speeds it up
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan SplintRemoveDelay = TimeSpan.FromSeconds(4);
+
+    /// <summary>
+    ///     what you get back for each splint taken off
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public EntProtoId<RMCSplintComponent> SplintItem = "RMCSplint1";
+
+    /// <summary>
+    ///     what you get back for each nanosplint taken off
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public EntProtoId<RMCSplintComponent> NanosplintItem = "RMCNanosplint1";
 }

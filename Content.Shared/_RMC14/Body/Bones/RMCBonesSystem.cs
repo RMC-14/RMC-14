@@ -6,7 +6,9 @@ using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Stun;
+using Content.Shared.Administration.Logs;
 using Content.Shared.Buckle;
+using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.Components;
@@ -15,8 +17,10 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Stacks;
 using Content.Shared.Standing;
 using Content.Shared.Stunnable;
+using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
@@ -27,11 +31,13 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Body.Bones;
 
-public sealed class RMCBonesSystem : EntitySystem
+public sealed partial class RMCBonesSystem : EntitySystem
 {
+    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly SharedBuckleSystem _buckle = default!;
     [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly SharedRMCEmoteSystem _emote = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly RMCLimbHealthSystem _limbHealth = default!;
@@ -41,12 +47,17 @@ public sealed class RMCBonesSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SkillsSystem _skills = default!;
+    [Dependency] private readonly SharedStackSystem _stacks = default!;
     [Dependency] private readonly StandingStateSystem _standing = default!;
     [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private readonly RMCTargetZoneSystem _targetZone = default!;
     [Dependency] private readonly TemporarySpeedModifiersSystem _temporarySpeed = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
     private static readonly EntProtoId<SkillDefinitionComponent> EnduranceSkill = "RMCSkillEndurance";
+    private static readonly EntProtoId<SkillDefinitionComponent> MedicalSkill = "RMCSkillMedical";
+    private static readonly EntProtoId BusyEffect = "RMCEffectHealBusy";
+    private static readonly VerbCategory RemoveSplintCategory = new("rmc-splint-remove-verb", null);
 
     // the limbs a broken bone slows you down in
     private static readonly RMCTargetZone[] WalkingZones =
@@ -61,6 +72,7 @@ public sealed class RMCBonesSystem : EntitySystem
     ];
 
     private readonly List<RMCTargetZone> _broken = new();
+    private readonly List<RMCTargetZone> _splinted = new();
 
     private bool _bonesCanBreak;
 
@@ -71,17 +83,20 @@ public sealed class RMCBonesSystem : EntitySystem
         SubscribeLocalEvent<RMCBonesComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovementSpeed);
         SubscribeLocalEvent<RMCBonesComponent, ExaminedEvent>(OnExamined);
 
+        InitializeSplints();
+
         Subs.CVar(_config, RMCCVars.RMCBonesCanBreak, v => _bonesCanBreak = v, true);
     }
 
     private void OnLimbDamaged(Entity<RMCBonesComponent> ent, ref RMCLimbDamagedEvent args)
     {
-        // TODO RMC14 brute that hurts an organ inside gets halved before it can break the bone
+        // TODO RMC14 brute that hurts an organ inside gets halved before it can break the bone or pull a splint apart
         var brute = args.IncomingBrute;
         if (brute <= FixedPoint2.Zero || !TryComp(ent, out RMCLimbHealthComponent? limbHealth))
             return;
 
         Entity<RMCLimbHealthComponent?> limbs = (ent.Owner, limbHealth);
+        RollSplintBreak(ent, limbs, args.Zone, args.Brute);
         if (_bonesCanBreak && RollBreak(ent, limbs, args.Zone, brute, args.Brute))
             return;
 
@@ -140,22 +155,41 @@ public sealed class RMCBonesSystem : EntitySystem
         args.ModifySpeed(multiplier, multiplier);
     }
 
-    // only you can tell your own bone is broken
+    // only you can tell your own bone is broken but everyone can see a splint and which limb its on
     private void OnExamined(Entity<RMCBonesComponent> ent, ref ExaminedEvent args)
     {
-        if (args.Examiner != ent.Owner)
+        var self = args.Examiner == ent.Owner;
+        if (self)
+            _limbHealth.GetLimbsWithFlags(ent.Owner, RMCLimbFlags.Broken, _broken);
+        else
+            _broken.Clear();
+
+        _limbHealth.GetLimbsWithFlags(ent.Owner, RMCLimbFlags.Splinted, _splinted);
+        if (_broken.Count == 0 && _splinted.Count == 0)
             return;
 
-        _limbHealth.GetLimbsWithFlags(ent.Owner, RMCLimbFlags.Broken, _broken);
-        if (_broken.Count == 0)
-            return;
-
+        var target = Identity.Entity(ent, EntityManager);
         using (args.PushGroup(nameof(RMCBonesSystem), -1))
         {
+            // a broken bone with a splint on gets one line for both
             foreach (var zone in _broken)
             {
-                var limb = Loc.GetString($"rmc-target-zone-{zone}");
-                args.PushMarkup(Loc.GetString("rmc-bones-examine-broken", ("limb", limb)));
+                var flags = _limbHealth.GetLimb(ent.Owner, zone).Flags;
+                args.PushMarkup(Loc.GetString(flags.HasFlag(RMCLimbFlags.Splinted) ? "rmc-bones-examine-broken-splinted" : "rmc-bones-examine-broken",
+                    ("limb", LimbName(zone)),
+                    ("nano", flags.HasFlag(RMCLimbFlags.Nanosplinted))));
+            }
+
+            foreach (var zone in _splinted)
+            {
+                if (_broken.Contains(zone))
+                    continue;
+
+                var nano = _limbHealth.HasLimbFlags(ent.Owner, zone, RMCLimbFlags.Nanosplinted);
+                args.PushMarkup(Loc.GetString(self ? "rmc-splint-examine-self" : "rmc-splint-examine",
+                    ("target", target),
+                    ("limb", LimbName(zone)),
+                    ("nano", nano)));
             }
         }
     }
@@ -217,7 +251,7 @@ public sealed class RMCBonesSystem : EntitySystem
         var ev = new RMCBoneBreakChanceEvent(zone, chance.Value);
         RaiseLocalEvent(ent, ref ev);
 
-        var limb = Loc.GetString($"rmc-target-zone-{zone}");
+        var limb = LimbName(zone);
         var target = Identity.Entity(ent, EntityManager);
         if (!_random.Prob(Math.Clamp(ev.Chance, 0f, 1f)))
         {
@@ -273,7 +307,7 @@ public sealed class RMCBonesSystem : EntitySystem
             if (!_hands.TryDrop(ent.Owner, handId, checkActionBlocker: false))
                 continue;
 
-            var handName = Loc.GetString($"rmc-target-zone-{zones.Hand}");
+            var handName = LimbName(zones.Hand);
             var cry = _random.Next(3);
             var target = Identity.Entity(ent, EntityManager);
             _popup.PopupEntity(Loc.GetString("rmc-bones-drop-self", ("cry", cry), ("hand", handName)), ent, ent, PopupType.MediumCaution);
@@ -319,6 +353,11 @@ public sealed class RMCBonesSystem : EntitySystem
                IsUnsplintedBreak(limbs, foot) ||
                _limbHealth.IsMissing(limbs, leg) ||
                _limbHealth.IsMissing(limbs, foot);
+    }
+
+    private string LimbName(RMCTargetZone zone)
+    {
+        return Loc.GetString($"rmc-target-zone-{zone}");
     }
 
     public override void Update(float frameTime)
