@@ -40,4 +40,38 @@ public sealed partial class RMCBonesComponent : Component
 
     [DataField, AutoNetworkedField]
     public FixedPoint2 ScreamMinBrute = 10;
+
+    /// <summary>
+    ///     move slow each broken bone in the legs feet or body adds,
+    ///     they all get added up first and turned into one speed multiplier so two breaks dont multiply each other
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float BrokenSlowdown = 1.5f;
+
+    /// <summary>
+    ///     move slow each splinted one adds instead
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float SplintedSlowdown = 0.5f;
+
+    /// <summary>
+    ///     how often a mob with a broken bone that isnt splinted gets a chance to drop things or fall over
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan BrokenEffectsEvery = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    ///     the chance each time for each broken arm or hand to make that hand drop what its holding
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float DropChance = 0.15f;
+
+    /// <summary>
+    ///     the chance each time to fall over when neither leg can hold the mob up
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float FallChance = 0.02f;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan FallKnockdown = TimeSpan.FromSeconds(10);
 }
