@@ -41,6 +41,9 @@ rmc-seeds-grass-display-name = grass
 rmc-seeds-rmc-lime-name = lime
 rmc-seeds-rmc-lime-display-name = lime tree
 
+rmc-seeds-rmc-lemon-name = lemon
+rmc-seeds-rmc-lemon-display-name = lemon tree
+
 rmc-seeds-mango-name = mango
 rmc-seeds-mango-display-name = mango tree
 

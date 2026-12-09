@@ -156,6 +156,16 @@
     sprite: _RMC14/Objects/Kitchen/Plants/lime.rsi
 
 - type: entity
+  parent: RMCSeedBase
+  name: packet of lemon seeds
+  id: RMCLemonSeeds
+  components:
+  - type: Seed
+    seedId: rmclemon
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/lemon.rsi
+
+- type: entity
   parent: SeedBase
   name: packet of mango seeds
   id: RMCMangoSeeds

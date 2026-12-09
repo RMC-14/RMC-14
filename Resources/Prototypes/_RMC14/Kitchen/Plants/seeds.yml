@@ -187,7 +187,7 @@
   packetPrototype: RMCChiliSeeds
   harvestRepeat: Repeat
   productPrototypes:
-  - RMCFoodChili
+  - RMCFoodChiliPepper
   lifespan: 20
   maturation: 5
   production: 5
@@ -210,10 +210,10 @@
   noun: rmc-seeds-noun-seeds
   displayName: rmc-seeds-chili-ice-display-name
   plantRsi: _RMC14/Objects/Kitchen/Plants/chiliice.rsi
-  packetPrototype: RMCChiliiceSeeds
+  packetPrototype: RMCChiliIceSeeds
   harvestRepeat: Repeat
   productPrototypes:
-  - RMCFoodChiliIce
+  - RMCFoodChiliIcePepper
   lifespan: 20
   maturation: 4
   production: 4
@@ -239,7 +239,7 @@
   packetPrototype: RMCCocoaSeeds
   harvestRepeat: Repeat
   productPrototypes:
-  - RMCFoodChiliIce
+  - RMCFoodCocoa
   lifespan: 20
   maturation: 5
   production: 5
@@ -348,6 +348,32 @@
   production: 6
   yield: 4
   potency: 15
+  growthStages: 6
+  lightTolerance: 6
+  waterConsumption: 0.60
+  nutrientConsumption: 0.50
+  idealHeat: 288
+  chemicals:
+    Nutriment:
+      Min: 1
+      Max: 25
+      PotencyDivisor: 25
+
+- type: seed
+  id: rmclemon
+  name: rmc-seeds-lemon-name
+  noun: rmc-seeds-noun-seeds
+  displayName: rmc-seeds-lemon-display-name
+  plantRsi: _RMC14/Objects/Kitchen/Plants/lemon.rsi
+  packetPrototype: RMCLemonSeeds
+  harvestRepeat: Repeat
+  productPrototypes:
+  - RMCFoodLemon
+  lifespan: 55
+  maturation: 6
+  production: 6
+  yield: 4
+  potency: 10
   growthStages: 6
   lightTolerance: 6
   waterConsumption: 0.60
@@ -695,7 +721,7 @@
   plantRsi: _RMC14/Objects/Kitchen/Plants/wheat.rsi
   packetPrototype: RMCWheatSeeds
   productPrototypes:
-  - RMCFoodWheat
+  - RMCWheatBushel
   lifespan: 25
   maturation: 6
   production: 1
@@ -720,7 +746,7 @@
   plantRsi: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
   packetPrototype: WhiteBeetSeeds
   productPrototypes:
-  - FoodWhiteBeet
+  - RMCFoodWhiteBeet
   lifespan: 60
   maturation: 6
   production: 6
