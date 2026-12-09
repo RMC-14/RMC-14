@@ -13,7 +13,7 @@
       role: CMJobSurvivorSecurity
       time: 252000 # 70 hours
     RMCRankTSEPAConstable: []
-  startingGear: RMCGearSurvivorTSEPAConstable
+  startingGear: RMCGearSurvivorTrijentTSEPAConstable
   accessGroups:
   - ColonistCMBSurvivor
   - ColonistTSEPA
@@ -34,13 +34,13 @@
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
     - type: EquipSurvivorPreset
-      preset: RMCSurvivorPresetTSEPAConstable
+      preset: RMCSurvivorPresetTrijentTSEPAConstable
     - type: JobPrefix
       prefix: rmc-job-prefix-tsepa-constable
 
 - type: startingGear
   parent: RMCGearSurvivorBase
-  id: RMCGearSurvivorTSEPAConstable
+  id: RMCGearSurvivorTrijentTSEPAConstable
   equipment:
     id: RMCIDCardTSEPASurvivor
     jumpsuit: RMCJumpsuitTSEPAWarm
@@ -55,7 +55,7 @@
 
 - type: entity
   parent: RMCSurvivorPresetSecurity
-  id: RMCSurvivorPresetTSEPAConstable
+  id: RMCSurvivorPresetTrijentTSEPAConstable
   name: constable colonist preset
   categories: [ HideSpawnMenu ]
   components:
