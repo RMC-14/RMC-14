@@ -1522,7 +1522,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
                 var spread = Vector2.Zero;
                 if (flight.BulletSpread > 0)
-                    spread = _random.NextVector2(-flight.BulletSpread, flight.BulletSpread + 1);
+                    spread = _random.NextVector2(-flight.BulletSpread, flight.BulletSpread);
 
                 var landing = flight.Target.Offset(spread);
 
