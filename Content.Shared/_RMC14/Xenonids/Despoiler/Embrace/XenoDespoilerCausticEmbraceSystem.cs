@@ -92,7 +92,9 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
             var attackedEvent = new AttackedEvent(ent, ent, target.ToCoordinates());
             RaiseLocalEvent(target, attackedEvent);
 
-            var damage = _damageable.TryChangeDamage(target, baseDamage, origin: ent, tool: ent);
+            var modifiedDamage = DamageSpecifier.ApplyModifierSets(baseDamage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
+
+            var damage = _damageable.TryChangeDamage(target, modifiedDamage, origin: ent, tool: ent);
 
             if (damage?.GetTotal() > FixedPoint2.Zero)
             {
