@@ -381,6 +381,8 @@
     flavors:
     - sweet
   - type: Food
+  - type: SliceableFood
+    count: 6
   - type: Sprite
     sprite: _RMC14/Objects/Consumable/Food/cakes.rsi
   - type: SolutionContainerManager
