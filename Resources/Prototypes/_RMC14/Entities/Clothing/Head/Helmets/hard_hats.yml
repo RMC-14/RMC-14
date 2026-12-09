@@ -83,6 +83,7 @@
   id: RMCHardhatRed
   name: firefighter helmet
   components:
+  - type: RMCBlockGasEffect
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Helmets/Hardhats/red.rsi
   - type: Clothing

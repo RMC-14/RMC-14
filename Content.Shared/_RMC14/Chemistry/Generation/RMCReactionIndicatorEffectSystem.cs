@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Chemistry.Effects.Negative;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
+using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.Reaction;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Effects;
@@ -40,12 +41,12 @@ public sealed class RMCReactionIndicatorEffectSystem : EntitySystem
 
     private static readonly EntProtoId GlowProto = "RMCChemGlow";
     private static readonly EntProtoId FireProto = "RMCChemFire";
-    private static readonly EntProtoId SmokeProto = "RMCChemSmoke";
 
     private static readonly ProtoId<ReagentPrototype> WaterReagent = "Water";
 
     private static readonly SoundSpecifier BubblingSound = new SoundPathSpecifier("/Audio/Effects/Chemistry/bubbles.ogg");
     private static readonly SoundSpecifier SplashSound = new SoundCollectionSpecifier("XenoAcidSizzle");
+    private static readonly SoundSpecifier FumesSound = new SoundPathSpecifier("/Audio/Items/hiss.ogg");
 
     private readonly HashSet<Entity<MobStateComponent>> _nearby = new();
     private readonly List<Entity<SolutionComponent>> _toReact = new();
@@ -100,8 +101,7 @@ public sealed class RMCReactionIndicatorEffectSystem : EntitySystem
                 HandleFire(uid, coords, reagentArgs, effect);
                 break;
             case ReactionIndicator.Smoking:
-                Spawn(SmokeProto, coords);
-                _popup.PopupEntity("The reaction gives off heavy fumes!", uid, PopupType.Medium);
+                HandleFumes(uid, effect);
                 break;
             case ReactionIndicator.Endothermic:
                 var lockout = EnsureComp<RMCEndothermicLockoutComponent>(uid);
@@ -127,6 +127,24 @@ public sealed class RMCReactionIndicatorEffectSystem : EntitySystem
 
         _flammable.SpawnFireDiamond(FireProto, coords, effect.FireRange);
         _popup.PopupEntity("The reaction starts to smoke before a small combustion!", uid, PopupType.MediumCaution);
+    }
+
+    private void HandleFumes(EntityUid solution, RMCReactionIndicatorEffect effect)
+    {
+        var container = CompOrNull<ContainedSolutionComponent>(solution)?.Container ?? solution;
+        if (!HasComp<RMCReactsUnsafelyComponent>(container) || HasComp<RMCPendingFumesComponent>(container))
+            return;
+
+        var pending = AddComp<RMCPendingFumesComponent>(container);
+        pending.ReleaseAt = _timing.CurTime + effect.FumesDelay;
+        pending.Solution = solution;
+        pending.Smoke = effect.FumesSmoke;
+        pending.Duration = effect.FumesDuration;
+        pending.MinSize = effect.FumesMinSize;
+        pending.MaxSize = effect.FumesMaxSize;
+
+        _audio.PlayPvs(FumesSound, container);
+        _popup.PopupEntity($"{Name(container)} starts to give heavy fumes from its contents!", container, PopupType.MediumCaution);
     }
 
     private void HandleBubbling(EntityUid uid, EntityCoordinates coords, EntityEffectReagentArgs args, RMCReactionIndicatorEffect effect)

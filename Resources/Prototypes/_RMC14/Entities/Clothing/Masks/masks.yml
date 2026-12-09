@@ -15,6 +15,7 @@
   name: gas mask
   description: A face-covering mask that can be connected to an air supply. Filters harmful gases from the air.
   components:
+  - type: RMCBlockGasEffect
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/gas.rsi
     layers:
@@ -45,6 +46,7 @@
   name: ShMB/4 gasmask
   description: The standard issue gasmask utilized by the SPP Vanguard Collective and many SPP civilian organizations.
   components:
+  - type: RMCBlockGasEffect
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/spp_gasmask.rsi
   - type: Clothing
@@ -68,6 +70,7 @@
   suffix: PVE, Royal # RMC14 TODO: remove PVE suffix when you fix all the RCM gas mask TODOs
   description: The L4 pattern service CBRN respirator is the standard-issue protective gas mask of the Royal Crown Marines, equipped with a secondary speech transmitter and drinking straw for extended wear in adverse conditions.
   components:
+  - type: RMCBlockGasEffect
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/gas_rcm.rsi
   - type: Clothing
@@ -150,6 +153,7 @@
   name: kutjevo respirator
   description: A respirator worn on the face that filters out harmful air particles often present in the air of Kutjevo.
   components:
+  - type: RMCBlockGasEffect
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/kutjevo_respirator.rsi
   - type: Clothing
@@ -238,6 +242,7 @@
   name: M8 pattern armored coif
   description: An armored coif designed to conceal both the identity of the operator and act as an air-filter.
   components:
+  - type: RMCBlockGasEffect
   - type: CMArmor
     melee: 10
     bio: 30
@@ -320,6 +325,7 @@
   name: SWAT mask
   description: A close-fitting tactical mask that can be connected to an air supply.
   components:
+  - type: RMCBlockGasEffect
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/swat_mask.rsi
   - type: Clothing

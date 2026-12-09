@@ -3,6 +3,7 @@
   suffix: ez nutrient
   parent: BaseChemistryBottleFilled
   components:
+  - type: RMCReactsUnsafely
   - type: Label
     currentLabel: reagent-name-e-z-nutrient
   - type: SolutionContainerManager
@@ -18,6 +19,7 @@
   suffix: left-4-zed
   parent: BaseChemistryBottleFilled
   components:
+  - type: RMCReactsUnsafely
   - type: Label
     currentLabel: reagent-name-left4-zed
   - type: SolutionContainerManager
@@ -33,6 +35,7 @@
   suffix: robust harvest
   parent: BaseChemistryBottleFilled
   components:
+  - type: RMCReactsUnsafely
   - type: Label
     currentLabel: reagent-name-robust-harvest
   - type: SolutionContainerManager
@@ -48,6 +51,7 @@
   suffix: ammonia
   parent: BaseChemistryBottleFilled
   components:
+  - type: RMCReactsUnsafely
   - type: Label
     currentLabel: reagent-name-rmcammonia
   - type: SolutionContainerManager
@@ -63,6 +67,7 @@
   suffix: diethylamine
   parent: BaseChemistryBottleFilled
   components:
+  - type: RMCReactsUnsafely
   - type: Label
     currentLabel: reagent-name-rmcdiethylamine
   - type: SolutionContainerManager

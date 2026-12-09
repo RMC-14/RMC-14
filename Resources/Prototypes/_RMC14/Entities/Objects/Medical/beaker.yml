@@ -3,6 +3,7 @@
   id: CMBeakerBase
   abstract: true
   components:
+  - type: RMCReactsUnsafely
   - type: InteractedBlacklist
     blacklist:
       components:
@@ -23,6 +24,7 @@
   id: RMCBeakerBaseMetallic
   abstract: true
   components:
+  - type: RMCReactsUnsafely
   - type: InteractedBlacklist
     blacklist:
       components:
@@ -201,6 +203,8 @@
   id: RMCSealedChemicalContainer
   abstract: true
   components:
+  - type: RMCReactsUnsafely
+    sealed: true
   - type: InteractedBlacklist
     blacklist:
       components:

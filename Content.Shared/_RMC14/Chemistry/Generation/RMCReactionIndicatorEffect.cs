@@ -21,6 +21,21 @@ public sealed partial class RMCReactionIndicatorEffect : EventEntityEffect<RMCRe
     [DataField]
     public TimeSpan EndothermicDuration = TimeSpan.FromSeconds(2);
 
+    [DataField]
+    public TimeSpan FumesDelay = TimeSpan.FromSeconds(4);
+
+    [DataField]
+    public EntProtoId FumesSmoke = "RMCSmokeChemical";
+
+    [DataField]
+    public float FumesDuration = 10;
+
+    [DataField]
+    public int FumesMinSize = 3;
+
+    [DataField]
+    public int FumesMaxSize = 8;
+
     protected override string? ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return null;

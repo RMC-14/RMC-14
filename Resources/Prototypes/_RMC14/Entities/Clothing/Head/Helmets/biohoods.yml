@@ -5,6 +5,7 @@
   description: A hood that protects the head and face from biological contaminants.
   suffix: Generic, RMC
   components:
+  - type: RMCBlockGasEffect
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Helmets/biohelmet.rsi
   - type: Clothing

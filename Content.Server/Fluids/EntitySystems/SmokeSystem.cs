@@ -46,6 +46,7 @@ public sealed partial class SmokeSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
     [Dependency] private RMCSmokeFadeSystem _rmcSmokeFade = default!; // RMC14
+    [Dependency] private RMCGasProtectionSystem _rmcGasProtection = default!;
 
     private EntityQuery<SmokeComponent> _smokeQuery;
     private EntityQuery<SmokeAffectedComponent> _smokeAffectedQuery;
@@ -273,6 +274,11 @@ public sealed partial class SmokeSystem : EntitySystem
     {
         if (!Resolve(smokeUid, ref component))
             return;
+
+        // RMC14
+        if (_rmcGasProtection.BlocksChemSmoke(smokeUid, entity))
+            return;
+        // RMC14
 
         // RMC14 allow smoke to react without a bloodstream
         if (!TryComp<BloodstreamComponent>(entity, out var bloodstream))
