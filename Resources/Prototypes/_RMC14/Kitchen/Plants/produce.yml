@@ -250,8 +250,8 @@
       Taco: Carrot
 
 - type: entity
-  parent: FoodProduceBase
-  id: FoodMushroom
+  parent: RMCFoodProduceBase
+  id: RMCFoodChanterelle
   name: chanterelle cluster
   description: "Cantharellus Cibarius: These jolly yellow little shrooms sure look tasty!"
   components:
@@ -397,7 +397,7 @@
         - ReagentId: CocoaPowder
           Quantity: 1
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/cocoa.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/cocoapod.rsi
   - type: Produce
     seedId: rmccocoa
   - type: SpawnItemsOnUse
@@ -460,7 +460,7 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Kitchen/Plants/corn.rsi
-    state: cob
+    state: corncob
   - type: Item
     size: Tiny
   - type: Tag
@@ -804,7 +804,7 @@
 
 - type: entity
   id: RMCRiceBushel
-  parent: RMCProduceBase
+  parent: RMCFoodProduceBase
   name: rice bushel
   description: Can be ground into rice, perfect for pudding or sake.
   components:
@@ -822,13 +822,13 @@
     seedId: rmcrice
 
 - type: entity
-  parent: RMCProduceBase
+  parent: RMCFoodProduceBase
   id: RMCFoodSoybeans
   name: soybeans
   description: For those who can't stand seeing good old meat.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/soybeans.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/soybean.rsi
   - type: SolutionContainerManager
     solutions:
       food:
@@ -855,7 +855,7 @@
   description: Sickly sweet.
   id: RMCSugarcane
   name: sugarcane
-  parent: RMCProduceBase
+  parent: RMCFoodProduceBase
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Kitchen/Plants/sugarcane.rsi
@@ -1019,7 +1019,7 @@
 
 - type: entity
   id: RMCWheatBushel
-  parent: RMCProduceBase
+  parent: RMCFoodProduceBase
   name: wheat bushel
   description: Sigh... wheat... a-grain?
   components:

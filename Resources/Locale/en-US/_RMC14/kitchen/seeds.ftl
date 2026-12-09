@@ -1,6 +1,6 @@
 
 rmc-seeds-rmc-apple-name = apple
-rmc-seeds-rmc-cherry-display-name = apple tree
+rmc-seeds-rmc-apple-display-name = apple tree
 
 rmc-seeds-rmc-banana-name = banana
 rmc-seeds-rmc-banana-display-name = banana tree

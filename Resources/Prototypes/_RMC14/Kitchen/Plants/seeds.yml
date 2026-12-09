@@ -235,7 +235,7 @@
   name: rmc-seeds-cocoa-name
   noun: rmc-seeds-noun-seeds
   displayName: rmc-seeds-cocoa-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/cocoa.rsi
+  plantRsi: _RMC14/Objects/Kitchen/Plants/cocoapod.rsi
   packetPrototype: RMCCocoaSeeds
   harvestRepeat: Repeat
   productPrototypes:

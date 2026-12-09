@@ -1,5 +1,5 @@
 ﻿- type: entity
-  parent: FoodGoldenApple
+  parent: RMCFoodProduceBase
   id: RMCFoodGoldenApple
   name: golden apple
   description: Emblazoned upon the apple is the word 'Kallisti'.
@@ -13,3 +13,5 @@
           Quantity: 10
         - ReagentId: RMCGold
           Quantity: 2
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/goldapple.rsi

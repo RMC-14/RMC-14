@@ -73,7 +73,7 @@
   - type: Seed
     seedId: rmcchanterelle
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/berry.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/chanterelle.rsi
 
 - type: entity
   parent: RMCSeedBase
@@ -113,7 +113,7 @@
   - type: Seed
     seedId: rmccocoa
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/cocoa.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/cocoapod.rsi
 
 - type: entity
   parent: RMCSeedBase
