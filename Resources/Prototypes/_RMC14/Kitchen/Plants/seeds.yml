@@ -26,7 +26,7 @@
       PotencyDivisor: 25
 
 - type: seed
-  id: rmcapple
+  id: rmcbanana
   name: rmc-seeds-banana-name
   noun: rmc-seeds-noun-seeds
   displayName: rmc-seeds-banana-display-name
@@ -239,7 +239,7 @@
   packetPrototype: RMCCocoaSeeds
   harvestRepeat: Repeat
   productPrototypes:
-  - RMCFoodCocoa
+  - RMCFoodCocoaPod
   lifespan: 20
   maturation: 5
   production: 5
@@ -314,7 +314,7 @@
   noun: seeds-noun-seeds
   displayName: seeds-grass-display-name
   plantRsi: _RMC14/Objects/Kitchen/Plants/grass.rsi
-  packetPrototype: GrassSeeds
+  packetPrototype: RMCGrassSeeds
   productPrototypes:
   - FoodGrass
   lifespan: 60
@@ -443,9 +443,9 @@
   noun: seeds-noun-seeds
   displayName: seeds-peanut-display-name
   plantRsi: _RMC14/Objects/Kitchen/Plants/peanut.rsi
-  packetPrototype: PeanutSeeds
+  packetPrototype: RMCPeanutSeeds
   productPrototypes:
-  - FoodPeanut
+  - RMCFoodPeanut
   lifespan: 55
   maturation: 6
   production: 6
@@ -468,9 +468,9 @@
   noun: seeds-noun-spores
   displayName: seeds-plump-display-name
   plantRsi: _RMC14/Objects/Kitchen/Plants/plump.rsi
-  packetPrototype: PlumpSeeds
+  packetPrototype: RMCPlumpSeeds
   productPrototypes:
-  - FoodMushroomPlump
+  - RMCFoodMushroomPlump
   lifespan: 25
   maturation: 8
   production: 7
@@ -570,7 +570,7 @@
   plantRsi: _RMC14/Objects/Kitchen/Plants/rice.rsi
   packetPrototype: RMCRiceSeeds
   productPrototypes:
-  - RMCFoodRice
+  - RMCRiceBushel
   lifespan: 25
   maturation: 6
   production: 1
@@ -595,7 +595,7 @@
   plantRsi: _RMC14/Objects/Kitchen/Plants/soybean.rsi
   packetPrototype: RMCSoybeanSeeds
   productPrototypes:
-  - RMCFoodSoybean
+  - RMCFoodSoybeans
   lifespan: 25
   maturation: 4
   production: 4
