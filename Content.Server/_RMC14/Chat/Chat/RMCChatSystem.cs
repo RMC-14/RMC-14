@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Content.Server._RMC14.Admin;
 using Content.Server._RMC14.Language.Systems;
 using Content.Server.Chat.Managers;
+using Content.Server.Chat.Systems;
 using Content.Server.Radio.Components;
 using Content.Server.Speech.EntitySystems;
 using Content.Server.Speech.Prototypes;
@@ -139,6 +140,7 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
 
     public override string SanitizeMessageReplaceWords(EntityUid source, string msg)
     {
+        msg = _wordreplacement.ApplyReplacements(msg, ChatSystem.ChatSanitize_Accent);
         msg = _wordreplacement.ApplyReplacements(msg, ChatSanitize);
 
         var factionSanitize = HasComp<XenoComponent>(source) ? XenoChatSanitize : MarineChatSanitize;
@@ -236,39 +238,56 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
         return IsValidRadioPrefix(headset, $"{prefix}{char.ToLowerInvariant(keycode)}");
     }
 
-    public List<string>? TryMultiBroadcast(EntityUid source, string message)
+    public string GetRadioPrefix(EntityUid source, string message)
     {
-        if (string.IsNullOrEmpty(message) || message.Length < 2)
-            return null;
+        if (GetMultiBroadcastHeadset(source) is { } headset &&
+            TryGetMultiBroadcastPrefixes(headset, message, out _, out var prefixLength))
+        {
+            return message[..prefixLength];
+        }
 
+        if (message.StartsWith(SharedChatSystem.RadioCommonPrefix))
+            return message[..1];
+
+        return string.Empty;
+    }
+
+    private Entity<HeadsetMultiBroadcastComponent>? GetMultiBroadcastHeadset(EntityUid source)
+    {
         if (!HasComp<InventoryComponent>(source))
             return null;
 
-        var time = _timing.CurTime;
-        Entity<HeadsetMultiBroadcastComponent>? headset = null;
         var ears = _inventory.GetSlotEnumerator(source, SlotFlags.EARS);
         while (ears.MoveNext(out var ear))
         {
             if (ear.ContainedEntity is not { } contained)
                 continue;
 
-            if (TryComp(contained, out HeadsetMultiBroadcastComponent? headsetComp))
-            {
-                headset = (contained, headsetComp);
-                break;
-            }
+            if (TryComp(contained, out HeadsetMultiBroadcastComponent? headset))
+                return (contained, headset);
         }
 
-        if (headset == null)
-            return null;
+        return null;
+    }
 
-        var validPrefixes = new List<string>();
-        var prefixLength = 0;
+    private bool TryGetMultiBroadcastPrefixes(
+        Entity<HeadsetMultiBroadcastComponent> headset,
+        string message,
+        out List<string> validPrefixes,
+        out int prefixLength)
+    {
+        validPrefixes = new List<string>();
+        prefixLength = 0;
+
+        if (message.Length < 2)
+            return false;
+
         var sharedPrefix = message[0];
-
         if (sharedPrefix != SharedChatSystem.RadioChannelPrefix &&
             sharedPrefix != SharedChatSystem.RadioChannelAltPrefix)
-            return null;
+        {
+            return false;
+        }
 
         for (var i = 1; i < message.Length; i++)
         {
@@ -279,7 +298,7 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
                 break;
             }
 
-            if (!IsValidRadioKey(headset.Value, sharedPrefix, keycode))
+            if (!IsValidRadioKey(headset, sharedPrefix, keycode))
             {
                 prefixLength = i;
                 break;
@@ -289,12 +308,20 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
             prefixLength = i + 1;
         }
 
-        var count = Math.Min(validPrefixes.Count, headset.Value.Comp.Maximum);
+        var count = Math.Min(validPrefixes.Count, headset.Comp.Maximum);
         validPrefixes = validPrefixes.Take(count).ToList();
+        return validPrefixes.Count >= 2;
+    }
 
-        if (validPrefixes.Count < 2)
+    public List<string>? TryMultiBroadcast(EntityUid source, string message)
+    {
+        if (GetMultiBroadcastHeadset(source) is not { } headset ||
+            !TryGetMultiBroadcastPrefixes(headset, message, out var validPrefixes, out var prefixLength))
+        {
             return null;
+        }
 
+        var time = _timing.CurTime;
         var messages = new List<string>(validPrefixes.Count);
         var messageBody = message[prefixLength..];
 
@@ -303,11 +330,8 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
             messages.Add($"{validPrefixes[idx]}{messageBody}");
         }
 
-        if (messages.Count < 2)
-            return null;
-
-        var timeLeft = headset.Value.Comp.Last + headset.Value.Comp.Cooldown - time;
-        if (headset.Value.Comp.Last != null &&
+        var timeLeft = headset.Comp.Last + headset.Comp.Cooldown - time;
+        if (headset.Comp.Last != null &&
             timeLeft != null &&
             timeLeft.Value > TimeSpan.Zero)
         {
@@ -322,8 +346,8 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
             return messages;
         }
 
-        headset.Value.Comp.Last = time;
-        Dirty(headset.Value);
+        headset.Comp.Last = time;
+        Dirty(headset);
         return messages;
     }
 
