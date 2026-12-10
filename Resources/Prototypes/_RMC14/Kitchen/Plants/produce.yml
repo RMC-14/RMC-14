@@ -236,7 +236,7 @@
   - type: Item
     heldPrefix: produce
   - type: Produce
-    seedId: rmccarrots
+    seedId: rmccarrot
   - type: Extractable
     juiceSolution:
       reagents:
@@ -837,7 +837,7 @@
         - ReagentId: Nutriment
           Quantity: 4
   - type: Produce
-    seedId: rmcsoybeans
+    seedId: rmcsoybean
   - type: Extractable
     juiceSolution:
       reagents:

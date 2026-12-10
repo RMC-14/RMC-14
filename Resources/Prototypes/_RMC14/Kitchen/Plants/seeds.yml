@@ -309,7 +309,7 @@
       PotencyDivisor: 25
 
 - type: seed
-  id: grass
+  id: rmcgrass
   name: seeds-grass-name
   noun: seeds-noun-seeds
   displayName: seeds-grass-display-name
@@ -438,7 +438,7 @@
       PotencyDivisor: 25
 
 - type: seed
-  id: peanut
+  id: rmcpeanut
   name: seeds-peanut-name
   noun: seeds-noun-seeds
   displayName: seeds-peanut-display-name
@@ -463,7 +463,7 @@
       PotencyDivisor: 25
 
 - type: seed
-  id: plump
+  id: rmcplump
   name: seeds-plump-name
   noun: seeds-noun-spores
   displayName: seeds-plump-display-name
@@ -638,7 +638,7 @@
       PotencyDivisor: 25
 
 - type: seed
-  id: sunflower
+  id: rmcsunflower
   name: seeds-sunflower-name
   noun: seeds-noun-seeds
   displayName: seeds-sunflower-display-name
@@ -739,7 +739,7 @@
       PotencyDivisor: 25
 
 - type: seed
-  id: whitebeet
+  id: rmcwhitebeet
   name: seeds-whitebeet-name
   noun: seeds-noun-seeds
   displayName: seeds-whitebeet-display-name
