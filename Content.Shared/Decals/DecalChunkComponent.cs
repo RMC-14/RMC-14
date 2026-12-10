@@ -1,4 +1,3 @@
-using Robust.Shared.Analyzers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.GameStates;
 
@@ -7,7 +6,10 @@ namespace Content.Shared.Decals;
 /// <summary>
 /// Networked decal data attached to a chunk entity.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true)]
+// RMC14
+// [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true, fieldDeltas: true)]
+[RegisterComponent, NetworkedComponent]
+// RMC14
 public sealed partial class DecalChunkComponent : Component
 {
     public const ushort PredictedDecalCount = 256;
@@ -20,7 +22,9 @@ public sealed partial class DecalChunkComponent : Component
     /// </summary>
     public ushort NextPredictedDecal = ushort.MaxValue;
 
-    [AutoNetworkedField]
+    // RMC14
+    // [AutoNetworkedField]
+    // RMC14
     [DataField(customTypeSerializer: typeof(DecalChunkDecalsSerializer))]
     public Dictionary<ushort, Decal> Decals = new();
 

@@ -20,6 +20,7 @@ namespace Content.Shared.Decals
         {
             base.Initialize();
 
+            InitializeChunkNetworking(); // RMC14
             SubscribeLocalEvent<DecalGridComponent, ComponentGetState>(OnGetState);
             SubscribeLocalEvent<DecalChunkComponent, ComponentStartup>(OnChunkStartup);
             SubscribeAllEvent<RequestDecalPlacementEvent>(OnDecalPlacementRequest);

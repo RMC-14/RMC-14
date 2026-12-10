@@ -255,7 +255,7 @@ public sealed partial class DecalSystem : SharedDecalSystem
         }
 
         FreeDecalId(decals, decalId);
-        DirtyChunk((chunkEnt.Value.Owner, chunkEnt.Value.Comp, decals));
+        DirtyChunk((chunkEnt.Value.Owner, chunkEnt.Value.Comp, decals), decalId); // RMC14
         return true;
     }
 
@@ -279,7 +279,7 @@ public sealed partial class DecalSystem : SharedDecalSystem
             return false;
 
         chunk.Comp2.Decals[decalId.Id] = modifyDecal(chunk.Comp2.Decals[decalId.Id]);
-        DirtyChunk(chunk);
+        DirtyChunk(chunk, decalId.Id); // RMC14
         return true;
     }
 
@@ -319,7 +319,7 @@ public sealed partial class DecalSystem : SharedDecalSystem
             chunk.Comp2.FreeDecalIds.Remove(id);
         }
 
-        DirtyChunk(chunk);
+        DirtyChunk(chunk, id); // RMC14
     }
 
     private Entity<ChunkEntityComponent, DecalChunkComponent> GetOrCreateDecalChunk(EntityUid gridUid, Vector2 coordinates)
@@ -403,7 +403,7 @@ public sealed partial class DecalSystem : SharedDecalSystem
         chunk.FreeDecalIds.Sort((x, y) => y.CompareTo(x));
     }
 
-    private void DirtyChunk(Entity<ChunkEntityComponent, DecalChunkComponent> chunk)
+    private void DirtyChunk(Entity<ChunkEntityComponent, DecalChunkComponent> chunk, ushort decalId) // RMC14
     {
         if (chunk.Comp2.Decals.Count == 0)
         {
@@ -412,6 +412,7 @@ public sealed partial class DecalSystem : SharedDecalSystem
             return;
         }
 
+        RecordDecalChange(chunk.Comp2, decalId); // RMC14
         DirtyField(chunk.Owner, chunk.Comp2, nameof(DecalChunkComponent.Decals));
     }
 

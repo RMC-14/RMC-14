@@ -30,11 +30,13 @@ namespace Content.Client.Decals
             _overlayManager.AddOverlay(_overlay);
         }
 
-        [SubscribeLocalEvent]
-        private void OnDecalAfterState(EntityUid uid, DecalChunkComponent component, ref AfterAutoHandleStateEvent args)
-        {
-            component.NextPredictedDecal = ushort.MaxValue;
-        }
+        // RMC14 OnChunkHandleState resets the predicted decal ID
+        // [SubscribeLocalEvent]
+        // private void OnDecalAfterState(EntityUid uid, DecalChunkComponent component, ref AfterAutoHandleStateEvent args)
+        // {
+        //     component.NextPredictedDecal = ushort.MaxValue;
+        // }
+        // RMC14
 
         protected override void OnDecalPlacementRequest(RequestDecalPlacementEvent ev, EntitySessionEventArgs eventArgs)
         {
