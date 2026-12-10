@@ -627,19 +627,22 @@ cm-chatsan-word-spam = spam
 cm-chatsan-replacement-spam = flood
 
 cm-chatsan-word-god = god
-cm-chatsan-replacement-god = queen mother
+cm-chatsan-replacement-god = Queen Mother
 
 cm-chatsan-word-xod = xod
-cm-chatsan-replacement-xod = queen mother
+cm-chatsan-replacement-xod = Queen Mother
 
 cm-chatsan-word-jesus = jesus
-cm-chatsan-replacement-jesus = queen mother
+cm-chatsan-replacement-jesus = Queen Mother
 
 cm-chatsan-word-xesus = xesus
-cm-chatsan-replacement-xesus = queen mother
+cm-chatsan-replacement-xesus = Queen Mother
 
 cm-chatsan-word-jesus-christ = jesus christ
-cm-chatsan-replacement-jesus-christ = queen mother
+cm-chatsan-replacement-jesus-christ = Queen Mother
+
+cm-chatsan-word-christ = christ
+cm-chatsan-replacement-christ = Queen Mother
 
 cm-chatsan-word-froot = froot
 cm-chatsan-replacement-froot = fruit
@@ -864,6 +867,9 @@ cm-chatsan-word-replacement-caps = captures
 cm-chatsan-word-capped = capped
 cm-chatsan-word-replacement-capped = captured
 
+rmc-chatsan-word-capping = capping
+rmc-chatsan-replacement-capping = capturing
+
 cm-chatsan-word-phero = phero
 cm-chatsan-word-replacement-phero = pheromone
 
@@ -880,7 +886,7 @@ cm-chatsan-word-batonged = batonged
 cm-chatsan-word-replacement-batonged = daze spitted
 
 cm-chatsan-word-xover = xover
-cm-chatsan-word-xenoover = xenover
+cm-chatsan-word-xenover = xenover
 cm-chatsan-word-replacement-xover = over
 
 cm-chatsan-word-m2c = m2c
@@ -900,6 +906,9 @@ cm-chatsan-word-replacement-pdw90 = fast spitter
 
 cm-chatsan-word-m54c = m54c
 cm-chatsan-word-replacement-m54c = spitter
+
+cm-chatsan-word-m54 = m54
+cm-chatsan-word-replacement-m54 = spitter
 
 cm-chatsan-word-m42a2 = m42a2
 cm-chatsan-word-replacement-m42a2 = scatter spitter
@@ -942,22 +951,52 @@ cm-chatsan-word-tho = tho
 cm-chatsan-replacement-tho = though
 
 cm-chatsan-word-t1 = t1
-cm-chatsan-replacement-t1 = tier 1
+cm-chatsan-replacement-t1 = Tier 1
 
 cm-chatsan-word-t2 = t2
-cm-chatsan-replacement-t2 = tier 2
+cm-chatsan-replacement-t2 = Tier 2
 
 cm-chatsan-word-t3 = t3
-cm-chatsan-replacement-t3 = tier 3
+cm-chatsan-replacement-t3 = Tier 3
 
 cm-chatsan-word-t4 = t4
-cm-chatsan-replacement-t4 = tier 4
+cm-chatsan-replacement-t4 = Tier 4
+
+rmc-chatsan-word-to-evo = to evo
+rmc-chatsan-replacement-to-evo = to evolve
+
+rmc-chatsan-word-evoing-to = evoing to
+rmc-chatsan-replacement-evoing-to = evolving to
+
+rmc-chatsan-word-evo-into = evo into
+rmc-chatsan-replacement-evo-into = evolve into
+
+rmc-chatsan-word-evo-to = evo to
+rmc-chatsan-replacement-evo-to = evolve to
+
+rmc-chatsan-word-evos-into = evos into
+rmc-chatsan-replacement-evos-into = evolves into
+
+rmc-chatsan-word-evos-to = evos to
+rmc-chatsan-replacement-evos-to = evolves to
+
+rmc-chatsan-word-evos-from = evos from
+rmc-chatsan-replacement-evos-from = evolves from
 
 cm-chatsan-word-evo = evo
 cm-chatsan-replacement-evo = evolution
 
 cm-chatsan-word-evos = evos
 cm-chatsan-replacement-evos = evolutions
+
+rmc-chatsan-word-evod = evod
+rmc-chatsan-replacement-evod = evolved
+
+rmc-chatsan-word-devo = devo
+rmc-chatsan-replacement-devo = devolve
+
+rmc-chatsan-word-devod = devod
+rmc-chatsan-replacement-devod = devolved
 
 cm-chatsan-word-tax = tax
 cm-chatsan-word-taxx = taxx
@@ -1026,3 +1065,162 @@ cm-chatsan-word-replacement-gamba = gamble
 
 cm-chatsan-word-pheros = pheros
 cm-chatsan-word-replacement-pheros = pheromones
+
+rmc-chatsan-word-lwk = lwk
+rmc-chatsan-replacement-lwk = between you and me
+
+rmc-chatsan-word-twn = twn
+rmc-chatsan-replacement-twn = twin
+
+rmc-chatsan-word-twin = twin
+rmc-chatsan-replacement-twin = sister
+
+rmc-chatsan-word-go-kys = go kys
+rmc-chatsan-replacement-go-kys = I have nothing respectful to contribute
+
+rmc-chatsan-word-kys = kys
+rmc-chatsan-replacement-kys = I'm just projecting my insecurities
+
+rmc-chatsan-word-sybau = sybau
+rmc-chatsan-replacement-sybau = I am making too much noise
+
+rmc-chatsan-word-ts = ts
+rmc-chatsan-replacement-ts = this shit
+
+rmc-chatsan-word-pmo = pmo
+rmc-chatsan-replacement-pmo = pissing me off
+
+rmc-chatsan-word-jks = jks
+rmc-chatsan-replacement-jks = just kidding
+
+rmc-chatsan-word-nw = nw
+rmc-chatsan-replacement-nw = Northwest
+
+rmc-chatsan-word-ne = ne
+rmc-chatsan-replacement-ne = Northeast
+
+rmc-chatsan-word-sw = sw
+rmc-chatsan-replacement-sw = Southwest
+
+rmc-chatsan-word-se = se
+rmc-chatsan-replacement-se = Southeast
+
+rmc-chatsan-word-q = q
+rmc-chatsan-replacement-q = Queen
+
+rmc-chatsan-word-im = im
+rmc-chatsan-replacement-im = I'm
+
+rmc-chatsan-word-ive = ive
+rmc-chatsan-replacement-ive = I've
+
+rmc-chatsan-word-youre = youre
+rmc-chatsan-replacement-youre = you're
+
+rmc-chatsan-word-youve = youve
+rmc-chatsan-replacement-youve = you've
+
+rmc-chatsan-word-youll = youll
+rmc-chatsan-replacement-youll = you'll
+
+rmc-chatsan-word-youd = youd
+rmc-chatsan-replacement-youd = you'd
+
+rmc-chatsan-word-theyre = theyre
+rmc-chatsan-replacement-theyre = they're
+
+rmc-chatsan-word-theyve = theyve
+rmc-chatsan-replacement-theyve = they've
+
+rmc-chatsan-word-theyll = theyll
+rmc-chatsan-replacement-theyll = they'll
+
+rmc-chatsan-word-theyd = theyd
+rmc-chatsan-replacement-theyd = they'd
+
+rmc-chatsan-word-weve = weve
+rmc-chatsan-replacement-weve = we've
+
+rmc-chatsan-word-hes = hes
+rmc-chatsan-replacement-hes = he's
+
+rmc-chatsan-word-shes = shes
+rmc-chatsan-replacement-shes = she's
+
+rmc-chatsan-word-thats = thats
+rmc-chatsan-replacement-thats = that's
+
+rmc-chatsan-word-whats = whats
+rmc-chatsan-replacement-whats = what's
+
+rmc-chatsan-word-heres = heres
+rmc-chatsan-replacement-heres = here's
+
+rmc-chatsan-word-theres = theres
+rmc-chatsan-replacement-theres = there's
+
+rmc-chatsan-word-itll = itll
+rmc-chatsan-replacement-itll = it'll
+
+rmc-chatsan-word-thatll = thatll
+rmc-chatsan-replacement-thatll = that'll
+
+rmc-chatsan-word-dont = dont
+rmc-chatsan-replacement-dont = don't
+
+rmc-chatsan-word-doesnt = doesnt
+rmc-chatsan-replacement-doesnt = doesn't
+
+rmc-chatsan-word-didnt = didnt
+rmc-chatsan-replacement-didnt = didn't
+
+rmc-chatsan-word-isnt = isnt
+rmc-chatsan-replacement-isnt = isn't
+
+rmc-chatsan-word-arent = arent
+rmc-chatsan-replacement-arent = aren't
+
+rmc-chatsan-word-wasnt = wasnt
+rmc-chatsan-replacement-wasnt = wasn't
+
+rmc-chatsan-word-werent = werent
+rmc-chatsan-replacement-werent = weren't
+
+rmc-chatsan-word-hasnt = hasnt
+rmc-chatsan-replacement-hasnt = hasn't
+
+rmc-chatsan-word-havent = havent
+rmc-chatsan-replacement-havent = haven't
+
+rmc-chatsan-word-hadnt = hadnt
+rmc-chatsan-replacement-hadnt = hadn't
+
+rmc-chatsan-word-wouldnt = wouldnt
+rmc-chatsan-replacement-wouldnt = wouldn't
+
+rmc-chatsan-word-couldnt = couldnt
+rmc-chatsan-replacement-couldnt = couldn't
+
+rmc-chatsan-word-shouldnt = shouldnt
+rmc-chatsan-replacement-shouldnt = shouldn't
+
+rmc-chatsan-word-cant = cant
+rmc-chatsan-replacement-cant = can't
+
+rmc-chatsan-word-wont = wont
+rmc-chatsan-replacement-wont = won't
+
+rmc-chatsan-word-wouldve = wouldve
+rmc-chatsan-replacement-wouldve = would've
+
+rmc-chatsan-word-couldve = couldve
+rmc-chatsan-replacement-couldve = could've
+
+rmc-chatsan-word-shouldve = shouldve
+rmc-chatsan-replacement-shouldve = should've
+
+rmc-chatsan-word-aint = aint
+rmc-chatsan-replacement-aint = ain't
+
+rmc-chatsan-word-yall = yall
+rmc-chatsan-replacement-yall = y'all
