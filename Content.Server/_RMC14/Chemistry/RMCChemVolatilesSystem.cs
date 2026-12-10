@@ -23,6 +23,8 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Standing;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -34,6 +36,7 @@ namespace Content.Server._RMC14.Chemistry;
 
 public sealed class RMCChemVolatilesSystem : EntitySystem
 {
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
     [Dependency] private readonly IComponentFactory _compFactory = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly ExplosionSystem _explosion = default!;
@@ -256,6 +259,20 @@ public sealed class RMCChemVolatilesSystem : EntitySystem
             var shard = Spawn(Shrapnel, coordinates);
             _gun.ShootProjectile(shard, angle.ToVec(), Vector2.Zero, owner, standing, volatiles.ShrapnelSpeed);
         }
+    }
+
+    public void Combust(EntityCoordinates coordinates, int radius, int intensity, int duration, Color color, SoundSpecifier? sound)
+    {
+        if (IsChemExploded(GetTileKey(coordinates), _timing.CurTime))
+            return;
+
+        var volatiles = DefaultVolatiles;
+        radius = Math.Clamp(radius, volatiles.MinFireRadius, volatiles.MaxFireRadius);
+        intensity = Math.Clamp(intensity, volatiles.MinFireIntensity, volatiles.MaxFireIntensity);
+        duration = Math.Clamp(duration, volatiles.MinFireDuration, volatiles.MaxFireDuration);
+
+        _flammable.SpawnFireDiamond(ChemFireProto, coordinates, radius, intensity, duration, false, color);
+        _audio.PlayPvs(sound, coordinates);
     }
 
     private (EntityUid, Vector2i) GetTileKey(EntityCoordinates coordinates)

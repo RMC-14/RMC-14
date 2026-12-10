@@ -7,7 +7,6 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Maps;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Popups;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Random;
@@ -26,11 +25,6 @@ public sealed partial class RMCReactionFumesSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
-
-    private static readonly SoundSpecifier BubblesSound = new SoundPathSpecifier("/Audio/Effects/Chemistry/bubbles.ogg");
-    private static readonly SoundSpecifier SmokeSound = new SoundPathSpecifier("/Audio/Effects/smoke.ogg");
-
-    private const float SizeToRadius = 0.3f;
 
     private readonly List<Entity<RMCPendingFumesComponent>> _toRelease = new();
 
@@ -81,12 +75,12 @@ public sealed partial class RMCReactionFumesSystem : EntitySystem
         if (_spreader.RequiresFloorToSpread(ent.Comp.Smoke.Id) && _turf.IsSpace(tileRef))
             return;
 
-        _audio.PlayPvs(BubblesSound, ent);
-        _audio.PlayPvs(SmokeSound, ent);
+        _audio.PlayPvs(ent.Comp.BubblesSound, ent);
+        _audio.PlayPvs(ent.Comp.ReleaseSound, ent);
 
         var smoke = SpawnAttachedTo(ent.Comp.Smoke, coords.SnapToGrid(EntityManager));
         var size = _random.Next(ent.Comp.MinSize, ent.Comp.MaxSize + 1);
-        var spread = Math.Max(0, CountTilesInRange(size * SizeToRadius) - 1);
+        var spread = Math.Max(0, CountTilesInRange(size * ent.Comp.SizeToRadius) - 1);
         _smoke.StartSmoke(smoke, solutionComp.Solution.Clone(), ent.Comp.Duration, spread);
     }
 

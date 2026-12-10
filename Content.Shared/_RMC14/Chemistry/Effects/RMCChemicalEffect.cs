@@ -69,7 +69,7 @@ public abstract partial class RMCChemicalEffect : EntityEffect
 
     public virtual bool IsVolatile => false;
 
-    public virtual void ModifyFireStats(ref RMCFireStatsBuilder stats, float potency)
+    public virtual void ModifyFireStats(ref RMCFireStatsBuilder stats, float level)
     {
     }
 

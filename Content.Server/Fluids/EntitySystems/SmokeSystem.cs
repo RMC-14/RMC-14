@@ -276,7 +276,7 @@ public sealed partial class SmokeSystem : EntitySystem
             return;
 
         // RMC14
-        if (_rmcGasProtection.BlocksChemSmoke(smokeUid, entity))
+        if (HasComp<RMCChemSmokeComponent>(smokeUid) && _rmcGasProtection.IsGasProtected(entity))
             return;
         // RMC14
 
