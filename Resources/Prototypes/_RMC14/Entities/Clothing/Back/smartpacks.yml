@@ -37,7 +37,8 @@
   - type: PointLight
     enabled: false
     radius: 5
-    offset: 0,-0.85
+    # Keep inside the 0.35 radius or shadow-casting lights get culled in walls.
+    offset: 0,-0.25
     rotation: 90
     softness: 5
     autoRot: true
