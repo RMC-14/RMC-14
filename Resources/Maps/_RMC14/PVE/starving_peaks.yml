@@ -3691,34 +3691,34 @@ entities:
     - type: BecomesStation
       id: StarvingPeaks
     - type: RMCWeatherCycle
-        minTimeBetweenEvents: 1200
-        minTimeBetweenChecks: 900
-        minCheckVariance: 600
-        startChance: 0.3
-        weatherEvents:
-        - lightningSound: !type:SoundCollectionSpecifier
-            collection: RMCThunder
-          lightningEffects:
-          - RMCColorSequenceLightningSharpPeak
-          - RMCColorSequenceLightningFlicker
-          fireSmotheringStrength: 1
-          weatherType: RMCHybrisaRainVeryLight
-          screenOverlay: Low
-          duration: 480
-          name: Light Rain
-          displayName: rmc-weather-name-light-rain
-        - lightningSound: !type:SoundCollectionSpecifier
-            collection: RMCThunder
-          lightningEffects:
-          - RMCColorSequenceLightningSharpPeak
-          - RMCColorSequenceLightningFlicker
-          lightningChance: 0.02
-          fireSmotheringStrength: 4
-          weatherType: RMCHybrisaRain
-          screenOverlay: Medium
-          duration: 720
-          name: Heavy Rain
-          displayName: rmc-weather-name-heavy-rain
+      minTimeBetweenEvents: 1200
+      minTimeBetweenChecks: 900
+      minCheckVariance: 600
+      startChance: 0.3
+      weatherEvents:
+      - weatherType: RMCHybrisaRainLight
+        screenOverlay: Low
+        name: Hybrisa Light Rain
+        lightningSound: !type:SoundCollectionSpecifier
+          collection: RMCThunder
+        lightningEffects:
+        - RMCColorSequenceLightningSharpPeak
+        - RMCColorSequenceLightningFlicker
+        lightningChance: 0.04
+        fireSmotheringStrength: 1
+        duration: 900
+        displayName: rmc-weather-name-light-rain
+      - weatherType: RMCHybrisaRainVeryLight
+        screenOverlay: Low
+        name: Hybrisa Very Light Rain
+        lightningSound: !type:SoundCollectionSpecifier
+          collection: RMCThunder
+        lightningEffects:
+        - RMCColorSequenceLightningSharpPeak
+        - RMCColorSequenceLightningFlicker
+        lightningChance: 0.02
+        duration: 900
+        displayName: rmc-weather-name-very-light-rain
     - type: MapLight
     - type: Roof
       data: {}
