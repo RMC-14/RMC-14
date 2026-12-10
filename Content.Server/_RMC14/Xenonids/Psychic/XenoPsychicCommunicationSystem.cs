@@ -283,7 +283,7 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
             message = message[..queen.Comp.CharacterLimit].Trim();
 
         message = NewLineRegex.Replace(message, "\n\n");
-        return _chat.SanitizeMessageReplaceWords(queen, message);
+        return _chat.SanitizeMessage(queen, message);
     }
 
     private void SendPsychicMessage(Entity<XenoPsychicCommunicationComponent> queen, EntityUid target, string message, PsychicMessageKind kind)
