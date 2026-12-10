@@ -37,9 +37,6 @@ public sealed partial class XenoRaffleCandidateComponent : Component
     public bool Bumped;
 
     [DataField, AutoNetworkedField]
-    public int DrawsLost;
-
-    [DataField, AutoNetworkedField]
     public FixedPoint2 RaffleCost;
 
     [DataField, AutoNetworkedField]

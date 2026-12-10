@@ -306,7 +306,12 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
         var wonRaffle = TryComp(xeno, out XenoRaffleCandidateComponent? won) && won.Target.Id == args.Choice.Id;
 
+        var raffleEvolve = won is { Evolving: true } && won.Target.Id == args.Choice.Id;
+
         var newXeno = TransferXeno(xeno, args.Choice);
+        if (raffleEvolve)
+            RemComp<XenoRaffleTicketsComponent>(newXeno);
+
         var ev = new NewXenoEvolvedEvent(xeno, newXeno, true);
         RaiseLocalEvent(newXeno, ref ev, true);
 
@@ -711,7 +716,6 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
                 existing.GraceUntil = null;
                 existing.Skipped = false;
                 existing.Bumped = false;
-                existing.DrawsLost = 0;
             }
         }
 
@@ -767,7 +771,6 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         cand.Leapfrog = leapfrog;
         cand.RaffleCost = leapfrog ? ComputeLeapfrogCost(xeno, old.Target) : FixedPoint2.Zero;
         cand.Bumped = held;
-        cand.DrawsLost = old.DrawsLost;
 
         var progress = old.Leapfrog
             ? old.RaffleProgress - FixedPoint2.Max(FixedPoint2.Zero, old.RaffleCost - cand.RaffleCost)
@@ -966,7 +969,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             drawKeys.Clear();
             foreach (var cand in candidates)
             {
-                drawKeys[cand.Owner] = Math.Pow(_random.NextDouble(), 1.0 / GetRaffleTickets(cand.Comp));
+                drawKeys[cand.Owner] = Math.Pow(_random.NextDouble(), 1.0 / GetRaffleTickets(cand.Owner));
             }
 
             candidates.Sort((a, b) =>
@@ -1011,6 +1014,13 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
                 if (cand.Comp.Evolving || !HasComp<XenoRaffleCandidateComponent>(cand))
                     continue;
 
+                if (cand.Comp.GraceUntil == null &&
+                    assignedTiers.Contains(cand.Comp.Tier) &&
+                    IsRaffleActive(cand.Owner))
+                {
+                    AddDrawLost(cand.Owner);
+                }
+
                 if (cand.Comp.Leapfrog &&
                     cand.Comp.GraceUntil == null &&
                     !cand.Comp.Bumped &&
@@ -1027,15 +1037,6 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
                     cand.Comp.Skipped = false;
                     Dirty(cand);
                 }
-
-                if (cand.Comp.GraceUntil == null &&
-                    assignedTiers.Contains(cand.Comp.Tier) &&
-                    IsRaffleActive(cand.Owner))
-                {
-                    cand.Comp.DrawsLost++;
-                    Dirty(cand);
-                    changed = true;
-                }
             }
 
             if (changed)
@@ -1049,9 +1050,41 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         }
     }
 
-    private static int GetRaffleTickets(XenoRaffleCandidateComponent cand)
+    private int GetRaffleTickets(EntityUid xeno)
     {
-        return 1 + Math.Max(0, cand.DrawsLost);
+        if (!TryComp(xeno, out XenoRaffleTicketsComponent? tickets) ||
+            !_mind.TryGetMind(xeno, out var mindId, out _) ||
+            tickets.Mind != mindId)
+        {
+            return 1;
+        }
+
+        return 1 + Math.Max(0, tickets.DrawsLost);
+    }
+
+    private void AddDrawLost(EntityUid xeno)
+    {
+        if (!_mind.TryGetMind(xeno, out var mindId, out _))
+            return;
+
+        var tickets = EnsureComp<XenoRaffleTicketsComponent>(xeno);
+        if (tickets.Mind != mindId)
+        {
+            tickets.Mind = mindId;
+            tickets.DrawsLost = 0;
+        }
+
+        tickets.DrawsLost++;
+    }
+
+    private void CarryRaffleTickets(EntityUid oldXeno, EntityUid newXeno)
+    {
+        if (!TryComp(oldXeno, out XenoRaffleTicketsComponent? old))
+            return;
+
+        var tickets = EnsureComp<XenoRaffleTicketsComponent>(newXeno);
+        tickets.Mind = old.Mind;
+        tickets.DrawsLost = old.DrawsLost;
     }
 
     private static int GetRafflePriority(XenoRaffleCandidateComponent cand)
@@ -1566,6 +1599,8 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
             LeaveRaffle(xeno);
         }
+
+        CarryRaffleTickets(xeno, newXeno);
 
         foreach (var held in _hands.EnumerateHeld(xeno))
         {
