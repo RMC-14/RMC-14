@@ -316,7 +316,7 @@
   plantRsi: _RMC14/Objects/Kitchen/Plants/grass.rsi
   packetPrototype: RMCGrassSeeds
   productPrototypes:
-  - FoodGrass
+  - RMCFoodGrass
   lifespan: 60
   maturation: 6
   production: 6
@@ -643,9 +643,9 @@
   noun: seeds-noun-seeds
   displayName: seeds-sunflower-display-name
   plantRsi: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
-  packetPrototype: SunflowerSeeds
+  packetPrototype: RMCSunflowerSeeds
   productPrototypes:
-  - FoodSunflower
+  - RMCFoodSunflower
   lifespan: 25
   maturation: 6
   production: 7
@@ -744,7 +744,7 @@
   noun: seeds-noun-seeds
   displayName: seeds-whitebeet-display-name
   plantRsi: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
-  packetPrototype: WhiteBeetSeeds
+  packetPrototype: RMCWhiteBeetSeeds
   productPrototypes:
   - RMCFoodWhiteBeet
   lifespan: 60

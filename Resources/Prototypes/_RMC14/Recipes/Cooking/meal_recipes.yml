@@ -72,7 +72,7 @@
     Water: 10
   solids:
     FoodBowlBig: 1
-    FoodWhiteBeet: 1
+    RMCFoodWhiteBeet: 1
     FoodCabbage: 1
 
 - type: microwaveMealRecipe
@@ -83,7 +83,7 @@
   group: Pie
   solids:
     FoodDoughPie: 1
-    FoodMushroomPlump: 3
+    RMCFoodMushroomPlump: 3
     FoodPlateTin: 1
 
 - type: microwaveMealRecipe

@@ -485,7 +485,7 @@
   - type: Item
     heldPrefix: produce
   - type: Produce
-    seedId: grass
+    seedId: rmcgrass
   - type: Tag
     tags:
     - Vegetable
@@ -853,7 +853,7 @@
 
 - type: entity
   description: Sickly sweet.
-  id: RMCSugarcane
+  id: RMCFoodSugarcane
   name: sugarcane
   parent: RMCFoodProduceBase
   components:
@@ -887,7 +887,7 @@
   - type: Item
     heldPrefix: produce
   - type: Produce
-    seedId: sunflower
+    seedId: rmcsunflower
   - type: Tag
     tags:
     - Vegetable
