@@ -27,7 +27,7 @@ rmc-splint-examine = [color=#d10a0a]{CAPITALIZE(SUBJECT($target))} {CONJUGATE-HA
     [true] nanosplint
    *[false] splint
 } on {POSS-ADJ($target)} {$limb}![/color]
-rmc-splint-examine-self = [color=#d10a0a]You have a {$nano ->
+rmc-splint-examine-self = [color=green]You have a {$nano ->
     [true] nanosplint
    *[false] splint
 } on your {$limb}![/color]
