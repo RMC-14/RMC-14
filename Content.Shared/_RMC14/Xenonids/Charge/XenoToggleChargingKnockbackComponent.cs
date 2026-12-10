@@ -14,5 +14,5 @@ public sealed partial class XenoToggleChargingKnockbackComponent : Component
     public SoundSpecifier Sound = new SoundCollectionSpecifier("Punch");
 
     [DataField, AutoNetworkedField]
-    public int StageLoss = 1;
+    public int StageLoss = -1;
 }
