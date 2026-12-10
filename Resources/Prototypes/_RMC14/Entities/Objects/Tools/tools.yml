@@ -359,20 +359,20 @@
     useSound: /Audio/Items/jaws_pry.ogg
   - type: Prying
     speedModifier: 100000
+  - type: ToolTileCompatible
+    delay: 0
   - type: MultipleTool
     statusShowBehavior: true
     entries:
-    - behavior: Prying
+    - behavior: [Prying]
       sprite:
         sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
         state: icon
       useSound: /Audio/Items/jaws_pry.ogg
-    - behavior: Anchoring
+    - behavior: [Anchoring]
       sprite:
         sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
         state: icon-wrench
-  - type: ToolTileCompatible
-    delay: 0
   - type: MeleeWeapon
     wideAnimationRotation: -135
     attackRate: 0.8
