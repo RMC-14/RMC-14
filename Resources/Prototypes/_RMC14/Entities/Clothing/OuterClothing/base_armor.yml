@@ -402,7 +402,7 @@
   - type: PointLight
     enabled: false
     radius: 5
-    # Keep the light inside the 0.35 player radius or shadow-casting lights get culled in walls.
+    # Keep inside the 0.35 radius or shadow-casting lights get culled in walls.
     offset: 0,-0.25
     rotation: 90
     softness: 5
