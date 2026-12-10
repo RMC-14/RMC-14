@@ -202,6 +202,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
 
         var deathJoinTime = ghost.TimeOfDeathInSim.TotalSeconds + _config.GetCVar(RMCCVars.RMCLarvaQueueWaitSeconds);
         var delayJoinTime = _gameTicker.RoundStartTimeSpan.TotalSeconds + _config.GetCVar(RMCCVars.RMCLarvaQueueRoundstartDelaySeconds);
+        delayJoinTime += _gameTicker.RoundDuration().TotalSeconds / 1_000_000; // tiny value so players who queue earlier get a better spot
         var deathCausedDelay = deathJoinTime > delayJoinTime;
         var joinTime = double.Max(deathJoinTime, delayJoinTime);
 
@@ -704,14 +705,16 @@ public sealed partial class LarvaQueueSystem : EntitySystem
             if (!TryComp(hive, out HiveComponent? hiveComp))
                 continue;
 
-            var toPromote = new List<NetUserId>();
+            var toPromote = new List<(NetUserId UserId, double JoinTime)>();
             foreach (var (userId, userTime) in hivePreQueue)
             {
                 if (userTime <= time.TotalSeconds)
-                    toPromote.Add(userId);
+                    toPromote.Add((userId, userTime));
             }
+            // sort by jointime for maximum fairness
+            toPromote.Sort((a, b) => a.JoinTime.CompareTo(b.JoinTime));
 
-            foreach (var userId in toPromote)
+            foreach (var (userId, _) in toPromote)
             {
                 hivePreQueue.Remove(userId);
                 Queue.GetOrNew(hive).AddLast(userId);
