@@ -23,13 +23,13 @@ public sealed partial class Oxidizing : RMCChemicalEffect
 
     public override bool IsFireSupplement => true;
 
-    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float potency)
+    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float level)
     {
-        stats.Intensity += 7f * potency;
-        stats.Duration += -4f * potency;
-        stats.IntensityMod += 0.2f * potency;
-        stats.DurationMod += -0.1f * potency;
-        stats.RadiusMod += -0.01f * potency;
+        stats.Intensity += 7f * level;
+        stats.Duration += -4f * level;
+        stats.IntensityMod += 0.2f * level;
+        stats.DurationMod += -0.1f * level;
+        stats.RadiusMod += -0.01f * level;
         stats.HasFireProperty = true;
     }
 

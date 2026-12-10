@@ -13,9 +13,9 @@ public sealed partial class Radius : RMCChemicalEffect
 
     public override bool IsFireSupplement => true;
 
-    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float potency)
+    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float level)
     {
-        stats.Radius += potency;
-        stats.RadiusMod += 0.1f * potency;
+        stats.Radius += level;
+        stats.RadiusMod += 0.1f * level;
     }
 }

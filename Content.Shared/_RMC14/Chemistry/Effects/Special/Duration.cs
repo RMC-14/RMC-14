@@ -13,9 +13,9 @@ public sealed partial class Duration : RMCChemicalEffect
 
     public override bool IsFireSupplement => true;
 
-    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float potency)
+    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float level)
     {
-        stats.Duration += potency;
-        stats.DurationMod += 0.1f * potency;
+        stats.Duration += level;
+        stats.DurationMod += 0.1f * level;
     }
 }

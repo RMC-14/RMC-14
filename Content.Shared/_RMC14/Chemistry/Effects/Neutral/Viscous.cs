@@ -11,9 +11,9 @@ public sealed partial class Viscous : RMCChemicalEffect
         return "Thick and gooey due to high surface tension. Decreases the spread radius of a chemical fire.";
     }
 
-    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float potency)
+    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float level)
     {
-        stats.RadiusMod += -0.025f * potency;
+        stats.RadiusMod += -0.025f * level;
     }
 
     public override bool IsFireSupplement => true;

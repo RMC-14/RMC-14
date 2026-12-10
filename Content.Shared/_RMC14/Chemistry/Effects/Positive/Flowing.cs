@@ -13,12 +13,12 @@ public sealed partial class Flowing : RMCChemicalEffect
 
     public override bool IsFireSupplement => true;
 
-    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float potency)
+    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float level)
     {
-        stats.Radius += 2f * potency;
-        stats.IntensityMod += -0.05f * potency;
-        stats.DurationMod += -0.05f * potency;
-        stats.RadiusMod += 0.05f * potency;
+        stats.Radius += 2f * level;
+        stats.IntensityMod += -0.05f * level;
+        stats.DurationMod += -0.05f * level;
+        stats.RadiusMod += 0.05f * level;
         stats.HasFireProperty = true;
     }
 }

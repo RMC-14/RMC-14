@@ -13,9 +13,9 @@ public sealed partial class Intensity : RMCChemicalEffect
 
     public override bool IsFireSupplement => true;
 
-    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float potency)
+    public override void ModifyFireStats(ref RMCFireStatsBuilder stats, float level)
     {
-        stats.Intensity += potency;
-        stats.IntensityMod += 0.1f * potency;
+        stats.Intensity += level;
+        stats.IntensityMod += 0.1f * level;
     }
 }
