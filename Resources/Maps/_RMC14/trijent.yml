@@ -4,7 +4,7 @@ meta:
   engineVersion: 297.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/08/2026 22:27:12
+  time: 12/10/2026 19:20:45
   entityCount: 39126
 maps:
 - 1
@@ -69700,7 +69700,7 @@ entities:
         DoorStatus: True
     - type: Door
       state: Opening
-      secondsUntilStateChange: -71945.234
+      secondsUntilStateChange: -72084.945
 - proto: CMAnestheticTank
   entities:
   - uid: 371
@@ -186248,7 +186248,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 196.5,-183.5
-- proto: RMCSpawnerCorpseConstable
+- proto: RMCSpawnerCorpseTrijentConstable
   entities:
   - uid: 18933
     components:
@@ -186270,6 +186270,16 @@ entities:
     - type: Transform
       parent: 1
       pos: 32.5,-135.5
+  - uid: 19304
+    components:
+    - type: Transform
+      parent: 1
+      pos: 198.5,-222.5
+  - uid: 19305
+    components:
+    - type: Transform
+      parent: 1
+      pos: 95.5,-84.5
   - uid: 19727
     components:
     - type: Transform
@@ -186425,18 +186435,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 206.5,-28.5
-- proto: RMCSpawnerCorpseSecurity
-  entities:
-  - uid: 19304
-    components:
-    - type: Transform
-      parent: 1
-      pos: 198.5,-222.5
-  - uid: 19305
-    components:
-    - type: Transform
-      parent: 1
-      pos: 95.5,-84.5
 - proto: RMCSpawnerCorpseWeYaGoon
   entities:
   - uid: 19306

@@ -779,7 +779,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 7.5,9.5
-- proto: RMCSpawnerCorpseConstable
+- proto: RMCSpawnerCorpseTrijentConstable
   entities:
   - uid: 91
     components:

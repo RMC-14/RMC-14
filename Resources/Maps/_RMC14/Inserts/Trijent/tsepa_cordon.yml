@@ -667,7 +667,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 9.5,2.5
-- proto: RMCSpawnerCorpseConstable
+- proto: RMCSpawnerCorpseTrijentConstable
   entities:
   - uid: 45
     components:
