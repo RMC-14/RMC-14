@@ -770,7 +770,7 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
             if (property == null)
                 continue;
 
-            result.Add((property, (int) effect.Potency));
+            result.Add((property, (int) effect.Level));
         }
 
         return result;
