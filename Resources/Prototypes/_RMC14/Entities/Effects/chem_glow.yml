@@ -4,10 +4,8 @@
   components:
   - type: PointLight
     enabled: true
-    radius: 2
-    energy: 5
-    color: "#7FE787"
-  - type: LightFade
-    duration: 2
+    radius: 1.4
+    energy: 1
+    color: "#f88818"
   - type: TimedDespawn
-    lifetime: 2
+    lifetime: 6
