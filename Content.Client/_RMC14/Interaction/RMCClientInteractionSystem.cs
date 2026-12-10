@@ -2,6 +2,7 @@ using Content.Client._RMC14.Movement;
 using Content.Client.Actions;
 using Content.Client.ContextMenu.UI;
 using Content.Client.Gameplay;
+using Content.Client.Weapons.Melee;
 using Content.Shared._RMC14.Interaction;
 using Content.Shared.GameTicking;
 using Content.Shared.Input;
@@ -54,7 +55,7 @@ public sealed partial class RMCClientInteractionSystem : EntitySystem
             .Register<RMCClientInteractionSystem>();
 
         UpdatesOutsidePrediction = true;
-        UpdatesBefore.Add(typeof(SharedPhysicsSystem));
+        UpdatesBefore.AddRange([typeof(SharedPhysicsSystem), typeof(MeleeWeaponSystem)]);
         UpdatesAfter.Add(typeof(ActionsSystem));
     }
 
