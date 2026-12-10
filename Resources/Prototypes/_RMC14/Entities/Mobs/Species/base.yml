@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   save: false
   parent: BaseMobSpecies
   id: RMCBaseMobSpeciesOrganic
@@ -361,6 +361,7 @@
     stageMultipliers:
       8: 8
   - type: XenoToggleChargingKnockback
+    stageLoss: 0
   - type: XenoToggleChargingParalyze
   - type: ParatoxinVisuals
   - type: RMCMobStateDrawDepth
