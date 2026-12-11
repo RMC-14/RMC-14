@@ -55,5 +55,6 @@
   - type: Dna
   - type: InjectableSolution
   - type: IVDripTarget
+  - type: HiddenAppearance
   - type: RMCSuicide
     damage: { }
