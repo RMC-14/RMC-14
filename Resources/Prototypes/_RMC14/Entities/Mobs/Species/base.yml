@@ -259,6 +259,9 @@
   - type: StunShakeable
   - type: StunShakeableUser
   - type: MindCheck
+  - type: Appearance
+    appearanceDataInit:
+      enum.UserAcidedVisuals.Acided: !type:String None
   - type: GenericVisualizer
     visuals:
       enum.CreamPiedVisuals.Creamed:
