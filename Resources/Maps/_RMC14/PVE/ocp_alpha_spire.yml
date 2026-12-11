@@ -75226,7 +75226,7 @@ entities:
     - type: Transform
       pos: 4.5,381.5
       parent: 1
-- proto: CMMagazineSMGMP5
+- proto: RMCMagazineSMGPCAC5
   entities:
   - uid: 33191
     components:
@@ -321861,7 +321861,7 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: RMCWeaponSMGMP5Alt
+- proto: RMCWeaponSMGPCAC5A5
   entities:
   - uid: 33196
     components:
