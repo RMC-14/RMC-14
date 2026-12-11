@@ -34,12 +34,11 @@
       prefix: cm-job-prefix-correspondent # TODO RMC14 combat correspondent is CC
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
         state: correspondent
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_civillian
-  hasIcon: false
 
 - type: job
   parent: RMCJobRibbonBase
@@ -55,7 +54,7 @@
   ranks:
     RMCRankCorporal: []
   startingGear: CMGearCombatCorrespondent
-  icon: "RMCJobIconCorrespondent"
+  icon: "RMCJobIconCombatCorrespondent"
   joinNotifyCrew: false
   supervisors: rmc-job-supervisors-commander
   accessGroups:
@@ -75,12 +74,11 @@
       prefix: cm-job-prefix-combat-correspondent
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
         state: correspondent
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: background
-  hasIcon: false
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+        state: background_shipside
 
 - type: startingGear
   id: CMGearCorrespondent
@@ -90,7 +88,6 @@
     shoes: RMCShoesLaceup
     id: CMIDCardCorrespondent
     ears: CMHeadsetReporter
-    back: CMSatchel
     #    belt: CMCamera TODO RMC14
     pocket1: RMCPouchGeneralLarge
     pocket2: RMCCorrespondentMicrophone
@@ -104,7 +101,6 @@
     id: CMDogtagCombatCorrespondent
     ears: CMHeadsetReporter
     belt: RMCM1984BeltFilled
-    back: CMSatchelMarine
     pocket1: RMCPouchGeneralMedium
     pocket2: RMCPouchGeneralMedium
 

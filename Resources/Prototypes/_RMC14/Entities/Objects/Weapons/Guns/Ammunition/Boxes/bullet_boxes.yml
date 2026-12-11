@@ -80,9 +80,9 @@
 
 - type: entity
   parent: RMCBoxBulletsBase
-  id: RMCBoxBulletsRifleType71
+  id: RMCBoxBulletsRifleKP71
   name: rifle ammunition box (5.45x39mm)
-  description: A 5.45x39mm ammunition box. Used to refill Type 71 magazines. It comes with a leather strap allowing to wear it on the back.
+  description: A 5.45x39mm ammunition box. Used to refill KP-71 magazines. It comes with a leather strap allowing to wear it on the back.
   components:
   - type: Sprite
     layers:
@@ -98,15 +98,15 @@
       map: [ "enum.BulletBoxLayers2.Fill" ]
       color: "#ffc000"
   - type: BulletBox
-    bulletType: RMCBoxBulletsRifleType71
+    bulletType: RMCBoxBulletsRifleKP71
 
 - type: entity
-  parent: RMCBoxBulletsRifleType71
-  id: RMCBoxBulletsRifleType71HalfEmpty
+  parent: RMCBoxBulletsRifleKP71
+  id: RMCBoxBulletsRifleKP71HalfEmpty
   suffix: Half Empty
   components:
   - type: BulletBox
-    bulletType: RMCBoxBulletsRifleType71
+    bulletType: RMCBoxBulletsRifleKP71
     amount: 300
 
 - type: entity
