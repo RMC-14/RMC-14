@@ -95,6 +95,8 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
         var control = new XenoChoiceControl();
 
         var name = $"{target.Name} ({GetCandidateCount(state, targetId)})";
+        if (GetPrioritySlots(targetId) is > 0 and var priority)
+            name = $"{name} · {priority} priority";
 
         EntMan.TryGetComponent(Owner, out XenoRaffleCandidateComponent? candidate);
         if (queued &&
@@ -322,6 +324,18 @@ public sealed partial class XenoEvolutionBui : BoundUserInterface
             return 0;
 
         return state.RaffleCandidates.GetValueOrDefault(targetId.Id);
+    }
+
+    private int GetPrioritySlots(EntProtoId caste)
+    {
+        if (!EntMan.TryGetComponent(Owner, out HiveMemberComponent? member) ||
+            member.Hive is not { } hive ||
+            !EntMan.TryGetComponent(hive, out XenoHiveRaffleComponent? raffle))
+        {
+            return 0;
+        }
+
+        return raffle.PrioritySlots.GetValueOrDefault(caste);
     }
 
     private bool HiveHasLivingQueen()

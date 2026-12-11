@@ -1,0 +1,11 @@
+<cc:XenoPrioritySlotRow
+    xmlns="https://spacestation14.io"
+    xmlns:cc="clr-namespace:Content.Client._RMC14.Xenonids.Evolution"
+    Orientation="Horizontal"
+    SeparationOverride="6">
+    <TextureRect Name="Icon" Access="Public" Stretch="KeepAspectCentered" SetSize="32 32" />
+    <Label Name="NameLabel" Access="Public" HorizontalExpand="True" VerticalAlignment="Center" />
+    <Button Name="MinusButton" Access="Public" Text="-" MinWidth="32" StyleClasses="OpenRight" />
+    <Label Name="CountLabel" Access="Public" MinWidth="28" Align="Center" VerticalAlignment="Center" />
+    <Button Name="PlusButton" Access="Public" Text="+" MinWidth="32" StyleClasses="OpenLeft" />
+</cc:XenoPrioritySlotRow>

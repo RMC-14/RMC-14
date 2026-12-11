@@ -220,6 +220,8 @@
         requireInputValidation: false
       enum.DialogUiKey.Key:
         type: DialogBui
+      enum.XenoPrioritySlotsUIKey.Key:
+        type: XenoPrioritySlotsBui
   - type: TypingIndicator
     proto: alien
   - type: MovedByPressure

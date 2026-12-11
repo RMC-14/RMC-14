@@ -3,7 +3,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Xenonids.Evolution;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 [Access(typeof(XenoEvolutionSystem))]
 public sealed partial class XenoHiveRaffleComponent : Component
 {
@@ -22,6 +22,18 @@ public sealed partial class XenoHiveRaffleComponent : Component
     {
         [3] = new() { "CMXenoRavager", "CMXenoPraetorian", "RMCXenoCrusher", "RMCXenoBoiler", "RMCXenoDespoiler" },
     };
+
+    [DataField]
+    public int PrioritySlotTier = 3;
+
+    [DataField]
+    public float PrioritySlotFraction = 0.4f;
+
+    [DataField, AutoNetworkedField]
+    public Dictionary<EntProtoId, int> PrioritySlots = new();
+
+    [DataField, AutoNetworkedField]
+    public int PrioritySlotCap;
 
     [ViewVariables]
     public Dictionary<int, XenoRaffleTierInfo> LastSentTiers = new();
