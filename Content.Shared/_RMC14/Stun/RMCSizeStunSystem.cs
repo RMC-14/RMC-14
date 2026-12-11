@@ -30,30 +30,30 @@ using System.Numerics;
 
 namespace Content.Shared._RMC14.Stun;
 
-public sealed class RMCSizeStunSystem : EntitySystem
+public sealed partial class RMCSizeStunSystem : EntitySystem
 {
     private const double DazedMultiplierSmallXeno = 0.7;
     private const double DazedMultiplierBigXeno = 1.2;
     private static readonly ProtoId<StatusEffectPrototype> KnockedOut = "Unconscious";
 
-    [Dependency] private readonly RMCDazedSystem _dazed = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly EntityWhitelistSystem _entityWhitelist = default!;
-    [Dependency] private readonly SharedFlashSystem _flash = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
-    [Dependency] private readonly RMCSlowSystem _slow = default!;
-    [Dependency] private readonly RMCStaminaSystem _stamina = default!;
-    [Dependency] private readonly StandingStateSystem _stand = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly ThrowingSystem _throwing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly StatusEffectsSystem _status = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private RMCDazedSystem _dazed = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
+    [Dependency] private SharedFlashSystem _flash = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private RMCSlowSystem _slow = default!;
+    [Dependency] private RMCStaminaSystem _stamina = default!;
+    [Dependency] private StandingStateSystem _stand = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private ThrowingSystem _throwing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly HashSet<Entity<MarineComponent>> _marines = new();
 
@@ -68,9 +68,10 @@ public sealed class RMCSizeStunSystem : EntitySystem
         SubscribeLocalEvent<RMCStunOnTriggerComponent, RMCTriggerEvent>(OnStunOnTrigger);
 
         SubscribeLocalEvent<RMCUnconsciousComponent, ComponentStartup>(OnUnconsciousStart);
-        SubscribeLocalEvent<RMCUnconsciousComponent, ComponentShutdown>(OnUnconsciousEnd);
+        SubscribeLocalEvent<RMCUnconsciousComponent, ComponentRemove>(OnUnconsciousEnd);
         SubscribeLocalEvent<RMCUnconsciousComponent, StatusEffectEndedEvent>(OnUnconsciousUpdate);
         SubscribeLocalEvent<RMCUnconsciousComponent, PointAttemptEvent>(OnUnconsciousPointAttempt);
+        SubscribeLocalEvent<RMCUnconsciousComponent, StandAttemptEvent>(OnUnconsciousStandAttempt);
 
         SubscribeLocalEvent<RMCKnockOutOnCollideComponent, ProjectileHitEvent>(OnKnockOutCollideProjectileHit);
         SubscribeLocalEvent<RMCKnockOutOnCollideComponent, ThrowDoHitEvent>(OnKnockOutCollideThrowHit);
@@ -333,7 +334,7 @@ public sealed class RMCSizeStunSystem : EntitySystem
         EnsureComp<DeafComponent>(ent);
     }
 
-    private void OnUnconsciousEnd(Entity<RMCUnconsciousComponent> ent, ref ComponentShutdown args)
+    private void OnUnconsciousEnd(Entity<RMCUnconsciousComponent> ent, ref ComponentRemove args)
     {
         var time = _timing.CurTime;
         if (!_status.TryGetTime(ent, "Stun", out var statusTime) || statusTime.Value.Item2 < time)
@@ -367,6 +368,12 @@ public sealed class RMCSizeStunSystem : EntitySystem
             return;
 
         args.Cancel();
+    }
+
+    private void OnUnconsciousStandAttempt(Entity<RMCUnconsciousComponent> ent, ref StandAttemptEvent args)
+    {
+        if (ent.Comp.Running)
+            args.Cancel();
     }
 
     private void OnKnockOutCollideProjectileHit(Entity<RMCKnockOutOnCollideComponent> ent, ref ProjectileHitEvent args)

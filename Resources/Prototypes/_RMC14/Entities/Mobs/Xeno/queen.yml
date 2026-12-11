@@ -11,6 +11,7 @@
   description: A huge, looming alien creature. The biggest and the baddest.
   components:
   - type: CanBuildThickFromConstructNode
+  - type: XenoVehicleSideAnchor
   - type: GuideHelp
     guides:
     - RMCGuideRoleQueen
@@ -234,15 +235,14 @@
   - type: RMCXenoDamageVisuals
     prefix: queen
   - type: TacticalMapUser
-    xenos: true
     canDraw: true
     liveUpdate: true
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
       state: xenoqueen
     background:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/other.rsi
       state: xeno_ruler
   - type: AcidTrap
   - type: TacticalMapLiveUpdateOnOvi

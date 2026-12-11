@@ -63,6 +63,8 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorChancesCivilian
+  - type: EquipEntityPreset
+    preset: RMCGearSurvivorPresetChancesCivilian
 
 - type: entity
   id: RMCGearSurvivorPresetChancesCivilian

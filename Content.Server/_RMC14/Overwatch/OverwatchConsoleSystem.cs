@@ -1,28 +1,22 @@
-﻿using System.Linq;
 using System.Numerics;
-﻿using Content.Server.Chat.Systems;
+using Content.Server.Chat.Systems;
 using Content.Shared._RMC14.Communications;
 using Content.Shared._RMC14.Overwatch;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids.Watch;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
-using Robust.Server.GameStates;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
 
 namespace Content.Server._RMC14.Overwatch;
 
-public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
+public sealed partial class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
 {
-    [Dependency] private readonly CommunicationsTowerSystem _communicationsTower = default!;
-    [Dependency] private readonly SharedEyeSystem _eye = default!;
-    [Dependency] private readonly ViewSubscriberSystem _viewSubscriber = default!;
-    [Dependency] private readonly PvsOverrideSystem _pvsOverride = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-
-    private readonly float _cameraRadius = OverwatchWatchingComponent.CameraRadius;
+    [Dependency] private CommunicationsTowerSystem _communicationsTower = default!;
+    [Dependency] private SharedEyeSystem _eye = default!;
+    [Dependency] private ViewSubscriberSystem _viewSubscriber = default!;
 
     public override void Initialize()
     {
@@ -32,8 +26,10 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
 
         SubscribeLocalEvent<OverwatchCameraComponent, ComponentRemove>(OnWatchedRemove);
         SubscribeLocalEvent<OverwatchCameraComponent, EntityTerminatingEvent>(OnWatchedRemove);
+        SubscribeLocalEvent<OverwatchCameraComponent, RMCOverwatchTripodSquadChangedEvent>(OnWatchedSquadChanged);
         SubscribeLocalEvent<OverwatchWatchingComponent, ComponentRemove>(OnWatchingRemove);
         SubscribeLocalEvent<OverwatchWatchingComponent, EntityTerminatingEvent>(OnWatchingRemove);
+        SubscribeLocalEvent<OverwatchWatchingComponent, PlayerDetachedEvent>(OnPlayerDetached);
     }
 
     private void OnExpandRecipients(ExpandICChatRecipientsEvent ev)
@@ -75,7 +71,21 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
 
     private void OnWatchedRemove<T>(Entity<OverwatchCameraComponent> ent, ref T args)
     {
-        foreach (var watching in ent.Comp.Watching)
+        RemoveWatchers(ent);
+    }
+
+    private void OnWatchedSquadChanged(
+        Entity<OverwatchCameraComponent> ent,
+        ref RMCOverwatchTripodSquadChangedEvent args)
+    {
+        RemoveWatchers(ent);
+        ent.Comp.Watching.Clear();
+        Dirty(ent);
+    }
+
+    private void RemoveWatchers(Entity<OverwatchCameraComponent> ent)
+    {
+        foreach (var watching in new List<EntityUid>(ent.Comp.Watching))
         {
             if (TerminatingOrDeleted(watching))
                 continue;
@@ -86,199 +96,88 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
 
     private void OnWatchingRemove<T>(Entity<OverwatchWatchingComponent> ent, ref T args)
     {
+        RemoveWatcher(ent, removeComponent: false);
+    }
+
+    private void OnPlayerDetached(Entity<OverwatchWatchingComponent> ent, ref PlayerDetachedEvent args)
+    {
         RemoveWatcher(ent);
     }
 
     protected override void Watch(Entity<ActorComponent?, EyeComponent?> watcher, Entity<OverwatchCameraComponent?> toWatch)
     {
-        base.Watch(watcher, toWatch);
-
-        if (!Resolve(toWatch, ref toWatch.Comp, false))
-            return;
-
-        if (watcher.Owner == toWatch.Owner)
-            return;
-
-        if (!Resolve(watcher, ref watcher.Comp1, ref watcher.Comp2) ||
-            !Resolve(toWatch, ref toWatch.Comp))
+        if (watcher.Owner == toWatch.Owner ||
+            !Resolve(watcher, ref watcher.Comp1, ref watcher.Comp2) ||
+            !Resolve(toWatch, ref toWatch.Comp, false) ||
+            TerminatingOrDeleted(toWatch))
         {
             return;
         }
 
+        var session = watcher.Comp1.PlayerSession;
+        RemoveWatcher(watcher, removeComponent: false);
         _eye.SetTarget(watcher, toWatch, watcher);
-        _viewSubscriber.AddViewSubscriber(toWatch, watcher.Comp1.PlayerSession);
 
-        var watchSession = watcher.Comp1.PlayerSession;
-        var isCameraOverridden = false;
-        if (watchSession != null && watchSession.AttachedEntity is not null)
-        {
-            try
-            {
-                _pvsOverride.AddSessionOverride(toWatch.Owner, watchSession);
-                isCameraOverridden = true;
-            }
-            catch
-            {
-            }
-        }
+        var watching = EnsureComp<OverwatchWatchingComponent>(watcher);
+        watching.Watching = toWatch;
+        watching.WatchingSession = session;
 
-        RemoveWatcher(watcher);
-        var watchingComp = EnsureComp<OverwatchWatchingComponent>(watcher);
-        watchingComp.Watching = toWatch;
-        watchingComp.IsOverridden = isCameraOverridden;
+        var viewer = SpawnAttachedTo(null, new EntityCoordinates(toWatch, Vector2.Zero));
+        var viewerEye = EnsureComp<EyeComponent>(viewer);
+        _eye.SetPvsScale((viewer, viewerEye), OverwatchWatchingComponent.ZoomAmount);
+        _eye.SetOffset(viewer, watcher.Comp2.Offset, viewerEye);
+        _viewSubscriber.AddViewSubscriber(viewer, session);
+        watching.Viewer = viewer;
 
-        var overridden = new List<EntityUid>();
-
-        try
-        {
-            var mapCoords = _transform.GetMapCoordinates(toWatch.Owner);
-            var nearby = _lookup.GetEntitiesInRange(mapCoords, _cameraRadius);
-            foreach (var ent in nearby)
-            {
-                if (ent == watcher.Owner)
-                    continue;
-
-                try
-                {
-                    if (watchSession != null)
-                    {
-                        _pvsOverride.AddSessionOverride(ent, watchSession);
-                        overridden.Add(ent);
-                    }
-                }
-                catch
-                {
-                }
-            }
-        }
-        catch
-        {
-        }
-
-        watchingComp.OverriddenEntities = overridden.Count > 0 ? overridden : null;
         toWatch.Comp.Watching.Add(watcher);
+        Dirty(toWatch.Owner, toWatch.Comp);
+        Dirty(watcher.Owner, watching);
+    }
+
+    protected override void SetViewerOffset(EntityUid watcher, Vector2 offset)
+    {
+        if (TryComp(watcher, out OverwatchWatchingComponent? watching) && watching.Viewer is { } viewer)
+            _eye.SetOffset(viewer, offset);
     }
 
     protected override void Unwatch(Entity<EyeComponent?> watcher, ICommonSession player)
     {
-        if (!Resolve(watcher, ref watcher.Comp))
-            return;
-
-        var oldTarget = watcher.Comp.Target;
-
         base.Unwatch(watcher, player);
-
-        if (oldTarget != null && oldTarget != watcher.Owner)
-        {
-            _viewSubscriber.RemoveViewSubscriber(oldTarget.Value, player);
-            if (TryComp(watcher, out OverwatchWatchingComponent? watchingComp) && watchingComp.IsOverridden)
-            {
-                try
-                {
-                    _pvsOverride.RemoveSessionOverride(oldTarget.Value, player);
-                }
-                catch
-                {
-                }
-            }
-        }
-
         RemoveWatcher(watcher);
     }
 
-    private void RemoveWatcher(EntityUid toRemove)
+    private void RemoveWatcher(EntityUid actor, bool removeComponent = true)
     {
-        if (!TryComp(toRemove, out OverwatchWatchingComponent? watching))
-            return;
-
-        if (TryComp(watching.Watching, out OverwatchCameraComponent? watched))
-            watched.Watching.Remove(toRemove);
-
-        // Removes any entities that were overridden to load for the watcher
-        if (TryComp(toRemove, out ActorComponent? actor) && watched != null)
+        if (!TryComp(actor, out OverwatchWatchingComponent? watching) ||
+            watching.Watching is not { } target)
         {
-            var session = actor?.PlayerSession;
-            if (session != null)
-            {
-                try
-                {
-                    if (watching.IsOverridden)
-                        _pvsOverride.RemoveSessionOverride(watched.Owner, session);
-                }
-                catch
-                {
-                }
-
-                if (watching.OverriddenEntities != null)
-                {
-                    foreach (var ent in watching.OverriddenEntities)
-                    {
-                        try
-                        {
-                            _pvsOverride.RemoveSessionOverride(ent, session);
-                        }
-                        catch
-                        {
-                        }
-                    }
-                }
-            }
+            return;
         }
 
         watching.Watching = null;
-        RemCompDeferred<OverwatchWatchingComponent>(toRemove);
-    }
+        if (TryComp(target, out OverwatchCameraComponent? camera) && camera.Watching.Remove(actor))
+            Dirty(target, camera);
 
-    protected override void OnCameraAdjustOffsetEvent(OverwatchCameraAdjustOffsetEvent args)
-    {
-        base.OnCameraAdjustOffsetEvent(args);
-
-        if (!TryGetEntity(args.Actor, out var watcherEntity) ||
-            !TryComp(watcherEntity, out OverwatchWatchingComponent? watcherComp) ||
-            watcherComp.Watching == null)
-            return;
-
-        var watched = watcherComp.Watching.Value;
-        if (!TryComp(watched, out OverwatchCameraComponent? camComp))
-            return;
-
-        foreach (var watcher in camComp.Watching.ToArray())
+        if (TryComp(actor, out EyeComponent? eye) && eye.Target == target)
         {
-            if (TerminatingOrDeleted(watcher) ||
-                !TryComp(watcher, out OverwatchWatchingComponent? watchingComp) ||
-                !TryComp(watcher, out ActorComponent? actor))
-                continue;
-
-            var session = actor.PlayerSession;
-
-            var overridden = new List<EntityUid>();
-            try
-            {
-                var mapCoords = _transform.GetMapCoordinates(watched);
-                var nearby = _lookup.GetEntitiesInRange(mapCoords, _cameraRadius);
-                foreach (var ent in nearby)
-                {
-                    if (ent == watcher)
-                        continue;
-
-                    try
-                    {
-                        if (session != null)
-                        {
-                            _pvsOverride.AddSessionOverride(ent, session);
-                            overridden.Add(ent);
-                        }
-                    }
-                    catch
-                    {
-                    }
-                }
-            }
-            catch
-            {
-            }
-
-            watchingComp.OverriddenEntities = overridden.Count > 0 ? overridden : null;
+            _eye.SetOffset(actor, Vector2.Zero, eye);
+            _eye.SetTarget(actor, null, eye);
         }
+
+        if (watching.Viewer is { } viewer)
+        {
+            if (watching.WatchingSession is { } session)
+                _viewSubscriber.RemoveViewSubscriber(viewer, session);
+
+            if (!TerminatingOrDeleted(viewer))
+                QueueDel(viewer);
+
+            watching.Viewer = null;
+        }
+
+        watching.WatchingSession = null;
+
+        if (removeComponent)
+            RemComp<OverwatchWatchingComponent>(actor);
     }
 }
