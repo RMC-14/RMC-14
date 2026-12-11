@@ -112,12 +112,10 @@ public abstract partial class SharedXenoResinHoleSystem : EntitySystem
         var ev = new XenoPlaceParasiteInHoleDoAfterEvent();
         var doAfterArgs = new DoAfterArgs(EntityManager, args.User, (HasComp<ParasiteAIComponent>(args.User) ? TimeSpan.Zero : resinHole.Comp.AddParasiteDelay), ev, resinHole, resinHole, args.User)
         {
-            BreakOnDropItem = true,
             BreakOnMove = true,
-            BreakOnHandChange = true,
         };
+
         _doAfter.TryStartDoAfter(doAfterArgs);
-        _popup.PopupEntity(Loc.GetString("rmc-xeno-construction-resin-hole-enter-parasite", ("parasite", args.User)), resinHole);
     }
 
     private void OnResinHoleActivation(Entity<XenoResinHoleComponent> ent, ref XenoResinHoleActivationEvent args)

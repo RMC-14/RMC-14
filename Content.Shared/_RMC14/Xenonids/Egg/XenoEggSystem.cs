@@ -460,6 +460,10 @@ public sealed partial class XenoEggSystem : EntitySystem
                 _popup.PopupEntity(otherMessage, egg, otherEnt, PopupType.MediumCaution);
             }
         }
+        else
+        {
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-return-self", ("parasite", used)), egg);
+        }
 
         SetEggState(egg, XenoEggState.Grown);
         QueueDel(args.Used);
@@ -529,14 +533,17 @@ public sealed partial class XenoEggSystem : EntitySystem
                 if (_net.IsClient)
                     return true;
 
+                var plantTime = TimeSpan.FromSeconds(3.5);
+                if (TryComp<EggPlantTimeComponent>(user, out var time))
+                    plantTime = time.PlantTime;
+
                 var ev = new XenoEggReturnParasiteDoAfterEvent();
-                var doAfter = new DoAfterArgs(EntityManager, user.Value, (HasComp<ParasiteAIComponent>(user) ? TimeSpan.Zero : TimeSpan.FromSeconds(3.5)), ev, egg, egg, user)
+                var doAfter = new DoAfterArgs(EntityManager, user.Value, (HasComp<ParasiteAIComponent>(user) ? TimeSpan.Zero : plantTime), ev, egg, egg, user)
                 {
                     BreakOnMove = true,
                     BlockDuplicate = true,
                     DuplicateCondition = DuplicateConditions.SameEvent
                 };
-                _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-return-self", ("parasite", user)), egg);
                 _doAfter.TryStartDoAfter(doAfter);
 
                 return true;
