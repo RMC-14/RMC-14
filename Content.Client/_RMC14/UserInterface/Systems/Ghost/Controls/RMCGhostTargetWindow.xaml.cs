@@ -15,8 +15,8 @@ namespace Content.Client._RMC14.UserInterface.Systems.Ghost.Controls;
 [GenerateTypedNameReferences]
 public sealed partial class RMCGhostTargetWindow : DefaultWindow
 {
-    [Dependency] private readonly EntityManager _entityManager = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
+    [Dependency] private EntityManager _entityManager = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
 
     private readonly Dictionary<NetEntity, RMCGhostTargetEntry> _targets = new();
     private readonly List<RMCGhostTargetSection> _sections = new();

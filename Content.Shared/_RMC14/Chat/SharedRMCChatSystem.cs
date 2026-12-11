@@ -11,11 +11,11 @@ using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Chat;
 
-public abstract class SharedRMCChatSystem : EntitySystem
+public abstract partial class SharedRMCChatSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly SharedRMCGhostSystem _rmcGhost = default!;
-    [Dependency] private readonly SquadSystem _squadSystem = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedRMCGhostSystem _rmcGhost = default!;
+    [Dependency] private SquadSystem _squadSystem = default!;
 
     public override void Initialize()
     {
@@ -109,23 +109,24 @@ public abstract class SharedRMCChatSystem : EntitySystem
 
     public string? ColorizeSpeakerNameBySquadOrNull(ChatMessage msg)
     {
-        var colorMode = _config.GetCVar(RMCCVars.RMCChatSquadColorMode);
-        Color? squadColor = null;
-
-        if (colorMode && _squadSystem.TryGetSquadMemberColor(GetEntity(msg.SenderEntity), out var color, accessible: true))
-            squadColor = color;
-
-        if (squadColor != null)
+        if (TryGetSquadNameColor(GetEntity(msg.SenderEntity), out var squadColor))
         {
             msg.WrappedMessage = SharedChatSystem.InjectTagInsideTag(
                 msg,
                 outerTag: "Name",
                 innerTag: "color",
-                tagParameter: squadColor.Value.ToHex());
+                tagParameter: squadColor.ToHex());
             return msg.WrappedMessage;
         }
 
         return null;
+    }
+
+    public bool TryGetSquadNameColor(EntityUid speaker, out Color color)
+    {
+        color = default;
+        return _config.GetCVar(RMCCVars.RMCChatSquadColorMode) &&
+               _squadSystem.TryGetSquadMemberColor(speaker, out color, accessible: true);
     }
 
     public virtual bool ServerIsChatBanned(ICommonSession player, ChatChannel channel)
@@ -142,12 +143,6 @@ public abstract class SharedRMCChatSystem : EntitySystem
         if (ServerIsChatBanned(player, channel))
         {
             message = Loc.GetString("rmc-chat-bans-banned");
-            return false;
-        }
-
-        if (_rmcGhost.ShouldMutePostDeathChat(player, channel))
-        {
-            message = Loc.GetString("rmc-ghost-post-death-chat-send-blocked");
             return false;
         }
 

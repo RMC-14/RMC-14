@@ -13,9 +13,9 @@ using Robust.Shared.Utility;
 namespace Content.Client._RMC14.Marines.GroundsideOperations;
 
 [UsedImplicitly]
-public sealed class GroundsideOperationsConsoleBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed partial class GroundsideOperationsConsoleBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private GroundsideOperationsLandingZoneWindow? _landingZoneWindow;
     private GroundsideOperationsConsoleWindow? _window;
@@ -108,7 +108,7 @@ public sealed class GroundsideOperationsConsoleBui(EntityUid owner, Enum uiKey) 
         GroundsideOperationsLandingZoneWindow window,
         IReadOnlyList<LandingZone> landingZones)
     {
-        window.LandingZonesContainer.DisposeAllChildren();
+        window.LandingZonesContainer.RemoveAllChildren();
         foreach (var landingZone in landingZones)
         {
             var button = new RMCCrtActionButton

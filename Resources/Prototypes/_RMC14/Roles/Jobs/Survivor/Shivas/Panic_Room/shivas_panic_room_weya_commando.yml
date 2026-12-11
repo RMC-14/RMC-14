@@ -54,7 +54,7 @@
   parent: RMCGearSurvivor
   id: RMCGearSurvivorShivasCommando
   equipment:
-    jumpsuit: RMCJumpsuitVeteranPMCCommandoSurvivor
+    jumpsuit: RMCJumpsuitVeteranPMCCommandoNoWebbing
     shoes: RMCBootsPMCCommandoFilled
     head: RMCArmorHelmetPMCCommandoDamaged
     ears: RMCHeadsetHvHWeYaPMCCommando
@@ -63,7 +63,7 @@
     mask: RMCMaskCoifPMC
     outerClothing: CMArmorM4PMCCommandoSurvivorFilled
     gloves: RMCHandsVeteranPMCCommandoSurvivor
-    suitstorage: RMCWeaponRifleM54CWhiteCommando
+    suitstorage: RMCWeaponRifleM54CWhiteCommandoSurvivor
     pocket1: RMCPouchSurvivalBlackFilled
     pocket2: RMCPouchFirstAidPMCFill
     back: RMCSatchelPMCCommandoFilled

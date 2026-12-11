@@ -4,6 +4,8 @@
   access: [ CMAccessERT ]
   name: rmc-job-name-contractor-covert-heavy
   playTimeTracker: RMCJobContractorCovertHeavy
+  ranks:
+    RMCRankAEGISSpecialistCovert: []
   startingGear: RMCGearContractorCovertHeavy
   spawnMenuRoleName: AEGIS Covert Contractor Machinegunner
 

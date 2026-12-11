@@ -259,6 +259,19 @@
 #    - id: CMMedicalSplints5
 
 - type: entity
+  parent: CMAdvFirstAidKit
+  id: RMCAdvFirstAidKitFilledCommando
+  suffix: Filled, Commando, ERT
+  components:
+  - type: StorageFill # TODO RMC14: nano splint
+    contents:
+    - id: CMMedicalUpgradeKitFilledCommando
+      amount: 2
+    - id: CMPortableSurgicalBedSpawnFolded
+    - id: RMCSurgicalCaseFilledCommandoElite
+    - id: RMCSyringeCaseFilledCommandoERT
+
+- type: entity
   parent: CMFirstAidKit
   id: CMToxinAidKit
   name: toxin first-aid kit

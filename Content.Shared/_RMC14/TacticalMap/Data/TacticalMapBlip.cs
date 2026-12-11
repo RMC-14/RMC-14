@@ -17,7 +17,7 @@ public enum TacticalMapBlipFlags : byte
 
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct TacticalMapBlip(
+public readonly partial record struct TacticalMapBlip(
     Vector2i Indices,
     SpriteSpecifier.Rsi Icon,
     SpriteSpecifier.Rsi? Background,
@@ -27,7 +27,9 @@ public readonly record struct TacticalMapBlip(
     TimeSpan UnrevivableEnd,
     float Opacity = 1f,
     string? Name = null,
-    string? Role = null)
+    string? Role = null,
+    TacticalMapTileFlags RoofBlocked = TacticalMapTileFlags.None,
+    float RoofRange = 0f)
 {
     public const int DefibStages = 5;
 
