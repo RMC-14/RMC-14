@@ -43,7 +43,7 @@
     autoRot: true
     netsync: false
     color: "#FFFFFF"
-    mask: /Textures/_RMC14/Effects/LightMasks/wide_ellipsis.png
+    lightMask: RMCWideEllipse
   - type: PointLightRotation
     rotation: 90
   - type: HandheldLight

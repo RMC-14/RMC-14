@@ -25,10 +25,12 @@ using Content.Shared.Doors.Components;
 using Content.Shared.DragDrop;
 using Content.Shared.Examine;
 using Content.Shared.Ghost;
+using Content.Shared.Hands;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Components;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Jittering;
@@ -60,31 +62,32 @@ namespace Content.Shared._RMC14.Xenonids.Parasite;
 
 public abstract partial class SharedXenoParasiteSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _action = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly RMCHandsSystem _rmcHands = default!;
-    [Dependency] private readonly SharedRMCSpriteSystem _rmcSprite = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly StandingStateSystem _standing = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedJitteringSystem _jitter = default!;
-    [Dependency] private readonly DamageableSystem _damage = default!;
-    [Dependency] private readonly StatusEffectsSystem _status = default!;
-    [Dependency] private readonly SharedRottingSystem _rotting = default!;
-    [Dependency] private readonly TagSystem _tagSystem = default!;
-    [Dependency] private readonly RMCSizeStunSystem _size = default!;
-    [Dependency] private readonly RMCUnrevivableSystem _unrevivable = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private SharedActionsSystem _action = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private RMCHandsSystem _rmcHands = default!;
+    [Dependency] private SharedRMCSpriteSystem _rmcSprite = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private SharedRottingSystem _rotting = default!;
+    [Dependency] private TagSystem _tagSystem = default!;
+    [Dependency] private RMCSizeStunSystem _size = default!;
+    [Dependency] private RMCUnrevivableSystem _unrevivable = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private RMCTemporaryInvincibilitySystem _invincibility = default!;
 
     private const CollisionGroup LeapCollisionGroup = CollisionGroup.InteractImpassable;
     private const CollisionGroup ThrownCollisionGroup = CollisionGroup.InteractImpassable | CollisionGroup.BarricadeImpassable;
@@ -114,6 +117,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         SubscribeLocalEvent<XenoParasiteComponent, XenoLeapStoppedEvent>(OnParasiteLeapStopped);
         SubscribeLocalEvent<XenoParasiteComponent, ThrownEvent>(OnParasiteThrown);
         SubscribeLocalEvent<XenoParasiteComponent, LandEvent>(OnParasiteLand);
+        SubscribeLocalEvent<XenoParasiteComponent, DroppedEvent>(OnParasiteDrop);
 
         SubscribeLocalEvent<ParasiteSpentComponent, MapInitEvent>(OnParasiteSpentMapInit);
         SubscribeLocalEvent<ParasiteSpentComponent, UpdateMobStateEvent>(OnParasiteSpentUpdateMobState,
@@ -203,7 +207,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (args.Cancelled || args.Handled || args.Target == null)
             return;
 
-        if (Infect(ent, args.Target.Value))
+        if (Infect(ent, args.Target.Value, user: args.User))
             args.Handled = true;
     }
 
@@ -253,7 +257,8 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             !HasComp<InfectableComponent>(args.PullerUid) &&
             !HasComp<SynthComponent>(args.PullerUid))
         {
-            _popup.PopupClient(Loc.GetString("rmc-xeno-parasite-nonplayer-pull", ("parasite", ent)), ent, args.PullerUid, PopupType.SmallCaution);
+            var selfMessage = Loc.GetString("rmc-xeno-parasite-nonplayer-pull", ("parasite", Identity.Name(ent, EntityManager, args.PullerUid)));
+            _popup.PopupClient(selfMessage, ent, args.PullerUid, PopupType.SmallCaution);
             args.Cancelled = true;
         }
     }
@@ -262,7 +267,8 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     {
         if (!HasComp<ParasiteAIComponent>(ent))
         {
-            _popup.PopupClient(Loc.GetString("rmc-xeno-parasite-player-pickup", ("parasite", ent)), ent, args.User, PopupType.SmallCaution);
+            var selfMessage = Loc.GetString("rmc-xeno-parasite-player-pickup", ("parasite", Identity.Name(ent, EntityManager, args.User)));
+            _popup.PopupClient(selfMessage, ent, args.User, PopupType.SmallCaution);
             args.Cancel();
             return;
         }
@@ -323,6 +329,13 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             {
                 _popup.PopupClient(Loc.GetString("cm-xeno-leap-blocked"), Transform(ent).Coordinates, ent);
                 args.Cancelled = true;
+                _tagSystem.RemoveTag(ent, ParasiteIsPreparingLeapProtoID);
+                _rmcSprite.UpdateDrawDepth(ent);
+
+                foreach (var action in _rmcActions.GetActionsWithEvent<XenoHideActionEvent>(ent))
+                {
+                    _action.SetEnabled(action.AsNullable(), true);
+                }
                 return;
             }
         }
@@ -379,7 +392,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             if ((fixture.Value.CollisionMask & (int) CollisionGroup.AirlockLayer) == 0)
                 return;
 
-            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask ^ (int) LeapCollisionGroup);
+            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~(int)LeapCollisionGroup);
         }
     }
 
@@ -397,7 +410,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (TryComp(ent, out FixturesComponent? fixtures))
         {
             var fixture = fixtures.Fixtures.First();
-            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~(int) ThrownCollisionGroup);
+            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~(int)LeapCollisionGroup);
         }
     }
 
@@ -434,6 +447,8 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     private void OnVictimInfectedMapInit(Entity<VictimInfectedComponent> victim, ref MapInitEvent args)
     {
         victim.Comp.BurstAt = _timing.CurTime + victim.Comp.BurstDelay;
+        var ev = new VictimInfectedChangedEvent(victim);
+        RaiseLocalEvent(ref ev);
     }
 
     private void OnVictimInfectedRemoved(Entity<VictimInfectedComponent> victim, ref ComponentRemove args)
@@ -443,6 +458,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             _status.TryRemoveStatusEffect(victim, "Unconscious");
         }
         _standing.Stand(victim);
+
+        var ev = new VictimInfectedChangedEvent(victim);
+        RaiseLocalEvent(ref ev);
     }
 
     private void OnVictimInfectedCancel<T>(Entity<VictimInfectedComponent> victim, ref T args) where T : CancellableEntityEventArgs
@@ -492,9 +510,6 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (!CanInfectPopup(parasite, victim, user))
             return false;
 
-        if (_net.IsServer && TryComp<ActorComponent>(user, out var actor))
-            parasite.Comp.PendingInfectorUserId = actor.PlayerSession.UserId;
-
         var ev = new AttachParasiteDoAfterEvent();
         var delay = parasite.Comp.ManualAttachDelay;
 
@@ -530,8 +545,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     {
         if (!IsInfectable(parasite, victim))
         {
+            var selfMessage = Loc.GetString("rmc-xeno-failed-cant-infect", ("target", Identity.Name(victim, EntityManager, user)));
             if (popup)
-                _popup.PopupClient(Loc.GetString("rmc-xeno-failed-cant-infect", ("target", victim)), victim, user, PopupType.MediumCaution);
+                _popup.PopupClient(selfMessage, victim, user, PopupType.MediumCaution);
 
             return false;
         }
@@ -541,8 +557,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             && TryComp(victim, out StandingStateComponent? standing)
             && !_standing.IsDown(victim, standing))
         {
+            var selfMessage = Loc.GetString("rmc-xeno-failed-cant-reach", ("target", Identity.Name(victim, EntityManager, user)));
             if (popup)
-                _popup.PopupClient(Loc.GetString("rmc-xeno-failed-cant-reach", ("target", victim)), victim, user, PopupType.MediumCaution);
+                _popup.PopupClient(selfMessage, victim, user, PopupType.MediumCaution);
 
             return false;
         }
@@ -565,7 +582,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         return true;
     }
 
-    public bool Infect(Entity<XenoParasiteComponent> parasite, EntityUid victim, bool popup = true, bool force = false)
+    public bool Infect(Entity<XenoParasiteComponent> parasite, EntityUid victim, bool popup = true, bool force = false, EntityUid? user = null)
     {
         if (!CanInfectPopup(parasite, victim, parasite, popup, force))
             return false;
@@ -573,8 +590,13 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (!TryComp(victim, out InfectableComponent? infectable))
             return false;
 
-        if (_net.IsServer && TryComp<ActorComponent>(parasite, out var infector))
-            parasite.Comp.PendingInfectorUserId = infector.PlayerSession.UserId;
+        if (_net.IsServer)
+        {
+            var direct = user == null || user == parasite.Owner;
+            parasite.Comp.PendingInfectorUserId = direct && TryComp<ActorComponent>(parasite, out var infector)
+                ? infector.PlayerSession.UserId
+                : null;
+        }
 
         if (_net.IsServer)
         {
@@ -696,15 +718,18 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         var paraQuery = EntityQueryEnumerator<XenoParasiteComponent>();
         while (paraQuery.MoveNext(out var uid, out var para))
         {
-            if (para.FallOffAt < time && !para.FellOff && para.InfectedVictim != null)
+            if (para.FallOffAt < time && !para.FellOff && para.InfectedVictim is { } infectedVictim)
             {
-                var infectedVictim = para.InfectedVictim.Value;
+                // We first handle the parasite, as the host could have been deleted.
+                para.FellOff = true;
+                Dirty(uid, para);
+
+                // TODO RMC14 also do damage to the parasite
+                var spent = EnsureComp<ParasiteSpentComponent>(uid);
+                spent.InfectedHost = infectedVictim;
 
                 if (!TryComp(infectedVictim, out InfectableComponent? infectable))
                     continue;
-
-                para.FellOff = true;
-                Dirty(uid, para);
 
                 _inventory.TryUnequip(infectedVictim, "mask", true, true, true);
 
@@ -715,10 +740,6 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
 
                 if (TryComp<ActorComponent>(infectedVictim, out var victimActor))
                     victimComp.VictimUserId = victimActor.PlayerSession.UserId;
-
-                // TODO RMC14 also do damage to the parasite
-                var spent = EnsureComp<ParasiteSpentComponent>(uid);
-                spent.InfectedHost = infectedVictim;
 
                 infectable.BeingInfected = false;
                 Dirty(infectedVictim, infectable);
@@ -760,8 +781,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             if (infected.BurstAt <= time && infected.SpawnedLarva == null)
             {
                 SpawnLarva((uid, infected), out var spawnedLarva);
+                var burstVictimUserId = HasComp<XenoNestedComponent>(uid) ? infected.VictimUserId : null;
                 var priorityEv = new XenoBurstPriorityEvent(
-                    infected.VictimUserId,
+                    burstVictimUserId,
                     infected.InfectorUserId,
                     GetNetEntity(infected.Hive),
                     GetNetEntity(spawnedLarva));
@@ -880,7 +902,15 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (_container.TryGetContainingContainer(victim, out var container) && HasComp<RMCHideParasiteInfectionContainerPopupComponent>(container.Owner))
             return;
 
-        _popup.PopupEntity(Loc.GetString("rmc-xeno-infection-shakes", ("victim", victim)), victim, Filter.PvsExcept(victim), true, PopupType.MediumCaution);
+        var others = Filter.PvsExcept(victim).Recipients;
+        foreach (var other in others)
+        {
+            if (other.AttachedEntity is not { } otherEnt)
+                continue;
+
+            var otherMessage = Loc.GetString("rmc-xeno-infection-shakes", ("victim", Identity.Name(victim, EntityManager, otherEnt)));
+            _popup.PopupEntity(otherMessage, victim, otherEnt, PopupType.MediumCaution);
+        }
     }
 
     private void OnTryMove(Entity<BursterComponent> burster, ref MoveInputEvent args)
@@ -938,13 +968,22 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             EnsureComp<VictimBurstComponent>(burstFrom);
             _appearance.SetData(burstFrom.Owner, BurstVisuals.Visuals, VictimBurstState.Bursting);
 
-            var shakeFilter = Filter.PvsExcept(victim);
-            shakeFilter.RemoveWhereAttachedEntity(HasComp<BursterComponent>); // not visible the larva
-
             if (_net.IsServer)
             {
                 _popup.PopupEntity(Loc.GetString("rmc-xeno-infection-burst-now-victim"), victim, victim, PopupType.MediumCaution);
-                _popup.PopupEntity(Loc.GetString("rmc-xeno-infection-burst-soon", ("victim", victim)), victim, shakeFilter, true, PopupType.LargeCaution);
+
+                var others = Filter.PvsExcept(victim).Recipients;
+                foreach (var other in others)
+                {
+                    if (other.AttachedEntity is not { } otherEnt)
+                    continue;
+
+                    if (otherEnt != spawnedLarva) // not visible to the larva
+                    {
+                        var otherMessage = Loc.GetString("rmc-xeno-infection-burst-soon", ("victim", Identity.Name(victim, EntityManager, otherEnt)));
+                        _popup.PopupEntity(otherMessage, victim, otherEnt, PopupType.LargeCaution);
+                    }
+                }
                 _jitter.DoJitter(victim, comp.JitterTime / 1.2, true, 14f, 5f, true); // violent jitter
             }
 
@@ -974,9 +1013,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             foreach (var larva in container.ContainedEntities)
             {
                 RemCompDeferred<BursterComponent>(larva);
-                var invc = EnsureComp<RMCTemporaryInvincibilityComponent>(larva);
-                invc.ExpiresAt = _timing.CurTime + ent.Comp.LarvaInvincibilityTime;
-                Dirty(larva, invc);
+                _invincibility.GiveInvincibility(larva, ent.Comp.LarvaInvincibilityTime);
             }
 
             _container.EmptyContainer(container, destination: coords);
@@ -1013,8 +1050,15 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
 
                     if (_net.IsServer && doPopup)
                     {
-                        var popupMessage = Loc.GetString("rmc-xeno-infect-fail", ("target", victim), ("clothing", containedEntity));
-                        _popup.PopupEntity(popupMessage, victim, PopupType.SmallCaution);
+                        var others = Filter.Pvs(victim).Recipients;
+                        foreach (var other in others)
+                        {
+                            if (other.AttachedEntity is not { } otherEnt)
+                                continue;
+
+                            var popupMessage = Loc.GetString("rmc-xeno-infect-fail", ("target", Identity.Name(victim, EntityManager, otherEnt)), ("clothing", containedEntity));
+                            _popup.PopupEntity(popupMessage, victim, otherEnt, PopupType.SmallCaution);
+                        }
                     }
 
                     return false;
@@ -1029,8 +1073,15 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
 
         if (_net.IsServer && doPopup && rippedOffItem != null)
         {
-            var popupMessage = Loc.GetString("rmc-xeno-infect-success", ("target", victim), ("clothing", rippedOffItem));
-            _popup.PopupEntity(popupMessage, victim, PopupType.MediumCaution);
+            var others = Filter.Pvs(victim).Recipients;
+            foreach (var other in others)
+            {
+                if (other.AttachedEntity is not { } otherEnt)
+                    continue;
+
+                var popupMessage = Loc.GetString("rmc-xeno-infect-success", ("target", Identity.Name(victim, EntityManager, otherEnt)), ("clothing", rippedOffItem));
+                _popup.PopupEntity(popupMessage, victim, otherEnt, PopupType.MediumCaution);
+            }
         }
 
         return true;
@@ -1094,6 +1145,16 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         EnsureComp<BursterComponent>(spawned, out var burster);
         burster.BurstFrom = victim.Owner;
         Dirty(spawned, burster);
+    }
+
+    private void OnParasiteDrop(Entity<XenoParasiteComponent> ent, ref DroppedEvent args)
+    {
+        if (!HasComp<XenoComponent>(args.User))
+            return;
+
+        var cooldown = EnsureComp<ParasiteDropCooldownComponent>(args.User);
+        cooldown.NextDropTime = _timing.CurTime + ent.Comp.DropCooldown;
+        Dirty(args.User, cooldown);
     }
 }
 

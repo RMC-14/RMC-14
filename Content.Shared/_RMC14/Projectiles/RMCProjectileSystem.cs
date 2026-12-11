@@ -19,19 +19,19 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Projectiles;
 
-public sealed class RMCProjectileSystem : EntitySystem
+public sealed partial class RMCProjectileSystem : EntitySystem
 {
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
 
     public override void Initialize()
     {
@@ -167,11 +167,34 @@ public sealed class RMCProjectileSystem : EntitySystem
             return true;
         }
 
-        var accuracy = projectile.Comp.Accuracy;
         var targetCoords = _transform.GetMoverCoordinates(target);
         var distance = (targetCoords.Position - shotFrom.Position).Length();
+        var accuracy = ApplyAccuracyFalloff(projectile.Comp, distance);
 
-        foreach (var threshold in projectile.Comp.Thresholds)
+        if (!_examine.InRangeUnOccluded(_transform.ToMapCoordinates(shotFrom), _transform.ToMapCoordinates(targetCoords), distance, null))
+            accuracy += (int)AccuracyModifiers.TargetOccluded;
+
+        if (!projectile.Comp.IgnoreFriendlyEvasion && IsProjectileTargetFriendly(projectile.Owner, target))
+            accuracy -= evasionComponent.ModifiedEvasionFriendly;
+
+        accuracy -= evasionComponent.ModifiedEvasion;
+
+        accuracy = accuracy > projectile.Comp.MinAccuracy ? accuracy : projectile.Comp.MinAccuracy;
+
+        var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(target).Id).NextFloat(0f, 100f);
+
+        // anything that depends on the roll itself like near misses changes the hit chance here
+        var rolled = new RMCProjectileAccuracyRolledEvent(projectile, accuracy, random, alreadyHit);
+        RaiseLocalEvent(target, ref rolled);
+
+        var withinMinimumRange = projectile.Comp.MinimumRange > 0 && distance < projectile.Comp.MinimumRange;
+        return !withinMinimumRange && rolled.Accuracy >= random;
+    }
+
+    private FixedPoint2 ApplyAccuracyFalloff(RMCProjectileAccuracyComponent comp, float distance)
+    {
+        var accuracy = comp.Accuracy;
+        foreach (var threshold in comp.Thresholds)
         {
             var pastRange = distance - threshold.Range;
 
@@ -190,23 +213,13 @@ public sealed class RMCProjectileSystem : EntitySystem
             accuracy -= threshold.Falloff * pastRange;
         }
 
-        if (!_examine.InRangeUnOccluded(_transform.ToMapCoordinates(shotFrom), _transform.ToMapCoordinates(targetCoords), distance, null))
-            accuracy += (int)AccuracyModifiers.TargetOccluded;
+        return accuracy;
+    }
 
-        if (!projectile.Comp.IgnoreFriendlyEvasion && IsProjectileTargetFriendly(projectile.Owner, target))
-            accuracy -= evasionComponent.ModifiedEvasionFriendly;
-
-        accuracy -= evasionComponent.ModifiedEvasion;
-
-        accuracy = accuracy > projectile.Comp.MinAccuracy ? accuracy : projectile.Comp.MinAccuracy;
-
-        var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(target).Id).NextFloat(0f, 100f);
-
-        // anything that depends on the roll itself like near misses changes the hit chance here
-        var rolled = new RMCProjectileAccuracyRolledEvent(projectile, accuracy, random, alreadyHit);
-        RaiseLocalEvent(target, ref rolled);
-
-        return rolled.Accuracy >= random;
+    public FixedPoint2 GetEffectiveAccuracy(Entity<RMCProjectileAccuracyComponent> projectile, float distance)
+    {
+        var accuracy = ApplyAccuracyFalloff(projectile.Comp, distance);
+        return accuracy > projectile.Comp.MinAccuracy ? accuracy : projectile.Comp.MinAccuracy;
     }
 
     private bool IsProjectileTargetFriendly(EntityUid projectile, EntityUid target)
@@ -321,6 +334,9 @@ public sealed class RMCProjectileSystem : EntitySystem
     {
         if (ent.Comp.Delete)
         {
+            var ev = new BeforeProjectileMaxRangeDeleteEvent();
+            RaiseLocalEvent(ent, ref ev);
+
             if (_net.IsServer || IsClientSide(ent))
                 QueueDel(ent);
         }
@@ -380,3 +396,6 @@ public sealed class RMCProjectileSystem : EntitySystem
 
 [ByRefEvent]
 public record struct ProjectileShotEvent(EntityUid? Shooter, bool Predicted = true);
+
+[ByRefEvent]
+public record struct BeforeProjectileMaxRangeDeleteEvent();

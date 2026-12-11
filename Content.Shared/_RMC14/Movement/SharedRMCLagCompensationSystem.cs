@@ -12,13 +12,13 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Movement;
 
-public abstract class SharedRMCLagCompensationSystem : EntitySystem
+public abstract partial class SharedRMCLagCompensationSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public float MarginTiles { get; private set; }
 
@@ -47,7 +47,7 @@ public abstract class SharedRMCLagCompensationSystem : EntitySystem
 
     private void OnSetLastRealTick(RMCSetLastRealTickEvent msg, EntitySessionEventArgs args)
     {
-        SetLastRealTick(args.SenderSession.UserId, msg.Tick - 1);
+        SetLastRealTick(args.SenderSession.UserId, msg.Tick);
     }
 
     private void UpdateSubsteps(int _)
@@ -133,7 +133,7 @@ public abstract class SharedRMCLagCompensationSystem : EntitySystem
 
     public void SendLastRealTick()
     {
-        if (_net.IsServer)
+        if (_net.IsServer || !_timing.IsFirstTimePredicted)
             return;
 
         RaiseNetworkEvent(new RMCSetLastRealTickEvent(GetLastRealTick(null)));

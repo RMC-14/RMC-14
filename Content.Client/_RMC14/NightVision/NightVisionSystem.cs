@@ -9,14 +9,14 @@ using Robust.Shared.Player;
 
 namespace Content.Client._RMC14.NightVision;
 
-public sealed class NightVisionSystem : SharedNightVisionSystem
+public sealed partial class NightVisionSystem : SharedNightVisionSystem
 {
-    [Dependency] private readonly IEntityManager _entity = default!;
-    [Dependency] private readonly ILightManager _light = default!;
-    [Dependency] private readonly IOverlayManager _overlay = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly SharedEyeSystem _eye = default!;
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private ILightManager _light = default!;
+    [Dependency] private IOverlayManager _overlay = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private SharedEyeSystem _eye = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
 
     private EntityQuery<XenoComponent> _xenoQuery;
     private EntityQuery<NightVisionComponent> _nvQuery;
@@ -55,6 +55,9 @@ public sealed class NightVisionSystem : SharedNightVisionSystem
             case NightVisionState.Half:
                 Half(ent);
                 break;
+            case NightVisionState.ThreeQuarters:
+                ThreeQuarters(ent);
+                break;
             case NightVisionState.Full:
                 Full(ent);
                 break;
@@ -85,6 +88,7 @@ public sealed class NightVisionSystem : SharedNightVisionSystem
         _overlay.RemoveOverlay<NightVisionOverlay>();
         _overlay.RemoveOverlay<NightVisionFilterOverlay>();
         _overlay.RemoveOverlay<HalfNightVisionBrightnessOverlay>();
+        _overlay.RemoveOverlay<ThreeQuartersVisionBrightnessOverlay>();
         _light.DrawLighting = true;
         SetMesons(false);
         SetMesonSprites(false);
@@ -99,6 +103,21 @@ public sealed class NightVisionSystem : SharedNightVisionSystem
             _overlay.AddOverlay(new NightVisionFilterOverlay());
 
         _overlay.AddOverlay(new HalfNightVisionBrightnessOverlay());
+
+        _light.DrawLighting = true;
+        SetMesons(ent.Comp.Mesons);
+    }
+
+    private void ThreeQuarters(Entity<NightVisionComponent> ent)
+    {
+        if (ent.Comp.Overlay)
+            _overlay.AddOverlay(new NightVisionOverlay());
+
+        if (ent.Comp.Green)
+            _overlay.AddOverlay(new NightVisionFilterOverlay());
+
+        _overlay.RemoveOverlay<HalfNightVisionBrightnessOverlay>();
+        _overlay.AddOverlay(new ThreeQuartersVisionBrightnessOverlay());
 
         _light.DrawLighting = true;
         SetMesons(ent.Comp.Mesons);
