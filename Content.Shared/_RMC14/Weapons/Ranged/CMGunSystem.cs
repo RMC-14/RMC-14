@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Shared._RMC14.Attachable.Components;
+using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Evasion;
 using Content.Shared._RMC14.Hands;
@@ -59,6 +60,7 @@ namespace Content.Shared._RMC14.Weapons.Ranged;
 
 public sealed partial class CMGunSystem : EntitySystem
 {
+    [Dependency] private RMCAimedAttackSystem _aimedAttack = default!;
     [Dependency] private GunAkimboSystem _akimbo = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedBroadphaseSystem _broadphase = default!;
@@ -521,6 +523,7 @@ public sealed partial class CMGunSystem : EntitySystem
                 Dirty(projectile, projectileComp);
             }
 
+            _aimedAttack.AimPointBlank(projectile, user);
             _projectile.ProjectileCollide((projectile, projectileComp, physicsComp), gunComp.Target.Value);
         }
 
