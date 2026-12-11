@@ -114,6 +114,9 @@ public sealed partial class RMCSprayPropulsionSystem : EntitySystem
 
     private void OnPredictedCrash(PredictedCrashEvent msg, EntitySessionEventArgs args)
     {
+        if (_net.IsClient && _timing.IsFirstTimePredicted)
+            return; // client will handle it immediately in the collision handler.
+
         if (args.SenderSession.AttachedEntity is not { } riderEnt)
             return;
 
@@ -143,17 +146,7 @@ public sealed partial class RMCSprayPropulsionSystem : EntitySystem
             return;
         }
 
-        // the client found this hit partway through a substep but replays handle it at the start of one
-        // so the client waits for the start of the next substep and the first pass and replays crash at the same point
-        var tick = msg.CrashTick;
-        var substep = msg.Substep;
-        if (_net.IsClient && ++substep >= _rmcLag.GetSubsteps())
-        {
-            tick += 1;
-            substep = 0;
-        }
-
-        _predictedCrashes.Add((tick, substep, msg, args));
+        _predictedCrashes.Add((msg.CrashTick, msg.Substep, msg, args));
     }
 
     private bool HandlePredictedCrash(PredictedCrashEvent msg, EntitySessionEventArgs args)
@@ -166,6 +159,9 @@ public sealed partial class RMCSprayPropulsionSystem : EntitySystem
 
         if (!TryComp(propelledEnt, out RMCActiveSprayPropelledComponent? active))
             return false; // might have simply not started yet, try again later.
+
+        if (!active.Running)
+            return true; // it did start and something stopped it
 
         // a client cant claim a crash for a launch it never predicted
         if (active.Rider != riderEnt || !active.Predicted)
@@ -205,7 +201,6 @@ public sealed partial class RMCSprayPropulsionSystem : EntitySystem
         if (_logPrediction)
         {
             TryComp(propelledEnt, out TransformComponent? propelledTransform);
-            TryComp(target, out TransformComponent? targetTransform);
             Log.Debug($"""
                 CONFIRMED CRASH HIT!!
                     CurTick:          {_timing.CurTick}
@@ -218,7 +213,7 @@ public sealed partial class RMCSprayPropulsionSystem : EntitySystem
                     ApplyingState?    {_timing.ApplyingState}
                     FirstTimePred?    {_timing.IsFirstTimePredicted}
                     Propelled Coords: {propelledTransform?.Coordinates}
-                    Target Coords:    {targetTransform?.Coordinates}
+                    Target Coords:    {_rmcLag.GetCoordinates(target, args.SenderSession)}
                 """);
         }
 
@@ -281,7 +276,7 @@ public sealed partial class RMCSprayPropulsionSystem : EntitySystem
 
         if (_net.IsClient)
         {
-            // the client crashes through the queue so it happens at the same point on the first pass and on replays
+            // the first pass crashes right here and replays crash from this event at the start of the substep
             var predictedEv = new PredictedCrashEvent(
                 GetNetEntity(ent),
                 GetNetEntity(target),
@@ -311,8 +306,6 @@ public sealed partial class RMCSprayPropulsionSystem : EntitySystem
 
                 RaisePredictiveEvent(predictedEv);
             }
-
-            return;
         }
 
         Crash((ent, propellable), target);
@@ -342,7 +335,7 @@ public sealed partial class RMCSprayPropulsionSystem : EntitySystem
         else
         {
             // only the chairs own hard fixture gets stopped by things and it has real contact points
-            if (!args.OurFixture.Hard || args.PointCount == 0)
+            if (args.PointCount == 0)
                 return false;
 
             offset = args.WorldPoints[0] - position;
