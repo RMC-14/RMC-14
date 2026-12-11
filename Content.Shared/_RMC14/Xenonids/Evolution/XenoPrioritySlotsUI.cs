@@ -10,6 +10,12 @@ public enum XenoPrioritySlotsUIKey : byte
 }
 
 [Serializable, NetSerializable]
+public sealed class XenoPrioritySlotsBuiState(Dictionary<string, int> raffleCandidates) : BoundUserInterfaceState
+{
+    public readonly Dictionary<string, int> RaffleCandidates = raffleCandidates;
+}
+
+[Serializable, NetSerializable]
 public sealed class XenoPrioritySlotsChangeBuiMsg(EntProtoId caste, int change) : BoundUserInterfaceMessage
 {
     public readonly EntProtoId Caste = caste;

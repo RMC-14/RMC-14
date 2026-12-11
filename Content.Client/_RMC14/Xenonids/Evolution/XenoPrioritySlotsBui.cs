@@ -16,6 +16,7 @@ public sealed partial class XenoPrioritySlotsBui : BoundUserInterface
     private readonly SpriteSystem _sprite;
     private readonly XenoEvolutionSystem _xenoEvolution;
     private XenoPrioritySlotsWindow? _window;
+    private Dictionary<string, int> _raffleCandidates = new();
 
     public XenoPrioritySlotsBui(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
@@ -27,6 +28,15 @@ public sealed partial class XenoPrioritySlotsBui : BoundUserInterface
     {
         base.Open();
         _window = this.CreateWindow<XenoPrioritySlotsWindow>();
+        Refresh();
+    }
+
+    protected override void UpdateState(BoundUserInterfaceState state)
+    {
+        if (state is not XenoPrioritySlotsBuiState s)
+            return;
+
+        _raffleCandidates = s.RaffleCandidates;
         Refresh();
     }
 
@@ -53,6 +63,7 @@ public sealed partial class XenoPrioritySlotsBui : BoundUserInterface
             var row = new XenoPrioritySlotRow();
             row.Icon.Texture = _sprite.Frame0(proto);
             row.NameLabel.Text = proto.Name;
+            row.SelectedLabel.Text = $"{_raffleCandidates.GetValueOrDefault(caste.Id)} in raffle";
             row.CountLabel.Text = count.ToString();
             row.MinusButton.Disabled = count <= 0;
             row.PlusButton.Disabled = used >= raffle.PrioritySlotCap;

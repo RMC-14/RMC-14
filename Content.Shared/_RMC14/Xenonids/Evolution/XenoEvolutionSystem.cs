@@ -1276,6 +1276,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
         UpdatePrioritySlotCap(hive);
         _ui.OpenUi(user, XenoPrioritySlotsUIKey.Key, user);
+        _ui.SetUiState(user, XenoPrioritySlotsUIKey.Key, new XenoPrioritySlotsBuiState(BuildRaffleSnapshot(hive).Candidates));
     }
 
     private static int GetRafflePriority(XenoRaffleCandidateComponent cand)
@@ -1619,10 +1620,15 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             return;
 
         RaffleHiveSnapshot? snapshot = null;
-        var xenos = EntityQueryEnumerator<ActorComponent, XenoEvolutionComponent, HiveMemberComponent>();
-        while (xenos.MoveNext(out var uid, out _, out _, out var member))
+        var xenos = EntityQueryEnumerator<ActorComponent, HiveMemberComponent>();
+        while (xenos.MoveNext(out var uid, out _, out var member))
         {
-            if (member.Hive != hive.Owner || !_ui.IsUiOpen(uid, XenoEvolutionUIKey.Key))
+            if (member.Hive != hive.Owner)
+                continue;
+
+            var evolutionOpen = HasComp<XenoEvolutionComponent>(uid) && _ui.IsUiOpen(uid, XenoEvolutionUIKey.Key);
+            var priorityOpen = _ui.IsUiOpen(uid, XenoPrioritySlotsUIKey.Key);
+            if (!evolutionOpen && !priorityOpen)
                 continue;
 
             if (snapshot == null)
@@ -1634,7 +1640,11 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
                     return;
             }
 
-            _ui.SetUiState(uid, XenoEvolutionUIKey.Key, BuildEvolveState(uid, snapshot));
+            if (priorityOpen)
+                _ui.SetUiState(uid, XenoPrioritySlotsUIKey.Key, new XenoPrioritySlotsBuiState(snapshot.Candidates));
+
+            if (evolutionOpen)
+                _ui.SetUiState(uid, XenoEvolutionUIKey.Key, BuildEvolveState(uid, snapshot));
         }
     }
 
