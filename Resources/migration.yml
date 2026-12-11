@@ -1685,3 +1685,6 @@ RMCSpawnPointSurvivorHalcyonDynamicsLiaison: RMCSpawnPointSurvivorHalcyonLiaison
 #FoodSoupVegetable: RMCFoodSoupVegetable
 #FoodSnackChocolateBar: RMCFoodSnackChocolate
 RMCCalendarTWE: RMCCalendarTSE
+
+# 12/11/2026
+FoodSunflower: RMCFoodSunflower
