@@ -241,6 +241,114 @@
   - type: Sprite
     state: open_pizza
 
+# WEYA PMC
+## Components
+- type: entity
+  abstract: true
+  parent: CMMREMainComponentBase
+  id: RMCCFRMainComponent
+  description: A CFR entree component. Contains the main course for nutrients.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/weya_mre/weya_mre_components
+    state: entree
+
+- type: entity
+  parent: RMCCFRMainComponent
+  id: RMCCFRMainComponentBakedFish
+  name: CFR component (baked fish)
+  description: A CFR entree component. Contains a baked fish.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCFoodCFRBakedFish
+
+- type: entity
+  parent: RMCCFRMainComponent
+  id: RMCCFRMainComponentSmokyRibs
+  name: CFR component (smoky ribs)
+  description: A CFR entree component. Contains smoky ribs.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCFoodCFRSmokyRibs
+
+- type: entity
+  parent: RMCCFRMainComponent
+  id: RMCCFRMainComponentHam
+  name: CFR component (baked ham)
+  description: A CFR entree component. Contains a baked ham.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCFoodCFRHam
+
+- type: entity
+  parent: RMCCFRMainComponent
+  id: RMCCFRMainComponentBeefsteak
+  name: CFR component (beefsteak)
+  description: A CFR entree component. Contains a beefsteak.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCFoodCFRBeefsteak
+
+## Food
+- type: entity
+  parent: CMMREFoodMain
+  id: RMCFoodCFRBakedFish
+  name: baked fish
+  description: A creamy baked wild salmon, contains just the right amount of vitamin D3 you might need for the next four days.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/weya_mre/weya_mre_contents.rsi
+    state: baked_fish
+  - type: FlavorProfile
+    flavors:
+    - fishy
+    - creamy
+
+- type: entity
+  parent: RMCFoodCFRBakedFish
+  id: RMCFoodCFRSmokyRibs
+  name: smoky ribs
+  description: A well smoked beef ribs, in a black pepper and apple sauce, very juicy and chewy.
+  components:
+  - type: Sprite
+    state: smoky_ribs
+  - type: FlavorProfile
+    flavors:
+    - smokey
+    - meaty
+    - apple
+    - peppery
+
+- type: entity
+  parent: RMCFoodCFRBakedFish
+  id: RMCFoodCFRHam
+  name: baked ham
+  description: Medium-rare baked ham, with a peppery outer layer, moist and rich in flavor.
+  components:
+  - type: Sprite
+    state: ham
+  - type: FlavorProfile
+    flavors:
+    - meaty
+    - peppery
+
+- type: entity
+  parent: RMCFoodCFRBakedFish
+  id: RMCFoodCFRBeefsteak
+  name: beefsteak
+  description: Medium-well steak, finished with an orange juice sauce and thyme.
+  components:
+  - type: Sprite
+    state: beefsteak
+  - type: FlavorProfile
+    flavors:
+    - meaty
+    - orange
+
 # SPP survival ration
 
 - type: entity
@@ -287,6 +395,11 @@
   id: SpaghettiChunks
   flavorType: Complex
   description: like spaghetti
+
+- type: flavor
+  id: ChickenTender
+  flavorType: Complex
+  description: like chicken
 
 - type: flavor
   id: ChickenTender
