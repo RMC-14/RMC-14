@@ -26,9 +26,6 @@ public sealed partial class XenoHiveRaffleComponent : Component
     [DataField]
     public int PrioritySlotTier = 3;
 
-    [DataField]
-    public float PrioritySlotFraction = 0.4f;
-
     [DataField, AutoNetworkedField]
     public Dictionary<EntProtoId, int> PrioritySlots = new();
 

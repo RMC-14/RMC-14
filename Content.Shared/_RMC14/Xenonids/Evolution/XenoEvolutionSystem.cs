@@ -80,6 +80,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
     private TimeSpan _evolveSameCasteCooldown;
     private TimeSpan _earlyEvoBoostBefore;
     private TimeSpan _queenRequirementGracePeriod;
+    private float _prioritySlotFraction;
     private const string RaffleGraceHealth = "rmc-xeno-evolution-raffle-grace-health";
 
     private readonly TimeSpan _raffleGracePeriod = TimeSpan.FromSeconds(30);
@@ -138,6 +139,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         Subs.CVar(_config, RMCCVars.RMCXenoEvolveSameCasteCooldownSeconds, v => _evolveSameCasteCooldown = TimeSpan.FromSeconds(v), true);
         Subs.CVar(_config, RMCCVars.RMCXenoEarlyEvoPointBoostBeforeMinutes, v => _earlyEvoBoostBefore = TimeSpan.FromMinutes(v), true);
         Subs.CVar(_config, RMCCVars.RMCXenoQueenRequirementGracePeriodMinutes, v => _queenRequirementGracePeriod = TimeSpan.FromMinutes(v), true);
+        Subs.CVar(_config, RMCCVars.RMCXenoPrioritySlotFraction, v => _prioritySlotFraction = v, true);
     }
 
     private void OnXenoOpenDevolveAction(Entity<XenoDevolveComponent> xeno, ref XenoOpenDevolveActionEvent args)
@@ -1193,7 +1195,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         {
             CountTierMembers(hive, raffle.PrioritySlotTier, hive.Comp.FreeSlots.ToDictionary(), out _, out var total);
             var slots = (int) Math.Ceiling((limit * total).Double());
-            cap = (int) Math.Floor(slots * raffle.PrioritySlotFraction);
+            cap = (int) Math.Floor(slots * _prioritySlotFraction);
         }
 
         var used = raffle.PrioritySlots.Values.Sum();
