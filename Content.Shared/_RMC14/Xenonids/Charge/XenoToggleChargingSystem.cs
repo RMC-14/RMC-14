@@ -246,7 +246,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
         var diff = perpendicular.ToVec().Normalized();
 
         _throwing.TryThrow(ent, diff, compensateFriction: true);
-        IncrementStages(args.Charger, ent.Comp.StageLoss);
+        IncrementStages(args.Charger, -ent.Comp.StageLoss);
 
         if (_net.IsServer)
         {
