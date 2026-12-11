@@ -700,6 +700,7 @@ public sealed partial class AutodocSystem : SharedAutodocSystem
                             Dirty(uid, autodoc);
                             break;
                         case AutodocSurgeryType.BrokenBone:
+                            // TODO RMC14 mend each broken bone and take its splint off and give back nanosplints but not splints
                             autodoc.BrokenBone = false;
                             autodoc.CurrentSurgeryType = AutodocSurgeryType.None;
                             Dirty(uid, autodoc);

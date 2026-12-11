@@ -120,6 +120,10 @@
     damage:
       types:
         Heat: 1
+  - type: RMCTargetZone
+  - type: RMCLimbHealth
+  - type: RMCBones
+  - type: RMCZoneAccuracy
   - type: RMCRevivable
   - type: RMCMedicalExamine
   - type: FireVisuals

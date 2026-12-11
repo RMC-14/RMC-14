@@ -57,3 +57,4 @@
   - type: IVDripTarget
   - type: RMCSuicide
     damage: { }
+  - type: RMCBones

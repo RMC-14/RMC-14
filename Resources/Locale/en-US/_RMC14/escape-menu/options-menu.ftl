@@ -28,6 +28,18 @@ ui-options-function-rmc-weak-pushup = Do a knee pushup
 ui-options-function-rmc-open-language-menu = Open language menu
 ui-options-function-rmc-cycle-language = Cycle language
 
+ui-options-header-rmc-target-zones = Target Zones
+
+ui-options-function-rmc-target-head = Target: cycle head, eyes, mouth
+ui-options-function-rmc-target-right-arm = Target: right arm, hand
+ui-options-function-rmc-target-chest = Target: chest
+ui-options-function-rmc-target-left-arm = Target: left arm, hand
+ui-options-function-rmc-target-right-leg = Target: right leg, foot
+ui-options-function-rmc-target-abdomen = Target: abdomen
+ui-options-function-rmc-target-left-leg = Target: left leg, foot
+ui-options-function-rmc-target-next = Target: next
+ui-options-function-rmc-target-previous = Target: previous
+
 ui-options-header-rmc-xeno = Xenonid
 
 ui-options-function-cm-xeno-wide-swing = Xenonid thrust attack

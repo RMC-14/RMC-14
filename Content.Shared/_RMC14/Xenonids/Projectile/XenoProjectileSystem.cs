@@ -248,6 +248,8 @@ public sealed partial class XenoProjectileSystem : EntitySystem
             if (_logPrediction)
                 Log.Debug($"Predicted hit from '{args.SenderSession}' ++ CONFIRMED!! ++");
 
+            // the shooters client already rolled this as a hit so the roll here only decides whether it nearly missed
+            _rmcProjectile.RollAccuracy(shot.Value, target, alreadyHit: true);
             _projectile.ProjectileCollide((shot.Value, projectile, physics), target, true);
         }
         else if (_logPrediction)

@@ -1,0 +1,79 @@
+- type: entity
+  abstract: true
+  parent: CMBaseHealingItem
+  id: RMCSplint
+  name: medical splints
+  description: A collection of different splints and securing gauze. What, did you think we only broke legs out here?
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Medical/splints.rsi
+    state: splint
+  - type: Item
+    sprite: _RMC14/Objects/Medical/splints.rsi
+    heldPrefix: splint
+  - type: RMCSplint
+  - type: Stack
+    stackType: RMCSplint
+    count: 5
+  - type: StackPrice
+    price: 10
+
+- type: stack
+  id: RMCSplint
+  name: medical splint
+  icon: { sprite: "/Textures/_RMC14/Objects/Medical/splints.rsi", state: splint }
+  spawn: RMCSplint1
+  maxCount: 5
+
+- type: entity
+  parent: RMCSplint
+  id: RMCSplint1
+  suffix: One
+  components:
+  - type: Stack
+    count: 1
+
+- type: entity
+  parent: RMCSplint
+  id: RMCSplint5
+  suffix: Five
+  components:
+  - type: Stack
+    count: 5
+
+- type: entity
+  abstract: true
+  parent: RMCSplint
+  id: RMCNanosplint
+  name: nano splints
+  description: Advanced technology allows these splints to hold bones in place while being flexible and damage-resistant. These aren't plentiful, so use them sparingly on critical areas.
+  components:
+  - type: Sprite
+    state: nanosplint
+  - type: RMCSplint
+    flags: Nanosplinted
+  - type: Stack
+    stackType: RMCNanosplint
+
+- type: stack
+  id: RMCNanosplint
+  name: nano splint
+  icon: { sprite: "/Textures/_RMC14/Objects/Medical/splints.rsi", state: nanosplint }
+  spawn: RMCNanosplint1
+  maxCount: 5
+
+- type: entity
+  parent: RMCNanosplint
+  id: RMCNanosplint1
+  suffix: One
+  components:
+  - type: Stack
+    count: 1
+
+- type: entity
+  parent: RMCNanosplint
+  id: RMCNanosplint5
+  suffix: Five
+  components:
+  - type: Stack
+    count: 5
