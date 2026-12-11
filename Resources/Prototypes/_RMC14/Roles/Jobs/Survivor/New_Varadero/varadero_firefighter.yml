@@ -13,13 +13,13 @@
       role: CMJobSurvivorDoctor
       time: 252000 # 70 hours
     RMCRankCorporal: []
+  icon: "RMCJobIconSurvivorNVFirefighter"
+  hasIcon: true
   special:
   - !type:AddComponentSpecial
     components:
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
     - type: Skills
       preset: RMCSkillPresetSurvivorDoctor
     - type: RMCSurvivor
@@ -32,10 +32,10 @@
       prefix: rmc-job-prefix-survivor-varadero-firefighter
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/medical.rsi
         state: nurse
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_unmc
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
@@ -67,10 +67,11 @@
     ears: RMCHeadsetMarineNV
     gloves: RMCHandsVeteran
     outerClothing: RMCArmorFirefighter
-    shoes: CMBootsBlackFilled
+    shoes: CMBootsUrbanFilled
+    uniform: RMCJumpsuitMarineNVMedic
     back: RMCSatchelLightpack5Slot
     pocket1: RMCPouchSurvivalFill
-    id: CMIDCardColonistDoctor
+    id: RMCDogtagNV
   storage:
     back:
     - RMCJacketWindbreakerFirstResponder
@@ -96,12 +97,12 @@
   components:
   - type: EntityPreset
     randomOutfits:
-    - [ RMCArmorHelmetFirefighter, RMCPouchMedkit, JumpsuitMarine ]
-    - [ RMCArmorHelmetFirefighter, RMCPouchMedkit, JumpsuitMarine ]
-    - [ RMCArmorHelmetFirefighter, RMCPouchMedkit, JumpsuitMarine ]
-    - [ RMCHeadCapFlippable, CMMaskGas, JumpsuitMarine, CMBeltMedicBagFilled ]
-    - [ RMCHeadCapFlippable, CMMaskGas, JumpsuitMarine, CMBeltMedicBagFilled ]
-    - [ RMCHeadCapFlippable, CMMaskGas, JumpsuitMarine, CMBeltMedicBagFilled ]
+    - [ RMCArmorHelmetFirefighter, RMCPouchMedkit, RMCJumpsuitMarineNV ]
+    - [ RMCArmorHelmetFirefighter, RMCPouchMedkit, RMCJumpsuitMarineNV ]
+    - [ RMCArmorHelmetFirefighter, RMCPouchMedkit, RMCJumpsuitMarineNV ]
+    - [ RMCHeadCapFlippable, CMMaskGas, CMBeltMedicBagFilled, RMCJumpsuitMarineNV ]
+    - [ RMCHeadCapFlippable, CMMaskGas, CMBeltMedicBagFilled, RMCJumpsuitMarineNV ]
+    - [ RMCHeadCapFlippable, CMMaskGas, CMBeltMedicBagFilled, RMCJumpsuitMarineNV ]
     - [ RMCBeltMedicalDefibAnalyzerFilled, CMMaskSterile, RMCJumpsuitSurvivorMarineFirefighter ]
     randomGearOther:
     -
@@ -115,3 +116,10 @@
       - [ CMFirstAidKitFilledRobust ]
       - [ RMCGlassesMedicalHUDGlasses, CMFirstAidKitFilledRobust ]
       - [ RMCGlassesMedicalHUDGlasses, CMFirstAidKitFilledRobust, CMFirstAidKitSurgeryFilled ]
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorNVFirefighter
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/other.rsi
+    state: hudsquad_nv_firefighter

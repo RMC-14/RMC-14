@@ -29,6 +29,19 @@
   - type: Sprite
     state: cap_key
 
+# NV
+- type: entity
+  parent: CMEncryptionKey
+  id: RMCEncryptionKeyMarineNV
+  name: marine colonial encryption key
+  components:
+  - type: EncryptionKey
+    channels:
+    - MarineSurvivor
+    defaultChannel: MarineSurvivor
+  - type: Sprite
+    state: cap_key
+
 - type: entity
   parent: CMEncryptionKey
   id: RMCEncryptionKeyDukes
@@ -66,3 +79,16 @@
     defaultChannel: MarineCommon
   - type: Sprite
     state: cmp_key
+
+- type: entity
+  parent: CMEncryptionKey
+  id: RMCEncryptionKeyContractor
+  name: contractor encryption key
+  components:
+  - type: EncryptionKey
+    channels:
+    - AEGIS
+    - Colony
+    defaultChannel: Colony
+  - type: Sprite
+    state: cap_key

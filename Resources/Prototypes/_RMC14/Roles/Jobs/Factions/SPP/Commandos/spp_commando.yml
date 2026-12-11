@@ -50,7 +50,7 @@
     - type: ScoutWhitelist
     - type: SniperWhitelist
     - type: PyroWhitelist
-    - type: QYJWhitelist
+    - type: SPPSpecWhitelist
     - type: JobPrefix
       prefix: rmc-job-prefix-spp-commando
   hidden: true
@@ -95,7 +95,7 @@
     outerClothing: RMCArmorSPPCommando
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponRifleType73Filled
+    suitstorage: RMCWeaponRifleKP71MFilled
     mask: RMCMaskBalaclavaSPPCommando
     eyes: RMCGlassesSPPCommandoNightVision
     id: RMCIDSPP
@@ -106,18 +106,18 @@
   storage:
     back:
     - RMCMRESPP
-    - CMPacketGrenadeHighExplosiveFilled # TODO RMC14 - SPP White Phosphorus Grenade
+    - RMCPacketGrenadeWhitePhosphorusFilled
     - CMCrowbar
     - RMCHandcuffs
     - RMCHandcuffs
     outerClothing:
-    - RMCMagazineRifleType71AP
-    - RMCMagazineRifleType71AP
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
     pocket1:
-    - RMCMagazineRifleType71AP
-    - RMCMagazineRifleType71AP
-    - RMCMagazineRifleType71AP
-    - RMCMagazineRifleType71AP
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
 
 - type: playTimeTracker
   id: CMJobSPPCommmando

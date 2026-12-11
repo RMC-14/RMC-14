@@ -16,9 +16,7 @@
   - !type:AddComponentSpecial
     components:
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
     - type: Skills
       preset: RMCSkillPresetSurvivorUNMCVeteranRifleman
     - type: RMCSurvivor
@@ -32,13 +30,13 @@
     - type: EquipSurvivorPreset
       preset: RMCSurvivorPresetUNMCVeteranRifleman
     - type: JobPrefix
-      prefix: cm-job-prefix-rifleman
+      prefix: rmc-job-prefix-survivor-varadero-rifleman
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
         state: private
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_unmc
     - type: Language
       spokenLanguages:
@@ -63,15 +61,15 @@
 - type: startingGear
   id: RMCGearSurvivorUNMCVeteranRifleman
   equipment:
-    jumpsuit: JumpsuitMarine
-    outerClothing: RMCCoatService
+    jumpsuit: RMCJumpsuitMarineNV
+    outerClothing: RMCOuterClothingExternalWebbingNV
     ears: RMCHeadsetMarineNV
-    belt: CMBeltMarine
-    gloves: RMCHandsVeteran
-    id: CMIDCardStandardDogtag
+    belt: RMCBeltNV
+    gloves: CMHandsBrown
+    id: RMCDogtagNV
     pocket1: RMCPouchSurvivalFill
-    back: CMSatchelMarineTech
-    shoes: CMBootsBlackFilled
+    back: RMCSatchelNV
+    shoes: CMBootsUrbanFilled
   storage:
     back:
       - CMSheetMetal20
@@ -84,6 +82,6 @@
   components:
     - type: EntityPreset
       randomOutfits:
-        - [ ArmorHelmetM10 ]
-        - [ RMCHeadCapFlippable ]
-        - [ RMCBoonie ]
+        - [ RMCArmorHelmetCF5 ]
+        - [ RMCHeadCapPatrolNV ]
+        - [ RMCBoonieNV ]

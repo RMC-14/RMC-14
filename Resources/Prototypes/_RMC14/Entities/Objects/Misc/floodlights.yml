@@ -30,7 +30,7 @@
     energy: 2
     offset: "0, 0"
     color: "#ECFFFF"
-    mask: /Textures/_RMC14/Effects/LightMasks/quad_cone.png
+    lightMask: RMCQuadCone
   - type: Destructible
     thresholds:
     - trigger:
@@ -112,7 +112,7 @@
     netsync: false
     offset: "0,0.5"
     color: "#ECFFFF"
-    mask: /Textures/_RMC14/Effects/LightMasks/quad_cone.png
+    lightMask: RMCQuadCone
   - type: Destructible
     thresholds:
     - trigger:

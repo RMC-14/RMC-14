@@ -1,9 +1,12 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Atmos;
+using Content.Shared._RMC14.Body;
 using Content.Shared._RMC14.Chemistry;
 using Content.Shared._RMC14.Explosion;
+using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.OnCollide;
+using Content.Shared._RMC14.Projectiles;
 using Content.Shared._RMC14.Shields;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Synth;
@@ -23,13 +26,12 @@ using Content.Shared.Actions;
 using Content.Shared.Alert;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.Effects;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
-using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
@@ -43,37 +45,36 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Projectile.Spit;
 
-public sealed class XenoSpitSystem : EntitySystem
+public sealed partial class XenoSpitSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly AlertsSystem _alerts = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly EntityWhitelistSystem _entityWhitelist = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly XenoInsightSystem _insight = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
-    [Dependency] private readonly XenoShieldSystem _xenoShield = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly CMArmorSystem _armor = default!;
-    [Dependency] private readonly RMCSlowSystem _slow = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
-
-    private static readonly ProtoId<AlertPrototype> FireAlert = "Fire";
-    private static readonly ProtoId<ReagentPrototype> AcidRemovedBy = "Water";
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private AlertsSystem _alerts = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private XenoInsightSystem _insight = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private XenoProjectileSystem _xenoProjectile = default!;
+    [Dependency] private XenoShieldSystem _xenoShield = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private CMArmorSystem _armor = default!;
+    [Dependency] private RMCSlowSystem _slow = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private SharedRMCBloodstreamSystem _rmcblood = default!;
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
 
@@ -92,7 +93,7 @@ public sealed class XenoSpitSystem : EntitySystem
 
         SubscribeLocalEvent<XenoActiveChargingSpitComponent, ComponentStartup>(OnActiveChargingSpitAdded);
         SubscribeLocalEvent<XenoActiveChargingSpitComponent, ComponentRemove>(OnActiveChargingSpitRemove);
-        SubscribeLocalEvent<XenoActiveChargingSpitComponent, CMGetArmorEvent>(OnActiveChargingSpitGetArmor);
+        SubscribeLocalEvent<XenoActiveChargingSpitComponent, CMGetArmorEvent>(OnActiveChargingSpitGetArmor, after: [typeof(CMArmorSystem)]);
         SubscribeLocalEvent<XenoActiveChargingSpitComponent, RefreshMovementSpeedModifiersEvent>(OnActiveChargingSpitRefreshSpeed);
         SubscribeLocalEvent<XenoActiveChargingSpitComponent, XenoGetSpitProjectileEvent>(OnActiveChargingSpitGetProjectile);
 
@@ -106,12 +107,9 @@ public sealed class XenoSpitSystem : EntitySystem
 
         SubscribeLocalEvent<XenoProjectileShieldOnHitComponent, ProjectileHitEvent>(OnShieldOnHit, after: [typeof(CMClusterGrenadeSystem)]);
         SubscribeLocalEvent<XenoProjectileShieldOnHitComponent, CMClusterSpawnedEvent>(OnShieldOnHitClusterSpawned);
+        SubscribeLocalEvent<XenoProjectileShieldOnHitComponent, RMCClusterDirectHitEvent>(OnShieldOnHitClusterDirectHit);
 
-        SubscribeLocalEvent<UserAcidedComponent, MapInitEvent>(OnUserAcidedMapInit);
-        SubscribeLocalEvent<UserAcidedComponent, ComponentRemove>(OnUserAcidedRemove);
-        SubscribeLocalEvent<UserAcidedComponent, ShowFireAlertEvent>(OnUserAcidedShowFireAlert);
-        SubscribeLocalEvent<UserAcidedComponent, VaporHitEvent>(OnUserAcidedVaporHit);
-        SubscribeLocalEvent<UserAcidedComponent, MobStateChangedEvent>(OnUserAcidedMobStateChanged);
+        InitializeAcid();
 
         SubscribeLocalEvent<InventoryComponent, HitBySlowingSpitEvent>(_inventory.RelayEvent);
 
@@ -291,14 +289,15 @@ public sealed class XenoSpitSystem : EntitySystem
         if (_hive.FromSameHive(spit.Owner, target) ||
             HasComp<XenoComponent>(target))
         {
-            PredictedQueueDel(spit.Owner);
+            QueueDel(spit.Owner);
             return;
         }
 
-        if (HasComp<SynthComponent>(target))
+        if (HasComp<SynthComponent>(target) || _skills.HasSkill(target, spit.Comp.ResistSkill, spit.Comp.ResistLevel))
         {
-            var immuneMsg = Loc.GetString("cm-xeno-paralyzing-slash-immune", ("target", target));
-            _popup.PopupEntity(immuneMsg, target, target, PopupType.SmallCaution);
+            var immuneMsg = Loc.GetString("cm-xeno-paralyzing-slash-immune", ("target", Identity.Name(target, EntityManager, args.Shooter)));
+            if (args.Shooter != null)
+                _popup.PopupEntity(immuneMsg, target, args.Shooter.Value, PopupType.SmallCaution);
             return;
         }
 
@@ -316,7 +315,10 @@ public sealed class XenoSpitSystem : EntitySystem
 
         if (spit.Comp.Slow > TimeSpan.Zero)
         {
-            if (spit.Comp.SuperSlow)
+            if (spit.Comp.RootIfAlreadySlowed &&
+                ((spit.Comp.SuperSlow ? HasComp<RMCSuperSlowdownComponent>(target) : HasComp<RMCSlowdownComponent>(target))))
+                _slow.TryRoot(target, spit.Comp.Slow);
+            else if (spit.Comp.SuperSlow)
                 _slow.TrySuperSlowdown(target, spit.Comp.Slow);
             else
                 _slow.TrySlowdown(target, spit.Comp.Slow);
@@ -423,116 +425,16 @@ public sealed class XenoSpitSystem : EntitySystem
         }
     }
 
-    private void OnUserAcidedMapInit(Entity<UserAcidedComponent> ent, ref MapInitEvent args)
+    private void OnShieldOnHitClusterDirectHit(Entity<XenoProjectileShieldOnHitComponent> ent, ref RMCClusterDirectHitEvent args)
     {
-        ent.Comp.ExpiresAt = _timing.CurTime + ent.Comp.Duration;
-        Dirty(ent);
-        UpdateAppearance(ent);
-
-        _alerts.ShowAlert(ent, FireAlert);
-    }
-
-    private void OnUserAcidedRemove(Entity<UserAcidedComponent> ent, ref ComponentRemove args)
-    {
-        _appearance.SetData(ent, UserAcidedVisuals.Acided, UserAcidedEffects.None);
-
-        if (TryComp(ent, out FlammableComponent? flammable) &&
-            flammable.FireStacks > 0)
+        var shooter = _projectileQuery.CompOrNull(ent)?.Shooter;
+        EnsureComp<XenoProjectileShieldOnHitComponent>(args.DirectHitProjectile);
+        if (shooter != null)
         {
-            return;
+            var projectile = EnsureComp<ProjectileComponent>(args.DirectHitProjectile);
+            projectile.Shooter = shooter;
+            Dirty(args.DirectHitProjectile, projectile);
         }
-
-        _alerts.ClearAlert(ent, FireAlert);
-    }
-
-    private void OnUserAcidedShowFireAlert(Entity<UserAcidedComponent> ent, ref ShowFireAlertEvent args)
-    {
-        args.Show = true;
-    }
-
-    private void OnUserAcidedVaporHit(Entity<UserAcidedComponent> ent, ref VaporHitEvent args)
-    {
-        if (ent.Comp.AllowVaporHitAfter > _timing.CurTime)
-            return;
-
-        var solEnt = args.Solution;
-        foreach (var (_, solution) in _solution.EnumerateSolutions((solEnt, solEnt)))
-        {
-            if (!solution.Comp.Solution.ContainsReagent(AcidRemovedBy, null))
-                continue;
-
-            if (--ent.Comp.ResistsNeeded <= 0)
-            {
-                RemCompDeferred<UserAcidedComponent>(ent);
-            }
-            else
-            {
-                ent.Comp.AllowVaporHitAfter = _timing.CurTime + ent.Comp.ExtinguishGracePeriod;
-                Dirty(ent);
-            }
-
-            break;
-        }
-    }
-
-    private void OnUserAcidedMobStateChanged(Entity<UserAcidedComponent> ent, ref MobStateChangedEvent args)
-    {
-        if (args.NewMobState == MobState.Dead)
-            RemCompDeferred<UserAcidedComponent>(ent);
-    }
-
-    public void SetAcidCombo(Entity<UserAcidedComponent?> acided, TimeSpan duration, DamageSpecifier? damage, TimeSpan paralyze, int resists)
-    {
-        if (!Resolve(acided, ref acided.Comp, false))
-            return;
-
-        if (acided.Comp.Combo)
-            return;
-
-        acided.Comp.Combo = true;
-
-        if (damage != null)
-            acided.Comp.Damage = damage;
-
-        if (duration != default)
-        {
-            var oldDuration = acided.Comp.Duration;
-            acided.Comp.Duration = duration;
-            acided.Comp.ExpiresAt = acided.Comp.ExpiresAt - oldDuration + duration;
-        }
-
-        if (paralyze != default)
-        {
-            _stun.TryParalyze(acided.Owner, paralyze, true);
-            acided.Comp.ResistsNeeded = resists;
-        }
-
-        Dirty(acided);
-        UpdateAppearance((acided, acided.Comp));
-    }
-
-    private void UpdateAppearance(Entity<UserAcidedComponent> acided)
-    {
-        var effect = acided.Comp.Combo ? UserAcidedEffects.Enhanced : UserAcidedEffects.Normal;
-        _appearance.SetData(acided, UserAcidedVisuals.Acided, effect);
-    }
-
-    public void Resist(Entity<UserAcidedComponent?> player)
-    {
-        if (!Resolve(player, ref player.Comp, false))
-            return;
-
-        if (!_actionBlocker.CanInteract(player, null))
-            return;
-
-        _stun.TryParalyze(player.Owner, player.Comp.ResistDuration, true);
-        if (--player.Comp.ResistsNeeded <= 0)
-        {
-            _popup.PopupEntity(Loc.GetString("rmc-acid-resist"), player, player);
-            RemCompDeferred<UserAcidedComponent>(player);
-        }
-        else
-            _popup.PopupEntity(Loc.GetString("rmc-acid-resist-partial"), player, player);
     }
 
     private void ApplyAcidStacks(EntityUid target, int amount, int max, DamageSpecifier? damage, EntityWhitelist? whitelist)
@@ -566,17 +468,18 @@ public sealed class XenoSpitSystem : EntitySystem
             return;
 
         var target = args.Target;
-        if (_hive.FromSameHive(spit.Owner, target) || !_solution.TryGetSolution(target, spit.Comp.TargetSolution, out var solEnt, out var solu))
+
+        if (_hive.FromSameHive(spit.Owner, target) || !_rmcblood.TryGetChemicalSolution(target, out var solEnt, out var solu))
             return;
 
-        if (solu == null || solEnt == null)
+        if (solu == null)
             return;
 
         //TODO RMC-14 resisting neuro should prevent medicine drain but not stim drain
         foreach (var chemical in solu.GetReagentPrototypes(_prototypeManager).Keys)
         {
             if (chemical.Group == spit.Comp.DrainGroup)
-                _solution.RemoveReagent(solEnt.Value, chemical.ID, spit.Comp.DrainAmount);
+                _solution.RemoveReagent(solEnt, chemical.ID, spit.Comp.DrainAmount);
         }
     }
 
@@ -600,21 +503,7 @@ public sealed class XenoSpitSystem : EntitySystem
             }
         }
 
-        var acidedQuery = EntityQueryEnumerator<UserAcidedComponent>();
-        while (acidedQuery.MoveNext(out var uid, out var acided))
-        {
-            if (time >= acided.ExpiresAt)
-            {
-                RemCompDeferred<UserAcidedComponent>(uid);
-                continue;
-            }
-
-            if (time < acided.NextDamageAt)
-                continue;
-
-            acided.NextDamageAt = time + acided.DamageEvery;
-            _damageable.TryChangeDamage(uid, acided.Damage, armorPiercing: acided.ArmorPiercing);
-        }
+        DoAcidTicks(time);
 
         var stacks = EntityQueryEnumerator<VictimXenoAcidStacksComponent>();
         while (stacks.MoveNext(out var uid, out var victim))

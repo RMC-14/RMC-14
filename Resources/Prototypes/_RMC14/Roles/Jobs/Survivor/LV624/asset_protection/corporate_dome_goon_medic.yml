@@ -4,7 +4,7 @@
   name: rmc-job-name-pmc-corporate-goon-medic
   description: cm-job-description-survivor
   spawnMenuRoleName: We-Ya Goon Medic (LV624 Special Survivor)
-  startingGear: RMCGearSurvivorGoon
+  startingGear: RMCGearSurvivorGoonMedic
   icon: "RMCJobIconPMCGoonMedic"
   hasIcon: true
   ranks:
@@ -24,10 +24,10 @@
     - type: RMCAllowSuitStorage
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/goon.rsi
         state: goon_med
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
   greeting: rmc-job-greeting-corporate-dome-goon-medic
 
@@ -44,6 +44,25 @@
       state: green
     - sprite: _RMC14/Markers/landmarks.rsi
       state: surv_wy
+
+- type: startingGear
+  parent: RMCGearSurvivorGoon
+  id: RMCGearSurvivorGoonMedic
+  equipment:
+    jumpsuit: RMCJumpsuitVeteranPMCCorporateMedic
+    outerClothing: RMCArmorM4PMCCorporateMedic
+    eyes: RMCGlassesMedicalHUDGlasses
+    head: ArmorHelmetPMCCorporateMedic
+    suitstorage: RMCWeaponSMGM63WhiteNoLock
+  storage:
+    back:
+    - CMStunbaton
+    - CMSheetMetal50
+    - CMMagazineSMGM63
+    - CMMagazineSMGM63
+    - CMDefibrillator
+  inhand:
+  - CMFirstAidKitFilledRobust
 
 - type: entity
   parent: RMCSurvivorPresetSecurity

@@ -8,4 +8,4 @@ namespace Content.Shared._RMC14.Body.Limbs;
 /// </summary>
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct RMCLimb(FixedPoint2 Brute, FixedPoint2 Burn, RMCLimbFlags Flags);
+public readonly partial record struct RMCLimb(FixedPoint2 Brute, FixedPoint2 Burn, RMCLimbFlags Flags);

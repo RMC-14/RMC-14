@@ -10,7 +10,7 @@ namespace Content.Shared._RMC14.Body.Limbs;
 /// </summary>
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct RMCLimbDefinition(
+public readonly partial record struct RMCLimbDefinition(
     FixedPoint2 MaxHealth,
     RMCTargetZone? Parent,
     float HitWeight,

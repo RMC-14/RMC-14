@@ -48,20 +48,6 @@
   equipment:
     id: CMIDCardCommandingOfficer
 
-- type: loadout
-  id: GoldMatebaRMC
-  dummyEntity: RMCWeaponRevolverMatebaGold
-  effects:
-  - !type:JobRequirementLoadoutEffect
-    requirement:
-      !type:RoleTimeRequirement
-      role: CMJobCommandingOfficer
-      time: 900000 # 250 hrs
-  equipment:
-    belt: RMCMatebaBeltLuxuriousFilled
-  storage:
-    back:
-    - RMCMatebaCustomizationCaseLuxury
 
 - type: loadout
   id: SilverMatebaRMC
@@ -77,18 +63,7 @@
   storage:
     back:
     - RMCMatebaCustomizationCaseSilver
-
-- type: loadout
-  id: GoldHandcannonRMC
-  dummyEntity: RMCWeaponPistolHandcannonGold
-  effects:
-  - !type:JobRequirementLoadoutEffect
-    requirement:
-      !type:RoleTimeRequirement
-      role: CMJobCommandingOfficer
-      time: 900000 # 250 hrs
-  equipment:
-    belt: RMCGoldHandcannonBeltFilled
+  groupBy: "mateba"
 
 - type: loadout
   id: MatebaRMC
@@ -98,21 +73,44 @@
   storage:
     back:
     - RMCMatebaCustomizationCase
-
-- type: loadout
-  id: MatebaSpecialRMC
-  dummyEntity: RMCWeaponRevolverMatebaSpecial
-  equipment:
-    belt: RMCMatebaBeltSpecialFilled
+  groupBy: "mateba"
 
 - type: loadout
   id: HandcannonRMC
   dummyEntity: RMCWeaponPistolHandcannonCustom
   equipment:
     belt: RMCPeregrineHandcannonBeltFilled
+  groupBy: "handcannon"
 
 - type: loadout
   id: HandcannonPolishedRMC
   dummyEntity: RMCWeaponPistolHandcannonPolished
   equipment:
     belt: RMCPolishedHandcannonBeltFilled
+  groupBy: "handcannon"
+
+- type: loadout
+  id: Mateba2006MRMC
+  dummyEntity: RMCWeaponRevolverMateba2006M
+  equipment:
+    belt: RMCMatebaBeltFilled2006M
+  groupBy: "mateba2006"
+
+- type: loadout
+  id: Mateba2006MRMCSilver
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: CMJobCommandingOfficer
+      time: 900000 # 250 hrs
+  dummyEntity: RMCWeaponRevolverMateba2006MSilver
+  equipment:
+    belt: RMCMatebaBeltFilled2006MSilver
+  groupBy: "mateba2006"
+
+- type: loadout
+  id: M1911CRMC
+  dummyEntity: RMCWeaponPistolM1911C
+  equipment:
+    belt: RMCM1911CBeltFilled
