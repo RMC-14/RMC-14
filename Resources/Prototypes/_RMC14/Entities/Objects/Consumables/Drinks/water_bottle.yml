@@ -106,3 +106,17 @@
       map: ["enum.OpenableVisuals.Layer"]
   - type: RMCLoreExaminable
     content: rmc-lore-examinable-soylent
+
+- type: entity
+  parent: CMDrinkWEYAWaterBottle30
+  id: RMCDrinkSPPWaterBottle
+  name: Arroyo Bottled Sparkling Water
+  description: A popular brand of water produced by an SPP state-enterprise, distributed across the nation to it's citizens.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Drinks/spp_water.rsi
+    layers:
+    - state: icon
+      map: ["enum.OpenableVisuals.Layer"]
+  - type: RMCLoreExaminable
+    content: rmc-lore-examinable-arroyo-bottled-water

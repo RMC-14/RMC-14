@@ -117,6 +117,59 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Consumable/Food/mre_spp.rsi
+  - type: Storage
+    grid:
+    - 0,0,13,1 #5 slots min
+    whitelist: null
+  - type: StorageFill
+    contents:
+    # entree
+    - id: RMCIRPComponentCannedBeef
+      orGroup: main
+    - id: RMCIRPComponentCannedStew
+      orGroup: main
+    - id: RMCIRPComponentCannedSpeck
+      orGroup: main
+    - id: RMCIRPComponentCannedSoup
+      orGroup: main
+    - id: RMCIRPComponentCannedCondensedMilk
+      orGroup: main
+    - id: RMCIRPComponentCannedBoiledCondensedMilk
+      orGroup: main
+    # side
+    - id: RMCIRPSideComponentCannedBuckwheat
+      orGroup: side
+    - id: RMCIRPSideComponentCannedPasta
+      orGroup: side
+    - id: RMCIRPSideComponentCannedRice
+      orGroup: side
+    - id: RMCIRPSideComponentCannedVegetables
+      orGroup: side
+    # snack
+    - id: RMCIRPComponentDriedFish
+      orGroup: snack
+    - id: RMCIRPComponentDriedFishAlt
+      orGroup: snack
+    - id: RMCIRPComponentMashedPotatoes
+      orGroup: snack
+    - id: RMCIRPComponentRiceball
+      orGroup: snack
+    # biscuits
+    - id: RMCFoodSnackIRPArmyBiscuitsWrapper
+    - id: RMCSpoonPlastic
+    # dessert
+    - id: RMCIRPComponentBirdmilk
+      orGroup: dessert
+    - id: RMCIRPComponentToffees
+      orGroup: dessert
+    - id: RMCIRPComponentHematogen
+      orGroup: dessert
+    - id: RMCIRPComponentDarkChocolate
+      orGroup: dessert
+    - id: RMCIRPComponentRiceCandy
+      orGroup: dessert
+    # drink
+    - id: RMCDrinkSPPWaterBottle
 
 - type: entity
   parent: CMMRE

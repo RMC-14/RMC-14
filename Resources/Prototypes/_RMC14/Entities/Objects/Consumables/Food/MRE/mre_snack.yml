@@ -27,7 +27,7 @@
   - type: SpawnItemsOnUse
     items:
     - id: CMMREFoodMeatballs
-    
+
 - type: entity
   parent: CMMRESnackComponentBase
   id: RMCMREComponentMeatzels
@@ -157,6 +157,88 @@
   - type: FlavorProfile
     flavors:
     - Sushi
+
+# SPP
+## Components
+- type: entity
+  parent: CMMRESideComponentBase
+  id: RMCIRPComponentDriedFish
+  name: IRP component (dried fish)
+  description: An IRP side component. Contains a side, to be eaten alongside the main. This one is a dried fish.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/spp_mre_components.rsi
+    state: snack
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodDriedFish
+
+- type: entity
+  parent: RMCIRPComponentDriedFish
+  id: RMCIRPComponentDriedFishAlt
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodDriedFishAlt
+
+- type: entity
+  parent: RMCIRPComponentDriedFish
+  id: RMCIRPComponentMashedPotatoes
+  name: IRP component (mashed potatoes)
+  description: An IRP side component. Contains a side, to be eaten alongside the main. This one is mashed potatoes.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: CMMREFoodMashedPotatoes
+
+- type: entity
+  parent: RMCIRPComponentDriedFish
+  id: RMCIRPComponentRiceball
+  name: IRP component (riceball)
+  description: An IRP side component. Contains a side, to be eaten alongside the main. This one is a riceball.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodRiceball
+
+# Foods
+- type: entity
+  parent: CMMREFoodSnack
+  id: RMCIRPFoodDriedFish
+  name: dried cod slice
+  description: A dried and salted slice of cod, perfect snack for a sip of cold beer.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/mre_contents.rsi
+    state: spp_1
+  - type: FlavorProfile
+    flavors:
+    - fishy
+    - salty
+
+- type: entity
+  parent: RMCIRPFoodDriedFish
+  id: RMCIRPFoodDriedFishAlt
+  name: dried taran
+  description: A dried and salted slice of cod, perfect snack for a sip of cold beer.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/spp_mre_food.rsi
+    state: dried_fish
+
+- type: entity
+  parent: RMCIRPFoodDriedFish
+  id: RMCIRPFoodRiceball
+  name: rice ball
+  description: Cooked rice in a form of a ball, has a slighly buttery taste, doesn't fall apart, surprisingly.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/mre_contents.rsi
+    state: spp_2
+  - type: FlavorProfile
+    flavors:
+    - butter
+    - rice
 
 # Flavors
 - type: flavor
