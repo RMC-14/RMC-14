@@ -21,6 +21,9 @@
     state: half
     onlyHalf: true
     alert: SynthNightVision
+  - type: RMCBloodSplatterer
+    bloodDecal: RMCDecalSpawnerSyntheticBloodSplatters
+    bloodMinorDecal: RMCDecalSpawnerSyntheticBloodDrip
   - type: EyeProtection
   - type: WoundableUntreatable
   - type: Insulated
