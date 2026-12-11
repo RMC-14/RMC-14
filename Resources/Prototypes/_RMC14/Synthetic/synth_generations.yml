@@ -1,4 +1,5 @@
-# Anything that should go on all synths regardless of gen/type (Joes, Whiteout, 1/2/3s) should be placed in synth_add_remove_comps.yml instead.
+# Anything that should go on all synths regardless of gen/type (Joes, Whiteout, 1/2/3s)
+# should be placed in synth_add_remove_comps.yml instead.
 
 - type: entity
   id: RMCSynthGenOne
