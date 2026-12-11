@@ -41,7 +41,7 @@
           collection: MetalBreak
     - trigger:
         !type:DamageTrigger
-        damage: 25 #TODO RMC14: Proper damage values.
+        damage: 150 #TODO RMC14: Proper damage values.
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -50,7 +50,7 @@
         spawn:
           RMCSheetPlastic:
             min: 1
-            max: 1
+            max: 2
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: SpriteFade
