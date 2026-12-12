@@ -35,6 +35,7 @@
     cost: 275
   - type: DropshipAmmo
     ammoType: 30mm_crate
+    bulletSpread: 3
     rounds: 400
     maxRounds: 400
     roundsPerShot: 40
@@ -124,7 +125,6 @@
     maxRounds: 1
     roundsPerShot: 1
     targetSpread: 3 # TODO RMC14 max 6 when no longer lased
-    bulletSpread: 0
     travelTime: 6
     weapon: RMCDropshipAttachmentGuidedMissileLauncher
     soundCockpit: /Audio/_RMC14/Effects/rocketpod_fire.ogg
@@ -273,7 +273,6 @@
     rounds: 6
     maxRounds: 6
     roundsPerShot: 1
-    bulletSpread: 0
     travelTime: 8
     weapon: RMCDropshipAttachmentRocketPod
     soundCockpit: /Audio/_RMC14/Effects/rocketpod_fire.ogg
