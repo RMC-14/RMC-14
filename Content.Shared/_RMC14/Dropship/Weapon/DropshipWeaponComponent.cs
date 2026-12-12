@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.PowerLoader;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
@@ -7,7 +8,7 @@ using Robust.Shared.Utility;
 namespace Content.Shared._RMC14.Dropship.Weapon;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(SharedDropshipWeaponSystem))]
+[Access(typeof(SharedDropshipWeaponSystem), typeof(PowerLoaderSystem))]
 public sealed partial class DropshipWeaponComponent : Component
 {
     [DataField(required: true), AutoNetworkedField]
@@ -33,6 +34,20 @@ public sealed partial class DropshipWeaponComponent : Component
 
     [DataField, AutoNetworkedField]
     public SpriteSpecifier.Rsi? AmmoAttachedSprite;
+
+    /// <summary>
+    ///     Specifies if the weapon attach sprite should depend on AmmoSpriteStates.
+    ///     Intended only for use with the rocket pod loading single-shot missiles.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool UseAmmoSpriteState = false;
+
+    /// <summary>
+    ///     Changes the installed and loaded sprite of a weapon based off the ammo type loaded.
+    ///     Intended only for use with the rocket pod loading single-shot missiles.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public Dictionary<string, string>? AmmoSpriteStates;
 
     /// <summary>
     ///     Specifies the ammo threshold at which the loaded ammo sprite changes.
