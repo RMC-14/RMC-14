@@ -13,85 +13,6 @@
 # Marine
 - type: entity
   parent: RMCArmbandBase
-  id: RMCAlphaArmband
-  name: alpha armband
-  description: An armband in squad colors, worn for ease of identification.
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/alpha_armband.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/alpha_armband.rsi
-      state: armband
-
-- type: entity
-  parent: RMCAlphaArmband
-  id: RMCBravoArmband
-  name: bravo armband
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/bravo_armband.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/bravo_armband.rsi
-      state: armband
-
-- type: entity
-  parent: RMCAlphaArmband
-  id: RMCCharlieArmband
-  name: charlie armband
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/charlie_armband.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/charlie_armband.rsi
-      state: armband
-
-- type: entity
-  parent: RMCAlphaArmband
-  id: RMCDeltaArmband
-  name: delta armband
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/delta_armband.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/delta_armband.rsi
-      state: armband
-
-- type: entity
-  parent: RMCAlphaArmband
-  id: RMCEchoArmband
-  name: echo armband
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/echo_armband.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/echo_armband.rsi
-      state: armband
-
-- type: entity
-  parent: RMCAlphaArmband
-  id: RMCFoxtrotArmband
-  name: foxtrot armband
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/foxtrot_armband.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/foxtrot_armband.rsi
-      state: armband
-
-- type: entity
-  parent: RMCAlphaArmband
   id: RMCSquadArmband
   name: squad armband
   components:
@@ -110,6 +31,85 @@
       SquadDelta: RMCDeltaArmband
       SquadEcho: RMCEchoArmband
       SquadFoxtrot: RMCFoxtrotArmband
+
+- type: entity
+  parent: RMCSquadArmband
+  id: RMCAlphaArmband
+  name: alpha armband
+  description: An armband in squad colors, worn for ease of identification.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/alpha_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/alpha_armband.rsi
+      state: armband
+
+- type: entity
+  parent: RMCSquadArmband
+  id: RMCBravoArmband
+  name: bravo armband
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/bravo_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/bravo_armband.rsi
+      state: armband
+
+- type: entity
+  parent: RMCSquadArmband
+  id: RMCCharlieArmband
+  name: charlie armband
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/charlie_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/charlie_armband.rsi
+      state: armband
+
+- type: entity
+  parent: RMCSquadArmband
+  id: RMCDeltaArmband
+  name: delta armband
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/delta_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/delta_armband.rsi
+      state: armband
+
+- type: entity
+  parent: RMCSquadArmband
+  id: RMCEchoArmband
+  name: echo armband
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/echo_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/echo_armband.rsi
+      state: armband
+
+- type: entity
+  parent: RMCSquadArmband
+  id: RMCFoxtrotArmband
+  name: foxtrot armband
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/foxtrot_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/foxtrot_armband.rsi
+      state: armband
 
 - type: entity
   parent: RMCArmbandBase
