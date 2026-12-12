@@ -193,3 +193,20 @@
   - type: Sprite
     state: tyrargo_sign3
 
+- type: entity
+  parent: RMCBaseLandingSign
+  id: RMCStarvingPeaksWelcomeSign
+  name: Starving Peaks welcome sign
+  description: "A large wooden sign with a facade painted green. On it, it reads 'Welcome to Starving Peaks Colony. Founded in 2089'. The star of the SPP is on both corners, and some of the pain has chipped off."
+  components:
+  - type: Sprite
+    state: peakswelcome_sign
+
+- type: entity
+  parent: RMCStarvingPeaksWelcomeSign
+  id: RMCStarvingPeaksLoggingSign
+  name: Starving Peaks logging camp sign
+  description: "A large metal sign, painted in red. On it, it reads 'Holzfäller Logging Camp'. The star of the SPP visible in the corner, and it's clearly been repainted recently."
+  components:
+  - type: Sprite
+    state: peakslogging_sign
