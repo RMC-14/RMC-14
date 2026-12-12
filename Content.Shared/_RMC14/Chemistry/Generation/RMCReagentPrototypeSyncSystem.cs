@@ -254,10 +254,10 @@ public sealed class RMCReagentPrototypeSyncSystem : EntitySystem
             lines.Add("    " + data.Id + ": " + productAmount);
 
             lines.Add("  effects:");
-            if (data.Indicator != ReactionIndicator.Calm)
+            if (GetIndicatorEffect(data.Indicator) is { } indicatorEffect)
             {
-                lines.Add("  - !type:RMCReactionIndicatorEffect");
-                lines.Add("    indicator: " + data.Indicator);
+                lines.Add("  - !type:" + indicatorEffect);
+                lines.Add("    reaction: " + RecipeId(data.Id));
             }
 
             lines.Add("  - !type:RMCVolatileReactionEffect");
@@ -266,6 +266,19 @@ public sealed class RMCReagentPrototypeSyncSystem : EntitySystem
         }
 
         return string.Join("\n", lines);
+    }
+
+    private static string? GetIndicatorEffect(ReactionIndicator indicator)
+    {
+        return indicator switch
+        {
+            ReactionIndicator.Bubbling => nameof(RMCFoamingReactionEffect),
+            ReactionIndicator.Glowing => nameof(RMCLuminescentReactionEffect),
+            ReactionIndicator.Fire => nameof(RMCExothermicReactionEffect),
+            ReactionIndicator.Smoking => nameof(RMCFumingReactionEffect),
+            ReactionIndicator.Endothermic => nameof(RMCEndothermicReactionEffect),
+            _ => null,
+        };
     }
 
     private static string YamlString(string value)

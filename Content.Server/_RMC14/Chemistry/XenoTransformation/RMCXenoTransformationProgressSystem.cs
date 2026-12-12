@@ -253,7 +253,8 @@ public sealed class RMCXenoTransformationProgressSystem : EntitySystem
                 if (property.GetType() != typeof(Ciphering))
                     continue;
 
-                if (Ciphering.GetHiveBySlot(EntityManager, (int) property.Potency) is { } hive)
+                var slot = Math.Clamp((int) property.Level, HiveSlots.Normal, HiveSlots.Delta);
+                if (Ciphering.GetHiveBySlot(EntityManager, slot) is { } hive)
                     ent.Comp.Hive = hive;
             }
         }

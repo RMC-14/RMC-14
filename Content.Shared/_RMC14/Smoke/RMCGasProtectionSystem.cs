@@ -1,7 +1,5 @@
-using Content.Shared._RMC14.Clothing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Inventory;
-using Content.Shared.Storage;
 
 namespace Content.Shared._RMC14.Smoke;
 
@@ -9,39 +7,28 @@ public sealed partial class RMCGasProtectionSystem : EntitySystem
 {
     [Dependency] private InventorySystem _inventory = default!;
 
-    private static readonly string[] ChemSmokeSlots = ["mask", "eyes", "head"];
+    private const SlotFlags GasProtectionSlots = SlotFlags.MASK | SlotFlags.EYES | SlotFlags.HEAD;
 
-    public bool BlocksChemSmoke(EntityUid smoke, EntityUid mob)
+    public override void Initialize()
     {
-        if (!HasComp<RMCChemSmokeComponent>(smoke))
-            return false;
+        base.Initialize();
 
-        foreach (var slot in ChemSmokeSlots)
-        {
-            if (_inventory.TryGetSlotEntity(mob, slot, out var item) && BlocksGas(item.Value))
-                return true;
-        }
-
-        return false;
+        SubscribeLocalEvent<InventoryComponent, RMCGasProtectionEvent>(_inventory.RelayEvent);
+        SubscribeLocalEvent<RMCBlockGasEffectComponent, InventoryRelayedEvent<RMCGasProtectionEvent>>(OnBlockGasRelayed);
     }
 
-    private bool BlocksGas(EntityUid item)
+    private void OnBlockGasRelayed(Entity<RMCBlockGasEffectComponent> ent, ref InventoryRelayedEvent<RMCGasProtectionEvent> args)
     {
-        if (TryComp<MaskComponent>(item, out var mask) && mask.IsToggled)
-            return false;
+        if (TryComp<MaskComponent>(ent, out var mask) && mask.IsToggled)
+            return;
 
-        if (HasComp<RMCBlockGasEffectComponent>(item))
-            return true;
+        args.Args.Protected = true;
+    }
 
-        if (!TryComp<StorageComponent>(item, out var storage))
-            return false;
-
-        foreach (var contained in storage.Container.ContainedEntities)
-        {
-            if (HasComp<HelmetAccessoryComponent>(contained) && HasComp<RMCBlockGasEffectComponent>(contained))
-                return true;
-        }
-
-        return false;
+    public bool IsGasProtected(EntityUid mob)
+    {
+        var ev = new RMCGasProtectionEvent(GasProtectionSlots);
+        RaiseLocalEvent(mob, ref ev);
+        return ev.Protected;
     }
 }

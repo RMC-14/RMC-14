@@ -474,7 +474,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
 
         foreach (var effect in _reagent.GetProperties(reagent.ID))
         {
-            effect.ModifyFireStats(ref stats, effect.Potency);
+            effect.ModifyFireStats(ref stats, effect.Level);
             fireSupplement |= effect.IsFireSupplement;
         }
 
