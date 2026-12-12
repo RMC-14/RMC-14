@@ -1,4 +1,5 @@
 using Content.Server.Body.Systems;
+using Content.Shared._RMC14.Xenonids.Blood;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
@@ -21,6 +22,7 @@ public sealed partial class InjectorSystem : SharedInjectorSystem
     [Dependency] private BloodstreamSystem _blood = default!;
     [Dependency] private ReactiveSystem _reactiveSystem = default!;
     [Dependency] private OpenableSystem _openable = default!;
+    [Dependency] private XenoPlasmaBloodSystem _xenoPlasmaBlood = default!; // RMC14
 
     public override void Initialize()
     {
@@ -387,6 +389,22 @@ public sealed partial class InjectorSystem : SharedInjectorSystem
     private void DrawFromBlood(Entity<InjectorComponent> injector, Entity<BloodstreamComponent> target,
         Entity<SolutionComponent> injectorSolution, FixedPoint2 transferAmount, EntityUid user)
     {
+        // RMC14
+        if (_xenoPlasmaBlood.TryDrawPlasmaBlood(target, transferAmount, out var plasmaDrawn))
+        {
+            if (plasmaDrawn.Volume <= FixedPoint2.Zero)
+            {
+                Popup.PopupEntity(Loc.GetString("injector-component-target-is-empty-message",
+                    ("target", Identity.Entity(target, EntityManager))), injector.Owner, user);
+                return;
+            }
+
+            SolutionContainers.TryAddSolution(injectorSolution, plasmaDrawn);
+            transferAmount = plasmaDrawn.Volume;
+        }
+        else
+        {
+        // RMC14
         var drawAmount = (float) transferAmount;
 
         if (SolutionContainers.ResolveSolution(target.Owner, target.Comp.ChemicalSolutionName,
@@ -403,6 +421,7 @@ public sealed partial class InjectorSystem : SharedInjectorSystem
             var bloodTemp = SolutionContainers.SplitSolution(target.Comp.BloodSolution.Value, drawAmount);
             SolutionContainers.TryAddSolution(injectorSolution, bloodTemp);
         }
+        } // RMC14
 
         Popup.PopupEntity(Loc.GetString("injector-component-draw-success-message",
             ("amount", transferAmount),

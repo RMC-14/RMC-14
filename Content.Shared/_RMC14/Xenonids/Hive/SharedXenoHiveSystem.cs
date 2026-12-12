@@ -1,8 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.NightVision;
+using Content.Shared._RMC14.Sprite;
 using Content.Shared._RMC14.Xenonids.Announce;
 using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Evolution;
@@ -14,6 +16,8 @@ using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.NPC.Prototypes;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Prototypes;
 using Content.Shared.Stunnable;
@@ -50,6 +54,8 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
     [Dependency] private RMCTemporaryInvincibilitySystem _invincibility = default!;
     [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
     [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
+    [Dependency] private SharedRMCSpriteSystem _rmcSprite = default!;
 
     private EntityQuery<HiveComponent> _query;
     private EntityQuery<HiveMemberComponent> _memberQuery;
@@ -81,9 +87,17 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
 
         SubscribeLocalEvent<XenoStunnedPreventCollisionComponent, PreventCollideEvent>(OnStunnedPreventCollide);
 
+        SubscribeLocalEvent<HiveColoredComponent, HiveChangedEvent>(OnHiveColoredHiveChanged);
+
         Subs.CVar(_config, RMCCVars.BurrowedLarvaHiveCoreInvincibilityTimeSeconds, v => _burrowedLarvaHiveCoreInvincibilityTimeSeconds = TimeSpan.FromSeconds(v), true);
         Subs.CVar(_config, RMCCVars.BurrowedLarvaQueenInvincibilityTimeSeconds, v => _burrowedLarvaQueenInvincibilityTime = TimeSpan.FromSeconds(v), true);
         Subs.CVar(_config, RMCCVars.BurrowedLarvaFallbackInvincibilityTimeSeconds, v => _burrowedLarvaFallbackInvincibilityTime = TimeSpan.FromSeconds(v), true);
+    }
+
+    private void OnHiveColoredHiveChanged(Entity<HiveColoredComponent> ent, ref HiveChangedEvent args)
+    {
+        var color = args.Hive is { } hive ? hive.Comp.Color : Color.White;
+        _rmcSprite.SetColor(ent.Owner, color);
     }
 
     private void OnDropshipHijackStart(ref DropshipHijackStartEvent ev)
@@ -212,6 +226,22 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
         return null;
     }
 
+    public bool TryGetHiveBySlot(int position, out EntityUid hive)
+    {
+        var query = EntityQueryEnumerator<HiveSlotComponent>();
+        while (query.MoveNext(out var uid, out var slot))
+        {
+            if (slot.Position == position)
+            {
+                hive = uid;
+                return true;
+            }
+        }
+
+        hive = default;
+        return false;
+    }
+
     /// <summary>
     /// Returns true if the entity has a valid hive, i.e. it isn't a rogue xeno.
     /// Only use this if you don't need to use the hive for anything after.
@@ -261,6 +291,22 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
         RaiseLocalEvent(member, ref ev);
     }
 
+    public void SetColor(Entity<HiveComponent> hive, Color color)
+    {
+        hive.Comp.Color = color;
+        Dirty(hive);
+    }
+
+    public Color GetColor(Entity<HiveComponent> hive)
+    {
+        return hive.Comp.Color;
+    }
+
+    public Color GetMemberColor(Entity<HiveMemberComponent?> member)
+    {
+        return GetHive(member) is { } hive ? hive.Comp.Color : Color.White;
+    }
+
     /// <summary>
     /// Sets the hive of the destination entity to that of the source entity, if it has one.
     /// If the source has no hive this is a no-op.
@@ -301,6 +347,18 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
         return (hive.Comp.CurrentQueen is not null);
     }
 
+    public bool HasAnyMembers(EntityUid hive)
+    {
+        var members = EntityQueryEnumerator<HiveMemberComponent>();
+        while (members.MoveNext(out _, out var member))
+        {
+            if (member.Hive == hive)
+                return true;
+        }
+
+        return false;
+    }
+
     public bool SetHiveQueen(EntityUid queen, Entity<HiveComponent> hive)
     {
         if (hive.Comp.CurrentQueen == queen)
@@ -332,6 +390,24 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
             hive.Comp.AnnouncedQueenDeathCooldownOver = false;
             hive.Comp.AnnouncedNoQueenCooldownOver = false;
             hive.Comp.NewQueenAt = _timing.CurTime + hive.Comp.NewQueenCooldown;
+
+            if (hive.Comp.AlliedFactions.Count > 0 || hive.Comp.AlliedHives.Count > 0)
+            {
+                var factions = hive.Comp.AlliedFactions.ToList();
+                var hives = hive.Comp.AlliedHives.ToList();
+
+                foreach (var faction in factions)
+                {
+                    SetFactionAlly(hive, faction, false);
+                }
+
+                foreach (var otherHive in hives)
+                {
+                    SetHiveAlly(hive, otherHive, false);
+                }
+
+                _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, hive.Owner, Loc.GetString("rmc-xeno-hive-alliances-broken"));
+            }
         }
 
         Dirty(hive);
@@ -554,12 +630,16 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
 
     protected virtual void OnAutoAssignHiveAdded(Entity<AutoAssignHiveComponent> ent, ref ComponentStartup args)
     {
-        var hive = GetHiveByName(ent.Comp.Hive);
+        EntityUid? hive = null;
+        if (ent.Comp.HiveName is { } hiveName)
+            hive = GetHiveByName(hiveName)?.Owner;
+        else if (TryGetHiveBySlot(ent.Comp.Hive, out var slotHive))
+            hive = slotHive;
 
         if (hive == null)
         {
             if (!ent.Comp.CreateIfMissing)
-                Log.Debug($"Tried to auto assign hive to {ent.Comp.Hive}, but no such hive was found");
+                Log.Debug($"Tried to auto assign hive to {ent.Comp.HiveName ?? $"slot {ent.Comp.Hive}"}, but no such hive was found");
             return;
         }
 
@@ -595,12 +675,119 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
         args.Cancelled = true;
     }
 
-    public bool FromSameHiveOrAlly(Entity<HiveMemberComponent?> a, Entity<HiveMemberComponent?> b)
+
+    public bool FromSameHiveOrAlly(Entity<HiveMemberComponent?> a, EntityUid b)
     {
-        // TODO RMC14
-        return FromSameHive(a, b);
+        if (FromSameHive(a, b))
+            return true;
+
+        if (GetHive(a) is not { } aHive)
+            return false;
+
+        if (GetHive(b) is { } bHive)
+            return aHive.Comp.AlliedHives.Contains(bHive.Owner);
+
+        return _npcFaction.IsMemberOfAny(b, aHive.Comp.AlliedFactions);
+    }
+
+    public bool IsMemberOrAlly(Entity<HiveMemberComponent?> member, EntityUid? hive)
+    {
+        if (hive == null)
+            return false;
+
+        if (IsMember(member, hive))
+            return true;
+
+        if (!_query.TryComp(hive, out var hiveComp))
+            return false;
+
+        if (GetHive(member) is { } memberHive)
+            return hiveComp.AlliedHives.Contains(memberHive.Owner);
+
+        return _npcFaction.IsMemberOfAny(member.Owner, hiveComp.AlliedFactions);
+    }
+
+    public bool IsFactionAllyBanned(Entity<HiveComponent> hive, ProtoId<NpcFactionPrototype> faction)
+    {
+        return hive.Comp.BannedFactionAllies.Contains(faction);
+    }
+
+    public bool IsHiveAllyBanned(Entity<HiveComponent> hive, EntityUid otherHive)
+    {
+        if (!TryComp(otherHive, out HiveSlotComponent? slot))
+            return false;
+
+        return hive.Comp.BannedHiveSlots.Contains(slot.Position);
+    }
+
+    public void SetFactionAlly(Entity<HiveComponent> hive, ProtoId<NpcFactionPrototype> faction, bool allied)
+    {
+        if (hive.Comp.AlliedFactions.Contains(faction) == allied)
+            return;
+
+        if (allied && IsFactionAllyBanned(hive, faction))
+            return;
+
+        if (allied)
+            hive.Comp.AlliedFactions.Add(faction);
+        else
+            hive.Comp.AlliedFactions.Remove(faction);
+
+        Dirty(hive);
+
+        var selfMsg = allied ? "rmc-xeno-faction-alliance-formed-self" : "rmc-xeno-faction-alliance-broken-self";
+        _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, hive.Owner, Loc.GetString(selfMsg, ("faction", faction.Id)));
+
+        var ev = new HiveFactionAllyChangedEvent(hive.Owner, faction, allied);
+        RaiseLocalEvent(ref ev);
+    }
+
+    public void SetHiveAlly(Entity<HiveComponent> hive, EntityUid otherHive, bool allied)
+    {
+        if (hive.Comp.AlliedHives.Contains(otherHive) == allied)
+            return;
+
+        if (allied && IsHiveAllyBanned(hive, otherHive))
+            return;
+
+        if (allied)
+            hive.Comp.AlliedHives.Add(otherHive);
+        else
+            hive.Comp.AlliedHives.Remove(otherHive);
+
+        Dirty(hive);
+
+        var selfMsg = allied ? "rmc-xeno-hive-alliance-formed-self" : "rmc-xeno-hive-alliance-broken-self";
+        _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, hive.Owner, Loc.GetString(selfMsg, ("hive", Name(otherHive))));
+
+        if (!_query.TryComp(otherHive, out var otherHiveComp))
+            return;
+
+        if (allied)
+        {
+            _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, otherHive, Loc.GetString("rmc-xeno-hive-alliance-formed-by", ("hive", Name(hive.Owner))));
+            return;
+        }
+
+        _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, otherHive, Loc.GetString("rmc-xeno-hive-alliance-broken-by", ("hive", Name(hive.Owner))));
+
+        if (otherHiveComp.AlliedHives.Contains(hive.Owner))
+            SetHiveAlly((otherHive, otherHiveComp), hive.Owner, false);
+    }
+
+    public bool IsFactionAllied(Entity<HiveComponent> hive, ProtoId<NpcFactionPrototype> faction)
+    {
+        return hive.Comp.AlliedFactions.Contains(faction);
+    }
+
+    public bool IsHiveAllied(Entity<HiveComponent> hive, EntityUid otherHive)
+    {
+        return hive.Comp.AlliedHives.Contains(otherHive);
     }
 }
+
+[ByRefEvent]
+public record struct HiveFactionAllyChangedEvent(EntityUid Hive, ProtoId<NpcFactionPrototype> Faction, bool Allied);
 
 /// <summary>
 /// Raised on an entity after its hive is changed.

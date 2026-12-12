@@ -4,8 +4,10 @@ using Content.Shared.Atmos;
 using Content.Shared.Damage;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Temperature;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
@@ -13,22 +15,25 @@ public sealed partial class Thermostabilizing : RMCChemicalEffect
 {
     public override string Abbreviation => "TSL";
 
+    private static readonly EntProtoId DrowsinessStatus = "StatusEffectDrowsiness";
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return $"Stabilizes body temperature to [color=green]{Atmospherics.NormalBodyTemperature}ºC[/color], by [color=green]{40f * PotencyPerSecond * 1.5f}ºC[/color] at a time.\n" +
-               $"Overdoses cause [color=red]40[/color] seconds of unconsciousness.\n" +
-               $"Critical overdoses cause a [color=red]5%[/color] chance to inflict [color=red]10[/color] seconds of unconsciousness";
+        return $"Stabilizes the temperature of the body to [color=green]{TemperatureHelpers.CelsiusToKelvin(Atmospherics.NormalBodyTemperature)}[/color] kelvins, by [color=green]{60f * PotencyPerSecond}[/color] K at a time.\n" +
+               $"Overdoses cause a [color=red]40[/color] second knockdown.\n" +
+               $"Critical overdoses cause drowsiness.";
     }
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var sys = System<SharedRMCTemperatureSystem>(args);
+        var sys = args.EntityManager.EntitySysManager.GetEntitySystem<SharedRMCTemperatureSystem>();
         var current = sys.GetTemperature(args.TargetEntity);
         var normalBodyTemp = TemperatureHelpers.CelsiusToKelvin(Atmospherics.NormalBodyTemperature);
         if (Math.Abs(current - normalBodyTemp) < 0.01)
             return;
 
-        var change = (40f * potency * 1.5f * args.Scale).Float();
+        var change = 60f * potency.Float();
+
         var temp = current > normalBodyTemp
             ? Math.Max(normalBodyTemp, current - change)
             : Math.Min(normalBodyTemp, current + change);
@@ -38,15 +43,22 @@ public sealed partial class Thermostabilizing : RMCChemicalEffect
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var knockOut = System<RMCSizeStunSystem>(args);
-        knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(40), true);
+        var knockOut = args.EntityManager.System<RMCSizeStunSystem>();
+        knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(40));
     }
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        // TODO RMC14 Drowsiness. if drowsiness > 10 5% change to paralyze(knockout) for 10 seconds.
-        var knockOut = System<RMCSizeStunSystem>(args);
-        if (ProbHundred(5))
-            knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(10), true);
+        var status = args.EntityManager.System<SharedStatusEffectsSystem>();
+        var remaining = TimeSpan.Zero;
+        if (status.TryGetTime(args.TargetEntity, DrowsinessStatus, out var time) && time.EndEffectTime is { } end)
+        {
+            var timing = IoCManager.Resolve<IGameTiming>();
+            remaining = end - timing.CurTime;
+        }
+
+        var floor = TimeSpan.FromSeconds(30);
+        if (remaining < floor)
+            status.TrySetStatusEffectDuration(args.TargetEntity, DrowsinessStatus, floor);
     }
 }

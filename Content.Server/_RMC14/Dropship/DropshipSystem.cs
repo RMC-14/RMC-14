@@ -21,8 +21,10 @@ using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Rules;
+using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Announce;
+using Content.Shared._RMC14.Xenonids.IffTag;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
 using Content.Shared.Coordinates;
@@ -44,6 +46,7 @@ using Robust.Shared.Maths;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.Dropship;
@@ -74,6 +77,7 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
     [Dependency] private SharedRMCExplosionSystem _rmcExplosion = default!;
     [Dependency] private RMCPvsSystem _rmcPvs = default!;
     [Dependency] private AreaSystem _area = default!;
+    [Dependency] private RMCXenoIffTagSystem _iffTag = default!;
 
     private EntityQuery<DockingComponent> _dockingQuery;
     private EntityQuery<DoorComponent> _doorQuery;
@@ -98,6 +102,7 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
     private bool _hijack;
 
     private const float DepartureLocationSearchRange = 12;
+    private static readonly EntProtoId<IFFFactionComponent> MarineIffFaction = "FactionMarine";
 
     public override void Initialize()
     {
@@ -227,8 +232,12 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
             var xenoQuery = EntityQueryEnumerator<XenoComponent, MobStateComponent, TransformComponent>();
             while (xenoQuery.MoveNext(out var uid, out _, out var mobState, out var xform))
             {
-                if (xform.GridUid == ent && mobState.CurrentState != MobState.Dead)
+                if (xform.GridUid == ent &&
+                    mobState.CurrentState != MobState.Dead &&
+                    !_iffTag.HasFaction(uid, MarineIffFaction))
+                {
                     xenoCount++;
+                }
             }
 
             if (xenoCount > 0)

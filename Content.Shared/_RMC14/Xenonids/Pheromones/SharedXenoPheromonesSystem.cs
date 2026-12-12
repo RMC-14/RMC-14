@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Input;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Xenonids.CriticalGrace;
+using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared._RMC14.Xenonids.Weeds;
@@ -50,6 +51,7 @@ public abstract partial class SharedXenoPheromonesSystem : EntitySystem
     [Dependency] private SharedRMCFlammableSystem _rmcFlammable = default!;
     [Dependency] private SharedXenoWeedsSystem _weeds = default!;
     [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
 
     private readonly TimeSpan _pheromonePlasmaUseDelay = TimeSpan.FromSeconds(1);
 
@@ -447,7 +449,7 @@ public abstract partial class SharedXenoPheromonesSystem : EntitySystem
 
         for (var i = 0; i < _pheromonesJob.Pheromones.Count; i++)
         {
-            var (_, active, pheromones, _) = _pheromonesJob.Pheromones[i];
+            var (source, active, pheromones, _) = _pheromonesJob.Pheromones[i];
             var receivers = _pheromonesJob.Receivers[i].Receivers;
 
             switch (active.Pheromones)
@@ -459,6 +461,9 @@ public abstract partial class SharedXenoPheromonesSystem : EntitySystem
                             continue;
 
                         if (receiver.Comp.IgnorePheromones == XenoPheromones.Recovery)
+                            continue;
+
+                        if (!_hive.FromSameHiveOrAlly(source, receiver.Owner))
                             continue;
 
                         oldRecovery.Remove(receiver);
@@ -478,6 +483,9 @@ public abstract partial class SharedXenoPheromonesSystem : EntitySystem
                         if (receiver.Comp.IgnorePheromones == XenoPheromones.Warding)
                             continue;
 
+                        if (!_hive.FromSameHiveOrAlly(source, receiver.Owner))
+                            continue;
+
                         oldWarding.Remove(receiver);
                         var warding = EnsureComp<XenoWardingPheromonesComponent>(receiver);
                         AssignMaxMultiplier(ref warding.Multiplier, pheromones.PheromonesMultiplier);
@@ -493,6 +501,9 @@ public abstract partial class SharedXenoPheromonesSystem : EntitySystem
                             continue;
 
                         if (receiver.Comp.IgnorePheromones == XenoPheromones.Frenzy)
+                            continue;
+
+                        if (!_hive.FromSameHiveOrAlly(source, receiver.Owner))
                             continue;
 
                         oldFrenzy.Remove(receiver);

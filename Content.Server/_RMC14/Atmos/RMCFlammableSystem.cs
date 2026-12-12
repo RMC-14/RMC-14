@@ -21,7 +21,7 @@ public sealed partial class RMCFlammableSystem : SharedRMCFlammableSystem
 
         var hadBypassComponent = HasComp<RMCFireBypassActiveComponent>(flammable);
 
-        var stacks = flammable.Comp.FireStacks + duration;
+        var stacks = MathF.Min(flammable.Comp.FireStacks + duration, duration);
         if (maxStacks != null && stacks > maxStacks)
             stacks = maxStacks.Value;
 
@@ -58,14 +58,10 @@ public sealed partial class RMCFlammableSystem : SharedRMCFlammableSystem
         _flammable.AdjustFireStacks(flammable, stacks, flammable);
     }
 
-    public override void AdjustStacks(Entity<FlammableComponent?> flammable, int stacks)
+    public override void AdjustStacks(Entity<FlammableComponent?> flammable, float stacks)
     {
         if (!Resolve(flammable, ref flammable.Comp, false))
             return;
-
-        flammable.Comp.Intensity = 30;
-        flammable.Comp.Duration = 20;
-        Dirty(flammable);
 
         _flammable.AdjustFireStacks(flammable, stacks, flammable);
     }

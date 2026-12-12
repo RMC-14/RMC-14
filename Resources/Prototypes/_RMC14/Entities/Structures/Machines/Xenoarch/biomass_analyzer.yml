@@ -1,0 +1,86 @@
+- type: entity
+  id: RMCBiomassAnalyzerData
+  name: biomass analyzer data
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RMCBiomassAnalyzer
+
+- type: entity
+  parent: CMBaseStructure
+  id: RMCBiomassAnalyzer
+  name: biomass analyzer
+  description: A machine that breaks down harvested xenomorph biomatter into biomass points, spent on research upgrades.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.40
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Sprite
+    drawdepth: SmallObjects
+    sprite: _RMC14/Structures/Machines/Science/xeno_analyzer.rsi
+    layers:
+    - map: ["base"]
+      state: "xeno_analyzer_off"
+    - map: ["enum.PowerDeviceVisualLayers.Powered"]
+      state: "xeno_analyzer"
+    - map: ["enum.RMCBiomassAnalyzerVisualLayers.Organ"]
+      state: "xeno_analyzer_organ_on"
+      visible: false
+    - map: ["enum.RMCBiomassAnalyzerVisualLayers.Animation"]
+      state: "xeno_analyzer_printing"
+      visible: false
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { visible: true }
+          False: { visible: false }
+      enum.RMCBiomassAnalyzerVisuals.OrganLoaded:
+        enum.RMCBiomassAnalyzerVisualLayers.Organ:
+          True: { visible: true }
+          False: { visible: false }
+  - type: Appearance
+  - type: ApcPowerReceiver
+    powerLoad: 250
+    needsPower: true
+  - type: RMCPowerReceiver
+    idleLoad: 600
+    activeLoad: 600
+    channel: Equipment
+  - type: ActivatableUIRequiresPower
+  - type: Clickable
+  - type: Corrodible
+    isCorrodible: false
+  - type: InteractionOutline
+  - type: RMCBiomassAnalyzerMachine
+  - type: ContainerContainer
+    containers:
+      RMCBiomassOrganQueue: !type:Container
+  - type: UserInterface
+    interfaces:
+      enum.RMCBiomassAnalyzerUi.Key:
+        type: RMCBiomassAnalyzerBui
+  - type: ActivatableUI
+    key: enum.RMCBiomassAnalyzerUi.Key
+  - type: RequiresSkill
+    skills:
+      RMCSkillResearch: 1
+  - type: InteractedBlacklist
+    blacklist:
+      components:
+      - Xeno
+  - type: ActivatableUIBlacklist
+    blacklist:
+      components:
+      - Xeno

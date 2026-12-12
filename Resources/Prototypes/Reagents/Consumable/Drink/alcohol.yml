@@ -301,6 +301,8 @@
         damage:
           types:
             Poison: 1
+      - !type:Hallucinogenic
+        level: 6
 
 - type: reagent
   id: Rum
@@ -1352,6 +1354,11 @@
   metamorphicMaxFillLevels: 3
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
+  metabolisms:
+    Poison:
+      effects:
+      - !type:Hallucinogenic
+        level: 6
 
 - type: reagent
   id: ManlyDorf

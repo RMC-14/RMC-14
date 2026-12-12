@@ -1,11 +1,13 @@
 using System.Linq;
+using Content.Shared._RMC14.Botany;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Popups;
-using Robust.Shared.Network;
+using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -17,65 +19,96 @@ public sealed partial class Trichogenic : RMCChemicalEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return $"Causes random and excessive hair growth.\n" +
-               $"Overdoses cause [color=red]{PotencyPerSecond}[/color] brute damage with a {PotencyPerSecond * 2.5:F2}% chance.";//\n" +
-               //$"Critical overdoses cause [color=red]{PotencyPerSecond}[/color] brain damage";
+        return "Increases plant yield at the cost of nutrients and water.\n" +
+               "Overdoses may cause hair to grow inside the body.";
     }
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        if (!ProbHundred(2.5 * potency))
+        var random = IoCManager.Resolve<IRobustRandom>();
+        if (!random.Prob(0.025f * (float) Potency))
             return;
 
-        if (!TryComp(args, out HumanoidAppearanceComponent? humanoid))
+        if (!args.EntityManager.TryGetComponent<HumanoidAppearanceComponent>(args.TargetEntity, out var humanoid))
             return;
 
         var markingManager = IoCManager.Resolve<MarkingManager>();
-        var random = IoCManager.Resolve<IRobustRandom>();
+        var appearance = args.EntityManager.System<SharedHumanoidAppearanceSystem>();
+        var changed = false;
 
-        var hairMarkings = markingManager.MarkingsByCategoryAndSpeciesAndSex(MarkingCategories.Hair, humanoid.Species, humanoid.Sex).Values.ToList();
-        if (hairMarkings.Count > 0)
+        var hairColor = GetColor(humanoid, MarkingCategories.Hair);
+        var facialHairColor = GetColor(humanoid, MarkingCategories.FacialHair);
+        hairColor ??= facialHairColor;
+        facialHairColor ??= hairColor;
+
+        var hairStyles = markingManager.MarkingsByCategoryAndSpecies(MarkingCategories.Hair, humanoid.Species).Keys.ToList();
+        if (hairStyles.Count > 0)
         {
             humanoid.MarkingSet.RemoveCategory(MarkingCategories.Hair);
-            humanoid.MarkingSet.AddBack(MarkingCategories.Hair, random.Pick(hairMarkings).AsMarking());
+            appearance.AddMarking(args.TargetEntity, random.Pick(hairStyles), hairColor, forced: true, humanoid: humanoid);
+            changed = true;
         }
 
-        var facialHairMarkings = markingManager.MarkingsByCategoryAndSpeciesAndSex(MarkingCategories.FacialHair, humanoid.Species, humanoid.Sex).Values.ToList();
-        if (facialHairMarkings.Count > 0)
+        var facialHairStyles = markingManager.MarkingsByCategoryAndSpecies(MarkingCategories.FacialHair, humanoid.Species).Keys.ToList();
+        if (facialHairStyles.Count > 0)
         {
             humanoid.MarkingSet.RemoveCategory(MarkingCategories.FacialHair);
-            humanoid.MarkingSet.AddBack(MarkingCategories.FacialHair, random.Pick(facialHairMarkings).AsMarking());
+            appearance.AddMarking(args.TargetEntity, random.Pick(facialHairStyles), facialHairColor, forced: true, humanoid: humanoid);
+            changed = true;
         }
 
-        args.EntityManager.Dirty(args.TargetEntity, humanoid);
+        if (!changed)
+            return;
 
-        var popup = System<SharedPopupSystem>(args);
-        var net = IoCManager.Resolve<INetManager>();
-        if (net.IsServer)
-            popup.PopupClient("Your head feels different...", args.TargetEntity, args.TargetEntity);
+        var popup = args.EntityManager.System<SharedPopupSystem>();
+        popup.PopupEntity(Loc.GetString("chem-trichogenic-hair-change"), args.TargetEntity, args.TargetEntity);
+    }
+
+    private static Color? GetColor(HumanoidAppearanceComponent humanoid, MarkingCategories category)
+    {
+        if (!humanoid.MarkingSet.TryGetCategory(category, out var markings))
+            return null;
+
+        foreach (var marking in markings)
+        {
+            if (marking.MarkingColors.Count > 0)
+                return marking.MarkingColors[0];
+        }
+
+        return null;
+    }
+
+    protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
+    {
+        var scaled = (float) Potency * 2f * (float) args.Quantity;
+        var plantTray = args.EntityManager.System<SharedRMCPlantTraySystem>();
+        AddYieldMod(args.EntityManager, plant, 0.2f * scaled);
+
+        if (plant.Comp.Tray is { } trayUid && GetTray(args.EntityManager, plant) is { } tray)
+        {
+            plantTray.AdjustNutritionLevel((trayUid, tray), -0.5f * scaled);
+            plantTray.AdjustWaterLevel((trayUid, tray), -0.1f * scaled);
+        }
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        if (ProbHundred(2.5 * potency))
-        {
-            // TODO RMC14 one limb at random
-            TryChangeDamage(args, BluntType, potency);
+        var random = IoCManager.Resolve<IRobustRandom>();
+        if (!random.Prob(0.025f * (float) Potency))
+            return;
 
-            var popup = System<SharedPopupSystem>(args);
-            var net = IoCManager.Resolve<INetManager>();
-            if (net.IsServer)
-                popup.PopupClient("You feel itchy all over!", args.TargetEntity, args.TargetEntity);
-        }
+        args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-trichogenic-itchy"), args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
+
+        var damage = new DamageSpecifier();
+        damage.DamageDict[BluntType] = Potency;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        // TODO RMC14 Brain Damage
+        if (IoCManager.Resolve<IRobustRandom>().Prob(0.5f))
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-trichogenic-skull"), args.TargetEntity, args.TargetEntity, PopupType.MediumCaution);
 
-        var popup = System<SharedPopupSystem>(args);
-        var net = IoCManager.Resolve<INetManager>();
-        if (net.IsServer)
-            popup.PopupClient("You feel like something is penetrating your skull!", args.TargetEntity, args.TargetEntity);
+        // TODO RMC14: brain damage on critical overdose, "hair growing into brain" - 0.5 * potency * delta_time (potency per 2s tick)
     }
 }

@@ -3,25 +3,11 @@
   id: CMBeakerBase
   abstract: true
   components:
+  - type: RMCReactsUnsafely
   - type: InteractedBlacklist
     blacklist:
       components:
       - Xeno
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 100
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: GlassBreak
-          params:
-            volume: -4
-      - !type:SpillBehavior
-        solution: beaker
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
   - type: DamageOnLand
     damage: {}
   - type: DamageOtherOnHit
@@ -30,31 +16,21 @@
     minimumSpeed: 2
     damage: {}
   - type: RMCSmartFridgeInsertable
+  - type: Spillable
+    spillWhenThrown: false
 
 - type: entity
   parent: BaseBeakerMetallic
   id: RMCBeakerBaseMetallic
   abstract: true
   components:
+  - type: RMCReactsUnsafely
   - type: InteractedBlacklist
     blacklist:
       components:
       - Xeno
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 5
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: GlassBreak
-          params:
-            volume: -4
-      - !type:SpillBehavior
-        solution: beaker
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
+  - type: Spillable
+    spillWhenThrown: false
 
 - type: entity
   parent: CMBeakerBase
@@ -227,6 +203,8 @@
   id: RMCSealedChemicalContainer
   abstract: true
   components:
+  - type: RMCReactsUnsafely
+    sealed: true
   - type: InteractedBlacklist
     blacklist:
       components:
@@ -436,6 +414,36 @@
         maxVol: 480
         reagents:
         - ReagentId: CMTricordrazine
+          Quantity: 480
+
+- type: entity
+  parent: RMCPressurizedCanister
+  id: RMCPressurizedCanisterPeridaxonRevival
+  suffix: Peridaxon - Revival
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 480
+        reagents:
+        - ReagentId: CMEpinephrine
+          Quantity: 160
+        - ReagentId: CMInaprovaline
+          Quantity: 160
+        - ReagentId: RMCPeridaxon
+          Quantity: 160
+
+- type: entity
+  parent: RMCPressurizedCanister
+  id: RMCPressurizedCanisterOxycodone
+  suffix: Oxycodone
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      beaker:
+        maxVol: 480
+        reagents:
+        - ReagentId: RMCOxycodone
           Quantity: 480
 
 - type: entity

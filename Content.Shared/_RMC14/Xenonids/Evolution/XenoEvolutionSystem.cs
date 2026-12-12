@@ -1,10 +1,12 @@
 using System.Linq;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Chemistry.Buildup;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids.Announce;
 using Content.Shared._RMC14.Xenonids.Banish;
 using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.IffTag;
 using Content.Shared._RMC14.Xenonids.JoinXeno;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Actions;
@@ -71,6 +73,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
     [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
     [Dependency] private SharedXenoHiveSystem _xenoHive = default!;
     [Dependency] private SharedXenoWeedsSystem _xenoWeeds = default!;
+    [Dependency] private RMCXenoIffTagSystem _iffTag = default!;
 
     private TimeSpan _evolutionPointsRequireOvipositorAfter;
     private TimeSpan _evolutionAccumulatePointsBefore;
@@ -143,6 +146,9 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         if (!DamagedCheckPopup(xeno))
             return;
 
+        if (!InterferenceCheckPopup(xeno))
+            return;
+
         args.Handled = true;
         _ui.OpenUi(xeno.Owner, XenoDevolveUIKey.Key, xeno);
     }
@@ -189,6 +195,9 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         }
 
         if (!DamagedCheckPopup(xeno, false))
+            return;
+
+        if (!InterferenceCheckPopup(xeno, false))
             return;
 
         var time = _timing.CurTime;
@@ -415,6 +424,19 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         return false;
     }
 
+    private bool InterferenceCheckPopup(EntityUid xeno, bool predicted = true)
+    {
+        if (!HasComp<RMCHivemindInterferenceComponent>(xeno))
+            return true;
+
+        if (predicted)
+            _popup.PopupClient(Loc.GetString("rmc-hivemind-interference-evolve"), xeno, xeno, PopupType.MediumCaution);
+        else
+            _popup.PopupEntity(Loc.GetString("rmc-hivemind-interference-evolve"), xeno, xeno, PopupType.MediumCaution);
+
+        return false;
+    }
+
     private bool BanishedCheckPopup(EntityUid xeno, bool predicted = true, bool doPopup = true)
     {
         if (!HasComp<XenoBanishComponent>(xeno))
@@ -435,6 +457,16 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
     {
         if (!BanishedCheckPopup(xeno, false, doPopup))
             return false;
+
+        if (HasComp<XenoEvolutionLockedComponent>(xeno.Owner) ||
+            _xenoHive.GetHive(xeno.Owner) is { Comp.EvolutionLocked: true } &&
+            !(TryComp(xeno, out XenoComponent? xenoComp) && xenoComp.Tier == 0))
+        {
+            if (doPopup)
+                _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-failed-locked"), xeno, xeno, PopupType.MediumCaution);
+
+            return false;
+        }
 
         var isEarlyEvo = xeno.Comp.EarlyEvolvesTo.Contains(newXeno);
         if (!ignoreEvolvesTo &&
@@ -500,9 +532,17 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             }
         }
 
+        if (prototype.HasComponent<XenoEvolutionGranterComponent>(_compFactory) &&
+            _xenoHive.GetHive(xeno.Owner) is { Comp.AllowQueenEvolution: false })
+        {
+            if (doPopup)
+                _popup.PopupEntity("We have no Queen to answer to anymore. We cannot evolve into one.", xeno, xeno, PopupType.MediumCaution);
+            return false;
+        }
+
         // TODO RMC14 revive jelly when added should not bring back dead queens
         if (prototype.TryComp(out XenoEvolutionCappedComponent? capped, _compFactory) &&
-            HasLiving<XenoEvolutionCappedComponent>(capped.Max, e => e.Comp.Id == capped.Id))
+            HasLiving<XenoEvolutionCappedComponent>(capped.Max, e => e.Comp.Id == capped.Id && _xenoHive.FromSameHive(xeno.Owner, e.Owner)))
         {
             if (doPopup)
                 _popup.PopupEntity(Loc.GetString("cm-xeno-evolution-failed-already-have", ("prototype", prototype.Name)), xeno, xeno, PopupType.MediumCaution);
@@ -510,7 +550,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             return false;
         }
 
-        if (!xeno.Comp.CanEvolveWithoutGranter && !HasLiving<XenoEvolutionGranterComponent>(1))
+        if (!xeno.Comp.CanEvolveWithoutGranter && !HiveHasGranter(xeno.Owner) && !HiveAllowsNoQueenEvolution(xeno.Owner))
         {
             if (doPopup)
             {
@@ -1183,7 +1223,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             }
         }
 
-        return new XenoEvolveBuiState(LackingOvipositor(), candidates, raffleGated, leapfrogTargets, phaseAActive);
+        return new XenoEvolveBuiState(LackingOvipositor(xeno), candidates, raffleGated, leapfrogTargets, phaseAActive);
     }
 
     private void RefreshRaffleUi(Entity<HiveComponent> hive)
@@ -1279,9 +1319,15 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         return HasLiving<XenoEvolutionGranterComponent>(1, e => HasComp<XenoAttachedOvipositorComponent>(e));
     }
 
-    public bool LackingOvipositor()
+    public bool HasOvipositor(EntityUid hive)
     {
-        return NeedsOvipositor() && !HasOvipositor();
+        return HasLiving<XenoEvolutionGranterComponent>(1,
+            e => HasComp<XenoAttachedOvipositorComponent>(e) && _xenoHive.IsMember(e.Owner, hive));
+    }
+
+    public bool LackingOvipositor(EntityUid xeno)
+    {
+        return NeedsOvipositor() && !HiveAllowsNoQueenEvolution(xeno) && !HiveHasOvipositor(xeno);
     }
 
     private bool MarinesHaveLanded()
@@ -1293,6 +1339,24 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         }
 
         return false;
+    }
+
+    private bool HiveHasGranter(EntityUid xeno)
+    {
+        if (_xenoHive.GetHive(xeno) is not { } hive)
+            return false;
+
+        return HasLiving<XenoEvolutionGranterComponent>(1, e => _xenoHive.IsMember(e.Owner, hive.Owner));
+    }
+
+    private bool HiveHasOvipositor(EntityUid xeno)
+    {
+        return _xenoHive.GetHive(xeno) is { } hive && HasOvipositor(hive.Owner);
+    }
+
+    private bool HiveAllowsNoQueenEvolution(EntityUid xeno)
+    {
+        return _xenoHive.GetHive(xeno) is { } hive && hive.Comp.AllowNoQueenEvolution;
     }
 
     private bool HiveHasLivingQueen(EntityUid xeno)
@@ -1357,6 +1421,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         if (Prototype(xeno)?.ID is { } oldId)
             newRecently.Recent[oldId] = _timing.CurTime;
 
+        _iffTag.TransferTag(xeno, newXeno);
         var followers = EntityQueryEnumerator<FollowerComponent>();
         while (followers.MoveNext(out var uid, out var follower))
         {
@@ -1374,7 +1439,17 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         if (!BanishedCheckPopup(xeno))
             return;
 
+        if (HasComp<XenoEvolutionLockedComponent>(xeno) ||
+            _xenoHive.GetHive(xeno.Owner) is { Comp.EvolutionLocked: true })
+        {
+            _popup.PopupClient(Loc.GetString("rmc-xeno-evolution-failed-locked"), xeno, xeno, PopupType.MediumCaution);
+            return;
+        }
+
         if (damagedCheck && !DamagedCheckPopup(xeno))
+            return;
+
+        if (!InterferenceCheckPopup(xeno))
             return;
 
         if (Devolve(xeno, to) is { } newXeno && _net.IsServer)
@@ -1455,9 +1530,6 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         var time = _timing.CurTime;
         var roundDuration = _gameTicker.RoundDuration();
         var needsOvipositor = NeedsOvipositor();
-        var hasGranter = needsOvipositor
-            ? HasOvipositor()
-            : HasLiving<XenoEvolutionGranterComponent>(1);
         if (needsOvipositor)
         {
             var granters = EntityQueryEnumerator<XenoEvolutionGranterComponent>();
@@ -1514,13 +1586,19 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
                 _audio.PlayEntity(comp.EvolutionReadySound, uid, uid);
                 continue;
             }
-            var points = (_earlyEvoBoostBefore > _gameTicker.RoundDuration()) ? comp.EarlyPointsPerSecond : comp.PointsPerSecond;
+            var hive = _xenoHive.GetHive(uid);
+            var points = hive?.Comp.EvolutionPointsPerSecond ??
+                         (_earlyEvoBoostBefore > _gameTicker.RoundDuration() ? comp.EarlyPointsPerSecond : comp.PointsPerSecond);
             var gain = evoOverride ?? points + evoBonus;
+            var lacksGranter = needsOvipositor &&
+                               comp.RequiresGranter &&
+                               hive?.Comp.AllowNoQueenEvolution != true &&
+                               !HiveHasOvipositor(uid);
 
             if (TryComp(uid, out XenoRaffleCandidateComponent? raffleCand) &&
                 raffleCand.Leapfrog &&
                 raffleCand.RaffleProgress < raffleCand.RaffleCost &&
-                (!needsOvipositor || !comp.RequiresGranter || hasGranter))
+                !lacksGranter)
             {
                 raffleCand.RaffleProgress = FixedPoint2.Min(raffleCand.RaffleCost, raffleCand.RaffleProgress + gain);
                 Dirty(uid, raffleCand);
@@ -1528,7 +1606,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
             if (comp.Points < comp.Max || roundDuration < _evolutionAccumulatePointsBefore)
             {
-                if (needsOvipositor && comp.RequiresGranter && !hasGranter)
+                if (lacksGranter)
                     continue;
 
                 SetPoints((uid, comp), comp.Points + gain);

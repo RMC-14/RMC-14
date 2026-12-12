@@ -1,4 +1,6 @@
+using Content.Shared._RMC14.Botany;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Stunnable;
@@ -12,26 +14,28 @@ public sealed partial class Neuropeutic : RMCChemicalEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        // TODO RMC14 organ brain
-        return //$"Heals [color=green]{3 * PotencyPerSecond}[/color] brain damage.\n" +
-            $"Overdoses cause [color=red]{PotencyPerSecond}[/color] toxin damage.\n" +
-            $"Critical overdoses cause [color=red]{3 * PotencyPerSecond}[/color] brain damage";// and stuns for [color=red]{2 * PotencyPerSecond}[/color] seconds";
+        return "Treats brain damage. Forces species mutation to occur in plants.";
     }
 
-    protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
+    // TODO RMC14: heal brain damage, brain damage on critical overdose
+    // heals 3 * potency brain damage per 2s tick,
+    // critical overdose deals 3 * potency brain damage per 2s tick
+
+    protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        // TODO RMC14 HEAL organ brain
+        EnableMutationSlot(args.EntityManager, plant, "Mutate Species", 1f);
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        TryChangeDamage(args, PoisonType, potency);
+        var damage = new DamageSpecifier();
+        damage.DamageDict[PoisonType] = potency;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        // TODO RMC14 organ damage brain
-        var stun = System<SharedStunSystem>(args);
-        stun.TryStun(args.TargetEntity, TimeSpan.FromSeconds(potency.Float() * 2f), true);
+        var stun = args.EntityManager.System<SharedStunSystem>();
+        stun.TryStun(args.TargetEntity, TimeSpan.FromSeconds((float) potency * 2f), false);
     }
 }

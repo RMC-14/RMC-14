@@ -195,6 +195,7 @@
   name: smoke
   categories: [ HideSpawnMenu ]
   components:
+  - type: RMCChemSmoke
   - type: Sprite
     sprite: _RMC14/Effects/transparent_smoke.rsi
     state: smoke2

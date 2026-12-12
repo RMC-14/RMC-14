@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Attachable.Components;
+using Content.Shared._RMC14.Chemistry.Effects;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Fluids;
 using Content.Shared._RMC14.Line;
@@ -59,6 +60,8 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private RMCProjectileSystem _projectile = default!;
 
+    private static readonly EntProtoId SmokeChemical = "RMCSmokeChemical";
+
     public override void Initialize()
     {
         SubscribeLocalEvent<RMCFlamerAmmoProviderComponent, MapInitEvent>(OnMapInit, after: [typeof(SharedSolutionContainerSystem)]);
@@ -67,9 +70,11 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         SubscribeLocalEvent<RMCFlamerAmmoProviderComponent, EntInsertedIntoContainerMessage>(OnInsertedIntoContainer);
         SubscribeLocalEvent<RMCFlamerAmmoProviderComponent, EntRemovedFromContainerMessage>(OnRemovedFromContainer);
         SubscribeLocalEvent<RMCFlamerAmmoProviderComponent, AttemptShootEvent>(OnAttemptShoot);
+        SubscribeLocalEvent<RMCFlamerAmmoProviderComponent, ExaminedEvent>(OnFlamerExamine, before: [typeof(SharedGunSystem)]);
 
         SubscribeLocalEvent<RMCFlamerTankComponent, BeforeRangedInteractEvent>(OnFlamerTankBeforeRangedInteract);
         SubscribeLocalEvent<RMCFlamerTankComponent, GetVerbsEvent<ExamineVerb>>(OnFlamerTankVerbExamine);
+        SubscribeLocalEvent<RMCFlamerTankComponent, GetVerbsEvent<AlternativeVerb>>(OnFlamerTankGetAltVerbs);
 
         SubscribeLocalEvent<RMCSprayAmmoProviderComponent, TakeAmmoEvent>(OnSprayTakeAmmo);
         SubscribeLocalEvent<RMCSprayAmmoProviderComponent, GetAmmoCountEvent>(OnSprayGetAmmoCount);
@@ -135,7 +140,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
     private void OnAttemptShoot(Entity<RMCFlamerAmmoProviderComponent> ent, ref AttemptShootEvent args)
     {
         if (args.ToCoordinates is not { } toCoordinates ||
-            CanShootFlamer(ent, args.FromCoordinates, toCoordinates, out _, out var solution, out _, out _))
+            CanShootFlamer(ent, args.FromCoordinates, toCoordinates, out _, out var solution, out _, out _, out _))
         {
             return;
         }
@@ -205,6 +210,30 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         Transfer(target, targetSolutionEnt, tank, tankSolutionEnt.Value, args.User);
     }
 
+    private void OnFlamerTankGetAltVerbs(Entity<RMCFlamerTankComponent> tank, ref GetVerbsEvent<AlternativeVerb> args)
+    {
+        if (!tank.Comp.AdjustablePressure || !args.CanInteract || !args.CanAccess || HasComp<XenoComponent>(args.User))
+            return;
+
+        var user = args.User;
+        args.Verbs.Add(new AlternativeVerb
+        {
+            Text = Loc.GetString("rmc-flamer-tank-pressure-verb"),
+            Act = () => CycleFuelPressure(tank, user),
+        });
+    }
+
+    private void CycleFuelPressure(Entity<RMCFlamerTankComponent> tank, EntityUid user)
+    {
+        var next = tank.Comp.FuelPressure + 1;
+        if (next > tank.Comp.MaxPressure)
+            next = 1;
+
+        tank.Comp.FuelPressure = next;
+        Dirty(tank);
+        _popup.PopupClient(Loc.GetString("rmc-flamer-tank-pressure-set", ("pressure", next)), tank, user);
+    }
+
     private void OnFlamerTankVerbExamine(Entity<RMCFlamerTankComponent> tank, ref GetVerbsEvent<ExamineVerb> args)
     {
         var user = args.User;
@@ -220,6 +249,12 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
 
             if (i + 1 != values.Count)
                 msg.PushNewline();
+        }
+
+        if (tank.Comp.AdjustablePressure)
+        {
+            msg.PushNewline();
+            msg.AddMarkupPermissive(Loc.GetString("rmc-flamer-tank-examine-pressure", ("value", tank.Comp.FuelPressure)));
         }
 
         _examine.AddDetailedExamineVerb(args,
@@ -293,6 +328,14 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         args.PushMarkup(Loc.GetString(ent.Comp.ExamineText), 1);
     }
 
+    private void OnFlamerExamine(Entity<RMCFlamerAmmoProviderComponent> ent, ref ExaminedEvent args)
+    {
+        if (!TryGetTankSolution(ent, out _, out var tank) || !tank.Value.Comp.AdjustablePressure)
+            return;
+
+        args.PushMarkup(Loc.GetString("rmc-flamer-loaded-pressure", ("value", tank.Value.Comp.FuelPressure)));
+    }
+
     private void UpdateAppearance(Entity<RMCFlamerAmmoProviderComponent> ent)
     {
         if (!TryComp(ent, out AppearanceComponent? appearance))
@@ -316,13 +359,20 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         _appearance.SetData(ent, RMCFlamerVisualLayers.Strip, tank, appearance);
     }
 
+    private FixedPoint2 GetCostPer(Entity<RMCFlamerAmmoProviderComponent> flamer, Entity<RMCFlamerTankComponent> tank)
+    {
+        return tank.Comp.AdjustablePressure || tank.Comp.Smoke
+            ? FixedPoint2.New(tank.Comp.FuelPressure)
+            : flamer.Comp.CostPer;
+    }
+
     public void ShootFlamer(Entity<RMCFlamerAmmoProviderComponent> flamer,
         Entity<GunComponent> gun,
         EntityUid? user,
         EntityCoordinates fromCoordinates,
         EntityCoordinates toCoordinates)
     {
-        if (!CanShootFlamer(flamer, fromCoordinates, toCoordinates, out var tiles, out var solution, out var reagent, out var tank))
+        if (!CanShootFlamer(flamer, fromCoordinates, toCoordinates, out var tiles, out var solution, out var reagent, out var reagentId, out var tank))
             return;
 
         _audio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user);
@@ -331,10 +381,11 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         // 1233456
         //  333456
         var cost = tiles.Count;
-        if (reagent.FireSpread && cost > 2)
+        if (!tank.Value.Comp.Smoke && reagent.FireSpread && cost > 2)
             cost = (int)Math.Ceiling(cost / 3.0f);
 
-        solution.Value.Comp.Solution.RemoveSolution(flamer.Comp.CostPer * cost);
+        var costPer = GetCostPer(flamer, tank.Value);
+        solution.Value.Comp.Solution.RemoveReagent(reagentId, costPer * cost);
         _solution.UpdateChemicals(solution.Value);
 
         if (_net.IsClient)
@@ -342,28 +393,38 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
 
         var chain = Spawn();
         var chainComp = EnsureComp<RMCFlamerChainComponent>(chain);
-        var maxIntensity = tank.Value.Comp.MaxIntensity;
-        var maxDuration = tank.Value.Comp.MaxDuration;
-        var fireTile = reagent.FireEntity;
-        var fireReagent = reagent.ID;
-        if (TryComp(flamer, out RMCFlamerReagentOverrideComponent? overComp))
-        {
-            if (overComp.Intensity != null)
-                maxIntensity = (int)overComp.Intensity;
-            if (overComp.Duration != null)
-                maxDuration = (int)overComp.Duration;
-            if (overComp.Reagent != null)
-            {
-                fireReagent = overComp.Reagent;
-                fireTile = _reagent.Index(fireReagent).FireEntity;
-            }
-        }
-        chainComp.Spawn = fireTile;
         chainComp.Tiles = tiles;
-        chainComp.Reagent = fireReagent;
-        chainComp.MaxIntensity = maxIntensity;
-        chainComp.MaxDuration = maxDuration;
-        chainComp.FuelPressure = (int)flamer.Comp.CostPer;
+        chainComp.FuelPressure = (int)costPer;
+
+        if (tank.Value.Comp.Smoke)
+        {
+            chainComp.Reagent = reagent.ID;
+            chainComp.Smoke = true;
+            chainComp.Spawn = SmokeChemical;
+        }
+        else
+        {
+            var maxIntensity = tank.Value.Comp.MaxIntensity;
+            var maxDuration = tank.Value.Comp.MaxDuration;
+            ReagentPrototype fireReagent = reagent;
+            if (TryComp(flamer, out RMCFlamerReagentOverrideComponent? overComp))
+            {
+                if (overComp.Intensity != null)
+                    maxIntensity = (int)overComp.Intensity;
+                if (overComp.Duration != null)
+                    maxDuration = (int)overComp.Duration;
+                if (overComp.Reagent is { } overReagent)
+                    fireReagent = _reagent.Index(overReagent);
+            }
+
+            chainComp.Reagent = fireReagent.ID;
+            chainComp.Spawn = fireReagent.FireEntity;
+            chainComp.MinIntensity = tank.Value.Comp.MinIntensity;
+            chainComp.MaxIntensity = maxIntensity;
+            chainComp.MinDuration = tank.Value.Comp.MinDuration;
+            chainComp.MaxDuration = maxDuration;
+            chainComp.FirePenetrating = GetFireStats(fireReagent).FirePenetrating;
+        }
 
         Dirty(chain, chainComp);
     }
@@ -374,7 +435,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         EntityCoordinates toCoordinates,
         [NotNullWhen(true)] out List<LineTile>? tiles)
     {
-        return CanShootFlamer(flamer, fromCoordinates, toCoordinates, out tiles, out _, out _, out _);
+        return CanShootFlamer(flamer, fromCoordinates, toCoordinates, out tiles, out _, out _, out _, out _);
     }
 
     public bool TryGetFuelColor(Entity<RMCFlamerAmmoProviderComponent> flamer, out Color color)
@@ -393,6 +454,109 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         return true;
     }
 
+    public RMCFireStats GetFireStats(ReagentPrototype reagent, float baseIntensity = 0, float baseDuration = 0)
+    {
+        var stats = new RMCFireStatsBuilder
+        {
+            Intensity = baseIntensity + reagent.Intensity,
+            Duration = baseDuration + reagent.Duration,
+            Radius = reagent.Radius,
+            IntensityMod = reagent.IntensityMod.Float(),
+            DurationMod = reagent.DurationMod.Float(),
+            RadiusMod = reagent.RadiusMod.Float(),
+            FirePenetrating = reagent.FirePenetrating,
+        };
+
+        var fireSupplement = reagent.IntensityMod != FixedPoint2.Zero ||
+                             reagent.DurationMod != FixedPoint2.Zero ||
+                             reagent.RadiusMod != FixedPoint2.Zero ||
+                             reagent.FirePenetrating;
+
+        foreach (var effect in _reagent.GetProperties(reagent.ID))
+        {
+            effect.ModifyFireStats(ref stats, effect.Potency);
+            fireSupplement |= effect.IsFireSupplement;
+        }
+
+        if (stats.HasFireProperty)
+        {
+            stats.Intensity = MathF.Max(stats.Intensity, 1f);
+            stats.Duration = MathF.Max(stats.Duration, 1f);
+            stats.Radius = MathF.Max(stats.Radius, 1f);
+        }
+
+        return new RMCFireStats(
+            (int) stats.Intensity,
+            (int) stats.Duration,
+            (int) stats.Radius,
+            stats.IntensityMod,
+            stats.DurationMod,
+            stats.RadiusMod,
+            stats.FirePenetrating,
+            fireSupplement,
+            stats.HasFireProperty);
+    }
+
+    private const int FirePenetrationThreshold = 10;
+
+    public RMCAggregateFireStats GetAggregateFireStats(Solution solution)
+    {
+        var intensity = 0f;
+        var duration = 0f;
+        var radius = 0f;
+        var firePenetrating = false;
+
+        var totalWeight = 0f;
+        var red = 0f;
+        var green = 0f;
+        var blue = 0f;
+
+        foreach (var quantity in solution.Contents)
+        {
+            if (!_reagent.TryIndex(quantity.Reagent.Prototype, out var reagent))
+                continue;
+
+            var stats = GetFireStats(reagent);
+
+            if (!stats.FireSupplement)
+                continue;
+
+            var volume = quantity.Quantity.Float();
+            intensity += stats.IntensityMod * volume;
+            duration += stats.DurationMod * volume;
+            radius += stats.RadiusMod * volume;
+            firePenetrating |= stats.FirePenetrating && quantity.Quantity >= FirePenetrationThreshold;
+
+            var burnColor = _rmcFlammable.GetBurnColor(reagent, stats);
+            var weight = MathF.Max(volume, 1f) * reagent.BurnColorMod;
+            totalWeight += weight;
+            red += weight * burnColor.RByte;
+            green += weight * burnColor.GByte;
+            blue += weight * burnColor.BByte;
+        }
+
+        Color? fireColor = null;
+        if (totalWeight > 0)
+        {
+            fireColor = new Color(
+                MixColorChannel(red, totalWeight),
+                MixColorChannel(green, totalWeight),
+                MixColorChannel(blue, totalWeight));
+        }
+
+        return new RMCAggregateFireStats(
+            FixedPoint2.New(intensity),
+            FixedPoint2.New(duration),
+            FixedPoint2.New(radius),
+            firePenetrating,
+            fireColor);
+    }
+
+    private static byte MixColorChannel(float weightedSum, float totalWeight)
+    {
+        return (byte) Math.Clamp(MathF.Floor(weightedSum / totalWeight), 0, 255);
+    }
+
     private bool CanShootFlamer(
         Entity<RMCFlamerAmmoProviderComponent> flamer,
         EntityCoordinates fromCoordinates,
@@ -400,15 +564,21 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         [NotNullWhen(true)] out List<LineTile>? tiles,
         [NotNullWhen(true)] out Entity<SolutionComponent>? solution,
         [NotNullWhen(true)] out ReagentPrototype? reagent,
+        out ReagentId reagentId,
         [NotNullWhen(true)] out Entity<RMCFlamerTankComponent>? tank)
     {
         tiles = null;
         reagent = null;
+        reagentId = default;
         if (!TryGetTankSolution(flamer, out solution, out tank))
             return false;
 
-        var volume = solution.Value.Comp.Solution.Volume;
-        if (volume < flamer.Comp.CostPer)
+        if (!solution.Value.Comp.Solution.TryFirstOrNull(out var firstReagent))
+            return false;
+
+        var volume = firstReagent.Value.Quantity;
+        var costPer = GetCostPer(flamer, tank.Value);
+        if (volume < costPer)
             return false;
 
         if (!fromCoordinates.TryDelta(EntityManager, _transform, toCoordinates, out var delta))
@@ -422,19 +592,20 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         // to prevent hitting yourself
         fromCoordinates = fromCoordinates.Offset(normalized * 0.23f);
 
-        if (!solution.Value.Comp.Solution.TryFirstOrNull(out var firstReagent))
-            return false;
-
+        reagentId = firstReagent.Value.Reagent;
         reagent = _reagent.Index(firstReagent.Value.Reagent.Prototype);
+        var fireStats = GetFireStats(reagent);
 
-        var maxRange = Math.Min(tank.Value.Comp.MaxRange, reagent.Radius);
+        // fixed range for smoke
+        var maxRange = tank.Value.Comp.Smoke ? tank.Value.Comp.MaxRange : fireStats.Radius;
         if (TryComp(flamer, out RMCFlamerReagentOverrideComponent? overComp) && overComp.Range != null)
             maxRange = (int)overComp.Range;
-        var range = Math.Min((volume / flamer.Comp.CostPer).Int(), maxRange);
+        var range = Math.Min((volume / costPer).Int(), maxRange);
         if (delta.Length() > maxRange)
             toCoordinates = fromCoordinates.Offset(normalized * range);
 
-        tiles = _line.DrawLine(fromCoordinates, toCoordinates, flamer.Comp.DelayPer, maxRange, out _, true, reagent.FireSpread);
+        var wideShape = !tank.Value.Comp.Smoke && reagent.FireSpread;
+        tiles = _line.DrawLine(fromCoordinates, toCoordinates, flamer.Comp.DelayPer, maxRange, out _, true, wideShape);
         if (tiles.Count == 0)
         {
             tiles = null;
@@ -548,11 +719,27 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
                 _popup.PopupClient(Loc.GetString("rmc-flamer-tank-not-whitelisted", ("tank", target)), source, user);
                 return;
             }
-            if (_reagent.TryIndex(content.Reagent.Prototype, out var reagent) &&
-                (reagent.Intensity <= 0 || reagent.Duration <= 0 || reagent.Radius <= 0))
+
+            if (!target.Comp.Custom && _reagent.IsGenerated(content.Reagent.Prototype))
             {
-                _popup.PopupClient(Loc.GetString("rmc-flamer-tank-not-potent-enough"), source, user);
+                _popup.PopupClient(Loc.GetString("rmc-flamer-tank-no-custom-fuel", ("tank", target)), source, user);
                 return;
+            }
+
+            if (_reagent.TryIndex(content.Reagent.Prototype, out var reagent))
+            {
+                if (!target.Comp.Specialist && reagent.Specialist)
+                {
+                    _popup.PopupClient(Loc.GetString("rmc-flamer-tank-no-specialist-fuel", ("tank", target)), source, user);
+                    return;
+                }
+
+                var fireStats = GetFireStats(reagent);
+                if (fireStats.Intensity <= 0)
+                {
+                    _popup.PopupClient(Loc.GetString("rmc-flamer-tank-not-potent-enough"), source, user);
+                    return;
+                }
             }
         }
 
@@ -815,6 +1002,9 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         var chains = EntityQueryEnumerator<RMCFlamerChainComponent>();
         while (chains.MoveNext(out var uid, out var comp))
         {
+            if (comp.Smoke)
+                continue;
+
             if (comp.Tiles.Count == 0)
             {
                 QueueDel(uid);
@@ -841,9 +1031,12 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
 
                     if (_reagent.TryIndex(comp.Reagent, out var reagent))
                     {
-                        var intensity = Math.Min(comp.MaxIntensity, reagent.Intensity);
-                        var duration = Math.Min(comp.MaxDuration, reagent.Duration + (int)(comp.FuelPressure * reagent.DurationMod));
-                        _rmcFlammable.SetIntensityDuration(fire, intensity, duration);
+                        var fireStats = GetFireStats(reagent);
+                        var intensity = Math.Clamp(fireStats.Intensity, comp.MinIntensity, comp.MaxIntensity);
+                        var duration = Math.Clamp(fireStats.Duration, comp.MinDuration, comp.MaxDuration) + (int)(comp.FuelPressure * fireStats.DurationMod);
+
+                        var fireColor = _rmcFlammable.GetFireColor(reagent);
+                        _rmcFlammable.SetIntensityDuration(fire, intensity, duration, comp.FirePenetrating, fireColor);
                     }
 
                     break;
@@ -852,3 +1045,21 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         }
     }
 }
+
+public readonly record struct RMCFireStats(
+    int Intensity,
+    int Duration,
+    int Radius,
+    float IntensityMod,
+    float DurationMod,
+    float RadiusMod,
+    bool FirePenetrating,
+    bool FireSupplement,
+    bool HasFireProperty);
+
+public readonly record struct RMCAggregateFireStats(
+    FixedPoint2 Intensity,
+    FixedPoint2 Duration,
+    FixedPoint2 Radius,
+    bool FirePenetrating,
+    Color? FireColor);

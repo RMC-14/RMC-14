@@ -1,78 +1,67 @@
+using Content.Shared._RMC14.Dizziness;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Temperature;
+using Content.Shared.Atmos;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
 using Content.Shared.Temperature;
-using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
 namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Hyperthermic : RMCChemicalEffect
 {
+    public override string Abbreviation => "HPR";
+
+    private static readonly float MaxTemperature = TemperatureHelpers.CelsiusToKelvin(120f);
     private static readonly ProtoId<EmotePrototype> GaspEmote = "Gasp";
 
-    public override string Abbreviation => "HPR";
+    public override bool IsVolatile => true;
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        // TODO RMC14 dizziness
-        // TODO RMC14 agony
-        return $"Raises body temperature by [color=red]{Potency * 2}ºC[/color], up to a maximum of 120ºC (248ºF).\n" +
-               $"Overdoses raise body temperature by [color=red]{Potency * 5}ºC[/color], up to a maximum of 120ºC (248ºF).\n" +
-               $"Critical overdoses paralyze for [color=red]40[/color] seconds.";
+        return "Causes an exothermic reaction when metabolized, increasing internal body temperature.";
     }
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        if (ProbHundred(5))
+        var random = IoCManager.Resolve<IRobustRandom>();
+        if (random.Prob(0.05f))
         {
-            var emoteSystem = System<SharedRMCEmoteSystem>(args);
-            emoteSystem.TryEmoteWithChat(
-                args.TargetEntity,
-                GaspEmote,
-                hideLog: true,
-                ignoreActionBlocker: true,
-                forceEmote: true
-            );
-
-            var popup = System<SharedPopupSystem>(args);
-            var net = IoCManager.Resolve<INetManager>();
-            if (net.IsServer)
-                popup.PopupClient("Your insides feel uncomfortably hot!", args.TargetEntity, args.TargetEntity);
+            var emote = args.EntityManager.System<SharedRMCEmoteSystem>();
+            emote.TryEmoteWithChat(args.TargetEntity, GaspEmote, hideLog: true, forceEmote: true);
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-hyperthermic-hot"), args.TargetEntity, args.TargetEntity, PopupType.MediumCaution);
         }
 
-        var sys = System<SharedRMCTemperatureSystem>(args);
-        var current = sys.GetTemperature(args.TargetEntity);
-        var change = (potency * 2 * args.Scale).Float();
-        var temp = Math.Min(TemperatureHelpers.CelsiusToKelvin(120), current + change);
+        var temperature = args.EntityManager.System<SharedRMCTemperatureSystem>();
+        var newTemp = MathF.Min(MaxTemperature, temperature.GetTemperature(args.TargetEntity) + (float) potency * 2f);
+        temperature.ForceChangeTemperature(args.TargetEntity, newTemp);
 
-        sys.ForceChangeTemperature(args.TargetEntity, temp);
+        if (Potency >= 2)
+        {
+            args.EntityManager.System<RMCDizzinessSystem>().MakeDizzy(args.TargetEntity, Potency);
 
-        // TODO RMC14 dizziness
-        // TODO RMC14 agony
+            // TODO RMC14: pain (agony) - +potency halloss per 2s tick at potency 2+
+        }
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var sys = System<SharedRMCTemperatureSystem>(args);
-        var current = sys.GetTemperature(args.TargetEntity);
-        var change = (potency * 5 * args.Scale).Float();
-        var temp = Math.Min(TemperatureHelpers.CelsiusToKelvin(120), current + change);
+        var temperature = args.EntityManager.System<SharedRMCTemperatureSystem>();
+        var newTemp = MathF.Min(MaxTemperature, temperature.GetTemperature(args.TargetEntity) + (float) potency * 5f);
+        temperature.ForceChangeTemperature(args.TargetEntity, newTemp);
 
-        sys.ForceChangeTemperature(args.TargetEntity, temp);
-
-        // TODO RMC14 dizziness
-        // TODO RMC14 agony
+        // TODO RMC14: pain (agony) on overdose - +2 * potency halloss per 2s tick
     }
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var knockOut = System<RMCSizeStunSystem>(args);
-        knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(40), true);
+        var knockOut = args.EntityManager.System<RMCSizeStunSystem>();
+        knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(40));
     }
 }

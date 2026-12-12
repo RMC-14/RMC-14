@@ -140,6 +140,9 @@
     name: cm-job-name-xeno-ravager
   - type: RMCSurgeryXenoHeart
     item: RMCOrganXenoHeartT3
+  - type: XenoPlasmaBlood
+    plasmaTypes:
+    - RMCCatecholaminePlasma
 
 - type: entity
   parent: RMCXenoRavagerBase

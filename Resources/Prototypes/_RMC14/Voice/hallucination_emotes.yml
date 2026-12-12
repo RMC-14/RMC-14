@@ -1,0 +1,54 @@
+- type: emote
+  id: RMCGiggle
+  name: chat-emote-name-rmcgiggle
+  category: Vocal
+  chatMessages: ["chat-emote-msg-rmcgiggle"]
+
+- type: emote
+  id: RMCChuckle
+  name: chat-emote-name-rmcchuckle
+  category: Vocal
+  chatMessages: ["chat-emote-msg-rmcchuckle"]
+
+- type: emote
+  id: RMCTwitch
+  name: chat-emote-name-rmctwitch
+  chatMessages: ["chat-emote-msg-rmctwitch"]
+
+- type: emote
+  id: RMCDrool
+  name: chat-emote-name-rmcdrool
+  chatMessages: ["chat-emote-msg-rmcdrool"]
+
+- type: emote
+  id: RMCBlink
+  name: chat-emote-name-rmcblink
+  chatMessages: ["chat-emote-msg-rmcblink"]
+
+- type: emote
+  id: RMCShiver
+  name: chat-emote-name-rmcshiver
+  chatMessages: ["chat-emote-msg-rmcshiver"]
+
+- type: emote
+  id: RMCGrin
+  name: chat-emote-name-rmcgrin
+  category: Vocal
+  chatMessages: ["chat-emote-msg-rmcgrin"]
+
+- type: emote
+  id: RMCSmile
+  name: chat-emote-name-rmcsmile
+  category: Vocal
+  chatMessages: ["chat-emote-msg-rmcsmile"]
+
+- type: emote
+  id: RMCMoan
+  name: chat-emote-name-rmcmoan
+  category: Vocal
+  chatMessages: ["chat-emote-msg-rmcmoan"]
+
+- type: emote
+  id: RMCCollapse
+  name: chat-emote-name-rmccollapse
+  chatMessages: ["chat-emote-msg-rmccollapse"]

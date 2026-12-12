@@ -193,7 +193,7 @@
   - type: Sprite
     color: "#828296"
   - type: AutoAssignHive
-    hive: feral hive
+    hiveName: feral hive
     createIfMissing: true
   - type: XenoHidden
   - type: TacticalMapUser
@@ -281,7 +281,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: AutoAssignHive
-    hive: feral hive
+    hiveName: feral hive
     createIfMissing: true
 
 

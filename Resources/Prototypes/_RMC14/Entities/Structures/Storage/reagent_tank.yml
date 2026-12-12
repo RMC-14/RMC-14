@@ -5,6 +5,8 @@
   description: A reagent tank, typically used to store large quantities of chemicals.
   suffix: Empty
   components:
+  - type: RMCReactsUnsafely
+    sealed: true
   - type: Sprite
     sprite: _RMC14/Structures/Storage/reagent_tank.rsi
     layers:
@@ -33,6 +35,8 @@
         !type:DamageTrigger
         damage: 100
       behaviors:
+      - !type:RMCHandleVolatilesBehavior
+        solution: tank
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: Appearance
@@ -106,9 +110,10 @@
         reagents:
         - ReagentId: WeldingFuel
           Quantity: 1000
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 60
+  - type: CMExplosionEffect
+  - type: RMCScorchEffect
+    count: 4
+    scatterRadius: 1.5
   - type: ReagentTank
     tankType: Fuel
   - type: Destructible
@@ -117,7 +122,7 @@
         !type:DamageTrigger
         damage: 100
       behaviors:
-      - !type:SolutionExplosionBehavior
+      - !type:RMCHandleVolatilesBehavior
         solution: tank
       - !type:DoActsBehavior
         acts: [ "Destruction" ]

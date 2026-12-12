@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._RMC14.UserInterface.Machine;
 using Content.Shared._RMC14.Intel;
 using JetBrains.Annotations;
 using Robust.Client.Graphics;
@@ -49,6 +50,8 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
         SetStatusLabelColor(_window.ColonyPowerLabel, tree.ColonyPower);
 
         _allClueRows.Clear();
+
+        PopulateChemicalsTab(comp.Tree);
 
         var hasPersonal = comp.PersonalClues.Count > 0;
         if (hasPersonal)
@@ -224,6 +227,34 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
             i++;
         }
         return result.ToString();
+    }
+
+    private void PopulateChemicalsTab(IntelTechTree tree)
+    {
+        if (_window is not { IsOpen: true })
+            return;
+
+        _window.ChemicalsContainer.DisposeAllChildren();
+
+        if (tree.Chemicals.Count == 0)
+        {
+            _window.ChemicalsContainer.AddChild(new RichTextLabel
+            {
+                Text = Loc.GetString("rmc-intel-chemicals-pending-empty"),
+            });
+            return;
+        }
+
+        foreach (var (id, name) in tree.Chemicals.OrderBy(c => c.Value.ToLowerInvariant()))
+        {
+            var analyzed = tree.AnalyzedChemicals.Contains(id);
+            _window.ChemicalsContainer.AddChild(new Label
+            {
+                Text = $"{(analyzed ? "✔" : "☐")} {name}",
+                FontColorOverride = analyzed ? RMCMachineUiStyle.GoodColor : null,
+                Margin = new Thickness(2, 1, 2, 1),
+            });
+        }
     }
 
     private void UpdateClueTab(string category, IEnumerable<string> clues)

@@ -135,6 +135,8 @@ rmc-tacmap-alert-no-area = Unknown area
 
 rmc-ui-options-alternate-sprites = Use non-trypophobia inducing sprites
 
+rmc-ui-options-allow-flashing-lights = Allow flashing lights
+
 rmc-ui-options-chat-squad-color-mode = Colorize names of the speaker by squads
 rmc-ui-options-crt-theme = Use the CRT interface theme
 rmc-ui-options-crt-effects = Use CRT visual effects

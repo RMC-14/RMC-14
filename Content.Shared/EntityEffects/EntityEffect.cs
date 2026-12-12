@@ -133,6 +133,8 @@ public record class EntityEffectReagentArgs : EntityEffectBaseArgs
 
     public FixedPoint2 Scale;
 
+    public bool RMCProcessedDead; // RMC14
+
     // RMC14
     public Entity<SolutionComponent>? SolutionEnt;
 

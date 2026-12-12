@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Barricade;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Tackle;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Events;
@@ -78,6 +79,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     [Dependency] private SharedXenoHiveSystem _hive = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _rmcMelee = default!;
     [Dependency] private SharedEntityStorageSystem _storage = default!;
+    [Dependency] private XenoSystem _xeno = default!;
     // RMC14 end
 
     private const int AttackMask = (int) (CollisionGroup.MobMask | CollisionGroup.Opaque);
@@ -627,6 +629,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         RaiseLocalEvent(target.Value, attackedEvent);
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
+
+        // RMC14
+        if (meleeUid == user && HasComp<XenoComponent>(user))
+            modifiedDamage = _xeno.TryApplyXenoSlashDamageMultiplier(target.Value, modifiedDamage);
+
         var damageResult = Damageable.TryChangeDamage(target, modifiedDamage, origin:user, ignoreResistances:resistanceBypass, tool: meleeUid);
 
         if (damageResult is {Empty: false})
@@ -790,6 +797,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
 
+            // RMC14
+            if (meleeUid == user && HasComp<XenoComponent>(user))
+                modifiedDamage = _xeno.TryApplyXenoSlashDamageMultiplier(entity, modifiedDamage);
+
             var damageResult = Damageable.TryChangeDamage(entity, modifiedDamage, origin:user, tool: meleeUid);
 
             if (damageResult != null && damageResult.GetTotal() > FixedPoint2.Zero)
@@ -865,7 +876,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                 {
                     // Ignore dead mobs, mobs from the same hive, and open entity containers (lockers, crates, etc).
                     if (MobState.IsDead(item.HitEntity)
-                        || _mobStateQuery.HasComp(item.HitEntity) && _hive.FromSameHive(ignore, item.HitEntity)
+                        || _mobStateQuery.HasComp(item.HitEntity) && _hive.FromSameHiveOrAlly(ignore, item.HitEntity)
                         || _storage.IsOpen(item.HitEntity))
                     {
                         continue;

@@ -1,0 +1,329 @@
+
+# TODO RMC14: predator remove/change
+# - type: reagent
+#   parent: CMReagentMedicine
+#   id: RMCThwei
+#   chemClass: Special
+#   objectiveValue: 0.35
+#   name: reagent-name-rmcthwei
+#   desc: reagent-desc-rmcthwei
+#   physicalDesc: reagent-physical-desc-oily
+#   color: "#41c498"
+#   metabolisms:
+#     Medicine:
+#       metabolismRate: 0.1
+#       effects:
+#       - !type:Cardiostabilizing
+#         potency: 4
+#       - !type:Organstabilize
+#         potency: 1
+#       - !type:Painkilling
+#         potency: 4
+#       - !type:Hemogenic
+#         potency: 9
+#       - !type:Antitoxic
+#         potency: 1
+#       - !type:Oxygenating
+#         potency: 6
+#       - !type:Anticarcinogenic
+#         potency: 6
+#       - !type:Bonemending
+#         potency: 6
+#       - !type:Aiding
+#         potency: 1
+#       - !type:Antihallucinogenic
+#         potency: 2
+#       - !type:Focusing
+#         potency: 6
+#       - !type:Curing
+#         potency: 4
+#       - !type:Oculopeutic
+#         potency: 2
+#       - !type:Neuropeutic
+#         potency: 2
+
+# TODO RMC14: predator remove/change
+# - type: reagent
+#   parent: Blood
+#   id: RMCGreenBlood
+#   chemClass: Special
+#   objectiveValue: 0.35
+#   name: reagent-name-rmcgreenblood
+#   desc: reagent-desc-rmcgreenblood
+#   physicalDesc: reagent-physical-desc-oily
+#   color: "#81d434"
+
+- type: reagent
+  parent: Blood
+  id: RMCXenoBlood
+  chemClass: Special
+  objectiveValue: 0.35
+  name: reagent-name-rmcxenoblood
+  desc: reagent-desc-rmcxenoblood
+  physicalDesc: reagent-physical-desc-oily
+  color: "#bed700"
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Corrosive
+        level: 3
+  plantMetabolism:
+  - !type:AcidBloodMutating
+    level: 1
+
+- type: reagent
+  parent: RMCXenoBlood
+  id: RMCXenoBloodRoyal
+  chemClass: Special
+  objectiveValue: 0.7
+  name: reagent-name-rmcxenobloodroyal
+  desc: reagent-desc-rmcxenobloodroyal
+  physicalDesc: reagent-physical-desc-oily
+  color: "#cac703"
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Corrosive
+        level: 6
+  plantMetabolism:
+  - !type:AcidBloodMutating
+    royal: true
+    level: 1
+
+# TODO RMC14: Hemositic NERVOUS disability on crit od
+- type: reagent
+  parent: CMReagent
+  id: RMCXenogeneticCatalyst
+  chemClass: Special
+  name: reagent-name-rmcxenogeneticcatalyst
+  desc: reagent-desc-rmcxenogeneticcatalyst
+  physicalDesc: reagent-physical-desc-oily
+  color: "#a244d8"
+  overdose: 10
+  criticalOverdose: 20
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Hemositic
+        level: 2
+      - !type:DNADisintegrating
+        level: 5
+
+- type: reagent
+  parent: CMReagent
+  id: RMCPheromonePlasma
+  chemClass: Special
+  objectiveValue: 0.7
+  name: reagent-name-rmcpheromoneplasma
+  desc: reagent-desc-rmcpheromoneplasma
+  physicalDesc: reagent-physical-desc-oily
+  color: "#a2e7d6"
+  overdose: 30
+  criticalOverdose: 50
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Hallucinogenic
+        level: 8
+      - !type:Nervestimulating
+        level: 2
+
+- type: reagent
+  parent: CMReagent
+  id: RMCChitinPlasma
+  chemClass: Special
+  objectiveValue: 0.7
+  name: reagent-name-rmcchitinplasma
+  desc: reagent-desc-rmcchitinplasma
+  physicalDesc: reagent-physical-desc-oily
+  color: "#6d7694"
+  overdose: 30
+  criticalOverdose: 50
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Hyperdensificating
+        level: 1
+
+- type: reagent
+  parent: CMReagent
+  id: RMCCatecholaminePlasma
+  chemClass: Special
+  objectiveValue: 0.7
+  name: reagent-name-rmccatecholamineplasma
+  desc: reagent-desc-rmccatecholamineplasma
+  physicalDesc: reagent-physical-desc-oily
+  color: "#cf7551"
+  overdose: 30
+  criticalOverdose: 50
+  reactiveEffects:
+    RMCGenerated:
+      methods: [ Touch, Injection ]
+      effects:
+      - !type:Musclestimulating
+        level: 6
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Neuropathic
+        level: 2
+      - !type:Musclestimulating
+        level: 6
+
+- type: reagent
+  parent: CMReagent
+  id: RMCEggPlasma
+  chemClass: Special
+  objectiveValue: 0.7
+  name: reagent-name-rmceggplasma
+  desc: reagent-desc-rmceggplasma
+  physicalDesc: reagent-physical-desc-oily
+  color: "#c3c371"
+  overdose: 80
+  criticalOverdose: 100
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Hemositic
+        level: 4
+      - !type:XenoEggPlasmaEmbryo {}
+
+- type: reagent
+  parent: CMReagent
+  id: RMCNeurotoxinPlasma
+  chemClass: Special
+  objectiveValue: 0.7
+  name: reagent-name-rmcneurotoxinplasma
+  desc: reagent-desc-rmcneurotoxinplasma
+  physicalDesc: reagent-physical-desc-oily
+  color: "#ba8216"
+  overdose: 30
+  criticalOverdose: 50
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Neurotoxic
+        level: 4
+      - !type:Excreting
+        level: 2
+      - !type:Hallucinogenic
+        level: 6
+
+- type: reagent
+  parent: CMReagent
+  id: RMCAntiNeurotoxin
+  chemClass: Special
+  objectiveValue: 0.2
+  name: reagent-name-rmcantineurotoxin
+  desc: reagent-desc-rmcantineurotoxin
+  physicalDesc: reagent-physical-desc-oily
+  color: "#afffc9"
+  overdose: 30
+  criticalOverdose: 50
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Neuroshielding
+        level: 1
+
+- type: reagent
+  parent: CMReagent
+  id: RMCNutrientPlasma
+  chemClass: Special
+  objectiveValue: 0.7
+  name: reagent-name-rmcnutrientplasma
+  desc: reagent-desc-rmcnutrientplasma
+  physicalDesc: reagent-physical-desc-oily
+  color: "#2fbe88"
+  overdose: 30
+  criticalOverdose: 50
+  tileReactions:
+  - !type:SpillTileReaction
+  fireProperties:
+  - !type:Fueling
+    level: 1
+  - !type:Viscous
+    level: 3
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Addictive
+        level: 4
+      - !type:Nutritious
+        level: 3
+
+- type: reagent
+  parent: CMReagent
+  id: RMCPurplePlasma
+  chemClass: Special
+  objectiveValue: 0.7
+  name: reagent-name-rmcpurpleplasma
+  desc: reagent-desc-rmcpurpleplasma
+  physicalDesc: reagent-physical-desc-oily
+  color: "#a65d7f"
+  overdose: 30
+  criticalOverdose: 50
+  plantMetabolism:
+  - !type:Blighting
+    level: 1
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Biocidic
+        level: 2
+
+- type: reagent
+  parent: CMReagent
+  id: RMCRoyalPlasma
+  chemClass: Special
+  objectiveValue: 1.4
+  name: reagent-name-rmcroyalplasma
+  desc: reagent-desc-rmcroyalplasma
+  physicalDesc: reagent-physical-desc-oily
+  color: "#ffeb9c"
+  overdose: 30
+  criticalOverdose: 50
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Biocidic
+        level: 4
+      - !type:Addictive
+        level: 1
+      - !type:Hallucinogenic
+        level: 4
+      - !type:Encrypted
+        level: 1
+
+- type: reagent
+  parent: CMReagent
+  id: RMCFruitResin
+  chemClass: Special
+  name: reagent-name-rmcfruitresin
+  desc: reagent-desc-rmcfruitresin
+  physicalDesc: reagent-physical-desc-oily
+  color: "#12911d"
+  overdose: 20
+  criticalOverdose: 30
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Transformative
+        level: 4
+      - !type:Nutritious
+        level: 3
+      - !type:Hemogenic
+        level: 1

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._RMC14.Attachable.Events;
+using Content.Shared._RMC14.Dizziness;
 using Content.Shared._RMC14.Emplacements;
 using Content.Shared._RMC14.Overwatch;
 using Content.Shared._RMC14.Vehicle;
@@ -36,6 +37,7 @@ public abstract partial class SharedScopeSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private RMCDizzinessSystem _dizziness = default!;
 
     public override void Initialize()
     {
@@ -211,6 +213,13 @@ public abstract partial class SharedScopeSystem : EntitySystem
         if (scope.Comp.Attachment && !TryGetActiveEntity(scope, out ent))
         {
             var msgError = Loc.GetString("cm-action-popup-scoping-must-attach", ("scope", scope.Owner));
+            _popup.PopupClient(msgError, user, user);
+            return false;
+        }
+
+        if (_dizziness.IsTooDizzyToFocus(user))
+        {
+            var msgError = Loc.GetString("rmc-dizziness-cannot-focus", ("scope", ent));
             _popup.PopupClient(msgError, user, user);
             return false;
         }

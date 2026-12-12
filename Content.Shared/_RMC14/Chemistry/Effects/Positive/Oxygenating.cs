@@ -1,6 +1,8 @@
 ﻿using Content.Shared._RMC14.Body;
+using Content.Shared._RMC14.Damage;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
@@ -9,9 +11,9 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Oxygenating : RMCChemicalEffect
 {
-    private static readonly ProtoId<ReagentPrototype> Lexorin = "RMCLexorin";
-
     public override string Abbreviation => "OXG";
+
+    private static readonly ProtoId<ReagentPrototype> Lexorin = "RMCLexorin";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -26,21 +28,30 @@ public sealed partial class Oxygenating : RMCChemicalEffect
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
+        var rmcDamageable = args.EntityManager.System<SharedRMCDamageableSystem>();
         var amount = Potency >= 3 ? 99999 : potency;
-        TryHealDamageGroup(args, AirlossGroup, amount);
+        var healing = rmcDamageable.DistributeHealingCached(args.TargetEntity, AirlossGroup, amount);
+        damageable.TryChangeDamage(args.TargetEntity, healing, true, interruptsDoAfters: false);
 
-        var rmcBloodstream = System<SharedRMCBloodstreamSystem>(args);
-        rmcBloodstream.RemoveBloodstreamChemical(args.TargetEntity, Lexorin, potency);
+        if (Potency >= 2)
+        {
+            var bloodstream = args.EntityManager.System<SharedRMCBloodstreamSystem>();
+            bloodstream.RemoveBloodstreamChemical(args.TargetEntity, Lexorin, potency);
+        }
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        TryChangeDamage(args, PoisonType, potency * 0.5f);
+        var damage = new DamageSpecifier();
+        damage.DamageDict[PoisonType] = potency * 0.5f;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        TryChangeDamage(args, BluntType, potency);
-        TryChangeDamage(args, PoisonType, potency * 2f);
+        var damage = new DamageSpecifier();
+        damage.DamageDict[BluntType] = potency;
+        damage.DamageDict[PoisonType] = potency * 2f;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
 }

@@ -1,13 +1,15 @@
+using Content.Shared._RMC14.Chemistry.Buildup;
 using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Temperature;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Damage;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
-using Content.Shared.Mobs.Systems;
+using Content.Shared.Humanoid;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
-using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
 namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
@@ -15,54 +17,67 @@ public sealed partial class Neurocryogenic : RMCChemicalEffect
 {
     public override string Abbreviation => "NRC";
 
+    public override bool ReactsOnTouch => true;
+
+    private const float CryoLiquidThreshold = 210f;
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return $"Causes knockdown and stun for [color=red]40[/color] seconds.\n" +
-               $"When dead, extends revive window by [color=cyan]{PotencyPerSecond * 2.5}[/color] seconds.\n" +
-               $"Overdoses lowers body temperature by [color=red]{PotencyPerSecond * 2.5}ºC[/color], down to a minimum of -63.15ºC (-81.67ºF)"; //.\n" +
-               //$"Critical overdoses cause [color=red]{PotencyPerSecond * 2.5}[/color] brain damage";
-    }
-
-    public override bool CanMetabolize(EntityUid target)
-    {
-        return true;
+        return "Causes a temporal freeze of neurological processes in the brain, preserving it for long periods of time.";
     }
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        if (ProbHundred(10))
+        if (IsReaction(args))
         {
-            var popup = System<SharedPopupSystem>(args);
-            var net = IoCManager.Resolve<INetManager>();
-            if (net.IsServer)
-                popup.PopupClient("You feel like you have the worst brain freeze ever!", args.TargetEntity, args.TargetEntity);
+            HandleReaction(args);
+            return;
         }
 
-        var stun = System<SharedStunSystem>(args);
-        stun.TryKnockdown(args.TargetEntity, TimeSpan.FromSeconds(40), true);
-        stun.TryStun(args.TargetEntity, TimeSpan.FromSeconds(40), true);
+        var entities = args.EntityManager;
+        var target = args.TargetEntity;
 
-        var mobState = System<MobStateSystem>(args);
-        if (IsHumanoid(args) && mobState.IsDead(args.TargetEntity))
-        {
-            var reviveTime = System<RMCUnrevivableSystem>(args);
-            reviveTime.AddRevivableTime(args.TargetEntity, TimeSpan.FromSeconds(potency.Float() * 2.5f));
-        }
+        var random = IoCManager.Resolve<IRobustRandom>();
+        if (random.Prob(0.1f))
+            entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-neurocryogenic-brain-freeze"), target, target);
+
+        var stun = entities.System<SharedStunSystem>();
+        stun.TryKnockdown(target, TimeSpan.FromSeconds(40), true);
+        stun.TryStun(target, TimeSpan.FromSeconds(40), true);
+    }
+
+    protected override bool TickDead(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
+    {
+        if (!args.EntityManager.HasComponent<HumanoidAppearanceComponent>(args.TargetEntity))
+            return false;
+
+        var unrevivable = args.EntityManager.System<RMCUnrevivableSystem>();
+        unrevivable.AddRevivableTime(args.TargetEntity, TimeSpan.FromSeconds((double) potency * 5));
+        return true;
+    }
+
+    private void HandleReaction(EntityEffectReagentArgs args)
+    {
+        var entities = args.EntityManager;
+        var target = args.TargetEntity;
+
+        var isXenoHuman = entities.HasComponent<XenoComponent>(target) ||
+            entities.HasComponent<HumanoidAppearanceComponent>(target);
+        if (!isXenoHuman)
+            return;
+
+        var volume = (float) args.Quantity;
+        var magnitude = (float) Potency * volume * 0.5f;
+        var buildup = entities.System<RMCSpeedBuildupSystem>();
+        buildup.AddBuildup(target, magnitude, dissipationRate: 0.4f, maxBuildup: 10f, increaseSpeed: false);
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var sys = System<SharedRMCTemperatureSystem>(args);
-        var current = sys.GetTemperature(args.TargetEntity);
-        var change = (potency * 2.5 * args.Scale).Float();
-        var temp = Math.Max(210, current - change);
-
-        sys.ForceChangeTemperature(args.TargetEntity, temp);
+        var temperature = args.EntityManager.System<SharedRMCTemperatureSystem>();
+        var newTemperature = MathF.Max(CryoLiquidThreshold, temperature.GetTemperature(args.TargetEntity) - (float) potency * 5f);
+        temperature.ForceChangeTemperature(args.TargetEntity, newTemperature);
     }
 
-    protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
-    {
-        // TODO RMC14 Brain Damage
-    }
-    // TODO RMC14 reaction_mob(mob/M, method = TOUCH, volume, potency = 1)
+    // TODO RMC14: critical brain damage - 2.5 * potency * delta_time (5 * potency per 2s tick)
 }

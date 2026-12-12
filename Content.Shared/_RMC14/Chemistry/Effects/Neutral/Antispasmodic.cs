@@ -1,90 +1,66 @@
+using Content.Shared._RMC14.Chemistry.SpeedModifier;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Stun;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
-using Robust.Shared.GameStates;
-using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
+using Robust.Shared.Random;
 
 namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Antispasmodic : RMCChemicalEffect
 {
-    private static readonly ProtoId<EmotePrototype> YawnEmote = "Yawn";
-
     public override string Abbreviation => "ASP";
 
-    [DataField]
-    public FixedPoint2 SpeedMultiplier = 0.15;
+    private static readonly ProtoId<EmotePrototype> Yawn = "Yawn";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return $"Slows down movement speed by [color=red]{PotencyPerSecond * SpeedMultiplier:F0}%[/color].\n" +
-               $"Overdoses slow down movement speed by [color=red]{PotencyPerSecond * SpeedMultiplier * 2:F0}%[/color].\n" +
-               $"Critical overdoses paralyze and cause [color=red]{PotencyPerSecond}[/color] asphyxiation damage.";
+        return "Relaxes smooth muscles and treats muscle spasms by blocking the neurotransmitter acetylcholine. High concentrations can cause respiratory failure and cardiac arrest.";
     }
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var speed = EnsureComp<AntispasmodicSpeedComponent>(args);
-        speed.Multiplier = FixedPoint2.Max(SpeedMultiplier, 1 - potency.Float() * SpeedMultiplier).Float();
-        speed.AppliedAt = IoCManager.Resolve<IGameTiming>().CurTime;
+        var speedModifier = args.EntityManager.System<RMCReagentSpeedModifierSystem>();
+        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Antispasmodic)}", Potency);
 
-        if (ProbHundred(5))
+        var random = IoCManager.Resolve<IRobustRandom>();
+        if (random.Prob(0.05f))
         {
-            var emoteSystem = args.EntityManager.System<SharedRMCEmoteSystem>();
-            emoteSystem.TryEmoteWithChat(
-                args.TargetEntity,
-                YawnEmote,
-                hideLog: true,
-                ignoreActionBlocker: true,
-                forceEmote: true
-            );
+            var emote = args.EntityManager.System<SharedRMCEmoteSystem>();
+            emote.TryEmoteWithChat(args.TargetEntity, Yawn, hideLog: true, forceEmote: true);
         }
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var speed = EnsureComp<AntispasmodicSpeedComponent>(args);
-        speed.Multiplier = FixedPoint2.Max(SpeedMultiplier, 1 - potency.Float() * SpeedMultiplier * 2).Float();
-        speed.AppliedAt = IoCManager.Resolve<IGameTiming>().CurTime;
+        var speedModifier = args.EntityManager.System<RMCReagentSpeedModifierSystem>();
+        speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Antispasmodic)}Overdose", 2f * Potency);
 
-        var popup = System<SharedPopupSystem>(args);
-        var net = IoCManager.Resolve<INetManager>();
-        if (net.IsServer && ProbHundred(10))
-            popup.PopupClient("You feel incredibly weak!", args.TargetEntity, args.TargetEntity);
+        if (IoCManager.Resolve<IRobustRandom>().Prob(0.05f))
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-antispasmodic-weak"), args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
     }
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var knockOut = System<RMCSizeStunSystem>(args);
-        if (ProbHundred(7.5 * potency))
-            knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(potency.Float() * 2f), true);
+        var random = IoCManager.Resolve<IRobustRandom>();
+        if (random.Prob(0.15f * (float) potency))
+        {
+            var knockOut = args.EntityManager.System<RMCSizeStunSystem>();
+            knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(Potency * 2f));
+        }
 
-        TryChangeDamage(args, AsphyxiationType, potency);
+        var damage = new DamageSpecifier();
+        damage.DamageDict[AsphyxiationType] = potency;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
 
-        var popup = System<SharedPopupSystem>(args);
-        var net = IoCManager.Resolve<INetManager>();
-        if (net.IsServer && ProbHundred(2.5))
-            popup.PopupClient("You can hardly breathe!", args.TargetEntity, args.TargetEntity);
+        if (random.Prob(0.025f))
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-antispasmodic-breathe"), args.TargetEntity, args.TargetEntity, PopupType.MediumCaution);
 
-        // TODO RMC14 organ damage heart
+        // TODO RMC14: heart organ damage - 0.5 * potency heart damage per 2s tick
     }
 }
-
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(AntispasmodicSystem), typeof(Antispasmodic))]
-public sealed partial class AntispasmodicSpeedComponent : ReagentSpeedModifierComponent
-{
-    [DataField, AutoNetworkedField]
-    public override float Multiplier { get; set; }
-
-    [DataField, AutoNetworkedField, AutoPausedField]
-    public override TimeSpan AppliedAt { get; set; }
-}
-
-public sealed class AntispasmodicSystem : ReagentSpeedModifierSystem<AntispasmodicSpeedComponent>;

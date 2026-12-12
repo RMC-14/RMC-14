@@ -10,18 +10,19 @@ public sealed partial class Cryometabolizing : RMCChemicalEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return $"Boosts other chemical effects by [color=green]{Level * 0.5f:F1}[/color].\n" +
-               $"Does not metabolize above -63.15ºC (-81.67ºF).";
+        return "The chemical is passively metabolized with no other effects in temperatures above 210 kelvin. Below however, the chemical will metabolize with increased effect.";
     }
 
     protected override void ReagentBoost(EntityEffectReagentArgs args, ref float boost)
     {
-        boost = Level * 0.5f;
+        var temperature = args.EntityManager.System<SharedRMCTemperatureSystem>();
+        if (temperature.GetTemperature(args.TargetEntity) <= 210f)
+            boost += Level * 0.5f;
     }
 
-    public override bool CanMetabolize(EntityUid target)
+    protected override bool ShouldCancel(EntityEffectReagentArgs args)
     {
-        var temperature = IoCManager.Resolve<IEntityManager>().System<SharedRMCTemperatureSystem>();
-        return temperature.GetTemperature(target) < 210;
+        var temperature = args.EntityManager.System<SharedRMCTemperatureSystem>();
+        return temperature.GetTemperature(args.TargetEntity) > 210f;
     }
 }

@@ -1,5 +1,7 @@
 ﻿using Content.Client._RMC14.Xenonids.UI;
 using Content.Shared._RMC14.Xenonids.Construction;
+using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared.Prototypes;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
@@ -12,7 +14,9 @@ namespace Content.Client._RMC14.Xenonids.Construction;
 public sealed partial class XenoOrderConstructionBui : BoundUserInterface
 {
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
 
+    private readonly SharedXenoHiveSystem _hive;
     private readonly SpriteSystem _sprite;
 
     private readonly Dictionary<EntProtoId, XenoChoiceControl> _buttons = new();
@@ -22,6 +26,8 @@ public sealed partial class XenoOrderConstructionBui : BoundUserInterface
 
     public XenoOrderConstructionBui(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
+        IoCManager.InjectDependencies(this);
+        _hive = EntMan.System<SharedXenoHiveSystem>();
         _sprite = EntMan.System<SpriteSystem>();
     }
 
@@ -35,6 +41,8 @@ public sealed partial class XenoOrderConstructionBui : BoundUserInterface
 
         if (EntMan.TryGetComponent(Owner, out XenoConstructionComponent? xeno))
         {
+            var hiveColor = _hive.GetMemberColor(Owner);
+
             foreach (var structureId in xeno.CanOrderConstruction)
             {
                 if (!_prototype.TryIndex(structureId, out var structure))
@@ -44,6 +52,9 @@ public sealed partial class XenoOrderConstructionBui : BoundUserInterface
                 control.Button.ToggleMode = false;
 
                 control.Set(structure.Name, _sprite.Frame0(structure));
+
+                if (structure.HasComponent<HiveColoredComponent>(_compFactory))
+                    control.Texture.ModulateSelfOverride = hiveColor;
 
                 control.Button.OnPressed += _ =>
                 {

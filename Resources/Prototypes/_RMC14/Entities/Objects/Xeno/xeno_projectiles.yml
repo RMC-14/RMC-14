@@ -61,6 +61,7 @@
     deleteOnFriendlyXeno: true
   - type: RMCProjectileAccuracy
     accuracy: 110
+  - type: RMCArmorPlateBypass
 
 - type: entity
   parent: XenoSpitProjectile
@@ -215,6 +216,7 @@
     max: 4
   - type: RMCProjectileAccuracy
     accuracy: 135
+  - type: RMCArmorPlateBypass
   - type: RMCBullet
   - type: ProjectileCoverInteraction
     stoppedByCover: true
@@ -268,6 +270,7 @@
     popup: rmc-glob-land
     popupType: LargeCaution
     spawnOffset: -0.5
+  - type: RMCArmorPlateBypass
   - type: ProjectileMaxRange
     max: 10
   - type: XenoSlowingSpitProjectile
@@ -318,6 +321,7 @@
     popup: rmc-glob-land
     popupType: LargeCaution
     spawnOffset: -0.5
+  - type: RMCArmorPlateBypass
   - type: ProjectileMaxRange
     max: 10
   - type: XenoSlowingSpitProjectile

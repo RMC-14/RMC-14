@@ -1,3 +1,5 @@
+using System.Linq;
+using Content.Shared._RMC14.Chemistry.Effects.Negative;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Events;
@@ -80,11 +82,7 @@ namespace Content.Shared.Body.Systems
                                 reagent = new(reagent.Reagent, delta.ReagentQuantity.Quantity);
 
                             stomachSolution.RemoveReagent(reagent);
-
-                            // RMC14
-                            if (_rmcReagent.CanBeIngested(reagent.Reagent))
-                                transferSolution.AddReagent(reagent);
-                            // RMC14
+                            transferSolution.AddReagent(reagent);
                         }
 
                         queue.Add(delta);
@@ -97,6 +95,12 @@ namespace Content.Shared.Body.Systems
                 }
 
                 _solutionContainerSystem.UpdateChemicals(stomach.Solution.Value);
+
+                foreach (var content in transferSolution.Contents.ToArray()) // RMC14 intraveneouse
+                {
+                    if (_rmcReagent.HasProperty<Intravenous>(content.Reagent.Prototype))
+                        transferSolution.RemoveReagent(content);
+                }
 
                 // Transfer everything to the body solution!
                 _solutionContainerSystem.TryAddSolution(bodySolution.Value, transferSolution);

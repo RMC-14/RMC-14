@@ -51,4 +51,4 @@
   parent: RMCSurvivorPresetScientist
   id: RMCGearSurvivorPresetLV624Archeologist
   categories: [ HideSpawnMenu ]
-  name: lv624 archeologist colonist preset # TODO RMC14 random research notes
+  name: lv624 archeologist colonist preset

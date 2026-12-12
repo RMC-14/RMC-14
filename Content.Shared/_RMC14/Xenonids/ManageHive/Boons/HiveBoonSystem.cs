@@ -195,6 +195,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
 
             ev.Ignite = false;
             ev.Immune = true;
+            ev.IgnorePenetration = true;
             return;
         }
     }

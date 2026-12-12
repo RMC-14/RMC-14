@@ -1,6 +1,12 @@
+using Content.Shared._RMC14.Botany;
+using Content.Shared._RMC14.Stun;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
+using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.FixedPoint;
+using Content.Shared.Humanoid;
+using Content.Shared.StatusEffect;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
@@ -11,29 +17,46 @@ public sealed partial class Oculopeutic : RMCChemicalEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return //$"Heals [color=green]{PotencyPerSecond}[/color] eye damage and restores [color=green]{PotencyPerSecond * 3}[/color] to blindness and blurry vision.\n" +
-               $"Overdoses cause [color=red]{PotencyPerSecond}[/color] toxin damage.\n" +
-               $"Critical overdoses cause [color=red]{PotencyPerSecond}[/color] brute, [color=red]{PotencyPerSecond}[/color] burn, and [color=red]{PotencyPerSecond * 3}[/color] toxin damage"; // and brain damage
+        return "Restores eyesight. Forces potency and cosmetic mutations to occur in plants.";
     }
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        if (!IsHumanoid(args))
+        if (!args.EntityManager.HasComponent<HumanoidAppearanceComponent>(args.TargetEntity))
             return;
 
-        // TODO RMC14 organ eye healing
+        // TODO RMC14: heal eye organ damage - heals potency eye damage per 2s tick
+
+        var status = args.EntityManager.System<StatusEffectsSystem>();
+        var reduction = TimeSpan.FromSeconds((float) potency * 10f);
+        status.TryRemoveTime(args.TargetEntity, "Blinded", reduction);
+
+        if (!args.EntityManager.HasComponent<RMCUnconsciousComponent>(args.TargetEntity))
+            status.TryRemoveTime(args.TargetEntity, TemporaryBlindnessSystem.BlindingStatusEffect, reduction);
+    }
+
+    protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
+    {
+        EnableMutationSlot(args.EntityManager, plant, "Level", 1f);
+        EnableMutationSlot(args.EntityManager, plant, "Bioluminescence", 1f);
+        EnableMutationSlot(args.EntityManager, plant, "Flowers", 1f);
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        TryChangeDamage(args, PoisonType, potency);
+        var damage = new DamageSpecifier();
+        damage.DamageDict[PoisonType] = potency;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
+
+    // TODO RMC14: mob effect - brain damage on critical overdose - potency brain damage per 2s tick
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        TryChangeDamage(args, BluntType, potency);
-        TryChangeDamage(args, HeatType, potency);
-        TryChangeDamage(args, PoisonType, potency * 3);
-        // TODO RM14 organ brain damage
+        var damage = new DamageSpecifier();
+        damage.DamageDict[BluntType] = potency;
+        damage.DamageDict[HeatType] = potency;
+        damage.DamageDict[PoisonType] = potency * 3f;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
 }

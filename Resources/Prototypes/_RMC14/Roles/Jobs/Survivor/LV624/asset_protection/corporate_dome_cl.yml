@@ -25,7 +25,7 @@
     - type: Skills
       preset: RMCSkillPresetSurvivorWeYaManager
     - type: EquipSurvivorPreset
-      preset: RMCSurvivorPresetCorporate
+      preset: RMCGearSurvivorPresetLV624CorporateDomeCL
     - type: RMCSurvivor
     - type: MotionDetectorTracked
     - type: NpcFactionMember
@@ -73,3 +73,14 @@
   id: RMCGearSurvivorPresetLV624CorporateDomeCL
   categories: [ HideSpawnMenu ]
   name: lv624 colonist preset
+  components:
+  - type: EntityPreset
+    randomGearOther:
+    -
+      - [ RMCChemGrantNotesHigh ]
+      - [ RMCChemGrantNotes ]
+      - [ RMCChemUniqueSynthesisNotesTierThree ]
+    -
+      - [ RMCChemGrantNotesHigh ]
+      - [ RMCChemGrantNotes ]
+      - [ RMCChemUniqueSynthesisNotesTierThree ]

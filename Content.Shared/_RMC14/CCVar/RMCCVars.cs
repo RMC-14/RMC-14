@@ -490,7 +490,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.weed_killer_disable_duration_minutes", 8, CVar.SERVER | CVar.REPLICATED);
 
     public static readonly CVarDef<int> RMCIntelPaperScraps =
-        CVarDef.Create("rmc.intel_paper_scraps", 45, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("rmc.intel_paper_scraps", 40, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<int> RMCIntelProgressReports =
         CVarDef.Create("rmc.intel_progress_reports", 15, CVar.REPLICATED | CVar.SERVER);
@@ -514,7 +514,10 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.intel_experimental_devices", 15, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<int> RMCIntelResearchPapers =
-        CVarDef.Create("rmc.intel_research_papers", 15, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("rmc.intel_research_papers", 8, CVar.REPLICATED | CVar.SERVER);
+
+    public static readonly CVarDef<int> RMCIntelResearchNotes =
+        CVarDef.Create("rmc.intel_research_notes", 15, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<int> RMCIntelVialBoxes =
         CVarDef.Create("rmc.intel_vial_boxes", 20, CVar.REPLICATED | CVar.SERVER);
@@ -678,6 +681,8 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<bool> RMCMarineEquipmentPreviews =
         CVarDef.Create("rmc.marine_equipment_previews", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<bool> RMCAllowFlashingLights =
+        CVarDef.Create("rmc.allow_flashing_lights", false, CVar.CLIENTONLY | CVar.ARCHIVE);
     public static readonly CVarDef<int> RMCNightVisionColor =
         CVarDef.Create("rmc.night_vision_color", (int) NightVisionColor.Green, CVar.CLIENTONLY | CVar.ARCHIVE);
 
@@ -779,6 +784,11 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<float> RMCWeedSpreadMaxProcessTimeMilliseconds =
         CVarDef.Create("rmc.weed_spread_max_process_time_milliseconds", 1f, CVar.REPLICATED | CVar.SERVER);
 
+    public static readonly CVarDef<float> RMCDoAfterCancelMaxProcessTimeMilliseconds =
+        CVarDef.Create("rmc.do_after_cancel_max_process_time_milliseconds", 1f, CVar.REPLICATED | CVar.SERVER);
+
+    public static readonly CVarDef<float> RMCPuddleFireCheckIntervalSeconds =
+        CVarDef.Create("rmc.puddle_fire_check_interval_seconds", 1f, CVar.REPLICATED | CVar.SERVER);
     public static readonly CVarDef<bool> RMCGMRequestEnabled =
         CVarDef.Create("rmc.gm_request_enabled", false, CVar.REPLICATED | CVar.SERVER);
 

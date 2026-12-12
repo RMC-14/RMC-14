@@ -156,6 +156,11 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private LarvaQueueSystem _larvaQueue = default!;
     [Dependency] private PvsOverrideSystem _pvs = default!;
+    [Dependency] private ForsakenXenoSystem _forsakenXeno = default!;
+
+    private readonly HashSet<string> _operationNames = new();
+    private readonly HashSet<string> _operationPrefixes = new();
+    private readonly HashSet<string> _operationSuffixes = new();
 
     private float _marinesPerXeno;
     private bool _autoBalance;
@@ -398,7 +403,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
             return;
         }
 
-        if (_xenoEvolution.HasLiving<XenoEvolutionGranterComponent>(1))
+        if (_xenoEvolution.HasLiving<XenoEvolutionGranterComponent>(1, e => CanDelayRoundEnd(e)))
             component.QueenDiedCheck = null;
 
         if (component.QueenDiedCheck == null)

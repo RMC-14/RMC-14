@@ -89,6 +89,14 @@
     randomGearOther:
     -
       - [ CMSheetMetal20, RMCSpaceCash1000, CMPenClicky, CMClipboard, RMCBusinessCardHolderFilled ]
+    -
+      - [ RMCChemGrantNotesHigh ]
+      - [ RMCChemGrantNotes ]
+      - [ RMCChemUniqueSynthesisNotesTierThree ]
+    -
+      - [ RMCChemGrantNotesHigh ]
+      - [ RMCChemGrantNotes ]
+      - [ RMCChemUniqueSynthesisNotesTierThree ]
     randomStartingGear:
       back:
       - CMSatchelSecureStandard

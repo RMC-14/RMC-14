@@ -56,7 +56,7 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
         var target = GetTargetEntity(args.Target);
 
         // Click on same-hive xeno -> Give Order
-        if (target != null && HasComp<XenoComponent>(target) && _hive.FromSameHive(queen.Owner, target.Value))
+        if (target != null && HasComp<XenoComponent>(target) && _hive.FromSameHiveOrAlly(queen.Owner, target.Value))
         {
             if (!_plasma.HasPlasmaPopup(queen.Owner, queen.Comp.GiveOrderPlasmaCost))
                 return;
@@ -191,7 +191,7 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
         if (!TryGetEntity(args.Target, out var target) ||
             !TryGetAction(queen, args.Action, out var action) ||
             !HasComp<XenoComponent>(target) ||
-            !_hive.FromSameHive(queen.Owner, target.Value))
+            !_hive.FromSameHiveOrAlly(queen.Owner, target.Value))
         {
             _popup.PopupEntity(Loc.GetString("rmc-xeno-psychic-target-invalid"), queen, queen, PopupType.MediumCaution);
             return;
@@ -363,7 +363,7 @@ public sealed partial class XenoPsychicCommunicationSystem : EntitySystem
 
     private bool IsSameHiveXeno(Entity<XenoPsychicCommunicationComponent> queen, EntityUid target)
     {
-        return HasComp<XenoComponent>(target) && _hive.FromSameHive(queen.Owner, target);
+        return HasComp<XenoComponent>(target) && _hive.FromSameHiveOrAlly(queen.Owner, target);
     }
 
     private object QueenTargetName(Entity<XenoPsychicCommunicationComponent> queen, EntityUid target)

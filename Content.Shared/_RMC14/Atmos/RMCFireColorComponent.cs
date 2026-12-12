@@ -2,7 +2,7 @@
 
 namespace Content.Shared._RMC14.Atmos;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class RMCFireColorComponent : Component
 {
     [DataField, AutoNetworkedField]

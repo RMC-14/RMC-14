@@ -79,7 +79,7 @@ public sealed partial class FireVisualizerSystem : VisualizerSystem<FireVisualsC
             UpdateAppearance(uid, component, args.Sprite, args.Component);
     }
 
-    private void UpdateAppearance(EntityUid uid, FireVisualsComponent component, SpriteComponent sprite, AppearanceComponent appearance)
+    public void UpdateAppearance(EntityUid uid, FireVisualsComponent component, SpriteComponent sprite, AppearanceComponent appearance) // RMC14 public
     {
         if (!SpriteSystem.LayerMapTryGet((uid, sprite), FireVisualLayers.Fire, out var index, false))
             return;
@@ -106,11 +106,14 @@ public sealed partial class FireVisualizerSystem : VisualizerSystem<FireVisualsC
 
         // RMC14 start
         var fireColor = component.LightColor;
+        var layerColor = Color.White;
         if (_fireColorQuery.TryComp(uid, out var fireColorComp))
         {
             fireColor = fireColorComp.Color;
-            SpriteSystem.LayerSetColor((uid, sprite), index, fireColor);
+            layerColor = fireColorComp.Color;
         }
+
+        SpriteSystem.LayerSetColor((uid, sprite), index, layerColor);
         // RMC14 end
 
         // RMC14 start

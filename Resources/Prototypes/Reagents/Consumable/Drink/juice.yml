@@ -44,6 +44,7 @@
   flavor: bungo
   color: "#F9E43D"
 
+# TODO RMC14: heal eyes
 - type: reagent
   id: JuiceCarrot
   name: reagent-name-juice-carrot
@@ -66,6 +67,7 @@
 #        reagent: Nutriment
 #        amount: 0.5
       - !type:ChemHealEyeDamage
+      - !type:CureNearsighted # RMC14
 
 - type: reagent
   id: JuiceGrape
@@ -99,14 +101,15 @@
   physicalDesc: reagent-physical-desc-citric
   flavor: sour
   color: "#99bb43"
-
-# /datum/reagent/drink/orangejuice/on_mob_life(var/mob/living/M)
-
-# if(..())
-# return 1
-
-# if(M.getToxLoss() && prob(20))
-# M.adjustToxLoss(-REM)
+  metabolisms: # RMC
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 3
+      - !type:EqualHealthChange
+        probability: 0.1
+        damage:
+        - Toxin: -0.25
 
 - type: reagent
   id: JuiceOrange
@@ -122,6 +125,16 @@
   metamorphicMaxFillLevels: 5
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
+  metabolisms: # RMC
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 3
+      - !type:HealthChange
+        probability: 0.15
+        damage:
+          types:
+            Asphyxiation: -1
 
 - type: reagent
   id: JuicePineapple
@@ -149,6 +162,15 @@
   physicalDesc: reagent-physical-desc-saucey
   flavor: tomato
   color: "#731008"
+  metabolisms: # RMC
+    Drink:
+      effects:
+      - !type:SatiateThirst
+        factor: 3
+      - !type:EqualHealthChange
+        probability: 0.1
+        damage:
+        - Burn: -1
 
 - type: reagent
   id: JuiceWatermelon

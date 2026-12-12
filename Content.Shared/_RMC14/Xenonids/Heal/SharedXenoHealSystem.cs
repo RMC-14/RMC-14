@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Atmos;
+using Content.Shared._RMC14.Chemistry.Buildup;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.Announce;
@@ -58,6 +59,7 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
     [Dependency] private XenoStrainSystem _xenoStrain = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private RMCHealingReductionSystem _healingReduction = default!;
 
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
@@ -339,6 +341,9 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
 
         EntityManager.RemoveComponents(target, args.ComponentsRemove);
 
+        var cleanse = new XenoDebuffCleanseEvent();
+        RaiseLocalEvent(target, ref cleanse);
+
         _jitter.DoJitter(target, TimeSpan.FromSeconds(1), true, 80, 8, true);
 
         if (TryComp(ent, out XenoEnergyComponent? xenoEnergyComp) &&
@@ -367,6 +372,13 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
     {
         if (!_xeno.CanHeal(target))
             return;
+        var reduction = _healingReduction.GetReduction(target);
+        if (reduction > 0f)
+        {
+            amount -= FixedPoint2.New(reduction);
+            if (amount <= FixedPoint2.Zero)
+                return;
+        }
 
         var damage = _rmcDamageable.DistributeDamageCached(target, BruteGroup, amount);
         var totalHeal = damage.GetTotal();

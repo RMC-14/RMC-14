@@ -27,8 +27,15 @@ public readonly partial record struct HealthScanState(
     Solution? Chemicals,
     bool Bleeding,
     HealthScanDetailLevel DetailLevel,
-    bool UnpredictedTemperature
+    bool UnpredictedTemperature,
+    List<HealthScanDisease>? Diseases = null
 );
+
+[DataRecord, Serializable, NetSerializable]
+public readonly partial record struct HealthScanDisease(string Name, string Type, string Cure, int Stage, int MaxStage);
+
+[ByRefEvent]
+public readonly record struct HealthScanGetDiseasesEvent(List<HealthScanDisease> Diseases);
 
 /// <summary>
 ///     Thin BUI wrapper around <see cref="HealthScanState"/> for the health analyzer live-update path.

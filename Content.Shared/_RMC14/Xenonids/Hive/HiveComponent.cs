@@ -1,6 +1,7 @@
 using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Construction.Tunnel;
 using Content.Shared.FixedPoint;
+using Content.Shared.NPC.Prototypes;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -8,7 +9,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Xenonids.Hive;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true), AutoGenerateComponentPause]
 [Access(typeof(SharedXenoHiveSystem), typeof(SharedXenoPylonSystem), typeof(XenoTunnelSystem))]
 public sealed partial class HiveComponent : Component
 {
@@ -105,4 +106,53 @@ public sealed partial class HiveComponent : Component
 
     [DataField, AutoNetworkedField]
     public HashSet<GibbedXenoInfo> GibbedXenos = new();
+
+    [DataField, AutoNetworkedField]
+    public Color Color = Color.White;
+
+    [DataField, AutoNetworkedField]
+    public HashSet<ProtoId<NpcFactionPrototype>> AlliedFactions = new();
+
+    [DataField, AutoNetworkedField]
+    public HashSet<EntityUid> AlliedHives = new();
+
+    [DataField, AutoNetworkedField]
+    public HashSet<ProtoId<NpcFactionPrototype>> BannedFactionAllies = new(HiveAlliableFactions.All);
+
+    [DataField, AutoNetworkedField]
+    public HashSet<int> BannedHiveSlots = new()
+    {
+        HiveSlots.Normal,
+        HiveSlots.Corrupted,
+        HiveSlots.Alpha,
+        HiveSlots.Bravo,
+        HiveSlots.Charlie,
+        HiveSlots.Delta,
+        HiveSlots.Renegade,
+        HiveSlots.Forsaken,
+    };
+
+    [DataField, AutoNetworkedField]
+    public bool TacticalMapAlwaysLive;
+
+    [DataField, AutoNetworkedField]
+    public int? LarvaQueueWaitSecondsOverride;
+
+    [DataField, AutoNetworkedField]
+    public bool AllowPlayerParasites = true;
+
+    [DataField, AutoNetworkedField]
+    public bool AllowNoQueenEvolution;
+
+    [DataField, AutoNetworkedField]
+    public bool AllowQueenEvolution = true;
+
+    [DataField, AutoNetworkedField]
+    public bool EvolutionLocked;
+
+    [DataField, AutoNetworkedField]
+    public bool CanDelayRoundEnd = true;
+
+    [DataField, AutoNetworkedField]
+    public FixedPoint2? EvolutionPointsPerSecond;
 }
