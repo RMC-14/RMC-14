@@ -298,7 +298,7 @@
       beaker:
         maxVol: 180
   - type: SolutionContainerVisuals
-    maxFillLevels: 5
+    maxFillLevels: 6
     fillBaseName: minitank
   - type: StaticPrice
     price: 20
