@@ -39,9 +39,9 @@
   components:
   - type: EntityPreset
     primaryWeapons:
-    - [ RMCMagazineRifleType71, RMCMagazineRifleType71, RMCWeaponRifleType71 ]
-    - [ RMCMagazineRifleType71, RMCMagazineRifleType71, RMCWeaponRifleType71 ] # 2/5 chance for Type 71
-    - [ RMCMagazineRifleType71, RMCMagazineRifleType71, RMCWeaponRifleType71C ]
+    - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71 ]
+    - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71 ] # 2/5 chance for KP-71
+    - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71K ]
     - [ RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCWeaponShotgunType23 ]
     - [ RMCMagazineSMGType64, RMCMagazineSMGType64, RMCWeaponSMGType64 ]
     primaryWeaponChance: 1
@@ -53,9 +53,9 @@
   components:
   - type: EntityPreset
     primaryWeapons:
-    - [ RMCMagazineRifleType71, RMCMagazineRifleType71, RMCWeaponRifleType71 ]
-    - [ RMCMagazineRifleType71, RMCMagazineRifleType71, RMCWeaponRifleType71 ] # 2/5 chance for Type 71
-    - [ RMCMagazineRifleType71, RMCMagazineRifleType71, RMCWeaponRifleType71C ]
+    - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71 ]
+    - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71 ] # 2/5 chance for KP-71
+    - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71K ]
     - [ RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCWeaponShotgunType23 ]
     - [ RMCMagazineSMGType64, RMCMagazineSMGType64, RMCWeaponSMGType64 ]
     primaryWeaponChance: 1
@@ -79,9 +79,9 @@
   components:
   - type: EntityPreset
     primaryWeapons:
-    - [ RMCMagazineRifleType71, RMCMagazineRifleType71, RMCWeaponRifleType71 ]
-    - [ RMCMagazineRifleType71, RMCMagazineRifleType71, RMCWeaponRifleType71 ] # 2/5 chance for Type 71
-    - [ RMCMagazineRifleType71, RMCMagazineRifleType71, RMCWeaponRifleType71C ]
+    - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71 ]
+    - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71 ] # 2/5 chance for KP-71
+    - [ RMCMagazineRifleKP71, RMCMagazineRifleKP71, RMCWeaponRifleKP71K ]
     - [ RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCShellShotgunHeavyBuckshot, RMCWeaponShotgunType23 ]
     - [ RMCMagazineSMGType64, RMCMagazineSMGType64, RMCWeaponSMGType64 ]
     primaryWeaponChance: 1

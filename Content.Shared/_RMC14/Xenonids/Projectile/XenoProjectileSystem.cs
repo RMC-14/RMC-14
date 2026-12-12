@@ -30,22 +30,23 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Xenonids.Projectile;
 
-public sealed class XenoProjectileSystem : EntitySystem
+public sealed partial class XenoProjectileSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly SharedGunPredictionSystem _gunPrediction = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedProjectileSystem _projectile = default!;
-    [Dependency] private readonly SharedRMCLagCompensationSystem _rmcLag = default!;
-    [Dependency] private readonly CMPoweredLightSystem _rmcPoweredLight = default!;
-    [Dependency] private readonly RMCPseudoRandomSystem _rmcPseudoRandom = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
-    [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedGunPredictionSystem _gunPrediction = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedProjectileSystem _projectile = default!;
+    [Dependency] private SharedRMCLagCompensationSystem _rmcLag = default!;
+    [Dependency] private CMPoweredLightSystem _rmcPoweredLight = default!;
+    [Dependency] private RMCProjectileSystem _rmcProjectile = default!;
+    [Dependency] private RMCPseudoRandomSystem _rmcPseudoRandom = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
     private EntityQuery<PreventAttackLightOffComponent> _preventAttackLightOffQuery;
@@ -463,7 +464,9 @@ public sealed class XenoProjectileSystem : EntitySystem
         float? stopAtDistance = null,
         EntityUid? target = null,
         bool predicted = true,
-        int? projectileHitLimit = null)
+        int? projectileHitLimit = null,
+        List<EntityUid>? projectiles = null,
+        (int Min, int Max)? randomMaxRange = null)
     {
         if (!predicted && _net.IsClient)
             return false;
@@ -508,6 +511,7 @@ public sealed class XenoProjectileSystem : EntitySystem
 
             var diff = projTarget.Position - origin.Position;
             var projectile = Spawn(projectileId, origin);
+            projectiles?.Add(projectile);
             diff *= speed / diff.Length();
 
             _gun.ShootProjectile(projectile, diff, Vector2.Zero, xeno, xeno, speed);
@@ -543,6 +547,12 @@ public sealed class XenoProjectileSystem : EntitySystem
                 limitHits.OriginEntityId = xeno.Id;
                 limitHits.ExtraId = _limitHitsId;
                 Dirty(projectile, limitHits);
+            }
+
+            if (randomMaxRange is { Min: var randomRangeMin, Max: var randomRangeMax })
+            {
+                var randomRange = _rmcPseudoRandom.Next(ref xoroshiro, randomRangeMin, randomRangeMax + 1);
+                _rmcProjectile.SetMaxRange(projectile, randomRange);
             }
 
             if (predicted)
@@ -588,7 +598,7 @@ public sealed class XenoProjectileSystem : EntitySystem
                 return;
 
             var shotQuery = EntityQueryEnumerator<XenoClientProjectileShotComponent>();
-            while (shotQuery.MoveNext(out var uid, out var comp))
+            while (shotQuery.MoveNext(out _, out var comp))
             {
                 comp.LatestPredictedTick = _timing.CurTick;
             }

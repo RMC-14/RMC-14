@@ -32,6 +32,7 @@
     noTunnel: true
     unweedable: true
     weatherEnabled: true
+    excludeFromTacticalMap: true
 
 - type: entity
   parent: RMCAreaPVE

@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using Content.Client._RMC14.TacticalMap;
 using Content.Shared._RMC14.Overwatch;
 using Robust.Client.Audio;
 using Robust.Client.Graphics;
@@ -17,13 +18,14 @@ using Content.Shared.Movement.Systems;
 
 namespace Content.Client._RMC14.Overwatch;
 
-public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
+public sealed partial class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
 {
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IEyeManager _eye = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IInputManager _input = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private TacticalMapSystem _tacticalMap = default!;
+    [Dependency] private IInputManager _input = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly List<(Entity<AudioComponent, OverwatchRelayedSoundComponent> Audio, EntityCoordinates Position)> _toRelay = new();
 
@@ -84,6 +86,7 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
     {
         try
         {
+            _tacticalMap.InvalidateViews();
             if (!TryComp(ent, out UserInterfaceComponent? ui))
                 return;
 
@@ -264,7 +267,7 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
 
             if (_pendingOffsetDirection != null && comp.CurrentPosition == Vector2.Zero)
             {
-                var netEntity = EntityManager.GetNetEntity(actor);
+                var netEntity = GetNetEntity(actor);
                 OnCameraAdjustOffset(new OverwatchCameraAdjustOffsetMsg(netEntity, _pendingOffsetDirection.Value));
                 _pendingOffsetDirection = null;
             }
@@ -333,7 +336,7 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
         if (_player.LocalEntity is not { } player)
             return;
 
-        var netEntity = EntityManager.GetNetEntity(player);
+        var netEntity = GetNetEntity(player);
         OnCameraAdjustOffset(new OverwatchCameraAdjustOffsetMsg(netEntity, direction));
         RaiseNetworkEvent(new OverwatchCameraAdjustOffsetEvent(netEntity, direction));
     }

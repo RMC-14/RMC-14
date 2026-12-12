@@ -393,7 +393,6 @@
     - Goggles
     - Armor
     - Gloves
-    radio: MarineMilitaryPolice
     minimapBackground:
      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
      state: background_mp
@@ -469,8 +468,8 @@
 
 - type: entity
   parent: SquadBase
-  id: RMCSquadMarineVaradero
-  name: Varadero Garrison - # the hyphen is intentional
+  id: SquadMarineVaradero
+  name: Garrison Force
   components:
   - type: SquadTeam
     color: "#3b62a7" # Shares the same color as the generic UNMC squad for now
@@ -535,6 +534,30 @@
     leaderIcon:
       sprite: _RMC14/Interface/job_icons/CLF.rsi
       state: clf_sl
+
+- type: entity
+  parent: SquadBase
+  id: SquadContractor
+  name: AEGIS
+  components:
+  - type: SquadTeam
+    color: "#7d7d3f"
+    background:
+      sprite: _RMC14/Interface/job_icons/Misc/other.rsi
+      state: empty
+    blacklistedSquadArmor:
+    - Helmet
+    - Goggles
+    - Armor
+    - Gloves
+    radio: AEGIS
+    canSupplyDrop: false
+  - type: Tag
+    tags:
+    - RMCSquadContractor
+
+- type: Tag
+  id: RMCSquadContractor
 
 - type: entity
   parent: SquadBase

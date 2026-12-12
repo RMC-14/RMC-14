@@ -46,7 +46,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
     {
         var protoMan = collection.Resolve<IPrototypeManager>();
         var loadoutSystem = collection.Resolve<IEntityManager>().System<LoadoutSystem>();
-        RestrictionsContainer.DisposeAllChildren();
+        RestrictionsContainer.RemoveAllChildren();
 
         if (_groupProto.MinLimit > 0)
         {
@@ -94,7 +94,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
         }
         // End RMC14
 
-        LoadoutsContainer.DisposeAllChildren();
+        LoadoutsContainer.RemoveAllChildren();
 
         // Get all loadout prototypes for this group.
         var validProtos = _groupProto.Loadouts.Select(id => protoMan.Index(id));
@@ -252,7 +252,7 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
             }
         }
 
-        if (_groupProto.MaxLimit > 0 && selected.Count >= _groupProto.MaxLimit && !pressed)
+        if (_groupProto.MaxLimit > 1 && selected.Count >= _groupProto.MaxLimit && !pressed) // RMC MaxLimit > 1
         {
             enabled = false;
             reason = FormattedMessage.FromUnformatted(Loc.GetString("loadouts-max-limit-reached"));

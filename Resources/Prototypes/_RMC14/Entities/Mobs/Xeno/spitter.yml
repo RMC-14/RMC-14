@@ -50,13 +50,13 @@
     evolvesTo:
     - RMCXenoBoiler
     - CMXenoPraetorian
+    - RMCXenoDespoiler
   - type: XenoSpit
   - type: XenoChargeSpit
-  - type: XenoScatteredSpit
   - type: XenoSprayAcid
     barricadeDamage:
       types:
-        Heat: 5
+        Heat: 4
   - type: XenoTailStab
     tailDamage:
       groups:
@@ -135,10 +135,6 @@
   - type: XenoSpit
   - type: XenoChargeSpit
   - type: XenoScatteredSpit
-  - type: XenoSprayAcid
-    barricadeDamage:
-      types:
-        Heat: 5
   - type: XenoTailStab
     inject:
       RMCMolecularAcid: 2

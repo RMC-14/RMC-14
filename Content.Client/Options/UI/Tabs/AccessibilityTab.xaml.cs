@@ -30,6 +30,7 @@ public sealed partial class AccessibilityTab : Control
         Control.AddOptionColorSlider(CCVars.ChatHighlightsColor, HighlightsColorSlider);
 
         Control.AddOptionCheckBox(RMCCVars.RMCUseAlternateSprites, RMCUseAlternateSpritesCheckBox); // RMC14
+        Control.AddOptionCheckBox(RMCCVars.RMCRepeatingFoodDoAfter, RMCRepeatingFoodDoAfterCheckBox); // RMC14
         Control.AddOptionCheckBox(RMCCVars.RMCChatSquadColorMode, RMCChatSquadColorModeCheckBox); // RMC14
         RMCAnnouncementOptions.Register(Control); // RMC14
         // RMC14
@@ -51,6 +52,9 @@ public sealed partial class AccessibilityTab : Control
                 new OptionDropDownCVar<int>.ValueOption((int) NightVisionColor.Red, Loc.GetString("rmc-ui-options-night-vision-color-red")),
                 new OptionDropDownCVar<int>.ValueOption((int) NightVisionColor.Blue, Loc.GetString("rmc-ui-options-night-vision-color-blue")),
             ]);
+
+        Control.AddOptionCheckBox(RMCCVars.RMCTacticalMapXenoClickWatch, RMCTacMapXenoClickWatchCheckBox); // RMC14
+        Control.AddOptionCheckBox(RMCCVars.RMCTacticalMapGhostClickTeleport, RMCTacMapGhostClickTeleportCheckBox); // RMC14
 
         Control.AddOptionCheckBox(CCVars.AccessibilityClientCensorNudity, CensorNudityCheckBox);
 

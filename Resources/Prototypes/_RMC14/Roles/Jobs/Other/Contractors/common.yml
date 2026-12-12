@@ -1,23 +1,52 @@
-# Vanguard's Arrow Incorporated contractors.
+# AEGIS contractors (VAI on CM)
 - type: startingGear
   id: RMCGearContractorDutyBase
   equipment:
     id: RMCIDCardContractor
-    ears: RMCHeadsetDistressVAI
-    jumpsuit: RMCJumpsuitFreelancerBluePants
-    outerClothing: CMArmorM3Light
-    gloves: RMCHandsVeteranPMC
+    ears: RMCHeadsetDistressAEGIS
+    jumpsuit: RMCJumpsuitContractor
+    outerClothing: CMArmorM3VLBallistics
+    gloves: RMCHandsVeteran
     head: ArmorHelmetM10
     shoes: RMCBootsPMCFilled
-    eyes: RMCGlassesHUDSecurity
-    back: RMCSatchelLightpackBlack
-    belt: RMCMK80BeltPMCFilled
+    eyes: RMCSunglassesBig
+    back: RMCSatchelLightpack
+    belt: RMCM1911SOCOMBeltFilledContractor
     pocket1: RMCPouchFirstAidERTFill
     pocket2: RMCPouchMagazineLarge
   storage:
     back:
     - RMCExplosiveBreachingCharge
-    - RMCGrenadeBlastM12
-    - RMCGrenadeBlastM12
-    - RMCMREWeYaPMC
-    - CMCrowbar
+    - CMGrenadeFragOld
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    outerClothing:
+    - RMCRangefinder
+
+- type: startingGear
+  id: RMCGearContractorCovertBase
+  equipment:
+    id: RMCIDCardContractor
+    ears: RMCHeadsetDistressAEGIS
+    jumpsuit: RMCJumpsuitContractorCovert
+    outerClothing: CMArmorM3VLBallistics
+    gloves: RMCHandsVeteran
+    head: RMCArmorHelmetMARSOC
+    shoes: RMCBootsPMCFilled
+    eyes: RMCGlassesSecuritySwat
+    mask: RMCMaskCoifPMC
+    back: RMCSatchelLightpackBlack # non-black version in parity but clearly aegis special ops larps as marsoc
+    belt: RMCM1911SOCOMBeltFilledContractor
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchMagazineLarge
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    - RMCPacketGrenadeSmokeFilled
+    outerClothing:
+    - RMCRangefinder

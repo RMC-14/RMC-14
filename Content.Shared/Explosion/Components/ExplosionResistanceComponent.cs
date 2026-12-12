@@ -1,6 +1,6 @@
 using Content.Shared.Explosion.EntitySystems;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Dictionary;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Explosion.Components;
 
@@ -28,8 +28,8 @@ public sealed partial class ExplosionResistanceComponent : Component
     ///     Replacements for <see cref="DamageCoefficient"/> specific to an explosion type.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
-    [DataField("damageCoefficientOverrides", customTypeSerializer: typeof(PrototypeIdDictionarySerializer<float, ExplosionPrototype>))]
-    public Dictionary<string, float> DamageCoefficientOverrides = new();
+    [DataField("damageCoefficientOverrides")]
+    public Dictionary<ProtoId<ExplosionPrototype>, float> DamageCoefficientOverrides = new();
     // RMC14
 
     /// <summary>
@@ -50,6 +50,6 @@ public sealed partial class ExplosionResistanceComponent : Component
     ///     Modifiers specific to each explosion type for more customizability.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
-    [DataField("modifiers", customTypeSerializer: typeof(PrototypeIdDictionarySerializer<float, ExplosionPrototype>))]
-    public Dictionary<string, float> Modifiers = new();
+    [DataField("modifiers")]
+    public Dictionary<ProtoId<ExplosionPrototype>, float> Modifiers = new();
 }
