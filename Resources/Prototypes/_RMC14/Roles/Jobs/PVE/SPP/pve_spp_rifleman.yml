@@ -5,13 +5,15 @@
   description: rmc-job-description-spp-rifleman-pve
   playTimeTracker: RMCJobSPPRiflemanPVE
   ranks:
-   RMCRankSPPRyadovoy: []
+    RMCRankSPPRyadovoy: []
   startingGear: RMCJobSPPRiflemanPVEGear
   icon: "CMJobIconEmpty"
   joinNotifyCrew: false
   accessGroups:
   - Rifleman
   spawnMenuRoleName: SPP Rifleman (PVE)
+  greeting: rmc-job-greeting-pve-spp
+  supervisors: cm-job-supervisors-secserg
   special:
   - !type:AddComponentSpecial
     components:
