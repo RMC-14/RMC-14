@@ -549,6 +549,9 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<int> RMCXenoEarlyEvoPointBoostBeforeMinutes =
         CVarDef.Create("rmc.evolution_early_evo_point_boost_minutes", 15, CVar.REPLICATED | CVar.SERVER);
 
+    public static readonly CVarDef<float> RMCXenoPrioritySlotFraction =
+        CVarDef.Create("rmc.xeno_priority_slot_fraction", 0.4f, CVar.REPLICATED | CVar.SERVER);
+
     public static readonly CVarDef<bool> RMCDamageYourself =
         CVarDef.Create("rmc.damage_yourself", false, CVar.ARCHIVE | CVar.CLIENT | CVar.REPLICATED);
 
