@@ -28,7 +28,7 @@
 
         <Label Name="AmmoCounter"
                Access="Public"
-               Text="Ammo: --"
+               Text="{Loc 'rmc-vehicle-weapons-ammo-none'}"
                FontColorOverride="#C7D9ED"
                HorizontalExpand="True"
                ClipText="True"/>

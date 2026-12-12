@@ -88,7 +88,7 @@ public sealed partial class RMCBattleExecuteSystem : EntitySystem
     {
         if (_mobState.IsDead(target) && _unrevivable.IsUnrevivable(target))
         {
-            var cancelledMessage = $"You decide to not Execute {Name(target)}, as they are already far beyond revival.";
+            var cancelledMessage = Loc.GetString("rmc-execute-cancelled-unrevivable", ("target", Name(target)));
             _popup.PopupClient(cancelledMessage, user, PopupType.MediumCaution);
             return;
         }
@@ -118,7 +118,7 @@ public sealed partial class RMCBattleExecuteSystem : EntitySystem
             _admin.Add(LogType.RMCExecution,
                 LogImpact.High,
                 $"{ToPrettyString(user)}'s Execution of {ToPrettyString(target)} was cancelled.");
-            var cancelledMessage = $"You decide to not Execute {Name(target)}.";
+            var cancelledMessage = Loc.GetString("rmc-execute-cancelled", ("target", Name(target)));
             _popup.PopupClient(cancelledMessage, user, PopupType.MediumCaution);
             return;
         }
@@ -178,10 +178,10 @@ public sealed partial class RMCBattleExecuteSystem : EntitySystem
 
         _audio.PlayPredicted(gun.SoundGunshotModified, args.Used.Value, user);
 
-        var popupMessage = $"{Name(target)} WAS EXECUTED BY {Name(user)}!";
+        var popupMessage = Loc.GetString("rmc-execute-finished", ("target", Name(target)), ("user", Name(user)));
         _popup.PopupPredicted(popupMessage, target, user, PopupType.LargeCaution);
 
-        var chatMsg = $"[bold][font size=24][color=red]\n{Name(target)} WAS EXECUTED BY {Name(user)}!\n[/color][/font][/bold]";
+        var chatMsg = $"[bold][font size=24][color=red]\n{popupMessage}\n[/color][/font][/bold]";
         var coordinates = _transform.GetMapCoordinates(target);
         var players = Filter.Empty().AddInRange(coordinates, 12, _player, EntityManager);
 

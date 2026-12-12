@@ -64,10 +64,10 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
         _window.LaunchAlarmContainer.Visible = showLaunchAlarmControls;
         _window.RemoteControlSeparator.Visible = showRemoteControlControls;
         _window.RemoteControlContainer.Visible = showRemoteControlControls;
-        SetFlightHeader("Flight Controls");
-        SetDoorHeader("Door Controls");
-        SetRemoteControlHeader("Remote Control:");
-        SetLaunchAlarmHeader("Launch Announcement Alarm");
+        SetFlightHeader(Loc.GetString("rmc-dropship-nav-flight-controls"));
+        SetDoorHeader(Loc.GetString("rmc-dropship-nav-door-controls"));
+        SetRemoteControlHeader(Loc.GetString("rmc-dropship-nav-remote-control"));
+        SetLaunchAlarmHeader(Loc.GetString("rmc-dropship-nav-launch-alarm"));
 
         if (_entities.TryGetComponent(Owner, out TransformComponent? transform) &&
             _entities.TryGetComponent(transform.ParentUid, out MetaDataComponent? metaData))
@@ -114,7 +114,7 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
         if (_window == null)
             return;
 
-        SetFlightHeader("Flight Controls");
+        SetFlightHeader(Loc.GetString("rmc-dropship-nav-flight-controls"));
 
         _window.DestinationsContainer.Visible = true;
         _window.ProgressBarContainer.Visible = false;
@@ -148,7 +148,7 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
         if (destinations.FlyBy is { } flyBy &&
             GetNavigationComputer()?.ShowFlyByDestination != false)
         {
-            var flyByName = "Flyby";
+            var flyByName = Loc.GetString("rmc-dropship-nav-flyby");
             var flyByButton = DestinationButton(flyByName, false, () => _selected = flyBy);
             _destinations[flyByButton] = flyByName;
             _window.DestinationsContainer.AddChild(flyByButton);
@@ -159,7 +159,7 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
             var name = destination.Name;
             if (destination.Primary &&
                 GetNavigationComputer()?.ShowPrimaryDestinationLabel != false)
-                name += " (Primary)";
+                name = Loc.GetString("rmc-dropship-nav-destination-primary", ("name", name));
 
             var button = DestinationButton(name, destination.Occupied, () => _selected = destination.Id);
 
@@ -197,25 +197,25 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
         switch (travelling.State)
         {
             case FTLState.Starting:
-                SetFlightHeader("Launch in progress");
-                _window.ProgressBarHeader.SetMarkup(Msg($"Launching in T-{time}s to {destination}"));
+                SetFlightHeader(Loc.GetString("rmc-dropship-nav-launch-in-progress"));
+                _window.ProgressBarHeader.SetMarkup(Msg(Loc.GetString("rmc-dropship-nav-launching-in", ("time", time), ("destination", destination))));
                 SetLockDownDisabled(false);
                 break;
             case FTLState.Travelling:
-                SetFlightHeader($"In flight: {destination}");
-                _window.ProgressBarHeader.SetMarkup(Msg($"Time until destination: T-{time}s"));
+                SetFlightHeader(Loc.GetString("rmc-dropship-nav-in-flight", ("destination", destination)));
+                _window.ProgressBarHeader.SetMarkup(Msg(Loc.GetString("rmc-dropship-nav-time-until-destination", ("time", time))));
                 SetLockDownDisabled(true);
                 SetCancelDisabled(false);
                 break;
             case FTLState.Arriving:
-                SetFlightHeader($"Final Approach: {destination}");
-                _window.ProgressBarHeader.SetMarkup(Msg($"Time until landing: T-{time}s"));
+                SetFlightHeader(Loc.GetString("rmc-dropship-nav-final-approach", ("destination", destination)));
+                _window.ProgressBarHeader.SetMarkup(Msg(Loc.GetString("rmc-dropship-nav-time-until-landing", ("time", time))));
                 SetLockDownDisabled(true);
                 SetCancelDisabled(true);
                 break;
             case FTLState.Cooldown:
-                SetFlightHeader("Refueling in progress");
-                _window.ProgressBarHeader.SetMarkup(Msg($"Ready to launch in T-{time}s"));
+                SetFlightHeader(Loc.GetString("rmc-dropship-nav-refueling"));
+                _window.ProgressBarHeader.SetMarkup(Msg(Loc.GetString("rmc-dropship-nav-ready-in", ("time", time))));
                 SetLockDownDisabled(false);
                 SetCancelDisabled(true);
                 break;
@@ -285,7 +285,7 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
         if (_window == null)
             return;
 
-        _window.RemoteControlButton.Text = status ? "Enabled" : "Disabled";
+        _window.RemoteControlButton.Text = Loc.GetString(status ? "rmc-dropship-nav-enabled" : "rmc-dropship-nav-disabled");
     }
 
     private void ResetDestinationButtons()
@@ -323,10 +323,10 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
         dooorLockStatus.TryGetValue(DoorLocation.Starboard, out var starboardStatus);
         var lockdownStatus = aftStatus && portStatus && starboardStatus;
 
-        _window.LockdownButton.Text = lockdownStatus ? "Lift Lockdown" : "Lockdown";
-        _window.LockdownButtonAft.Text = aftStatus ? "Unlock Aft" : "Lock Aft";
-        _window.LockdownButtonPort.Text = portStatus ? "Unlock Port" : "Lock Port";
-        _window.LockdownButtonStarboard.Text = starboardStatus ? "Unlock Starboard" : "Lock Starboard";
+        _window.LockdownButton.Text = Loc.GetString(lockdownStatus ? "rmc-dropship-nav-lift-lockdown" : "rmc-dropship-nav-lockdown");
+        _window.LockdownButtonAft.Text = Loc.GetString(aftStatus ? "rmc-dropship-nav-unlock-aft" : "rmc-dropship-nav-lock-aft");
+        _window.LockdownButtonPort.Text = Loc.GetString(portStatus ? "rmc-dropship-nav-unlock-port" : "rmc-dropship-nav-lock-port");
+        _window.LockdownButtonStarboard.Text = Loc.GetString(starboardStatus ? "rmc-dropship-nav-unlock-starboard" : "rmc-dropship-nav-lock-starboard");
     }
 
     private void RefreshLaunchAlarmStatus(bool launchAlarmStatus)
@@ -334,7 +334,7 @@ public sealed partial class DropshipNavigationBui : BoundUserInterface
         if (_window == null)
             return;
 
-        _window.LaunchAlarmButton.Text = launchAlarmStatus ? "Stop Alarm" : "Start Alarm";
+        _window.LaunchAlarmButton.Text = Loc.GetString(launchAlarmStatus ? "rmc-dropship-nav-stop-alarm" : "rmc-dropship-nav-start-alarm");
     }
 
     private DropshipNavigationComputerComponent? GetNavigationComputer()

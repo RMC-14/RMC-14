@@ -757,7 +757,7 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
         }
 
         _adminLog.Add(LogType.RMCMarineAnnounce, $"{ToPrettyString(args.Actor)} sent {squadProto.Name} squad message: {message}");
-        _core.CreateARESLog(ent, LogCat, (string)$"{Name(args.Actor)} sent a squad announcement: {message}");
+        _core.CreateARESLog(ent, LogCat, Loc.GetString("rmc-ares-log-squad-announcement", ("user", Name(args.Actor)), ("message", args.Message)));
 
         var squadColor = squadTeam.AccessibleColor ?? squadTeam.Color;
         var chatMessage = Loc.GetString("rmc-overwatch-console-announce-message",
