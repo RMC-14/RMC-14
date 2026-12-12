@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: CMPMCGunnerPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-pmc
   name: rmc-job-name-pmc-gunner
   description: rmc-job-description-pmc-pve-gunner
   playTimeTracker: CMJobPMCGunnerPVE

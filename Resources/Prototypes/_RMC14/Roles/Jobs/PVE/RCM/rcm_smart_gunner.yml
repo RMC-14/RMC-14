@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: CMRoyalMarinesSmartgunnerPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-rcm
   name: rmc-job-name-rcm-sgo
   description: rmc-ghost-role-information-rcm-description
   playTimeTracker: RMCJobRoyalSmartgunnerPVE

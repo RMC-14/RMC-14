@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCFORECONPVERadioTelephoneOperator
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-forecon
   name: rmc-job-name-pve-forecon-rto
   description: rmc-job-description-pve-forecon-rto
   playTimeTracker: CMJobFORECONPVERadioTelephoneOperator

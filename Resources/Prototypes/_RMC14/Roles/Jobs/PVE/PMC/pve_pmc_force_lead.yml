@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: CMPMCForceLeadPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-pmc
   name: rmc-job-name-pmc-pve-force-leader
   description: rmc-job-description-pmc-pve-force-leader
   playTimeTracker: CMJobPMCForceLeadPVE
