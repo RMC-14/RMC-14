@@ -130,21 +130,26 @@ public sealed partial class EggMorpherSystem : EntitySystem
         var user = args.User;
         var used = args.Used;
 
-        if (!HasComp<XenoParasiteComponent>(used))
+        if (HasComp<XenoEggComponent>(used))
+        {
+            // No extra checks.
+        }
+        else if (HasComp<XenoParasiteComponent>(used))
+        {
+            if (!HasComp<ParasiteAIComponent>(used))
+            {
+                _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-awake-child", ("parasite", used)), user, user, PopupType.SmallCaution);
+                return;
+            }
+            if (!_mobState.IsAlive(used))
+            {
+                _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-dead-child"), eggMorpher, user);
+                return;
+            }
+        }
+        else
         {
             _popup.PopupEntity(Loc.GetString("rmc-xeno-construction-egg-morpher-attempt-insert-non-parasite"), eggMorpher, user);
-            return;
-        }
-
-        if (!HasComp<ParasiteAIComponent>(used))
-        {
-            _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-awake-child", ("parasite", used)), user, user, PopupType.SmallCaution);
-            return;
-        }
-
-        if (!_mobState.IsAlive(used))
-        {
-            _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-dead-child"), eggMorpher, user);
             return;
         }
 
