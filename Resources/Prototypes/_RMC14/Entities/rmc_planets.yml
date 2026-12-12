@@ -306,7 +306,7 @@
       - CMSurvivorTrijentTrucker: 2
       CMSurvivorSecurity:
       - RMCSurvivorTrijentGoon: 1
-      - CMSurvivorCMBDeputy: 1
+      - RMCSurvivorTrijentTSEPAConstable: 1
       CMSurvivorScientist:
       - CMSurvivorTrijentResearcher: 2
     survivorJobScenarios:
