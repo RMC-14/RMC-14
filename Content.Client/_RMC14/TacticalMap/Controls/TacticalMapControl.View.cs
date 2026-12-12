@@ -10,6 +10,7 @@ public sealed partial class TacticalMapControl
     private const float FitZoomEpsilon = 0.001f;
     private const float PanResistanceZoomRange = 0.35f;
     private const float PanResistanceExponent = 1.5f;
+    private const float PanEdgeMargin = 0.25f;
     private const float ZoomSpeed = 1.2f;
 
     private float _zoom = FitZoom;
@@ -118,10 +119,12 @@ public sealed partial class TacticalMapControl
             return;
         }
 
+        var view = new Vector2(PixelWidth, PixelHeight);
         var size = new Vector2(_width, _height) * PixelsPerTile;
+        var margin = view * PanEdgeMargin * GetPanResistance();
         var max = new Vector2(
-            MathF.Max(0f, (size.X - PixelWidth) / 2f),
-            MathF.Max(0f, (size.Y - PixelHeight) / 2f));
+            MathF.Max(0f, (size.X - view.X) / 2f) + margin.X,
+            MathF.Max(0f, (size.Y - view.Y) / 2f) + margin.Y);
 
         _pan = new Vector2(Math.Clamp(_pan.X, -max.X, max.X), Math.Clamp(_pan.Y, -max.Y, max.Y));
     }

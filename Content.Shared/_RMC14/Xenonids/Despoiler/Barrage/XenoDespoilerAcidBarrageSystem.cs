@@ -17,19 +17,19 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
 
-public sealed class XenoDespoilerAcidBarrageSystem : EntitySystem
+public sealed partial class XenoDespoilerAcidBarrageSystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private SharedRMCEmoteSystem _rmcEmote = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private XenoProjectileSystem _xenoProjectile = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
 
     private EntityQuery<XenoDespoilerBarrageComponent> _barrageQuery;
     private EntityQuery<XenoDespoilerArmedBarrageComponent> _armedQuery;

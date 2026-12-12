@@ -1,25 +1,29 @@
 - type: job
   parent: CMSurvivor
-  id: RMCSurvivorNewVaraderoChaplain
-  name: rmc-job-name-survivor-varadero-chaplain
+  id: RMCSurvivorNewVaraderoRadioOperator
+  name: rmc-job-name-survivor-varadero-radio-operator
   description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivor
-  startingGear: RMCGearSurvivorVaraderoChaplain
+  startingGear: RMCGearSurvivorVaraderoRadioOperator
   greeting: rmc-job-greeting-varadero
+  icon: RMCJobIconSurvivorNVRTO
+  hasIcon: true
   ranks:
+    RMCRankSergeant:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivor
+      time: 252000 # 70 hours
     RMCRankCorporal: []
-  spawnMenuRoleName: UNMC Varadero Base Chaplain (NV Survivor)
+  spawnMenuRoleName: UNMC Radio Operator (NV Survivor)
   special:
   - !type:AddComponentSpecial
     components:
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
     - type: Skills
       preset: RMCSkillPresetSurvivorChaplain
     - type: EquipSurvivorPreset
-      preset: RMCGearSurvivorPresetVaraderoChaplain
+      preset: RMCGearSurvivorPresetVaraderoRO
     - type: MarineOrders
     - type: RMCSurvivor
     - type: MotionDetectorTracked
@@ -29,7 +33,7 @@
       - Civilian
     - type: IntelRescueSurvivorObjective
     - type: JobPrefix
-      prefix: rmc-job-prefix-survivor-varadero-chaplain
+      prefix: rmc-job-prefix-survivor-varadero-radio-operator
     - type: RMCAllowSuitStorage
     - type: Language
       spokenLanguages:
@@ -40,6 +44,13 @@
       - English
       currentLanguage: English
       defaultLanguage: English
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+        state: rto
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+        state: background_unmc
   useLoadoutOfJob: CMSurvivor # for inheritance
   medals:
     Bronze: RMCMedalBronzeService
@@ -52,28 +63,25 @@
     Prismatic: RMCMedalPrismaticService
 
 - type: startingGear
-  parent: RMCGearSurvivorEquipped
-  id: RMCGearSurvivorVaraderoChaplain
+  parent: RMCGearSurvivorUNMCRifleman
+  id: RMCGearSurvivorVaraderoRadioOperator
   equipment:
     ears: RMCHeadsetMarineNV
-    id: CMIDCardStandardDogtag
+    id: RMCDogtagNV
+    head: RMCHeadUNMCHeadset
     jumpsuit: RMCJumpsuitMarineNV
-    outerClothing: RMCClothingPriestRobes
-    back: CMSatchel
+    outerClothing: RMCOuterClothingExternalWebbingNV
+    back: RMCBackpackRTOBroken
     shoes: CMBootsUrbanFilled
     pocket2: RMCPouchGeneralLarge
-  storage:
-    back:
-    - RMCBible
-    - CMSheetMetal20
 
 - type: entity
   parent: CMSpawnPointJobBase
-  id: RMCSpawnPointSurvivorVaraderoChaplain
-  name: survivor priest spawn point
+  id: RMCSpawnPointSurvivorVaraderoRadioOperator
+  name: survivor radio operator spawn point
   components:
   - type: SpawnPoint
-    job_id: CMSurvivorPriest
+    job_id: RMCSurvivorNewVaraderoRadioOperator
   - type: Sprite
     layers:
     - sprite: _RMC14/Markers/landmarks.rsi
@@ -81,6 +89,13 @@
 
 - type: entity
   parent: [RMCSurvivorPresetCivilianRareItem, RMCGearSurvivorPresetUNMC]
-  id: RMCGearSurvivorPresetVaraderoChaplain
-  name: priest colonist preset
+  id: RMCGearSurvivorPresetVaraderoRO
+  name: survivor varadero radio operator preset
   categories: [ HideSpawnMenu ]
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorNVRTO
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/marine.rsi
+    state: hudsquad_rto

@@ -8,11 +8,11 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Medical.Unrevivable;
 
-public sealed class RMCUnrevivableSystem : EntitySystem
+public sealed partial class RMCUnrevivableSystem : EntitySystem
 {
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedRottingSystem _rot = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedRottingSystem _rot = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {

@@ -872,6 +872,7 @@
   - SynthOuterwearRMC
   - SynthBackpackRMC
   - HeadwearRMC
+  - MasksRMC
   - HelmetGarbsRMC
   - AccessoriesRMC
   - WatchesSynthRMC
@@ -959,6 +960,7 @@
   id: JobRMCSyntheticColony
   points: 7
   groups:
+  - SynthGenRMC
   - EyewearRMC
   - MasksRMC
   - PaperworkRMC

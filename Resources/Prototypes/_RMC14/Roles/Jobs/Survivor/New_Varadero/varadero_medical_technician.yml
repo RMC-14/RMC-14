@@ -19,9 +19,7 @@
   - !type:AddComponentSpecial
     components:
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
     - type: Skills
       preset: RMCSkillPresetSurvivorDoctor
     - type: RMCSurvivor
@@ -73,7 +71,7 @@
     shoes: CMBootsUrbanFilled
     back: RMCSatchelNV
     pocket1: RMCPouchSurvivalFill
-    id: CMIDCardColonistDoctor
+    id: RMCDogtagNV
   storage:
     back:
     - CMSheetMetal20

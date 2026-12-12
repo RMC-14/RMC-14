@@ -3,10 +3,10 @@ using Robust.Shared.Network;
 
 namespace Content.Shared._RMC14.Effects.Buildup;
 
-public sealed class RMCKnockdownOnBuildupSystem : EntitySystem
+public sealed partial class RMCKnockdownOnBuildupSystem : EntitySystem
 {
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
 
     public override void Initialize()
     {
