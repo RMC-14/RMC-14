@@ -62,7 +62,6 @@
     state: mfloor7
 
 # Synth Blood Versions
-# TODO: Port the synth blood decals
 - type: decal
   parent: RMCDecalBloodBase
   id: RMCDecalSyntheticBloodFloor1
