@@ -1754,12 +1754,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         string structName,
         bool popup = true)
     {
-        var mapId = mapCoords.MapId;
-        var aabbRange = new Box2(mapCoords.X - 1.5F, mapCoords.Y - 1.5F, mapCoords.X + 1.5F, mapCoords.Y + 1.5F);
-
-        // TODO RMC14 clean this up, it probably still needs to be a box so it works properly with tile centered structures
+        var gridCoords = _transform.ToCoordinates(map.Owner, mapCoords);
         var nearHiveLimitedStructure = false;
-        var allNear = _entityLookup.GetEntitiesIntersecting(mapId, aabbRange);
+        var allNear = _mapSystem.GetCellsInSquareArea(map.Owner, map.Comp, gridCoords, 1);
         foreach (var id in allNear)
         {
             if (!HasComp<HiveConstructionLimitedComponent>(id))
@@ -1773,7 +1770,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             break;
         }
 
-        var centerTile = _mapSystem.GetTileRef(map, mapCoords);
+        var centerTile = _mapSystem.GetTileRef(map, gridCoords);
         var userCoords = _transform.ToCoordinates(user, mapCoords);
 
         if (nearHiveLimitedStructure)
