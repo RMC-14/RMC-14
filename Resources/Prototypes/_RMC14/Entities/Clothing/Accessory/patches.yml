@@ -714,3 +714,31 @@
     playerSprite:
       sprite: _RMC14/Objects/Clothing/Accessory/Patches/Misc/novaris.rsi
       state: patch
+
+- type: entity
+  parent: RMCPatchBase
+  id: RMCPatchAvant
+  name: Avant Biomedical patch
+  description: "A black patch with the angular logo of Avant Biomedical, a healthcare conglomerate known for producing medical equipment, pharmaceuticals, and biotechnology. Avant Biomedical: Advancing Life, Innovating Evolution"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Patches/Misc/avant.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/Misc/avant.rsi
+      state: patch
+
+- type: entity
+  parent: RMCPatchBase
+  id: RMCPatchAEGIS
+  name: AEGIS Armaments patch
+  description: A sturdy patch bearing the logo of AEGIS Armaments, a key weapons manufacturer for the United Nations. They supply most of the equipment for the UNMC, making this patch perfect for any fans of the Military-Industrial Complex.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Patches/Misc/aegis.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/Misc/aegis.rsi
+      state: patch
