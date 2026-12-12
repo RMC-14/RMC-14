@@ -160,6 +160,126 @@
     flavors:
     - HoneyFlan
 
+# SPP
+## Components
+- type: entity
+  parent: CMMREFoodDessert
+  id: RMCIRPComponentBirdmilk
+  name: IRP component (bird milk)
+  description: An IRP side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious). This one is bird milk.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/spp_mre_components.rsi
+    state: dessert
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodBirdmilk
+
+- type: entity
+  parent: RMCIRPComponentBirdmilk
+  id: RMCIRPComponentToffees
+  name: IRP component (toffees)
+  description: An IRP side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious). This one is toffees.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodToffees
+
+- type: entity
+  parent: RMCIRPComponentBirdmilk
+  id: RMCIRPComponentHematogen
+  name: IRP component (hematogen)
+  description: An IRP side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious). This one is a hematogen bar.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodHematogen
+
+- type: entity
+  parent: RMCIRPComponentBirdmilk
+  id: RMCIRPComponentDarkChocolate
+  name: IRP component (dark chocolate)
+  description: An IRP side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious). This one is a dark chocolate bar.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodDarkChocolate
+
+- type: entity
+  parent: RMCIRPComponentBirdmilk
+  id: RMCIRPComponentRiceCandy
+  name: IRP component (rice candy)
+  description: An IRP side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious). This one is rice candies.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodRiceCandy
+
+## Foods
+- type: entity
+  parent: CMMREFoodDessert
+  id: RMCIRPFoodBirdmilk
+  name: bird milk
+  description: Bird milk, also known as ptasie mleczko, is a popular candy originating from the Slavic parts of Eastern Europe, and is a small bar of creamy marshmallow-like candy covered in a layer of chocolate.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/spp_mre_food.rsi
+    state: bird_milk
+  - type: FlavorProfile
+    flavors:
+    - Marshmallow
+    - chocolate
+
+- type: entity
+  parent: RMCIRPFoodBirdmilk
+  id: RMCIRPFoodToffees
+  name: toffees
+  description: A hard candy made out of condensed milk and sugar, caramelized together.
+  components:
+  - type: Sprite
+    state: toffees
+  - type: FlavorProfile
+    flavors:
+    - sweet
+
+- type: entity
+  parent: RMCIRPFoodBirdmilk
+  id: RMCIRPFoodHematogen
+  name: hematogen bar
+  description: "A bar of candy, the origin of which can be tracked back to the times of the Soviet Union. The bar is claimed to have blood regenerating and blood circulation improving properties, and the bar itself is made out of: cow blood, condensed milk, honey and ascorbic acid."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/packaged.rsi
+    state: barcardine-o
+  - type: FlavorProfile
+    flavors:
+    - sweet
+    - metallic
+
+- type: entity
+  parent: RMCIRPFoodBirdmilk
+  id: RMCIRPFoodDarkChocolate
+  name: dark chocolate
+  description: 56% coco true dark chocolate, rich in flavor, classic, combines well with hot drinks and other snacks.
+  components:
+  - type: Sprite
+    state: dark_chocolate
+  - type: FlavorProfile
+    flavors:
+    - chocolate
+
+- type: entity
+  parent: RMCIRPFoodBirdmilk
+  id: RMCIRPFoodRiceCandy
+  name: rice candies
+  description: An assortment of rice candies covered in white chocolate, smooth on the outside, crunchy on the inside.
+  components:
+  - type: Sprite
+    state: rice_candies
+  - type: FlavorProfile
+    flavors:
+    - Sweet
+
 # Flavors
 - type: flavor
   id: SpicedApples
@@ -190,3 +310,8 @@
   id: HoneyFlan
   flavorType: Complex
   description: like honey flan
+
+- type: flavor
+  id: Marshmallow
+  flavorType: Complex
+  description: like marshmallows

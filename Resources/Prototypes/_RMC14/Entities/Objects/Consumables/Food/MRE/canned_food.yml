@@ -1,0 +1,275 @@
+﻿## Main
+- type: entity
+  parent: CMMREMainComponentBase
+  id: RMCIRPComponentCannedBeef
+  name: canned beef
+  description: Canned premium 100% beef. The question of, what part of cow is here exactly, is open to debate.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/cans.rsi
+    state: canned_meat
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodCannedBeef
+    sound:
+      path: /Audio/Items/can_open3.ogg
+
+- type: entity
+  parent: CMMREFoodMain
+  id: RMCIRPFoodCannedBeef
+  name: canned beef
+  description: Canned premium 100% beef. The question of, what part of cow is here exactly, is open to debate.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/cans.rsi
+    state: canned_meat_open
+  - type: FlavorProfile
+    flavors:
+    - Meaty
+  - type: Food
+    utensil: Spoon
+
+- type: entity
+  parent: RMCIRPComponentCannedBeef
+  id: RMCIRPComponentCannedStew
+  name: canned stew
+  description: Canned stew consisting of carrot, tomato, mushroom, meat, beans and god knows what else, makes for a great food when heated.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/cans.rsi
+    state: canned_stew
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodCannedStew
+
+- type: entity
+  parent: RMCIRPFoodCannedBeef
+  id: RMCIRPFoodCannedStew
+  name: canned stew
+  description: Canned stew consisting of carrot, tomato, mushroom, meat, beans and god knows what else, makes for a great food when heated.
+  components:
+  - type: Sprite
+    state: canned_stew_open
+  - type: FlavorProfile
+    flavors:
+    - Stew
+
+- type: entity
+  parent: RMCIRPComponentCannedBeef
+  id: RMCIRPComponentCannedSpeck
+  name: canned fatback
+  description: Canned cooked and salted pig fat, also known as speck. It is often used as a bread spread, or eaten on itself.
+  components:
+  - type: Sprite
+    state: canned_speck
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodCannedSpeck
+
+- type: entity
+  parent: RMCIRPFoodCannedBeef
+  id: RMCIRPFoodCannedSpeck
+  name: canned fatback
+  description: Canned cooked and salted pig fat, also known as speck. It is often used as a bread spread, or eaten on itself.
+  components:
+  - type: Sprite
+    state: canned_speck_open
+  - type: FlavorProfile
+    flavors:
+    - salty
+    - Fatty
+
+- type: entity
+  parent: RMCIRPComponentCannedBeef
+  id: RMCIRPComponentCannedSoup
+  name: canned soup
+  description: Canned soup consisting of beef boullion, potato, peas and god knows what else, makes for a great food when heated.
+  components:
+  - type: Sprite
+    state: canned_soup
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodCannedSoup
+
+- type: entity
+  parent: RMCIRPFoodCannedBeef
+  id: RMCIRPFoodCannedSoup
+  name: canned soup
+  description: Canned soup consisting of beef boullion, potato, peas and god knows what else, makes for a great food when heated.
+  components:
+  - type: Sprite
+    state: canned_soup_open
+  - type: FlavorProfile
+    flavors:
+    - Soup
+
+- type: entity
+  parent: RMCIRPComponentCannedBeef
+  id: RMCIRPComponentCannedCondensedMilk
+  name: canned condensed milk
+  description: Milk preserved with sugar that can be eaten by itself, added to drinks, or used as an ingredient.
+  components:
+  - type: Sprite
+    state: canned_condensed_milk
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodCannedCondensedMilk
+
+- type: entity
+  parent: RMCIRPFoodCannedBeef
+  id: RMCIRPFoodCannedCondensedMilk
+  name: canned condensed milk
+  description: A milk preserved with sugar that can be eaten by itself, added to drinks, or used as an ingredient.
+  components:
+  - type: Sprite
+    state: canned_condensed_milk_open
+  - type: FlavorProfile
+    flavors:
+    - sweet
+    - milk
+
+- type: entity
+  parent: RMCIRPComponentCannedBeef
+  id: RMCIRPComponentCannedBoiledCondensedMilk
+  name: canned boiled condensed milk
+  description: Caramelized milk preserved with sugar that can be eaten by itself, added to drinks, or used as an ingredient.
+  components:
+  - type: Sprite
+    state: canned_boiled_condensed_milk
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodCannedCondensedMilk
+
+- type: entity
+  parent: RMCIRPFoodCannedBeef
+  id: RMCIRPFoodCannedBoiledCondensedMilk
+  name: canned boiled condensed milk
+  description: Caramelized milk preserved with sugar that can be eaten by itself, added to drinks, or used as an ingredient.
+  components:
+  - type: Sprite
+    state: canned_boiled_condensed_milk_open
+  - type: FlavorProfile
+    flavors:
+    - sweet
+    - milk
+
+# Sides
+- type: entity
+  parent: CMMRESideComponentBase
+  id: RMCIRPSideComponentCannedBuckwheat
+  name: canned buckwheat and pork
+  description: Canned buckwheat porridge with bits of pork. As they said, eat kasha, grow strong!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/cans.rsi
+    state: canned_buckwheat
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodCannedBuckwheat
+    sound:
+      path: /Audio/Items/can_open3.ogg
+
+- type: entity
+  parent: CMMREFoodSide
+  id: RMCIRPFoodCannedBuckwheat
+  name: canned buckwheat and pork
+  description: Canned buckwheat porridge with bits of pork. As they said, eat kasha, grow strong!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/cans.rsi
+    state: canned_buckwheat_open
+  - type: FlavorProfile
+    flavors:
+    - nutty
+  - type: Food
+    utensil: Spoon
+
+- type: entity
+  parent: RMCIRPSideComponentCannedBuckwheat
+  id: RMCIRPSideComponentCannedPasta
+  name: canned navy pasta
+  description: A form of cooked pasta, mixed with minced meat and cooked onions. Often served amongst naval crews for it's low cost and short preparation time.
+  components:
+  - type: Sprite
+    state: canned_pasta
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodCannedPasta
+
+- type: entity
+  parent: RMCIRPFoodCannedBuckwheat
+  id: RMCIRPFoodCannedPasta
+  name: canned navy pasta
+  description: A form of cooked pasta, mixed with minced meat and cooked onions. Often served amongst naval crews for it's low cost and short preparation time.
+  components:
+  - type: Sprite
+    state: canned_pasta_open
+  - type: FlavorProfile
+    flavors:
+    - savory
+    - meaty
+
+- type: entity
+  parent: RMCIRPSideComponentCannedBuckwheat
+  id: RMCIRPSideComponentCannedRice
+  name: canned rice and beef
+  description: Canned boiled rice with bits of beef.
+  components:
+  - type: Sprite
+    state: canned_rice
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodCannedRice
+
+- type: entity
+  parent: RMCIRPFoodCannedBuckwheat
+  id: RMCIRPFoodCannedRice
+  name: canned rice and beef
+  description: Canned boiled rice with bits of beef.
+  components:
+  - type: Sprite
+    state: canned_rice_open
+  - type: FlavorProfile
+    flavors:
+    - meaty
+    - rice
+
+- type: entity
+  parent: RMCIRPSideComponentCannedBuckwheat
+  id: RMCIRPSideComponentCannedVegetables
+  name: canned vegetables
+  description: An assortment of cooked and mixed corn, eggplant, tomato, garlic, onion and probably something else.
+  components:
+  - type: Sprite
+    state: canned_vegetables
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCIRPFoodCannedVegetables
+
+- type: entity
+  parent: RMCIRPFoodCannedBuckwheat
+  id: RMCIRPFoodCannedVegetables
+  name: canned vegetables
+  description: An assortment of cooked and mixed corn, eggplant, tomato, garlic, onion and probably something else.
+  components:
+  - type: Sprite
+    state: canned_vegetables_open
+  - type: FlavorProfile
+    flavors:
+    - vegetables
+
+# Flavors
+- type: flavor
+  id: Stew
+  flavorType: Complex
+  description: like a bunch of vegetables mixed with meat
+
+- type: flavor
+  id: Fatty
+  flavorType: Complex
+  description: like fat
+
+- type: flavor
+  id: Soup
+  flavorType: Complex
+  description: like a rich soup of beef and vegetables
