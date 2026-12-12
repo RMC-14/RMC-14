@@ -313,12 +313,12 @@
 
 - type: entity
   parent: CMBeltMarine
-  id: RMCBeltMarineFilledType64
-  suffix: Filled, Type 64
+  id: RMCBeltMarineFilledPPZ64
+  suffix: Filled, PPZ-64
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineSMGType64
+    - id: RMCMagazineSMGPPZ64
       amount: 5
 
 - type: entity

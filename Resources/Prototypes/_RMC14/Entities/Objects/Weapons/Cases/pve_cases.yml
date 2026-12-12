@@ -191,34 +191,34 @@
 
 - type: entity
   parent: RMCBasePVEEquipmentCase
-  id: RMCPVECaseType64
-  name: Type 64 smg case
-  description: A heavy case for storing a Type 64 submachine-gun, the standard SMG of the Socialist Progressive Peoples.
+  id: RMCPVECasePPZ64
+  name: PPZ-64 smg case
+  description: A heavy case for storing a PPZ-64 submachine-gun, the standard SMG of the Socialist Progressive Peoples.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Storage/PVE_Cases/type_64.rsi
+    sprite: _RMC14/Objects/Storage/PVE_Cases/ppz_64.rsi
   - type: Storage
     maxItemSize: Ginormous
     grid:
     - 0,0,7,1
     whitelist:
       tags:
-      - RMCWeaponSMGType64
-      - RMCMagazineSMGType64
+      - RMCWeaponSMGPPZ64
+      - RMCMagazineSMGPPZ64
   - type: StorageFill
     contents:
-    - id: RMCWeaponSMGType64
-    - id: RMCMagazineSMGType64
-    - id: RMCMagazineSMGType64
-    - id: RMCMagazineSMGType64
-    - id: RMCMagazineSMGType64
-    - id: RMCMagazineSMGType64
+    - id: RMCWeaponSMGPPZ64
+    - id: RMCMagazineSMGPPZ64
+    - id: RMCMagazineSMGPPZ64
+    - id: RMCMagazineSMGPPZ64
+    - id: RMCMagazineSMGPPZ64
+    - id: RMCMagazineSMGPPZ64
   - type: ItemMapper
     mapLayers:
       gun:
         whitelist:
           tags:
-          - RMCWeaponSMGType64
+          - RMCWeaponSMGPPZ64
 
 - type: entity
   parent: RMCBasePVEEquipmentCase

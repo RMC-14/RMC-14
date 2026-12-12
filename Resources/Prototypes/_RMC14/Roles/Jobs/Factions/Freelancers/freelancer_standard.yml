@@ -363,7 +363,7 @@
     - [ RMCWeaponMar50LMG, RMCMAR50BeltFilled ]
     - [ RMCWeaponRifleM54CMK1, RMCBeltMarineMK1 ]
     - [ RMCWeaponSMGFP9000, RMCBeltMarineFilledFP9000 ]
-    - [ RMCWeaponSMGType64, RMCBeltMarineFilledType64 ]
+    - [ RMCWeaponSMGPPZ64, RMCBeltMarineFilledPPZ64 ]
     - [ RMCWeaponRifleM20, RMCBeltMarineFilledM20 ]
     primaryWeaponChance: 1
 

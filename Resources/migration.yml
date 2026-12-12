@@ -1687,6 +1687,14 @@ RMCSpawnPointSurvivorHalcyonDynamicsLiaison: RMCSpawnPointSurvivorHalcyonLiaison
 RMCCalendarTWE: RMCCalendarTSE
 
 # 2026-12-03
+RMCWeaponSMGType64: RMCWeaponSMGPPZ64
+RMCMagazineSMGType64: RMCMagazineSMGPPZ64
+RMCBoxMagazineSMGType64Empty: RMCBoxMagazineSMGPPZ64Empty
+RMCBoxMagazineSMGType64: RMCBoxMagazineSMGPPZ64
+RMCBoxMagazineSMGType64RubberEmpty: RMCBoxMagazineSMGPPZ64RubberEmpty
+RMCBoxMagazineSMGType64Rubber: RMCBoxMagazineSMGPPZ64Rubber
+RMCPVECaseType64: RMCPVECasePPZ64
+
 RMCBoxBulletsRifleType71: RMCBoxBulletsRifleKP71
 RMCWeaponRifleType71: RMCWeaponRifleKP71
 RMCWeaponRifleType71Flamer: RMCWeaponRifleKP71Flamer
