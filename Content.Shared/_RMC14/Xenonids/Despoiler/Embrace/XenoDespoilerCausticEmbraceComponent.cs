@@ -24,11 +24,6 @@ public sealed partial class XenoDespoilerCausticEmbraceComponent : Component
         DamageDict = { ["Heat"] = 30 },
     };
 
-    [DataField]
-    public DamageSpecifier EmpoweredDamage = new()
-    {
-        DamageDict = { ["Slash"] = 25 },
-    };
 
     [DataField, AutoNetworkedField]
     public float LingeringAcidChance = 0.3f;
