@@ -90,7 +90,7 @@ public sealed partial class XenoWordQueenSystem : EntitySystem
         _xenoPlasma.TryRemovePlasma(queen.Owner, queen.Comp.PlasmaCost);
 
         text = _newLineRegex.Replace(text, "\n\n");
-        text = _rmcChat.SanitizeMessageReplaceWords(queen, text);
+        text = _rmcChat.SanitizeMessage(queen, text);
         var headerText = Loc.GetString("rmc-xeno-words-of-the-queen-header");
         var wrapped = FormattedMessage.EscapeText(text);
         var header = $"{_xenoAnnounce.WrapHive(headerText)}\n";
