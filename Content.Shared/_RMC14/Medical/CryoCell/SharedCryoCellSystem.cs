@@ -99,9 +99,6 @@ public abstract partial class SharedCryoCellSystem : EntitySystem
 
     private void OnGetAltVerbs(Entity<CryoCellComponent> cryoCell, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanInteract || !args.CanAccess)
-            return;
-
         if (cryoCell.Comp.Occupant is not { } occupant)
             return;
 
@@ -110,12 +107,19 @@ public abstract partial class SharedCryoCellSystem : EntitySystem
             if (_mobState.IsIncapacitated(occupant))
                 return;
 
+            var canInteract = args.CanInteract;
             args.Verbs.Add(new AlternativeVerb
             {
                 Text = Loc.GetString("rmc-cryo-cell-verb-eject-inside"),
                 Category = VerbCategory.Eject,
                 Act = () =>
                 {
+                    if (!canInteract)
+                    {
+                        EjectOccupant(cryoCell, occupant);
+                        return;
+                    }
+
                     if (_ui.IsUiOpen(cryoCell.Owner, CryoCellEjectConfirmationUIKey.Key, occupant))
                         return;
 
@@ -125,6 +129,9 @@ public abstract partial class SharedCryoCellSystem : EntitySystem
 
             return;
         }
+
+        if (!args.CanInteract || !args.CanAccess)
+            return;
 
         // Outside user gets normal eject
         args.Verbs.Add(new AlternativeVerb
