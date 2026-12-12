@@ -1,12 +1,12 @@
-using Content.Server.Fluids.EntitySystems;
+using Content.Shared._RMC14.Fluids;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 
-namespace Content.Server.Fluids.Components;
+namespace Content.Shared.Fluids.Components;
 
 [RegisterComponent]
-[Access(typeof(SpraySystem))]
+[Access(typeof(SharedRMCSpraySystem))]
 public sealed partial class SprayComponent : Component
 {
     public const string SolutionName = "spray";
@@ -36,6 +36,6 @@ public sealed partial class SprayComponent : Component
     public float PushbackAmount = 5f;
 
     [DataField(required: true)]
-    [Access(typeof(SpraySystem), Other = AccessPermissions.ReadExecute)] // FIXME Friends
+    [Access(typeof(SharedRMCSpraySystem), Other = AccessPermissions.ReadExecute)] // FIXME Friends
     public SoundSpecifier SpraySound { get; private set; } = default!;
 }

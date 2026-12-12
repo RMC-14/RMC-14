@@ -1,15 +1,16 @@
 using System.Numerics;
 using Content.Server.Chemistry.Components;
 using Content.Server.Chemistry.EntitySystems;
-using Content.Server.Fluids.Components;
 using Content.Server.Gravity;
 using Content.Server.Popups;
 using Content.Shared.CCVar;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared._RMC14.Fluids;
 using Content.Shared._RMC14.Throwing;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Fluids;
+using Content.Shared.Fluids.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Timing;
 using Content.Shared.Vapor;
@@ -42,7 +43,7 @@ public sealed partial class SpraySystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<SprayComponent, AfterInteractEvent>(OnAfterInteract);
+        SubscribeLocalEvent<SprayComponent, AfterInteractEvent>(OnAfterInteract, after: [typeof(SolutionTransferSystem)]); // RMC14
         SubscribeLocalEvent<SprayComponent, UserActivateInWorldEvent>(OnActivateInWorld);
         Subs.CVar(_cfg, CCVars.GridImpulseMultiplier, UpdateGridMassMultiplier, true);
     }
@@ -73,10 +74,10 @@ public sealed partial class SpraySystem : EntitySystem
 
         var clickPos = _transform.ToMapCoordinates(args.ClickLocation);
 
-        Spray(entity, args.User, clickPos, args.Target == args.User);
+        Spray(entity, args.User, clickPos, args.Target == args.User, HasComp<RMCPredictedSprayComponent>(entity)); // RMC14
     }
 
-    public void Spray(Entity<SprayComponent> entity, EntityUid user, MapCoordinates mapcoord, bool hitUser = false)
+    public void Spray(Entity<SprayComponent> entity, EntityUid user, MapCoordinates mapcoord, bool hitUser = false, bool predicted = false) // RMC14
     {
         if (!_solutionContainer.TryGetSolution(entity.Owner, SprayComponent.SolutionName, out var soln, out var solution))
             return;
@@ -190,9 +191,14 @@ public sealed partial class SpraySystem : EntitySystem
             }
         }
 
-        _audio.PlayPvs(entity.Comp.SpraySound, entity, entity.Comp.SpraySound.Params.WithVariation(0.125f));
+        _audio.PlayPredicted(entity.Comp.SpraySound, entity, predicted ? user : null, entity.Comp.SpraySound.Params.WithVariation(0.125f)); // RMC14
 
         if (useDelay != null)
             _useDelay.TryResetDelay((entity, useDelay));
+
+        // RMC14
+        var sprayedEv = new RMCSprayedEvent(user, diffNorm, hitUser, predicted);
+        RaiseLocalEvent(entity, ref sprayedEv);
+        // RMC14
     }
 }
