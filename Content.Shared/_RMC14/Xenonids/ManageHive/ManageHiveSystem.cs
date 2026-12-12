@@ -163,9 +163,6 @@ public sealed partial class ManageHiveSystem : EntitySystem
             // ignored
         }
 
-        if (!_xenoPlasma.HasPlasmaPopup(ent.Owner, ent.Comp.JellyPlasmaCost, false))
-            return;
-
         var choices = new List<DialogOption>();
         var manageMemberComp = CompOrNull<HiveMemberComponent>(ent);
         var manageMember = new Entity<ManageHiveComponent?, CommendationGiverComponent?, HiveMemberComponent?, ActorComponent?>(ent, ent, giver, manageMemberComp, giverActor);
@@ -321,17 +318,11 @@ public sealed partial class ManageHiveSystem : EntitySystem
             if (!_commendation.ValidCommendation(ent.Owner, xeno.Value, args.Message))
                 return;
 
-            if (!_xenoPlasma.TryRemovePlasmaPopup(ent.Owner, ent.Comp.JellyPlasmaCost))
-                return;
-
             _commendation.GiveCommendation(ent.Owner, xeno.Value, Loc.GetString(args.Name), args.Message, CommendationType.Jelly);
         }
         else if (args.Gibbed != null)
         {
             if (!CanAwardJellyPopup(ent.Owner, args.Gibbed))
-                return;
-
-            if (!_xenoPlasma.TryRemovePlasmaPopup(ent.Owner, ent.Comp.JellyPlasmaCost))
                 return;
 
             _commendation.GiveCommendationByLastPlayerId(ent.Owner, args.Gibbed.LastPlayerId, args.Gibbed.Name, Loc.GetString(args.Name), args.Message, CommendationType.Jelly);
