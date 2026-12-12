@@ -78,7 +78,7 @@
     - CMDefibrillator
     - RMCPortableCrewMonitor
     outerClothing:
-    - RMCMREWeYa
+    - RMCMREWeYaPMC
     - RMCRangefinder
 
 - type: entity

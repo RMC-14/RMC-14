@@ -27,7 +27,7 @@
   - type: SpawnItemsOnUse
     items:
     - id: CMMREFoodMeatballs
-    
+
 - type: entity
   parent: CMMRESnackComponentBase
   id: RMCMREComponentMeatzels
@@ -157,6 +157,37 @@
   - type: FlavorProfile
     flavors:
     - Sushi
+
+# PMC
+- type: entity
+  abstract: true
+  parent: CMMREComponentBase
+  id: RMCCFRSnackComponent
+  description: A CFR snack component. Contains a light snack in case you weren't feeling terribly hungry.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/weya_mre/weya_mre_components
+    state: snack
+
+- type: entity
+  parent: RMCCFRSnackComponent
+  id: RMCCFRSnackComponentPretzels
+  name: CFR component (pretzels)
+  description: A CFR snack component. Contains a light snack in case you weren't feeling terribly hungry. This one is pretzels.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: CMMREFoodPretzels
+
+- type: entity
+  parent: RMCCFRSnackComponent
+  id: RMCCFRSnackComponentPeanuts
+  name: CFR component (peanuts)
+  description: A CFR snack component. Contains a light snack in case you weren't feeling terribly hungry. This one is peanuts.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: CMMREFoodPeanuts
 
 # Flavors
 - type: flavor
