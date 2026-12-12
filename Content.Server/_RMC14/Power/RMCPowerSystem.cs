@@ -68,6 +68,8 @@ public sealed partial class RMCPowerSystem : SharedRMCPowerSystem
         _batteryQuery = GetEntityQuery<BatteryComponent>();
 
         SubscribeLocalEvent<RMCPowerReceiverComponent, PowerChangedEvent>(OnReceiverPowerChanged);
+        SubscribeLocalEvent<ActiveChargerComponent, ComponentInit>(OnActiveChargerInit);
+        SubscribeLocalEvent<ActiveChargerComponent, ComponentShutdown>(OnActiveChargerShutdown);
         SubscribeLocalEvent<RMCPowerUsageDisplayComponent, ExaminedEvent>(OnUsageDisplayEvent);
         SubscribeLocalEvent<RMCPortableGeneratorComponent,RMCGeneratorEmpty>(OnGeneratorEmpty);
 
@@ -91,6 +93,26 @@ public sealed partial class RMCPowerSystem : SharedRMCPowerSystem
         ent.Comp.Mode = args.Powered ? ent.Comp.RequestedMode : RMCPowerMode.Off;
         Dirty(ent);
         ToUpdate.Add(ent);
+    }
+
+    private void OnActiveChargerInit(Entity<ActiveChargerComponent> ent, ref ComponentInit args)
+    {
+        SetChargerPowerMode(ent.Owner, true);
+    }
+
+    private void OnActiveChargerShutdown(Entity<ActiveChargerComponent> ent, ref ComponentShutdown args)
+    {
+        SetChargerPowerMode(ent.Owner, false);
+    }
+
+    private void SetChargerPowerMode(EntityUid uid, bool charging)
+    {
+        if (!HasComp<ChargerComponent>(uid) || !HasComp<RMCPowerReceiverComponent>(uid))
+        {
+            return;
+        }
+
+        SetReceiverMode(uid, charging ? RMCPowerMode.Active : RMCPowerMode.Idle);
     }
 
     protected override void OnReceiverMapInit(Entity<RMCPowerReceiverComponent> ent, ref MapInitEvent args)
