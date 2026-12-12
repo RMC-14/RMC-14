@@ -201,6 +201,7 @@
   - type: UserLimitHits
   - type: ImmuneToClothingRequiredStepTrigger
   - type: XenoToggleChargingDamage
+    stageLoss: 1
     damage:
       types:
         Blunt: 0.25 # TODO RMC14 to the chest only
@@ -212,6 +213,7 @@
     stageMultipliers:
       8: 8
   - type: XenoToggleChargingKnockback
+    stageLoss: 0
   - type: XenoToggleChargingParalyze
   - type: RMCMobStateDrawDepth
     drawDepths:
