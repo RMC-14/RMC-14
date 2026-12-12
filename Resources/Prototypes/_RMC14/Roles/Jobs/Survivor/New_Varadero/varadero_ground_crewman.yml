@@ -19,9 +19,7 @@
   - !type:AddComponentSpecial
     components:
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
     - type: Skills
       preset: RMCSkillPresetSurvivorUNMCGroundCrew
     - type: RMCSurvivor
@@ -38,10 +36,10 @@
       prefix: rmc-job-prefix-survivor-ground-crew
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
         state: engi
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_unmc
     - type: Language
       spokenLanguages:
@@ -68,7 +66,7 @@
   equipment:
     ears: RMCHeadsetMarineNV
     gloves: CMHandsInsulated
-    id: CMIDCardStandardDogtag
+    id: RMCDogtagNV
     pocket1: RMCPouchSurvivalFill
     back: RMCSatchelNV
     shoes: CMBootsUrbanFilled

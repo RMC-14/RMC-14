@@ -220,13 +220,45 @@
       - RMCMagazineSmartGun
 
 - type: entity
-  parent: CMArmorM4PMC
-  id: CMArmorM4PMCCommandoSurvivor
-  name: damaged MY7 pattern Commando armor
-  description: A modification of the WEYA PMC armor patterns. Designed for elite corporate mercenaries in mind. This one has a lot of scratches and acid damage.
+  parent: CMArmorM4PMCSmartGunHarness
+  id: RMCArmorM4PMCCommandoGunner
+  name: MY7 pattern Commando gunner armor
+  description: A modification of the standard AEGIS M3 armor. Hooked up with harnesses and straps allowing the user to carry an ML66 Smartgun.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/commando.rsi
+  - type: CMArmor
+    melee: 25
+    bullet: 40
+    bio: 25
+    explosionArmor: 35
+  - type: Storage
+    grid:
+    - 0,0,7,1 # 4 slots
+
+- type: entity
+  parent: CMArmorM4PMC
+  id: RMCArmorM4PMCCommando
+  name: MY7 pattern Commando armor
+  description: A modification of the We-Ya PMC armor patterns. Designed for elite corporate mercenaries in mind.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/commando.rsi
+  - type: CMArmor
+    melee: 25
+    bullet: 40
+    bio: 25
+    explosionArmor: 35
+  - type: Storage
+    grid:
+    - 0,0,7,1 # 4 slots
+
+- type: entity
+  parent: RMCArmorM4PMCCommando
+  id: CMArmorM4PMCCommandoSurvivor
+  name: damaged MY7 pattern Commando armor
+  description: A modification of the We-Ya PMC armor patterns. Designed for elite corporate mercenaries in mind. This one has a lot of scratches and acid damage.
+  components:
   - type: CMArmor
     melee: 20
     bullet: 40

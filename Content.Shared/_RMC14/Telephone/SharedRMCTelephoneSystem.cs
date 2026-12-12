@@ -21,20 +21,20 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Telephone;
 
-public abstract class SharedRMCTelephoneSystem : EntitySystem
+public abstract partial class SharedRMCTelephoneSystem : EntitySystem
 {
-    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private readonly SharedAmbientSoundSystem _ambientSound = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SquadSystem _squad = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private SharedAmbientSoundSystem _ambientSound = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SquadSystem _squad = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     private static readonly SoundSpecifier RemotePickupSound = new SoundPathSpecifier("/Audio/_RMC14/Phone/remote_pickup.ogg");
     private static readonly SoundSpecifier RemoteHangupSound = new SoundPathSpecifier("/Audio/_RMC14/Phone/remote_hangup.ogg");
@@ -70,8 +70,11 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
             });
     }
 
-    private void OnRotaryPhoneMapInit(Entity<RotaryPhoneComponent> ent, ref MapInitEvent args)
+    private void AssignHandset(Entity<RotaryPhoneComponent> ent)
     {
+        if (_net.IsClient)
+            return;
+
         _container.EnsureContainer<ContainerSlot>(ent, ent.Comp.ContainerId);
 
         if (!TrySpawnInContainer(ent.Comp.PhoneId, ent, ent.Comp.ContainerId, out var phone))
@@ -87,6 +90,11 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
         }
     }
 
+    private void OnRotaryPhoneMapInit(Entity<RotaryPhoneComponent> ent, ref MapInitEvent args)
+    {
+        AssignHandset(ent);
+    }
+
     private void OnRotaryPhoneBeforeOpen(Entity<RotaryPhoneComponent> ent, ref BeforeActivatableUIOpenEvent args)
     {
         SendUIState(ent);
@@ -94,10 +102,11 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
 
     private void OnRotaryPhoneTerminating<T>(Entity<RotaryPhoneComponent> ent, ref T args)
     {
-        if (TryComp(ent.Comp.Phone, out RMCTelephoneComponent? phone))
+        // Delete the handset if the rotary phone gets deleted.
+        if (ent.Comp.Phone is { } phone)
         {
-            phone.RotaryPhone = null;
-            Dirty(ent.Comp.Phone.Value, phone);
+            ReturnPickedUpPhone(ent, phone, null);
+            Del(ent.Comp.Phone);
         }
     }
 
@@ -139,10 +148,15 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
 
     private void OnTelephoneTerminating<T>(Entity<RMCTelephoneComponent> ent, ref T args)
     {
-        if (TryComp(ent.Comp.RotaryPhone, out RotaryPhoneComponent? phone))
+        if (ent.Comp.RotaryPhone is { } rotary && TryComp(rotary, out RotaryPhoneComponent? rotaryComp))
         {
-            phone.Phone = null;
-            Dirty(ent.Comp.RotaryPhone.Value, phone);
+            if (TerminatingOrDeleted(rotary))
+                return;
+
+            // Assign a new handset if it has been deleted.
+            ReturnPickedUpPhone(rotary, ent, null);
+            AssignHandset((rotary, rotaryComp));
+            UpdateAppearance((rotary, rotaryComp));
         }
     }
 
@@ -344,7 +358,9 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
     {
         if (!TryComp(rotary, out RotaryPhoneComponent? rotaryPhone) ||
             rotaryPhone.Phone != telephone ||
-            !_container.TryGetContainer(rotary, rotaryPhone.ContainerId, out var container))
+            !_container.TryGetContainer(rotary, rotaryPhone.ContainerId, out var container) ||
+            TerminatingOrDeleted(rotary) ||
+            TerminatingOrDeleted(telephone))
         {
             return;
         }
@@ -695,8 +711,12 @@ public abstract class SharedRMCTelephoneSystem : EntitySystem
         var pickedUpPhonesQuery = EntityQueryEnumerator<RMCPickedUpPhoneComponent, RMCTelephoneComponent>();
         while (pickedUpPhonesQuery.MoveNext(out var uid, out var pickedUp, out var telephone))
         {
-            if (telephone.RotaryPhone is not { } rotary)
+            if (telephone.RotaryPhone is not { } rotary ||
+                TerminatingOrDeleted(uid) ||
+                TerminatingOrDeleted(rotary))
+            {
                 continue;
+            }
 
             if (ShouldReturnPickedUpPhone(uid, pickedUp, rotary))
             {

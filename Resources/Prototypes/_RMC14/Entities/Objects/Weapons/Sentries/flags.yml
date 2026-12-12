@@ -2,7 +2,7 @@
   abstract: true
   id: RMCPlantedFlagBase
   name: JIMA planted flag
-  description: A planted flag with the iconic UNMC flag plastered all over it, you feel a burst of energy by its mere sight
+  description: A planted flag with the iconic UNMC flag plastered all over it, you feel a burst of energy by its mere sight.
   components:
   - type: Physics
     bodyType: Dynamic
@@ -120,6 +120,7 @@
   - type: UserIFF
     factions:
     - FactionMarine
+    - FactionSurvivor
   - type: Tag
     tags:
     - RMCSentry
@@ -242,7 +243,7 @@
   parent: RMCPlantedFlag
   id: RMCPlantedFlagWeYa
   name: WeYa planted flag
-  description: A planted flag with the iconic WeYa flag plastered all over it, you feel a burst of energy by its mere sight.
+  description: A planted flag with the iconic We-Ya flag plastered all over it, you feel a burst of energy by its mere sight.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Sentries/flag.rsi
@@ -290,6 +291,7 @@
     factions:
     - FactionMarine
     - FactionWeYa
+    - FactionSurvivor
 
 - type: entity
   parent: RMCPlantedFlag
@@ -340,6 +342,7 @@
   - type: UserIFF
     factions:
     - FactionSPP
+    - FactionSurvivor
 
 - type: entity
   parent: RMCPlantedFlag
@@ -390,3 +393,4 @@
   - type: UserIFF
     factions:
     - FactionCLF
+    - FactionSurvivor

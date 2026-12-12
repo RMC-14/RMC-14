@@ -19,6 +19,9 @@ public sealed partial class GunDualWieldingComponent : Component
     [DataField, AutoNetworkedField]
     public float RecoilModifier = 1;
 
+    [DataField, AutoNetworkedField]
+    public bool PenaltyApplied;
+
     // TODO: RMC 14, figure out how to make prediction not fuck up CM-style dual-wielding.
     //[DataField, AutoNetworkedField]
     //public string AmmoContainerID = "gun_magazine";

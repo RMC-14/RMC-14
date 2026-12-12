@@ -44,17 +44,17 @@
       - Civilian
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
         state: pmc_gun
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_wy_com
 
 - type: startingGear
   parent: RMCGearSurvivor
   id: RMCGearSurvivorShivasCommando
   equipment:
-    jumpsuit: RMCJumpsuitVeteranPMCCommandoSurvivor
+    jumpsuit: RMCJumpsuitVeteranPMCCommandoNoWebbing
     shoes: RMCBootsPMCCommandoFilled
     head: RMCArmorHelmetPMCCommandoDamaged
     ears: RMCHeadsetHvHWeYaPMCCommando
@@ -63,7 +63,7 @@
     mask: RMCMaskCoifPMC
     outerClothing: CMArmorM4PMCCommandoSurvivorFilled
     gloves: RMCHandsVeteranPMCCommandoSurvivor
-    suitstorage: RMCWeaponRifleM54CWhiteCommando
+    suitstorage: RMCWeaponRifleM54CWhiteCommandoSurvivor
     pocket1: RMCPouchSurvivalBlackFilled
     pocket2: RMCPouchFirstAidPMCFill
     back: RMCSatchelPMCCommandoFilled

@@ -25,23 +25,30 @@
     - type: InnateCommandSpeech
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
+    - type: Language
+      spokenLanguages:
+      - Spanish
+      - English
+      understoodLanguages:
+      - Spanish
+      - English
+      currentLanguage: English
+      defaultLanguage: English
     - type: NpcFactionMember
       factions:
       - UNMC
       - Civilian
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/command.rsi
         state: xo
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_unmc
     - type: JobPrefix
       prefix: rmc-job-prefix-survivor-varadero-commander
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
   hidden: true
   useLoadoutOfJob: RMCSurvivorCommandingOfficer # for inheritance
 
@@ -55,7 +62,7 @@
     shoes: CMBootsUrbanFilled
     back: CMSatchelLiaisonSecure
     belt: RMCBeltHolsterPistol
-    id: CMIDCardGold
+    id: RMCIDCardGoldNVCommander
     pocket1: RMCPouchSurvivalFill
     pocket2: RMCPouchGeneralLarge
   storage:
