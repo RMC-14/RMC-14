@@ -780,6 +780,7 @@
     suffix: ""
   - type: AttachableToggleable
     doAfter: 0.5
+    doAfterBreakOnMove: false
     icon:
       sprite: _RMC14/Objects/Weapons/Guns/Attachments/rmc_stock.rsi
       state: cr16_collapsible
@@ -802,7 +803,7 @@
     modifiers:
     - conditions:
         activeOnly: true
-      delay: 0.1
+      delay: 0.2
   - type: AttachableWeaponRangedMods
     modifiers:
     - conditions:
