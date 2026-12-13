@@ -1324,7 +1324,7 @@
 
 - type: entity
   parent: CMWebbing
-  id: RMCWebbingSPPSPPCommandFilled
+  id: RMCWebbingSPPCommandFilled
   suffix: Filled, SPP Command
   components:
   - type: StorageFill
