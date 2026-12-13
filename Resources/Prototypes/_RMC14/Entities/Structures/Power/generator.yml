@@ -95,9 +95,8 @@
           Fifty: { state: "on-50" }
           SeventyFive: { state: "on-75" }
           Hundred: { state: "on-100" }
-  - type: MarineMapTracked
-  - type: XenoMapTracked
   - type: TacticalMapTracked
+    factions: [UNMC, RMCXeno]
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips/Other/objects.rsi
@@ -110,8 +109,6 @@
   components:
   - type: RemoveComponents
     components:
-    - type: MarineMapTracked
-    - type: XenoMapTracked
     - type: TacticalMapTracked
     - type: TacticalMapIcon
       icon:
@@ -135,7 +132,7 @@
   abstract: true
   id: RMCPortableGeneratorBase
   suffix: RMC
-  parent: [ BaseMachine, SmallConstructibleMachine, StructureWheeled]
+  parent: [ BaseMachine, RMCConstructibleMachine ]
   components:
     - type: GuideHelp
       guides:
@@ -161,7 +158,7 @@
       noRot: true
     - type: InteractionOutline
     - type: Corrodible
-      isCorrodible: false
+      isCorrodible: true
     - type: RMCPortableGenerator
     - type: UserInterface
       interfaces:
@@ -179,6 +176,9 @@
       sound:
         path: /Audio/Ambience/Objects/engine_hum.ogg
       enabled: false
+    - type: Damageable
+      damageContainer: StructuralMarine
+      damageModifierSet: null
     - type: Destructible
       thresholds:
         - trigger:

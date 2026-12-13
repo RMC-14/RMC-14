@@ -1,7 +1,9 @@
 using Content.Shared._RMC14.AlertLevel;
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.OrbitalCannon;
+using Content.Shared.Access;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Marines.GroundsideOperations;
@@ -51,4 +53,7 @@ public sealed partial class GroundsideOperationsConsoleComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool OrbitalSafetyEngaged;
+
+    [DataField, AutoNetworkedField]
+    public ProtoId<AccessLevelPrototype> GeneralQuartersAccess = "RMCAccessSeniorCommand";
 }

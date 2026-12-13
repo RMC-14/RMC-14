@@ -4,21 +4,23 @@
   access: [ CMAccessERT ]
   name: rmc-job-name-contractor-engineer
   playTimeTracker: RMCJobContractorEngineer
+  icon: RMCJobIconAEGISEngineer
   startingGear: RMCGearContractorEngineer
-  spawnMenuRoleName: VAI Contractor Engineering Specialist
+  ranks:
+    RMCRankAEGISSpecialist: []
+  spawnMenuRoleName: AEGIS Contractor Engineering Specialist
   special:
   - !type:AddComponentSpecial
     components:
     - type: NpcFactionMember
       factions:
-      - VAI
+      - AEGIS
     - type: Skills
-      skills:
-        RMCSkillFireman: 1
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 3
-        RMCSkillEndurance: 2
-        RMCSkillFirearms: 1
+      preset: RMCSkillPresetContractorEngineer
+    - type: AssignSquad
+      whitelist:
+        tags:
+        - RMCSquadContractor
     - type: SquadArmorWearer
     - type: JobPrefix
       prefix: rmc-job-prefix-contractor-standard
@@ -48,22 +50,34 @@
   parent: RMCGearContractorDutyBase
   id: RMCGearContractorEngineer
   equipment:
-    jumpsuit: RMCJumpsuitFreelancer
-    eyes: ClothingEyesGlassesMeson
-    back: RMCSatchelWelderPMC
-    belt: CMBeltUtilityCombatFilled
-    pocket1: RMCPouchToolsFill
-    pocket2: RMCPouchConstructionFillFull
-    suitstorage: WeaponRifleMAR40
+    jumpsuit: RMCJumpsuitContractorEngineer
+    eyes: RMCWeldingGogglesSuperior
+    back: RMCSatchelLightpackWelder
+    belt: RMCMotionDetector
+    suitstorage: RMCWeaponRifleMAR30Tactical
   storage:
     back:
     - RMCExplosiveBreachingCharge
     - RMCExplosiveBreachingCharge
     - RMCExplosivePlastic
     - CMSheetMetal50
-    - CMSheetPlasteel30
-    - RMCMotionDetector
-    - CMCrowbar
+    - CMSheetPlasteel50
+    - RMCSentryMini
+    - CMGrenadeFragOld
+    pocket2:
+    - RMCMagazineRifleMAR40Ext
+    - RMCMagazineRifleMAR40Ext
+    - RMCMagazineRifleMAR40
+    - RMCMagazineRifleMAR40
+    outerClothing:
+    - RMCLaserDesignator
 
 - type: playTimeTracker
   id: RMCJobContractorEngineer
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconAEGISEngineer
+  icon:
+    sprite: _RMC14/Interface/job_icons/contractor.rsi
+    state: ctr_engi

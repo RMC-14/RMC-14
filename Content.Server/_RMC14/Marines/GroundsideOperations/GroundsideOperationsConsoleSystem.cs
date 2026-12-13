@@ -8,7 +8,7 @@ using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Dialog;
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.Marines.GroundsideOperations;
-using Content.Shared.Audio;
+using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Popups;
@@ -21,19 +21,19 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.Marines.GroundsideOperations;
 
-public sealed class GroundsideOperationsConsoleSystem : SharedGroundsideOperationsConsoleSystem
+public sealed partial class GroundsideOperationsConsoleSystem : SharedGroundsideOperationsConsoleSystem
 {
-    [Dependency] private readonly IAdminLogManager _adminLog = default!;
-    [Dependency] private readonly IAdminManager _adminManager = default!;
-    [Dependency] private readonly RMCAlertLevelSystem _alertLevel = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly ARESCoreSystem _core = default!;
-    [Dependency] private readonly DialogSystem _dialog = default!;
-    [Dependency] private readonly SharedMarineAnnounceSystem _marineAnnounce = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private IAdminManager _adminManager = default!;
+    [Dependency] private RMCAlertLevelSystem _alertLevel = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private ARESCoreSystem _core = default!;
+    [Dependency] private DialogSystem _dialog = default!;
+    [Dependency] private SharedMarineAnnounceSystem _marineAnnounce = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private int _characterLimit = 1000;
     private TimeSpan _generalQuartersCooldown;
@@ -49,7 +49,7 @@ public sealed class GroundsideOperationsConsoleSystem : SharedGroundsideOperatio
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         Subs.CVar(_config, RMCCVars.RMCGroundsideOperationsGeneralQuartersCooldownMinutes,
             minutes => _generalQuartersCooldown = TimeSpan.FromMinutes(minutes), true);
-        Subs.CVar(_config, Content.Shared.CCVar.CCVars.ChatMaxMessageLength, limit => _characterLimit = limit, true);
+        Subs.CVar(_config, CCVars.ChatMaxMessageLength, limit => _characterLimit = limit, true);
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
@@ -134,14 +134,17 @@ public sealed class GroundsideOperationsConsoleSystem : SharedGroundsideOperatio
         _alertLevel.Set(RMCAlertLevels.Red, actor);
     }
 
-    protected override void TryCallGeneralQuarters(Entity<GroundsideOperationsConsoleComponent> ent, EntityUid actor)
+    protected override bool TryCallGeneralQuarters(Entity<GroundsideOperationsConsoleComponent> ent, EntityUid actor)
     {
+        if (!base.TryCallGeneralQuarters(ent, actor))
+            return false;
+
         var time = _timing.CurTime;
         if (time < _nextGeneralQuarters)
         {
             var seconds = (int) (_nextGeneralQuarters - time).TotalSeconds;
             _popup.PopupClient(Loc.GetString("rmc-goc-general-quarters-cooldown", ("seconds", seconds)), actor, PopupType.MediumCaution);
-            return;
+            return false;
         }
 
         _nextGeneralQuarters = time + _generalQuartersCooldown;
@@ -156,6 +159,7 @@ public sealed class GroundsideOperationsConsoleSystem : SharedGroundsideOperatio
         _core.CreateARESLog(ent, LogCat, (string)$"{Name(actor)} called General Quarters");
         _adminLog.Add(LogType.RMCAlertLevel, $"{ToPrettyString(actor):player} called General Quarters from {ToPrettyString(ent.Owner):console}");
         _popup.PopupClient(Loc.GetString("rmc-goc-general-quarters-sent"), actor, PopupType.Medium);
+        return true;
     }
 
     protected override void OnMapInit(Entity<GroundsideOperationsConsoleComponent> ent, ref MapInitEvent args)

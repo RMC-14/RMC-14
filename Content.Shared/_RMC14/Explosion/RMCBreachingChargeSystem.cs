@@ -2,9 +2,9 @@ using Content.Shared.Sticky;
 
 namespace Content.Shared._RMC14.Explosion;
 
-public sealed class RMCBreachingChargeSystem : EntitySystem
+public sealed partial class RMCBreachingChargeSystem : EntitySystem
 {
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {

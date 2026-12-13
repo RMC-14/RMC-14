@@ -269,12 +269,12 @@
 - type: entity
   parent: CMIDCardSilver
   id: RMCIDCardContractor
-  name: VAI contractor holo-badge
-  description: A Vanguard's Arrow Incorporated contractor holo-badge with a corporate access seal.
+  name: AEGIS contractor holo-badge
+  description: An AEGIS contractor holo-badge with a corporate access seal.
   components:
   - type: ItemIFF
     factions:
-    - FactionVAI
+    - FactionAEGIS
   - type: Access
     groups:
     - Colony
@@ -384,6 +384,26 @@
 - type: entity
   parent: CMIDCardStandardDogtag
   id: RMCDogtagUNMCRecruiter
+  components:
+  - type: ItemIFF
+    factions:
+    - FactionSurvivor
+    - FactionMarine
+
+- type: entity
+  parent: CMIDCardStandardDogtag
+  id: RMCDogtagNV
+  suffix: Varadero Survivor
+  components:
+  - type: ItemIFF
+    factions:
+    - FactionSurvivor
+    - FactionMarine
+
+- type: entity
+  parent: CMIDCardGold
+  id: RMCIDCardGoldNVCommander
+  suffix: Varadero Survivor Commander
   components:
   - type: ItemIFF
     factions:

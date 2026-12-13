@@ -28,6 +28,8 @@ namespace Content.Shared._RMC14.Weather;
 
 public sealed partial class RMCWeatherSystem : EntitySystem
 {
+    private static readonly TimeSpan DefaultMinTimeBetweenChecks = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan DefaultMinCheckVariance = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan WeatherEffectInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan WeatherCleanInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan WeatherEffectMessageMinDelay = TimeSpan.FromSeconds(30);
@@ -40,22 +42,22 @@ public sealed partial class RMCWeatherSystem : EntitySystem
     private static readonly SoundSpecifier XenoWeatherWarningSound =
         new SoundPathSpecifier("/Audio/_RMC14/Xeno/alien_distantroar_3.ogg", AudioParams.Default.WithVolume(-4));
 
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly SharedRoofSystem _roof = default!;
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly SharedWeatherSystem _weather = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly RMCAmbientLightSystem _rmcLight = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedXenoAcidSystem _acid = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedMarineAnnounceSystem _marineAnnounce = default!;
-    [Dependency] private readonly SharedXenoAnnounceSystem _xenoAnnounce = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private SharedRoofSystem _roof = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private SharedWeatherSystem _weather = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private RMCAmbientLightSystem _rmcLight = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedXenoAcidSystem _acid = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedMarineAnnounceSystem _marineAnnounce = default!;
+    [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
 
     private EntityQuery<BlockWeatherComponent> _blockQuery;
     // RMC weather blockers can protect only part of a tile, so cache the lookup set for point-in-bounds checks.
@@ -225,7 +227,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         if (!_area.IsWeatherEnabled((uid, grid), tileRef.GridIndices))
             return false;
 
-        var anchoredEntities = _mapSystem.GetAnchoredEntitiesEnumerator(uid, grid, tileRef.GridIndices);
+        var anchoredEntities = _mapSystem.GetAnchoredEntities(uid, grid, tileRef.GridIndices);
 
         while (anchoredEntities.MoveNext(out var ent))
         {
@@ -596,9 +598,11 @@ public sealed partial class RMCWeatherSystem : EntitySystem
 
     private TimeSpan GetCheckDelay(RMCWeatherCycleComponent cycle)
     {
-        var delay = cycle.MinTimeBetweenChecks;
-        if (cycle.MinCheckVariance > TimeSpan.Zero)
-            delay += _random.Next(cycle.MinCheckVariance) - TimeSpan.FromTicks(cycle.MinCheckVariance.Ticks / 2);
+        // Resolve omitted settings here so the map serializer retains explicitly configured values.
+        var delay = cycle.MinTimeBetweenChecks ?? DefaultMinTimeBetweenChecks;
+        var variance = cycle.MinCheckVariance ?? DefaultMinCheckVariance;
+        if (variance > TimeSpan.Zero)
+            delay += _random.Next(variance) - TimeSpan.FromTicks(variance.Ticks / 2);
 
         return delay > TimeSpan.Zero ? delay : TimeSpan.Zero;
     }
@@ -734,7 +738,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         weatherAcid ??= EnsureComp<RMCWeatherDilutedAcidComponent>(uid);
 
         weatherAcid.LastWeatherSequence = eventSequence;
-        Dirty(uid, weatherAcid);
         return true;
     }
 

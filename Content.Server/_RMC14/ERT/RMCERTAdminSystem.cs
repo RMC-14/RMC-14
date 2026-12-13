@@ -8,10 +8,10 @@ namespace Content.Server._RMC14.ERT;
 /// <summary>
 /// Tracks open admin ERT windows and fans out state changes to them.
 /// </summary>
-public sealed class RMCERTAdminSystem : EntitySystem
+public sealed partial class RMCERTAdminSystem : EntitySystem
 {
-    [Dependency] private readonly IAdminManager _admin = default!;
-    [Dependency] private readonly EuiManager _eui = default!;
+    [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private EuiManager _eui = default!;
 
     private readonly HashSet<RMCERTAdminEui> _open = [];
 

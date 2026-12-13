@@ -74,8 +74,8 @@
   - type: EvolutionBonus
   - type: WarpPoint
     location: hive core
-  - type: XenoStructureMapTracked
   - type: TacticalMapTracked
+    factions: [RMCXeno]
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
@@ -185,8 +185,8 @@
   - type: RMCAlternateSprite
     normalSprite: _RMC14/Structures/Xenos/hive_structures.rsi
     alternateSprite: _RMC14/Structures/Xenos/hive_structures_old.rsi
-  - type: XenoStructureMapTracked
   - type: TacticalMapTracked
+    factions: [RMCXeno]
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi

@@ -1,12 +1,11 @@
 using Content.Shared.Actions;
+using Content.Shared.Ghost;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
-using Content.Shared.Ghost;
-using Content.Shared._RMC14.Roles.FindParasite;
 
 namespace Content.Shared._RMC14.Mobs;
 
-[RegisterComponent, NetworkedComponent, Access([typeof(SharedCMGhostSystem), typeof(SharedGhostSystem)])]
+[RegisterComponent, NetworkedComponent, Access([typeof(SharedRMCGhostSystem), typeof(SharedGhostSystem)])]
 [AutoGenerateComponentState(true)]
 public sealed partial class CMGhostComponent : Component
 {

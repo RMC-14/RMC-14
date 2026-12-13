@@ -46,7 +46,7 @@
     outerClothing: RMCArmorSPPSpetsnazHeavyAltSurvivorFill
     head: ArmorHelmetSPPSpetsnazHeavy
   inhand:
-  - RMCWeaponRifleType71Flamer
+  - RMCWeaponRifleKP71Flamer
 
 - type: entity
   parent: CMSpawnPointJobBase

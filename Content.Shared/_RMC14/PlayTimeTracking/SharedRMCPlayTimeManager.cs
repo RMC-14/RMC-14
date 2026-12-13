@@ -7,10 +7,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.PlayTimeTracking;
 
-public abstract class SharedRMCPlayTimeManager : IPostInjectInit
+public abstract partial class SharedRMCPlayTimeManager : IPostInjectInit
 {
-    [Dependency] private readonly ISharedPlaytimeManager _playtime = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private ISharedPlaytimeManager _playtime = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     private bool _jobsDataLoaded;
     private FrozenSet<ProtoId<PlayTimeTrackerPrototype>> _xenoJobs = [];
@@ -32,6 +32,7 @@ public abstract class SharedRMCPlayTimeManager : IPostInjectInit
     /// <returns>The total time the player has spent as a human.</returns>
     public TimeSpan GetTotalHumanPlaytime(ICommonSession playerSession)
     {
+        EnsurePrototypesLoaded();
         return GetTotalPlaytime(playerSession, _humanJobs);
     }
 
@@ -44,6 +45,7 @@ public abstract class SharedRMCPlayTimeManager : IPostInjectInit
     /// <returns>The total time the player has spent as a xeno.</returns>
     public TimeSpan GetTotalXenoPlaytime(ICommonSession playerSession)
     {
+        EnsurePrototypesLoaded();
         return GetTotalPlaytime(playerSession, _xenoJobs);
     }
 
@@ -68,8 +70,6 @@ public abstract class SharedRMCPlayTimeManager : IPostInjectInit
     /// <returns>The total time the player has spent in those jobs.</returns>
     public TimeSpan GetTotalPlaytime(ICommonSession playerSession, IEnumerable<ProtoId<PlayTimeTrackerPrototype>> jobs)
     {
-        EnsurePrototypesLoaded();
-
         var playTimes = _playtime.GetPlayTimes(playerSession);
 
         var totalTime = TimeSpan.Zero;

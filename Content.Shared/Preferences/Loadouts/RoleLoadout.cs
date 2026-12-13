@@ -108,7 +108,7 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         }
 
         // RMC14
-        // Reset points to recalculate. 
+        // Reset points to recalculate.
         Points = roleProto.Points != null
             ? CalculatePointsFromPlaytime(session, collection, roleProto.Points.Value)
             : null;
@@ -366,7 +366,11 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
         }
 
         var maxLimit = protoManager.Index(selectedGroup).MaxLimit;
-        if (maxLimit > 0 && groupLoadouts.Count >= maxLimit)
+        // RMC14
+        if (maxLimit == 1)
+            groupLoadouts.Clear();
+        // RMC14
+        else if (maxLimit > 0 && groupLoadouts.Count >= maxLimit)
             return false;
 
         groupLoadouts.Add(new Loadout()

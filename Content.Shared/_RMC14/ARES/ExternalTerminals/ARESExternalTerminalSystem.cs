@@ -20,18 +20,18 @@ using Robust.Shared.Serialization.Manager;
 
 namespace Content.Shared._RMC14.ARES.ExternalTerminals;
 
-public sealed class ARESExternalTerminalSystem : EntitySystem
+public sealed partial class ARESExternalTerminalSystem : EntitySystem
 {
-    [Dependency] private readonly IComponentFactory _componentFactory = default!;
-    [Dependency] private readonly ARESCoreSystem _core = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedIdCardSystem _idCard = default!;
-    [Dependency] private readonly GunIFFSystem _iffSystem = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly RMCUserInterfaceSystem _rmcUi = default!;
-    [Dependency] private readonly ISerializationManager _serialization = default!;
+    [Dependency] private IComponentFactory _componentFactory = default!;
+    [Dependency] private ARESCoreSystem _core = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedIdCardSystem _idCard = default!;
+    [Dependency] private GunIFFSystem _iffSystem = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private RMCUserInterfaceSystem _rmcUi = default!;
+    [Dependency] private ISerializationManager _serialization = default!;
 
     private static readonly ProtoId<AccessLevelPrototype> LogAccess = "RMCAccessLogs";
     private static readonly EntProtoId<ARESLogTypeComponent> CoreLog = "ARESTabARESLogs";
@@ -184,7 +184,7 @@ public sealed class ARESExternalTerminalSystem : EntitySystem
         if (Prototype(ent) is not { } proto)
             return;
 
-        proto.TryGetComponent<ARESExternalTerminalComponent>(out var comp, _componentFactory);
+        proto.TryComp<ARESExternalTerminalComponent>(out var comp, _componentFactory);
         var refComp = ent.Comp;
         _serialization.CopyTo(comp, ref refComp);
 
@@ -212,7 +212,7 @@ public sealed class ARESExternalTerminalSystem : EntitySystem
             $"{idCard.Comp.FullName}'s ID card was used to log into the ARES system.");
 
         ent.Comp.LoggedIn = true;
-        ent.Comp.Accesses = ent.Comp.PortableLog != null ? [LogAccess] : access.Tags;
+        ent.Comp.Accesses = ent.Comp.PortableLog != null ? [LogAccess] : new(access.Tags);
         ent.Comp.LoggedInUser = $"{idCard.Comp.FullName} ({idCard.Comp._jobTitle})";
 
         // logs are special...

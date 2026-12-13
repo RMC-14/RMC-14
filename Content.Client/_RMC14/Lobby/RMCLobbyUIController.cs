@@ -14,11 +14,11 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._RMC14.Lobby;
 
-public sealed class RMCLobbyUIController : UIController, IOnSystemChanged<FaxResponderSystem>
+public sealed partial class RMCLobbyUIController : UIController, IOnSystemChanged<FaxResponderSystem>
 {
-    [Dependency] private readonly JobRequirementsManager _jobRequirements = default!;
-    [Dependency] private readonly IClientPreferencesManager _preferences = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private JobRequirementsManager _jobRequirements = default!;
+    [Dependency] private IClientPreferencesManager _preferences = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private JoinXenoWindow? _joinXenoWindow;
     private JoinFaxResponderWindow? _joinFaxResponderWindow;
@@ -62,9 +62,9 @@ public sealed class RMCLobbyUIController : UIController, IOnSystemChanged<FaxRes
         {
             _joinXenoWindow = new JoinXenoWindow();
             _joinXenoWindow.OnClose += () => _joinXenoWindow = null;
-            _joinXenoWindow.LarvaButton.OnPressed += _ =>
+            _joinXenoWindow.LarvaQueueButton.OnPressed += _ =>
             {
-                system.ClientJoinLarva();
+                system.ClientJoinLarvaQueue();
                 _joinXenoWindow.Close();
             };
 
@@ -74,12 +74,10 @@ public sealed class RMCLobbyUIController : UIController, IOnSystemChanged<FaxRes
         if (larva == 0)
         {
             _joinXenoWindow.Label.Text = Loc.GetString("rmc-lobby-no-burrowed-larva");
-            _joinXenoWindow.Buttons.Visible = false;
         }
         else
         {
             _joinXenoWindow.Label.Text = Loc.GetString("rmc-lobby-burrowed-larva-available");
-            _joinXenoWindow.Buttons.Visible = true;
         }
 
         system.RequestBurrowedLarvaStatus();

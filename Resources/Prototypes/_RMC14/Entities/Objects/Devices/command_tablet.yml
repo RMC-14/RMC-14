@@ -1,8 +1,7 @@
 - type: entity
+  abstract: true
   parent: BaseItem
-  id: RMCTabletCO
-  name: command tablet
-  description: A portable command interface used by top brass, capable of issuing commands over long ranges to their linked computer. Built to withstand a nuclear bomb.
+  id: RMCTabletBase
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Devices/command_tablet.rsi
@@ -11,9 +10,6 @@
     size: Normal
   - type: ActivatableUI
     key: enum.MarineCommunicationsComputerUI.Key
-  - type: ActivatableUIRequiresAccess
-  - type: AccessReader
-    access: [ [ "RMCAccessSeniorCommand" ] ]
   - type: UserInterface
     interfaces:
       enum.MarineCommunicationsComputerUI.Key:
@@ -29,6 +25,7 @@
     canGiveMedals: true
     canInitiateEvac: true
   - type: TacticalMapComputer
+    canDraw: true
   - type: MarineControlComputer
     canPrintCommendations: true
   - type: Tag
@@ -36,6 +33,54 @@
     - CommandTablet
   - type: Corrodible
     isCorrodible: false
+
+- type: entity
+  parent: RMCTabletBase
+  id: RMCTabletCO
+  name: command tablet
+  description: A portable command interface used by top brass, capable of issuing commands over long ranges to their linked computer. Built to withstand a nuclear bomb.
+  components:
+  - type: ActivatableUIRequiresAccess
+  - type: AccessReader
+    access: [ [ "RMCAccessSeniorCommand" ] ]
+
+- type: entity
+  parent: RMCTabletBase
+  id: RMCTabletSPP
+  name: SPP field commander's tablet
+  description: A special device used by field SPP commanders.
+  components:
+  - type: MarineCommunicationsComputer
+    canCreateEcho: false
+    canDesignateLZ: false
+    canGiveMedals: false
+    canInitiateEvac: false
+    canTransmitDistress: false
+    announcementOverlay: RMCAnnouncementSPPCommand
+    announceAuthor: rmc-announcement-author-spp
+    announceFactions: [ SPP ]
+  - type: TacticalMapComputer
+    factions: [ SPP ]
+    squadGroups: [ SPP ]
+
+- type: entity
+  parent: RMCTabletBase
+  id: RMCTabletPMC
+  name: site director's tablet
+  description: A special device used by corporate PMC directors.
+  components:
+  - type: MarineCommunicationsComputer
+    canCreateEcho: false
+    canDesignateLZ: false
+    canGiveMedals: false
+    canInitiateEvac: false
+    canTransmitDistress: false
+    announcementOverlay: RMCAnnouncementPMCCommand
+    announceAuthor: rmc-announcement-author-pmc
+    announceFactions: [ WeYa ]
+  - type: TacticalMapComputer
+    factions: [ WeYa ]
+    squadGroups: [ WeYa ]
 
 - type: Tag
   id: CommandTablet
