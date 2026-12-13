@@ -20,7 +20,6 @@ public sealed partial class ARESExternalTerminalBui : BoundUserInterface, IRefre
     private Menu _previousMenu = Menu.HomeMenu;
     private int _logIndex = 0;
     private EntProtoId<ARESLogTypeComponent>? _logType;
-    private string _searchText = "";
 
     private enum Menu
     {
@@ -56,9 +55,9 @@ public sealed partial class ARESExternalTerminalBui : BoundUserInterface, IRefre
         _window.LogsContainer.RemoveAllChildren();
         foreach (var log in component.Logs)
         {
-            if (_searchText != "")
+            if (_window.LogSearchTextBox.Text != "")
             {
-                if (!log.ToLower().Contains(_searchText.ToLower()))
+                if (!log.Contains(_window.LogSearchTextBox.Text, StringComparison.InvariantCultureIgnoreCase))
                 {
                     continue;
                 }
@@ -140,7 +139,6 @@ public sealed partial class ARESExternalTerminalBui : BoundUserInterface, IRefre
                     _window.LogsName.Text = $"[font size=16]Logs: {logName}[/font]";
                     _window.LogsDescription.Text = $"[font size=12]Description: {proto.Description}[/font]";
                     _window.LogSearchTextBox.Text = "";
-                    _searchText = "";
                     Refresh();
                 };
 
@@ -225,12 +223,6 @@ public sealed partial class ARESExternalTerminalBui : BoundUserInterface, IRefre
 
         _window.LogSearchButton.OnPressed += _ =>
         {
-            if (_window.LogSearchTextBox.Text != null)
-            {
-                _searchText = _window.LogSearchTextBox.Text;
-            }
-            else _searchText = "";
-
             Refresh();
         };
 
