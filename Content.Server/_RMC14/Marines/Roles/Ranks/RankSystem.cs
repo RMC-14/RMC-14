@@ -1,3 +1,4 @@
+using Content.Server._RMC14.Marines;
 using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Preferences.Managers;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
@@ -9,18 +10,18 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._RMC14.Marines.Roles.Ranks;
 
-public sealed class RankSystem : SharedRankSystem
+public sealed partial class RankSystem : SharedRankSystem
 {
-    [Dependency] private readonly PlayTimeTrackingManager _tracking = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IServerPreferencesManager _preferences = default!;
+    [Dependency] private PlayTimeTrackingManager _tracking = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IServerPreferencesManager _preferences = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<RankComponent, TransformSpeakerNameEvent>(OnSpeakerNameTransform);
-        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
+        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete, after: [typeof(MarineSystem)]);
     }
 
     private void OnSpeakerNameTransform(Entity<RankComponent> ent, ref TransformSpeakerNameEvent args)

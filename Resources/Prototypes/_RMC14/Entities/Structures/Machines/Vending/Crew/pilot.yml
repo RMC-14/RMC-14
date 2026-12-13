@@ -36,6 +36,7 @@
       - CMDropshipCrewChief
       takeAll: CMEquipment
       entries:
+      - id: RMCOuterClothingExternalWebbing
       - id: RMCArmorHelmetM30NoVisor
       - id: RMCHeadCapPatrol
       - id: CMMRE
@@ -205,7 +206,7 @@
         points: 10
       - id: CMMagazineRifleM54CExt
         points: 10
-      - id: RMCSpeedLoader44Marksman
+      - id: RMCSpeedLoader44Heavy
         points: 10
     - name: Utilities
       entries:

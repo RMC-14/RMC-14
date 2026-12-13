@@ -23,6 +23,15 @@
     rsi:
       sprite: _RMC14/Objects/Clothing/HelmetGarb/Smoking/cigar.rsi
       state: helmet
+  - type: Smokable
+    inhaleAmount: 0.01 # lasts 30 minutes
+  - type: SolutionContainerManager
+    solutions:
+      smokable:
+        maxVol: 30
+        reagents:
+        - ReagentId: Nicotine
+          Quantity: 18
 
 - type: entity
   id: CMTarbackCigarSpent
@@ -97,6 +106,15 @@
     size: Tiny
     sprite: _RMC14/Objects/Consumable/Smokeables/Cigars/shio_royals.rsi
     heldPrefix: unlit
+  - type: Smokable
+    inhaleAmount: 0.01 # lasts 50 minutes
+  - type: SolutionContainerManager
+    solutions:
+      smokable:
+        maxVol: 40
+        reagents:
+        - ReagentId: Nicotine
+          Quantity: 30
 
 - type: entity
   parent: RMCShioCigar
@@ -150,6 +168,15 @@
     size: Tiny
     sprite: _RMC14/Objects/Consumable/Smokeables/Cigars/montecomune_cig.rsi
     heldPrefix: unlit
+  - type: Smokable
+    inhaleAmount: 0.01 # lasts 50 minutes
+  - type: SolutionContainerManager
+    solutions:
+      smokable:
+        maxVol: 40
+        reagents:
+        - ReagentId: Nicotine
+          Quantity: 30
 
 - type: entity
   parent: RMCMontecomuneCigar

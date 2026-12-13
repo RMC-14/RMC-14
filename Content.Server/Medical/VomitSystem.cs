@@ -3,6 +3,8 @@ using Content.Server.Fluids.EntitySystems;
 using Content.Server.Forensics;
 using Content.Server.Popups;
 using Content.Server.Stunnable;
+using Content.Shared._RMC14.Chemistry;
+using Content.Shared._RMC14.Medical.Vomit;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
@@ -18,19 +20,19 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Medical
 {
-    public sealed class VomitSystem : EntitySystem
+    public sealed partial class VomitSystem : EntitySystem
     {
-        [Dependency] private readonly IPrototypeManager _proto = default!;
-        [Dependency] private readonly AudioSystem _audio = default!;
-        [Dependency] private readonly BodySystem _body = default!;
-        [Dependency] private readonly HungerSystem _hunger = default!;
-        [Dependency] private readonly PopupSystem _popup = default!;
-        [Dependency] private readonly PuddleSystem _puddle = default!;
-        [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-        [Dependency] private readonly StunSystem _stun = default!;
-        [Dependency] private readonly ThirstSystem _thirst = default!;
-        [Dependency] private readonly ForensicsSystem _forensics = default!;
-        [Dependency] private readonly BloodstreamSystem _bloodstream = default!;
+        [Dependency] private IPrototypeManager _proto = default!;
+        [Dependency] private AudioSystem _audio = default!;
+        [Dependency] private BodySystem _body = default!;
+        [Dependency] private HungerSystem _hunger = default!;
+        [Dependency] private PopupSystem _popup = default!;
+        [Dependency] private PuddleSystem _puddle = default!;
+        [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+        [Dependency] private StunSystem _stun = default!;
+        [Dependency] private ThirstSystem _thirst = default!;
+        [Dependency] private ForensicsSystem _forensics = default!;
+        [Dependency] private BloodstreamSystem _bloodstream = default!;
 
         private static readonly ProtoId<SoundCollectionPrototype> VomitCollection = "Vomit";
 
@@ -102,6 +104,10 @@ namespace Content.Server.Medical
             // Force sound to play as spill doesn't work if solution is empty.
             _audio.PlayPvs(_vomitSound, uid);
             _popup.PopupEntity(Loc.GetString("disease-vomit", ("person", Identity.Entity(uid, EntityManager))), uid);
+
+            //RMC14
+            var vomitEvent = new RMCVomitEvent();
+            RaiseLocalEvent(uid, ref vomitEvent);
         }
     }
 }

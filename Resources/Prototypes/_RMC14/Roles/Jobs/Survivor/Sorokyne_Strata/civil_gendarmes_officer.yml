@@ -2,7 +2,6 @@
   parent: CMSurvivor
   id: CMJobSurvivorArmedPoliceOfficer
   name: rmc-job-name-survivor-civil-gendarmes-officer
-  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorSecurity
   ranks:
     RMCRankSPPStrsh:
@@ -42,6 +41,13 @@
       - Civilian
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
+#    - type: TacticalMapIcon # TODO RMC14: tacmap of diff factions mechanic
+#      icon:
+#        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+#        state: spp_sec
+#      background:
+#        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+#        state: background_spp_alpha
   useLoadoutOfJob: CMSurvivorSecurity # for inheritance
 
 - type: startingGear

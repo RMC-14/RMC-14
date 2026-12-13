@@ -2,7 +2,7 @@
   parent: CMSurvivor
   id: CMJobSurvivorSoroCivilian
   name: rmc-job-name-survivor-soro-civilian
-  description: cm-job-description-survivor
+  description: rmc-job-description-survivor
   playTimeTracker: CMJobSurvivor
   startingGear: RMCGearSurvivorSoroCivilian
   spawnMenuRoleName: Civilian (Sorokyne Survivor)
@@ -32,6 +32,13 @@
       - Civilian
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
+#    - type: TacticalMapIcon # TODO RMC14: tacmap of diff factions mechanic
+#      icon:
+#        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+#        state: spp_civ
+#      background:
+#        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+#        state: background_spp_civilian
   useLoadoutOfJob: CMSurvivor # for inheritance
 
 - type: startingGear

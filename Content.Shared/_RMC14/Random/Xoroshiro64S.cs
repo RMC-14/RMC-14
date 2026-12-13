@@ -33,7 +33,7 @@ public record struct Xoroshiro64S
     private UInt32 _s1;
 
     /// <summary>
-    /// Returns the next 32-bit pseudo-random number.
+    /// Returns the next 31-bit pseudo-random number.
     /// </summary>
     public int Next()
     {
@@ -45,7 +45,12 @@ public record struct Xoroshiro64S
         _s0 = RotateLeft(s0, 26) ^ s1 ^ (s1 << 9);
         _s1 = RotateLeft(s1, 13);
 
-        return Math.Abs((int) result);
+        return (int) (result >> 1);
+    }
+
+    public int Next(int min, int max)
+    {
+        return min + (int) ((uint) Next() % (uint) (max - min));
     }
 
     public float NextFloat()

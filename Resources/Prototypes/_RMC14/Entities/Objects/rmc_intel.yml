@@ -120,6 +120,9 @@
     clues: 8
     category: rmc-intel-retrieve
   - type: IntelSerial
+  - type: Tag
+    tags:
+    - RMCIntelItemRetrieveDevice
   - type: GuideHelp
     guides:
     - RMCIntel
@@ -159,6 +162,9 @@
   components:
   - type: IntelClues
     clue: rmc-intel-clue-experimental-device
+  - type: Tag # Requires since both parents have tags
+    tags:
+    - RMCIntelItemRetrieveDevice
 
 - type: entity
   parent: RMCIntelRetrieveDeviceBase
@@ -179,6 +185,9 @@
   name: tech tree console
   description: A console used to make tech purchases.
   components:
+  - type: Physics
+    bodyType: Static
+    canCollide: true
   - type: Sprite
     sprite: _RMC14/Structures/Machines/computer.rsi
     layers:
@@ -305,6 +314,7 @@
         - name: rmc-intel-tech-unlock-tier-1-name
           description: rmc-intel-tech-unlock-tier-description
           cost: 0
+          linesColor: "#00FF00"
           events:
           - !type:TechUnlockTierEvent
             tier: 1
@@ -315,11 +325,12 @@
         - name: rmc-intel-tech-requisition-arc-name
           description: rmc-intel-tech-requisition-arc-description
           cost: 5
+          linesColor: "#00FF00"
           events:
           - !type:TechUnlockVehicleEvent
             unlock: VehicleHumveeARC
           - !type:TechAnnounceEvent
-            author: rmc-intel-tech-announcement-special-assets-author
+            author: rmc-intel-tech-announcement-arc-author
             message: rmc-intel-tech-announcement-arc
           icon:
             sprite: _RMC14/Interface/tech_tree.rsi
@@ -327,6 +338,7 @@
         - name: rmc-intel-tech-requisition-budget-name
           description: rmc-intel-tech-requisition-budget-description
           cost: 7
+          linesColor: "#00FF00"
           increase: 1
           repurchasable: true
           events:
@@ -341,6 +353,7 @@
         - name: rmc-intel-tech-dropship-budget-name
           description: rmc-intel-tech-dropship-budget-description
           cost: 6
+          linesColor: "#00FF00"
           increase: 1
           repurchasable: true
           events:
@@ -355,6 +368,7 @@
         - name: rmc-intel-tech-unlock-tier-2-name
           description: rmc-intel-tech-unlock-tier-description
           cost: 5
+          linesColor: "#FFAA00"
           events:
           - !type:TechUnlockTierEvent
             tier: 2
@@ -369,11 +383,12 @@
         - name: rmc-intel-tech-ob-he-name
           description: rmc-intel-tech-ob-he-description
           cost: 5
+          linesColor: "#FFAA00"
           increase: 2
           repurchasable: true
           events:
           - !type:TechLogisticsDeliveryEvent
-            object: RMCOrbitalCannonWarheadExplosive
+            object: RMCCrateOBHE
           - !type:TechAnnounceEvent
             author: rmc-intel-tech-announcement-special-assets-author
             message: rmc-intel-tech-announcement-ob-he
@@ -383,11 +398,12 @@
         - name: rmc-intel-tech-ob-incendiary-name
           description: rmc-intel-tech-ob-incendiary-description
           cost: 5
+          linesColor: "#FFAA00"
           increase: 2
           repurchasable: true
           events:
           - !type:TechLogisticsDeliveryEvent
-            object: RMCOrbitalCannonWarheadIncendiary
+            object: RMCCrateOBIncendiary
           - !type:TechAnnounceEvent
             author: rmc-intel-tech-announcement-special-assets-author
             message: rmc-intel-tech-announcement-ob-incendiary
@@ -397,11 +413,12 @@
         - name: rmc-intel-tech-ob-cluster-name
           description: rmc-intel-tech-ob-cluster-description
           cost: 5
+          linesColor: "#FFAA00"
           increase: 2
           repurchasable: true
           events:
           - !type:TechLogisticsDeliveryEvent
-            object: RMCOrbitalCannonWarheadCluster
+            object: RMCCrateOBCluster
           - !type:TechAnnounceEvent
             author: rmc-intel-tech-announcement-special-assets-author
             message: rmc-intel-tech-announcement-ob-cluster
@@ -411,6 +428,7 @@
         - name: rmc-intel-tech-unlock-tier-3-name
           description: rmc-intel-tech-unlock-tier-description
           cost: 5
+          linesColor: "#FF0000"
           events:
           - !type:TechUnlockTierEvent
             tier: 3
@@ -425,6 +443,7 @@
         - name: rmc-intel-tech-wake-troops-name
           description: rmc-intel-tech-wake-troops-description
           cost: 6
+          linesColor: "#FF0000"
           increase: 6
           repurchasable: true
           events:
@@ -438,6 +457,7 @@
         - name: rmc-intel-tech-wake-specialist-name
           description: rmc-intel-tech-wake-specialist-description
           cost: 8
+          linesColor: "#FF0000"
           events:
           - !type:TechCryoSpecEvent
           - !type:TechAnnounceEvent
@@ -449,6 +469,7 @@
         - name: rmc-intel-tech-unlock-tier-4-name
           description: rmc-intel-tech-unlock-tier-description
           cost: 5
+          linesColor: "#FF00FF"
           events:
           - !type:TechUnlockTierEvent
             tier: 4
@@ -463,18 +484,22 @@
         - name: rmc-intel-tech-nuclear-device-name
           description: rmc-intel-tech-nuclear-device-description
           cost: 5
+          linesColor: "#FF00FF"
           timeLock: 115m
           events:
           - !type:TechLogisticsDeliveryEvent
             object: RMCNuke
           - !type:TechAnnounceEvent
-            author: rmc-intel-tech-announcement-special-assets-author
+            author: rmc-intel-tech-announcement-nuclear-device-author
             message: rmc-intel-tech-announcement-nuclear-device
           icon:
             sprite: _RMC14/Interface/tech_tree.rsi
             state: nuke
 - type: Tag
   id: RMCIntelItem
+
+- type: Tag
+  id: RMCIntelItemRetrieveDevice
 
 - type: entity
   parent: RMCIntelPaperScrap

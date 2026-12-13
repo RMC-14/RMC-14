@@ -1,6 +1,7 @@
 ﻿- type: job
   parent: CMJobBase
   id: CMDropshipCrewChief
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-flight-crew
   name: cm-job-name-dcc
   description: cm-job-description-dcc
   newToJobInfo: rmc-new-to-job-dcc
@@ -13,7 +14,7 @@
     group: CMJobsMedical
     time: 3600 # 1 hours
   ranks:
-    RMCRankWarrantOfficer:
+    RMCRankWarrantOfficerDCCRankUp:
     - !type:RoleTimeRequirement
       role: CMJobDropshipCrewChief
       time: 630000 # 175 hours
@@ -57,10 +58,10 @@
       prefix: cm-job-prefix-dcc
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/auxiliary_support.rsi
         state: dcc
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_shipside
     - type: MutinyEligible
 

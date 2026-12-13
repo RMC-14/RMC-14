@@ -2,7 +2,6 @@
   parent: CMSurvivor
   id: CMJobSurvivorInfrastructureEngineer
   name: rmc-job-name-survivor-infrastructure-engineer
-  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorEngineer
   startingGear: RMCGearSurvivorInfrastructureEngineer
   accessGroups:
@@ -34,6 +33,13 @@
       - Civilian
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
+#    - type: TacticalMapIcon # TODO RMC14: tacmap of diff factions mechanic
+#      icon:
+#        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+#        state: spp_cont
+#      background:
+#        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+#        state: background_spp_bravo
   useLoadoutOfJob: CMSurvivorEngineer # for inheritance
 
 - type: startingGear

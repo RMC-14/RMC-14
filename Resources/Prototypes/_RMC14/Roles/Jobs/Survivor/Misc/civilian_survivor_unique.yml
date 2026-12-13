@@ -84,3 +84,5 @@
   components:
   - type: RMCJobSpawner
     job: RMCSurvivorCivilianUnique
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetCivilianUnique

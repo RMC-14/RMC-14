@@ -19,19 +19,19 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Projectiles;
 
-public sealed class RMCProjectileSystem : EntitySystem
+public sealed partial class RMCProjectileSystem : EntitySystem
 {
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
 
     public override void Initialize()
     {
@@ -146,7 +146,7 @@ public sealed class RMCProjectileSystem : EntitySystem
             if (projectile.Comp.ForceHit || projectile.Comp.ShotFrom == null)
                 return;
 
-            if (!TryComp(projectile.Owner, out ProjectileComponent? projectileComponent))
+            if (!HasComp<ProjectileComponent>(projectile.Owner))
                 return;
 
             if (!TryComp(args.OtherEntity, out EvasionComponent? evasionComponent))
@@ -168,7 +168,8 @@ public sealed class RMCProjectileSystem : EntitySystem
 
             var random = new Xoshiro128P(projectile.Comp.GunSeed, (long)projectile.Comp.Tick << 32 | GetNetEntity(args.OtherEntity).Id).NextFloat(0f, 100f);
 
-            if (accuracy >= random)
+            var withinMinimumRange = projectile.Comp.MinimumRange > 0 && distance < projectile.Comp.MinimumRange;
+            if (!withinMinimumRange && accuracy >= random)
                 return;
         }
 
@@ -321,6 +322,9 @@ public sealed class RMCProjectileSystem : EntitySystem
     {
         if (ent.Comp.Delete)
         {
+            var ev = new BeforeProjectileMaxRangeDeleteEvent();
+            RaiseLocalEvent(ent, ref ev);
+
             if (_net.IsServer || IsClientSide(ent))
                 QueueDel(ent);
         }
@@ -380,3 +384,6 @@ public sealed class RMCProjectileSystem : EntitySystem
 
 [ByRefEvent]
 public record struct ProjectileShotEvent(EntityUid? Shooter, bool Predicted = true);
+
+[ByRefEvent]
+public record struct BeforeProjectileMaxRangeDeleteEvent();

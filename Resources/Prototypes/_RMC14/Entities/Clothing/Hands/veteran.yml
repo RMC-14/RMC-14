@@ -52,7 +52,7 @@
 # PMC Commando
 - type: entity
   parent: RMCHandsVeteranPMC
-  id: RMCHandsVeteranPMCCommandoSurvivor
+  id: RMCHandsVeteranPMCCommandoSurvivor # TODO RMC14: remove 'survivor' postfix and swap m5x gauntlets to its' own whiteout ID
   name: We-Ya Commando gloves
   description: Standard issue kevlon fiber gloves manufactured for and by Weston-Yamada Commandos. They are insulated against electrical shock.
   components:

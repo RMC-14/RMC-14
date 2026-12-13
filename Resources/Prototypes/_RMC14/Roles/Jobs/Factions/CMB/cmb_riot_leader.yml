@@ -1,0 +1,94 @@
+# CMB Riot Control
+- type: job
+  parent: CMBureauMarshal
+  id: CMBureauRiotLeader
+  access: [ CMAccessERT ]
+  name: rmc-job-name-bureau-riot-control-team-leader
+  playTimeTracker: RMCJobBureauRiotLeader
+  icon: "RMCJobIconCMBRiotInProgressTeamLeader"
+  startingGear: RMCGearBureauRiotLeader
+  spawnMenuRoleName: CMB Riot Control Team Leader
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - Bureau
+    - type: Language
+      spokenLanguages:
+      - English
+      - Japanese
+      understoodLanguages:
+      - English
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetCMBMarshal
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-survivor-riot-TL
+    - type: RMCPointing
+    - type: MarineOrders
+    - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/military_police.rsi
+        state: cmp
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: background_cmb
+  hidden: true
+
+- type: entity
+  parent: RMCRandomHumanoidBureauMarshal
+  id: RMCRandomHumanoidBureauRiotLeader
+  name: bureau ghost role riot control leader
+  suffix: Spawner, Player, Friendly, Riot
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCBureauRiotLeader
+
+- type: randomHumanoidSettings
+  parent: RMCBureauMarshal
+  id: RMCBureauRiotLeader
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-bureau-riot-control-team-leader
+    job: CMBureauRiotLeader
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobMilitaryPolice
+      time: 18000 # 5 Hours
+    - !type:RoleTimeRequirement
+      role: CMJobSquadLeader
+      time: 18000 # 5 Hours
+
+- type: startingGear
+  id: RMCGearBureauRiotLeader
+  equipment:
+    mask: CMTarbackCigar
+    head: CMHeadBeretCMB
+    eyes: CMGlassesSecurity
+    ears: RMCHeadsetDistressBureau
+    back: CMSatchelSecurity
+    gloves: RMCHandsVeteran
+    jumpsuit: RMCMarshalCMBUniformSpearhead
+    outerClothing: RMCArmorM4RMarshallMedium
+    belt: CMBeltSecurityMarshalFilled
+    shoes: RMCBootsPMCFilled
+    id: RMCIDCardCMBMarshal
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchShotgunLargeCMBMarshalERTFilled
+    suitstorage: RMCWeaponShotgunM3717
+  storage:
+    back:
+    - RMCGrenadeFlashBang
+    - RMCGrenadeFlashBang
+    - RMCRangefinder
+    - CMStunbaton
+    - CMCrowbar
+    - RMCHandheldDistressBeaconCMB
+
+- type: playTimeTracker
+  id: RMCJobBureauRiotLeader

@@ -1,29 +1,38 @@
 using Content.Client._RMC14.Ghost;
+using Content.Client._RMC14.Graphics;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Ghost;
 using Content.Shared._RMC14.GhostColor;
 using Content.Shared.Ghost;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._RMC14.GhostColor;
 
-public sealed class GhostColorSystem : EntitySystem
+public sealed partial class GhostColorSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
+    private static readonly ProtoId<ShaderPrototype> GhostAlphaShader = "RMCGhostAlpha";
 
-    private float _bodyAlpha;
-    private float _clothingAlphaBoost;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+
+    private float _observerAlpha;
+    private ShaderInstance _alphaShader = default!;
 
     public override void Initialize()
     {
+        _alphaShader = _prototype.Index(GhostAlphaShader).InstanceUnique();
+
         SubscribeLocalEvent<GhostColorComponent, AfterAutoHandleStateEvent>(OnGhostColorState);
         SubscribeLocalEvent<GhostColorComponent, ComponentShutdown>(OnGhostColorShutdown);
         SubscribeLocalEvent<GhostHumanoidAppearanceComponent, GhostAppearanceLayersRefreshedEvent>(OnLayersRefreshed);
+        SubscribeLocalEvent<GhostNonHumanoidAppearanceComponent, GhostAppearanceLayersRefreshedEvent>(OnNonHumanoidLayersRefreshed);
 
-        Subs.CVar(_config, RMCCVars.RMCGhostBodyAlpha, v => _bodyAlpha = v, true);
-        Subs.CVar(_config, RMCCVars.RMCGhostClothingAlphaBoost, v => _clothingAlphaBoost = v, true);
+        Subs.CVar(_config, RMCCVars.RMCGhostBodyAlpha, v => _alphaShader.SetParameter("opacity", v), true);
+        Subs.CVar(_config, RMCCVars.RMCGhostObserverAlpha, v => _observerAlpha = v, true);
     }
 
     private void OnGhostColorState(Entity<GhostColorComponent> ent, ref AfterAutoHandleStateEvent _)
@@ -42,6 +51,11 @@ public sealed class GhostColorSystem : EntitySystem
         ApplyColor(ent);
     }
 
+    private void OnNonHumanoidLayersRefreshed(Entity<GhostNonHumanoidAppearanceComponent> ent, ref GhostAppearanceLayersRefreshedEvent _)
+    {
+        ApplyColor(ent);
+    }
+
     public void ApplyColor(EntityUid uid, Color? colorOverride = null)
     {
         if (!TryComp(uid, out GhostComponent? ghost) || !TryComp(uid, out SpriteComponent? sprite))
@@ -50,32 +64,23 @@ public sealed class GhostColorSystem : EntitySystem
         Entity<SpriteComponent?> spriteEnt = (uid, sprite);
         var ghostColor = colorOverride ?? CompOrNull<GhostColorComponent>(uid)?.Color ?? ghost.Color;
 
-        if (!HasComp<GhostHumanoidAppearanceComponent>(uid))
+        if (!HasComp<GhostHumanoidAppearanceComponent>(uid) && !HasComp<GhostNonHumanoidAppearanceComponent>(uid))
         {
-            _sprite.SetColor(spriteEnt, ghostColor.WithAlpha(_bodyAlpha));
+            _sprite.RemovePostShader(spriteEnt, RMCPostShaderIds.GhostAlpha);
+
+            _sprite.SetColor(spriteEnt, ghostColor.WithAlpha(_observerAlpha));
             return;
         }
 
         _sprite.SetColor(spriteEnt, ghostColor.WithAlpha(1f));
 
-        var clothingAlpha = Math.Clamp(_bodyAlpha + _clothingAlphaBoost, 0f, 1f);
+        // Appearance startup reapplies the shader after the sprite has initialized.
+        if (sprite.LifeStage < ComponentLifeStage.Initialized)
+            return;
 
-        var index = 0;
-        foreach (var layer in sprite.AllLayers)
+        _sprite.SetPostShader(spriteEnt, new SpriteComponent.PostShaderArgs(RMCPostShaderIds.GhostAlpha, _alphaShader)
         {
-            _sprite.LayerSetColor(spriteEnt, index, layer.Color.WithAlpha(_bodyAlpha));
-            index++;
-        }
-
-        if (TryComp(uid, out GhostHumanoidAppearanceVisualsComponent? ghostVisuals))
-        {
-            foreach (var key in ghostVisuals.BoostedLayers)
-            {
-                if (!_sprite.LayerMapTryGet(spriteEnt, key, out var layerIndex, false))
-                    continue;
-
-                _sprite.LayerSetColor(spriteEnt, layerIndex, sprite[layerIndex].Color.WithAlpha(clothingAlpha));
-            }
-        }
+            After = RMCPostShaderIds.BeforeOpacity,
+        });
     }
 }

@@ -79,7 +79,6 @@
   - "When receiving a supply crate drop from requisitions, make sure to move the crate before opening it - Otherwise subsequent supply crates will be hidden beneath it!"
   - "You can use a hand labeler (as found in squad prep rooms) to name your equipment and make it less likely to be stolen."
   - "CIC staff can track every Marine-aligned person via the suit sensors console and overwatch console - useful for finding escaped prisoners or dead marines."
-  - "Remember that you need to put a defibrillator's paddles away in order to store it."
   - "We-Ya PMCs do not have marine IFF. Don't fire Smart Guns at them!"
   - "To talk on multiple radio channels at once, add up to four prefixes after the semicolon ':'. E.g, :abcd talks on the main four squad channels at once."
   - "Minirockets pack the most punch per cost as far as CAS weaponry is concerned."

@@ -2,7 +2,7 @@
   parent: CMSurvivorFiorinaRiotOfficer
   id: RMCSurvivorFiorinaRiotInProgressCMBOfficer
   name: cm-job-name-survivor-riot-officer
-  description: cm-job-description-survivor
+  description: rmc-job-description-survivor-riot
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorFiorinaRiotInProgressCMBOfficer
   accessGroups:
@@ -15,7 +15,7 @@
     RMCRankCMBSeniorDeputy:
       - !type:RoleTimeRequirement
         role: CMJobSurvivorSecurity
-        time: 90000 # 25 hours
+        time: 252000 # 70 hours
     RMCRankCMBDeputy: []
   icon: "RMCJobIconBureauRCO"
   spawnMenuRoleName: CMB Riot Control Officer (Fiorina Special Survivor)
@@ -47,12 +47,12 @@
       prefix: cm-job-prefix-survivor-riot-officer
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/military_police.rsi
         state: mp
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
-  greeting: rmc-job-greeting-riot-in-progress-CMB
+  greeting: rmc-job-greeting-riot-in-progress
 
 - type: startingGear
   id: RMCGearSurvivorFiorinaRiotInProgressCMBOfficer

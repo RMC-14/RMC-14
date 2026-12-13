@@ -2,7 +2,6 @@
   parent: CMSurvivorCorporate
   id: RMCSurvivorNewVaraderoUNRepresentative
   name: rmc-job-name-survivor-varadero-un-asst-rep
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorUNRepresentative
   spawnMenuRoleName: UN Assistant Representative (NV Survivor)
   greeting: rmc-job-greeting-varadero
@@ -22,10 +21,10 @@
     - type: MotionDetectorTracked
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
         state: recruiter
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_unmc
     - type: NpcFactionMember
       factions:
