@@ -182449,7 +182449,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 71.5,-65.5
-- proto: RMCBoxMagazineRifleM20Empty
+- proto: RMCBoxMagazineRifleM20
   entities:
   - uid: 30323
     components:
