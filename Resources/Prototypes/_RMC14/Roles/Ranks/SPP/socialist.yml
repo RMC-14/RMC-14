@@ -46,13 +46,13 @@
 - type: rank
   id: RMCRankSPPSerzhant
   name: Serzhant
-  prefix: Szht.
+  prefix: Sgt.
   paygrade: E4
 
 - type: rank
   id: RMCRankSPPStarshiySerzhant
   name: Starshiy Serzhant
-  prefix: SSzht.
+  prefix: SSgt.
   paygrade: E5
 
 - type: rank
