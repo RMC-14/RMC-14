@@ -5,6 +5,7 @@ using Content.Server.GameTicking;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.GhostColor;
 using Content.Shared._RMC14.LinkAccount;
+using Content.Shared._RMC14.Mentor.ImaginaryFriend;
 using Content.Shared.Database;
 using Content.Shared.Ghost;
 using Robust.Server.Player;
@@ -15,15 +16,15 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.LinkAccount;
 
-public sealed class LinkAccountSystem : EntitySystem
+public sealed partial class LinkAccountSystem : EntitySystem
 {
-    [Dependency] private readonly IAdminLogManager _adminLog = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly IServerDbManager _db = default!;
-    [Dependency] private readonly LinkAccountManager _linkAccount = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private LinkAccountManager _linkAccount = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private TimeSpan _timeBetweenLobbyMessages;
     private TimeSpan _nextLobbyMessageTime;
@@ -97,7 +98,8 @@ public sealed class LinkAccountSystem : EntitySystem
         if (!TryComp(ent, out ActorComponent? actor) ||
             _linkAccount.GetConnectedPatron(actor.PlayerSession.UserId) is not { } patron ||
             patron.Tier is not { GhostColor: true } ||
-            patron.GhostColor is not { } color)
+            patron.GhostColor is not { } color ||
+            HasComp<ImaginaryFriendComponent>(ent))
         {
             RemCompDeferred<GhostColorComponent>(ent);
             return;

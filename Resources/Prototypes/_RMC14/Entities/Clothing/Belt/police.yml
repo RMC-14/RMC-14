@@ -23,6 +23,7 @@
       - Donut
       - RMCGrenadeFlashBang
       - Radio
+      - Recorder
       components:
       - Handcuff
       - Flash
@@ -32,6 +33,9 @@
       - MeleeWeapon
       - Gun
       - RMCLighter
+    blacklist:
+      tags:
+      - RMCWeaponShotgunM357 # Shotgun so small, it would of fit.
   - type: FixedItemSizeStorage
 
 - type: entity

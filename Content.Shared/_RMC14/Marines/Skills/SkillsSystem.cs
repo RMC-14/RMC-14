@@ -11,11 +11,13 @@ using Content.Shared.Examine;
 using Content.Shared.Flash;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Popups;
 using Content.Shared.Prototypes;
+using Content.Shared.Storage;
 using Content.Shared.Throwing;
 using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
@@ -27,17 +29,17 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Marines.Skills;
 
-public sealed class SkillsSystem : EntitySystem
+public sealed partial class SkillsSystem : EntitySystem
 {
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainerSystem = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly ItemToggleSystem _toggle = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly RMCReagentSystem _reagent = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private ItemToggleSystem _toggle = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private RMCReagentSystem _reagent = default!;
 
     private static readonly EntProtoId<SkillDefinitionComponent> MeleeSkill = "RMCSkillMeleeWeapons";
 
@@ -162,6 +164,10 @@ public sealed class SkillsSystem : EntitySystem
     private void OnRequiresSkillBeforeRangedInteract(Entity<RequiresSkillComponent> ent, ref BeforeRangedInteractEvent args)
     {
         if (args.Handled)
+            return;
+
+        // Allow interaction with storage containers regardless of skill
+        if (args.Target != null && (HasComp<StorageComponent>(args.Target.Value) || HasComp<ItemSlotsComponent>(args.Target.Value)))
             return;
 
         if (!HasAllSkills(args.User, ent.Comp.Skills))

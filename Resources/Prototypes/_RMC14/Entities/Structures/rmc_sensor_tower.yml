@@ -28,6 +28,13 @@
       map: [ "base" ]
     state: sensor_off
     offset: 0.5,2
+  - type: ApcPowerReceiver
+    powerLoad: 250
+    needsPower: false
+  - type: RMCPowerReceiver
+    idleLoad: 1000
+    activeLoad: 0
+    channel: Equipment
   - type: Clickable
   - type: InteractionOutline
   - type: Appearance
@@ -41,14 +48,18 @@
           Off: { state: sensor_off }
           On: { state: sensor_ }
   - type: SensorTower
-  - type: MarineMapTracked
-  - type: XenoMapTracked
   - type: TacticalMapTracked
+    factions: [UNMC, RMCXeno]
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Other/objects.rsi
       state: sensor_tower
   - type: RMCMesonsNonviewable
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-sensor-tower
+    whitelist:
+      components:
+      - Xeno
 
 - type: entity
   parent: RMCSensorTower

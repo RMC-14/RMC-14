@@ -15,15 +15,15 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.UniformAccessories;
 
-public abstract class SharedUniformAccessorySystem : EntitySystem
+public abstract partial class SharedUniformAccessorySystem : EntitySystem
 {
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedItemSystem _item = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedItemSystem _item = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private INetManager _net = default!;
 
     public override void Initialize()
     {
@@ -33,6 +33,8 @@ public abstract class SharedUniformAccessorySystem : EntitySystem
         SubscribeLocalEvent<UniformAccessoryHolderComponent, InteractUsingEvent>(OnHolderInteractUsing);
         SubscribeLocalEvent<UniformAccessoryHolderComponent, GotEquippedEvent>(OnHolderGotEquipped);
         SubscribeLocalEvent<UniformAccessoryHolderComponent, GetVerbsEvent<EquipmentVerb>>(OnHolderGetEquipmentVerbs);
+
+        SubscribeLocalEvent<UniformAccessoryHolderComponent, ExaminedEvent>(HolderRelayEvent);
 
         SubscribeLocalEvent<UniformAccessoryComponent, ExaminedEvent>(OnAccessoryExamined);
 
@@ -164,6 +166,19 @@ public abstract class SharedUniformAccessorySystem : EntitySystem
 
         var ownerName = Name(owner.Value);
         args.PushMarkup(Loc.GetString("rmc-uniform-accessory-owner", ("owner", ownerName)));
+    }
+
+    private void HolderRelayEvent<T>(Entity<UniformAccessoryHolderComponent> holder, ref T args) where T : notnull
+    {
+        if (!_container.TryGetContainer(holder, holder.Comp.ContainerId, out var container))
+            return;
+
+        var ev = new AccessoryRelayedEvent<T>(args, holder.Owner);
+
+        foreach (var accessory in container.ContainedEntities)
+        {
+            RaiseLocalEvent(accessory, ev);
+        }
     }
 
     public void TryInsertInhandAccessories(EntityUid target)

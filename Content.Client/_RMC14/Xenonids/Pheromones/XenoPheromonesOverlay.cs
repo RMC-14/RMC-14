@@ -15,12 +15,12 @@ using static Robust.Shared.Utility.SpriteSpecifier;
 
 namespace Content.Client._RMC14.Xenonids.Pheromones;
 
-public sealed class XenoPheromonesOverlay : Overlay
+public sealed partial class XenoPheromonesOverlay : Overlay
 {
-    [Dependency] private readonly IEntityManager _entity = default!;
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private static readonly ImmutableArray<XenoPheromones> AllPheromones =
         Enum.GetValues<XenoPheromones>().ToImmutableArray();
@@ -139,5 +139,7 @@ public sealed class XenoPheromonesOverlay : Overlay
 
         var position = new Vector2(xOffset, yOffset);
         handle.DrawTexture(texture, position);
+
+        handle.SetTransform(Matrix3x2.Identity);
     }
 }

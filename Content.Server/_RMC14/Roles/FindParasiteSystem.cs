@@ -8,18 +8,18 @@ using Content.Shared._RMC14.Xenonids.Projectile.Parasite;
 using Content.Shared.Coordinates;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Verbs;
-using Robust.Shared.Console;
-using Robust.Shared.Network;
+using Robust.Server.Containers;
 
 namespace Content.Server._RMC14.Roles;
 
 public sealed partial class FindParasiteSystem : EntitySystem
 {
-    [Dependency] private readonly EntityManager _entities = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly AreaSystem _areas = default!;
-    [Dependency] private readonly XenoEggRoleSystem _parasiteRole = default!;
-    [Dependency] private readonly MobStateSystem _mob = default!;
+    [Dependency] private EntityManager _entities = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private AreaSystem _areas = default!;
+    [Dependency] private XenoEggRoleSystem _parasiteRole = default!;
+    [Dependency] private MobStateSystem _mob = default!;
+    [Dependency] private ContainerSystem _container = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -50,7 +50,7 @@ public sealed partial class FindParasiteSystem : EntitySystem
         var eggs = EntityQueryEnumerator<XenoEggComponent>();
         var eggMorphers = EntityQueryEnumerator<EggMorpherComponent>();
         var parasiteThrowers = EntityQueryEnumerator<XenoParasiteThrowerComponent>();
-        var parasites = EntityQueryEnumerator<ParasiteAIComponent>();
+        var parasites = EntityQueryEnumerator<XenoParasiteComponent>();
 
         var spawners = new List<NetEntity>();
         while (eggs.MoveNext(out var eggEnt, out var egg))
@@ -99,7 +99,9 @@ public sealed partial class FindParasiteSystem : EntitySystem
 
         while (parasites.MoveNext(out var paraEnt, out var parasite))
         {
-            if (!_mob.IsAlive(paraEnt))
+            if (!_mob.IsAlive(paraEnt) ||
+                !(HasComp<ParasiteAIComponent>(paraEnt) || HasComp<ParasiteAIDelayAddComponent>(paraEnt))
+                || _container.IsEntityInContainer(paraEnt))
             {
                 continue;
             }

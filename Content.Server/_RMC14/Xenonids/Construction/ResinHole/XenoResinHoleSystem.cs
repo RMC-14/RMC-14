@@ -12,6 +12,7 @@ using Content.Shared._RMC14.Xenonids.Energy;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Weeds;
+using Content.Shared._RMC14.Vehicle;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Damage;
@@ -27,7 +28,9 @@ using Content.Shared.Popups;
 using Content.Shared.Standing;
 using Content.Shared.StepTrigger.Systems;
 using Content.Shared.Stunnable;
+using Content.Shared.Vehicle.Components;
 using Robust.Server.Audio;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
@@ -38,25 +41,27 @@ using static Content.Shared.Physics.CollisionGroup;
 
 namespace Content.Server._RMC14.Xenonids.Construction.ResinHole;
 
-public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
+public sealed partial class XenoResinHoleSystem : SharedXenoResinHoleSystem
 {
-    [Dependency] private readonly ISharedAdminLogManager _adminLogs = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly XenoEnergySystem _xenoEnergy = default!;
-    [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
-    [Dependency] private readonly SharedXenoWeedsSystem _xenoWeeds = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly SharedOnCollideSystem _onCollide = default!;
-    [Dependency] private readonly StandingStateSystem _standing = default!;
-    [Dependency] private readonly SharedXenoConstructionSystem _xenoConstruct = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly DestructibleSystem _destructible = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogs = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private XenoEnergySystem _xenoEnergy = default!;
+    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private SharedXenoWeedsSystem _xenoWeeds = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private SharedOnCollideSystem _onCollide = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private SharedXenoConstructionSystem _xenoConstruct = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private DestructibleSystem _destructible = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private VehicleWheelSystem _wheels = default!;
 
     private EntityQuery<PhysicsComponent> _physicsQuery;
 
@@ -140,7 +145,7 @@ public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
 
         var location = _transform.GetMoverCoordinates(xeno).SnapToGrid(EntityManager);
 
-        if (!_xenoPlasma.HasPlasmaPopup(xeno.Owner, args.PlasmaCost, false))
+        if (!_xenoPlasma.HasPlasmaPopup(xeno.Owner, args.PlasmaCost, false) || !CanPlaceResinHole(xeno, location))
         {
             return;
         }
@@ -160,8 +165,18 @@ public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
         if (!CanPlaceInHole(args.Used.Value, resinHole, args.User))
             return;
 
+        if (args.User == args.Used)
+        {
+            // Yes, parasites claim any resin traps as their own
+            _hive.SetSameHive(args.User, resinHole.Owner);
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-construction-resin-hole-enter-parasite", ("parasite", args.User)), resinHole);
+        }
+        else
+        {
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-construction-resin-hole-finished-parasite"), resinHole, args.User);
+        }
+
         SetTrapType(resinHole, XenoResinHoleComponent.ParasitePrototype);
-        _popup.PopupEntity(Loc.GetString("rmc-xeno-construction-resin-hole-finished-parasite"), resinHole, args.User);
         QueueDel(args.Used);
 
         _appearanceSystem.SetData(resinHole.Owner, XenoResinHoleVisuals.Contained, ContainedTrap.Parasite);
@@ -203,7 +218,7 @@ public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
                 if (!_xenoEnergy.HasEnergyPopup(args.User, ourAcid.Cost, false))
                     return;
             }
-            else 
+            else
             {
                 if (!_xenoPlasma.HasPlasmaPopup(args.User, ourAcid.Cost, false))
                     return;
@@ -321,7 +336,7 @@ public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
         var destroyed = false;
         if (_destructible.TryGetDestroyedAt(resinHole.Owner, out var totalHealth))
         {
-            destroyed = args.Damageable.TotalDamage + args.DamageDelta.GetTotal() > totalHealth;
+            destroyed = args.Damageable.TotalDamage + args.DamageDelta.GetTotal() >= totalHealth;
         }
         ActivateTrap(resinHole, destroyed);
     }
@@ -362,6 +377,12 @@ public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
             return;
         }
 
+        if (TryGetVehicleForTrap(args.Tripper, out _))
+        {
+            args.Continue = true;
+            return;
+        }
+
         if (_mobState.IsDead(args.Tripper) ||
             _standing.IsDown(args.Tripper) ||
             !_interaction.InRangeUnobstructed(args.Source, args.Tripper, 1.5f))
@@ -380,6 +401,13 @@ public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
     {
         if (_mobState.IsDead(args.Tripper))
             return;
+
+        if (resinHole.Comp.TrapPrototype is { } trap &&
+            IsAcidPrototype(trap, out var trapLevel) &&
+            TryGetVehicleForTrap(args.Tripper, out var vehicle))
+        {
+            _wheels.DamageWheels(vehicle, GetVehicleWheelDamageForTrapLevel(trapLevel));
+        }
 
         if (resinHole.Comp.TrapPrototype == XenoResinHoleComponent.ParasitePrototype)
         {
@@ -412,6 +440,13 @@ public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
             return false;
         }
 
+        if (HasComp<VehicleInteriorOccupantComponent>(user))
+        {
+            var msg = Loc.GetString("rmc-xeno-construction-failed-cant-build-resin-hole");
+            _popup.PopupEntity(msg, user, user, PopupType.SmallCaution);
+            return false;
+        }
+
         var neighborAnchoredEntities = _mapSystem.GetCellsInSquareArea(gridId, grid, coords, 1);
 
         foreach (var entity in neighborAnchoredEntities)
@@ -439,7 +474,7 @@ public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
 
     private void PlaceResinHole(Entity<XenoComponent> xeno, EntityCoordinates coords, EntProtoId resinHolePrototype)
     {
-        var resinHole = Spawn(resinHolePrototype, coords);
+        var resinHole = SpawnAttachedTo(resinHolePrototype, coords);
 
         _adminLogs.Add(LogType.RMCXenoConstruct, $"Xeno {ToPrettyString(xeno.Owner):xeno} placed a resin hole at {coords}");
 
@@ -490,13 +525,14 @@ public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
 
         var ev = new XenoResinHoleActivationEvent(msg);
 
+        SetTrapType(resinHole, null, !destroyed);
+
         // If the resin hole is destroyed, it's the XenoAnnounceStructureDestructionComponent job to announce
         // the entity's destruction
         if (!destroyed)
         {
             RaiseLocalEvent(ent, ev);
 
-            SetTrapType(resinHole, null);
             _appearanceSystem.SetData(resinHole.Owner, XenoResinHoleVisuals.Contained, ContainedTrap.Empty);
         }
 
@@ -629,6 +665,41 @@ public sealed class XenoResinHoleSystem : SharedXenoResinHoleSystem
         }
 
         return false;
+    }
+
+    private bool TryGetVehicleForTrap(EntityUid uid, out EntityUid vehicle)
+    {
+        vehicle = default;
+
+        if (HasComp<VehicleComponent>(uid))
+        {
+            vehicle = uid;
+            return true;
+        }
+
+        var current = uid;
+        while (_containers.TryGetContainingContainer(current, out var container))
+        {
+            current = container.Owner;
+            if (!HasComp<VehicleComponent>(current))
+                continue;
+
+            vehicle = current;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static float GetVehicleWheelDamageForTrapLevel(int trapLevel)
+    {
+        // TODO RMC14: tune these values against actual vehicle wheel balance.
+        return trapLevel switch
+        {
+            1 => 36.6f,
+            3 => 63.9f,
+            _ => 42.6f,
+        };
     }
 
     public override void Update(float frameTime)

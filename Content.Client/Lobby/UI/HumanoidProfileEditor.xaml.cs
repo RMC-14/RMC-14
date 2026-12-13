@@ -12,6 +12,7 @@ using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.LinkAccount;
+using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.NamedItems;
 using Content.Shared._RMC14.Prototypes;
@@ -66,6 +67,8 @@ namespace Content.Client.Lobby.UI
         private FlavorText.FlavorText? _flavorText;
         private TextEdit? _flavorTextEdit;
 
+        private bool _lowestRankSelectable; //RMC14
+
         // One at a time.
         private LoadoutWindow? _loadoutWindow;
 
@@ -101,6 +104,8 @@ namespace Content.Client.Lobby.UI
 
         private List<(string, RequirementsSelector)> _jobPriorities = new();
 
+        private List<(string JobId, OptionButton Button, List<ProtoId<RankPrototype>?> RankIds)> _rankPriorities = new();
+
         private readonly Dictionary<string, BoxContainer> _jobCategories;
 
         private Direction _previewRotation = Direction.North;
@@ -110,6 +115,9 @@ namespace Content.Client.Lobby.UI
         private bool _isDirty;
 
         private static readonly ProtoId<GuideEntryPrototype> DefaultSpeciesGuidebook = "Species";
+        // RMC14
+        private static readonly ProtoId<TraitCategoryPrototype> SpeechTraitsCategory = "SpeechTraits";
+        // RMC14
 
         public event Action<List<ProtoId<GuideEntryPrototype>>>? OnOpenGuidebook;
 
@@ -143,6 +151,7 @@ namespace Content.Client.Lobby.UI
 
             _maxNameLength = _cfgManager.GetCVar(CCVars.MaxNameLength);
             _allowFlavorText = _cfgManager.GetCVar(CCVars.FlavorText);
+            _lowestRankSelectable = _cfgManager.GetCVar(RMCCVars.RMCLoadoutLowestRankSelectable);
 
             ImportButton.OnPressed += args =>
             {
@@ -596,7 +605,7 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public void RefreshTraits()
         {
-            TraitsList.DisposeAllChildren();
+            TraitsList.RemoveAllChildren();
 
             var traits = _prototypeManager.EnumeratePrototypes<TraitPrototype>().OrderBy(t => Loc.GetString(t.Name)).ToList();
             TabContainer.SetTabTitle(3, Loc.GetString("humanoid-profile-editor-traits-tab"));
@@ -648,7 +657,9 @@ namespace Content.Client.Lobby.UI
                     });
                 }
 
-                List<TraitPreferenceSelector?> selectors = new();
+                // RMC14
+                var selectors = new List<(TraitPreferenceSelector Selector, bool IsLanguageTrait)>();
+                // RMC14
                 var selectionCount = 0;
 
                 foreach (var traitProto in categoryTraits)
@@ -674,7 +685,9 @@ namespace Content.Client.Lobby.UI
                         SetDirty();
                         RefreshTraits(); // If too many traits are selected, they will be reset to the real value.
                     };
-                    selectors.Add(selector);
+                    // RMC14
+                    selectors.Add((selector, trait.Language != null));
+                    // RMC14
                 }
 
                 // Selection counter
@@ -687,13 +700,52 @@ namespace Content.Client.Lobby.UI
                     });
                 }
 
-                foreach (var selector in selectors)
+                // RMC14
+                if (categoryId == SpeechTraitsCategory)
                 {
-                    if (selector == null)
-                        continue;
+                    var languageSelectors = selectors
+                        .Where(selector => selector.IsLanguageTrait)
+                        .Select(selector => selector.Selector)
+                        .ToList();
+                    var otherSelectors = selectors
+                        .Where(selector => !selector.IsLanguageTrait)
+                        .Select(selector => selector.Selector)
+                        .ToList();
 
-                    if (category is { MaxTraitPoints: >= 0 } &&
-                        selector.Cost + selectionCount > category.MaxTraitPoints)
+                    AddTraitSelectors(languageSelectors, selectionCount, category, "rmc-trait-group-languages");
+                    AddTraitSelectors(otherSelectors, selectionCount, category, "rmc-trait-group-other-speech");
+                }
+                else
+                {
+                    AddTraitSelectors(selectors.Select(selector => selector.Selector).ToList(), selectionCount, category);
+                }
+                // RMC14
+            }
+
+            // RMC14
+            void AddTraitSelectors(
+                List<TraitPreferenceSelector> selectorsToAdd,
+                int currentSelectionCount,
+                TraitCategoryPrototype? currentCategory,
+                string? groupLabel = null)
+            {
+                if (selectorsToAdd.Count == 0)
+                    return;
+
+                if (groupLabel != null)
+                {
+                    TraitsList.AddChild(new Label
+                    {
+                        Text = Loc.GetString(groupLabel),
+                        Margin = new Thickness(8, 6, 0, 0),
+                        FontColorOverride = Color.LightGray
+                    });
+                }
+
+                foreach (var selector in selectorsToAdd)
+                {
+                    if (currentCategory is { MaxTraitPoints: >= 0 } &&
+                        selector.Cost + currentSelectionCount > currentCategory.MaxTraitPoints)
                     {
                         selector.Checkbox.Label.FontColorOverride = Color.Red;
                     }
@@ -701,6 +753,7 @@ namespace Content.Client.Lobby.UI
                     TraitsList.AddChild(selector);
                 }
             }
+            // RMC14
         }
 
         /// <summary>
@@ -737,7 +790,7 @@ namespace Content.Client.Lobby.UI
 
         public void RefreshAntags()
         {
-            AntagList.DisposeAllChildren();
+            AntagList.RemoveAllChildren();
             var items = new[]
             {
                 ("humanoid-profile-editor-antag-preference-yes-button", 0),
@@ -872,6 +925,7 @@ namespace Content.Client.Lobby.UI
             UpdateSkinColor();
             UpdateSpawnPriorityControls();
             UpdateArmorPreferenceControls();
+            UpdatePlaytimeRankPreferenceControls();
             UpdateSquadPreferenceControls();
             UpdateAgeEdit();
             UpdateEyePickers();
@@ -940,9 +994,10 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public void RefreshJobs()
         {
-            JobList.DisposeAllChildren();
+            JobList.RemoveAllChildren();
             _jobCategories.Clear();
             _jobPriorities.Clear();
+            _rankPriorities.Clear();
             var firstCategory = true;
 
             // Get all displayed departments
@@ -1104,24 +1159,90 @@ namespace Content.Client.Lobby.UI
                             Profile?.Loadouts.TryGetValue(LoadoutSystem.GetJobPrototype(job.ID), out loadout);
                             loadout = loadout?.Clone();
 
+                            // RMC14
                             if (loadout == null)
                             {
                                 loadout = new RoleLoadout(roleLoadoutProto.ID);
                                 loadout.SetDefault(Profile, _playerManager.LocalSession, _prototypeManager);
                             }
+                            else
+                            {
+                                // Recalculate points from playtime and existing selections.
+                                if (Profile != null && _playerManager.LocalSession != null)
+                                {
+                                    loadout.EnsureValid(Profile, _playerManager.LocalSession, collection);
+                                }
+                                else
+                                {
+                                    _sawmill.Warning("Skipping RoleLoadout.EnsureValid because Profile or LocalSession is null");
+                                }
+                            }
 
                             OpenLoadout(job, loadout, roleLoadoutProto);
+                            // End RMC14
                         };
                     }
 
+                    // RMC14
+                    var rankOptions = new OptionButton()
+                    {
+                        Name = "RankOptionsButton",
+                        HorizontalAlignment = HAlignment.Right,
+                        VerticalAlignment = VAlignment.Center,
+                        Margin = new Thickness(3f, 3f, 0f, 0f)
+                    };
+
+                    // index 0 = Auto (null), subsequent entries map 1:1 to job.Ranks in definition order.
+                    var rankProtoIds = new List<ProtoId<RankPrototype>?> { null };
+
+                    // If the job has ranks we will add the options as buttons.
+                    if (job.Ranks != null && job.SetRankPreference)
+                    {
+                        rankOptions.AddItem("Auto");
+
+                        foreach (var rank in job.Ranks)
+                        {
+                            if (_prototypeManager.TryIndex(rank.Key, out var rankPrototype))
+                            {
+                                rankOptions.AddItem(rankPrototype.Name);
+                                rankProtoIds.Add(rank.Key);
+
+                                if (rank.Value != null && !_requirements.CheckRoleRequirements(rank.Value, Profile, out _))
+                                    rankOptions.SetItemDisabled(rankOptions.ItemCount - 1, true);
+                            }
+                        }
+
+                        if (!_lowestRankSelectable)
+                            rankOptions.SetItemDisabled(rankOptions.ItemCount - 1, true);
+
+                        // If the job only has 1 rank there is nothing to choose.
+                        if (rankProtoIds.Count <= 2)
+                            rankOptions.Disabled = true;
+
+                        rankOptions.OnItemSelected += args =>
+                        {
+                            rankOptions.SelectId(args.Id);
+                            SetRankPreference(job.ID, rankProtoIds[args.Id]);
+                        };
+                    }
+                    // Else if the job does not contain ranks we do not show it (Xenos as an example).
+                    else
+                    {
+                        rankOptions.Visible = false;
+                    }
+                    // RMC14
+
                     _jobPriorities.Add((job.ID, selector));
+                    _rankPriorities.Add((job.ID, rankOptions, rankProtoIds));
                     jobContainer.AddChild(selector);
                     jobContainer.AddChild(loadoutWindowBtn);
+                    jobContainer.AddChild(rankOptions);
                     category.AddChild(jobContainer);
                 }
             }
 
             UpdateJobPriorities();
+            UpdatePlaytimeRankPreferenceControls();
         }
 
         private void OpenLoadout(JobPrototype? jobProto, RoleLoadout roleLoadout, RoleLoadoutPrototype roleLoadoutProto)
@@ -1155,6 +1276,9 @@ namespace Content.Client.Lobby.UI
             _loadoutWindow.OnLoadoutPressed += (loadoutGroup, loadoutProto) =>
             {
                 roleLoadout.AddLoadout(loadoutGroup, loadoutProto, _prototypeManager);
+                //RMC14 - Re-validate and recalculate points after changing the selected loadouts
+                roleLoadout.EnsureValid(Profile, session, collection);
+                //end RMC14 
                 _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
                 Profile = Profile?.WithLoadout(roleLoadout);
                 ReloadPreview();
@@ -1163,6 +1287,9 @@ namespace Content.Client.Lobby.UI
             _loadoutWindow.OnLoadoutUnpressed += (loadoutGroup, loadoutProto) =>
             {
                 roleLoadout.RemoveLoadout(loadoutGroup, loadoutProto, _prototypeManager);
+                //RMC14 - Re-validate and recalculate points after changing the selected loadouts
+                roleLoadout.EnsureValid(Profile, session, collection);
+                //end RMC14 
                 _loadoutWindow.RefreshLoadouts(roleLoadout, session, collection);
                 Profile = Profile?.WithLoadout(roleLoadout);
                 ReloadPreview();
@@ -1359,6 +1486,12 @@ namespace Content.Client.Lobby.UI
         private void SetArmorPreference(ArmorPreference newArmorPreference)
         {
             Profile = Profile?.WithArmorPreference(newArmorPreference);
+            SetDirty();
+        }
+
+        private void SetRankPreference(string jobId, ProtoId<RankPrototype>? rankId)
+        {
+            Profile = Profile?.WithRankPreference(jobId, rankId);
             SetDirty();
         }
 
@@ -1586,6 +1719,36 @@ namespace Content.Client.Lobby.UI
             }
 
             ArmorPreferenceButton.SelectId((int) Profile.ArmorPreference);
+        }
+
+        private void UpdatePlaytimeRankPreferenceControls()
+        {
+            var preferenceAdjusted = false;
+            foreach (var (jobID, optionsButton, rankIds) in _rankPriorities)
+            {
+                if (!_prototypeManager.TryIndex(jobID, out JobPrototype? job) || job == null)
+                    continue;
+
+                if (job.Ranks == null || !job.SetRankPreference)
+                    continue;
+
+                ProtoId<RankPrototype>? preferredRank = null;
+                Profile?.RankPreferences.TryGetValue(jobID, out preferredRank);
+                var selectedIndex = rankIds.IndexOf(preferredRank);
+                if (selectedIndex < 0)
+                    selectedIndex = 0;
+
+                if (!_lowestRankSelectable && preferredRank is { } rank && rank == rankIds.Last())
+                {
+                    Profile = Profile?.WithRankPreference(jobID, null);
+                    preferenceAdjusted = true;
+                }
+
+                optionsButton.Select(selectedIndex);
+            }
+
+            if (preferenceAdjusted)
+                Save?.Invoke();
         }
 
         private void UpdateSquadPreferenceControls()

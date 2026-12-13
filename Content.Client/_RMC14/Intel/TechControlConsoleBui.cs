@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Intel.Tech;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using JetBrains.Annotations;
+using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.Utility;
@@ -12,9 +13,9 @@ using Robust.Shared.Timing;
 namespace Content.Client._RMC14.Intel;
 
 [UsedImplicitly]
-public sealed class TechControlConsoleBui : BoundUserInterface
+public sealed partial class TechControlConsoleBui : BoundUserInterface
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     private TechControlConsoleWindow? _window;
     private TechControlConsoleOptionWindow? _optionWindow;
@@ -40,7 +41,7 @@ public sealed class TechControlConsoleBui : BoundUserInterface
         if (!EntMan.TryGetComponent(Owner, out TechControlConsoleComponent? console))
             return;
 
-        _window.Options.DisposeAllChildren();
+        _window.Options.RemoveAllChildren();
         for (var i = console.Tree.Options.Count - 1; i >= 0; i--)
         {
             var header = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
@@ -62,21 +63,48 @@ public sealed class TechControlConsoleBui : BoundUserInterface
             _window.Options.AddChild(optionContainer);
 
             var options = console.Tree.Options[i];
+            var spriteSystem = _entities.System<SpriteSystem>();
+            var addedOption = false;
             for (var j = 0; j < options.Count; j++)
             {
                 var option = options[j];
+                if (option.Disabled)
+                    continue;
+
                 var optionControl = new Control();
-                var texture = option.Icon.DirFrame0().TextureFor(Direction.South);
+                var unlocked = option.Purchased;
+
+                // 1. background (unlocked green / locked red)
+                var background = unlocked ? console.BackgroundUnlockedRsi : console.BackgroundLockedRsi;
+                optionControl.AddChild(new TextureRect
+                {
+                    Texture = spriteSystem.RsiStateLike(background).Default,
+                    TextureScale = new Vector2(2, 2),
+                    MouseFilter = Control.MouseFilterMode.Ignore,
+                });
+
+                // 2. lines, tinted per option
+                optionControl.AddChild(new TextureRect
+                {
+                    Texture = spriteSystem.RsiStateLike(console.LinesRsi).Default,
+                    TextureScale = new Vector2(2, 2),
+                    Modulate = option.LinesColor ?? Color.White,
+                    MouseFilter = Control.MouseFilterMode.Ignore,
+                });
+
+                // 3. icon
+                var texture = spriteSystem.RsiStateLike(option.Icon).Default;
                 optionControl.AddChild(new TextureButton
                 {
                     TextureNormal = texture,
                     SetSize = new Vector2(64, 64),
                 });
 
-                var overlay = option.Purchased ? console.UnlockedRsi : console.LockedRsi;
+                // 4. marine / marine_locked frame, always on top (also the clickable button)
+                var overlay = unlocked ? console.UnlockedRsi : console.LockedRsi;
                 var optionButton = new TextureButton
                 {
-                    TextureNormal = overlay.DirFrame0().TextureFor(Direction.South),
+                    TextureNormal = spriteSystem.RsiStateLike(overlay).Default,
                     Scale = new Vector2(2, 2),
                 };
                 optionControl.AddChild(optionButton);
@@ -87,14 +115,22 @@ public sealed class TechControlConsoleBui : BoundUserInterface
                 {
                     OpenOptionWindow(option, tier, optionIndex, console.Tree.Points, console.Tree.Tier);
                 };
-                optionButton.ToolTip = option.Name;
+                optionButton.ToolTip = Localize(option.Name);
                 optionButton.TooltipDelay = 0.1f;
 
                 optionContainer.AddChild(new Control { HorizontalExpand = true });
                 optionContainer.AddChild(optionControl);
+                addedOption = true;
 
-                if (j == options.Count - 1)
-                    optionContainer.AddChild(new Control { HorizontalExpand = true });
+            }
+
+            if (addedOption)
+            {
+                optionContainer.AddChild(new Control { HorizontalExpand = true });
+            }
+            else
+            {
+                _window.Options.RemoveChild(optionContainer);
             }
         }
     }
@@ -110,13 +146,14 @@ public sealed class TechControlConsoleBui : BoundUserInterface
         _optionWindow = new TechControlConsoleOptionWindow();
         _optionWindow.OpenCentered();
         _optionWindow.OnClose += () => _optionWindow = null;
-        _optionWindow.Title = option.Name;
+        var name = Localize(option.Name);
+        _optionWindow.Title = name;
         _optionWindow.CurrentPointsLabel.Text = Loc.GetString("rmc-ui-tech-points-value", ("value", points.Double().ToString("F1")));
-        _optionWindow.NameLabel.Text = option.Name;
-        _optionWindow.DescriptionLabel.Text = option.Description;
+        _optionWindow.NameLabel.Text = name;
+        _optionWindow.DescriptionLabel.Text = Localize(option.Description);
         _optionWindow.CostLabel.Text = $"{option.CurrentCost}";
 
-        _optionWindow.Statistics.DisposeAllChildren();
+        _optionWindow.Statistics.RemoveAllChildren();
         var hasStats = false;
 
         if (option.Repurchasable)
@@ -141,8 +178,9 @@ public sealed class TechControlConsoleBui : BoundUserInterface
 
         var canPurchase = points >= option.CurrentCost &&
                           currentTier >= tier &&
+                          !option.Disabled &&
                           (!option.Purchased || option.Repurchasable) &&
-                          option.TimeLock  < _ticker.RoundDuration();
+                          option.TimeLock < _ticker.RoundDuration();
 
         _optionWindow.PurchaseButton.Text = Loc.GetString("rmc-ui-tech-purchase-button");
         _optionWindow.PurchaseButton.Disabled = !canPurchase;
@@ -152,5 +190,10 @@ public sealed class TechControlConsoleBui : BoundUserInterface
             SendPredictedMessage(new TechPurchaseOptionBuiMsg(tier, optionIndex));
             _optionWindow.Close();
         };
+    }
+
+    private static string Localize(string text)
+    {
+        return Loc.TryGetString(text, out var localized) ? localized : text;
     }
 }

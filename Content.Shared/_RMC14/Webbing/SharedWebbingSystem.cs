@@ -19,17 +19,17 @@ using static Content.Shared._RMC14.Webbing.WebbingTransferComponent;
 
 namespace Content.Shared._RMC14.Webbing;
 
-public abstract class SharedWebbingSystem : EntitySystem
+public abstract partial class SharedWebbingSystem : EntitySystem
 {
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedItemSystem _item = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly MobStateSystem _mob = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedStorageSystem _storage = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedItemSystem _item = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private MobStateSystem _mob = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private TagSystem _tag = default!;
     private ProtoId<TagPrototype> ArmorWebbingTag = "ArmorWebbing";
 
     public override void Initialize()
@@ -255,16 +255,21 @@ public abstract class SharedWebbingSystem : EntitySystem
         return true;
     }
 
-    private void Detach(Entity<WebbingClothingComponent> clothing, EntityUid user)
+    public bool TryDetachWebbing(Entity<WebbingClothingComponent?> clothing, out Entity<WebbingComponent> webbing)
     {
-        if (TerminatingOrDeleted(clothing) || !clothing.Comp.Running)
-            return;
+        webbing = default;
+        if (TerminatingOrDeleted(clothing) ||
+            !Resolve(clothing, ref clothing.Comp, false) ||
+            !clothing.Comp.Running)
+        {
+            return false;
+        }
 
-        if (!HasWebbing((clothing, clothing), out var webbing))
-            return;
+        if (!HasWebbing((clothing.Owner, clothing.Comp), out webbing))
+            return false;
 
-        _container.TryRemoveFromContainer(webbing.Owner);
-        _hands.TryPickupAnyHand(user, webbing);
+        if (!_container.TryRemoveFromContainer(webbing.Owner))
+            return false;
 
         EntityManager.AddComponents(webbing, webbing.Comp.Components);
 
@@ -278,6 +283,16 @@ public abstract class SharedWebbingSystem : EntitySystem
             clothing.Comp.UnequippedSize = null;
             _item.SetSize(clothing, size);
         }
+
+        return true;
+    }
+
+    private void Detach(Entity<WebbingClothingComponent> clothing, EntityUid user)
+    {
+        if (!TryDetachWebbing((clothing.Owner, clothing.Comp), out var webbing))
+            return;
+
+        _hands.TryPickupAnyHand(user, webbing);
     }
 
     public override void Update(float frameTime)

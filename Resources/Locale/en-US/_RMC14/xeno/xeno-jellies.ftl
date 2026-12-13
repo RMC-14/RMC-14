@@ -24,7 +24,7 @@ rmc-jelly-error-limit-reached = You can't give out any more jellies ({ $given }/
 
 # Hive Management UI
 rmc-hivemanagement-deevolve = De-evolve (500)
-rmc-hivemanagement-reward = Reward Jelly (500)
+rmc-hivemanagement-reward = Reward Jelly
 
 rmc-hivemanagement-exchange-larva = Exchange larva for evolution
 rmc-hivemanagement-exchange-larva-not-enough = We need at least 1 burrowed larva to sacrifice one for evolution points.
@@ -48,4 +48,5 @@ rmc-hivemanagement-must-overwatch = You must overwatch the xeno you want to de-e
 rmc-hivemanagement-cant-be-devolved = { $name } can't be devolved!
 rmc-hivemanagement-cant-deevolve-larva = You cannot deevolve xenonids to larva.
 rmc-hivemanagement-cant-deevolve-other-hive = You cannot deevolve a member of another hive!
+rmc-hivemanagement-manage-teams = Manage Hive Teams
 

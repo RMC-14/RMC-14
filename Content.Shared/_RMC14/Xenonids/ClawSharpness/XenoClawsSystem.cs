@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Xenonids.Charge;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Doors.Components;
@@ -6,9 +7,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Xenonids.ClawSharpness;
 
-public sealed class XenoClawsSystem : EntitySystem
+public sealed partial class XenoClawsSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _protoManager = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
 
     private EntityQuery<MeleeWeaponComponent> _meleeWeaponQuery;
     private EntityQuery<XenoClawsComponent> _xenoClawsQuery;
@@ -49,6 +50,10 @@ public sealed class XenoClawsSystem : EntitySystem
     {
         var xeno = args.Tool;
         var receiver = ent.Comp;
+
+        if (args.ShouldIgnoreClawLogic)
+            return;
+
         if (!_meleeWeaponQuery.HasComp(xeno) || !_xenoClawsQuery.TryComp(xeno, out var claws))
             return;
 
@@ -82,6 +87,9 @@ public sealed class XenoClawsSystem : EntitySystem
     {
         var xeno = args.Tool;
         var receiver = ent.Comp;
+
+        if (args.ShouldIgnoreClawLogic)
+            return;
 
         if (!_meleeWeaponQuery.HasComp(xeno))
             return;

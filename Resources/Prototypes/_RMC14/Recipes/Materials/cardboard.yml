@@ -144,7 +144,7 @@
   - RMCBoxMagazineRifleM4SPRExtEmptyBuild
   - RMCDividerConstruction
   - RMCBoxBullets458EmptyBuild
-  - RMCBoxMagazineRifleM16EmptyBuild
+  - RMCBoxMagazineRifleCR16EmptyBuild
   - RMCBoxMagazineRifleSSG45EmptyBuild
   - RMCBoxMagazineRifleSSG45APEmptyBuild
 
@@ -192,9 +192,9 @@
 
 - type: rmcConstruction
   parent: RMCCardboardBuildBase
-  id: RMCBoxMagazineRifleM16EmptyBuild
-  name: M16 magazine box
-  prototype: RMCBoxMagazineRifleM16Empty
+  id: RMCBoxMagazineRifleCR16EmptyBuild
+  name: CR16 magazine box
+  prototype: RMCBoxMagazineRifleCR16Empty
 
 - type: rmcConstruction
   parent: RMCCardboardBuildBase
@@ -262,6 +262,7 @@
   - RMCDividerConstruction
   - RMCBoxMagazineRevolverM44EmptyBuild
   - RMCBoxMagazineRevolverM44MarksmanEmptyBuild
+  - RMCBoxMagazineRevolverM44HeavyEmptyBuild
   - RMCDividerConstruction
   - RMCBoxMagazinePistolM13EmptyBuild
   - RMCBoxMagazinePistolM13ExtEmptyBuild
@@ -318,6 +319,12 @@
   id: RMCBoxMagazineRevolverM44MarksmanEmptyBuild
   name: M44 speedloader box (Marksman)
   prototype: RMCBoxMagazineRevolverM44MarksmanEmpty
+
+- type: rmcConstruction
+  parent: RMCCardboardBuildBase
+  id: RMCBoxMagazineRevolverM44HeavyEmptyBuild
+  name: M44 speedloader box (Heavy)
+  prototype: RMCBoxMagazineRevolverM44HeavyEmpty
 
 - type: rmcConstruction
   parent: RMCCardboardBuildBase

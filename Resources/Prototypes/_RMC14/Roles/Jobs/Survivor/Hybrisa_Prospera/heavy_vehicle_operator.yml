@@ -2,7 +2,6 @@
   parent: CMSurvivorEngineer
   id: RMCSurvivorHybrisaHeavyVehicleOperator
   name: rmc-job-name-survivor-heavy-vehicle-operator
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorHybrisaHeavyVehicleOperator
   spawnMenuRoleName: Heavy Vehicle Operator (Hybrisa Survivor)
   special:
@@ -23,9 +22,11 @@
 
 - type: startingGear
   parent: RMCGearSurvivorBaseNoBackpack
-  id: RMCGearSurvivorHybrisaHeavyVehicleOperator # TODO wheels inhand
+  id: RMCGearSurvivorHybrisaHeavyVehicleOperator
   equipment:
     pocket2: RMCPouchToolsFill
+  inhand:
+  - RMCVanWheel
 
 - type: entity
   parent: RMCSurvivorPresetEngineer

@@ -2,7 +2,6 @@
   parent: CMSurvivorTrucker
   id: CMSurvivorTrijentTrucker
   name: cm-job-name-survivor-trijent-trucker
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorTrijentTrucker
   spawnMenuRoleName: Trijent Heavy Vehicle Operator (Trijent Survivor)
   special:
@@ -28,7 +27,6 @@
     head: RMCHeadCapTruckerBlue
     jumpsuit: RMCJumpsuitLiaisonGreenWorkwear
     outerClothing: RMCCoatBomberGrey
-    # hand: Vehicle Wheels
 
 - type: entity
   parent: CMSpawnPointJobBase

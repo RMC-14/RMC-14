@@ -1,5 +1,6 @@
 using Content.Shared.Roles;
 using Content.Shared.Whitelist;
+using Content.Shared._RMC14.Language.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -43,13 +44,16 @@ public sealed partial class SkillPamphletComponent : Component
     [DataField, AutoNetworkedField]
     public List<JobWhitelist> JobWhitelists = new();
 
-    [DataRecord]
-    [Serializable, NetSerializable]
-    public readonly record struct PamphletWhitelist(string Popup, EntityWhitelist Restrictions);
+    [DataField, AutoNetworkedField]
+    public ProtoId<LanguagePrototype>? Language;
 
     [DataRecord]
     [Serializable, NetSerializable]
-    public readonly record struct JobWhitelist(LocId Popup, ProtoId<JobPrototype> JobProto);
+    public readonly partial record struct PamphletWhitelist(string Popup, EntityWhitelist Restrictions);
+
+    [DataRecord]
+    [Serializable, NetSerializable]
+    public readonly partial record struct JobWhitelist(LocId Popup, ProtoId<JobPrototype> JobProto);
 
     public bool GaveSkill;
 

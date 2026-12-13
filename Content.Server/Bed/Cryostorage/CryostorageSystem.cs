@@ -10,7 +10,7 @@ using Content.Server.Station.Components;
 using Content.Server.Station.Systems;
 using Content.Server.StationRecords;
 using Content.Server.StationRecords.Systems;
-using Content.Shared._RMC14.Cryostorage;
+using Content.Shared._RMC14.Cryostorage; // RMC14 cryo recovery console hooks.
 using Content.Shared.Access.Systems;
 using Content.Shared.Bed.Cryostorage;
 using Content.Shared.Chat;
@@ -33,25 +33,25 @@ using Robust.Shared.Player;
 namespace Content.Server.Bed.Cryostorage;
 
 /// <inheritdoc/>
-public sealed class CryostorageSystem : SharedCryostorageSystem
+public sealed partial class CryostorageSystem : SharedCryostorageSystem
 {
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly AccessReaderSystem _accessReader = default!;
-    [Dependency] private readonly ChatSystem _chatSystem = default!;
-    [Dependency] private readonly ClimbSystem _climb = default!;
-    [Dependency] private readonly ContainerSystem _container = default!;
-    [Dependency] private readonly GhostSystem _ghostSystem = default!;
-    [Dependency] private readonly HandsSystem _hands = default!;
-    [Dependency] private readonly ServerInventorySystem _inventory = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly StationJobsSystem _stationJobs = default!;
-    [Dependency] private readonly StationRecordsSystem _stationRecords = default!;
-    [Dependency] private readonly TransformSystem _transform = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly MarinePresenceAnnounceSystem _marinePresenceAnnounce = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private AccessReaderSystem _accessReader = default!;
+    [Dependency] private ChatSystem _chatSystem = default!;
+    [Dependency] private ClimbSystem _climb = default!;
+    [Dependency] private ContainerSystem _container = default!;
+    [Dependency] private GhostSystem _ghostSystem = default!;
+    [Dependency] private HandsSystem _hands = default!;
+    [Dependency] private ServerInventorySystem _inventory = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private StationJobsSystem _stationJobs = default!;
+    [Dependency] private StationRecordsSystem _stationRecords = default!;
+    [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private MarinePresenceAnnounceSystem _marinePresenceAnnounce = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -77,6 +77,17 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
     private void OnBeforeUIOpened(Entity<CryostorageComponent> ent, ref BeforeActivatableUIOpenEvent args)
     {
         UpdateCryostorageUIState(ent);
+    }
+
+    /// <summary>
+    /// RMC14: lets sidecar recovery systems refresh vanilla cryostorage windows after moving or hiding items.
+    /// </summary>
+    public void RefreshCryostorageUI(EntityUid uid, CryostorageComponent? component = null)
+    {
+        if (!Resolve(uid, ref component, false))
+            return;
+
+        UpdateCryostorageUIState((uid, component));
     }
 
     private void OnRemoveItemBuiMessage(Entity<CryostorageComponent> ent, ref CryostorageRemoveItemBuiMessage args)
@@ -110,6 +121,13 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
 
         if (entity == null)
             return;
+
+        // RMC14: stock cryo gear stays on the body, but is unavailable through both chamber and recovery UIs.
+        if (HasComp<RMCCryoUnavailableOnStoreComponent>(entity.Value))
+        {
+            UpdateCryostorageUIState(ent);
+            return;
+        }
 
         AdminLog.Add(LogType.Action, LogImpact.High,
             $"{ToPrettyString(attachedEntity):player} removed item {ToPrettyString(entity)} from cryostorage-contained player " +
@@ -223,6 +241,7 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
         UpdateCryostorageUIState((cryostorageEnt.Value, cryostorageComponent));
         AdminLog.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(ent):player} was entered into cryostorage inside of {ToPrettyString(cryostorageEnt.Value)}");
 
+        // RMC14: notify recovery consoles without changing vanilla storage ownership.
         var ev = new EnteredCryostorageEvent();
         RaiseLocalEvent(ent, ref ev);
         if (!TryComp<StationRecordsComponent>(station, out var stationRecords))
@@ -281,6 +300,7 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
         AdminLog.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(entity):player} re-entered the game from cryostorage {ToPrettyString(cryostorage)}");
         UpdateCryostorageUIState((cryostorage, cryostorageComponent));
 
+        // RMC14: recovery consoles must stop listing bodies that re-entered the round.
         var ev = new LeftCryostorageEvent();
         RaiseLocalEvent(entity, ref ev);
     }
@@ -324,12 +344,20 @@ public sealed class CryostorageSystem : SharedCryostorageSystem
         var enumerator = _inventory.GetSlotEnumerator(uid);
         while (enumerator.NextItem(out var item, out var slotDef))
         {
+            // RMC14: keep unavailable stock gear out of the upstream chamber UI as well.
+            if (HasComp<RMCCryoUnavailableOnStoreComponent>(item))
+                continue;
+
             data.ItemSlots.Add(slotDef.Name, Name(item));
         }
 
         foreach (var hand in _hands.EnumerateHands(uid))
         {
             if (!_hands.TryGetHeldItem(uid, hand, out var heldEntity))
+                continue;
+
+            // RMC14: keep unavailable stock gear out of the upstream chamber UI as well.
+            if (HasComp<RMCCryoUnavailableOnStoreComponent>(heldEntity.Value))
                 continue;
 
             data.HeldItems.Add(hand, Name(heldEntity.Value));

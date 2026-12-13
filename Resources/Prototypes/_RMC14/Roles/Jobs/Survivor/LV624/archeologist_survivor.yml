@@ -2,21 +2,13 @@
   parent: CMSurvivorScientist
   id: CMSurvivorLV624Archeologist
   name: rmc-job-name-survivor-lv624-archeologist
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorLV624Archeologist
   spawnMenuRoleName: Archeologist (LV624 Survivor)
   special:
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillConstruction: 1
-        RMCSkillEndurance: 2
-        RMCSkillFireman: 1
-        RMCSkillFirearms: 1
-        RMCSkillMedical: 3
-        RMCSkillSurgery: 2
-        RMCSkillResearch: 1
+      preset: RMCSkillPresetSurvivorResearcher
     - type: RMCSurvivor
     - type: MotionDetectorTracked
     - type: NpcFactionMember
@@ -57,4 +49,5 @@
 - type: entity
   parent: RMCSurvivorPresetScientist
   id: RMCGearSurvivorPresetLV624Archeologist
+  categories: [ HideSpawnMenu ]
   name: lv624 archeologist colonist preset # TODO RMC14 random research notes

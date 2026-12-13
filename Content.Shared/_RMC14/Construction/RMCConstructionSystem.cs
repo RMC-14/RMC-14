@@ -1,5 +1,6 @@
 ﻿using Content.Shared._RMC14.Construction.Prototypes;
 using Content.Shared._RMC14.Dropship;
+using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Emplacements;
 using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Ladder;
@@ -26,23 +27,24 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Construction;
 
-public sealed class RMCConstructionSystem : EntitySystem
+public sealed partial class RMCConstructionSystem : EntitySystem
 {
-    [Dependency] private readonly IComponentFactory _componentFactory = default!;
-    [Dependency] private readonly FixtureSystem _fixture = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedStackSystem _stack = default!;
-    [Dependency] private readonly SharedWeaponMountSystem _weaponMount = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
+    [Dependency] private IComponentFactory _componentFactory = default!;
+    [Dependency] private FixtureSystem _fixture = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private VehicleSystem _vehicle = default!;
+    [Dependency] private SharedWeaponMountSystem _weaponMount = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
 
     private static readonly EntProtoId Blocker = "RMCDropshipDoorBlocker";
 
@@ -84,15 +86,20 @@ public sealed class RMCConstructionSystem : EntitySystem
         var query = EntityQueryEnumerator<RMCReplaceOnHijackLandComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
+            if (!TryComp(uid, out TransformComponent? xform) || xform.MapUid != ev.Map)
+                continue;
+
             if (comp.Id is not { } id)
             {
                 Del(uid);
                 continue;
             }
 
-            var coordinates = _transform.GetMoverCoordinates(uid);
+            var coordinates = _transform.GetMoverCoordinates(uid, xform);
+            var rotation = xform.LocalRotation;
             Del(uid);
-            Spawn(id, coordinates);
+            var spawned = SpawnAttachedTo(id, coordinates);
+            _transform.SetLocalRotation(spawned, rotation);
         }
     }
 
@@ -113,6 +120,9 @@ public sealed class RMCConstructionSystem : EntitySystem
     public bool Build(Entity<RMCConstructionItemComponent> ent, EntityUid user, ProtoId<RMCConstructionPrototype> protoID, int amount)
     {
         if (_net.IsClient)
+            return false;
+
+        if (amount <= 0)
             return false;
 
         if (!_prototype.TryIndex<RMCConstructionPrototype>(protoID, out var proto))
@@ -176,7 +186,8 @@ public sealed class RMCConstructionSystem : EntitySystem
             BreakOnDamage = false,
             MovementThreshold = 0.5f,
             DuplicateCondition = DuplicateConditions.SameEvent,
-            CancelDuplicate = true
+            CancelDuplicate = true,
+            RootEntity = true,
         };
 
         _doAfter.TryStartDoAfter(doAfter);
@@ -305,7 +316,7 @@ public sealed class RMCConstructionSystem : EntitySystem
     public List<int> CalculateSpawns(string entityPrototype, int amount)
     {
         var proto = _prototype.Index<EntityPrototype>(entityPrototype);
-        proto.TryGetComponent<StackComponent>(out var stack, EntityManager.ComponentFactory);
+        proto.TryComp<StackComponent>(out var stack, EntityManager.ComponentFactory);
         var maxCountPerStack = _stack.GetMaxCount(stack);
         var amounts = new List<int>();
         while (amount > 0)
@@ -402,7 +413,16 @@ public sealed class RMCConstructionSystem : EntitySystem
 
     public bool CanConstruct(EntityUid? user)
     {
-        return !HasComp<DisableConstructionComponent>(user);
+        if (HasComp<DisableConstructionComponent>(user))
+            return false;
+
+        if (user is { } uid && HasComp<VehicleInteriorOccupantComponent>(uid))
+        {
+            _popup.PopupClient(Loc.GetString("rmc-construction-vehicle"), uid, uid);
+            return false;
+        }
+
+        return true;
     }
 
     public bool CanBuildAt(EntityCoordinates coordinates, EntProtoId prototype, out string? popup, bool anchoring = false, Direction direction = Direction.Invalid, CollisionGroup? collision = null, EntityUid? user = null)
@@ -421,7 +441,7 @@ public sealed class RMCConstructionSystem : EntitySystem
         if (!TryComp(gridId, out MapGridComponent? grid))
             return true;
 
-        if (proto.TryGetComponent(out BarricadeComponent? barricade, _componentFactory))
+        if (proto.TryComp(out BarricadeComponent? barricade, _componentFactory))
         {
             return !_weaponMount.HasWeaponMountNearbyPopup((gridId, grid), coordinates, proto, user: user);
         }
@@ -432,6 +452,13 @@ public sealed class RMCConstructionSystem : EntitySystem
     public bool CanBuildAt(EntityCoordinates coordinates, string? prototypeName, out string? popup, bool anchoring = false, Direction direction = Direction.Invalid, CollisionGroup? collision = null)
     {
         popup = default;
+
+        if (_vehicle.TryGetVehicleFromInterior(coordinates.EntityId, out _))
+        {
+            popup = Loc.GetString("construction-system-inside-container");
+            return false;
+        }
+
         if (_transform.GetGrid(coordinates) is not { } gridId)
             return true;
 

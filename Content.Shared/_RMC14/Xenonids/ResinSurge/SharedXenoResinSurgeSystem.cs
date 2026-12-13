@@ -12,32 +12,33 @@ using Content.Shared.Coordinates.Helpers;
 using Content.Shared.DoAfter;
 using Content.Shared.Doors.Components;
 using Content.Shared.Examine;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Maps;
 using Content.Shared.Popups;
 using Content.Shared.Spawning;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Xenonids.ResinSurge;
 
-public sealed class SharedXenoResinSurgeSystem : EntitySystem
+public sealed partial class SharedXenoResinSurgeSystem : EntitySystem
 {
-    [Dependency] private readonly IMapManager _map = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedXenoConstructReinforceSystem _xenoReinforce = default!;
-    [Dependency] private readonly SharedXenoFruitSystem _xenoFruit = default!;
-    [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
-    [Dependency] private readonly SharedMapSystem _sharedMap = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly SharedXenoWeedsSystem _weeds = default!;
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedXenoConstructReinforceSystem _xenoReinforce = default!;
+    [Dependency] private SharedXenoFruitSystem _xenoFruit = default!;
+    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private SharedMapSystem _sharedMap = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private SharedXenoWeedsSystem _weeds = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
 
     public override void Initialize()
     {
@@ -99,7 +100,7 @@ public sealed class SharedXenoResinSurgeSystem : EntitySystem
         if (args.Handled)
             return;
 
-        var target = args.Target.SnapToGrid(EntityManager, _map);
+        var target = args.Target.SnapToGrid(EntityManager);
 
         // Check if target on grid
         if (_transform.GetGrid(target) is not { } gridId ||
@@ -135,9 +136,19 @@ public sealed class SharedXenoResinSurgeSystem : EntitySystem
                 }
 
                 // If no, buff structure
-                var popupSelf = Loc.GetString("rmc-xeno-resin-surge-shield-self", ("target", entity));
-                var popupOthers = Loc.GetString("rmc-xeno-resin-surge-shield-others", ("xeno", xeno), ("target", entity));
-                _popup.PopupPredicted(popupSelf, popupOthers, xeno, xeno);
+                var selfMessage = Loc.GetString("rmc-xeno-resin-surge-shield-self", ("target", entity));
+                _popup.PopupClient(selfMessage, xeno, xeno);
+
+                var others = Filter.PvsExcept(xeno).Recipients;
+                foreach (var other in others)
+                {
+                    if (other.AttachedEntity is not { } otherEnt)
+                    continue;
+
+                    var xenoName = ("xeno", Identity.Name(xeno, EntityManager, otherEnt));
+                    var otherMessage = Loc.GetString("rmc-xeno-resin-surge-shield-others", xenoName, ("target", entity));
+                    _popup.PopupEntity(otherMessage, xeno, otherEnt);
+                }
 
                 _xenoReinforce.Reinforce(entity, xeno.Comp.ReinforceAmount, xeno.Comp.ReinforceDuration);
 
@@ -185,9 +196,19 @@ public sealed class SharedXenoResinSurgeSystem : EntitySystem
 
                 if (weeds != null && _hive.FromSameHive(xeno.Owner, weedEnt))
                 {
-                    var popupSelf = Loc.GetString("rmc-xeno-resin-surge-wall-self");
-                    var popupOthers = Loc.GetString("rmc-xeno-resin-surge-wall-others", ("xeno", xeno));
-                    _popup.PopupPredicted(popupSelf, popupOthers, xeno, xeno);
+                    var selfMessage = Loc.GetString("rmc-xeno-resin-surge-wall-self");
+                    _popup.PopupClient(selfMessage, xeno, xeno);
+
+                    var others = Filter.PvsExcept(xeno).Recipients;
+                    foreach (var other in others)
+                    {
+                        if (other.AttachedEntity is not { } otherEnt)
+                        continue;
+
+                        var xenoName = ("xeno", Identity.Name(xeno, EntityManager, otherEnt));
+                        var otherMessage = Loc.GetString("rmc-xeno-resin-surge-wall-others", xenoName);
+                        _popup.PopupEntity(otherMessage, xeno, otherEnt);
+                    }
 
                     SurgeUnstableWall(xeno, target);
                     return;
@@ -216,9 +237,19 @@ public sealed class SharedXenoResinSurgeSystem : EntitySystem
             !TryComp(gridId, out MapGridComponent? grid))
             return;
 
-        var popupSelf = Loc.GetString("rmc-xeno-resin-surge-sticky-self");
-        var popupOthers = Loc.GetString("rmc-xeno-resin-surge-sticky-others", ("xeno", xeno));
-        _popup.PopupPredicted(popupSelf, popupOthers, xeno, xeno);
+        var selfMessage = Loc.GetString("rmc-xeno-resin-surge-sticky-self");
+        _popup.PopupClient(selfMessage, xeno, xeno);
+
+        var others = Filter.PvsExcept(xeno).Recipients;
+        foreach (var other in others)
+        {
+            if (other.AttachedEntity is not { } otherEnt)
+            continue;
+
+            var xenoName = ("xeno", Identity.Name(xeno, EntityManager, otherEnt));
+            var otherMessage = Loc.GetString("rmc-xeno-resin-surge-sticky-others", xenoName);
+            _popup.PopupEntity(otherMessage, xeno, otherEnt);
+        }
 
         if (_net.IsServer)
         {

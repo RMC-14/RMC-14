@@ -10,12 +10,12 @@ using Robust.Shared.Random;
 
 namespace Content.Server._RMC14.Evacuation;
 
-public sealed class EvacuationSystem : SharedEvacuationSystem
+public sealed partial class EvacuationSystem : SharedEvacuationSystem
 {
-    [Dependency] private readonly SharedCrashLandSystem _crashLand = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly ShuttleSystem _shuttle = default!;
+    [Dependency] private SharedCrashLandSystem _crashLand = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ShuttleSystem _shuttle = default!;
 
     private EntityQuery<EvacuationDoorComponent> _evacuationDoorQuery;
 
@@ -43,6 +43,7 @@ public sealed class EvacuationSystem : SharedEvacuationSystem
             {
                 door.Locked = true;
                 Dirty(child, door);
+                TryDisableEvacuationOpen(child);
 
                 _doors.Clear();
                 _entityLookup.GetEntitiesInRange(child.ToCoordinates(), 2.5f, _doors);
@@ -50,6 +51,7 @@ public sealed class EvacuationSystem : SharedEvacuationSystem
                 {
                     nearbyDoor.Comp.Locked = true;
                     Dirty(nearbyDoor);
+                    TryDisableEvacuationOpen(nearbyDoor);
                 }
             }
         }
@@ -58,7 +60,7 @@ public sealed class EvacuationSystem : SharedEvacuationSystem
         if (GetEvacuationProgress() < 100 &&
             crashLandChance > 0 &&
             _random.Prob(crashLandChance) &&
-            _crashLand.TryGetCrashLandLocation(out var location))
+            _crashLand.TryGetCrashLandLocation(true, out var location))
         {
             children = gridTransform.ChildEnumerator;
             while (children.MoveNext(out var child))

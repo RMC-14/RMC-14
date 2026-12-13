@@ -3,7 +3,6 @@
   parent: CMSurvivor
   id: CMSurvivorGangLeader
   name: cm-job-name-survivor-gang-leader
-  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivor
   startingGear: RMCGearSurvivorGangLeader
   spawnMenuRoleName: Gang Leader (Survivor)
@@ -11,13 +10,7 @@
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillConstruction: 1
-        RMCSkillEndurance: 2
-        RMCSkillFireman: 1
-        RMCSkillCqc: 2
-        RMCSkillFirearms: 1
-        RMCSkillLeadership: 1
+      preset: RMCSkillPresetSurvivorGangLeader
     - type: EquipSurvivorPreset
       preset: RMCGearSurvivorPresetGangLeader
     - type: MarineOrders

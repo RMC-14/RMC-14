@@ -2,18 +2,13 @@
   parent: CMSurvivor
   id: RMCSurvivorHybrisaOfficeWorker
   name: rmc-job-name-survivor-hybrisa-office-worker
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorHybrisaOfficeWorker
   spawnMenuRoleName: Civilian - Office Worker (Hybrisa Survivor)
   special:
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillConstruction: 1
-        RMCSkillEndurance: 2
-        RMCSkillFireman: 1
-        RMCSkillFirearms: 1
+      preset: RMCSkillPresetSurvivor
     - type: EquipSurvivorPreset
       preset: RMCGearSurvivorPresetHybrisaOfficeWorker
     - type: RMCSurvivor

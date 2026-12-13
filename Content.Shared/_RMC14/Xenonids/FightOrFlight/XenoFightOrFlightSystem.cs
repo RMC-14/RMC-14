@@ -5,22 +5,24 @@ using Content.Shared.Coordinates;
 using Content.Shared.Jittering;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffect;
+using Content.Shared.StatusEffectNew;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 
 namespace Content.Shared._RMC14.Xenonids.FightOrFlight;
 
-public sealed class XenoFightOrFlightSystem : EntitySystem
+public sealed partial class XenoFightOrFlightSystem : EntitySystem
 {
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly XenoEnergySystem _energy = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly StatusEffectsSystem _status = default!;
-    [Dependency] private readonly SharedJitteringSystem _jitter = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private XenoEnergySystem _energy = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private SharedStatusEffectsSystem _statusEffect = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     private readonly HashSet<Entity<XenoComponent>> _xenos = new();
     public override void Initialize()
@@ -59,6 +61,11 @@ public sealed class XenoFightOrFlightSystem : EntitySystem
             foreach (var status in xeno.Comp.AilmentsRemove)
             {
                 _status.TryRemoveStatusEffect(otherXeno, status);
+            }
+
+            foreach (var status in xeno.Comp.AilmentsRemoveNew)
+            {
+                _statusEffect.TryRemoveStatusEffect(otherXeno, status);
             }
 
             EntityManager.RemoveComponents(otherXeno, xeno.Comp.ComponentsRemove);

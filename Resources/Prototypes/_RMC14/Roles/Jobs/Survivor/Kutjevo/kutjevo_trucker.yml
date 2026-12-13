@@ -2,20 +2,13 @@
   parent: CMSurvivorTrucker
   id: RMCSurvivorKutjevoTrucker
   name: rmc-job-name-survivor-kutjevo-trucker
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorKutjevoTrucker
   spawnMenuRoleName: Kutjevo Heavy Vehicle Operator (Kutjevo Survivor)
   special:
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillFireman: 1
-        RMCSkillEngineer: 1
-        RMCSkillConstruction: 2
-        RMCSkillVehicles: 3
-        RMCSkillEndurance: 2
-        RMCSkillFirearms: 1
+      preset: RMCSkillPresetSurvivorTrucker
     - type: RMCSurvivor
     - type: MotionDetectorTracked
     - type: NpcFactionMember

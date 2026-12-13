@@ -7,8 +7,11 @@
     sprite: Mobs/Species/Human/organs.rsi
   - type: Organ
   - type: Food
-  - type: Extractable
-    grindableSolutionName: organ
+    delay: 10
+    forceFeedDelay: 15
+    eatMessage: organ-nom-self
+  #- type: Extractable # RMC14 disable, organs should not be grindable
+  #  grindableSolutionName: organ
   - type: SolutionContainerManager
     solutions:
       organ:
@@ -16,16 +19,18 @@
         - ReagentId: Nutriment
           Quantity: 10
       food:
-        maxVol: 5
+        maxVol: 80 # RMC14 - Increase Max Vol for GreyMatter
         reagents:
         - ReagentId: UncookedAnimalProteins
           Quantity: 5
+        - ReagentId: GreyMatter # RMC14 - Add Grey Matter to all organs to mechanically discourage eating organs.
+          Quantity: 75 # This is enough to deal 150 clone damage, along vomiting/tox this will either place them just barely into crit or just below it.
   - type: FlavorProfile
     flavors:
       - people
-  - type: Tag
-    tags:
-      - Meat
+  #- type: Tag # RMC14 disable, organs should not be able to be placed in burgers
+  #  tags:
+  #    - Meat
 
 - type: entity
   id: BaseHumanOrgan
@@ -50,9 +55,9 @@
   - type: Examiner
   - type: BlockMovement
   - type: BadFood
-  - type: Tag
-    tags:
-      - Meat
+  #- type: Tag # RMC14 disable, organs should not be able to be placed in burgers
+  #  tags:
+  #    - Meat
   - type: SolutionContainerManager
     solutions:
       organ:
@@ -60,17 +65,17 @@
         - ReagentId: Nutriment
           Quantity: 10
       food:
-        maxVol: 5
+        maxVol: 75 # RMC14 Increase to match parent and prevent overwrite.
         reagents:
         - ReagentId: GreyMatter
-          Quantity: 5
+          Quantity: 75 # RMC14 Increase to match parent and prevent overwrite.
   - type: FlavorProfile
     flavors:
       - people
-  - type: FoodSequenceElement
-    entries:
-      Burger: Brain
-      Taco: Brain
+  #- type: FoodSequenceElement # RMC14 disable, organs should not be able to be used in food
+  #  entries:
+  #    Burger: Brain
+  #    Taco: Brain
   - type: Item
     size: Small
     heldPrefix: brain
@@ -151,10 +156,12 @@
         maxVol: 100.0
         canReact: false
       food:
-        maxVol: 5
+        maxVol: 80 # RMC14 Increase to match parent and prevent overwrite.
         reagents:
         - ReagentId: UncookedAnimalProteins
           Quantity: 5
+        - ReagentId: GreyMatter
+          Quantity: 75 # RMC14 Increase to match parent and prevent overwrite.
 
 - type: entity
   id: OrganHumanHeart
@@ -193,11 +200,14 @@
     solutions:
       stomach:
         maxVol: 80
+        canReact: false # RMC14
       food:
-        maxVol: 5
+        maxVol: 80 # RMC14 Increase to match parent and prevent overwrite.
         reagents:
         - ReagentId: UncookedAnimalProteins
           Quantity: 5
+        - ReagentId: GreyMatter
+          Quantity: 75 # RMC14 Increase to match parent and prevent overwrite.
   - type: Stomach
   # The stomach metabolizes stuff like foods and drinks.
   # TODO: Have it work off of the ent's solution container, and move this

@@ -3,8 +3,10 @@ using System.Numerics;
 using Content.Client.CombatMode;
 using Content.Client.Examine;
 using Content.Client.Gameplay;
+using Content.Client.UserInterface.Systems.Actions;
 using Content.Client.Verbs;
 using Content.Client.Verbs.UI;
+using Content.Shared.Actions.Components;
 using Content.Shared.CCVar;
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
@@ -35,24 +37,30 @@ namespace Content.Client.ContextMenu.UI
     /// </remarks>
     public sealed partial class EntityMenuUIController : UIController, IOnStateEntered<GameplayState>, IOnStateExited<GameplayState>
     {
-        [Dependency] private readonly IEntitySystemManager _systemManager = default!;
-        [Dependency] private readonly IEntityManager _entityManager = default!;
-        [Dependency] private readonly IPlayerManager _playerManager = default!;
-        [Dependency] private readonly IStateManager _stateManager = default!;
-        [Dependency] private readonly IInputManager _inputManager = default!;
-        [Dependency] private readonly IConfigurationManager _cfg = default!;
-        [Dependency] private readonly IGameTiming _gameTiming = default!;
-        [Dependency] private readonly IUserInterfaceManager _userInterfaceManager = default!;
-        [Dependency] private readonly IEyeManager _eyeManager = default!;
-        [Dependency] private readonly ContextMenuUIController _context = default!;
-        [Dependency] private readonly VerbMenuUIController _verb = default!;
+        [Dependency] private IEntitySystemManager _systemManager = default!;
+        [Dependency] private IEntityManager _entityManager = default!;
+        [Dependency] private IPlayerManager _playerManager = default!;
+        [Dependency] private IStateManager _stateManager = default!;
+        [Dependency] private IInputManager _inputManager = default!;
+        [Dependency] private IConfigurationManager _cfg = default!;
+        [Dependency] private IGameTiming _gameTiming = default!;
+        [Dependency] private IUserInterfaceManager _userInterfaceManager = default!;
+        [Dependency] private IEyeManager _eyeManager = default!;
+        [Dependency] private ContextMenuUIController _context = default!;
+        [Dependency] private VerbMenuUIController _verb = default!;
 
         [UISystemDependency] private readonly VerbSystem _verbSystem = default!;
         [UISystemDependency] private readonly ExamineSystem _examineSystem = default!;
         [UISystemDependency] private readonly TransformSystem _xform = default!;
         [UISystemDependency] private readonly CombatModeSystem _combatMode = default!;
 
+        // RMC
+        [Dependency] private ActionUIController _action = default!;
+
         private bool _updating;
+
+        // RMC14
+        public bool HandlingContextMenuInput { get; private set; }
 
         /// <summary>
         ///     This maps the currently displayed entities to the actual GUI elements.
@@ -152,8 +160,22 @@ namespace Content.Client.ContextMenu.UI
                 var session = _playerManager.LocalSession;
                 if (session != null)
                 {
+                    HandlingContextMenuInput = true; // RMC14
                     inputSys.HandleInputCommand(session, func, message);
+                    HandlingContextMenuInput = false; // RMC14
                 }
+
+                // RMC start
+                // Don't close the menu on use if the user is currently using a repeatable action.
+                if (args.Function == EngineKeyFunctions.Use
+                    && _action.SelectingTargetFor is { } selectedActionId
+                    && _entityManager.TryGetComponent<TargetActionComponent>(selectedActionId, out var target)
+                    && target.Repeat)
+                {
+                    args.Handle();
+                    return;
+                }
+                // RMC end
 
                 _context.Close();
                 args.Handle();
@@ -293,7 +315,7 @@ namespace Content.Client.ContextMenu.UI
             var element = new EntityMenuElement(entity);
             element.SubMenu = new ContextMenuPopup(_context, element);
             element.SubMenu.OnPopupOpen += () => _verb.OpenVerbMenu(entity, popup: element.SubMenu);
-            element.SubMenu.OnPopupHide += element.SubMenu.MenuBody.DisposeAllChildren;
+            element.SubMenu.OnPopupHide += element.SubMenu.MenuBody.RemoveAllChildren;
             _context.AddElement(menu, element);
             Elements.TryAdd(entity, element);
         }
@@ -312,7 +334,7 @@ namespace Content.Client.ContextMenu.UI
 
             // remove the element
             var parent = element.ParentMenu?.ParentElement;
-            element.Dispose();
+            element.Orphan();
             Elements.Remove(entity);
 
             // update any parent elements
@@ -340,7 +362,7 @@ namespace Content.Client.ContextMenu.UI
             if (entity == null)
             {
                 // This whole element has no associated entities. We should remove it
-                element.Dispose();
+                element.Orphan();
                 return;
             }
 
@@ -352,7 +374,7 @@ namespace Content.Client.ContextMenu.UI
                 // There was only one entity in the sub-menu. So we will just remove the sub-menu and point directly to
                 // that entity.
                 element.Entity = entity;
-                element.SubMenu.Dispose();
+                element.SubMenu.Orphan();
                 element.SubMenu = null;
                 Elements[entity.Value] = element;
             }

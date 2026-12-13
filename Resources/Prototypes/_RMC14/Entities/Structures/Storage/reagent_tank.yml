@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: [StorageTank, StructureWheeled]
   id: RMCTankReagentEmpty
   name: reagent tank
@@ -43,6 +43,10 @@
     solution: tank
   - type: RMCToggleableSolutionTransfer
     solution: tank
+  - type: DrawableSolution
+    solution: tank
+  - type: InjectableSolution
+    solution: tank
   - type: SolutionContainerManager
     solutions:
       tank:
@@ -55,10 +59,8 @@
     - RMCTankReagent
     - Structure
   - type: XenoCrusherChargable
-    setDamage:
-      types:
-        Blunt: 0
-    throwRange: 2
+    instantDestroy: true
+    passOnDestroy: true
   - type: RMCMesonsNonviewable
   - type: InteractedBlacklist
     blacklist:

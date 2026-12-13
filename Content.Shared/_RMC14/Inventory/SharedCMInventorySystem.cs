@@ -31,22 +31,22 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Inventory;
 
-public abstract class SharedCMInventorySystem : EntitySystem
+public abstract partial class SharedCMInventorySystem : EntitySystem
 {
-    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedStorageSystem _storage = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedItemSystem _item = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
+    [Dependency] private ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedItemSystem _item = default!;
+    [Dependency] private SkillsSystem _skills = default!;
 
     private readonly SlotFlags[] _order =
     [
@@ -74,10 +74,12 @@ public abstract class SharedCMInventorySystem : EntitySystem
     ];
 
     private EntityQuery<RMCPickupDroppedItemsComponent> _pickupDroppedItemsQuery;
+    private EntityQuery<TransformComponent> _xformQuery;
 
     public override void Initialize()
     {
         _pickupDroppedItemsQuery = GetEntityQuery<RMCPickupDroppedItemsComponent>();
+        _xformQuery = GetEntityQuery<TransformComponent>();
 
         SubscribeLocalEvent<GunComponent, IsUnholsterableEvent>(AllowUnholster);
         SubscribeLocalEvent<MeleeWeaponComponent, IsUnholsterableEvent>(AllowUnholster);
@@ -199,7 +201,7 @@ public abstract class SharedCMInventorySystem : EntitySystem
                 var itemId = items[i];
                 if (copy.ContainerSlot is { } containerSlot)
                 {
-                    var item = Spawn(itemId, coordinates);
+                    var item = SpawnAttachedTo(itemId, coordinates);
                     _container.Insert(item, containerSlot);
                 }
                 else
@@ -369,6 +371,12 @@ public abstract class SharedCMInventorySystem : EntitySystem
 
         foreach (var item in sortedItems.Distinct())
         {
+            if (TerminatingOrDeleted(item) || !_xformQuery.HasComp(item))
+            {
+                pickupDroppedItems.DroppedItems.Remove(item);
+                continue;
+            }
+
             if (!_container.IsEntityInContainer(item) && _interaction.InRangeUnobstructed(user, item))
             {
                 if (_hands.TryPickupAnyHand(user, item))

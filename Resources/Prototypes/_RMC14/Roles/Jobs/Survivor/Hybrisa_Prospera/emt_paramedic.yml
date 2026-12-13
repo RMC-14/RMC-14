@@ -2,21 +2,13 @@
   parent: CMSurvivorDoctor
   id: RMCSurvivorHybrisaEMTParamedic
   name: rmc-job-name-survivor-emt-paramedic
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorHybrisaEMTParamedic
   spawnMenuRoleName: EMT Paramedic (Hybrisa Survivor)
   special:
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillConstruction: 1
-        RMCSkillEndurance: 2
-        RMCSkillFireman: 2
-        RMCSkillFirearms: 1
-        RMCSkillMedical: 3
-        RMCSkillSurgery: 2
-        RMCSkillVehicles: 1
+      preset: RMCSkillPresetSurvivorParamedic
     - type: EquipSurvivorPreset
       preset: RMCGearSurvivorPresetHybrisaEMTParamedic
     - type: RMCSurvivor

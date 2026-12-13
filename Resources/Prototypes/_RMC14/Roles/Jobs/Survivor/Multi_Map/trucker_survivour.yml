@@ -2,7 +2,6 @@
   parent: CMSurvivor
   id: CMSurvivorTrucker
   name: cm-job-name-survivor-trucker
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorTrucker
   playTimeTracker: CMJobSurvivorEngineer
   accessGroups:
@@ -34,6 +33,8 @@
     id: CMIDCardColonist
     pocket1: RMCPouchSurvivalFill
     pocket2: RMCPouchToolsFill
+  inhand:
+  - RMCVanWheel
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -70,4 +71,6 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorTrucker
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetTrucker
 

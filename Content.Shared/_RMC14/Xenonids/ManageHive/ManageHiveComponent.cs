@@ -13,9 +13,6 @@ public sealed partial class ManageHiveComponent : Component
     public FixedPoint2 DevolvePlasmaCost = 500;
 
     [DataField, AutoNetworkedField]
-    public FixedPoint2 JellyPlasmaCost = 500;
-
-    [DataField, AutoNetworkedField]
     public FixedPoint2 SacrificeBurrowedLarvaForEvolutionCost = 100;
 
     [DataField, AutoNetworkedField]
@@ -23,4 +20,16 @@ public sealed partial class ManageHiveComponent : Component
 
     [DataField, AutoNetworkedField]
     public TimeSpan JellyRequiredTime = TimeSpan.FromHours(25);
+
+    [DataField, AutoNetworkedField]
+    public FixedPoint2 BanishPlasmaCost = 500;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan BanishRequiredTime = TimeSpan.FromHours(25);
+
+    [DataField, AutoNetworkedField]
+    public FixedPoint2 ReadmitPlasmaCost = 100;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan ReadmitMinTime = TimeSpan.FromMinutes(5);
 }

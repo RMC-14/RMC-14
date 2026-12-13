@@ -4,6 +4,7 @@ using Content.Server.Damage.Components;
 using Content.Server.Stunnable;
 using Content.Server.Temperature.Systems;
 using Content.Shared._RMC14.Atmos;
+using Content.Shared._RMC14.Water;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared.ActionBlocker;
@@ -32,30 +33,32 @@ using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Timing;
 using IgniteOnCollideComponent = Content.Server.Atmos.Components.IgniteOnCollideComponent;
 
 namespace Content.Server.Atmos.EntitySystems
 {
-    public sealed class FlammableSystem : EntitySystem
+    public sealed partial class FlammableSystem : EntitySystem
     {
-        [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
-        [Dependency] private readonly AtmosphereSystem _atmosphereSystem = default!;
-        [Dependency] private readonly StunSystem _stunSystem = default!;
-        [Dependency] private readonly TemperatureSystem _temperatureSystem = default!;
-        [Dependency] private readonly SharedIgnitionSourceSystem _ignitionSourceSystem = default!;
-        [Dependency] private readonly DamageableSystem _damageableSystem = default!;
-        [Dependency] private readonly AlertsSystem _alertsSystem = default!;
-        [Dependency] private readonly FixtureSystem _fixture = default!;
-        [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-        [Dependency] private readonly InventorySystem _inventory = default!;
-        [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-        [Dependency] private readonly SharedPopupSystem _popup = default!;
-        [Dependency] private readonly UseDelaySystem _useDelay = default!;
-        [Dependency] private readonly AudioSystem _audio = default!;
-        [Dependency] private readonly IRobustRandom _random = default!;
-        [Dependency] private readonly SharedRMCFlammableSystem _rmcFlammable = default!;
-        [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
-        [Dependency] private readonly IPrototypeManager _prototype = default!;
+        [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+        [Dependency] private AtmosphereSystem _atmosphereSystem = default!;
+        [Dependency] private StunSystem _stunSystem = default!;
+        [Dependency] private TemperatureSystem _temperatureSystem = default!;
+        [Dependency] private SharedIgnitionSourceSystem _ignitionSourceSystem = default!;
+        [Dependency] private DamageableSystem _damageableSystem = default!;
+        [Dependency] private AlertsSystem _alertsSystem = default!;
+        [Dependency] private FixtureSystem _fixture = default!;
+        [Dependency] private IAdminLogManager _adminLogger = default!;
+        [Dependency] private InventorySystem _inventory = default!;
+        [Dependency] private SharedAppearanceSystem _appearance = default!;
+        [Dependency] private SharedPopupSystem _popup = default!;
+        [Dependency] private UseDelaySystem _useDelay = default!;
+        [Dependency] private AudioSystem _audio = default!;
+        [Dependency] private IRobustRandom _random = default!;
+        [Dependency] private SharedRMCFlammableSystem _rmcFlammable = default!;
+        [Dependency] private RMCWaterSystem _rmcWater = default!; // RMC14
+        [Dependency] private XenoSpitSystem _xenoSpit = default!;
+        [Dependency] private IPrototypeManager _prototype = default!;
 
         private EntityQuery<InventoryComponent> _inventoryQuery;
         private EntityQuery<PhysicsComponent> _physicsQuery;
@@ -68,6 +71,8 @@ namespace Content.Server.Atmos.EntitySystems
         private readonly Dictionary<Entity<FlammableComponent>, float> _fireEvents = new();
 
         // RMC14
+        private static readonly ProtoId<AlertPrototype> FireAlert = "Fire";
+
         private EntityQuery<SteppingOnFireComponent> _steppingOnFireQuery;
 
         public override void Initialize()
@@ -279,11 +284,36 @@ namespace Content.Server.Atmos.EntitySystems
             if (args.Handled)
                 return;
 
+            // RMC14 use the normal stop-drop-roll resist before active water extinguishes.
+            var wasResisting = ent.Comp.Resisting;
             _rmcFlammable.DoStopDropRollAnimation(ent.Owner);
             Resist(ent, ent);
+            if (!wasResisting && ent.Comp.Resisting)
+                TryExtinguishWithWater(ent.Owner, ent.Comp);
+            // RMC14 end
+
             _xenoSpit.Resist(ent.Owner);
             args.Handled = true;
         }
+
+        // RMC14 water extinguishing helper. Active water reuses RMCWaterSystem.CanCollide so catwalk-covered
+        // water does not count.
+        private bool TryExtinguishWithWater(EntityUid uid, FlammableComponent flammable)
+        {
+            if (!CanWaterExtinguish(uid, flammable) || !_rmcWater.IsInWater(uid))
+                return false;
+
+            Extinguish(uid, flammable);
+            return true;
+        }
+
+        private bool CanWaterExtinguish(EntityUid uid, FlammableComponent flammable)
+        {
+            return !TerminatingOrDeleted(uid) &&
+                   flammable.OnFire &&
+                   flammable.CanExtinguish;
+        }
+        // RMC14 end
 
         public void UpdateAppearance(EntityUid uid, FlammableComponent? flammable = null, AppearanceComponent? appearance = null)
         {
@@ -430,7 +460,8 @@ namespace Content.Server.Atmos.EntitySystems
             if (!Resolve(uid, ref flammable))
                 return;
 
-            if (!flammable.OnFire || !_actionBlockerSystem.CanInteract(uid, null) || flammable.Resisting)
+            // RMC14 use CanMove instead of CanInteract
+            if (!flammable.OnFire || flammable.Resisting || !_actionBlockerSystem.CanMove(uid))
                 return;
 
             flammable.Resisting = true;
@@ -440,8 +471,11 @@ namespace Content.Server.Atmos.EntitySystems
             _stunSystem.TryParalyze(uid, flammable.ResistDuration, true, force: true);
 
             // TODO FLAMMABLE: Make this not use TimerComponent...
-            uid.SpawnTimer(1000, () =>
+            Timer.Spawn(1000, () =>
             {
+                if (TerminatingOrDeleted(uid))
+                    return;
+
                 flammable.Resisting = false;
                 Dirty(uid, flammable);
                 UpdateAppearance(uid, flammable);
@@ -473,8 +507,8 @@ namespace Content.Server.Atmos.EntitySystems
             _timer -= UpdateTime;
 
             // TODO: This needs cleanup to take off the crust from TemperatureComponent and shit.
-            var query = EntityQueryEnumerator<FlammableComponent, TransformComponent>();
-            while (query.MoveNext(out var uid, out var flammable, out _))
+            var query = EntityQueryEnumerator<FlammableComponent>();
+            while (query.MoveNext(out var uid, out var flammable))
             {
                 // Slowly dry ourselves off if wet.
                 if (flammable.FireStacks < 0)
@@ -483,13 +517,20 @@ namespace Content.Server.Atmos.EntitySystems
                     Dirty(uid, flammable);
                 }
 
-                if (!flammable.OnFire)
+                var last = flammable.LastOnFire;
+                flammable.LastOnFire = flammable.OnFire;
+                if (flammable.LastOnFire != last)
                 {
-                    _rmcFlammable.UpdateFireAlert(uid);
-                    continue;
+                    Dirty(uid, flammable);
+
+                    if (flammable.OnFire)
+                        _alertsSystem.ShowAlert(uid, FireAlert);
+                    else
+                        _alertsSystem.ClearAlert(uid, FireAlert);
                 }
 
-                _rmcFlammable.UpdateFireAlert(uid);
+                if (!flammable.OnFire)
+                    continue;
 
                 if (flammable.FireStacks > 0)
                 {

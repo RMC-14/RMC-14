@@ -72,6 +72,7 @@
       - RMCXM51Holster
       - RMCDetector
       - RMCMatebaHolster
+      - RMCFoldingBarricade
 
 - type: entity
   abstract: true
@@ -91,6 +92,7 @@
       - Binoculars
       - RMCGeneralPistolHolster
       - RMCGeneralRevolverHolster
+      - RMCFoldingBarricade
 
 - type: entity
   abstract: true
@@ -118,6 +120,7 @@
       - RMCMacheteScabbard
       - RMCScabbardKatana
       - RMCDetector
+      - RMCFoldingBarricade
 
 - type: entity
   abstract: true
@@ -135,6 +138,7 @@
       - RMCG8Pouch
       #TODO mines
       - RMCDetector
+      - RMCFoldingBarricade
       #Note should get all magazines and ignore guns
       - CMMagazineSmg
       - CMMagazinePistol
@@ -174,6 +178,7 @@
       - RMCMatebaHolster
       - RMCCeremonialSword
       - RMCDetector
+      - RMCFoldingBarricade
 
 - type: entity
   abstract: true
@@ -197,6 +202,7 @@
       - Flashlight
       - Machete
       - RMCDetector
+      - RMCFoldingBarricade
 
 # TODO: Add separate whitelists for 'safari jacket' and 'bureau deputy jacket'
 
@@ -255,12 +261,6 @@
       sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/armor_overlays.rsi
       state: sql-armor
   - type: RMCStorageEjectHand
-  - type: ClothingRequireEquipped
-    autoUnequip: true
-    denyReason: rmc-armor-not-marine-jumpsuit
-    whitelist:
-      tags:
-      - RMCUniformMarine
 
 - type: entity
   parent: RMCBaseArmorNoAccessory
@@ -307,13 +307,14 @@
   - type: PointLight
     enabled: false
     radius: 5
-    offset: 0,-0.85
+    # Keep inside the 0.35 radius or shadow-casting lights get culled in walls.
+    offset: 0,-0.25
     rotation: 90
     softness: 5
     autoRot: true
     netsync: false
     color: "#FFFFFF"
-    mask: /Textures/_RMC14/Effects/LightMasks/wide_ellipsis.png
+    lightMask: RMCWideEllipse
   - type: PointLightRotation
     rotation: 90
   - type: HandheldLight
@@ -401,13 +402,14 @@
   - type: PointLight
     enabled: false
     radius: 5
-    offset: 0,-0.85
+    # Keep inside the 0.35 radius or shadow-casting lights get culled in walls.
+    offset: 0,-0.25
     rotation: 90
     softness: 5
     autoRot: true
     netsync: false
     color: "#FFFFFF"
-    mask: /Textures/_RMC14/Effects/LightMasks/wide_ellipsis.png
+    lightMask: RMCWideEllipse
   - type: PointLightRotation
     rotation: 90
   - type: HandheldLight

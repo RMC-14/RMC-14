@@ -2,7 +2,6 @@
   parent: CMSurvivor
   id: CMSurvivorFlightOperator
   name: cm-job-name-survivor-flight-control-operator
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorFlightOperator
   spawnMenuRoleName: Flight Control Operator (Survivor)
   access:
@@ -13,13 +12,7 @@
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillFireman: 1
-        RMCSkillEngineer: 1
-        RMCSkillConstruction: 2
-        RMCSkillVehicles: 3
-        RMCSkillEndurance: 2
-        RMCSkillFirearms: 1
+      preset: RMCSkillPresetSurvivorTrucker
     - type: EquipSurvivorPreset
       preset: RMCGearSurvivorPresetFlightOperator
     - type: RMCSurvivor
@@ -72,6 +65,8 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorFlightOperator
+  - type: EquipEntityPreset
+    preset: RMCGearSurvivorPresetFlightOperator
 
 - type: entity
   parent: [RMCSurvivorPresetCivilianRareItem, RMCSurvivorPresetCivilian]

@@ -1,0 +1,241 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
+using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Emote;
+using Content.Shared._RMC14.Projectiles;
+using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
+using Content.Shared._RMC14.Xenonids.Projectile;
+using Content.Shared.ActionBlocker;
+using Content.Shared.Actions;
+using Content.Shared.Actions.Components;
+using Content.Shared.FixedPoint;
+using Content.Shared.Popups;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
+
+namespace Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
+
+public sealed partial class XenoDespoilerAcidBarrageSystem : EntitySystem
+{
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private XenoDespoilerCatalyzeSystem _despoilerCatalyze = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private SharedRMCEmoteSystem _rmcEmote = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private XenoProjectileSystem _xenoProjectile = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
+
+    private EntityQuery<XenoDespoilerBarrageComponent> _barrageQuery;
+    private EntityQuery<XenoDespoilerArmedBarrageComponent> _armedQuery;
+    private EntityQuery<XenoDespoilerChargingBarrageComponent> _chargingQuery;
+    private EntityQuery<XenoDespoilerAcidBarrageProjectileComponent> _projectileQuery;
+
+    private bool _logPrediction = false;
+
+    public override void Initialize()
+    {
+        _barrageQuery = GetEntityQuery<XenoDespoilerBarrageComponent>();
+        _armedQuery = GetEntityQuery<XenoDespoilerArmedBarrageComponent>();
+        _chargingQuery = GetEntityQuery<XenoDespoilerChargingBarrageComponent>();
+        _projectileQuery = GetEntityQuery<XenoDespoilerAcidBarrageProjectileComponent>();
+
+        SubscribeLocalEvent<XenoDespoilerBarrageComponent, XenoDespoilerAcidBarrageActionEvent>(OnAction);
+
+        SubscribeAllEvent<XenoDespoilerBarrageStartChargeRequest>(OnStartChargeRequest);
+        SubscribeAllEvent<XenoDespoilerBarrageFireRequest>(OnFireRequest);
+    }
+
+    private void OnAction(Entity<XenoDespoilerBarrageComponent> ent, ref XenoDespoilerAcidBarrageActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (_armedQuery.HasComp(ent))
+        {
+            ResetBarrage(ent, args.Action);
+            args.Handled = true;
+            return;
+        }
+
+        EnsureComp<XenoDespoilerArmedBarrageComponent>(ent);
+        _actions.SetToggled(args.Action.Owner, true);
+        _popup.PopupClient(Loc.GetString("rmc-despoiler-barrage-armed"), ent, ent);
+        args.Handled = true;
+    }
+
+    private void OnStartChargeRequest(XenoDespoilerBarrageStartChargeRequest msg, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } uid)
+            return;
+
+        if (!_barrageQuery.TryComp(uid, out var barrageComp) ||
+            !_armedQuery.TryComp(uid, out var armed) ||
+            !armed.Running ||
+            _chargingQuery.HasComp(uid))
+        {
+            return;
+        }
+
+        if (!_actionBlocker.CanConsciouslyPerformAction(uid))
+            return;
+
+        if (!TryGetBarrageAction(uid, out _, out var action))
+            return;
+
+        var charging = EnsureComp<XenoDespoilerChargingBarrageComponent>(uid);
+        charging.StartedAt = _timing.CurTime;
+        charging.ExpiresAt = _timing.CurTime + action.MaxChargeTime;
+        charging.Empowered = _despoilerCatalyze.IsEmpowered(uid);
+        charging.Target = msg.Target;
+        charging.SpeedMultiplier = action.ChargingSpeedMultiplier;
+        Dirty(uid, charging);
+
+        if (action.ChargeSound is { } sound)
+            _audio.PlayPredicted(sound, uid, uid);
+    }
+
+    private void OnFireRequest(XenoDespoilerBarrageFireRequest msg, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } uid)
+            return;
+
+        if (!_chargingQuery.TryComp(uid, out var charge)
+            || !charge.Running)
+            return;
+
+        if (!_actionBlocker.CanConsciouslyPerformAction(uid))
+        {
+            ResetBarrage(uid);
+            return;
+        }
+
+        var coords = GetCoordinates(msg.Target);
+        if (!coords.IsValid(EntityManager))
+            coords = GetCoordinates(charge.Target);
+
+        if (TryGetBarrageAction(uid, out var actionEnt, out var action) &&
+            _rmcActions.TryUseAction(uid, actionEnt.Owner, uid))
+        {
+            FireVolley((uid, charge), action, coords);
+            _actions.SetCooldown((actionEnt.Owner, null), action.PostFireCooldown);
+            _despoilerCatalyze.TakeEmpowerment(uid);
+        }
+
+        ResetBarrage(uid);
+    }
+
+    private void ResetBarrage(EntityUid uid, EntityUid? actionEnt = null)
+    {
+        RemCompDeferred<XenoDespoilerChargingBarrageComponent>(uid);
+        RemCompDeferred<XenoDespoilerArmedBarrageComponent>(uid);
+
+        if (actionEnt is null && TryGetBarrageAction(uid, out var found, out _))
+            actionEnt = found.Owner;
+
+        if (actionEnt is { } id)
+            _actions.SetToggled(id, false);
+    }
+
+    private bool TryGetBarrageAction(EntityUid xeno,
+        out Entity<ActionComponent> actionEnt,
+        [NotNullWhen(true)] out XenoDespoilerAcidBarrageActionEvent? action)
+    {
+        foreach (var entry in _actions.GetActions(xeno))
+        {
+            if (_actions.GetEvent(entry) is not XenoDespoilerAcidBarrageActionEvent { } barrage)
+                continue;
+            actionEnt = entry;
+            action = barrage;
+            return true;
+        }
+
+        actionEnt = default;
+        action = null;
+        return false;
+    }
+
+    private void FireVolley(Entity<XenoDespoilerChargingBarrageComponent> ent,
+        XenoDespoilerAcidBarrageActionEvent action,
+        EntityCoordinates target)
+    {
+        var heldFor = _timing.CurTime - ent.Comp.StartedAt;
+        var chargeFrac = Math.Clamp(heldFor / action.MaxChargeTime, 0f, 1f);
+
+        var count = (int) Math.Max(action.MinProjectiles, Math.Round(chargeFrac * action.MaxProjectiles));
+        if (ent.Comp.Empowered)
+            count += action.EmpowerBonusProjectiles;
+
+        var projectiles = new List<EntityUid>();
+        _xenoProjectile.TryShoot(
+            ent,
+            target,
+            FixedPoint2.Zero,
+            action.ProjectileId,
+            action.FireSound,
+            count,
+            action.ScatterDegrees,
+            action.ProjectileSpeed,
+            projectiles: projectiles,
+            randomMaxRange: (action.RandomMinRange, action.RandomMaxRange)
+        );
+
+        var scaleSpan = _random.NextFloat(action.MinProjectileScale, action.MaxProjectileScale);
+        foreach (var projectile in projectiles)
+        {
+            if (!_projectileQuery.TryComp(projectile, out var projComp))
+                continue;
+
+            var scaleFactor = action.MinProjectileScale + (float)_random.NextDouble() * scaleSpan;
+            projComp.Scale = new Vector2(scaleFactor, scaleFactor);
+            Dirty(projectile, projComp);
+
+            if (_logPrediction)
+            {
+                var projData = CompOrNull<XenoProjectileShotComponent>(projectile);
+                var rangeData = CompOrNull<ProjectileMaxRangeComponent>(projectile);
+                Log.Debug($"""
+                    Acid Barrage Shot.
+                      Shooter:  {ent}
+                      ShotId:   {projData?.Id}
+                      InSim?    {_timing.InSimulation}
+                      CurTick:  {_timing.CurTick}
+                      ShotTick: {projData?.ShotAtTick}
+                      Angle:    {_xform.GetWorldRotation(projectile).Degrees}
+                      Range:    {rangeData?.Max}
+                      Scale:    {projComp?.Scale.X}
+                    """);
+            }
+        }
+
+        _rmcEmote.TryEmoteWithChat(ent, ent.Comp.Emote);
+    }
+
+    public override void Update(float frameTime)
+    {
+        var now = _timing.CurTime;
+        var query = EntityQueryEnumerator<XenoDespoilerChargingBarrageComponent>();
+        while (query.MoveNext(out var uid, out var charge))
+        {
+            if (!charge.Running)
+                continue;
+
+            if (!_actionBlocker.CanConsciouslyPerformAction(uid))
+            {
+                ResetBarrage(uid);
+                continue;
+            }
+
+            if (!TryGetBarrageAction(uid, out _, out var action))
+                continue;
+
+            if (now >= charge.ExpiresAt + action.ChargeGracePeriod)
+                ResetBarrage(uid);
+        }
+    }
+}

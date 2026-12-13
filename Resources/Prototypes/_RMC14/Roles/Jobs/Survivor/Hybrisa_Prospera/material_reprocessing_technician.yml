@@ -2,18 +2,13 @@
   parent: CMSurvivor
   id: RMCSurvivorHybrisaMaterialReprocessingTechnician
   name: rmc-job-name-survivor-material-reprocessing-technician
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorHybrisaMaterialReprocessingTechnician
   spawnMenuRoleName: Civilian - Material Reprocessing Technician (Hybrisa Survivor)
   special:
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillConstruction: 1
-        RMCSkillEndurance: 2
-        RMCSkillFireman: 1
-        RMCSkillFirearms: 1
+      preset: RMCSkillPresetSurvivor
     - type: EquipSurvivorPreset
       preset: RMCGearSurvivorPresetHybrisaMaterialReprocessingTechnician
     - type: RMCSurvivor

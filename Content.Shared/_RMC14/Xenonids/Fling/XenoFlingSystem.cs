@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
@@ -13,26 +14,28 @@ using Content.Shared.Stunnable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Xenonids.Fling;
 
-public sealed class XenoFlingSystem : EntitySystem
+public sealed partial class XenoFlingSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
-    [Dependency] private readonly RMCSlowSystem _rmcSlow = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
-    [Dependency] private readonly SharedRMCMeleeWeaponSystem _rmcMelee = default!;
-    [Dependency] private readonly SharedXenoHealSystem _xenoHeal = default!;
-    [Dependency] private readonly XenoRageSystem _rage = default!;
-    [Dependency] private readonly RMCSizeStunSystem _size = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly RMCDazedSystem _daze = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private RMCSlowSystem _rmcSlow = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private SharedRMCMeleeWeaponSystem _rmcMelee = default!;
+    [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
+    [Dependency] private SharedXenoHealSystem _xenoHeal = default!;
+    [Dependency] private XenoRageSystem _rage = default!;
+    [Dependency] private RMCSizeStunSystem _size = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCDazedSystem _daze = default!;
 
     public override void Initialize()
     {
@@ -88,6 +91,8 @@ public sealed class XenoFlingSystem : EntitySystem
             daze = true;
         }
 
+        _rmcDamageable.DoLethalDamage(targetId, origin: xeno);
+
         var origin = _transform.GetMapCoordinates(xeno);
 
         _rmcMelee.DoLunge(xeno, targetId);
@@ -100,9 +105,8 @@ public sealed class XenoFlingSystem : EntitySystem
         _stun.TryParalyze(targetId, _xeno.TryApplyXenoDebuffMultiplier(targetId, xeno.Comp.ParalyzeTime), true);
 
         if (daze)
-            _daze.TryDaze(targetId, xeno.Comp.DazeTime);
+            _daze.TryDaze(targetId, xeno.Comp.DazeTime, false);
 
-        _daze.TryDaze(targetId, xeno.Comp.DazeTime, true);
         _size.KnockBack(targetId, origin, throwRange, throwRange, xeno.Comp.ThrowSpeed);
         SpawnAttachedTo(xeno.Comp.Effect, targetId.ToCoordinates());
     }

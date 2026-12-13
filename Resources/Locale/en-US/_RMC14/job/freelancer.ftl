@@ -3,8 +3,8 @@
                                              You are allowed to remember knowledge about the game in general, such as how to cook, how to use objects, etc.
                                              You are absolutely [color=red]NOT[/color] allowed to remember, say, the name, appearance, etc. of your previous character.
 
-rmc-ghost-role-information-freelancer-friendly-description = Help the crew of the UNS ship in exchange for payment, and choose your payment well. Do what your Warlord says. Ensure your survival at all costs.
-rmc-ghost-role-information-freelancer-hostile-description = Ransack the UNS ship and kill anyone who gets in your way. Do what your Warlord says. Ensure your survival at all costs.
+rmc-ghost-role-information-freelancer-friendly-description = Help the crew of the UNS ship in exchange for payment, and choose your payment well. Do what your Leader says. Ensure your survival at all costs.
+rmc-ghost-role-information-freelancer-hostile-description = Ransack the UNS ship and kill anyone who gets in your way. Do what your Leader says. Ensure your survival at all costs.
 
 rmc-ghost-name-freelancer-hostile-standard = Mercenary Rifleman (Hostile)
 rmc-ghost-name-freelancer-friendly-standard = Mercenary Rifleman (Friendly)

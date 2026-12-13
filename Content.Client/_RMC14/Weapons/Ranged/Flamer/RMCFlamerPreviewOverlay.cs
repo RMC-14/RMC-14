@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Client.Weapons.Ranged.Systems;
 using Content.Shared._RMC14.Attachable.Systems;
 using Content.Shared._RMC14.Weapons.Ranged.Flamer;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared.Wieldable.Components;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -13,6 +14,7 @@ using Robust.Shared.IoC;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Configuration;
 
 namespace Content.Client._RMC14.Weapons.Ranged.Flamer;
 
@@ -28,8 +30,8 @@ public sealed class RMCFlamerPreviewOverlay : Overlay
     private readonly IInputManager _input;
     private readonly IEyeManager _eye;
     private readonly IPlayerManager _player;
+    private readonly IConfigurationManager _config;
     private readonly GunSystem _guns;
-    private readonly IMapManager _mapManager;
     private readonly SharedMapSystem _mapSystem;
     private readonly SharedTransformSystem _transform;
     private readonly SharedRMCFlamerSystem _flamer;
@@ -44,7 +46,7 @@ public sealed class RMCFlamerPreviewOverlay : Overlay
         _input = IoCManager.Resolve<IInputManager>();
         _eye = IoCManager.Resolve<IEyeManager>();
         _player = IoCManager.Resolve<IPlayerManager>();
-        _mapManager = IoCManager.Resolve<IMapManager>();
+        _config = IoCManager.Resolve<IConfigurationManager>();
         _guns = ents.System<GunSystem>();
         _mapSystem = ents.System<SharedMapSystem>();
         _transform = ents.System<SharedTransformSystem>();
@@ -57,6 +59,9 @@ public sealed class RMCFlamerPreviewOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
+        if (!_config.GetCVar(RMCCVars.RMCMarineEquipmentPreviews))
+            return;
+
         var player = _player.LocalEntity;
         if (player == null)
             return;
@@ -110,7 +115,7 @@ public sealed class RMCFlamerPreviewOverlay : Overlay
             if (tile.Coordinates.MapId != args.MapId)
                 continue;
 
-            if (!_mapManager.TryFindGridAt(tile.Coordinates, out var gridUid, out var grid))
+            if (!_mapSystem.TryFindGridAt(tile.Coordinates, out var gridUid, out var grid))
                 continue;
 
             var indices = _mapSystem.CoordinatesToTile(gridUid, grid, tile.Coordinates);

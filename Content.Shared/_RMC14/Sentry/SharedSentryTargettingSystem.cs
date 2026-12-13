@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared.Inventory;
 using Content.Shared.NPC.Components;
 using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
@@ -11,26 +12,33 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Sentry;
 
-public abstract class SharedSentryTargetingSystem : EntitySystem
+public abstract partial class SharedSentryTargetingSystem : EntitySystem
 {
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly GunIFFSystem _iff = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private GunIFFSystem _iff = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
 
     private const string SentryExcludedFaction = "RMCDumb";
 
     public static readonly Dictionary<string, EntProtoId<IFFFactionComponent>> SentryFactionToIff = new()
     {
+        // Keep in sync with:
+        // - Resources/Prototypes/_RMC14/Entities/iff_factions.yml
+        // - Resources/Prototypes/_RMC14/Factions/rmc_factions.yml
         { "UNMC", "FactionMarine" },
+        { "Bureau", "FactionMarine" },
+        { "Provost", "FactionMarine" },
         { "CLF", "FactionCLF" },
         { "SPP", "FactionSPP" },
         { "Halcyon", "FactionHalcyon" },
         { "WeYa", "FactionWeYa" },
         { "Civilian", "FactionSurvivor" },
         { "RoyalMarines", "FactionRoyalMarines" },
-        { "Bureau", "FactionBureau" },
-        { "TSE", "FactionTSE" }
+        { "TSE", "FactionTSE" },
+        { "AEGIS", "FactionAEGIS" },
+        { "HEFA", "FactionHEFA" },
     };
 
     public static readonly HashSet<string> SentryAllowedFactions = SentryFactionToIff.Keys.ToHashSet();
@@ -244,6 +252,9 @@ public abstract class SharedSentryTargetingSystem : EntitySystem
         foreach (var target in _candidateLookupBuffer)
         {
             if (target == ent.Owner)
+                continue;
+
+            if (_container.IsEntityInContainer(target))
                 continue;
 
             if (!IsFriendlyByIff(target))

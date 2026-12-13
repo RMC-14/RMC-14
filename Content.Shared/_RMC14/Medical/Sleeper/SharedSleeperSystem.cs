@@ -1,9 +1,8 @@
-using Content.Shared._RMC14.Storage;
+using Content.Shared._RMC14.Movement;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Events;
 using Content.Shared.Popups;
-using Content.Shared.Stunnable;
 using Content.Shared.UserInterface;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -12,17 +11,17 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Medical.Sleeper;
 
-public abstract class SharedSleeperSystem : EntitySystem
+public abstract partial class SharedSleeperSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private MobStateSystem _mobStateSystem = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCMovementSystem _rmcMovement = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -54,7 +53,7 @@ public abstract class SharedSleeperSystem : EntitySystem
             var rotation = Transform(sleeper).LocalRotation;
             var rotatedOffset = rotation.RotateVec(sleeper.Comp.ConsoleSpawnOffset);
             var consoleCoords = _transform.GetMoverCoordinates(sleeper).Offset(rotatedOffset);
-            var consoleId = Spawn(sleeper.Comp.SpawnConsolePrototype.Value, consoleCoords);
+            var consoleId = SpawnAttachedTo(sleeper.Comp.SpawnConsolePrototype.Value, consoleCoords);
 
             // Set the console's rotation to match the sleeper
             _transform.SetLocalRotation(consoleId, rotation);
@@ -93,11 +92,7 @@ public abstract class SharedSleeperSystem : EntitySystem
         UpdateSleeperVisuals(sleeper);
 
         if (!_timing.ApplyingState)
-        {
-            var inside = EnsureComp<InsideSleeperComponent>(args.Entity);
-            inside.Sleeper = sleeper;
-            Dirty(args.Entity, inside);
-        }
+            EnsureComp<InsideSleeperComponent>(args.Entity).Chamber = sleeper;
     }
 
     private void OnSleeperEntRemoved(Entity<SleeperComponent> sleeper, ref EntRemovedFromContainerMessage args)
@@ -115,6 +110,7 @@ public abstract class SharedSleeperSystem : EntitySystem
 
         UpdateSleeperVisuals(sleeper);
         RemCompDeferred<InsideSleeperComponent>(args.Entity);
+        _rmcMovement.SuppressCollisionOnExit(args.Entity, sleeper.Owner);
     }
 
     private void OnSleeperInteractHand(Entity<SleeperComponent> sleeper, ref InteractHandEvent args)
@@ -171,14 +167,12 @@ public abstract class SharedSleeperSystem : EntitySystem
             return;
 
         _container.Remove(occupant, container);
-        if (_net.IsServer)
-            _audio.PlayPvs(sleeper.Comp.EjectSound, sleeper);
 
-        if (sleeper.Comp.ExitStun > TimeSpan.Zero && !HasComp<NoStunOnExitComponent>(sleeper))
-            _stun.TryStun(occupant, sleeper.Comp.ExitStun, true);
+        if (_net.IsClient)
+            return;
 
-        if (_net.IsServer)
-            _popup.PopupEntity(Loc.GetString("rmc-sleeper-ejected", ("entity", occupant)), sleeper);
+        _audio.PlayPvs(sleeper.Comp.EjectSound, sleeper);
+        _popup.PopupEntity(Loc.GetString("rmc-sleeper-ejected", ("entity", occupant)), sleeper);
     }
 
     private void UpdateSleeperVisuals(Entity<SleeperComponent> sleeper)
@@ -226,7 +220,7 @@ public abstract class SharedSleeperSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
 
-        if (ent.Comp.Sleeper is not { } sleeperId)
+        if (ent.Comp.Chamber is not { } sleeperId)
             return;
 
         if (!TryComp<SleeperComponent>(sleeperId, out var sleeper))

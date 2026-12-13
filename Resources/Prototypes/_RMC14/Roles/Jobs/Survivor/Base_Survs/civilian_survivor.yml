@@ -2,7 +2,7 @@
   parent: RMCJobRibbonBase
   id: CMSurvivor
   name: cm-job-name-survivor
-  description: cm-job-description-survivor
+  description: rmc-job-description-survivor-civilian
   playTimeTracker: CMJobSurvivor
   requirements:
   - !type:DepartmentTimeRequirement
@@ -23,6 +23,7 @@
   supervisors: cm-job-supervisors-nobody
   accessGroups:
   - Colonist
+  roleWeight: 1
   special:
   - !type:AddComponentSpecial
     components:
@@ -137,7 +138,7 @@
     primaryWeapons:
     - [ CMBeltMarineHunting, RMCWeaponBoltActionRifle ]
     - [ RMCBeltMarineUZI, RMCWeaponSMGUZI ]
-    - [ CMBeltMarineBuckshot, RMCWeaponShotgunHG3712 ]
+    - [ CMBeltMarineBuckshot, RMCWeaponShotgunM12 ]
     - [ CMBeltMarineAR10, WeaponRifleAR10 ]
     primaryWeaponChance: 0.6
 
@@ -270,3 +271,5 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivor
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetCivilianOutfits

@@ -3,6 +3,7 @@ using Content.Server.Chat.Systems;
 using Content.Server.Ghost;
 using Content.Server.Mind;
 using Content.Shared._RMC14.Xenonids.Heal;
+using Content.Shared._RMC14.Xenonids.JoinXeno;
 using Content.Shared.Mind;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
@@ -11,10 +12,10 @@ namespace Content.Server._RMC14.Xenonids.Heal;
 
 public sealed partial class XenoHealSystem : SharedXenoHealSystem
 {
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly XenoRespawnSystem _xenoRespawn = default!;
-    [Dependency] private readonly GhostSystem _ghost = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private XenoRespawnSystem _xenoRespawn = default!;
+    [Dependency] private GhostSystem _ghost = default!;
+    [Dependency] private MindSystem _mind = default!;
 
     protected override void SacrificialHealShout(EntityUid xeno)
     {
@@ -39,6 +40,7 @@ public sealed partial class XenoHealSystem : SharedXenoHealSystem
         else
             mind = _mind.CreateMind(session.UserId);
 
+        RemComp<CanBeLarvaQueuedComponent>(xeno);
         _ghost.SpawnGhost((mind.Owner, mind.Comp), xeno);
     }
 }

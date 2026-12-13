@@ -8,14 +8,16 @@ using Robust.Client.State;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Physics;
 using Robust.Client.Graphics;
 using Content.Shared.Ghost;
+using Robust.Shared.GameObjects;
 
 namespace Content.Client._RMC14.Sprite;
 
-public sealed class RMCSpriteFadeSystem : EntitySystem
+public sealed partial class RMCSpriteFadeSystem : EntitySystem
 {
     /*
     * If the player entity is obstructed under the specified components then it will drop the alpha for that entity
@@ -23,15 +25,15 @@ public sealed class RMCSpriteFadeSystem : EntitySystem
     * Supports fading entire sprite or individual layers based on component configuration.
     */
 
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly IStateManager _stateManager = default!;
-    [Dependency] private readonly FixtureSystem _fixtures = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IUserInterfaceManager _uiManager = default!;
-    [Dependency] private readonly IInputManager _inputManager = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly IEyeManager _eyeManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IStateManager _stateManager = default!;
+    [Dependency] private FixtureSystem _fixtures = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IUserInterfaceManager _uiManager = default!;
+    [Dependency] private IInputManager _inputManager = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private IEyeManager _eyeManager = default!;
 
     private List<(MapCoordinates Point, bool ExcludeBoundingBox)> _points = new();
     private readonly HashSet<RMCFadingSpriteComponent> _comps = new();
@@ -80,14 +82,15 @@ public sealed class RMCSpriteFadeSystem : EntitySystem
         // ExcludeBoundingBox is set if we don't want to fade this sprite within the collision bounding boxes for the given POI
         _points.Clear();
 
+        TransformComponent? playerXform = null;
+        if (TryComp(player, out playerXform))
+        {
+            _points.Add((_transform.GetMapCoordinates(_playerManager.LocalEntity!.Value, xform: playerXform), false));
+        }
+
         if (_uiManager.CurrentlyHovered is IViewportControl vp && _inputManager.MouseScreenPosition.IsValid)
         {
             _points.Add((vp.PixelToMap(_inputManager.MouseScreenPosition.Position), true));
-        }
-
-        if (TryComp(player, out TransformComponent? playerXform))
-        {
-            _points.Add((_transform.GetMapCoordinates(_playerManager.LocalEntity!.Value, xform: playerXform), false));
         }
 
         if (_stateManager.CurrentState is GameplayState state && _spriteQuery.TryGetComponent(player, out var playerSprite))
@@ -125,51 +128,111 @@ public sealed class RMCSpriteFadeSystem : EntitySystem
                     if (excludeBB && fadeComponent.ReactToMouse == false)
                         continue;
 
-                    if (!_fadingQuery.TryComp(ent, out var fading))
+                    TryApplyFade(ent, sprite, fadeComponent, frameTime);
+                }
+            }
+
+            // Fade shared-grid sprites on the grid currently being viewed, not just the player's physical grid.
+            if (TryGetViewedGrid(player, playerXform, out var viewedGrid, out var viewedMap))
+            {
+                var gridQuery = AllEntityQuery<RMCSpriteFadeComponent, TransformComponent>();
+                while (gridQuery.MoveNext(out var uid, out var fade, out var xform))
+                {
+                    if (!fade.FadeOnSharedGrid)
+                        continue;
+                    if (xform.GridUid != viewedGrid && xform.MapID != viewedMap)
+                        continue;
+                    if (!_spriteQuery.TryGetComponent(uid, out var sprite))
+                        continue;
+
+                    TryApplyFade(uid, sprite, fade, frameTime);
+                }
+            }
+        }
+    }
+
+    private bool TryGetViewedGrid(EntityUid? player, TransformComponent? playerXform, out EntityUid viewedGrid, out MapId viewedMap)
+    {
+        viewedGrid = EntityUid.Invalid;
+        viewedMap = MapId.Nullspace;
+
+        if (player != null &&
+            TryComp(player.Value, out EyeComponent? eye) &&
+            eye.Target is { } target &&
+            TryComp(target, out TransformComponent? targetXform))
+        {
+            viewedMap = targetXform.MapID;
+
+            if (targetXform.GridUid is { } targetGrid)
+            {
+                viewedGrid = targetGrid;
+                return true;
+            }
+
+            if (HasComp<MapGridComponent>(target))
+            {
+                viewedGrid = target;
+                return true;
+            }
+
+            if (viewedMap != MapId.Nullspace)
+                return true;
+        }
+
+        if (playerXform?.GridUid is { } playerGrid)
+        {
+            viewedGrid = playerGrid;
+            viewedMap = playerXform.MapID;
+            return true;
+        }
+
+        return false;
+    }
+
+    private void TryApplyFade(EntityUid ent, SpriteComponent sprite, RMCSpriteFadeComponent fadeComponent, float frameTime)
+    {
+        if (!_fadingQuery.TryComp(ent, out var fading))
+        {
+            fading = AddComp<RMCFadingSpriteComponent>(ent);
+            fading.OriginalAlpha = sprite.Color.A;
+        }
+
+        _comps.Add(fading);
+
+        var targetAlpha = fadeComponent.TargetAlpha;
+        var changeRate = fadeComponent.ChangeRate;
+        var change = changeRate * frameTime;
+
+        if (fadeComponent.FadeLayers.Count > 0)
+        {
+            // Fade only specified layers
+            foreach (var layerKey in fadeComponent.FadeLayers)
+            {
+                if (_sprite.LayerMapTryGet((ent, sprite), layerKey, out var layerIndex, true))
+                {
+                    var layer = sprite[layerIndex];
+
+                    // Store original alpha if not already stored
+                    if (!fading.OriginalLayerAlphas.ContainsKey(layerKey))
                     {
-                        fading = AddComp<RMCFadingSpriteComponent>(ent);
-                        fading.OriginalAlpha = sprite.Color.A;
+                        fading.OriginalLayerAlphas[layerKey] = layer.Color.A;
                     }
 
-                    _comps.Add(fading);
-
-                    var targetAlpha = fadeComponent.TargetAlpha;
-                    var changeRate = fadeComponent.ChangeRate;
-                    var change = changeRate * frameTime;
-
-                    if (fadeComponent.FadeLayers.Count > 0)
+                    var newAlpha = Math.Max(layer.Color.A - change, targetAlpha);
+                    if (!layer.Color.A.Equals(newAlpha))
                     {
-                        // Fade only specified layers
-                        foreach (var layerKey in fadeComponent.FadeLayers)
-                        {
-                            if (_sprite.LayerMapTryGet((ent, sprite), layerKey, out var layerIndex, true))
-                            {
-                                var layer = sprite[layerIndex];
-
-                                // Store original alpha if not already stored
-                                if (!fading.OriginalLayerAlphas.ContainsKey(layerKey))
-                                {
-                                    fading.OriginalLayerAlphas[layerKey] = layer.Color.A;
-                                }
-
-                                var newAlpha = Math.Max(layer.Color.A - change, targetAlpha);
-                                if (!layer.Color.A.Equals(newAlpha))
-                                {
-                                    _sprite.LayerSetColor((ent, sprite), layerIndex, layer.Color.WithAlpha(newAlpha));
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        // Fade entire sprite (original behavior)
-                        var newColor = Math.Max(sprite.Color.A - change, targetAlpha);
-                        if (!sprite.Color.A.Equals(newColor))
-                        {
-                            _sprite.SetColor((ent, sprite), sprite.Color.WithAlpha(newColor));
-                        }
+                        _sprite.LayerSetColor((ent, sprite), layerIndex, layer.Color.WithAlpha(newAlpha));
                     }
                 }
+            }
+        }
+        else
+        {
+            // Fade entire sprite (original behavior)
+            var newColor = Math.Max(sprite.Color.A - change, targetAlpha);
+            if (!sprite.Color.A.Equals(newColor))
+            {
+                _sprite.SetColor((ent, sprite), sprite.Color.WithAlpha(newColor));
             }
         }
     }
