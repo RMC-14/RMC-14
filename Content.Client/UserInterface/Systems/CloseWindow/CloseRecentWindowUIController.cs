@@ -1,3 +1,4 @@
+using Content.Client._RMC14.UserInterface;
 using Content.Client.Gameplay;
 using Content.Client.Info;
 using Robust.Client.Input;
@@ -9,10 +10,10 @@ using Robust.Shared.Input.Binding;
 
 namespace Content.Client.UserInterface.Systems.Info;
 
-public sealed class CloseRecentWindowUIController : UIController
+public sealed partial class CloseRecentWindowUIController : UIController
 {
-    [Dependency] private readonly IInputManager _inputManager = default!;
-    [Dependency] private readonly IUserInterfaceManager _uiManager = default!;
+    [Dependency] private IInputManager _inputManager = default!;
+    [Dependency] private IUserInterfaceManager _uiManager = default!;
 
     /// <summary>
     /// A list of windows that have been interacted with recently.  Windows should only
@@ -41,6 +42,12 @@ public sealed class CloseRecentWindowUIController : UIController
         for (int i=recentlyInteractedWindows.Count-1; i>=0; i--)
         {
             var window = recentlyInteractedWindows[i];
+
+            // RMC14
+            if (window is IIgnoreCloseRecentWindow)
+                continue;
+            // RMC14
+
             recentlyInteractedWindows.RemoveAt(i); // Should always be removed as either the reference is stale or we're closing it
             if (window.IsOpen)
             {
@@ -131,7 +138,7 @@ public sealed class CloseRecentWindowUIController : UIController
         for (var i = recentlyInteractedWindows.Count - 1; i >= 0; i--)
         {
             var window = recentlyInteractedWindows[i];
-            if (window.IsOpen)
+            if (window.IsOpen && window is not IIgnoreCloseRecentWindow) // RMC14
                 return true;
 
             // continue going down the list, hoping to find a still-open window

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Shared._RMC14.Inventory;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Construction.EntitySystems;
@@ -23,19 +23,19 @@ using static Robust.Shared.Utility.SpriteSpecifier;
 
 namespace Content.Shared._RMC14.Anchor;
 
-public sealed class DeployableItemSystem : EntitySystem
+public sealed partial class DeployableItemSystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly AnchorableSystem _anchorable = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly FoldableSystem _foldable = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedCMInventorySystem _cmInventory = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private AnchorableSystem _anchorable = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private FoldableSystem _foldable = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedCMInventorySystem _cmInventory = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly HashSet<Entity<DeployableItemComponent>> _deployables = new();
 
@@ -101,11 +101,12 @@ public sealed class DeployableItemSystem : EntitySystem
         {
             if (ent.Comp.Position != DeployableItemPosition.None)
             {
-                args.PushMarkup(Loc.GetString("cm-magazine-box-examine-deployed-click"));
-                args.PushMarkup(Loc.GetString("cm-magazine-box-examine-deployed-drag"));
 
                 if (ent.Comp.MagazineExamine)
                 {
+                    args.PushMarkup(Loc.GetString("cm-magazine-box-examine-deployed-click"));
+                    if (!ent.Comp.LeftClickPickup)
+                        args.PushMarkup(Loc.GetString("cm-magazine-box-examine-deployed-drag"));
                     args.PushMarkup(Loc.GetString("cm-magazine-box-examine-magazines",
                         ("filled", filled),
                         ("total", total)));

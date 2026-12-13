@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Stun;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._RMC14.Vehicle;
 
@@ -53,6 +54,9 @@ public sealed partial class GridVehicleMoverComponent : Component
     [AutoNetworkedField]
     public float CurrentSpeed;
 
+    [AutoNetworkedField]
+    public float PendingBumpSlowdown = 1f;
+
     /// <summary>
     /// maximum forward driving speed in grid units / second
     /// </summary>
@@ -83,6 +87,9 @@ public sealed partial class GridVehicleMoverComponent : Component
     [DataField, AutoNetworkedField]
     public float ReverseAcceleration = 4f;
 
+    [DataField, AutoNetworkedField]
+    public float WeedsSpeedFactor = 1f;
+
     /// <summary>
     /// forward offset used when placing the vehicle on tiles
     /// </summary>
@@ -93,7 +100,7 @@ public sealed partial class GridVehicleMoverComponent : Component
     /// maximum sideways lane offset used for normal lane correction
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float TileOffsetLimit = 1f;
+    public float TileOffsetLimit = 1.5f;
 
     /// <summary>
     /// sideways lane offset sampling step for finding clear lanes
@@ -111,7 +118,7 @@ public sealed partial class GridVehicleMoverComponent : Component
     /// maximum sideways correction speed in grid units / second
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float LaneCorrectionSpeed = 4f;
+    public float LaneCorrectionSpeed = 6f;
 
     /// <summary>
     /// distance between continuous collision probes while moving
@@ -126,22 +133,10 @@ public sealed partial class GridVehicleMoverComponent : Component
     public float MovementCollisionInset = 0.05f;
 
     /// <summary>
-    /// maximum sideways nudge distance used to bypass blocking mobs
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float BlockingMobBypassNudgeLimit = 1.75f;
-
-    /// <summary>
-    /// sideways sampling step used to find a bypass around blocking mobs
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float BlockingMobBypassNudgeStep = 0.1f;
-
-    /// <summary>
     /// delay before the vehicle can be pushed again
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float PushCooldown = 2f;
+    public float PushCooldown = 1f;
 
     /// <summary>
     /// minimum speed applied when a xeno shove starts
@@ -227,6 +222,9 @@ public sealed partial class GridVehicleMoverComponent : Component
     [DataField, AutoNetworkedField]
     public RMCSizes? XenoBlockMinimumSize;
 
+    [DataField, AutoNetworkedField]
+    public VehicleWeightClass WeightClass = VehicleWeightClass.Weak;
+
     /// <summary>
     /// whether xenos are allowed to push this vehicle
     /// </summary>
@@ -264,6 +262,18 @@ public sealed partial class GridVehicleMoverComponent : Component
     public Vector2i TurnNudgeCacheDir;
 
     /// <summary>
+    /// number of fixed steps to skip lane searches after a failed search
+    /// </summary>
+    [NonSerialized]
+    public int LaneSearchSkipSteps;
+
+    /// <summary>
+    /// move direction that triggered the current lane search skip
+    /// </summary>
+    [NonSerialized]
+    public Vector2i LaneSearchCacheDir;
+
+    /// <summary>
     /// active multiplier applied to movement speed after smashing objects
     /// </summary>
     [AutoNetworkedField]
@@ -274,4 +284,13 @@ public sealed partial class GridVehicleMoverComponent : Component
     /// </summary>
     [AutoNetworkedField]
     public TimeSpan SmashSlowdownUntil;
+}
+
+[Serializable, NetSerializable]
+public enum VehicleWeightClass : byte
+{
+    Weak,
+    Light,
+    Medium,
+    Heavy,
 }

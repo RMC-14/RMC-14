@@ -40,6 +40,8 @@
     - ActionXenoDevolve
     tier: 2
     hudOffset: -0.15,0.05
+    hudRankIconScale: 0.9
+    hudRankIconOffset: 0,0.15
     unlockAt: 540 # 9 minutes
   - type: XenoRegen
     restHealMultiplier:  1.5
@@ -64,7 +66,7 @@
   - type: XenoClaws
     clawType: Sharp
   - type: MeleeWeapon
-    attackRate: 0.75
+    attackRate: 0.8333
     damage:
       groups:
         Brute: 35
@@ -90,7 +92,7 @@
     prefix: lurker
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
       state: lurker
   - type: IntelRecoverCorpseObjectiveOnDeath
     value: 0.2
@@ -118,6 +120,8 @@
     knockdownRequiresInvisibility: true
     unrootOnMelee: true
   - type: XenoTurnInvisible
+    opacity: 0.09804 # 25/255, rounded up
+    darkFactor: 0.45
   - type: XenoCripplingStrike
     removeOnHit: true
     preventTackle: true
@@ -186,17 +190,23 @@
       groups:
         Brute: 60
   - type: MeleeWeapon
-    attackRate: 0.93
+    attackRate: 1
     damage:
       groups:
         Brute: 30
-  - type: MovementSpeedModifier
-    baseWalkSpeed: 3
-    baseSprintSpeed: 6
+  - type: MovementSpeedModifier # This is not actually faster in 13 at base if you test it
+  - type: XenoResinWalker # Mimics speed increase on weeds in CM
+    active: true
+    plasmaCost: 0
+    plasmaUpkeep: 0
+    plasmaUseDelay: 1000
+    speedMultiplier: 1.3
   - type: XenoStrain
     name: rmc-xeno-vampire-name
     description: rmc-xeno-vampire-description
     popup: rmc-xeno-vampire-popup
+  - type: XenoDestrain
+    destrainTo: CMXenoLurker
   - type: CMArmor
     xenoArmor: 20
     explosionArmor: 20
@@ -209,3 +219,5 @@
     ventCrawlIcon: vampire
   - type: RMCActionOrder
     id: RMCXenoLurkerVampire
+  - type: XenoFishing
+    failChance: 0.9 # Slashing at the water has mixed results

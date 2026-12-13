@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   abstract: true
   parent: CMBaseStructure
   id: RMCCommunicationsConsoleBase
@@ -7,6 +7,7 @@
     anchored: false
   - type: Physics
     bodyType: Static
+    canCollide: false
   - type: Sprite
     drawdepth: SmallObjects
     sprite: _RMC14/Structures/Machines/rmc_groundside_communications_console.rsi
@@ -52,24 +53,33 @@
   description: This can be used for various important functions.
   components:
   - type: ActivatableUI
-    key: enum.MarineCommunicationsComputerUI.Key
+    key: enum.GroundsideOperationsConsoleUi.Key
   - type: ActivatableUIRequiresAccess
   - type: AccessReader
     access: [ [ "RMCAccessSeniorCommand" ] ]
   - type: UserInterface
     interfaces:
-      enum.MarineCommunicationsComputerUI.Key:
-        type: MarineCommunicationsComputerBui
+      enum.GroundsideOperationsConsoleUi.Key:
+        type: GroundsideOperationsConsoleBui
       enum.OverwatchConsoleUI.Key:
         type: OverwatchConsoleBui
+      enum.MarineControlComputerUi.MedalsPanel:
+        type: MedalsPanelBui
       enum.TacticalMapComputerUi.Key:
         type: TacticalMapComputerBui
       enum.DialogUiKey.Key:
         type: DialogBui
+  - type: GroundsideOperationsConsole
   - type: MarineCommunicationsComputer
+    announcementOverlay: null
+    canGiveMedals: true
+    canInitiateEvac: true
+  - type: MarineControlComputer
   - type: OverwatchConsole
-    canMessageSquad: false
+    canMessageSquad: true
+  - type: SupplyDropComputer
   - type: TacticalMapComputer
+    canDraw: true
   - type: GuideHelp
     guides:
     - RMCGuideMarineCommunications
@@ -129,6 +139,7 @@
       RMCSkillOverwatch: 1
   - type: OverwatchConsole
   - type: TacticalMapComputer
+    canDraw: true
   - type: SupplyDropComputer
   - type: GuideHelp
     guides:
@@ -141,6 +152,7 @@
 - type: entity
   parent: RMCOverwatchConsoleBase
   id: RMCOverwatchConsole
+  suffix: Locked Direction
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Machines/computer.rsi
@@ -157,14 +169,14 @@
   id: RMCOverwatchConsoleRotating
   suffix: Rotating
   components:
-  - type: Sprite
-    overrideDir: South
-    enableOverrideDir: false
+   - type: Sprite
+     overrideDir: South
+     enableOverrideDir: false
 
 - type: entity
   parent: RMCOverwatchConsoleRotating
   id: RMCOverwatchConsoleRotatingPowered
-  suffix: Rotating, Powered
+  suffix: Rotating, Always Powered
   components:
   - type: ApcPowerReceiver
     powerLoad: 0
@@ -176,6 +188,9 @@
   name: map table
   description: A table that displays a map of the current operation location.
   components:
+  - type: Physics
+    bodyType: Static
+    canCollide: true
   - type: Sprite
     sprite: _RMC14/Structures/Machines/map_table.rsi
     state: maptable
@@ -248,7 +263,7 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.4,-0.5,2.4,1.4"
+          bounds: "-0.4,-0.4,2.4,1.4"
         density: 60
         mask:
         - MachineMask
@@ -270,7 +285,7 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.5,-0.4,1.4,2.4"
+          bounds: "-0.4,-0.4,1.4,2.4"
         density: 60
         mask:
         - MachineMask
@@ -291,7 +306,7 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.5,-0.5,1.4,1.4"
+          bounds: "-0.4,-0.4,1.4,1.4"
         density: 60
         mask:
         - MachineMask

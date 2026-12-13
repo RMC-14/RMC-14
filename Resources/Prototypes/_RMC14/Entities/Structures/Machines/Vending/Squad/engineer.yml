@@ -3,7 +3,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechSCTGear
-  name: ColMarTech squad comtech gear rack
+  name: ASRS squad comtech gear rack
   description: An automated gear rack for combat technicians.
   components:
   - type: AccessReader
@@ -22,10 +22,10 @@
     - name: Handheld Defense
       choices:  { CMHandheldDefense : 1 }
       entries:
-    #    CMJIMAPlantedFlag
       - id: RMCSentry
         recommended: true
       - id: RMCTesla
+      - id: RMCPlantedFlag
       - id: RMCSentryFire
     - name: Handheld Defense Upgrade
       choices: { CMHandheldDefenseUpgrade: 1 }
@@ -105,8 +105,8 @@
       entries:
       - id: RMCMagazinePistolM13Ext
         points: 6
-      # - id: RMCSpeedLoader44Heavy
-      #   points: 6
+      - id: RMCSpeedLoader44Heavy
+        points: 6
       - id: RMCSpeedLoader44Marksman
         points: 6
       - id: RMCMagazinePistolM1984HP
@@ -164,10 +164,14 @@
         points: 3
       - id: RMCMotionDetector
         points: 8
+      - id: RMCOverwatchCameraTripod
+        points: 5
       - id: RMCWhistle
         points: 3
       - id: RMCSynthResetKey
         points: 10
+      - id: RMCGlassesMedicalHUDGlassesOld
+        points: 12
     - name: Binoculars
       entries:
       - id: RMCBinoculars
@@ -200,7 +204,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechSCTEquipment
-  name: ColMarTech squad comtech equipment rack
+  name: ASRS squad comtech equipment rack
   description: An automated rack hooked up to a colossal storage of combat technician standard-issue equipment.
   components:
   - type: Sprite
@@ -326,7 +330,7 @@
 - type: entity
   parent: ColMarTechBase
   id: ColMarTechSCTTools
-  name: ColMarTech squad comTech tools vendor
+  name: ASRS squad comTech tools vendor
   description: A vending machine that stores various extra tools that are useful on the field.
   components:
   - type: AccessReader

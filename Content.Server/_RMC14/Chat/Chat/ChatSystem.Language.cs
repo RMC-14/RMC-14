@@ -4,6 +4,7 @@ using Content.Shared._RMC14.IdentityManagement;
 using Content.Shared._RMC14.Language;
 using Content.Shared._RMC14.Language.Prototypes;
 using Content.Shared._RMC14.Language.Systems;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Chat;
 using Content.Shared.Database;
 using Content.Shared.IdentityManagement;
@@ -42,6 +43,22 @@ public sealed partial class ChatSystem
         }
 
         return transformedName;
+    }
+
+    private string GetWhisperNameLink(string name, EntityUid source)
+    {
+        return GetNameLink(
+            name,
+            source,
+            ChatChannel.Whisper.TextColor(),
+            entityNameColor: true,
+            font: NameLinkItalicFont,
+            fontSize: WhisperNameLinkSize);
+    }
+
+    private string GetEmoteNameLink(string name, EntityUid source, ChatChannel channel)
+    {
+        return GetNameLink(name, source, channel.TextColor(), font: NameLinkItalicFont);
     }
 
     private void SendEntitySpeakWithLanguage(
@@ -144,8 +161,7 @@ public sealed partial class ChatSystem
         string? nameOverride,
         bool hideLog,
         bool ignoreActionBlocker,
-        ProtoId<LanguagePrototype> language,
-        bool ignoreXenos = false)
+        ProtoId<LanguagePrototype> language)
     {
         LanguagePrototype? languagePrototype = null;
         if (!_prototypeManager.TryIndex(language, out languagePrototype))
@@ -186,7 +202,7 @@ public sealed partial class ChatSystem
         var languageIcon = showLanguageName ? languagePrototype?.DisplayedLanguageIcon : null;
         var visibleLanguage = !(languagePrototype?.NeedsSpeech ?? true);
 
-        foreach (var (session, data) in GetRecipients(source, WhisperMuffledRange, ignoreXenos))
+        foreach (var (session, data) in GetRecipients(source, ChatChannel.Whisper, WhisperMuffledRange))
         {
             if (session.AttachedEntity is not { Valid: true } listener)
                 continue;
@@ -200,8 +216,8 @@ public sealed partial class ChatSystem
             var listenerMessage = listener == source
                 ? speakerMessage
                 : _language.ObfuscateMessageForListener(listener, speakerMessage, language);
-            var listenerName = FormattedMessage.EscapeText(GetSpeakerNameForListener(source, listener, transformedName));
-            var listenerIdentityName = FormattedMessage.EscapeText(GetSpeakerNameForListener(source, listener, transformedIdentityName));
+            var listenerName = GetSpeakerNameForListener(source, listener, transformedName);
+            var listenerIdentityName = GetSpeakerNameForListener(source, listener, transformedIdentityName);
 
             string actualWrappedMessage;
 
@@ -212,12 +228,12 @@ public sealed partial class ChatSystem
                 actualWrappedMessage = hidePopup
                     ? Loc.GetString(
                         "chat-manager-entity-me-wrap-message",
-                        ("entityName", listenerName),
+                        ("entityName", GetEmoteNameLink(listenerName, source, ChatChannel.Whisper)),
                         ("entity", source),
                         ("message", FormattedMessage.RemoveMarkupOrThrow(listenerMessage)))
                     : Loc.GetString(
                         "chat-manager-entity-whisper-wrap-message",
-                        ("entityName", listenerName),
+                        ("entityName", GetWhisperNameLink(listenerName, source)),
                         ("message", FormattedMessage.EscapeText(listenerMessage)));
                 _chatManager.ChatMessageToOne(
                     ChatChannel.Whisper,
@@ -238,12 +254,12 @@ public sealed partial class ChatSystem
                 actualWrappedMessage = hidePopup
                     ? Loc.GetString(
                         "chat-manager-entity-me-wrap-message",
-                        ("entityName", listenerIdentityName),
+                        ("entityName", GetEmoteNameLink(listenerIdentityName, source, ChatChannel.Whisper)),
                         ("entity", source),
                         ("message", FormattedMessage.RemoveMarkupOrThrow(obfuscatedMessage)))
                     : Loc.GetString(
                         "chat-manager-entity-whisper-wrap-message",
-                        ("entityName", listenerIdentityName),
+                        ("entityName", GetWhisperNameLink(listenerIdentityName, source)),
                         ("message", FormattedMessage.EscapeText(obfuscatedMessage)));
                 _chatManager.ChatMessageToOne(
                     ChatChannel.Whisper,
@@ -308,8 +324,8 @@ public sealed partial class ChatSystem
         string message,
         ProtoId<LanguagePrototype> language,
         string? nameOverride = null,
-        bool ignoreXenos = false,
-        EntityUid? originalSpeaker = null)
+        EntityUid? originalSpeaker = null,
+        IReadOnlyDictionary<ICommonSession, ICChatRecipientData>? recipients = null)
     {
         LanguagePrototype? languagePrototype = null;
         if (!_prototypeManager.TryIndex(language, out languagePrototype))
@@ -324,12 +340,15 @@ public sealed partial class ChatSystem
         var visibleLanguage = !(languagePrototype?.NeedsSpeech ?? true);
         var transformedName = nameOverride ?? Identity.Name(source, EntityManager).Name;
 
-        foreach (var (session, data) in GetRecipients(source, WhisperMuffledRange, ignoreXenos))
+        recipients ??= GetRecipients(source, ChatChannel.Whisper, WhisperMuffledRange);
+        foreach (var (session, data) in recipients)
         {
             if (session.AttachedEntity is not { Valid: true } listener)
                 continue;
 
-            if (MessageRangeCheck(session, data, ChatTransmitRange.GhostRangeLimit) != MessageRangeCheckResult.Full)
+            // Global ghost hearing must not relay every radio speaker on the map to admins.
+            if (data.Range < 0 ||
+                MessageRangeCheck(session, data, ChatTransmitRange.GhostRangeLimit) != MessageRangeCheckResult.Full)
                 continue;
 
             if (needsLos && !data.Observer && listener != source && !data.HasLOS)
@@ -338,7 +357,8 @@ public sealed partial class ChatSystem
             var listenerMessage = listener == source
                 ? message
                 : _language.ObfuscateMessageForListener(listener, message, language);
-            var listenerName = FormattedMessage.EscapeText(GetRadioSpeakerNameForListener(source, listener, transformedName, originalSpeaker));
+            var listenerName = GetRadioSpeakerNameForListener(source, listener, transformedName, originalSpeaker);
+            var linkEntity = originalSpeaker ?? source;
 
             string actualWrappedMessage;
 
@@ -349,12 +369,12 @@ public sealed partial class ChatSystem
                 actualWrappedMessage = hidePopup
                     ? Loc.GetString(
                         "chat-manager-entity-me-wrap-message",
-                        ("entityName", listenerName),
+                        ("entityName", GetEmoteNameLink(listenerName, linkEntity, ChatChannel.Whisper)),
                         ("entity", source),
                         ("message", FormattedMessage.RemoveMarkupOrThrow(listenerMessage)))
                     : Loc.GetString(
                         "chat-manager-entity-whisper-wrap-message",
-                        ("entityName", listenerName),
+                        ("entityName", GetNameLink(listenerName, linkEntity, ChatChannel.Whisper.TextColor(), font: NameLinkItalicFont, fontSize: WhisperNameLinkSize)),
                         ("message", FormattedMessage.EscapeText(listenerMessage)));
                 _chatManager.ChatMessageToOne(
                     ChatChannel.Whisper,
@@ -375,12 +395,12 @@ public sealed partial class ChatSystem
                 actualWrappedMessage = hidePopup
                     ? Loc.GetString(
                         "chat-manager-entity-me-wrap-message",
-                        ("entityName", listenerName),
+                        ("entityName", GetEmoteNameLink(listenerName, linkEntity, ChatChannel.Whisper)),
                         ("entity", source),
                         ("message", FormattedMessage.RemoveMarkupOrThrow(obfuscatedMessage)))
                     : Loc.GetString(
                         "chat-manager-entity-whisper-wrap-message",
-                        ("entityName", listenerName),
+                        ("entityName", GetNameLink(listenerName, linkEntity, ChatChannel.Whisper.TextColor(), font: NameLinkItalicFont, fontSize: WhisperNameLinkSize)),
                         ("message", FormattedMessage.EscapeText(obfuscatedMessage)));
                 _chatManager.ChatMessageToOne(
                     ChatChannel.Whisper,
@@ -442,7 +462,7 @@ public sealed partial class ChatSystem
             ("originalName", originalSpeakerName));
     }
 
-    private void SendInVoiceRangeWithLanguage(
+    public void SendInVoiceRangeWithLanguage(
         ChatChannel channel,
         string speakerMessage,
         string wrappedMessageTemplate,
@@ -454,9 +474,10 @@ public sealed partial class ChatSystem
         bool visibleLanguage = false,
         NetUserId? author = null,
         string? transformedName = null,
-        bool needsLos = false)
+        bool needsLos = false,
+        bool ignoreXenos = false)
     {
-        foreach (var (session, data) in GetRecipients(source, VoiceRange))
+        foreach (var (session, data) in GetRecipients(source, channel, VoiceRange))
         {
             var entRange = MessageRangeCheck(session, data, range);
             if (entRange == MessageRangeCheckResult.Disallowed)
@@ -467,6 +488,9 @@ public sealed partial class ChatSystem
             if (session.AttachedEntity is not { Valid: true } listener)
                 continue;
 
+            if (ignoreXenos && HasComp<XenoComponent>(listener))
+                continue;
+
             if (needsLos && !data.Observer && listener != source && !data.HasLOS)
                 continue;
 
@@ -475,21 +499,21 @@ public sealed partial class ChatSystem
                 ? speakerMessage
                 : _language.ObfuscateMessageForListener(listener, speakerMessage, language);
             var useEmoteSpeechBubble = visibleLanguage && !canUnderstand;
-            var listenerName = FormattedMessage.EscapeText(GetSpeakerNameForListener(
+            var rawListenerName = GetSpeakerNameForListener(
                 source,
                 listener,
-                transformedName ?? speakerName ?? Name(source)));
+                transformedName ?? speakerName ?? Name(source));
 
             var finalWrappedMessage = useEmoteSpeechBubble
                 ? Loc.GetString(
                     "chat-manager-entity-me-wrap-message",
-                    ("entityName", listenerName),
+                    ("entityName", GetEmoteNameLink(rawListenerName, source, channel)),
                     ("entity", source),
                     ("message", FormattedMessage.RemoveMarkupOrThrow(listenerMessage)))
                 : string.Format(
                     wrappedMessageTemplate,
                     FormattedMessage.EscapeText(listenerMessage),
-                    listenerName);
+                    GetNameLink(rawListenerName, source, entityNameColor: true));
 
             var ev = new ChatMessageOverrideInVoiceRangeEvent(
                 session,

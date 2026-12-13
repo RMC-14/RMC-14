@@ -1,8 +1,6 @@
-# Synth survivor languages
-
 - type: entity
-  id: RMCLanguagePresetSynthColonist
-  name: Survivor Synth Colonist Languages
+  id: RMCLanguagePresetSynth
+  name: Synth Languages
   categories: [ HideSpawnMenu ]
   components:
   - type: LanguagePreset
@@ -15,6 +13,7 @@
     - German
     - Chinese
     - Spanish
+    - Hindi
     understoodLanguages:
     - English
     - French
@@ -24,23 +23,32 @@
     - German
     - Chinese
     - Spanish
+    - Hindi
     currentLanguage: English
     defaultLanguage: English
 
 - type: entity
-  id: RMCLanguageLearningPresetSynthColonist
-  name: Survivor Synth Colonist Language Learning
+  id: RMCLanguageLearningPresetSynth
+  name: Synth Language Learning
   categories: [ HideSpawnMenu ]
   components:
-  - type: LanguageLearningPreset
+  - type: LanguageLearningPreset # The numbers here are relatively arbitrary for live testing.
     learnableLanguages:
     - Xeno
     firstContactLanguages:
     - Xeno
+    comprehensionThreshold: 0.6
+    learningRange: 8.0
+    baseWordLearningRate: 0.065
+
+- type: entity
+  parent: RMCLanguageLearningPresetSynth
+  id: RMCLanguageLearningPresetSynthColonist
+  name: Survivor Synth Colonist Language Learning
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: LanguageLearningPreset # The numbers here are relatively arbitrary for live testing.
     languages:
       Xeno:
-        initialBoostedWordCount: 18
-        initialBoostedWordComprehension: 0.4
-    comprehensionThreshold: 0.8
-    learningRange: 8.0
-    baseWordLearningRate: 0.05
+        initialBoostedWordCount: 25
+        initialBoostedWordComprehension: 0.5

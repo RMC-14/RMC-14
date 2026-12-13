@@ -10,7 +10,7 @@ namespace Content.Shared._RMC14.Language.Prototypes;
 public sealed partial class LanguagePrototype : IPrototype
 {
     public const float DefaultWordComprehensionValue = 0.0f;
-    public const float DefaultClearComprehensionThresholdValue = 0.6f;
+    public const float DefaultClearComprehensionThresholdValue = 0.5f;
     public const float DefaultPartialComprehensionThresholdValue = 0.2f;
     public const string DefaultPartialGarbleCharactersValue = "~?*#";
     public const float DefaultMinimumPartialGarbleRateValue = 0.1f;
@@ -32,6 +32,9 @@ public sealed partial class LanguagePrototype : IPrototype
 
     [DataField]
     public bool IsVisibleLanguage;
+
+    [DataField]
+    public LanguageCategory Category = LanguageCategory.Humanoid;
 
     [DataField]
     public string? TypefaceId;
@@ -109,6 +112,13 @@ public sealed partial class LanguagePrototype : IPrototype
     public string ChatName => Loc.GetString($"chat-language-{ID}-name");
     public string LocalizedDescription => Loc.GetString($"language-{ID}-description");
     public string? DisplayedLanguageIcon => ShowLanguageIcon ? ID : null;
+}
+
+[Serializable, NetSerializable]
+public enum LanguageCategory : byte
+{
+    Humanoid,
+    Xenonid
 }
 
 [DataDefinition]

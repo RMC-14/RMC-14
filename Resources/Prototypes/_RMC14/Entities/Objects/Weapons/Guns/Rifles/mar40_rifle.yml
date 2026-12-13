@@ -114,6 +114,44 @@
       rmc-aslot-underbarrel: 0.35, -0.3
 
 - type: entity
+  parent: WeaponRifleMAR40
+  id: WeaponRifleMAR40Tactical
+  suffix: Tactical
+  description: A cheap, reliable assault rifle chambered in 7.62x39mm. Commonly found in the hands of criminals or mercenaries, or in the hands of the SPP or CLF. This one has been equipped with an after-market ammo-counter.
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        startingAttachable: RMCAttachmentSuppressor
+        whitelist:
+          tags:
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentSuppressor
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentExtendedCompensator
+          - RMCM5Bayonet
+      rmc-aslot-rail:
+        startingAttachable: RMCAttachmentMagneticHarness
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+      rmc-aslot-underbarrel:
+        startingAttachable: RMCAttachmentAngledGrip
+        whitelist:
+          tags:
+          - RMCAttachmentBipod
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentGyroscopicStabilizer
+          - RMCAttachmentU7UnderbarrelShotgun
+          - RMCAttachmentUnderbarrelExtinguisher
+          - RMCAttachmentBurstFireAssembly
+          - RMCAttachmentMiniFlamethrower
+
+- type: entity
   parent: CMMagazineRifleBase
   id: RMCMagazineRifleMAR40
   name: MAR magazine (7.62x39mm)

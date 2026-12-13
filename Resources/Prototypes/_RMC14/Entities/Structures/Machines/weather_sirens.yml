@@ -1,0 +1,59 @@
+- type: entity
+  abstract: true
+  id: RMCWeatherSirenBase
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/weather_siren.rsi
+    layers:
+    - state: loudspeaker
+      map: [ "base" ]
+    drawdepth: WallMountedItems
+    noRot: false
+  - type: Transform
+    anchored: true
+    noRot: false
+  - type: Clickable
+  - type: InteractionOutline
+  - type: WallMount
+    arc: 360
+  - type: RMCWeatherSiren
+    kind: Weather
+    warningSound: !type:SoundPathSpecifier
+      path: /Audio/_RMC14/Effects/weather_warning.wav
+    warningMessage: rmc-weather-siren-message
+
+- type: entity
+  parent: RMCWeatherSirenBase
+  id: RMCWeatherSiren
+  name: Weather Siren
+  description: A siren used to play weather warnings for the colony.
+  placement:
+    mode: RMCFacingSnapgridCenter
+  components:
+  - type: Appearance
+  - type: RMCFacingVisuals
+  - type: GenericVisualizer
+    visuals:
+      enum.RMCFacingVisuals.Facing:
+        base:
+          # Offsets are relative to the sprite's rotation.
+          South: { offset: "0, -0.25" }
+          East: { offset: "0.3125, -0.5625" }
+          North: { offset: "0, -0.875" }
+          West: { offset: "-0.3125, -0.5625" }
+
+- type: entity
+  parent: RMCWeatherSirenBase
+  id: RMCStormSiren
+  name: storm siren
+  description: A siren used to announce storm warnings for the colony.
+  components:
+  - type: Sprite
+    offset: 0, 0.125
+  - type: RMCWeatherSiren
+    kind: Storm
+    warningSound: !type:SoundPathSpecifier
+      path: /Audio/_RMC14/Effects/weather_warning_varadero.wav
+    warningMessage: rmc-storm-siren-message

@@ -11,13 +11,13 @@ namespace Content.Server.Administration.Commands;
 /// <summary>
 ///     Lists someones active Ban Ids or opens a window to see them.
 /// </summary>
-[AdminCommand(AdminFlags.Ban)]
-public sealed class BanListCommand : LocalizedCommands
+[AdminCommand(AdminFlags.ViewNotes)] // RMC14 Ban -> ViewNotes
+public sealed partial class BanListCommand : LocalizedCommands
 {
-    [Dependency] private readonly IPlayerLocator _locator = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly IServerDbManager _dbManager = default!;
-    [Dependency] private readonly EuiManager _eui = default!;
+    [Dependency] private IPlayerLocator _locator = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IServerDbManager _dbManager = default!;
+    [Dependency] private EuiManager _eui = default!;
 
     public override string Command => "banlist";
 

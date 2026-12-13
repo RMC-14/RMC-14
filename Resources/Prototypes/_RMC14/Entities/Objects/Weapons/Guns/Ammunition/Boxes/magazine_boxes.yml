@@ -486,6 +486,51 @@
         tags:
         - CMMagazineRifleM54CExt
 
+# M54C MK1 REG
+- type: entity
+  parent: RMCBoxMagazineRifleBase
+  id: RMCBoxMagazineRifleM54CMK1Empty
+  name: magazine box (M54C MK1 x 8)
+  components: # TODO RMC14: check if you can craft this and add it if its parity
+  - type: Sprite
+    layers:
+    - state: rifle_box
+      color: "#7b8246"
+    - state: rifle_ammo_full_mags_base
+      map: [ "enum.CMItemSlotsLayers.Fill" ]
+    - state: rifle_ammo_full_mags_color
+      map: [ "enum.CMItemSlotsLayers2.Fill" ]
+      color: "#ffc000"
+    - state: rifle_box_generic # TODO RMC14: mk1 state
+      color: "#eac473"
+    - state: rifle_box_marking
+      color: "#ba733f"
+    - state: rifle_lid
+      map: [ "lid" ]
+      color: "#7b8246"
+    - state: rifle_lid_marking
+      map: [ "lid_marking" ]
+      color: "#ba733f"
+  - type: CMItemSlots
+    count: 8
+    slot:
+      whitelist:
+        tags:
+        - CMMagazineRifleM54CMK1
+
+- type: entity
+  parent: RMCBoxMagazineRifleM54CMK1Empty
+  id: RMCBoxMagazineRifleM54CMK1
+  suffix: Full
+  components:
+  - type: CMItemSlots
+    startingItem: CMMagazineRifleM54CMK1
+    count: 8
+    slot:
+      whitelist:
+        tags:
+        - CMMagazineRifleM54CMK1
+
 # M4SPR REG
 - type: entity
   parent: RMCBoxMagazineRifleBase
@@ -1069,15 +1114,15 @@
   - type: CMItemSlots
     startingItem: RMCCartridge458SOCOM
 
-# M16
+# CR16
 - type: entity
   parent: RMCBoxMagazineRifleBase
-  id: RMCBoxMagazineRifleM16Empty
-  name: magazine box (M16 x 12)
+  id: RMCBoxMagazineRifleCR16Empty
+  name: magazine box (CR16 x 12)
   components:
   - type: Construction
     graph: RMCBoxMagazine
-    node: RMCBoxMagazineRifleM16Empty
+    node: RMCBoxMagazineRifleCR16Empty
   - type: Sprite
     layers:
     - state: rifle_box
@@ -1102,16 +1147,61 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleM16
+        - RMCMagazineRifleCR16
 
 - type: entity
-  parent: RMCBoxMagazineRifleM16Empty
-  id: RMCBoxMagazineRifleM16
+  parent: RMCBoxMagazineRifleCR16Empty
+  id: RMCBoxMagazineRifleCR16
   suffix: Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineRifleM16
+    startingItem: RMCMagazineRifleCR16
     count: 12
+
+# M20
+- type: entity
+  parent: RMCBoxMagazineRifleBase
+  id: RMCBoxMagazineRifleM20Empty
+  name: magazine box (M20A x 10)
+  components:
+  - type: Sprite
+    layers:
+    - state: rifle_box
+      color: "#6b5c58"
+    - state: rifle_ammo_full_mags_base
+      map: [ "enum.CMItemSlotsLayers.Fill" ]
+    - state: rifle_ammo_full_mags_color
+      map: [ "enum.CMItemSlotsLayers2.Fill" ]
+      color: "#ffc000"
+    - state: rifle_box_m20
+      color: "#ffcb26"
+    - state: rifle_box_marking
+      color: "#7c4c1b"
+    - state: rifle_lid
+      map: [ "lid" ]
+      color: "#6b5c58"
+    - state: rifle_lid_marking
+      map: [ "lid_marking" ]
+      color: "#7c4c1b"
+  - type: CMItemSlots
+    count: 10
+    slot:
+      whitelist:
+        tags:
+        - CMMagazineRifleM20
+
+- type: entity
+  parent: RMCBoxMagazineRifleM20Empty
+  id: RMCBoxMagazineRifleM20
+  suffix: Full
+  components:
+  - type: CMItemSlots
+    startingItem: CMMagazineRifleM20
+    count: 10
+    slot:
+      whitelist:
+        tags:
+        - CMMagazineRifleM20
 
 # L83A3 REG
 - type: entity
@@ -1476,11 +1566,11 @@
         tags:
         - RMCMagazineRifleSSG45AP
 
-# Type 71
+# KP-71
 - type: entity
   parent: RMCBoxMagazineRifleBase
-  id: RMCBoxMagazineRifleType71Empty
-  name: magazine box (Type 71 x 10)
+  id: RMCBoxMagazineRifleKP71Empty
+  name: magazine box (KP-71 x 10)
   components:
   - type: Sprite
     layers:
@@ -1506,26 +1596,26 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleType71
+        - RMCMagazineRifleKP71
 
 - type: entity
-  parent: RMCBoxMagazineRifleType71Empty
-  id: RMCBoxMagazineRifleType71
+  parent: RMCBoxMagazineRifleKP71Empty
+  id: RMCBoxMagazineRifleKP71
   suffix: Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineRifleType71
+    startingItem: RMCMagazineRifleKP71
     count: 10
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleType71
+        - RMCMagazineRifleKP71
 
-# Type 71 AP
+# KP-71 AP
 - type: entity
   parent: RMCBoxMagazineRifleBase
-  id: RMCBoxMagazineRifleType71APEmpty
-  name: magazine box (AP Type 71 x 10)
+  id: RMCBoxMagazineRifleKP71APEmpty
+  name: magazine box (AP KP-71 x 10)
   components:
   - type: Sprite
     layers:
@@ -1551,26 +1641,26 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleType71AP
+        - RMCMagazineRifleKP71AP
 
 - type: entity
-  parent: RMCBoxMagazineRifleType71APEmpty
-  id: RMCBoxMagazineRifleType71AP
+  parent: RMCBoxMagazineRifleKP71APEmpty
+  id: RMCBoxMagazineRifleKP71AP
   suffix: Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineRifleType71AP
+    startingItem: RMCMagazineRifleKP71AP
     count: 10
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleType71AP
+        - RMCMagazineRifleKP71AP
 
-# Type 71 HEAP
+# KP-71 HEAP
 - type: entity
   parent: RMCBoxMagazineRifleBase
-  id: RMCBoxMagazineRifleType71HEAPEmpty
-  name: magazine box (HEAP Type 71 x 10)
+  id: RMCBoxMagazineRifleKP71HEAPEmpty
+  name: magazine box (HEAP KP-71 x 10)
   components:
   - type: Sprite
     layers:
@@ -1596,26 +1686,26 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleType71HEAP
+        - RMCMagazineRifleKP71HEAP
 
 - type: entity
-  parent: RMCBoxMagazineRifleType71HEAPEmpty
-  id: RMCBoxMagazineRifleType71HEAP
+  parent: RMCBoxMagazineRifleKP71HEAPEmpty
+  id: RMCBoxMagazineRifleKP71HEAP
   suffix: Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineRifleType71HEAP
+    startingItem: RMCMagazineRifleKP71HEAP
     count: 10
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleType71HEAP
+        - RMCMagazineRifleKP71HEAP
 
-# Type 71 Rubber
+# KP-71 Rubber
 - type: entity
   parent: RMCBoxMagazineRifleBase
-  id: RMCBoxMagazineRifleType71RubberEmpty
-  name: magazine box (rubber Type 71 x 10)
+  id: RMCBoxMagazineRifleKP71RubberEmpty
+  name: magazine box (rubber KP-71 x 10)
   components:
   - type: Sprite
     layers:
@@ -1641,20 +1731,20 @@
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleType71Rubber
+        - RMCMagazineRifleKP71Rubber
 
 - type: entity
-  parent: RMCBoxMagazineRifleType71RubberEmpty
-  id: RMCBoxMagazineRifleType71Rubber
+  parent: RMCBoxMagazineRifleKP71RubberEmpty
+  id: RMCBoxMagazineRifleKP71Rubber
   suffix: Full
   components:
   - type: CMItemSlots
-    startingItem: RMCMagazineRifleType71Rubber
+    startingItem: RMCMagazineRifleKP71Rubber
     count: 10
     slot:
       whitelist:
         tags:
-        - RMCMagazineRifleType71Rubber
+        - RMCMagazineRifleKP71Rubber
 
 # Type 88
 - type: entity
@@ -2752,6 +2842,53 @@
       whitelist:
         tags:
         - RMCSpeedLoader44Marksman
+
+# M44 HEAVY
+- type: entity
+  parent: RMCBoxMagazinePistolBase
+  id: RMCBoxMagazineRevolverM44HeavyEmpty
+  name: speedloader box (Heavy M44 x 16)
+  description: A box of pistol speedloaders.
+  components:
+  - type: Construction
+    graph: RMCBoxMagazine
+    node: RMCBoxMagazineRevolverM44HeavyEmpty
+  - type: Sprite
+    layers:
+    - state: pistol_box
+      color: "#727e90"
+    - state: pistol_ammo_full
+      map: [ "enum.CMItemSlotsLayers.Fill" ]
+      color: "#7866FF"
+    - state: pistol_box_44
+      color: "#ffcb26"
+    - state: pistol_box_marking
+      color: "#7866FF"
+    - state: pistol_lid
+      map: [ "lid" ]
+      color: "#727e90"
+    - state: pistol_lid_marking
+      map: [ "lid_marking" ]
+      color: "#7866FF"
+  - type: CMItemSlots
+    count: 16
+    slot:
+      whitelist:
+        tags:
+        - RMCSpeedLoader44Heavy
+
+- type: entity
+  parent: RMCBoxMagazineRevolverM44HeavyEmpty
+  id: RMCBoxMagazineRevolverM44Heavy
+  suffix: Full
+  components:
+  - type: CMItemSlots
+    startingItem: RMCSpeedLoader44Heavy
+    count: 16
+    slot:
+      whitelist:
+        tags:
+        - RMCSpeedLoader44Heavy
 
 # Type 73
 - type: entity

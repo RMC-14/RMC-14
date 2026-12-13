@@ -1,9 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Threading;
-using Content.Server._RMC14.Admin;
 using Content.Server._RMC14.Discord;
 using Content.Server._RMC14.LinkAccount;
 using Content.Server._RMC14.Mentor;
@@ -25,7 +22,6 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Replays;
-using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Server.Chat.Managers;
@@ -43,23 +39,22 @@ internal sealed partial class ChatManager : IChatManager
         { "revolutionary", "#aa00ff" }
     };
 
-    [Dependency] private readonly IReplayRecordingManager _replay = default!;
-    [Dependency] private readonly IServerNetManager _netManager = default!;
-    [Dependency] private readonly IAdminManager _adminManager = default!;
-    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IServerPreferencesManager _preferencesManager = default!;
-    [Dependency] private readonly IConfigurationManager _configurationManager = default!;
-    [Dependency] private readonly INetConfigurationManager _netConfigManager = default!;
-    [Dependency] private readonly IEntityManager _entityManager = default!;
-    [Dependency] private readonly PlayerRateLimitManager _rateLimitManager = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly DiscordChatLink _discordLink = default!;
+    [Dependency] private IReplayRecordingManager _replay = default!;
+    [Dependency] private IServerNetManager _netManager = default!;
+    [Dependency] private IAdminManager _adminManager = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private IServerPreferencesManager _preferencesManager = default!;
+    [Dependency] private IConfigurationManager _configurationManager = default!;
+    [Dependency] private INetConfigurationManager _netConfigManager = default!;
+    [Dependency] private IEntityManager _entityManager = default!;
+    [Dependency] private PlayerRateLimitManager _rateLimitManager = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private DiscordChatLink _discordLink = default!;
 
     // RMC14
-    [Dependency] private readonly LinkAccountManager _linkAccount = default!;
-    [Dependency] private readonly RMCDiscordManager _discord = default!;
-    [Dependency] private readonly MentorManager _mentor = default!;
-    [Dependency] private readonly RMCChatBansManager _rmcChatBans = default!;
+    [Dependency] private LinkAccountManager _linkAccount = default!;
+    [Dependency] private RMCDiscordManager _discord = default!;
+    [Dependency] private MentorManager _mentor = default!;
 
     /// <summary>
     /// The maximum length a player-sent message can be sent
@@ -293,10 +288,10 @@ internal sealed partial class ChatManager : IChatManager
         }
 
         // RMC14
-        if (_rmcChatBans.IsChatBanned(player.UserId, ChatType.Ooc))
+        var rmcChat = _entityManager.SystemOrNull<SharedRMCChatSystem>();
+        if (rmcChat != null && !rmcChat.CanChat(player, ChatChannel.OOC, out var popup))
         {
-            var bannedMsg = Loc.GetString("rmc-chat-bans-banned");
-            ChatMessageToOne(ChatChannel.Server, bannedMsg, bannedMsg, default, false, player.Channel);
+            ChatMessageToOne(ChatChannel.Server, popup, popup, default, false, player.Channel);
             return;
         }
 
@@ -329,9 +324,12 @@ internal sealed partial class ChatManager : IChatManager
         }
 
         var clients = _adminManager.ActiveAdmins.Select(p => p.Channel);
+        var playerName = player.AttachedEntity is { } attachedEntity
+            ? _entityManager.System<SharedChatSystem>().GetNameLink(player.Name, attachedEntity, ChatChannel.AdminChat.TextColor())
+            : FormattedMessage.EscapeText(player.Name); // RMC14
         var wrappedMessage = Loc.GetString("chat-manager-send-admin-chat-wrap-message",
                                         ("adminChannelName", Loc.GetString("chat-manager-admin-channel-name")),
-                                        ("playerName", player.Name), ("message", FormattedMessage.EscapeText(message)));
+                                        ("playerName", playerName), ("message", FormattedMessage.EscapeText(message)));
 
         _discord.SendDiscordAdminMessage(player.Name, message);
 
@@ -424,8 +422,11 @@ internal sealed partial class ChatManager : IChatManager
         var netSource = _entityManager.GetNetEntity(source);
         user?.AddEntity(netSource);
 
-        var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume, speechStyleClass: _entityManager.GetComponentOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass, repeatCheckSender: !_entityManager.HasComponent<ChatRepeatIgnoreSenderComponent>(source));
-        _netManager.ServerSendToMany(new MsgChatMessage() { Message = msg }, clients);
+        var speechStyleClass = _entityManager.GetComponentOrNull<RMCSpeechBubbleSpecificStyleComponent>(source)?.SpeechStyleClass;
+        var repeatCheckSender = !_entityManager.HasComponent<ChatRepeatIgnoreSenderComponent>(source);
+
+        var msg = new ChatMessage(channel, message, wrappedMessage, netSource, user?.Key, hideChat, colorOverride, audioPath, audioVolume, speechStyleClass: speechStyleClass, repeatCheckSender: repeatCheckSender);
+        _netManager.ServerSendToMany(new MsgChatMessage { Message = msg }, clients);
 
         if (!recordReplay)
             return;

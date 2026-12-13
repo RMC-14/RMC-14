@@ -14,7 +14,7 @@ using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Xenonids.Screech;
 
-public sealed class XenoScreechSystem : EntitySystem
+public sealed partial class XenoScreechSystem : EntitySystem
 {
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
