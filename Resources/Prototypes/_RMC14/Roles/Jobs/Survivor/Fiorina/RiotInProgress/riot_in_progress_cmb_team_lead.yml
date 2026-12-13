@@ -2,7 +2,7 @@
   parent: CMSurvivorSecurity
   id: RMCSurvivorFiorinaRiotInProgressCMBRiotControlTeamLeader
   name: rmc-job-name-survivor-riot-TL
-  description: cm-job-description-survivor
+  description: rmc-job-description-survivor-riot
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorFiorinaRiotInProgressCMBRiotControlTeamLeader
   accessGroups:
@@ -56,14 +56,14 @@
       preset: RMCSurvivorPresetRiotInProgressCMBTL
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/military_police.rsi
         state: cmp
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
     - type: JobPrefix
       prefix: rmc-job-prefix-survivor-riot-TL
-  greeting: rmc-job-greeting-riot-in-progress-CMB-TL
+  greeting: rmc-job-greeting-riot-in-progress
 
 - type: startingGear
   id: RMCGearSurvivorFiorinaRiotInProgressCMBRiotControlTeamLeader

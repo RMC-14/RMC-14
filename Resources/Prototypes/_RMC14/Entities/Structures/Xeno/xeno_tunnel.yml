@@ -21,16 +21,13 @@
   - type: RMCMesonsNonviewable
     xenoVisible: true
   - type: XenoTunnel
-  - type: XenoStructureMapTracked
   - type: TacticalMapTracked
+    factions: [RMCXeno]
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
       state: xenotunnel
   - type: TacticalMapAlwaysVisible
-    visibleToXenos: true
-    visibleAsXenoStructure: true
-    visibleToMarines: false
   - type: UserInterface
     interfaces:
       enum.SelectDestinationTunnelUI.Key:

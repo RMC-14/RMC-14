@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Chemistry;
 using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.OnCollide;
+using Content.Shared._RMC14.Projectiles;
 using Content.Shared._RMC14.Shields;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Synth;
@@ -46,34 +47,34 @@ namespace Content.Shared._RMC14.Xenonids.Projectile.Spit;
 
 public sealed partial class XenoSpitSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly AlertsSystem _alerts = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly EntityWhitelistSystem _entityWhitelist = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly XenoInsightSystem _insight = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
-    [Dependency] private readonly XenoShieldSystem _xenoShield = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly CMArmorSystem _armor = default!;
-    [Dependency] private readonly RMCSlowSystem _slow = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly SharedRMCBloodstreamSystem _rmcblood = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private AlertsSystem _alerts = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private XenoInsightSystem _insight = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private XenoProjectileSystem _xenoProjectile = default!;
+    [Dependency] private XenoShieldSystem _xenoShield = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private CMArmorSystem _armor = default!;
+    [Dependency] private RMCSlowSystem _slow = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private SharedRMCBloodstreamSystem _rmcblood = default!;
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
 
@@ -106,6 +107,7 @@ public sealed partial class XenoSpitSystem : EntitySystem
 
         SubscribeLocalEvent<XenoProjectileShieldOnHitComponent, ProjectileHitEvent>(OnShieldOnHit, after: [typeof(CMClusterGrenadeSystem)]);
         SubscribeLocalEvent<XenoProjectileShieldOnHitComponent, CMClusterSpawnedEvent>(OnShieldOnHitClusterSpawned);
+        SubscribeLocalEvent<XenoProjectileShieldOnHitComponent, RMCClusterDirectHitEvent>(OnShieldOnHitClusterDirectHit);
 
         InitializeAcid();
 
@@ -287,7 +289,7 @@ public sealed partial class XenoSpitSystem : EntitySystem
         if (_hive.FromSameHive(spit.Owner, target) ||
             HasComp<XenoComponent>(target))
         {
-            PredictedQueueDel(spit.Owner);
+            QueueDel(spit.Owner);
             return;
         }
 
@@ -313,7 +315,10 @@ public sealed partial class XenoSpitSystem : EntitySystem
 
         if (spit.Comp.Slow > TimeSpan.Zero)
         {
-            if (spit.Comp.SuperSlow)
+            if (spit.Comp.RootIfAlreadySlowed &&
+                ((spit.Comp.SuperSlow ? HasComp<RMCSuperSlowdownComponent>(target) : HasComp<RMCSlowdownComponent>(target))))
+                _slow.TryRoot(target, spit.Comp.Slow);
+            else if (spit.Comp.SuperSlow)
                 _slow.TrySuperSlowdown(target, spit.Comp.Slow);
             else
                 _slow.TrySlowdown(target, spit.Comp.Slow);
@@ -417,6 +422,18 @@ public sealed partial class XenoSpitSystem : EntitySystem
                 projectile.Shooter = shooter;
                 Dirty(spawned, projectile);
             }
+        }
+    }
+
+    private void OnShieldOnHitClusterDirectHit(Entity<XenoProjectileShieldOnHitComponent> ent, ref RMCClusterDirectHitEvent args)
+    {
+        var shooter = _projectileQuery.CompOrNull(ent)?.Shooter;
+        EnsureComp<XenoProjectileShieldOnHitComponent>(args.DirectHitProjectile);
+        if (shooter != null)
+        {
+            var projectile = EnsureComp<ProjectileComponent>(args.DirectHitProjectile);
+            projectile.Shooter = shooter;
+            Dirty(args.DirectHitProjectile, projectile);
         }
     }
 

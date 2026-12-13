@@ -5,6 +5,10 @@
   name: armored personnel carrier
   description: A rugged armored personnel carrier outfitted for battlefield support.
   components:
+  - type: VehicleSafety
+    icon:
+      sprite: _RMC14/Interface/map_blips_large.rsi
+      state: apc
   - type: VehicleLock
     access:
     - CMAccessCrewman
@@ -21,6 +25,8 @@
     xenoBlockMinimumSize: Immobile
     xenoPushMinimumSize: Immobile
     weightClass: Light
+  - type: VehicleRam
+    blockedCooldown: 0.4
   - type: VehicleOvercharge
     speedMultiplier: 1.4
     duration: 3
@@ -181,8 +187,8 @@
   id: VehicleAPCTracked
   suffix: Drivable, APC, Base, Tracked
   components:
-  - type: MarineMapTracked
   - type: TacticalMapTracked
+    factions: [UNMC]
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips_large.rsi

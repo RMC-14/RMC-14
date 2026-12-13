@@ -62,5 +62,5 @@ public sealed partial class XenoLeapingComponent : Component
     public Vector2 Direction;
 
     [DataField, AutoNetworkedField]
-    public HashSet<string> IgnoreFixtureIds = ["flammable"];
+    public bool Stopped;
 }

@@ -25,7 +25,8 @@
 - type: radioChannel
   id: SPPMed
   name: chat-radio-spp-med
-  keycode: "i"
+  keycode: "m"
+  radioPrefix: "#"
   frequency: 1254
   color: "#9b0612"
   longRange: true
@@ -114,6 +115,11 @@
   parent: RMCHeadsetIconsSPP
   id: RMCHeadsetSPPAbstract
   components:
+  - type: ReceiveAnnouncements
+    factions: [ SPP ]
+  - type: GrantTacticalMap
+    grantMap: true
+    factions: []
   - type: GrantSquadLeaderTracker
     defaultMode: LeaderSpp
     trackerModes:
@@ -177,6 +183,8 @@
   id: RMCHeadsetDistressSPP
   name: SPP colony headset
   components:
+  - type: ReceiveAnnouncements
+    factions: [ SPP ]
   - type: ContainerFill
     containers:
       key_slots:

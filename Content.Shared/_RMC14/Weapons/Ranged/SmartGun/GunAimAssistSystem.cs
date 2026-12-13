@@ -23,26 +23,27 @@ using Content.Shared.Wieldable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Physics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Weapons.Ranged.SmartGun;
 
-public sealed class GunAimAssistSystem : EntitySystem
+public sealed partial class GunAimAssistSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
-    [Dependency] private readonly RMCGunBatterySystem _gunBattery = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly GunIFFSystem _iff = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly RMCProjectileSystem _projectile = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private RMCGunBatterySystem _gunBattery = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private GunIFFSystem _iff = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private OccluderSystem _occluder = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCProjectileSystem _projectile = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _targets = new();
     private readonly HashSet<EntProtoId<IFFFactionComponent>> _factions = new();
@@ -178,7 +179,7 @@ public sealed class GunAimAssistSystem : EntitySystem
 
         var origin = _transform.GetMapCoordinates(user);
         var cursor = _transform.ToMapCoordinates(coordinates);
-        if (origin.MapId != cursor.MapId)
+        if (origin.MapId != cursor.MapId || origin.MapId == MapId.Nullspace)
             return null;
 
         var grid = _transform.GetGrid(coordinates);
@@ -218,8 +219,7 @@ public sealed class GunAimAssistSystem : EntitySystem
                 continue;
             }
 
-            if (!_examine.InRangeUnOccluded(origin, position, 0, (user, target.Owner),
-                    static (uid, ignored) => uid == ignored.Item1 || uid == ignored.Item2, ignoreInsideBlocker: false))
+            if (!HasClearAimPath(origin, position, user, target.Owner))
             {
                 continue;
             }
@@ -242,6 +242,18 @@ public sealed class GunAimAssistSystem : EntitySystem
         }
 
         return conscious ?? unconscious;
+    }
+
+    private bool HasClearAimPath(MapCoordinates origin, MapCoordinates destination, EntityUid user, EntityUid target)
+    {
+        var offset = destination.Position - origin.Position;
+        var length = offset.Length();
+        if (MathHelper.CloseTo(length, 0))
+            return true;
+
+        var ray = new Ray(origin.Position, offset / length);
+        return _occluder.IntersectRay(origin.MapId, ray, MathF.Min(length, ExamineSystemShared.MaxRaycastRange),
+            (User: user, Target: target), static (hit, ignored) => hit.Owner == ignored.User || hit.Owner == ignored.Target) == null;
     }
 
     private bool IsFriendly(EntityUid target)

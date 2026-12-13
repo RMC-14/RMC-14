@@ -63,6 +63,17 @@
 
 - type: entity
   parent: CMHeadBeret
+  id: CMHeadBeretCentcom
+  name: officers beret
+  description: A black beret adorned with a silver kite shield and an engraved sword of the We-Ya security forces, announcing to the world that the wearer is a defender of We-Ya.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_centcom.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_centcom.rsi
+
+- type: entity
+  parent: CMHeadBeret
   id: CMHeadBeretCMP
   name: UNMC Chief MP beret
   description: A beret with the UNMC Military Police insignia emblazoned on it. It shines with the glow of corrupt authority and a smudge of doughnut.
@@ -1300,3 +1311,29 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/foil.rsi
+
+- type: entity
+  parent: CMHeadBeret
+  id: RMCSuperTopHat
+  name: collectable super top hat
+  description: A super top hat worn by only the highest echelon of hat collectors.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/super_top_hat.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/super_top_hat.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+        offset: "0, 0.19"
+
+- type: entity
+  parent: CMHeadBeret
+  id: RMCSantaHat
+  name: santa's hat
+  description: Ho ho ho. Merrry X-mas!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/santa_hat.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/santa_hat.rsi

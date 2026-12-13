@@ -15,6 +15,8 @@ rmc-ui-options-post-death-chat-mute-confirmation-text = Disabling this mute mean
   By continuing, you acknowledge that you may see potentially upsetting post-death reactions and agree not to get upset at other players over in-character interactions.
 rmc-ui-options-post-death-chat-mute-confirmation-accept = I understand, disable
 rmc-ui-options-post-death-chat-mute-confirmation-deny = Keep chat mute enabled
+rmc-ui-options-tacmap-xeno-click-watch = Tactical map: watch a xeno by clicking their blip
+rmc-ui-options-tacmap-ghost-click-teleport = Tactical map: teleport as a ghost by clicking the map
 
 rmc-ui-voicelines = Voicelines
 rmc-ui-options-tab-voicelines = Voicelines
@@ -105,10 +107,12 @@ rmc-other-credits-tab = Other
 rmc-ui-chat-preview = Show typed messages as a centred preview in the middle of the screen
 rmc-ui-auto-punctuate = Automatically punctuate in-character messages
 rmc-ui-auto-eject-magazines = Automatically eject magazines from guns
+rmc-ui-options-repeating-food-doafter = Automatically repeat eating and drinking
 rmc-ui-damage-yourself = Enable being able to hurt yourself with melee and guns
 rmc-ui-hive-leader-tackle-xenos = Tackle other xenos as hive leader.
 rmc-ui-show-new-player-icons = Show new player icons as mentor or department head roles
 rmc-ui-larva-queue-victim-priority = Get priority to burst your own larva when nested
+rmc-ui-unrest-on-move = Automatically unrest as xeno when you try to move
 rmc-ui-xeno-night-vision-default = Xeno night vision default
 rmc-ui-xeno-night-vision-default-off = Off
 rmc-ui-xeno-night-vision-default-half = Half light
@@ -132,6 +136,9 @@ rmc-tacmap-alert-no-area = Unknown area
 rmc-ui-options-alternate-sprites = Use non-trypophobia inducing sprites
 
 rmc-ui-options-chat-squad-color-mode = Colorize names of the speaker by squads
+rmc-ui-options-crt-theme = Use the CRT interface theme
+rmc-ui-options-crt-effects = Use CRT visual effects
+
 rmc-ui-options-announcements-max-visible = Simultaneous announcements
 rmc-ui-options-announcements-layout = Announcement layout
 rmc-ui-options-announcements-layout-open-editor = Open layout editor

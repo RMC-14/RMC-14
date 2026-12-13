@@ -12,6 +12,8 @@
   accessGroups:
   - FTL
   spawnMenuRoleName: SPP Squad Lead (PVE)
+  greeting: rmc-job-greeting-pve-spp
+  supervisors: cm-job-supervisors-secserg
   special:
   - !type:AddComponentSpecial
     components:
@@ -45,10 +47,10 @@
     - type: SPPSpecWhitelist
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
         state: spp_sl
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
         state: background_spp
   hidden: true
 

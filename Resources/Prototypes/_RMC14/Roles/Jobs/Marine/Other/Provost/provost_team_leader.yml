@@ -1,4 +1,4 @@
-﻿- type: job
+- type: job
   parent: CMJobBase
   id: CMProvostTeamLeader
   name: rmc-job-name-corp-provost-team-leader
@@ -10,12 +10,16 @@
   icon: RMCJobIconProvostTeamLeader
   joinNotifyCrew: false
   supervisors: rmc-job-supervisors-provost-marshal
+  access: [ CMAccessERT ]
   accessGroups:
   - ShipMasterAccess
   spawnMenuRoleName: Provost Team Leader
   special:
   - !type:AddComponentSpecial
     components:
+    - type: NpcFactionMember
+      factions:
+      - Provost
     - type: Skills
       skills:
         RMCSkillCqc: 2
@@ -42,10 +46,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/provost.rsi
         state: pve_leader
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_mp
   hidden: true
 
@@ -95,7 +99,7 @@
     suitstorage: WeaponShotgunM890
     id: RMCIDCardProvostTeamLeader
     belt: RMCMK80BeltFilled
-    back: CMSatchelSecurityFilledProvostEnforcer
+    back: CMSatchelSecurityFilledProvostTeamLeader
     pocket1: RMCPouchShotgunLargeBeanbag
     pocket2: RMCPouchShotgunLargeSlugs # TODO RMC14 big tear gas grenade box, riot shield
 

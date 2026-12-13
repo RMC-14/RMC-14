@@ -876,3 +876,19 @@
 
 - type: alertCategory
   id: HiveTracker
+
+- type: alert
+  id: RMCFruitHaste
+  icons:
+  - sprite: /Textures/_RMC14/Structures/Xenos/xeno_fruit.rsi
+    state: fruit_spore
+  name: rmc-alerts-fruit-haste-name
+  description: rmc-alerts-fruit-haste-desc
+
+- type: alert
+  id: RMCFruitSpeed
+  icons:
+  - sprite: /Textures/_RMC14/Structures/Xenos/xeno_fruit.rsi
+    state: fruit_speed
+  name: rmc-alerts-fruit-speed-name
+  description: rmc-alerts-fruit-speed-desc

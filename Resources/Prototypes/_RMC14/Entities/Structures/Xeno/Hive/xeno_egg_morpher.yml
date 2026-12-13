@@ -66,11 +66,11 @@
   - type: RMCAlternateSprite
     normalSprite: _RMC14/Structures/Xenos/hive_structures.rsi
     alternateSprite: _RMC14/Structures/Xenos/hive_structures_old.rsi
-  - type: XenoStructureMapTracked
   - type: TacticalMapTracked
+    factions: [RMCXeno]
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
       state: morpher
 
 - type: entity
@@ -107,6 +107,11 @@
   - type: HiveConstructionRequiresSpace
   - type: HiveConstructionLimited
     id: HiveEggMorpherXeno
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
+      state: morpher
+    opacity: 0.4
   - type: WarpPoint
     location: egg morpher
   - type: RMCAlternateSprite

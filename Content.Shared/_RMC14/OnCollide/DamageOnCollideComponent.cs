@@ -26,6 +26,9 @@ public sealed partial class DamageOnCollideComponent : Component
     [DataField]
     public DamageSpecifier ChainDamage = new();
 
+    [DataField]
+    public DamageSpecifier? InitialHitDamageBonus = new();
+
     [DataField, AutoNetworkedField]
     public HashSet<EntityUid> Damaged = new();
 
@@ -48,7 +51,7 @@ public sealed partial class DamageOnCollideComponent : Component
     public bool Fire = false;
 
     [DataField]
-    public CollisionGroup Collision = CollisionGroup.HighImpassable | CollisionGroup.MidImpassable | CollisionGroup.LowImpassable | CollisionGroup.BulletImpassable | CollisionGroup.InteractImpassable;
+    public CollisionGroup Collision = CollisionGroup.FullTileLayer;
 
     [DataField]
     public int AcidComboMaxTier = 2;

@@ -17,6 +17,7 @@
   accessGroups:
   - SquadLeader
   roleWeight: 1
+  greeting: rmc-job-greeting-pve-unmc-sunriders
   special:
   - !type:AddComponentSpecial
     components:
@@ -36,7 +37,7 @@
       prefix: cm-job-prefix-section-sergeant
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
         state: leader
     - type: RMCTrackable
   hidden: true

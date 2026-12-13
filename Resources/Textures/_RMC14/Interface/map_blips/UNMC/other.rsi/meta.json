@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from https://github.com/cmss13-devs/cmss13/commit/70f98497ccd968d049906e499be8aa1b8f219f8a, forecon_synth by SigmaTheDragon (Github).  tyrargo_synth is a combination of synth and background_ua by kleinerstation13 (Github), recruiter from https://github.com/cmss13-devs/cmss13/commit/59fc61c54e33934e2fe178128b829e026b3df9bf",
+  "size": {
+    "x": 7,
+    "y": 7
+  },
+  "states": [
+    {
+      "name": "correspondent"
+    },
+    {
+      "name": "forecon_synth"
+    },
+    {
+      "name": "joe"
+    },
+    {
+      "name": "mst"
+    },
+    {
+      "name": "recruiter"
+    },
+    {
+      "name": "synth"
+    },
+    {
+      "name": "tyrargo_synth"
+    }
+  ]
+}

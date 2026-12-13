@@ -2,6 +2,7 @@
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using static Content.Shared._RMC14.Maths.RMCMathExtensions;
 
 namespace Content.Shared._RMC14.Xenonids.Screech;
 
@@ -26,13 +27,18 @@ public sealed partial class XenoScreechComponent : Component
 
     // TODO RMC14 stun less within 4 tiles
     [DataField, AutoNetworkedField]
-    public float StunRange = 7;
+    public float StunRange = CircleAreaFromSquareAbilityRange(6f);
 
     [DataField, AutoNetworkedField]
-    public float ParalyzeRange = 4;
+    public float ParalyzeRange = CircleAreaFromSquareAbilityRange(4f);
 
     [DataField, AutoNetworkedField]
-    public float ParasiteStunRange = 11.2838f;
+    public float ParasiteStunRange = CircleAreaFromSquareAbilityRange(10f);
+
+    //range we add to ability entity checking range. loosely based on the distance a vest marine can travel in 750ms.
+    //lagcomp will always be clamped to 750ms anyway, so only downside of larger values is a miniscule performance hit.
+    [DataField]
+    public float LagCompensationLookupMargin = 4f;
 
     [DataField, AutoNetworkedField]
     public TimeSpan ParasiteStunTime = TimeSpan.FromSeconds(8);

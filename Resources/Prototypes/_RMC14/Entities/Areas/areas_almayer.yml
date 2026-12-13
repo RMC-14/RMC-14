@@ -1380,6 +1380,7 @@
     avoidBioscan: true
     noTunnel: true
     unweedable: false
+    excludeFromTacticalMap: true
 
 - type: entity
   parent: RMCAreaAlmayerEngineering

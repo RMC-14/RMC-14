@@ -21,6 +21,8 @@ using Content.Shared.Coordinates;
 using Content.Shared.Database;
 using Content.Shared.Fax.Components;
 using Content.Shared.GameTicking;
+using Content.Shared.Mind;
+using Content.Shared.Mind.Components;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
@@ -76,6 +78,75 @@ public sealed partial class CMDistressSignalRuleSystem
 
         _spawnedDropships = true;
         InitializeDropships(comp);
+    }
+
+    /// <summary>
+    /// Handles giving xenos burrowed larva if there aren't enough xeno players,
+    /// OR adds a burrowed larva debt to the hive if there are too many xeno players spawned in.
+    /// </summary>
+    /// <param name="ev"></param>
+    private void OnRulePlayerJobsAssigned(RulePlayerJobsAssignedEvent ev)
+    {
+        var rule = TryGetActiveRuleEntity();
+        if (!rule.HasValue)
+            return;
+
+        var marineQuery = AllEntityQuery<MarineComponent, MindContainerComponent>();
+        var marineCount = 0;
+        var marineTotalRoleWeight = 0.0f;
+        while (marineQuery.MoveNext(out var marineUid, out _, out var mindContainer))
+        {
+            if (!TryComp<MindComponent>(mindContainer.Mind, out var mind))
+                continue;
+
+            foreach (var roleId in mind.MindRoles)
+            {
+                if (!TryComp<MindRoleComponent>(roleId, out var mindRole))
+                    continue;
+
+                if (mindRole.JobPrototype == null || !_prototypes.TryIndex(mindRole.JobPrototype, out var proto))
+                    continue;
+
+                marineCount += 1;
+                marineTotalRoleWeight += proto.RoleWeight;
+                break;
+            }
+        }
+
+        var xenoQuery = AllEntityQuery<XenoComponent, MindContainerComponent>();
+        var xenoCount = 0;
+        while (xenoQuery.MoveNext(out var xenoUid, out _, out var mindContainer))
+        {
+            if (!HasComp<MindComponent>(mindContainer.Mind))
+                continue;
+
+            xenoCount += 1;
+        }
+
+        var desiredXenoCount = GetDesiredRoundstartXenoCount(marineTotalRoleWeight);
+        if (desiredXenoCount > xenoCount)
+        {
+            // add burrowed for each xeno player we are missing
+            _hive.ChangeBurrowedLarva(desiredXenoCount - xenoCount);
+        }
+        else if (desiredXenoCount < xenoCount)
+        {
+            // The estimated xeno limit gave too many xenos. Add a debt to the hive that prevents
+            // late joins from giving burrowed larva until the debt is paid, in order to
+            // get the xeno : marine ratio back to where we want it.
+            _hive.ChangeBurrowedLarvaDebt(xenoCount - desiredXenoCount);
+        }
+
+        Log.Info($"""
+            Round start player spawning info:
+              Marine count:       {marineCount}
+              Marine role weight: {marineTotalRoleWeight:F2}
+              Xeno count:         {xenoCount}
+              Desired xeno count: {desiredXenoCount}
+              Burrowed amount:    {desiredXenoCount - xenoCount}
+              CMMarinesPerXeno:   {_marinesPerXeno:F2}
+              Actual ratio:       {marineTotalRoleWeight / desiredXenoCount:F2}
+            """);
     }
 
     private bool InitializeXenoMap(Entity<CMDistressSignalRuleComponent> rule, CMDistressSignalRuleComponent comp)
@@ -308,7 +379,7 @@ public sealed partial class CMDistressSignalRuleSystem
         CMDistressSignalRuleComponent comp, List<EntityUid> xenoSpawnPoints, List<EntityUid> xenoLeaderSpawnPoints)
     {
         var leader = _prototypes.TryIndex(ent, out var proto) &&
-                     proto.TryGetComponent(out XenoComponent? xeno, _compFactory) &&
+                     proto.TryComp(out XenoComponent? xeno, _compFactory) &&
                      xeno.SpawnAtLeaderPoint;
 
         var point = _random.Pick(leader ? xenoLeaderSpawnPoints : xenoSpawnPoints);
@@ -416,7 +487,7 @@ public sealed partial class CMDistressSignalRuleSystem
                 if (!paper.TryGet(out var paperComponent, _prototypes, _compFactory))
                     continue;
 
-                if (!_prototypes.TryIndex(paper.Id, out var entProto, logError: false))
+                if (!_prototypes.TryIndex(paper.Id, out var entProto))
                     continue;
 
                 var content = Loc.GetString(paperComponent.Content);
@@ -428,6 +499,9 @@ public sealed partial class CMDistressSignalRuleSystem
 
     private void OnPlayerSpawning(PlayerSpawningEvent ev)
     {
+        if (ev.SpawnResult != null)
+            return;
+
         if (ev.Job is not { } jobId ||
             !_prototypes.TryIndex(jobId, out var job) ||
             !job.IsCM)

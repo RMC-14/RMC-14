@@ -20,13 +20,13 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Barricade;
 
-public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
+public abstract partial class SharedDirectionalAttackBlockSystem : EntitySystem
 {
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly RMCProjectileSystem _rmcProjectile = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private RMCProjectileSystem _rmcProjectile = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -79,11 +79,10 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
             return;
         }
 
-        // Shots aimed at barricade hit it
-        if (TryComp(args.OtherEntity, out TargetedProjectileComponent? targeted) && targeted.Target == ent.Owner)
-            return;
+        var isTarget = TryComp(args.OtherEntity, out TargetedProjectileComponent? targeted) && targeted.Target == ent.Owner;
 
-        if (TryComp(args.OtherEntity, out ProjectileCoverInteractionComponent? interaction) && interaction.IgnoreCover)
+        TryComp(args.OtherEntity, out ProjectileCoverInteractionComponent? interaction);
+        if (!isTarget && interaction is { IgnoreCover: true })
         {
             args.Cancelled = true;
             MarkPassed(args.OtherEntity, barricadeNet);
@@ -91,6 +90,16 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
         }
 
         if (!TryComp(args.OtherEntity, out RMCProjectileAccuracyComponent? accuracy) || accuracy.ShotFrom is not { } shotFrom)
+            return;
+
+        var tiles = GetTileDistance(ent.Owner, shotFrom);
+        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy((args.OtherEntity, accuracy), tiles);
+
+        var tick = _timing.CurTick.Value;
+        var barricadeId = (long) barricadeNet.Id;
+        var random = new Xoshiro128P(accuracy.GunSeed, ((long) tick << 32) | barricadeId);
+
+        if (isTarget && random.NextFloat(0, 100) < accuracyValue)
             return;
 
         var facingVec = _transform.GetWorldRotation(ent.Owner).GetDir().ToVec();
@@ -108,7 +117,6 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
         if (facing && interaction is { StoppedByCover: true })
             return;
 
-        var tiles = GetTileDistance(ent.Owner, shotFrom);
         var distance = facing ? tiles - 1 : tiles;
 
         if (!facing && distance > 3)
@@ -125,15 +133,10 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
             return;
         }
 
-        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy((args.OtherEntity, accuracy), tiles);
         var coverage = (float) ent.Comp.Coverage;
         var hitChance = Math.Min(coverage, coverage * distance / 6f + 50f * (1f - accuracyValue / 100f));
 
-        var tick = _timing.CurTick.Value;
-        var barricadeId = (long) barricadeNet.Id;
-        var roll = new Xoshiro128P(accuracy.GunSeed, ((long) tick << 32) | barricadeId).NextFloat(0, 100);
-
-        if (roll >= hitChance)
+        if (random.NextFloat(0, 100) >= hitChance)
         {
             args.Cancelled = true;
             MarkPassed(args.OtherEntity, barricadeNet);
@@ -243,7 +246,14 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
 
     public bool IsDirectionBlocked(EntityUid origin, AtmosDirection cardinal, float checkRange = 0.6f, CollisionGroup collisionGroup = CollisionGroup.BarricadeImpassable | CollisionGroup.BulletImpassable)
     {
-        return IsDirectionBlocked(origin, (Vector2)cardinal.CardinalToIntVec(), checkRange, collisionGroup);
+        var xform = Transform(origin);
+        var coordinates = _transform.GetMapCoordinates(xform);
+        var direction = (Vector2) cardinal.CardinalToIntVec();
+
+        if (xform.GridUid is { } grid)
+            direction = _transform.GetWorldRotation(grid).RotateVec(direction);
+
+        return IsDirectionBlocked(coordinates.MapId, coordinates.Position, direction, checkRange, collisionGroup);
     }
 
     public bool IsDirectionBlocked(EntityUid origin, Vector2 direction, float checkRange = 0.6f, CollisionGroup collisionGroup = CollisionGroup.BarricadeImpassable | CollisionGroup.BulletImpassable)
@@ -252,8 +262,13 @@ public abstract class SharedDirectionalAttackBlockSystem : EntitySystem
             return false;
 
         var originPosition = _transform.GetMoverCoordinates(origin).Position;
+        return IsDirectionBlocked(Transform(origin).MapID, originPosition, direction, checkRange, collisionGroup);
+    }
+
+    private bool IsDirectionBlocked(MapId mapId, Vector2 originPosition, Vector2 direction, float checkRange, CollisionGroup collisionGroup)
+    {
         var ray = new CollisionRay(originPosition, direction, (int)collisionGroup);
-        var intersect = _physics.IntersectRayWithPredicate(Transform(origin).MapID, ray, checkRange, e => !Transform(e).Anchored);
+        var intersect = _physics.IntersectRayWithPredicate(mapId, ray, checkRange, e => !Transform(e).Anchored);
         return intersect.Any();
     }
 }

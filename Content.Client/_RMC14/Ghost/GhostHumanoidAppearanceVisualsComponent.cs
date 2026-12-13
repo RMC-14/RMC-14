@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Content.Client._RMC14.Ghost;
 
 [RegisterComponent]
@@ -8,5 +10,5 @@ public sealed partial class GhostHumanoidAppearanceVisualsComponent : Component
     public HashSet<string> RenderedLayers = new();
 
     [DataField]
-    public HashSet<string> BoostedLayers = new();
+    public Vector2? OriginalScale;
 }

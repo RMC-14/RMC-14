@@ -9,7 +9,7 @@
   - ColonistPMC
   startingGear: RMCGearSurvivorPMCLeader
   icon: RMCJobIconPMCLeader
-  greeting: rmc-job-greeting-solaris-pmc-leader
+  greeting: rmc-job-greeting-solaris-pmc
   playTimeTracker: RMCJobSurvivorMilitary
   spawnMenuRoleName: PMC Leader (Solaris Special Survivor)
   special:
@@ -50,10 +50,10 @@
       prefix: rmc-job-prefix-pmc-leader
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
         state: pmc_ld
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_pmc
   useLoadoutOfJob: CMSurvivorSecurity # for inheritance
 
@@ -77,7 +77,7 @@
     back:
     - CMSheetMetal20
     outerClothing:
-    - RMCMREWeYa
+    - RMCMREWeYaPMC
 
 - type: entity
   parent: CMSpawnPointJobBase

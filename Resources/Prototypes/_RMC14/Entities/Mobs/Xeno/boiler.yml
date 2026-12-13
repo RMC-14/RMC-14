@@ -97,7 +97,7 @@
     acid: XenoAcidSprayStrong
     barricadeDamage:
       types:
-        Heat: 5
+        Heat: 4
   - type: MeleeWeapon
     damage:
       groups:
@@ -154,7 +154,7 @@
     prefix: boiler
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
       state: boiler
   - type: Flammable
     damage: #per second, scales with number of fire 'stacks'

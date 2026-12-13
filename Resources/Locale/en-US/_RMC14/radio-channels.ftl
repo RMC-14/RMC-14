@@ -22,6 +22,7 @@ chat-radio-marine-survivor = Marine Colonial
 chat-radio-colony = Colony
 chat-radio-WY = We-Ya
 chat-radio-CMB = CMB
+chat-radio-AEGIS = AEGIS Ops
 chat-radio-provost = Provost
 
 chat-radio-spp-command = SPP Command
@@ -35,5 +36,8 @@ chat-radio-royal-marine = Royal Marine
 chat-radio-tse = TSE
 
 chat-radio-hivemind = Hivemind
+chat-radio-intercom = Intercom
+
+rmc-intercom-no-device = There is no powered intercom nearby.
 
 chat-radio-marine-sun-riders = Sun Riders

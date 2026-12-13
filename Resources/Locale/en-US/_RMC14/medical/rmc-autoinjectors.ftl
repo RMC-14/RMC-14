@@ -1,19 +1,19 @@
-rmc-autoinjector-ez-1 = Custom EZ single-dose autoinjector (1u)
-rmc-autoinjector-ez-5 = Custom EZ single-dose autoinjector (5u)
-rmc-autoinjector-ez-10 = Custom EZ single-dose autoinjector (10u)
-rmc-autoinjector-ez-15 = Custom EZ single-dose autoinjector (15u)
-rmc-autoinjector-ez-30 = Custom EZ single-dose autoinjector (30u)
-rmc-autoinjector-ez-45 = Custom EZ single-dose autoinjector (45u)
-rmc-autoinjector-ez-60 = Custom EZ single-dose autoinjector (60u)
+rmc-autoinjector-ez-1 = EZ(1u) Autoinjector
+rmc-autoinjector-ez-5 = EZ(5u) Autoinjector
+rmc-autoinjector-ez-10 = EZ(10u) Autoinjector
+rmc-autoinjector-ez-15 = EZ(15u) Autoinjector
+rmc-autoinjector-ez-30 = EZ(30u) Autoinjector
+rmc-autoinjector-ez-45 = EZ(45u) Autoinjector
+rmc-autoinjector-ez-60 = EZ(60u) Autoinjector
 
-rmc-autoinjector-medic-1 = Reagent canister pouch medic autoinjector (6x1u)
-rmc-autoinjector-medic-5 = Reagent canister pouch medic autoinjector (6x5u)
-rmc-autoinjector-medic-10 = Reagent canister pouch medic autoinjector (6x10u)
-rmc-autoinjector-medic-15 = Reagent canister pouch medic autoinjector (6x15u)
-rmc-autoinjector-medic-20 = Reagent canister pouch medic autoinjector (6x20u)
-rmc-autoinjector-medic-30 = Reagent canister pouch medic autoinjector (6x30u)
+rmc-autoinjector-medic-1 = Medic (6x1u) Autoinjector
+rmc-autoinjector-medic-5 = Medic (6x5u) Autoinjector
+rmc-autoinjector-medic-10 = Medic (6x10u) Autoinjector
+rmc-autoinjector-medic-15 = Medic (6x15u) Autoinjector
+rmc-autoinjector-medic-20 = Medic (6x20u) Autoinjector
+rmc-autoinjector-medic-30 = Medic (6x30u) Autoinjector
 
-rmc-autoinjector-custom-5 = Custom autoinjector (3x5u)
-rmc-autoinjector-custom-15 = Custom autoinjector (3x15u)
-rmc-autoinjector-custom-30 = Custom autoinjector (3x30u)
-rmc-autoinjector-custom-60 = Custom autoinjector (3x60u)
+rmc-autoinjector-custom-5 = Custom (3x5u) Autoinjector
+rmc-autoinjector-custom-15 = Custom (3x15u) Autoinjector
+rmc-autoinjector-custom-30 = Custom (3x30u) Autoinjector
+rmc-autoinjector-custom-60 = Custom (3x60u) Autoinjector

@@ -2,12 +2,12 @@
   parent: CMSurvivorSecurity
   id: CMSurvivorLV624CorporateDomeGoonSynth
   name: rmc-job-name-pmc-corporate-goon-synth
-  description: cm-job-description-survivor
+  description: rmc-job-description-corporate-dome
   playTimeTracker: RMCJobSyntheticColony
   spawnMenuRoleName: We-Ya Goon Synthetic (LV624 Special Survivor)
   startingGear: RMCGearGoonSyntheticSurvivor
   icon: "RMCJobIconWeYaGoonSynthetic"
-  greeting: rmc-job-greeting-corporate-dome-goon
+  greeting: rmc-job-greeting-corporate-dome-security
   hasIcon: true
   ranks:
     RMCRankCivilianOfficer: []
@@ -28,10 +28,10 @@
     - type: RMCAllowSuitStorage
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/goon.rsi
         state: goon_synth
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
     - type: JobPrefix
       prefix: rmc-job-prefix-pmc-synth
