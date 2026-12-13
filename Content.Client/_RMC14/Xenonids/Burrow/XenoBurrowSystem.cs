@@ -23,12 +23,15 @@ public sealed partial class XenoBurrowSystem : SharedXenoBurrowSystem
         while (burrowQuery.MoveNext(out var xeno, out var burrowed, out var sprite, out var nightVision))
         {
             if (localEntity != xeno)
+            {
                 sprite.Visible = !burrowed.Active;
+                sprite.Color = burrowed.Active ? burrowed.BaseColor.WithAlpha(0) : burrowed.BaseColor;
+            }
             else
-                sprite.Color = burrowed.Active ? Color.White.WithAlpha(0.4f) : Color.White;
+                sprite.Color = burrowed.Active ? burrowed.BaseColor.WithAlpha(0.4f) : burrowed.BaseColor;
 
             if (burrowed.Active && localEntity != null && _hive.FromSameHive(xeno, localEntity.Value))
-                nightVision.Transparency = burrowed.NightVisionTransparencyInvisible;
+                nightVision.Transparency = burrowed.NightVisionTransparencyBurrowed;
             else
                 nightVision.Transparency = burrowed.NightVisionTransparencyBase;
         }

@@ -91,7 +91,7 @@ public sealed partial class EntityInvisibilityVisualsSystem : EntitySystem
             var opacity = activeInvis?.Opacity ?? 1;
             var darkFactor = activeInvis?.DarkFactor ?? 0;
 
-            if (activeInvis != null && localEntity != null && _hive.FromSameHive(uid, localEntity.Value))
+            if (activeInvis != null && localEntity != null && localEntity != uid && _hive.FromSameHive(uid, localEntity.Value))
                 nightvis.Transparency = invis.NightVisionTransparencyInvisible;
             else
                 nightvis.Transparency = invis.NightVisionTransparencyBase;

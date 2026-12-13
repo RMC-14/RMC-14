@@ -81,5 +81,8 @@ public sealed partial class XenoBurrowComponent : Component
     public float? NightVisionTransparencyBase = null;
 
     [DataField, AutoNetworkedField]
-    public float? NightVisionTransparencyInvisible = 0.4f;
+    public float? NightVisionTransparencyBurrowed = 0.4f;
+
+    [DataField, AutoNetworkedField]
+    public Color BaseColor = Color.White;
 }
