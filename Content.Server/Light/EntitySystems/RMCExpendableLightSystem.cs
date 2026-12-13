@@ -1,18 +1,20 @@
+using Content.Shared._RMC14.Light;
 using Content.Shared.Examine;
 using Content.Shared.Explosion.EntitySystems;
 using Content.Shared.Light.Components;
-using Content.Shared.Light.EntitySystems;
 using JetBrains.Annotations;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Timing;
 
 namespace Content.Server.Light.EntitySystems
 {
     [UsedImplicitly]
-    public sealed class RMCExpendableLightSystem : SharedExpendableLightSystem
+    public sealed partial class RMCExpendableLightSystem : EntitySystem
     {
-        [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-        [Dependency] private readonly ExpendableLightSystem _light = default!;
+        [Dependency] private ExpendableLightSystem _light = default!;
+        [Dependency] private SharedPhysicsSystem _physics = default!;
+        [Dependency] private IGameTiming _timing = default!;
 
         public override void Initialize()
         {
@@ -39,6 +41,17 @@ namespace Content.Server.Light.EntitySystems
             if(!ent.Comp.PickupWhileOn)
                 _physics.SetBodyType(ent, BodyType.Static);
             _light.TryActivate((ent.Owner,ent.Comp));
+        }
+
+        public void OnChange(Entity<ExpendableLightComponent> ent)
+        {
+            if (_timing.ApplyingState)
+                return;
+
+            if (ent.Comp.Activated)
+                EnsureComp<RMCActiveExpendableLightComponent>(ent);
+            else
+                RemCompDeferred<RMCActiveExpendableLightComponent>(ent);
         }
     }
 }

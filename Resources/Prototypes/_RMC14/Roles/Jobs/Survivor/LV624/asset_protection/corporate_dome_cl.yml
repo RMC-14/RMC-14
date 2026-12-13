@@ -2,7 +2,6 @@
   parent: CMSurvivorCorporate
   id: CMSurvivorLV624CorporateDomeCL
   name: rmc-job-name-survivor-lv624-corporate-liaison
-  description: cm-job-description-survivor
   spawnMenuRoleName: Paranoid Corporate Liaison (LV624 Special Survivor)
   startingGear: RMCGearSurvivorLV624ParanoidCorporateLiaison
   icon: "CMJobIconExecSpec"
@@ -37,12 +36,12 @@
     - type: MarineOrders
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: exec_spec
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
-  greeting: rmc-job-greeting-corporate-dome-cl
+  greeting: rmc-job-greeting-corporate-dome-executive
 
 
 - type: startingGear

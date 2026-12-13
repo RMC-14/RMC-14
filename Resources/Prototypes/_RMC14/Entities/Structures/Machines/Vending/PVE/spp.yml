@@ -2,7 +2,7 @@
   parent: ColMarTechSurplus
   id: RMCSPPSurplusPVE
   name: H-Tech surplus uniform vendor
-  description: An automated supply rack hooked up to a small storage of standard UPP uniforms.
+  description: An automated supply rack hooked up to a small storage of standard SPP uniforms.
   suffix: PVE, SPP
   components:
   - type: Sprite
@@ -121,7 +121,7 @@
       entries:
       - id: RMCMaskGasSPP
         amount: 15
-      - id: RMCMaskScarfGray
+      - id: RMCMaskScarfGrayDown
         amount: 10
       - id: CMMaskCoif
         amount: 10

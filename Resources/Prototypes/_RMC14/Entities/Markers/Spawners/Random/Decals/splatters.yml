@@ -106,3 +106,36 @@
     - RMCDecalVomitFloor4
     radius: 0.7
     maxDecalsPerTile: 4
+
+# Synthetics
+
+- type: entity
+  parent: RMCDecalSpawnerBase
+  id: RMCDecalSpawnerSyntheticBloodSplatters
+  name: blood spawner
+  suffix: RMC14, Synth
+  components:
+  - type: RandomDecalSpawner
+    decals:
+    - RMCDecalSyntheticBloodFloor1
+    - RMCDecalSyntheticBloodFloor2
+    - RMCDecalSyntheticBloodFloor3
+    - RMCDecalSyntheticBloodFloor4
+    - RMCDecalSyntheticBloodFloor5
+    - RMCDecalSyntheticBloodFloor6
+    - RMCDecalSyntheticBloodFloor7
+    radius: 0.7
+    maxDecalsPerTile: 4
+
+- type: entity
+  parent: RMCDecalSpawnerBase
+  id: RMCDecalSpawnerSyntheticBloodDrip
+  name: blood drip spawner
+  suffix: RMC14, Synth
+  components:
+  - type: RandomDecalSpawner
+    decals:
+    - RMCDecalBloodDrip
+    color: "#EBEBEB"
+    radius: 0.7
+    maxDecalsPerTile: 4

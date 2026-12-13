@@ -55,6 +55,7 @@
     state: Elevator
   - type: GridSpawner
     spawn: "/Maps/_RMC14/Shuttles/basic_elevator.yml"
+    offset: "-2.5, 1.5"
     
 
 - type: entity
@@ -70,4 +71,4 @@
   - type: GridSpawner
     spawn: "/Maps/_RMC14/Shuttles/basic_elevator.yml"
     ignoreGridFill: true
-    offset: "-3.5, 1.5"
+    offset: "-2.5, 1.5"

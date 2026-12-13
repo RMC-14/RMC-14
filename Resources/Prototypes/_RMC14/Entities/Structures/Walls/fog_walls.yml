@@ -58,9 +58,18 @@
   suffix: Permanent, weed wall
   components:
   - type: Sprite
+    sprite: _RMC14/Structures/Walls/bone_resin.rsi
+    state: bone_resin
     drawdepth: Effects
-    sprite: _RMC14/Effects/weedwall.rsi
-    state: weedwall
+  - type: Icon
+    sprite: _RMC14/Structures/Walls/bone_resin.rsi
+    state: bone_resin
+  - type: IconSmooth
+    key: walls
+    additionalKeys:
+    - windows
+    - doors
+    base: bone_resin
 
 - type: entity
   parent: RMCFogWallWeedPermanent

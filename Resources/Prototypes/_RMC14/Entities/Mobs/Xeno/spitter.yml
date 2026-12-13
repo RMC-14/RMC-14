@@ -55,13 +55,13 @@
     evolvesTo:
     - RMCXenoBoiler
     - CMXenoPraetorian
+    - RMCXenoDespoiler
   - type: XenoSpit
   - type: XenoChargeSpit
-  - type: XenoScatteredSpit
   - type: XenoSprayAcid
     barricadeDamage:
       types:
-        Heat: 5
+        Heat: 4
   - type: XenoTailStab
     tailDamage:
       groups:
@@ -100,7 +100,7 @@
     prefix: spitter
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
       state: spitter
   - type: AcidTrap
   - type: IntelRecoverCorpseObjectiveOnDeath
@@ -140,10 +140,6 @@
   - type: XenoSpit
   - type: XenoChargeSpit
   - type: XenoScatteredSpit
-  - type: XenoSprayAcid
-    barricadeDamage:
-      types:
-        Heat: 5
   - type: XenoTailStab
     inject:
       RMCMolecularAcid: 2

@@ -32,6 +32,7 @@
   id: XenoAcidSprayWeak
   name: weak splatter
   description: It burns! It burns, but not as much!
+  categories: [ HideSpawnMenu ]
   components:
   - type: Transform
   - type: Physics
@@ -43,10 +44,10 @@
         shape:
           !type:PhysShapeAabb
           bounds: "-0.35,-0.35,0.35,0.35"
-        mask:
-        - FullTileLayer
         layer:
-        - FullTileLayer
+        - SlipLayer
+        mask:
+        - MobMask
   - type: Sprite
     sprite: _RMC14/Effects/xeno_acid.rsi
     drawdepth: Effects
@@ -57,12 +58,15 @@
   - type: DamageOnCollide
     acidic: true
     acidComboParalyze: 2
+    initialHitDamageBonus:
+      types:
+        Heat: 20
     damage:
       types:
-        Heat: 30
+        Heat: 20
     chainDamage:
       types:
-        Heat: 10
+        Heat: 6.6
     acidComboDamage:
       types:
         Heat: 25
@@ -80,9 +84,10 @@
 
 - type: entity
   parent: XenoAcidSprayWeak
-  id: XenoAcidSprayStrong
+  id: XenoAcidSprayStrong #Normal spray - used by boiler
   name: splatter
   description: It burns! It burns like hygiene!
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     layers:
@@ -91,7 +96,10 @@
     paralyze: 2
     damage:
       types:
-        Heat: 36
+        Heat: 20
+    chainDamage:
+      types:
+        Heat: 6.6
     acidComboDamage: null
     acidComboDamageChain: null
   - type: TimedDespawn
@@ -104,6 +112,7 @@
   id: XenoAcidSprayAcidStacks
   name: splatter
   description: It burns! It burns like hygiene!
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     layers:
@@ -116,7 +125,10 @@
   - type: DamageOnCollide
     damage:
       types:
-        Heat: 24
+        Heat: 12
+    chainDamage:
+      types:
+        Heat: 4
     acidComboDamage: null
     acidComboDamageChain: null
   - type: TimedDespawn
@@ -126,9 +138,98 @@
 
 - type: entity
   parent: XenoAcidSprayWeak
+  id: RMCEffectDespoilerAcidSpray
+  name: acid spray
+  description: A hissing burst of acid.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    layers:
+    - state: acid2-strong
+  - type: DamageOnCollide
+    acidic: true
+    acidComboDamage: null
+    acidComboDamageChain: null
+    damage:
+      types:
+        Heat: 30
+    chainDamage:
+      types:
+        Heat: 10
+  - type: XenoDespoilerAcidSpray
+  - type: TimedDespawn
+    lifetime: 2
+
+- type: entity
+  parent: RMCEffectDespoilerAcidSpray
+  id: RMCEffectDespoilerAcidSprayEmpowered
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoDespoilerAcidSpray
+    enhancesAcid: true
+  - type: DamageOnCollide
+    paralyze: 2
+    chainDamage:
+      types:
+        Heat: 0
+
+- type: entity
+  id: RMCEffectDespoilerLingeringAcid
+  name: lingering acid
+  description: A bubbling pool of corrosive acid.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _RMC14/Mobs/Xenonids/Despoiler/despoiler_acid_puddle.rsi
+    state: puddle
+    drawdepth: Puddles
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        hard: false
+        layer:
+        - SlipLayer
+        mask:
+        - MobMask
+  - type: ResinSlowdownModifier # Equal to weak resin
+    outsiderSpeedModifier: 0.338
+    outsiderSpeedModifierArmor: 0.4856
+  - type: DamageOnCollide
+    acidic: true
+    canRehit: true
+    initDamaged: true # Only damages on new collisions
+    damage:
+      types:
+        Heat: 20
+    chainDamage:
+      types:
+        Heat: 0
+    acidComboDamage: null
+    acidComboDamageChain: null
+  - type: XenoDespoilerLingeringAcid
+  - type: RandomTimedDespawn
+    min: 15
+    max: 20
+
+- type: entity
+  parent: XenoAcidSprayWeak
   id: XenoAcidSprayTrap
   name: splatter
   description: It burns! It burns like hygiene!
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     layers:
@@ -137,10 +238,10 @@
     paralyze: 2
     damage:
       types:
-        Heat: 42.6
+        Heat: 20
     chainDamage:
       types:
-        Heat: 14.2
+        Heat: 6.6
     acidComboDamage: null
     acidComboDamageChain: null
   - type: TimedDespawn
@@ -151,18 +252,26 @@
   id: XenoAcidSprayTrapWeak
   name: weak splatter
   description: It burns! It burns, but not as much!
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     layers:
     - state: acid2-weak
   - type: DamageOnCollide
     paralyze: 0
+    acidComboParalyze: 2
     damage:
       types:
-        Heat: 36.6
+        Heat: 20
     chainDamage:
       types:
-        Heat: 12.2
+        Heat: 6.6
+    acidComboDamage:
+      types:
+        Heat: 25
+    acidComboDamageChain:
+      types:
+        Heat: 8.333
   - type: TimedDespawn
     lifetime: 0.6
   - type: SprayExtinguishTileFire
@@ -173,6 +282,7 @@
   id: XenoAcidSprayTrapStrong
   name: strong splatter
   description: It burns a lot!
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     layers:
@@ -181,10 +291,10 @@
     paralyze: 4
     damage:
       types:
-        Heat: 63.9
+        Heat: 30
     chainDamage:
       types:
-        Heat: 21.3
+        Heat: 10
   - type: TimedDespawn
     lifetime: 3.0
   - type: SprayExtinguishTileFire

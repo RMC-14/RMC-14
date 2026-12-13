@@ -32,32 +32,32 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Heal;
 
-public abstract class SharedXenoHealSystem : EntitySystem
+public abstract partial class SharedXenoHealSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly SharedRMCFlammableSystem _flammable = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly SharedInteractionSystem _interact = default!;
-    [Dependency] private readonly SharedJitteringSystem _jitter = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly QueenEyeSystem _queenEye = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly SharedRMCDamageableSystem _rmcDamageable = default!;
-    [Dependency] private readonly SharedStatusEffectsSystem _statusEffect = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedBodySystem _body = default!;
-    [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
-    [Dependency] private readonly XenoEnergySystem _xenoEnergy = default!;
-    [Dependency] private readonly SharedXenoAnnounceSystem _xenoAnnounce = default!;
-    [Dependency] private readonly XenoStrainSystem _xenoStrain = default!;
-    [Dependency] private readonly StatusEffectsSystem _status = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private SharedRMCFlammableSystem _flammable = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private SharedInteractionSystem _interact = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MobThresholdSystem _mobThreshold = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private QueenEyeSystem _queenEye = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
+    [Dependency] private SharedStatusEffectsSystem _statusEffect = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private XenoEnergySystem _xenoEnergy = default!;
+    [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
+    [Dependency] private XenoStrainSystem _xenoStrain = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private XenoSystem _xeno = default!;
 
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
@@ -280,31 +280,24 @@ public abstract class SharedXenoHealSystem : EntitySystem
         }
 
 
-        _flammable.Extinguish(target);
+        FixedPoint2? targetCriticalThreshold = _mobThreshold.TryGetThresholdForState(target, MobState.Critical, out var critThres, targetThresholdsComp) ? critThres : null;
 
-        FixedPoint2? targetCriticalThreshold = null;
-        foreach (var threshold in targetThresholdsComp.Thresholds)
-        {
-            if (threshold.Value == MobState.Critical)
-            {
-                targetCriticalThreshold = threshold.Key;
-            }
-        }
+        FixedPoint2? userCritThreshold = _mobThreshold.TryGetIncapThreshold(target, out var healerCritThres, userThresholdsComp) ? healerCritThres : null;
 
-        FixedPoint2? userDeathThreshold = null;
-        foreach (var threshold in userThresholdsComp.Thresholds)
-        {
-            if (threshold.Value == MobState.Dead)
-            {
-                userDeathThreshold = threshold.Key;
-            }
-        }
-
-        if (userDeathThreshold is null ||
+        if (userCritThreshold is null ||
             targetCriticalThreshold is null)
         {
             return;
         }
+
+        //Get our own health first so we can stop if we'd negative heal
+        var userTotalDamage = userDamageComp.TotalDamage;
+        var remainingHealth = userCritThreshold.Value - userTotalDamage;
+
+        if (remainingHealth <= 0)
+            return;
+
+        _flammable.Extinguish(target);
 
         SacrificialHealShout(ent);
         _xenoAnnounce.AnnounceSameHive(ent.Owner, Loc.GetString("rmc-xeno-sacrifice-heal-target-announcement", ("healer_xeno", ent), ("target_xeno", target)), popup:PopupType.Large);
@@ -313,7 +306,7 @@ public abstract class SharedXenoHealSystem : EntitySystem
         foreach (var other in others)
         {
             if (other.AttachedEntity is not { } otherEnt)
-            continue;
+                continue;
 
             var healerXeno = ("healer_xeno", Identity.Name(ent, EntityManager, otherEnt));
             var targetXeno = ("target_xeno", Identity.Name(target, EntityManager, otherEnt));
@@ -329,8 +322,6 @@ public abstract class SharedXenoHealSystem : EntitySystem
             Heal(target, diffToThreshold);
 
         // Use up user's health to heal target
-        var userTotalDamage = userDamageComp.TotalDamage;
-        var remainingHealth = userDeathThreshold.Value - userTotalDamage;
         var healAmount = remainingHealth * args.TransferProportion;
 
         Heal(target, healAmount);

@@ -5,7 +5,6 @@
   parent: CMSurvivorSecurity
   id: CMSurvivorCMBDeputy
   name: rmc-job-name-survivor-cmb-deputy
-  description: cm-job-description-survivor
   ranks:
     RMCRankCMBCorporal:
     - !type:RoleTimeRequirement
@@ -39,10 +38,10 @@
       preset: RMCGearSurvivorPresetCMBDeputy
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: deputy
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
     - type: JobPrefix
       prefix: rmc-job-prefix-bureau-deputy

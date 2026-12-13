@@ -2,7 +2,6 @@
   parent: CMSurvivorSecurity
   id: RMCSurvivorKutjevoCMBDeputy
   name: rmc-job-name-survivor-cmb-deputy
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorKutjevoCMBDeputy
   hasIcon: true
   icon: RMCJobIconBureauDeputy
@@ -34,10 +33,10 @@
       preset: RMCGearSurvivorPresetKutjevoCMBDeputy
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: deputy
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
   useLoadoutOfJob: CMSurvivorSecurity # for inheritance
 

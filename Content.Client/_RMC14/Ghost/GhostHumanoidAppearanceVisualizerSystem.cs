@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Numerics;
 using Content.Client.DisplacementMap;
 using Content.Client.Humanoid;
 using Content.Shared._RMC14.Ghost;
@@ -7,6 +8,7 @@ using Content.Shared._RMC14.Webbing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Hands.Components;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Item;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -17,15 +19,15 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations;
 
 namespace Content.Client._RMC14.Ghost;
 
-public sealed class GhostHumanoidAppearanceVisualizerSystem : EntitySystem
+public sealed partial class GhostHumanoidAppearanceVisualizerSystem : EntitySystem
 {
-    [Dependency] private readonly DisplacementMapSystem _displacement = default!;
-    [Dependency] private readonly HumanoidAppearanceSystem _humanoid = default!;
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
-    [Dependency] private readonly ISerializationManager _serialization = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private DisplacementMapSystem _displacement = default!;
+    [Dependency] private HumanoidAppearanceSystem _humanoid = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private ISerializationManager _serialization = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
 
     private readonly Dictionary<EntProtoId, CachedClothingData?> _clothingCache = new();
     private readonly Dictionary<EntProtoId, CachedItemData?> _itemCache = new();
@@ -112,10 +114,21 @@ public sealed class GhostHumanoidAppearanceVisualizerSystem : EntitySystem
         EnsureTemplateLayers((ent.Owner, sprite));
         ClearLayers((ent.Owner, sprite, visuals));
 
+        visuals.OriginalScale ??= sprite.Scale;
+        _sprite.SetScale((ent.Owner, sprite), visuals.OriginalScale.Value);
+
         if (sprite.AllLayers.Any())
             _sprite.LayerSetVisible((ent.Owner, sprite), 0, false);
 
         _humanoid.RefreshAppearance(ent.Owner, ent.Comp.Appearance, sprite);
+
+        if (_prototype.TryIndex(ent.Comp.Appearance.Species, out SpeciesPrototype? species) &&
+            _prototype.TryIndex(species.Prototype, out EntityPrototype? speciesPrototype) &&
+            speciesPrototype.TryComp(out SpriteComponent? speciesSprite, _compFactory) &&
+            speciesSprite.Scale != Vector2.One)
+        {
+            _sprite.SetScale((ent.Owner, sprite), speciesSprite.Scale);
+        }
 
         var speciesId = (string?)ent.Comp.Appearance.Species;
         var insertionIndices = new Dictionary<string, int>();
@@ -344,7 +357,7 @@ public sealed class GhostHumanoidAppearanceVisualizerSystem : EntitySystem
             return cached;
 
         if (!_prototype.TryIndex(protoId, out var prototype) ||
-            !prototype.TryGetComponent(out ClothingComponent? clothing, _compFactory))
+            !prototype.TryComp(out ClothingComponent? clothing, _compFactory))
         {
             _clothingCache[protoId] = null;
             return null;
@@ -370,7 +383,7 @@ public sealed class GhostHumanoidAppearanceVisualizerSystem : EntitySystem
             return cached;
 
         if (!_prototype.TryIndex(protoId, out var prototype) ||
-            !prototype.TryGetComponent(out ItemComponent? item, _compFactory))
+            !prototype.TryComp(out ItemComponent? item, _compFactory))
         {
             _itemCache[protoId] = null;
             return null;
@@ -397,7 +410,7 @@ public sealed class GhostHumanoidAppearanceVisualizerSystem : EntitySystem
             return res.RSI;
         }
 
-        return prototype.TryGetComponent(out SpriteComponent? sprite, _compFactory) ? sprite.BaseRSI : null;
+        return prototype.TryComp(out SpriteComponent? sprite, _compFactory) ? sprite.BaseRSI : null;
     }
 
     private static bool TryResolveEquippedVisuals(
@@ -515,6 +528,9 @@ public sealed class GhostHumanoidAppearanceVisualizerSystem : EntitySystem
         }
 
         ClearLayers((ent.Owner, sprite, visuals));
+
+        if (visuals.OriginalScale is { } originalScale)
+            _sprite.SetScale((ent.Owner, sprite), originalScale);
 
         if (sprite.AllLayers.Any())
             _sprite.LayerSetVisible((ent.Owner, sprite), 0, true);
