@@ -659,7 +659,7 @@
     CMBurnAidKitFilled: 2
     RMCRadiationAidKitFilled: 1
     RMCCPRDummy: 5
-    # Crew Monitor
+    RMCPortableCrewMonitor: 1
 
 
 # Nutriments
@@ -989,6 +989,8 @@
       - id: RMCBoxCornmeal
         amount: 12
       - id: RMCBoxMayo
+        amount: 12
+      - id: RMCCondimentChocolateSyrup
         amount: 12
 
 - type: entity

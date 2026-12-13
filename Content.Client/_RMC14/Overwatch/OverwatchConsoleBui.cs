@@ -19,10 +19,10 @@ using static Robust.Client.UserInterface.Controls.BoxContainer;
 namespace Content.Client._RMC14.Overwatch;
 
 [UsedImplicitly]
-public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
+public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
 {
-    [Dependency] private readonly ILocalizationManager _localization = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private ILocalizationManager _localization = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private const string GreenColor = "#229132";
     private const string RedColor = "#A42625";
@@ -146,7 +146,7 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
                         return int.MaxValue;
 
                     if (squad.Leader == marine.Id)
-                        return 1000;
+                        return int.MinValue;
 
                     if (marine.Role is not { } role)
                         return 0;
@@ -169,7 +169,7 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
 
             if (_squadViews.TryGetValue(squad.Id, out var monitor))
             {
-                monitor.RolesContainer.DisposeAllChildren();
+                monitor.RolesContainer.RemoveAllChildren();
             }
             else
             {
@@ -311,6 +311,9 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
                     window.OpenCentered();
                 };
 
+                monitor.MessageLeaderButton.OnPressed += _ =>
+                    OpenMessageInput(message => new OverwatchConsoleSendLeaderMessageBuiMsg(message));
+
                 monitor.SquadObjectivesButton.OnPressed += _ =>
                 {
                     if (!EntMan.TryGetComponent(Owner, out OverwatchConsoleComponent? overwatch) ||
@@ -367,11 +370,13 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
                 {
                     TabContainer.SetTabVisible(monitor.OrbitalBombardment, overwatch.CanOrbitalBombardment);
                     monitor.MessageSquadButton.Visible = overwatch.CanMessageSquad;
+                    monitor.MessageLeaderButton.Visible = overwatch.CanMessageSquad;
                 }
                 else
                 {
                     TabContainer.SetTabVisible(monitor.OrbitalBombardment, false);
                     monitor.MessageSquadButton.Visible = false;
+                    monitor.MessageLeaderButton.Visible = false;
                 }
 
                 _squadViews[squad.Id] = monitor;
@@ -569,12 +574,7 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
                         squadRows.TryFirstOrNull(r => r.Key != id && r.Value.RoleId == roleId, out var first))
                     {
                         var position = first.Value.Value.Name.Panel.GetPositionInParent() + 1;
-                        row.Name.Panel.SetPositionInParent(position);
-                        row.Role.Panel.SetPositionInParent(position);
-                        row.State.Panel.SetPositionInParent(position);
-                        row.Location.Panel.SetPositionInParent(position);
-                        row.Distance.Panel.SetPositionInParent(position);
-                        row.Buttons.Container.SetPositionInParent(position);
+                        row.SetPosition(position);
                     }
                 }
 
@@ -638,6 +638,9 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
                 row.Buttons.Hide.Visible = showActions;
                 row.Buttons.Promote.Visible = showActions;
             }
+
+            if (squad.Leader is { } leaderId && squadRows.TryGetValue(leaderId, out var leaderRow))
+                leaderRow.SetPosition(0);
 
             var rolesList = new List<(string Role, HashSet<OverwatchMarine> Deployed, HashSet<OverwatchMarine> Alive, HashSet<OverwatchMarine> All, bool DisplayName, int Priority)>();
             foreach (var (id, (deployed, alive, all)) in roles)
@@ -712,7 +715,14 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
                 {
                     Margin = new Thickness(0, 3, 0, 3)
                 };
-                roleNameLabel.SetMarkupPermissive($"[bold]{role.OverwatchRoleName}[/bold]");
+                var overwatchRoleName = role.LocalizedName;
+                if (role.OverwatchRoleName is { } roleName &&
+                    _localization.TryGetString(roleName, out var localizedRoleName))
+                {
+                    overwatchRoleName = localizedRoleName;
+                }
+
+                roleNameLabel.SetMarkupPermissive($"[bold]{overwatchRoleName}[/bold]");
 
                 roleNamePanel.AddChild(new BoxContainer
                 {
@@ -938,6 +948,7 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
             );
 
             squad.HasOrbital = console.HasOrbital;
+            squad.OrbitalSafetyEngaged = console.OrbitalSafetyEngaged;
             squad.NextOrbitalAt = console.NextOrbitalLaunch;
         }
     }
@@ -1021,7 +1032,7 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
         BoxContainer loads,
         Thickness margin)
     {
-        longitudes.DisposeAllChildren();
+        longitudes.RemoveAllChildren();
 
         var panel = CreatePanel(SavedLocationRowHeight);
         panel.AddChild(new Label
@@ -1031,7 +1042,7 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
         });
         longitudes.AddChild(panel);
 
-        latitudes.DisposeAllChildren();
+        latitudes.RemoveAllChildren();
         panel = CreatePanel(SavedLocationRowHeight);
         panel.AddChild(new Label
         {
@@ -1040,7 +1051,7 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
         });
         latitudes.AddChild(panel);
 
-        comments.DisposeAllChildren();
+        comments.RemoveAllChildren();
         panel = CreatePanel(SavedLocationRowHeight);
         panel.AddChild(new Label
         {
@@ -1049,7 +1060,7 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
         });
         comments.AddChild(panel);
 
-        loads.DisposeAllChildren();
+        loads.RemoveAllChildren();
         panel = CreatePanel(SavedLocationRowHeight);
         panel.AddChild(new Label
         {
@@ -1180,6 +1191,22 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
         onComment(index, comment);
     }
 
+    private void OpenMessageInput(Func<string, BoundUserInterfaceMessage> messageFactory)
+    {
+        var window = new OverwatchTextInputWindow();
+
+        void SendMessage()
+        {
+            SendPredictedMessage(messageFactory(window.MessageBox.Text));
+            window.Close();
+        }
+
+        window.MessageBox.OnTextEntered += _ => SendMessage();
+        window.OkButton.OnPressed += _ => SendMessage();
+        window.CancelButton.OnPressed += _ => window.Close();
+        window.OpenCentered();
+    }
+
     public void Refresh()
     {
         if (State is OverwatchConsoleBuiState s)
@@ -1230,6 +1257,16 @@ public sealed class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleWindow>
         (PanelContainer Panel, RichTextLabel Label) State,
         (PanelContainer Panel, RichTextLabel Label) Location,
         (PanelContainer Panel, Label Label) Distance,
-        (BoxContainer Container, Button Hide, Button Promote) Buttons
-    );
+        (BoxContainer Container, Button Hide, Button Promote) Buttons)
+    {
+        public void SetPosition(int position)
+        {
+            Name.Panel.SetPositionInParent(position);
+            Role.Panel.SetPositionInParent(position);
+            State.Panel.SetPositionInParent(position);
+            Location.Panel.SetPositionInParent(position);
+            Distance.Panel.SetPositionInParent(position);
+            Buttons.Container.SetPositionInParent(position);
+        }
+    }
 }

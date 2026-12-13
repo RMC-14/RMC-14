@@ -2,7 +2,7 @@
   parent: RMCSurvivorForeconBase
   id: RMCSurvivorForeconCommander
   name: rmc-job-name-forecon-commander
-  description: cm-job-description-commanding-officer
+  description: rmc-job-description-survivor-co
   playTimeTracker: RMCJobSurvivorCO
   ranks:
     RMCRankMajor: []

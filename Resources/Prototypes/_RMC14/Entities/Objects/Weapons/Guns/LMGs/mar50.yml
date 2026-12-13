@@ -90,6 +90,29 @@
     - RMCWeaponMar50LMG
   - type: GunRequiresWield
 
+- type: entity
+  parent: RMCWeaponMar50LMG
+  id: RMCWeaponMar50LMGTactical
+  suffix: Tactical
+  description: A cheap, reliable LMG chambered in 7.62x39mm. Commonly found in the hands of slightly better funded criminals. This one has been equipped with an after-market ammo-counter.
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        startingAttachable: RMCAttachmentBarrelMar50
+        locked: true
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelMar50
+      rmc-aslot-rail:
+        startingAttachable: RMCAttachmentMagneticHarness
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+
 - type: Tag
   id: RMCWeaponMar50LMG
 

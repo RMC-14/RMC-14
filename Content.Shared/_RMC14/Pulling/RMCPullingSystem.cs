@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Fireman;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Tackle;
@@ -27,32 +28,39 @@ using Content.Shared.Stunnable;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Whitelist;
+using Robust.Shared.Configuration;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Content.Shared._RMC14.Xenonids.Evolution;
+using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.HiveLeader;
+using Content.Shared.Pulling.Events;
 
 namespace Content.Shared._RMC14.Pulling;
 
-public sealed class RMCPullingSystem : EntitySystem
+public sealed partial class RMCPullingSystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedMeleeWeaponSystem _melee = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
-    [Dependency] private readonly SharedXenoParasiteSystem _parasite = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly PullingSystem _pulling = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedRMCMeleeWeaponSystem _rmcMelee = default!;
-    [Dependency] private readonly RotateToFaceSystem _rotateTo = default!;
-    [Dependency] private readonly RMCSizeStunSystem _sizeStun = default!;
-    [Dependency] private readonly StatusEffectsSystem _statusEffects = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedMeleeWeaponSystem _melee = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private SharedXenoParasiteSystem _parasite = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCMeleeWeaponSystem _rmcMelee = default!;
+    [Dependency] private RotateToFaceSystem _rotateTo = default!;
+    [Dependency] private RMCSizeStunSystem _sizeStun = default!;
+    [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedXenoHiveSystem _xenoHive = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
     private const float BarricadeCheckRange = 2.5f;
 
@@ -64,14 +72,18 @@ public sealed class RMCPullingSystem : EntitySystem
     private const string PullEffect = "CMEffectGrab";
 
     private EntityQuery<FiremanCarriableComponent> _firemanQuery;
+    private TimeSpan _xenoPullPriority;
 
     public override void Initialize()
     {
         _firemanQuery = GetEntityQuery<FiremanCarriableComponent>();
 
+        Subs.CVar(_config, RMCCVars.RMCXenoPullPrioritySeconds, v => _xenoPullPriority = TimeSpan.FromSeconds(v), true);
+
         SubscribeLocalEvent<BuckleComponent, RMCGetPullTargetEvent>(OnGetPullTarget);
 
         SubscribeLocalEvent<XenoComponent, RMCPullToggleEvent>(OnXenoPullToggle);
+        SubscribeLocalEvent<XenoComponent, StartPullAttemptEvent>(OnXenoStartPullAttempt);
 
         SubscribeLocalEvent<ParalyzeOnPullAttemptComponent, PullAttemptEvent>(OnParalyzeOnPullAttempt);
         SubscribeLocalEvent<InfectOnPullAttemptComponent, PullAttemptEvent>(OnInfectOnPullAttempt);
@@ -357,6 +369,31 @@ public sealed class RMCPullingSystem : EntitySystem
         args.Handled = true;
     }
 
+    private void OnXenoStartPullAttempt(Entity<XenoComponent> ent, ref StartPullAttemptEvent args)
+    {
+        if (!TryComp(args.Pulled, out PullableComponent? pullable) ||
+            pullable.Puller is not { } currentPuller ||
+            ent.Owner == currentPuller ||
+            !TryComp(args.Pulled, out BeingPulledComponent? beingPulled) ||
+            _timing.CurTime >= beingPulled.StartedAt + _xenoPullPriority)
+        {
+            return;
+        }
+
+        if (!HasComp<XenoComponent>(currentPuller) ||
+            HasComp<XenoComponent>(args.Pulled) ||
+            !_xenoHive.FromSameHive(args.Puller, currentPuller) ||
+            HasComp<HiveLeaderComponent>(args.Puller) ||
+            HasComp<XenoEvolutionGranterComponent>(args.Puller))
+        {
+            return;
+        }
+
+        args.Cancel();
+        var msg = Loc.GetString("rmc-xeno-pull-cant-override");
+        _popup.PopupClient(msg, args.Pulled, args.Puller, PopupType.SmallCaution);
+    }
+
     public void TryStopUserPullIfPulling(EntityUid user, EntityUid target)
     {
         if (!TryComp(user, out PullerComponent? puller) ||
@@ -410,7 +447,11 @@ public sealed class RMCPullingSystem : EntitySystem
             return;
 
         if (!_timing.ApplyingState)
-            EnsureComp<BeingPulledComponent>(ent);
+        {
+            var beingPulled = EnsureComp<BeingPulledComponent>(ent);
+            beingPulled.StartedAt = _timing.CurTime;
+            Dirty(ent, beingPulled);
+        }
 
         PlayPullEffect(args.PullerUid, args.PulledUid);
     }

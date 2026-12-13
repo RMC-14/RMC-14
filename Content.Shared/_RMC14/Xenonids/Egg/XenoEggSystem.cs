@@ -56,37 +56,37 @@ using static Content.Shared.Physics.CollisionGroup;
 
 namespace Content.Shared._RMC14.Xenonids.Egg;
 
-public sealed class XenoEggSystem : EntitySystem
+public sealed partial class XenoEggSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly FixtureSystem _fixture = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly SharedXenoParasiteSystem _parasite = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly XenoPlasmaSystem _plasma = default!;
-    [Dependency] private readonly SharedXenoWeedsSystem _weeds = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly EntityManager _entities = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly RMCHandsSystem _rmcHands = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedJitteringSystem _jitter = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedDestructibleSystem _destruction = default!;
-    [Dependency] private readonly NameModifierSystem _nameModifier = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private FixtureSystem _fixture = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private SharedXenoParasiteSystem _parasite = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private XenoPlasmaSystem _plasma = default!;
+    [Dependency] private SharedXenoWeedsSystem _weeds = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private EntityManager _entities = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private RMCHandsSystem _rmcHands = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedDestructibleSystem _destruction = default!;
+    [Dependency] private NameModifierSystem _nameModifier = default!;
 
     private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
@@ -300,6 +300,8 @@ public sealed class XenoEggSystem : EntitySystem
             BreakOnMove = true,
             BlockDuplicate = true,
             DuplicateCondition = DuplicateConditions.SameEvent,
+            BreakOnHandChange = false,
+            NeedHand = true,
             RootEntity = true
         };
 
@@ -339,7 +341,7 @@ public sealed class XenoEggSystem : EntitySystem
 
         // Hand code is god-awful and its reach distance is inconsistent with args.CanReach
         // so we need to set the position ourselves.
-        _transform.SetCoordinates(egg, EntityManager.GetCoordinates(args.Coordinates));
+        _transform.SetCoordinates(egg, GetCoordinates(args.Coordinates));
         _transform.SetLocalRotation(egg, 0);
 
         SetEggState(egg, XenoEggState.Growing);
@@ -442,17 +444,25 @@ public sealed class XenoEggSystem : EntitySystem
         if (!CanReturnParasitePopup(args.User, used, egg))
             return;
 
-        var selfMessage = Loc.GetString("rmc-xeno-egg-return-user");
-        _popup.PopupEntity(selfMessage, args.User, args.User);
-
-        var others = Filter.PvsExcept(args.User).Recipients;
-        foreach (var other in others)
+        if (args.User != args.Used)
         {
-            if (other.AttachedEntity is not { } otherEnt)
-                continue;
 
-            var otherMessage = Loc.GetString("rmc-xeno-egg-return", ("user", Identity.Name(args.User, EntityManager, otherEnt)), ("parasite", Identity.Name(args.Used.Value, EntityManager, otherEnt)));
-            _popup.PopupEntity(otherMessage, egg, otherEnt, PopupType.MediumCaution);
+            var selfMessage = Loc.GetString("rmc-xeno-egg-return-user");
+            _popup.PopupEntity(selfMessage, args.User, args.User);
+
+            var others = Filter.PvsExcept(args.User).Recipients;
+            foreach (var other in others)
+            {
+                if (other.AttachedEntity is not { } otherEnt)
+                    continue;
+
+                var otherMessage = Loc.GetString("rmc-xeno-egg-return", ("user", Identity.Name(args.User, EntityManager, otherEnt)), ("parasite", Identity.Name(args.Used.Value, EntityManager, otherEnt)));
+                _popup.PopupEntity(otherMessage, egg, otherEnt, PopupType.MediumCaution);
+            }
+        }
+        else
+        {
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-return-self", ("parasite", used)), egg);
         }
 
         SetEggState(egg, XenoEggState.Grown);
@@ -520,14 +530,21 @@ public sealed class XenoEggSystem : EntitySystem
                 if (_mobState.IsDead(user.Value))
                     return true;
 
-                SetEggState(egg, XenoEggState.Grown);
-
                 if (_net.IsClient)
                     return true;
 
-                _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-return-self", ("parasite", user)), egg);
+                var plantTime = TimeSpan.FromSeconds(3.5);
+                if (TryComp<EggPlantTimeComponent>(user, out var time))
+                    plantTime = time.PlantTime;
 
-                QueueDel(user);
+                var ev = new XenoEggReturnParasiteDoAfterEvent();
+                var doAfter = new DoAfterArgs(EntityManager, user.Value, (HasComp<ParasiteAIComponent>(user) ? TimeSpan.Zero : plantTime), ev, egg, egg, user)
+                {
+                    BreakOnMove = true,
+                    BlockDuplicate = true,
+                    DuplicateCondition = DuplicateConditions.SameEvent
+                };
+                _doAfter.TryStartDoAfter(doAfter);
 
                 return true;
             }
@@ -738,7 +755,7 @@ public sealed class XenoEggSystem : EntitySystem
         }
 
         var tile = _map.TileIndicesFor(gridId, grid, coordinates);
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridId, grid, tile);
+        var anchored = _map.GetAnchoredEntities(gridId, grid, tile);
         hasHiveWeeds = _weeds.IsOnHiveWeeds((gridId, grid), coordinates);
         while (anchored.MoveNext(out var uid))
         {
@@ -801,7 +818,7 @@ public sealed class XenoEggSystem : EntitySystem
             return false;
         }
 
-        if (!HasComp<ParasiteAIComponent>(used))
+        if (!HasComp<ParasiteAIComponent>(used) && user != used)
         {
             _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-awake-child", ("parasite", used)), user, user, PopupType.SmallCaution);
             return false;

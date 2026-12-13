@@ -10,7 +10,7 @@ namespace Content.Shared._RMC14.Language.Prototypes;
 public sealed partial class LanguagePrototype : IPrototype
 {
     public const float DefaultWordComprehensionValue = 0.0f;
-    public const float DefaultClearComprehensionThresholdValue = 0.6f;
+    public const float DefaultClearComprehensionThresholdValue = 0.5f;
     public const float DefaultPartialComprehensionThresholdValue = 0.2f;
     public const string DefaultPartialGarbleCharactersValue = "~?*#";
     public const float DefaultMinimumPartialGarbleRateValue = 0.1f;

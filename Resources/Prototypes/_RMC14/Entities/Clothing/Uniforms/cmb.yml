@@ -20,9 +20,42 @@
 - type: entity
   parent: RMCSwatCMBUniform
   id: RMCSwatCMBUniformSpearhead
+  suffix: Webbing, Black Spearhead
   components:
   - type: WebbingClothing
     startingWebbing: RMCWebbingHolsterBlackSpearhead
+
+- type: entity
+  parent: RMCSwatCMBUniform
+  id: RMCSwatCMBUniformCR16
+  suffix: Webbing, CR16
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingCMBCR16
+
+- type: entity
+  parent: RMCSwatCMBUniform
+  id: RMCSwatCMBUniformEngineer
+  suffix: Webbing, Engineer
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCToolWebbingFilled
+
+- type: entity
+  parent: RMCSwatCMBUniform
+  id: RMCSwatCMBUniformMedic
+  suffix: Webbing, Medic
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingSurgicalGreen
+
+- type: entity
+  parent: RMCSwatCMBUniform
+  id: RMCSwatCMBUniformPCAC5
+  suffix: Webbing, PCAC5
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingCMBPCAC5
 
 - type: entity
   parent: RMCCMBUniformBase

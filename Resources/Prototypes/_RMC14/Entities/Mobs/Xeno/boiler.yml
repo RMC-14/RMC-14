@@ -97,7 +97,7 @@
     acid: XenoAcidSprayStrong
     barricadeDamage:
       types:
-        Heat: 5
+        Heat: 4
   - type: MeleeWeapon
     damage:
       groups:

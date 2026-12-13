@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-4.0",
+  "copyright": "Made by kleinerstation13 (Github)",
+  "size": {
+    "x": 16,
+    "y": 16
+  },
+    "states": [
+        {
+            "name": "ctr_engi"
+        },
+        {
+            "name": "ctr_med"
+        },
+        {
+            "name": "ctr_opr"
+        },
+        {
+            "name": "ctr_tl"
+        },
+        {
+            "name": "ctr_heavy"
+        },
+        {
+            "name": "ctr_synth"
+        }
+    ]
+}

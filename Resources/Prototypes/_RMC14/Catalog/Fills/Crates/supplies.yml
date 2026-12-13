@@ -89,7 +89,7 @@
   components:
   - type: StorageFill
     contents:
-    - id: RMCGiftSafe
+    - id: RMCMarinePresent
       amount: 5
 
 # /datum/supply_packs/wrapping_supplies

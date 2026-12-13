@@ -1,4 +1,4 @@
-﻿- type: job
+- type: job
   parent: CMJobBase
   id: RMCSPPEngineer
   name: rmc-job-name-spp-engineer
@@ -9,6 +9,7 @@
   startingGear: RMCGearSPPEngineer
   icon: "RMCJobIconSPPEngineer"
   joinNotifyCrew: false
+  access: [ CMAccessERT ]
   accessGroups:
   - Colonist
   - CombatTech
@@ -111,9 +112,9 @@
     outerClothing: RMCArmorSPPRifleman
     gloves: RMCHandsVeteranInsulated
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponRifleType71Flamer
+    suitstorage: RMCWeaponRifleKP71Flamer
     id: RMCIDSPP
-    belt: RMCType71BeltFilled
+    belt: RMCKP71BeltFilled
     back: RMCSatchelSPPWelderEngineer
     pocket1: RMCPouchAutoinjectorFill
     pocket2: RMCPouchConstructionFillFull

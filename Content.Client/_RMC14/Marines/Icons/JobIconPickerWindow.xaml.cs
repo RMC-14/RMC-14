@@ -13,8 +13,8 @@ namespace Content.Client._RMC14.Marines.Icons;
 [GenerateTypedNameReferences]
 public sealed partial class JobIconPickerWindow : DefaultWindow
 {
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
-    [Dependency] private readonly IEntitySystemManager _entitySystem = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private IEntitySystemManager _entitySystem = default!;
 
     private static readonly ResPath TextureRoot = new("/Textures");
     private static readonly ResPath JobIconsRoot = new("/Textures/_RMC14/Interface/job_icons");
@@ -83,10 +83,13 @@ public sealed partial class JobIconPickerWindow : DefaultWindow
         var icons = new List<(ResPath Rsi, string State)>();
         foreach (var file in _resourceCache.ContentFindFiles(JobIconsRoot))
         {
-            if (file.Filename != "meta.json")
+            if (file.Filename != "meta.json" && file.Extension != "rsic")
                 continue;
 
             var rsiDir = file.Directory;
+            if (file.Extension == "rsic")
+                rsiDir = file.WithExtension("rsi");
+
             if (!_resourceCache.TryGetResource<RSIResource>(rsiDir, out var rsiRes))
                 continue;
 
