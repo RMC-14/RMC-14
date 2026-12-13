@@ -1,9 +1,11 @@
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Sprite;
+using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Tools;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Access.Components;
+using Content.Shared.Audio;
 using Content.Shared.Damage;
 using Content.Shared.Destructible;
 using Content.Shared.DoAfter;
@@ -16,6 +18,7 @@ using Content.Shared.Power;
 using Content.Shared.Power.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.PowerCell;
+using Content.Shared.Stacks;
 using Content.Shared.Toggleable;
 using Content.Shared.Tools.Systems;
 using Content.Shared.UserInterface;
@@ -31,26 +34,26 @@ using static Content.Shared.Popups.PopupType;
 
 namespace Content.Shared._RMC14.Power;
 
-public abstract class SharedRMCPowerSystem : EntitySystem
+public abstract partial class SharedRMCPowerSystem : EntitySystem
 {
-    [Dependency] protected readonly SharedPointLightSystem Pointlight = default!;
+    [Dependency] protected SharedPointLightSystem Pointlight = default!;
 
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedPowerReceiverSystem _powerReceiver = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly SharedRMCSpriteSystem _sprite = default!;
-    [Dependency] private readonly SharedToolSystem _tool = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private SharedRMCSpriteSystem _sprite = default!;
+    [Dependency] private SharedToolSystem _tool = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     protected readonly HashSet<EntityUid> ToUpdate = new();
     private readonly Dictionary<MapId, List<EntityUid>> _reactorPoweredLights = new();
@@ -914,6 +917,36 @@ public abstract class SharedRMCPowerSystem : EntitySystem
             RMCPowerMode.Active => receiver.Comp.ActiveLoad,
             _ => throw new ArgumentOutOfRangeException(),
         };
+    }
+
+    /// <summary>
+    /// Sets the load mode a receiver requests while powered.
+    /// </summary>
+    public void SetReceiverMode(Entity<RMCPowerReceiverComponent?> receiver, RMCPowerMode mode)
+    {
+        if (!_powerReceiverQuery.Resolve(receiver, ref receiver.Comp, false))
+            return;
+
+        if (mode == RMCPowerMode.Off)
+            mode = RMCPowerMode.Idle;
+
+        receiver.Comp.RequestedMode = mode;
+        receiver.Comp.Mode = IsPowered(receiver) ? mode : RMCPowerMode.Off;
+        Dirty(receiver);
+        ToUpdate.Add(receiver);
+    }
+
+    /// <summary>
+    /// Adds a transient load that is consumed by the next power update for this receiver's area.
+    /// </summary>
+    public bool TryUseOneOffPower(EntityUid receiver, int amount)
+    {
+        if (_net.IsClient || amount <= 0 || !TryGetPowerArea(receiver, out var area))
+            return false;
+
+        area.Comp.OneOffLoad += amount;
+        Dirty(area);
+        return true;
     }
 
     protected HashSet<EntityUid> GetAreaReceivers(Entity<RMCAreaPowerComponent> area, RMCPowerChannel channel)

@@ -8,11 +8,11 @@ using Robust.Shared.Containers;
 
 namespace Content.Shared._RMC14.Radio;
 
-public sealed class RMCRadioSystem : EntitySystem
+public sealed partial class RMCRadioSystem : EntitySystem
 {
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly EncryptionKeySystem _encryptionKey = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private EncryptionKeySystem _encryptionKey = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     private readonly HashSet<Entity<RMCHeadsetComponent, EncryptionKeyHolderComponent>> _toUpdate = new();
 
@@ -47,6 +47,7 @@ public sealed class RMCRadioSystem : EntitySystem
         args.Verbs.Add(new AlternativeVerb
         {
             Text = "Tune Radio",
+            Priority = 1,
             IconEntity = GetNetEntity(ent.Owner),
             Act = () =>
             {

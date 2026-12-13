@@ -1,17 +1,21 @@
 using System.Collections.Frozen;
 using System.Text.RegularExpressions;
 using Content.Shared._RMC14.Chat;
+using Content.Shared._RMC14.Radio;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Evolution;
+using Content.Shared.CCVar;
 using Content.Shared.Popups;
 using Content.Shared.Radio;
 using Content.Shared.Speech;
+using Robust.Shared.Configuration;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Chat;
 
-public abstract class SharedChatSystem : EntitySystem
+public abstract partial class SharedChatSystem : EntitySystem
 {
     public const char RadioCommonPrefix = ';';
     public const char RadioChannelPrefix = ':';
@@ -34,9 +38,13 @@ public abstract class SharedChatSystem : EntitySystem
     public static readonly string DefaultChannelPrefix = $"{RadioChannelPrefix}{DefaultChannelKey}";
     public static readonly ProtoId<SpeechVerbPrototype> DefaultSpeechVerb = "Default";
 
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly XenoEvolutionSystem _xenoEvolution = default!;
+    public bool ChatNameLinks { get; private set; }
+
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private XenoEvolutionSystem _xenoEvolution = default!;
 
     // RMC14
     public FrozenDictionary<string, RadioChannelPrototype> _channelLookup = default!;
@@ -48,6 +56,9 @@ public abstract class SharedChatSystem : EntitySystem
         base.Initialize();
         DebugTools.Assert(_prototypeManager.HasIndex(CommonChannel));
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypeReload);
+        SubscribeAllEvent<ChatLinkClickedRequestEvent>(OnChatMessageLinkClicked);
+
+        Subs.CVar(_config, CCVars.ChatNameLinks, v => ChatNameLinks = v, true);
         CacheRadios();
     }
 
@@ -57,6 +68,53 @@ public abstract class SharedChatSystem : EntitySystem
             CacheRadios();
     }
 
+    private void OnChatMessageLinkClicked(ChatLinkClickedRequestEvent msg, EntitySessionEventArgs args)
+    {
+        if (!ChatNameLinks)
+            return;
+
+        if (GetEntity(msg.Target) is not { Valid: true } target || !Exists(target))
+            return;
+
+        if (args.SenderSession.AttachedEntity is not { Valid: true } ent)
+            return;
+
+        ClickMessageSender(target, ent);
+    }
+
+    // RMC14 outdated engine moment
+    public const string NameLinkItalicFont = "DefaultItalic";
+    public const int WhisperNameLinkSize = 11;
+
+    public string GetNameLink(
+        string name,
+        EntityUid entity,
+        Color? color = null,
+        bool entityNameColor = false,
+        string? font = null,
+        int? fontSize = null)
+    {
+        if (!ChatNameLinks || !Exists(entity))
+            return FormattedMessage.EscapeText(name);
+
+        var escapedName = FormattedMessage.EscapeStringParameter(name.Replace('"', '\''));
+        var link = $"[textlink=\"{escapedName}\" entity=\"{GetNetEntity(entity)}\"";
+        if (color is { } linkColor)
+            link += $" color=\"{linkColor.ToHex()}\"";
+
+        if (entityNameColor)
+            link += " entitynamecolor=\"true\"";
+
+        if (font != null)
+            link += $" font=\"{font}\"";
+
+        if (fontSize != null)
+            link += $" size={fontSize.Value}";
+
+        return link + " /]";
+    }
+    // RMC14
+
     private void CacheRadios()
     {
         // RMC14
@@ -65,6 +123,11 @@ public abstract class SharedChatSystem : EntitySystem
 
         foreach (var radioChannel in _prototypeManager.EnumeratePrototypes<RadioChannelPrototype>())
         {
+            // RMC14 - The intercom channel is a chat routing sentinel, not a selectable radio channel.
+            if (radioChannel.ID == RMCIntercomConstants.Channel)
+                continue;
+            // RMC14
+
             var keyCode = char.ToLowerInvariant(radioChannel.KeyCode);
             channelDict[$"{radioChannel.RadioPrefix}{keyCode}"] = radioChannel;
             prefixSet.Add(radioChannel.RadioPrefix);
@@ -125,6 +188,13 @@ public abstract class SharedChatSystem : EntitySystem
             return;
 
         // RMC14
+        if (RMCIntercomConstants.HasPrefix(input))
+        {
+            prefix = input[..2];
+            output = input[2..];
+            return;
+        }
+
         if (!_validPrefixes.Contains(input[0]))
             return;
 
@@ -184,6 +254,13 @@ public abstract class SharedChatSystem : EntitySystem
         }
 
         // RMC14
+        if (RMCIntercomConstants.HasPrefix(input))
+        {
+            output = SanitizeMessageCapital(input[2..].TrimStart());
+            channel = _prototypeManager.Index<RadioChannelPrototype>(RMCIntercomConstants.Channel);
+            return true;
+        }
+
         if (!_validPrefixes.Contains(input[0]))
             return false;
         // RMC14
@@ -355,6 +432,61 @@ public abstract class SharedChatSystem : EntitySystem
         var rawmsg = message.WrappedMessage;
         rawmsg = Regex.Replace(rawmsg, "(?i)(" + targetString + ")(?-i)(?![^[]*])", $"[{tag}={tagParameter}]$1[/{tag}]");
         return rawmsg;
+    }
+
+    /// <inheritdoc cref="CanClickMessageSender(EntityUid,EntityUid?)"/>
+    public bool CanClickMessageSender(NetEntity target, EntityUid? ent = null)
+    {
+        return CanClickMessageSender(GetEntity(target), ent);
+    }
+
+    /// <summary>
+    /// Checks whether an entity can click a chat message link.
+    /// </summary>
+    /// <param name="target">Target of the message link</param>
+    /// <param name="ent">Entity that is attempting to click the chat message, defaults to attached player entity if null.</param>
+    /// <returns>True if the entity is able to click the link</returns>
+    public bool CanClickMessageSender(EntityUid target, EntityUid? ent = null)
+    {
+        ent ??= _player.LocalEntity;
+        if (ent == null)
+            return false;
+
+        if (!CanClick(target, ent.Value))
+            return false;
+
+        var ev = new ClickEntityLinkEvent(target, true);
+        RaiseLocalEvent(ent.Value, ref ev);
+        return ev.Handled;
+    }
+
+    private bool CanClick(EntityUid target, EntityUid ent)
+    {
+        if (!ChatNameLinks)
+            return false;
+
+        if (ent == target)
+            return false;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Teleports an entity to a target via <see cref="ClickEntityLinkEvent"/>
+    /// </summary>
+    /// <param name="target">Target we are attempted to teleport to</param>
+    /// <param name="ent">Entity that is attempting to warp</param>
+    public void ClickMessageSender(EntityUid target, EntityUid? ent = null)
+    {
+        ent ??= _player.LocalEntity;
+        if (ent == null)
+            return;
+
+        if (!CanClick(target, ent.Value))
+            return;
+
+        var ev = new ClickEntityLinkEvent(target, false);
+        RaiseLocalEvent(ent.Value, ref ev);
     }
 
     public static string GetStringInsideTag(ChatMessage message, string tag)

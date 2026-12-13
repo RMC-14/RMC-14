@@ -15,7 +15,7 @@ namespace Content.Shared._RMC14.Medical.Scanner;
 ///     records, and as the payload inside <see cref="HealthScannerBuiState"/>.
 /// </summary>
 [DataRecord, Serializable, NetSerializable]
-public readonly record struct HealthScanState(
+public readonly partial record struct HealthScanState(
     NetEntity Target,
     MobState State,
     DamageSpecifier Damage,
@@ -28,7 +28,9 @@ public readonly record struct HealthScanState(
     string Pulse,
     Solution? Chemicals,
     bool Bleeding,
-    HealthScanDetailLevel DetailLevel);
+    HealthScanDetailLevel DetailLevel,
+    bool UnpredictedTemperature
+);
 
 /// <summary>
 ///     Thin BUI wrapper around <see cref="HealthScanState"/> for the health analyzer live-update path.

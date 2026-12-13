@@ -50,10 +50,10 @@
     - type: CommandAccent
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/requisition.rsi
         state: ro
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_command
     - type: RMCTrackable
     - type: MutinyEligible
@@ -66,7 +66,7 @@
     jumpsuit: CMJumpsuitQM
     shoes: CMBootsBlackFilled
     head: RMCHeadCapQuartermaster
-    gloves: CMHandsInsulated
+    gloves: RMCHandsFingerlessMarine
     id: CMIDCardQuartermaster
     ears: CMHeadsetQM
     pocket1: CMFlash

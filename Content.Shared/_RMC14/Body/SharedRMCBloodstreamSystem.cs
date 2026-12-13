@@ -24,7 +24,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Content.Shared._RMC14.Body;
 
-public abstract class SharedRMCBloodstreamSystem : EntitySystem
+public abstract partial class SharedRMCBloodstreamSystem : EntitySystem
 {
     [Dependency] private readonly RMCReagentSystem _rmcReagent = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;

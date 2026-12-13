@@ -15,7 +15,7 @@
     RMCRankCMBSeniorDeputy:
     - !type:RoleTimeRequirement
       role: CMJobSurvivorSecurity
-      time: 90000 # 25 hours
+      time: 252000 # 70 hours
     RMCRankCMBDeputy: []
   spawnMenuRoleName: Fiorina CMB Riot Officer (Survivor)
   icon: "RMCJobIconBureauRCO"
@@ -39,10 +39,10 @@
       prefix: cm-job-prefix-survivor-riot-officer
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/military_police.rsi
         state: mp
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
   useLoadoutOfJob: CMSurvivorSecurity # for inheritance
 

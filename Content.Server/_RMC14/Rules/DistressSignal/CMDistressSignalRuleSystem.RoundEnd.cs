@@ -69,6 +69,7 @@ public sealed partial class CMDistressSignalRuleSystem
 
     private void UpdateHijackState(CMDistressSignalRuleComponent distress)
     {
+        var wasEndgame = IsDistressEndgameActive();
         var hijack = false;
         var dropshipQuery = EntityQueryEnumerator<DropshipComponent>();
         while (dropshipQuery.MoveNext(out var dropship))
@@ -82,6 +83,7 @@ public sealed partial class CMDistressSignalRuleSystem
         {
             distress.Hijack = true;
             distress.AbandonedAt ??= time + distress.AbandonedDelay;
+            RaiseEndgameChanged(wasEndgame);
         }
     }
 
@@ -285,8 +287,16 @@ public sealed partial class CMDistressSignalRuleSystem
                 _ => throw new ArgumentOutOfRangeException(),
             };
 
+            if (adjust != _autoBalanceLastAdjustment)
+            {
+                _config.SetCVar(RMCCVars.RMCAutoBalanceLastAdjustment, adjust);
+                // If streak only is enabled, don't make an adjustment because this adjustment was different from the previous attempt.
+                if (_autoBalanceStreakOnly)
+                    break;
+            }
+
             if (adjust == 0)
-                continue;
+                break;
 
             var value = _marinesPerXeno;
             value += adjust * _autoBalanceStep;
@@ -306,7 +316,7 @@ public sealed partial class CMDistressSignalRuleSystem
     /// </summary>
     private void EndRound(CMDistressSignalRuleComponent rule, DistressSignalRuleResult result, LocId? customMessage = null)
     {
-        if (!rule.AutoEnd)
+        if (!rule.AutoEnd || _disableAutoEnd)
             return;
 
         // TODO RMC14: Refactor round end timing
@@ -361,6 +371,13 @@ public sealed partial class CMDistressSignalRuleSystem
 
     private void OnCompRemove<T>(Entity<T> ent, ref ComponentRemove args) where T : IComponent?
     {
+        CheckRoundShouldEnd();
+    }
+
+    private void OnXenoComponentRemoved(Entity<XenoComponent> ent, ref ComponentRemove args)
+    {
+        var ev = new XenoComponentChangedEvent(ent);
+        RaiseLocalEvent(ref ev);
         CheckRoundShouldEnd();
     }
 

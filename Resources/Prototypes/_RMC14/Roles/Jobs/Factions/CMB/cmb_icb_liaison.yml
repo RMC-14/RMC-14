@@ -10,6 +10,7 @@
   startingGear: RMCGearICBLiaison
   icon: "RMCJobIconICBLiaison"
   joinNotifyCrew: false
+  access: [ CMAccessERT ]
   accessGroups:
   - RMCWeYaExecColony
   special:
@@ -37,10 +38,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: icc
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
   hidden: true
 
@@ -68,8 +69,8 @@
     raffle:
       settings: short
     requirements:
-    - !type:RoleTimeRequirement
-      role: CMJobLiaison
+    - !type:TotalJobsTimeRequirement
+      group: RMCJobsCorporate
       time: 18000 # 5 Hours
   - type: GhostRoleApplySpecial
 
@@ -78,9 +79,9 @@
   equipment:
     eyes: RMCSunglasses
     head: RMCHardhatWhite
-    ears: RMCHeadsetDistressICBLiaison # TODO RMC14 tape recorder
+    ears: RMCHeadsetDistressICBLiaison
     back: RMCSatchelICBLiaisonFill
-    jumpsuit: CMJumpsuitLiaisonBlack
+    jumpsuit: RMCJumpsuitICBLiaisonBlack
     outerClothing: RMCHazardVestYellow
     gloves: CMHandsInsulated
     shoes: RMCBootsPMCFilled
@@ -90,6 +91,25 @@
     suitStorage: RMCFlashlight
   inhand:
   - CMClipboard
+
+- type: entity
+  parent: CMJumpsuitLiaisonBlack
+  id: RMCJumpsuitICBLiaisonBlack
+  suffix: ICB, Webbing
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingICBLiasion
+
+- type: entity
+  parent: CMWebbingHolster
+  id: RMCWebbingICBLiasion
+  suffix:   ICB, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponPistolM77
+    - id: CMMagazinePistolM77AP
+    - id: CMMagazinePistolM77AP
 
 - type: playTimeTracker
   id: RMCJobICBLiaison

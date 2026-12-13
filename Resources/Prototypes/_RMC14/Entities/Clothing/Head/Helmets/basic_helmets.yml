@@ -23,14 +23,10 @@
         components:
         - RMCFlask
         - CMScalpel
-        - CassettePlayer
-        - CassetteTape
+        - ExpendableLight
         tags:
-        #       - TODO RMC14 cards
-        - Slice
-        #       - TODO RMC14 glasses (eyewear)
+        - RMCUsesFunctionalHelmetSlot
         - Pen
-        - Crayon
         - RMCHandful
         - Flashlight
         - Brutepack
@@ -38,6 +34,7 @@
         - CMAutoInjector
         - PillPacket
         - Syringe
+        - Dropper
         - Pill
   - type: ContainerContainer
     containers:
@@ -78,10 +75,14 @@
       - HelmetAccessory
       - CassettePlayer
       - CassetteTape
+      - PlayingCard
+      - PlayingCardHand
+      - PlayingCardDeck
       tags:
+      - RMCUsesFunctionalHelmetSlot
+      - RMCUsesCosmeticHelmetSlot
       - CigPack
       - Cigarette
-      #      - TODO RMC14 cards
       - Slice
       #      - TODO RMC14 glasses (eyewear)
       - Pen
@@ -173,7 +174,7 @@
     autoRot: true
     netsync: false
     color: "#FFFFFF"
-    mask: /Textures/_RMC14/Effects/LightMasks/wide_ellipsis.png
+    lightMask: RMCWideEllipse
   - type: PointLightRotation
     rotation: 90
   - type: HandheldLight

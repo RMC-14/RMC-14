@@ -20,9 +20,42 @@
 - type: entity
   parent: RMCSwatCMBUniform
   id: RMCSwatCMBUniformSpearhead
+  suffix: Webbing, Black Spearhead
   components:
   - type: WebbingClothing
     startingWebbing: RMCWebbingHolsterBlackSpearhead
+
+- type: entity
+  parent: RMCSwatCMBUniform
+  id: RMCSwatCMBUniformCR16
+  suffix: Webbing, CR16
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingCMBCR16
+
+- type: entity
+  parent: RMCSwatCMBUniform
+  id: RMCSwatCMBUniformEngineer
+  suffix: Webbing, Engineer
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCToolWebbingFilled
+
+- type: entity
+  parent: RMCSwatCMBUniform
+  id: RMCSwatCMBUniformMedic
+  suffix: Webbing, Medic
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingSurgicalGreen
+
+- type: entity
+  parent: RMCSwatCMBUniform
+  id: RMCSwatCMBUniformPCAC5
+  suffix: Webbing, PCAC5
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingCMBPCAC5
 
 - type: entity
   parent: RMCCMBUniformBase
@@ -42,6 +75,24 @@
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/CMB/cmb_marshal_uniform.rsi
   - type: Appearance
+
+- type: entity
+  parent: RMCMarshalCMBUniform
+  id: RMCMarshalCMBUniformSpearhead
+  name: colony marshal uniform
+  suffix: Webbing, Filled, Spearhead
+  components:
+    - type: WebbingClothing
+      startingWebbing: RMCWebbingHolsterSpearhead
+
+- type: entity
+  parent: RMCMarshalCMBUniform
+  id: RMCMarshalCMBUniformSpearheadCustom
+  name: colony marshal uniform
+  suffix: Webbing, Filled, Spearhead custom
+  components:
+    - type: WebbingClothing
+      startingWebbing: RMCWebbingHolsterSpearheadCustom
 
 - type: entity
   parent: RMCSwatCMBUniform
