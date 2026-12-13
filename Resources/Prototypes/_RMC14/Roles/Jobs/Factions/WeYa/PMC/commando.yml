@@ -4,6 +4,9 @@
   access: [ CMAccessERT ]
   name: rmc-job-name-weya-commando
   playTimeTracker: RMCJobWeYaCommando
+  icon: RMCJobIconPMCCommando
+  ranks:
+    RMCRankWeYaCommando: []
   startingGear: RMCGearWeYaCommando
   spawnMenuRoleName: We-Ya Commando
   special:
@@ -15,31 +18,25 @@
     - type: Language
       spokenLanguages:
       - English
+      - SignLanguage
       - Japanese
       understoodLanguages:
       - English
+      - SignLanguage
       - Japanese
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillMedical: 2
-        RMCSkillCqc: 1
-        RMCSkillFirearms: 3
-        RMCSkillPolice: 2
-        RMCSkillFireman: 2
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 1
-        RMCSkillEndurance: 5
+      preset: RMCSkillPresetWeYaCommando
     - type: JobPrefix
-      prefix: rmc-job-prefix-pmc-standard
+      prefix: rmc-job-prefix-pmc-commando
     - type: TacticalMapIcon
       icon:
         sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
         state: pmc_gun
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
-        state: background_pmc
+        state: background_wy_com
 
 - type: entity
   parent: RMCRandomHumanoidPMCStandardM63B2
@@ -63,32 +60,43 @@
       time: 18000 # 5 Hours
 
 - type: startingGear
-  id: RMCGearWeYaCommando
+  id: RMCGearWeYaCommandoBase
   equipment:
     id: CMIDCardCommando
-    ears: RMCHeadsetDistressPMC
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
+    ears: RMCHeadsetDistressPMC # todo rmc14: commando headset
+    jumpsuit: RMCJumpsuitVeteranPMCCommandoWebbing
+    outerClothing: RMCArmorM4PMCCommando
+    gloves: RMCHandsVeteranPMCCommandoSurvivor
     head: RMCArmorHelmetPMCCommando
     shoes: RMCBootsPMCCommandoFilled
     mask: RMCMaskCoifPMC
     eyes: RMCGlassesHUDSecurity
-    back: RMCSatchelPMCCommandoFilled
-    belt: RMCBeltPMCFilledCommando
-    pocket1: RMCPouchMedicalSocFill
-    pocket2: RMCPouchMagazineLargePMC
+    back: RMCSatchelPMCCommando
+    belt: RMCBeltPMC
+    pocket2: RMCPouchMedicalSocMarineRaiderFill # this is fine for now since the commando fill gets an equally amount of egregious shit in theirs
+
+- type: startingGear
+  parent: RMCGearWeYaCommandoBase
+  id: RMCGearWeYaCommando
+  equipment:
+    pocket1: RMCPouchToolsSocFill
     suitstorage: RMCWeaponRifleM54CWhiteCommando
   storage:
-    back:
+    belt:
+    - CMMagazineRifleM54CExt
+    - CMMagazineRifleM54CExt
+    - CMMagazineRifleM54CExt
+    - CMMagazineRifleM54CExt
+    - CMMagazineRifleM54CExt
+    back: # they are supposed to get a pair of zipties BUT they already get handcuffs in their webbing + why would you ever mass arrest as an ERT if you're friendly
     - RMCMotionDetector
     - RMCExplosiveBreachingCharge
-    - RMCGrenadeBlastM12
-    - RMCGrenadeBlastM12
-    - RMCHandheldDistressBeaconWeYa
-    pocket2:
-    - CMMagazineRifleM54C
-    - CMMagazineRifleM54C
+    - RMCAdvFirstAidKitFilledCommando
+    - CMDefibrillator
+    - RMCSynthResetKey
+    outerClothing:
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
     - CMMagazineRifleM54CAP
     - CMMagazineRifleM54CAP
 

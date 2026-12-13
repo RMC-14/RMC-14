@@ -17,19 +17,19 @@ using Robust.Shared.Physics.Systems;
 
 namespace Content.Shared._RMC14.OnCollide;
 
-public abstract class SharedOnCollideSystem : EntitySystem
+public abstract partial class SharedOnCollideSystem : EntitySystem
 {
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly ThermalCloakSystem _cloak = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
-    [Dependency] private readonly RMCSizeStunSystem _size = default!;
-    [Dependency] private readonly StandingStateSystem _standing = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private ThermalCloakSystem _cloak = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private XenoSpitSystem _xenoSpit = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private RMCSizeStunSystem _size = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
 
     private EntityQuery<CollideChainComponent> _collideChainQuery;
     private EntityQuery<DamageOnCollideComponent> _damageOnCollideQuery;
@@ -62,7 +62,7 @@ public abstract class SharedOnCollideSystem : EntitySystem
 
     private void OnShutdown(Entity<DamageOnCollideComponent> ent, ref ComponentShutdown args)
     {
-        if (ent.Comp.Chain is not { } chain || TerminatingOrDeleted(chain))
+        if (ent.Comp.Chain is not { } chain)
             return;
 
         CleanupChain(chain, ent.Owner);
@@ -171,12 +171,8 @@ public abstract class SharedOnCollideSystem : EntitySystem
         if (!_damageOnCollideQuery.Resolve(ent, ref ent.Comp, false))
             return;
 
-        if (ent.Comp.Chain is { } oldChain &&
-            oldChain != chain &&
-            !TerminatingOrDeleted(oldChain))
-        {
+        if (ent.Comp.Chain is { } oldChain && oldChain != chain)
             CleanupChain(oldChain, ent.Owner);
-        }
 
         ent.Comp.Chain = chain;
         Dirty(ent);
@@ -184,28 +180,17 @@ public abstract class SharedOnCollideSystem : EntitySystem
 
     public void CleanupChain(EntityUid? chain, EntityUid? skip = null)
     {
-        if (chain == null || TerminatingOrDeleted(chain.Value))
+        if (chain is not { } chainId || TerminatingOrDeleted(chainId))
             return;
 
-        var refs = GetRemainingChainRefs(chain.Value, skip);
-        if (refs.Count == 0)
-            Del(chain.Value);
-    }
-
-    private List<string> GetRemainingChainRefs(EntityUid chain, EntityUid? skip = null)
-    {
-        var refs = new List<string>();
         var query = EntityQueryEnumerator<DamageOnCollideComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if ((skip != null && uid == skip) || TerminatingOrDeleted(uid))
-                continue;
-
-            if (comp.Chain == chain)
-                refs.Add(ToPrettyString(uid));
+            if (comp.Chain == chainId && uid != skip && !TerminatingOrDeleted(uid))
+                return;
         }
 
-        return refs;
+        Del(chainId);
     }
 
     public DamageSpecifier GetCollideDamage(Entity<DamageOnCollideComponent> ent)

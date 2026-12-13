@@ -7,7 +7,7 @@
   startingGear: RMCGearContractorHeavy
   icon: RMCJobIconAEGISHeavy
   ranks:
-    RMCRankAEGISMachinegunner: []
+    RMCRankAEGISSpecialist: []
   spawnMenuRoleName: AEGIS Contractor Machinegunner
   special:
   - !type:AddComponentSpecial

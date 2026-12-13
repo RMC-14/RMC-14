@@ -18,14 +18,14 @@ using Content.Shared.Movement.Systems;
 
 namespace Content.Client._RMC14.Overwatch;
 
-public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
+public sealed partial class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
 {
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IEyeManager _eye = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly TacticalMapSystem _tacticalMap = default!;
-    [Dependency] private readonly IInputManager _input = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private TacticalMapSystem _tacticalMap = default!;
+    [Dependency] private IInputManager _input = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly List<(Entity<AudioComponent, OverwatchRelayedSoundComponent> Audio, EntityCoordinates Position)> _toRelay = new();
 
@@ -47,6 +47,8 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
         SubscribeLocalEvent<OverwatchCameraAdjustOffsetMsg>(OnCameraAdjustOffset);
         SubscribeLocalEvent<OverwatchRelayedSoundComponent, ComponentRemove>(OnRelayedRemove);
         SubscribeLocalEvent<OverwatchRelayedSoundComponent, EntityTerminatingEvent>(OnRelayedRemove);
+        SubscribeLocalEvent<OverwatchWatchingComponent, ComponentStartup>(SetOverwatchContext);
+        SubscribeLocalEvent<OverwatchWatchingComponent, ComponentShutdown>(RestorePreviousContext);
 
         CommandBinds.Builder
         .Bind(CMKeyFunctions.RMCCameraAdjustNorth,
@@ -116,45 +118,41 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
             Unwatch(local, session);
     }
 
+    private void SetOverwatchContext(Entity<OverwatchWatchingComponent> ent, ref ComponentStartup args)
+    {
+        if (_player.LocalEntity != ent.Owner)
+            return;
+
+        var contexts = _input?.Contexts;
+        if (contexts == null || !contexts.Exists("overwatch"))
+            return;
+
+        _previousContext = contexts.ActiveContext?.Name;
+        contexts.SetActiveContext("overwatch");
+    }
+
+    private void RestorePreviousContext(Entity<OverwatchWatchingComponent> ent, ref ComponentShutdown args)
+    {
+        if (_player.LocalEntity != ent.Owner || _input?.Contexts is not { } contexts)
+            return;
+
+        if (!string.IsNullOrEmpty(_previousContext) && contexts.Exists(_previousContext))
+            contexts.SetActiveContext(_previousContext);
+        else if (contexts.Exists("human"))
+            contexts.SetActiveContext("human");
+
+        _previousContext = null;
+    }
+
     protected override void Watch(Entity<ActorComponent?, EyeComponent?> watcher, Entity<OverwatchCameraComponent?> toWatch)
     {
         base.Watch(watcher, toWatch);
-
-        // Add overwatch context to enable offset control keybinds
-        if (_player.LocalEntity is { } local && watcher.Owner == local)
-        {
-            var contexts = _input?.Contexts;
-            if (contexts != null)
-            {
-                _previousContext = contexts.ActiveContext?.Name;
-                if (contexts.Exists("overwatch"))
-                    contexts.SetActiveContext("overwatch");
-            }
-        }
     }
 
     protected override void Unwatch(Entity<EyeComponent?> watcher, ICommonSession player)
     {
         ResetOverwatchOffset();
         base.Unwatch(watcher, player);
-
-        // Restore previous context, preventing offset control keybinds from interfering with normal movement
-        if (_player.LocalEntity is { } local && watcher.Owner == local)
-        {
-            var contexts = _input?.Contexts;
-            if (contexts != null)
-            {
-                if (!string.IsNullOrEmpty(_previousContext) && contexts.Exists(_previousContext))
-                {
-                    contexts.SetActiveContext(_previousContext);
-                    _previousContext = null;
-                }
-                else if (contexts.Exists("human"))
-                {
-                    contexts.SetActiveContext("human");
-                }
-            }
-        }
     }
 
     private void OnRelayedRemove<T>(Entity<OverwatchRelayedSoundComponent> ent, ref T args)
@@ -267,7 +265,7 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
 
             if (_pendingOffsetDirection != null && comp.CurrentPosition == Vector2.Zero)
             {
-                var netEntity = EntityManager.GetNetEntity(actor);
+                var netEntity = GetNetEntity(actor);
                 OnCameraAdjustOffset(new OverwatchCameraAdjustOffsetMsg(netEntity, _pendingOffsetDirection.Value));
                 _pendingOffsetDirection = null;
             }
@@ -336,7 +334,7 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
         if (_player.LocalEntity is not { } player)
             return;
 
-        var netEntity = EntityManager.GetNetEntity(player);
+        var netEntity = GetNetEntity(player);
         OnCameraAdjustOffset(new OverwatchCameraAdjustOffsetMsg(netEntity, direction));
         RaiseNetworkEvent(new OverwatchCameraAdjustOffsetEvent(netEntity, direction));
     }

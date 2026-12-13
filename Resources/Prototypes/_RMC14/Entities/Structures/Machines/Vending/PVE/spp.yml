@@ -121,7 +121,7 @@
       entries:
       - id: RMCMaskGasSPP
         amount: 15
-      - id: RMCMaskScarfGray
+      - id: RMCMaskScarfGrayDown
         amount: 10
       - id: CMMaskCoif
         amount: 10

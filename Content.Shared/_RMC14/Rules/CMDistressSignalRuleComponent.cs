@@ -363,7 +363,7 @@ public sealed partial class CMDistressSignalRuleComponent : Component
     public bool DoJobSlotScaling = true;
 
     [DataField]
-    public bool AutoEnd = false;
+    public bool AutoEnd = true; // True by default, turned off in RMCExtended
 
     [DataField]
     public bool StartARESAnnouncements = true;

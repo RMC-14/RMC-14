@@ -13,5 +13,5 @@ public sealed partial class TacticalMapSnapshotComponent : Component
     public HashSet<NetEntity> AlwaysVisible = new();
 
     [DataField, AutoNetworkedField]
-    public TimeSpan TakenAt;
+    public TimeSpan? TakenAt;
 }

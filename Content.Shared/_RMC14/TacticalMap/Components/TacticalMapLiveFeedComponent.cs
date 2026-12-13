@@ -12,6 +12,9 @@ public sealed partial class TacticalMapLiveFeedComponent : Component
     public EntityUid? Channel;
 
     [ViewVariables]
+    public GameTick ChannelAssignedTick;
+
+    [ViewVariables]
     public Dictionary<NetEntity, TacticalMapBlip> Blips = new();
 
     [ViewVariables]

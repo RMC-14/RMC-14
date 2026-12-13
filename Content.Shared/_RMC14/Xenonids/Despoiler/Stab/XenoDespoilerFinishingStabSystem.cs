@@ -4,9 +4,9 @@ using Content.Shared.Damage;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Stab;
 
-public sealed class XenoDespoilerFinishingStabSystem : EntitySystem
+public sealed partial class XenoDespoilerFinishingStabSystem : EntitySystem
 {
-    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
 
     private EntityQuery<UserAcidedComponent> _acidQuery;
 

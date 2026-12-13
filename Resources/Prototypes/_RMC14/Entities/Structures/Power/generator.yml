@@ -132,7 +132,7 @@
   abstract: true
   id: RMCPortableGeneratorBase
   suffix: RMC
-  parent: [ BaseMachine, SmallConstructibleMachine, StructureWheeled]
+  parent: [ BaseMachine, RMCConstructibleMachine ]
   components:
     - type: GuideHelp
       guides:
@@ -158,7 +158,7 @@
       noRot: true
     - type: InteractionOutline
     - type: Corrodible
-      isCorrodible: false
+      isCorrodible: true
     - type: RMCPortableGenerator
     - type: UserInterface
       interfaces:
@@ -176,6 +176,9 @@
       sound:
         path: /Audio/Ambience/Objects/engine_hum.ogg
       enabled: false
+    - type: Damageable
+      damageContainer: StructuralMarine
+      damageModifierSet: null
     - type: Destructible
       thresholds:
         - trigger:

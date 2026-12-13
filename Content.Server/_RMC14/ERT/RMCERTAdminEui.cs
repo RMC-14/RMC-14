@@ -13,11 +13,11 @@ namespace Content.Server._RMC14.ERT;
 /// <summary>
 /// Server-side EUI controller for the admin ERT dispatch window.
 /// </summary>
-public sealed class RMCERTAdminEui : BaseEui
+public sealed partial class RMCERTAdminEui : BaseEui
 {
-    [Dependency] private readonly IAdminManager _admin = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     private readonly RMCERTAdminSystem _adminSystem;
     private readonly RMCERTSystem _ert;

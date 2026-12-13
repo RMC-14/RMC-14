@@ -391,6 +391,26 @@
     - FactionMarine
 
 - type: entity
+  parent: CMIDCardStandardDogtag
+  id: RMCDogtagNV
+  suffix: Varadero Survivor
+  components:
+  - type: ItemIFF
+    factions:
+    - FactionSurvivor
+    - FactionMarine
+
+- type: entity
+  parent: CMIDCardGold
+  id: RMCIDCardGoldNVCommander
+  suffix: Varadero Survivor Commander
+  components:
+  - type: ItemIFF
+    factions:
+    - FactionSurvivor
+    - FactionMarine
+
+- type: entity
   id: RMCIDCardAegis
   name: AEGIS Access Badge
   description: High-Level AEGIS Access Badge, granting access to many of their restricted areas and equipment. Required to unlock AEGIS crates.

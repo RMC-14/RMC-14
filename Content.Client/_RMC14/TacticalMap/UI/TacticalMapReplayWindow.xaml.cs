@@ -1,3 +1,4 @@
+using System.IO;
 using System.Linq;
 using System.Numerics;
 using Content.Client._RMC14.TacticalMap.Controls;
@@ -21,8 +22,8 @@ namespace Content.Client._RMC14.TacticalMap.UI;
 [GenerateTypedNameReferences]
 public sealed partial class TacticalMapReplayWindow : DefaultWindow
 {
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
 
     private const float LineMinBrightness = 0.85f;
 
@@ -71,7 +72,7 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
     private readonly List<TacticalMapCanvasLayer> _layers = new();
     private readonly List<TacticalMapTrail> _trails = new();
     private readonly Dictionary<int, OpenTrail> _openTrails = new();
-    private readonly Dictionary<SpriteSpecifier.Rsi, IconInfo> _iconInfo = new();
+    private readonly Dictionary<ResPath, Dictionary<RSI.StateId, IconInfo>> _iconInfo = new();
     private readonly Dictionary<int, TacticalMapReplayEntity> _entities = new();
     private readonly List<TacticalMapDeathMarker> _deathMarkers = new();
     private readonly List<TacticalMapHeatPoint> _heatPoints = new();
@@ -776,22 +777,77 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
         return new Color(color.R * scale, color.G * scale, color.B * scale, color.A);
     }
 
-    // over complicated way to get colors from the icons, but it works for now. could be replaced with a color field in the icon prototype or something
     private IconInfo GetIconInfo(SpriteSpecifier.Rsi icon)
     {
-        if (_iconInfo.TryGetValue(icon, out var info))
+        var path = SpriteSpecifierSerializer.TextureRoot / icon.RsiPath;
+        if (!_iconInfo.TryGetValue(path, out var states))
+        {
+            states = new();
+            if (!_resourceCache.ContentFileExists(path / "meta.json") && _resourceCache.TryContentFileRead(path.WithExtension("rsic"), out var packed))
+            {
+                using (packed)
+                {
+                    ReadPackedIcons(path, packed, states);
+                }
+            }
+
+            _iconInfo.Add(path, states);
+        }
+
+        if (states.TryGetValue(icon.RsiState, out var info))
             return info;
 
-        var color = Color.White;
-        var filled = 0;
-        var path = SpriteSpecifierSerializer.TextureRoot / icon.RsiPath / $"{icon.RsiState}.png";
-        if (_resourceCache.TryContentFileRead(path, out var stream))
+        info = new IconInfo(Color.White, Filled: false);
+        if (_resourceCache.TryContentFileRead(path / $"{icon.RsiState}.png", out var stream))
         {
             using (stream)
+            using (var image = Image.Load<Rgba32>(stream))
             {
-                using var image = Image.Load<Rgba32>(stream);
-                var best = -1;
-                foreach (var pixel in image.GetPixelSpan())
+                info = ReadIcon(image, new Vector2i(image.Width, image.Height), new[] { Vector2i.Zero });
+            }
+        }
+
+        states.Add(icon.RsiState, info);
+        return info;
+    }
+
+    private void ReadPackedIcons(ResPath path, Stream stream, Dictionary<RSI.StateId, IconInfo> states)
+    {
+        if (!_resourceCache.TryGetResource<RSIResource>(path, out var resource))
+            return;
+
+        var rsi = resource.RSI;
+        // Convert atlas coordinates to positions in the packed sprite sheet.
+        var origin = new Vector2i(int.MaxValue, int.MaxValue);
+        foreach (var state in rsi)
+        {
+            origin = Vector2i.ComponentMin(origin, (Vector2i) state.Icons[0][0].SubRegion.TopLeft);
+        }
+
+        using var image = Image.Load<Rgba32>(stream);
+        foreach (var state in rsi)
+        {
+            var frames = state.Icons.SelectMany(direction => direction)
+                .Select(frame => (Vector2i) frame.SubRegion.TopLeft - origin)
+                .Distinct()
+                .OrderBy(offset => offset.Y)
+                .ThenBy(offset => offset.X);
+            states.Add(state.StateId, ReadIcon(image, rsi.Size, frames));
+        }
+    }
+
+    // over complicated way to get colors from the icons, but it works for now. could be replaced with a color field in the icon prototype or something
+    private static IconInfo ReadIcon(Image<Rgba32> image, Vector2i size, IEnumerable<Vector2i> frames)
+    {
+        var color = Color.White;
+        var filled = 0;
+        var best = -1;
+        var pixels = image.GetPixelSpan();
+        foreach (var offset in frames)
+        {
+            for (var y = offset.Y; y < offset.Y + size.Y; y++)
+            {
+                foreach (var pixel in pixels.Slice(y * image.Width + offset.X, size.X))
                 {
                     if (pixel.A < byte.MaxValue)
                         continue;
@@ -809,9 +865,7 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
             }
         }
 
-        info = new IconInfo(color, filled >= FilledIconPixels);
-        _iconInfo[icon] = info;
-        return info;
+        return new IconInfo(color, filled >= FilledIconPixels);
     }
 
     private void UpdateTitle()

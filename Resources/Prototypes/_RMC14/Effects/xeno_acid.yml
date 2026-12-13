@@ -44,10 +44,10 @@
         shape:
           !type:PhysShapeAabb
           bounds: "-0.35,-0.35,0.35,0.35"
-        mask:
-        - FullTileLayer
         layer:
-        - FullTileLayer
+        - SlipLayer
+        mask:
+        - MobMask
   - type: Sprite
     sprite: _RMC14/Effects/xeno_acid.rsi
     drawdepth: Effects
@@ -163,19 +163,6 @@
   - type: XenoDespoilerAcidSpray
   - type: TimedDespawn
     lifetime: 2
-  - type: Physics
-    bodyType: Static
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.5,-0.5,0.5,0.5"
-        hard: false
-        layer:
-        - SlipLayer
-        mask:
-        - MobMask
 
 - type: entity
   parent: RMCEffectDespoilerAcidSpray
@@ -211,12 +198,12 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.5,-0.5,0.5,0.5"
+          bounds: "-0.35,-0.35,0.35,0.35"
         hard: false
-        mask:
-        - FullTileLayer
         layer:
-        - FullTileLayer
+        - SlipLayer
+        mask:
+        - MobMask
   - type: ResinSlowdownModifier # Equal to weak resin
     outsiderSpeedModifier: 0.338
     outsiderSpeedModifierArmor: 0.4856

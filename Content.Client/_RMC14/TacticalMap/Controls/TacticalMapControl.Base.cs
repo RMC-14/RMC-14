@@ -252,7 +252,7 @@ public sealed partial class TacticalMapControl
                     cache.Flags[index] = flags;
                     cache.Mask[index] = true;
 
-                    var level = TacticalMapRoofLevels.GetLevel(TacticalMapChunk.GetEffectiveFlags(flags));
+                    var level = TacticalMapRoofLevels.GetLevel(TacticalMapChunk.GetAreaFlags(flags));
                     if (level >= 0)
                     {
                         roofs[level] ??= new Image<Rgba32>(width, height);

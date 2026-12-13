@@ -334,6 +334,63 @@
     materialComposition:
       CMSteel: 50
 
+- type: entity
+  parent: [BaseItem, RMCBaseMeleeWeapon]
+  id: RMCMaintenanceJack
+  name: Maintenance Jack
+  description: A heavy synthetic-grade maintenance tool that can pry doors and work as a wrench.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+    storedRotation: 0
+  - type: Clothing
+    quickEquip: false
+    sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+    slots:
+    - Back
+    - Suitstorage
+  - type: Tool
+    qualities:
+    - Prying
+    useSound: /Audio/Items/jaws_pry.ogg
+  - type: Prying
+    speedModifier: 100000
+  - type: ToolTileCompatible
+    delay: 0
+  - type: MultipleTool
+    statusShowBehavior: true
+    entries:
+    - behavior: [Prying]
+      sprite:
+        sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+        state: icon
+      useSound: /Audio/Items/jaws_pry.ogg
+    - behavior: [Anchoring]
+      sprite:
+        sprite: _RMC14/Objects/Tools/maintenance_jack.rsi
+        state: icon-wrench
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    attackRate: 0.8
+    damage:
+      types:
+        Blunt: 20
+        Structural: 30
+    soundHit:
+      collection: MetalThud
+  - type: PhysicalComposition
+    materialComposition:
+      CMSteel: 200
+  - type: WhitelistPickupBy
+    whitelist:
+      components:
+      - Synth
+    pickupDeniedPopup: rmc-too-heavy-to-pickup
+
 #PVE Tool
 - type: entity
   parent: BaseItem

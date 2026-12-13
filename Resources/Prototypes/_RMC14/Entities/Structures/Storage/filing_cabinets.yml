@@ -16,6 +16,7 @@
         - Write
         - RMCIntelItem
         - RMCDataDisk
+        - RMCIntelItemRetrieveDevice
   - type: Sprite
     sprite: _RMC14/Structures/Storage/filing_cabinet.rsi
     noRot: true
@@ -112,6 +113,7 @@
         - Write
         - RMCIntelItem
         - RMCDataDisk
+        - RMCIntelItemRetrieveDevice
   - type: Sprite
     state: chestdrawer
     layers:
@@ -179,3 +181,4 @@
         - Write
         - RMCIntelItem
         - RMCDataDisk
+        - RMCIntelItemRetrieveDevice
