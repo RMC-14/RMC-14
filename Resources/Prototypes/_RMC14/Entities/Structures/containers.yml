@@ -301,7 +301,7 @@
   parent: RMCContainerBase
   id: RMCContainerNovarisLeft
   name: Novaris Cargo Container
-  description: "A huge industrial shipping containerThis one is from Novaris, they makes just about anything and everything.\nYou notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
+  description: "A huge industrial shipping container. This one is from Novaris, they makes just about anything and everything.\nYou notice this container has a peeling note on it, saying all contents were transferred from another station decades ago, how long has it been here?"
   suffix: Novaris, Left
   components:
   - type: Sprite
@@ -560,7 +560,7 @@
   parent: RMCContainerBase
   id: RMCContainerHalcyonLeft
   name: Halcyon Cargo Container
-  description: "A huge industrial shipping container. This one is owned by the Halcyon corporation, producer of starship parts, military-grade weaponry, and prosthetic limbs. Despite their close relationship with the SPP, you suspect they love money as much as any other Megacorp."
+  description: "A huge industrial shipping container. This one is owned by Halcyon, a producer of starship parts, military-grade weaponry, and prosthetic limbs. Despite their close relationship with the SPP, you suspect they love money as much as any other Megacorp."
   suffix: Halcyon, Left
   components:
   - type: Sprite

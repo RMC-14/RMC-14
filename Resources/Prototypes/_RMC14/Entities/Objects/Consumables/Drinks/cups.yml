@@ -144,7 +144,7 @@
   parent: RMCCoffeeCup
   id: RMCHalcyonCup
   name: Halcyon mug
-  description: A well-crafted, brutal mug adorned with the logo of the Halcyon corporation. Made for those who pursue relentless progress and industry.
+  description: A well-crafted, brutal mug adorned with the logo of the corporation known as Halcyon. Made for those who pursue relentless progress and industry.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Consumable/Drinks/halcyoncup.rsi
