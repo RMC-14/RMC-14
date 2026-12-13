@@ -26,7 +26,9 @@
       job: CMFreelancerLeader
       ghostRoleEntityPool:
       - entity: RMCRandomHumanoidFreelancerLeaderFriendly
-        weight: 100
+        weight: 50
+      - entity: RMCRandomHumanoidFreelancerMedicShotgunnerFriendly
+        weight: 50
       min: 1
       max: 1
       leader: true
@@ -36,9 +38,13 @@
     - id: standard
       name: rmc-ert-role-freelancer-standard
       job: CMFreelancerRifleman
-      ghostRoleEntityPool:
-      - entity: RMCRandomHumanoidFreelancerStandardFriendly
-        weight: 100
+      ghostRoleEntityPool: # 66 rifleman 18 shotgun 16 machinegunner
+      - entity: RMCRandomHumanoidFreelancerRiflemanFriendly
+        weight: 66
+      - entity: RMCRandomHumanoidFreelancerShotgunnerFriendly
+        weight: 18
+      - entity: RMCRandomHumanoidFreelancerMachinegunnerFriendly
+        weight: 16
       min: 2
       max: 6
       roleTags: [ rifleman ]
@@ -102,9 +108,13 @@
     - id: standard
       name: rmc-ert-role-freelancer-standard
       job: CMFreelancerRifleman
-      ghostRoleEntityPool:
-      - entity: RMCRandomHumanoidFreelancerStandardHostile
-        weight: 100
+      ghostRoleEntityPool: # 66 rifleman 18 shotgun 16 machinegunner
+      - entity: RMCRandomHumanoidFreelancerRiflemanFriendly
+        weight: 66
+      - entity: RMCRandomHumanoidFreelancerShotgunnerFriendly
+        weight: 18
+      - entity: RMCRandomHumanoidFreelancerMachinegunnerFriendly
+        weight: 16
       min: 2
       max: 6
       roleTags: [ rifleman ]
@@ -114,7 +124,9 @@
       job: CMFreelancerMedic
       ghostRoleEntityPool:
       - entity: RMCRandomHumanoidFreelancerMedicHostile
-        weight: 100
+        weight: 50
+      - entity: RMCRandomHumanoidFreelancerMedicShotgunnerHostile
+        weight: 50
       min: 0
       max: 1
       required: false

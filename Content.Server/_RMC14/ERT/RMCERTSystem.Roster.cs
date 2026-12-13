@@ -249,7 +249,7 @@ public sealed partial class RMCERTSystem
             var coords = coordinatePool[coordinateIndex];
             coordinatePool.RemoveAt(coordinateIndex);
 
-            spawnedCargo.Add(Spawn(cargo, coords));
+            spawnedCargo.Add(SpawnAttachedTo(cargo, coords));
         }
 
         AddERTRequestLog(LogImpact.Medium,
@@ -359,14 +359,14 @@ public sealed partial class RMCERTSystem
     {
         EntityUid spawned;
         if (_prototypes.TryIndex(slot.GhostRoleEntity, out var entityPrototype) &&
-            entityPrototype.TryGetComponent<RandomHumanoidSpawnerComponent>(out var spawner, _componentFactory) &&
+            entityPrototype.TryComp<RandomHumanoidSpawnerComponent>(out var spawner, _componentFactory) &&
             !string.IsNullOrWhiteSpace(spawner.SettingsPrototypeId))
         {
             spawned = _randomHumanoid.SpawnRandomHumanoid(spawner.SettingsPrototypeId, coordinates, slot.RoleName);
         }
         else
         {
-            spawned = Spawn(slot.GhostRoleEntity, coordinates);
+            spawned = SpawnAttachedTo(slot.GhostRoleEntity, coordinates);
         }
 
         if (!TryComp(spawned, out GhostRoleComponent? ghostRole))

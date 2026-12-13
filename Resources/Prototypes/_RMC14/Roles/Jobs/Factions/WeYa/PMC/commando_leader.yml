@@ -1,4 +1,3 @@
-# We-Ya Commandos
 - type: job
   parent: RMCPMCLeader
   id: RMCWeYaCommandoLeader
@@ -6,6 +5,9 @@
   name: rmc-job-name-weya-commando-leader
   playTimeTracker: RMCJobWeYaCommandoLeader
   startingGear: RMCGearWeYaCommandoLeader
+  icon: RMCJobIconPMCCommandoLeader
+  ranks:
+    RMCRankWeYaCommandoLeader: []
   spawnMenuRoleName: We-Ya Commando Squad Leader
   special:
   - !type:AddComponentSpecial
@@ -16,34 +18,24 @@
     - type: Language
       spokenLanguages:
       - English
+      - SignLanguage
       - Japanese
       understoodLanguages:
       - English
+      - SignLanguage
       - Japanese
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillFirearms: 2
-        RMCSkillPolice: 2
-        RMCSkillFireman: 2
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillCqc: 2
-        RMCSkillLeadership: 1
-        RMCSkillOverwatch: 1
-        RMCSkillMedical: 2
-        RMCSkillEndurance: 3
-        RMCSkillJtac: 2
-        RMCSkillVehicles: 1
+      preset: RMCSkillPresetWeYaCommandoLeader
     - type: MarineOrders
     - type: SquadLeader
       icon:
         sprite: _RMC14/Interface/job_icons/We-Ya/pmc.rsi
-        state: pmc_ld
+        state: pmc_commando_leader
     - type: RMCPointing
     - type: JobPrefix
-      prefix: rmc-job-prefix-pmc-leader
+      prefix: rmc-job-prefix-pmc-commando
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
@@ -51,7 +43,7 @@
         state: pmc_ld
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
-        state: background_pmc
+        state: background_wy_com
 
 - type: entity
   parent: RMCRandomHumanoidPMCLeader
@@ -75,35 +67,42 @@
       time: 18000 # 5 Hours
 
 - type: startingGear
+  parent: RMCGearWeYaCommandoBase
   id: RMCGearWeYaCommandoLeader
   equipment:
-    id: CMIDCardCommando
     ears: RMCHeadsetDistressPMCLeader
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: RMCArmorHelmetPMCCommando
-    shoes: RMCBootsPMCCommandoFilled
-    mask: RMCMaskCoifPMC
-    eyes: RMCGlassesHUDSecurity
-    back: RMCSatchelPMCCommandoFilled
-    belt: RMCBeltPMCFilledCommando
-    pocket1: RMCPouchMedicalSocFill
-    pocket2: RMCPouchMagazineLargePMC
-    suitstorage: RMCWeaponRifleM54CWhiteCommando
+    pocket1: RMCPouchToolsSocFill
+    belt: RMCMatebaBeltLuxurious
+    suitstorage: RMCWeaponRifleM54C2Commando
   storage:
     back:
-    - RMCRangefinder
+    - RMCTelescopicBaton
     - RMCMotionDetector
-    - RMCExplosiveBreachingCharge
-    - RMCGrenadeBlastM12
-    - RMCGrenadeBlastM12
-    - RMCHandheldDistressBeaconWeYa
-    pocket2:
-    - CMMagazineRifleM54C
-    - CMMagazineRifleM54C
+    - RMCAdvFirstAidKitFilledCommando
+    - CMDefibrillator
+    - RMCSynthResetKey
     - CMMagazineRifleM54CAP
     - CMMagazineRifleM54CAP
+    outerClothing:
+    - CMMagazineRifleM54CExt
+    - CMMagazineRifleM54CExt
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    belt:
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCWeaponRevolverMateba
 
 - type: playTimeTracker
   id: RMCJobWeYaCommandoLeader
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconPMCCommandoLeader
+  icon:
+    sprite: _RMC14/Interface/job_icons/We-Ya/pmc.rsi
+    state: pmc_commando_leader

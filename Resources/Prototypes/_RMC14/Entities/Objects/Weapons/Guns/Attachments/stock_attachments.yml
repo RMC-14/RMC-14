@@ -224,18 +224,18 @@
 
 - type: entity
   parent: RMCStockAttachmentBase
-  id: RMCAttachmentType71Stock
-  name: Type 71 Stock
+  id: RMCAttachmentKP71Stock
+  name: KP-71 Stock
   description: This isn't supposed to be separated from the gun, how'd this happen?
   components:
   - type: Sprite
-    state: type71_stock
+    state: kp71_stock
   - type: AttachableVisuals
     suffix: ""
   - type: Tag
     tags:
     - RMCAttachmentStock
-    - RMCAttachmentType71Stock
+    - RMCAttachmentKP71Stock
   - type: AttachableWeaponMeleeMods
     modifiers:
     - bonusDamage:
@@ -780,6 +780,7 @@
     suffix: ""
   - type: AttachableToggleable
     doAfter: 0.5
+    doAfterBreakOnMove: false
     icon:
       sprite: _RMC14/Objects/Weapons/Guns/Attachments/rmc_stock.rsi
       state: cr16_collapsible
@@ -802,7 +803,7 @@
     modifiers:
     - conditions:
         activeOnly: true
-      delay: 0.1
+      delay: 0.2
   - type: AttachableWeaponRangedMods
     modifiers:
     - conditions:
@@ -1398,7 +1399,7 @@
   id: RMCAttachmentType23Stock
 
 - type: Tag
-  id: RMCAttachmentType71Stock
+  id: RMCAttachmentKP71Stock
 
 - type: Tag
   id: RMCAttachmentL83A2Stock

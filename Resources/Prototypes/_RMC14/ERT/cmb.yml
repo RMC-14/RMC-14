@@ -1,6 +1,6 @@
 - type: entity
   id: RMCERTCallCMB
-  name: "Colonial Marshals Investigation Team"
+  name: "Colony Marshals Investigation Team"
   categories: [ HideSpawnMenu ]
   components:
   - type: RMCERTCall
@@ -13,9 +13,9 @@
     adminButtonLabel: rmc-ert-admin-button-cmb
     randomWeight: 10
     allowedSources: [ Console, Handheld, Admin ]
-    # TODO RMC14 replace with an exact /Maps/_RMC14/Shuttles/ERT/ert_cmb_shuttle.yml once ported.
-    shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_cmb_shuttle.yml
-    shuttleSpawner: RMCSpawnerERTShuttleCMB
+    # TODO RMC14 replace with an exact /Maps/_RMC14/Shuttles/ERT/ert_cmb_shuttle.yml once ported. Make sure it fits
+    shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_response_shuttle.yml
+    shuttleSpawner: RMCSpawnerERTShuttle
     shuttleSpawnMarker: RMCERTShuttleStartPadLaw
     autoLaunch: true
     shuttleTravelTime: 40s
@@ -81,7 +81,7 @@
 
 - type: entity
   id: RMCERTCallCMBBlackMarket
-  name: "Colonial Marshals Ledger Investigation Team"
+  name: "Colony Marshals Ledger Investigation Team"
   categories: [ HideSpawnMenu ]
   components:
   - type: RMCERTCall
@@ -94,8 +94,8 @@
     adminButtonLabel: rmc-ert-admin-button-cmb-black-market
     randomWeight: 0
     allowedSources: [ Admin, Ares ]
-    shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_cmb_shuttle.yml
-    shuttleSpawner: RMCSpawnerERTShuttleCMB
+    shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_response_shuttle.yml #  TODO RMC14 Make sure it fits
+    shuttleSpawner: RMCSpawnerERTShuttle
     shuttleSpawnMarker: RMCERTShuttleStartPadLaw
     autoLaunch: true
     shuttleTravelTime: 40s
@@ -169,9 +169,9 @@
     adminButtonLabel: rmc-ert-admin-button-cmb-riot
     randomWeight: 20
     allowedSources: [ Console, Handheld, Admin ]
-    # TODO RMC14 replace with a dedicated CMB riot shuttle once ported.
-    shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_cmb_shuttle.yml
-    shuttleSpawner: RMCSpawnerERTShuttleCMB
+    # TODO RMC14 replace with a dedicated CMB riot shuttle once ported. Make sure it fits
+    shuttleMap: /Maps/_RMC14/Shuttles/ERT/ert_response_shuttle.yml
+    shuttleSpawner: RMCSpawnerERTShuttle
     shuttleSpawnMarker: RMCERTShuttleStartPadLaw
     autoLaunch: true
     shuttleTravelTime: 40s

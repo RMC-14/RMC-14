@@ -4,8 +4,10 @@
   access: [ CMAccessERT ]
   name: rmc-job-name-contractor-covert-engineer
   playTimeTracker: RMCJobContractorCovertEngineer
+  ranks:
+    RMCRankAEGISSpecialistCovert: []
   startingGear: RMCGearContractorCovertEngineer
-  spawnMenuRoleName: VAI Covert Contractor Engineering Specialist
+  spawnMenuRoleName: AEGIS Covert Contractor Engineering Specialist
 
 - type: entity
   parent: RMCRandomHumanoidContractorEngineer
@@ -25,15 +27,30 @@
     job: RMCContractorCovertEngineer
 
 - type: startingGear
-  parent: RMCGearContractorEngineer
+  parent: RMCGearContractorCovertBase
   id: RMCGearContractorCovertEngineer
   equipment:
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: RMCArmorHelmetPMCCommando
-    mask: RMCMaskCoifPMC
-    back: RMCSatchelPMCCommando
+    jumpsuit: RMCJumpsuitContractorEngineerCovert
+    eyes: RMCWeldingGogglesSuperior
+    back: RMCSatchelLightpackWelder
+    belt: RMCMotionDetector
+    suitstorage: RMCWeaponRifleMAR30Tactical
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - CMSheetMetal50
+    - CMSheetPlasteel50
+    - RMCSentryMini
+    - CMGrenadeFragOld
+    pocket2:
+    - RMCMagazineRifleMAR40Ext
+    - RMCMagazineRifleMAR40Ext
+    - RMCMagazineRifleMAR40
+    - RMCMagazineRifleMAR40
+    outerClothing:
+    - RMCLaserDesignator
 
 - type: playTimeTracker
   id: RMCJobContractorCovertEngineer

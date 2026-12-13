@@ -215,3 +215,9 @@
 
 - type: Tag
   id: RMCDataDisk
+
+- type: Tag
+  id: RMCUsesFunctionalHelmetSlot
+
+- type: Tag
+  id: RMCUsesCosmeticHelmetSlot

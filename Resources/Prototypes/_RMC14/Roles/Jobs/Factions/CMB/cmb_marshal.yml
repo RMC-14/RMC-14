@@ -29,20 +29,7 @@
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillPolice: 2
-        RMCSkillCqc: 3
-        RMCSkillConstruction: 2
-        RMCSkillLeadership: 3
-        RMCSkillOverwatch: 1
-        RMCSkillMedical: 2
-        RMCSkillEngineer: 1
-        RMCSkillFireman: 5
-        RMCSkillFirearms: 2
-        RMCSkillMeleeWeapons: 1
-        RMCSkillVehicles: 1
-        RMCSkillEndurance: 3
-        RMCSkillJtac: 3
+      preset: RMCSkillPresetCMBMarshal
     - type: SquadArmorWearer
     - type: JobPrefix
       prefix: rmc-job-prefix-bureau-marshal
@@ -91,8 +78,7 @@
   id: RMCGearBureauMarshal
   equipment:
     head: RMCHeadCapBureau
-    # face cigar
-    # shoulder holster with revolver and two magazines
+    mask: CMTarbackCigar
     eyes: CMGlassesSecurity
     ears: RMCHeadsetDistressBureau
     back: RMCSatchelCMBMarshalERTFilled

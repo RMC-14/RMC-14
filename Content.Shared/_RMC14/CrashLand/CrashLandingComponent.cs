@@ -13,7 +13,7 @@ public sealed partial class CrashLandingComponent : Component
     public bool DoDamage;
 
     [DataField]
-    public Vector2 OriginalSpriteOffset;
+    public Vector2? OriginalSpriteOffset;
 
     [DataField, AutoNetworkedField]
     public Dictionary<string, int> OriginalLayers = new();

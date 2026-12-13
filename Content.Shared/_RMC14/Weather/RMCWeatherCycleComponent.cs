@@ -34,13 +34,13 @@ public sealed partial class RMCWeatherCycleComponent : Component
     ///     Base delay between idle random weather rolls.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan MinTimeBetweenChecks = TimeSpan.FromMinutes(15);
+    public TimeSpan? MinTimeBetweenChecks;
 
     /// <summary>
     ///     Random jitter applied around the base check delay so weather does not feel clockwork.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public TimeSpan MinCheckVariance = TimeSpan.FromMinutes(10);
+    public TimeSpan? MinCheckVariance;
 
     /// <summary>
     ///     Chance that an idle check starts a configured weather event.

@@ -16,12 +16,12 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._RMC14.Medical.CrewMonitoring;
 
-public sealed class RMCCrewMonitorDataSystem : EntitySystem
+public sealed partial class RMCCrewMonitorDataSystem : EntitySystem
 {
-    [Dependency] private readonly GunIFFSystem _gunIFF = default!;
-    [Dependency] private readonly IdCardSystem _idCard = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
+    [Dependency] private GunIFFSystem _gunIFF = default!;
+    [Dependency] private IdCardSystem _idCard = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
 
     public void CollectSensors(
         IReadOnlySet<ProtoId<NpcFactionPrototype>> npcFactions,

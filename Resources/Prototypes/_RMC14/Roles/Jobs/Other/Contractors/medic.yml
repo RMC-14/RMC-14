@@ -5,28 +5,25 @@
   name: rmc-job-name-contractor-medic
   playTimeTracker: RMCJobContractorMedic
   ranks:
-    RMCRankFLMedic: []
+    RMCRankAEGISSpecialist: []
   startingGear: RMCGearContractorMedic
-  icon: RMCJobIconFreelancerMedic
-  spawnMenuRoleName: VAI Contractor Medical Specialist
+  icon: RMCJobIconAEGISMedic
+  spawnMenuRoleName: AEGIS Contractor Medical Specialist
   special:
   - !type:AddComponentSpecial
     components:
     - type: NpcFactionMember
       factions:
-      - VAI
+      - AEGIS
     - type: Skills
-      skills:
-        RMCSkillSurgery: 1
-        RMCSkillMedical: 2
-        RMCSkillFireman: 1
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillEndurance: 2
-        RMCSkillFirearms: 1
+      preset: RMCSkillPresetContractorMedic
     - type: SquadArmorWearer
     - type: JobPrefix
       prefix: rmc-job-prefix-contractor-standard
+    - type: AssignSquad
+      whitelist:
+        tags:
+        - RMCSquadContractor
 
 - type: entity
   parent: RMCRandomHumanoidContractorStandard
@@ -53,25 +50,34 @@
   parent: RMCGearContractorDutyBase
   id: RMCGearContractorMedic
   equipment:
-    jumpsuit: RMCJumpsuitFreelancerGreenPants
-    outerClothing: CMArmorM3Light
+    jumpsuit: RMCJumpsuitContractorMedic
     eyes: RMCGlassesMedicalHUDGlasses
-    belt: CMBeltMedicBagFilled
-    suitstorage: WeaponRifleMAR40
-    pocket1: RMCPouchMedicalERT
+    belt: CMBeltMedicBagFilled # TODO RMC14: dutch verison
+    suitstorage: RMCWeaponRifleMAR30Tactical
+    pocket1: RMCPouchMedkitFillAdvanced
     pocket2: RMCPouchMagazineLarge
   storage:
     back:
     - CMDefibrillator
     - CMHealthAnalyzer
+    - CMAdvFirstAidKitFilled
     - CMRollerBedSpawnFolded
-    - CMCrowbar
-    - RMCMREWeYaPMC
+    - CMPortableSurgicalBedSpawnFolded
     - CMGrenadeSmoke
-    pocket2:
-    - RMCMagazineRifleMAR40
     - RMCMagazineRifleMAR40
     - RMCMagazineRifleMAR40Ext
+    pocket2:
+    - RMCMagazineRifleMAR40Ext
+    - RMCMagazineRifleMAR40Ext
+    - RMCMagazineRifleMAR40
+    - RMCMagazineRifleMAR40
 
 - type: playTimeTracker
   id: RMCJobContractorMedic
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconAEGISMedic
+  icon:
+    sprite: _RMC14/Interface/job_icons/contractor.rsi
+    state: ctr_med

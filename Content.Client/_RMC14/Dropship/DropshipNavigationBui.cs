@@ -9,9 +9,9 @@ using Robust.Shared.Timing;
 namespace Content.Client._RMC14.Dropship;
 
 [UsedImplicitly]
-public sealed class DropshipNavigationBui : BoundUserInterface
+public sealed partial class DropshipNavigationBui : BoundUserInterface
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private DropshipNavigationWindow? _window;
     private readonly Dictionary<NetEntity, DropshipDestinationButton> _destinations = new();
@@ -93,7 +93,7 @@ public sealed class DropshipNavigationBui : BoundUserInterface
         if (_lastFlyBy != flyBy || _showPrimary != computer.ShowPrimaryDestinationLabel ||
             !_lastDestinations.SequenceEqual(computer.Destinations))
         {
-            _window.DestinationsContainer.DisposeAllChildren();
+            _window.DestinationsContainer.RemoveAllChildren();
             _destinations.Clear();
             _lastDestinations = new List<Destination>(computer.Destinations);
             _lastFlyBy = flyBy;

@@ -1,15 +1,13 @@
-﻿using System.Collections.Generic;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Linq;
 using Content.Shared._RMC14.Admin;
 using Content.Shared._RMC14.Chat;
-using Content.Shared._RMC14.Commendations;
-using Content.Shared._RMC14.Recommendation;
 using Content.Shared._RMC14.Cryostorage;
 using Content.Shared._RMC14.Inventory;
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.Marines.Orders;
 using Content.Shared._RMC14.Pointing;
+using Content.Shared._RMC14.Recommendation;
 using Content.Shared._RMC14.Roles;
 using Content.Shared._RMC14.Tracker;
 using Content.Shared.Access.Components;
@@ -20,6 +18,7 @@ using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Dataset;
+using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.Mind;
@@ -33,7 +32,6 @@ using Content.Shared.Radio.EntitySystems;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
 using Content.Shared.Storage;
-using Content.Shared.GameTicking;
 using Content.Shared.Whitelist;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -43,29 +41,29 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Marines.Squads;
 
-public sealed class SquadSystem : EntitySystem
+public sealed partial class SquadSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly EncryptionKeySystem _encryptionKey = default!;
-    [Dependency] private readonly EntityWhitelistSystem _entityWhitelist = default!;
-    [Dependency] private readonly SharedIdCardSystem _id = default!;
-    [Dependency] private readonly SharedCMInventorySystem _cmInventory = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedJobSystem _job = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedMarineSystem _marine = default!;
-    [Dependency] private readonly SharedMarineAnnounceSystem _marineAnnounce = default!;
-    [Dependency] private readonly SharedMarineOrdersSystem _marineOrders = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedAwardRecommendationSystem _awardRecommendation = default!;
-    [Dependency] private readonly SharedRMCBanSystem _rmcBan = default!;
-    [Dependency] private readonly SharedCMChatSystem _rmcChat = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private EncryptionKeySystem _encryptionKey = default!;
+    [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
+    [Dependency] private SharedIdCardSystem _id = default!;
+    [Dependency] private SharedCMInventorySystem _cmInventory = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedJobSystem _job = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedMarineSystem _marine = default!;
+    [Dependency] private SharedMarineAnnounceSystem _marineAnnounce = default!;
+    [Dependency] private SharedMarineOrdersSystem _marineOrders = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedAwardRecommendationSystem _awardRecommendation = default!;
+    [Dependency] private SharedRMCBanSystem _rmcBan = default!;
+    [Dependency] private SharedRMCChatSystem _rmcChat = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private static readonly ProtoId<JobPrototype> SquadLeaderJob = "CMSquadLeader";
     private static readonly ProtoId<JobPrototype> IntelOfficerJob = "CMIntelOfficer";
@@ -636,18 +634,19 @@ public sealed class SquadSystem : EntitySystem
 
     public void UpdateSquadTitle(EntityUid marine)
     {
+        var title = GetSquadTitle(marine);
+        if (title != string.Empty)
+            MarineSetTitle(marine, title);
+    }
+
+    public string GetSquadTitle(EntityUid marine)
+    {
         if (TryComp<SquadNameOverrideComponent>(marine, out var overrideComp))
-        {
-            MarineSetTitle(marine, Loc.GetString(overrideComp.Name));
-            return;
-        }
+            return Loc.GetString(overrideComp.Name);
 
         var ev = new GetMarineSquadNameEvent();
         RaiseLocalEvent(marine, ref ev);
-
-        var title = $"{ev.SquadName} {ev.RoleName}".Trim();
-        if (title != string.Empty)
-            MarineSetTitle(marine, title);
+        return $"{ev.SquadName} {ev.RoleName}".Trim();
     }
 
     public void MarineSetTitle(EntityUid marine, string title)
@@ -1091,7 +1090,7 @@ public sealed class SquadSystem : EntitySystem
         Dirty(squad);
 
         var ev = new SquadObjectivesChangedEvent((squad.Owner, squad.Comp));
-        RaiseLocalEvent(squad, ref ev);
+        RaiseLocalEvent(squad, ref ev, true);
     }
 
     /// <summary>
@@ -1106,7 +1105,7 @@ public sealed class SquadSystem : EntitySystem
         Dirty(squad);
 
         var ev = new SquadObjectivesChangedEvent((squad.Owner, squad.Comp));
-        RaiseLocalEvent(squad, ref ev);
+        RaiseLocalEvent(squad, ref ev, true);
     }
 
     public override void Update(float frameTime)

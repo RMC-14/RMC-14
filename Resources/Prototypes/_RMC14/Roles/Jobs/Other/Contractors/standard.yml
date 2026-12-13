@@ -5,31 +5,30 @@
   description: rmc-ghost-role-information-contractor-description
   playTimeTracker: RMCJobContractorStandard
   ranks:
-    RMCRankFLFreelancer: []
-  startingGear: RMCGearContractorStandard
-  icon: RMCJobIconFreelancerStandard
+    RMCRankAEGISMercenary: []
+  startingGear: RMCGearContractorDutyBase
   joinNotifyCrew: false
+  icon: RMCJobIconAEGISStandard
   access: [ CMAccessERT ]
   accessGroups:
   - Colony
   - RMCWeYa
-  spawnMenuRoleName: VAI Contractor
+  spawnMenuRoleName: AEGIS Contractor
   special:
   - !type:AddComponentSpecial
     components:
     - type: NpcFactionMember
       factions:
-      - VAI
+      - AEGIS
     - type: Skills
-      skills:
-        RMCSkillFireman: 1
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillEndurance: 2
-        RMCSkillFirearms: 1
+      preset: RMCSkillPresetContractorStandard
     - type: SquadArmorWearer
     - type: JobPrefix
       prefix: rmc-job-prefix-contractor-standard
+    - type: AssignSquad
+      whitelist:
+        tags:
+        - RMCSquadContractor
   hidden: true
 
 - type: entity
@@ -100,7 +99,15 @@
       role: CMJobRifleman
       time: 18000
   - type: GhostRoleApplySpecial
-    squad: SquadFreelancer
+    squad: SquadContractor
+
+- type: randomHumanoidSettings
+  parent: RMCContractorStandard
+  id: RMCContractorStandardMAR40
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-standard
+    job: RMCContractorStandardMAR40
 
 - type: randomHumanoidSettings
   parent: RMCContractorStandard
@@ -136,37 +143,44 @@
 
 - type: job
   parent: RMCContractorStandard
+  id: RMCContractorStandardMAR40
+  playTimeTracker: RMCJobContractorStandard
+  startingGear: RMCGearContractorStandardMAR40
+  spawnMenuRoleName: AEGIS Contractor (MAR40)
+
+- type: job
+  parent: RMCContractorStandard
   id: RMCContractorStandardL42A
   playTimeTracker: RMCJobContractorStandard
   startingGear: RMCGearContractorStandardL42A
-  spawnMenuRoleName: VAI Contractor (L42A)
+  spawnMenuRoleName: AEGIS Contractor (L42A)
 
 - type: job
   parent: RMCContractorStandard
   id: RMCContractorStandardM54C
   playTimeTracker: RMCJobContractorStandard
   startingGear: RMCGearContractorStandardM54C
-  spawnMenuRoleName: VAI Contractor (M54C)
+  spawnMenuRoleName: AEGIS Contractor (M54C)
 
 - type: job
   parent: RMCContractorStandard
   id: RMCContractorStandardShotgun
   playTimeTracker: RMCJobContractorStandard
   startingGear: RMCGearContractorStandardShotgun
-  spawnMenuRoleName: VAI Contractor (Shotgun)
+  spawnMenuRoleName: AEGIS Contractor (Shotgun)
 
 - type: job
   parent: RMCContractorStandard
   id: RMCContractorStandardM54CMK1
   playTimeTracker: RMCJobContractorStandard
   startingGear: RMCGearContractorStandardM54CMK1
-  spawnMenuRoleName: VAI Contractor (M54C MK1)
+  spawnMenuRoleName: AEGIS Contractor (M54C MK1)
 
 - type: startingGear
   parent: RMCGearContractorDutyBase
-  id: RMCGearContractorStandard
+  id: RMCGearContractorStandardMAR40
   equipment:
-    suitstorage: WeaponRifleMAR40
+    jumpsuit: RMCJumpsuitContractorMAR40
     belt: RMCMAR40BeltFilled
   storage:
     pocket2:
@@ -174,57 +188,76 @@
     - RMCMagazineRifleMAR40Ext
     - RMCMagazineRifleMAR40
     - RMCMagazineRifleMAR40
+  inhand:
+  - WeaponRifleMAR40Tactical
 
 - type: startingGear
   parent: RMCGearContractorDutyBase
   id: RMCGearContractorStandardL42A
   equipment:
-    suitstorage: RMCWeaponRifleL42A
+    jumpsuit: RMCJumpsuitContractorL42
+    suitstorage: RMCWeaponRifleABR40Tactical
   storage:
     pocket2:
     - RMCMagazineRifleL42AExtended
     - RMCMagazineRifleL42AExtended
     - RMCMagazineRifleL42AAP
     - RMCMagazineRifleL42AAP
+    back:
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    - RMCMagazineRifleL42AExtended
+    - RMCMagazineRifleL42AExtended
+    - RMCMagazineRifleL42AAP
+  inhand:
+  - RMCWeaponRifleL42A
 
 - type: startingGear
   parent: RMCGearContractorDutyBase
   id: RMCGearContractorStandardM54C
   equipment:
-    suitstorage: RMCWeaponRifleM54C
+    jumpsuit: RMCJumpsuitContractorM54C
   storage:
     pocket2:
     - CMMagazineRifleM54CExt
     - CMMagazineRifleM54CExt
     - CMMagazineRifleM54CAP
     - CMMagazineRifleM54CAP
+  inhand:
+  - RMCWeaponRifleM54CTactical
 
 - type: startingGear
   parent: RMCGearContractorDutyBase
   id: RMCGearContractorStandardShotgun
   equipment:
-    outerClothing: RMCArmorM3LightPadless
-    suitstorage: RMCWeaponShotgunM42A2Filled
-    pocket2: RMCPouchShotgunLargeBuckshot
-  storage:
-    back:
-    - RMCGrenadeBlastM12
-    - RMCGrenadeBlastM12
-    - RMCExplosiveBreachingCharge
-    - CMCrowbar
+    jumpsuit: RMCJumpsuitContractorWebbingGrenade
+    pocket2: RMCPouchShotgunLargeFilledBuckshot
+  inhand:
+  - WeaponShotgunM890Covert
 
 - type: startingGear
   parent: RMCGearContractorDutyBase
   id: RMCGearContractorStandardM54CMK1
   equipment:
-    outerClothing: RMCArmorM3LightCarrier
-    suitstorage: RMCWeaponRifleM54CMK1
+    jumpsuit: RMCJumpsuitContractorWebbingGrenade
   storage:
     pocket2:
     - CMMagazineRifleM54CMK1
     - CMMagazineRifleM54CMK1
     - CMMagazineRifleM54CMK1AP
     - CMMagazineRifleM54CMK1AP
+  inhand:
+  - RMCWeaponRifleM54CMK1Tactical
 
 - type: playTimeTracker
   id: RMCJobContractorStandard
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconAEGISStandard
+  icon:
+    sprite: _RMC14/Interface/job_icons/contractor.rsi
+    state: ctr_opr

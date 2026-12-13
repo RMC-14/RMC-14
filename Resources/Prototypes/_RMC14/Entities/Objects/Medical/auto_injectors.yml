@@ -326,8 +326,8 @@
 - type: entity
   parent: RMCMedicAutoInjectorBase
   id: RMCMedicAutoInjector15
-  name: reagent canister pouch medic autoinjector (15u)
-  description: An autoinjector designed to fit inside and refill from reagent canister pouches. Has a similar lock to pill bottles, and fits up to 6 injections.
+  name: Medic (6x15u) Autoinjector
+  description: A Medical series autoinjector designed to fit inside and refill from reagent canister pouches. Has a similar lock to pill bottles, and fits up to 6 injections.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Medical/medic_auto_injector.rsi
@@ -353,7 +353,7 @@
 - type: entity
   parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector1
-  name: reagent canister pouch medic autoinjector (1u)
+  name: Medic (6x1u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -373,7 +373,7 @@
 - type: entity
   parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector5
-  name: reagent canister pouch medic autoinjector (5u)
+  name: Medic (6x5u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -393,7 +393,7 @@
 - type: entity
   parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector10
-  name: reagent canister pouch medic autoinjector (10u)
+  name: Medic (6x10u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -413,7 +413,7 @@
 - type: entity
   parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector20
-  name: reagent canister pouch medic autoinjector (20u)
+  name: Medic (6x20u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -433,7 +433,7 @@
 - type: entity
   parent: RMCMedicAutoInjector15
   id: RMCMedicAutoInjector30
-  name: reagent canister pouch medic autoinjector (30u)
+  name: Medic (6x30u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -455,8 +455,8 @@
 - type: entity
   parent: RMCMedicAutoInjectorBase
   id: RMCMedicAutoInjectorEZ1
-  name: Custom EZ single-dose autoinjector (1u)
-  description: A custom-made EZ autoinjector, likely from research. Injects its entire payload immediately and doesn't require any training.
+  name: EZ(1u) Autoinjector
+  description:  A EZ series autoinjector designed to fit inside and refill from reagent canister pouches. Injects its entire payload immediately and doesn't require any training.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Medical/ez_medic_auto_injector.rsi
@@ -480,7 +480,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ5
-  name: Custom EZ single-dose autoinjector (5u)
+  name: EZ(5u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -501,7 +501,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ10
-  name: Custom EZ single-dose autoinjector (10u)
+  name: EZ(10u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -522,7 +522,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ15
-  name: Custom EZ single-dose autoinjector (15u)
+  name: EZ(15u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -543,7 +543,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ30
-  name: Custom EZ single-dose autoinjector (30u)
+  name: EZ(30u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -564,7 +564,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ45
-  name: Custom EZ single-dose autoinjector (45u)
+  name: EZ(45u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -585,7 +585,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorEZ1
   id: RMCMedicAutoInjectorEZ60
-  name: Custom EZ single-dose autoinjector (60u)
+  name: EZ(60u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -709,8 +709,8 @@
 - type: entity
   parent: RMCMedicAutoInjectorBase
   id: RMCMedicAutoInjectorCS5
-  name: custom autoinjector (5u)
-  description: A custom-made autoinjector, likely from research.
+  name: Custom (3x5u) Autoinjector
+  description: A Custom series autoinjector designed to fit inside and refill from reagent canister pouches. Doesn't require any training, and fits up to 3 injections.
   components:
   - type: Sprite
     layers:
@@ -731,7 +731,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorCS5
   id: RMCMedicAutoInjectorCS15
-  name: custom autoinjector (15u)
+  name: Custom (3x15u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -751,7 +751,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorCS5
   id: RMCMedicAutoInjectorCS30
-  name: custom autoinjector (30u)
+  name: Custom (3x30u) Autoinjector
   components:
   - type: Sprite
     layers:
@@ -771,7 +771,7 @@
 - type: entity
   parent: RMCMedicAutoInjectorCS5
   id: RMCMedicAutoInjectorCS60
-  name: custom autoinjector (60u)
+  name: Custom (3x60u) Autoinjector
   components:
   - type: Sprite
     layers:

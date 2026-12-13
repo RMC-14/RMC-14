@@ -10,7 +10,7 @@ public sealed partial class ParaDroppingComponent : Component
     public float RemainingTime;
 
     [DataField]
-    public Vector2 OriginalSpriteOffset;
+    public Vector2? OriginalSpriteOffset;
 
     [DataField, AutoNetworkedField]
     public Dictionary<string, int> OriginalLayers = new();

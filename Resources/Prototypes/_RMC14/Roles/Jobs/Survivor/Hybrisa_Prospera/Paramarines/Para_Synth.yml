@@ -22,8 +22,6 @@
     - type: RMCSurvivor
     - type: IntelRescueSurvivorObjective
     - type: MotionDetectorTracked
-    - type: Skills
-      preset: RMCSkillPresetParaSynth
     - type: TacticalMapIcon
       icon:
         sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
@@ -36,7 +34,6 @@
     - type: JobPrefix
       prefix: rmc-job-prefix-para-synth
     - type: Synth
-      generation: rmc-species-synth-generation-second
   useLoadoutOfJob: RMCSyntheticColony # for inheritance
   hidden: true
 

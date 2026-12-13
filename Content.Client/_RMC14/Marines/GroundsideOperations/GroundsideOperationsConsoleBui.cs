@@ -13,9 +13,9 @@ using Robust.Shared.Utility;
 namespace Content.Client._RMC14.Marines.GroundsideOperations;
 
 [UsedImplicitly]
-public sealed class GroundsideOperationsConsoleBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed partial class GroundsideOperationsConsoleBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private GroundsideOperationsLandingZoneWindow? _landingZoneWindow;
     private GroundsideOperationsConsoleWindow? _window;
@@ -43,6 +43,8 @@ public sealed class GroundsideOperationsConsoleBui(EntityUid owner, Enum uiKey) 
         _window.HighCommandButton.OnPressed += _ => SendPredictedMessage(new GroundsideOperationsHighCommandMsg());
         _window.RedAlertButton.OnPressed += _ => ConfirmRedAlert();
         _window.GeneralQuartersButton.OnPressed += _ => ConfirmGeneralQuarters();
+        _window.DistressButton.OnPressed += _ =>
+            SendPredictedMessage(new MarineCommunicationsDistressBeaconMsg());
         _window.EvacuationButton.OnPressed += _ => ConfirmEvacuation();
         Refresh();
     }
@@ -106,7 +108,7 @@ public sealed class GroundsideOperationsConsoleBui(EntityUid owner, Enum uiKey) 
         GroundsideOperationsLandingZoneWindow window,
         IReadOnlyList<LandingZone> landingZones)
     {
-        window.LandingZonesContainer.DisposeAllChildren();
+        window.LandingZonesContainer.RemoveAllChildren();
         foreach (var landingZone in landingZones)
         {
             var button = new RMCCrtActionButton
@@ -205,6 +207,8 @@ public sealed class GroundsideOperationsConsoleBui(EntityUid owner, Enum uiKey) 
         }
 
         _window.SetButtonState(_window.EchoButton, !communications.CanCreateEcho);
+        _window.DistressButton.Visible = communications.CanTransmitDistress;
+        _window.SetButtonState(_window.DistressButton, !communications.DistressBeaconEnabled);
 
         var groundAnnouncementLeft = Remaining(communications.LastAnnouncement, communications.Cooldown);
         SetCooldownButton(

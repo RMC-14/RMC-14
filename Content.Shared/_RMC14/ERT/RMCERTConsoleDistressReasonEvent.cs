@@ -7,6 +7,7 @@ namespace Content.Shared._RMC14.ERT;
 /// Dialog callback for console distress requests.
 /// </summary>
 /// <param name="Console">Console from which the player opened the request dialog.</param>
+/// <param name="UiKey">UI from which the player opened the request dialog.</param>
 /// <param name="Message">Reason text entered into the dialog.</param>
 [Serializable, NetSerializable]
-public sealed record RMCERTConsoleDistressReasonEvent(NetEntity Console, string Message = "") : DialogInputEvent(Message);
+public sealed record RMCERTConsoleDistressReasonEvent(NetEntity Console, Enum UiKey, string Message = "") : DialogInputEvent(Message);

@@ -4,8 +4,10 @@
   access: [ CMAccessERT ]
   name: rmc-job-name-contractor-covert-standard
   playTimeTracker: RMCJobContractorCovertStandard
-  startingGear: RMCGearContractorCovertStandard
-  spawnMenuRoleName: VAI Covert Contractor
+  ranks:
+    RMCRankAEGISMercenaryCovert: []
+  startingGear: RMCGearContractorCovertBase
+  spawnMenuRoleName: AEGIS Covert Contractor
 
 - type: entity
   parent: RMCRandomHumanoidContractorStandard
@@ -101,91 +103,95 @@
   id: RMCContractorCovertStandardL42A
   playTimeTracker: RMCJobContractorCovertStandard
   startingGear: RMCGearContractorCovertStandardL42A
-  spawnMenuRoleName: VAI Covert Contractor (L42A)
+  spawnMenuRoleName: AEGIS Covert Contractor (L42A)
 
 - type: job
   parent: RMCContractorCovertStandard
   id: RMCContractorCovertStandardM54C
   playTimeTracker: RMCJobContractorCovertStandard
   startingGear: RMCGearContractorCovertStandardM54C
-  spawnMenuRoleName: VAI Covert Contractor (M54C)
+  spawnMenuRoleName: AEGIS Covert Contractor (M54C)
 
 - type: job
   parent: RMCContractorCovertStandard
   id: RMCContractorCovertStandardShotgun
   playTimeTracker: RMCJobContractorCovertStandard
   startingGear: RMCGearContractorCovertStandardShotgun
-  spawnMenuRoleName: VAI Covert Contractor (Shotgun)
+  spawnMenuRoleName: AEGIS Covert Contractor (Shotgun)
 
 - type: job
   parent: RMCContractorCovertStandard
   id: RMCContractorCovertStandardM54CMK1
   playTimeTracker: RMCJobContractorCovertStandard
   startingGear: RMCGearContractorCovertStandardM54CMK1
-  spawnMenuRoleName: VAI Covert Contractor (M54C MK1)
+  spawnMenuRoleName: AEGIS Covert Contractor (M54C MK1)
 
 - type: startingGear
-  parent: RMCGearContractorStandard
-  id: RMCGearContractorCovertStandard
-  equipment:
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: RMCArmorHelmetPMCCommando
-    mask: RMCMaskCoifPMC
-    back: RMCSatchelPMCCommando
-
-- type: startingGear
-  parent: RMCGearContractorStandardL42A
+  parent: RMCGearContractorCovertBase
   id: RMCGearContractorCovertStandardL42A
   equipment:
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: RMCArmorHelmetPMCCommando
-    mask: RMCMaskCoifPMC
-    back: RMCSatchelPMCCommando
-    suitstorage: RMCWeaponRifleABR40Tactical
+    jumpsuit: RMCJumpsuitContractorL42Covert # todo rmc14: webbing with 3 abr40 HT mags
   storage:
     pocket2:
-    - RMCMagazineRifleABR40
-    - RMCMagazineRifleABR40
-    - RMCMagazineRifleL42AAP
     - RMCMagazineRifleL42AExtended
+    - RMCMagazineRifleL42AExtended
+    - RMCMagazineRifleL42AAP
+    - RMCMagazineRifleL42AAP
+    back:
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    - RMCMagazineRifleL42AAP
+  inhand:
+  - RMCWeaponRifleABR40Tactical
 
 - type: startingGear
-  parent: RMCGearContractorStandardM54C
+  parent: RMCGearContractorCovertBase
   id: RMCGearContractorCovertStandardM54C
   equipment:
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: RMCArmorHelmetPMCCommando
-    mask: RMCMaskCoifPMC
-    back: RMCSatchelPMCCommando
+    jumpsuit: RMCJumpsuitContractorM54CCovert
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    - CMMagazineRifleM54CExt
+    pocket2:
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+  inhand:
+  - RMCWeaponRifleM54CTactical
 
 - type: startingGear
-  parent: RMCGearContractorStandardShotgun
+  parent: RMCGearContractorCovertBase
   id: RMCGearContractorCovertStandardShotgun
   equipment:
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: RMCArmorHelmetPMCCommando
-    mask: RMCMaskCoifPMC
-    back: RMCSatchelPMCCommando
-    suitstorage: RMCWeaponShotgunM42A2Filled
+    jumpsuit: RMCJumpsuitContractorWebbingGrenadeCovert
+    pocket2: RMCPouchShotgunLargeFilledBuckshot
+  inhand:
+  - WeaponShotgunM890Covert
 
 - type: startingGear
-  parent: RMCGearContractorStandardM54CMK1
+  parent: RMCGearContractorCovertBase
   id: RMCGearContractorCovertStandardM54CMK1
   equipment:
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: RMCArmorHelmetPMCCommando
-    mask: RMCMaskCoifPMC
-    back: RMCSatchelPMCCommando
+    jumpsuit: RMCJumpsuitContractorWebbingGrenadeCovert
+  storage:
+    back:
+    - CMMagazineRifleM54CMK1AP
+    pocket2:
+    - CMMagazineRifleM54CMK1
+    - CMMagazineRifleM54CMK1
+    - CMMagazineRifleM54CMK1AP
+    - CMMagazineRifleM54CMK1AP
+  inhand:
+  - RMCWeaponRifleM54CMK1Tactical
 
 - type: playTimeTracker
   id: RMCJobContractorCovertStandard

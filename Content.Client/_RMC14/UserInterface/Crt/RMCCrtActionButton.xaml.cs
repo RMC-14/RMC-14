@@ -16,7 +16,7 @@ public sealed partial class RMCCrtActionButton : ContainerButton, IRMCCrtThemedC
 {
     public static readonly ResPath DefaultIconRsiPath = new("/Textures/_RMC14/Interface/CRT/crt_icons.rsi");
 
-    private static readonly ISawmill Log = Logger.GetSawmill("rmc-crt");
+    private static readonly ISawmill CrtSawmill = Logger.GetSawmill("rmc-crt");
 
     private readonly IResourceCache _resourceCache;
     private readonly RMCCrtTextStyle _textStyle = new();
@@ -240,12 +240,12 @@ public sealed partial class RMCCrtActionButton : ContainerButton, IRMCCrtThemedC
             }
 
             IconTexture = null;
-            Log.Warning($"CRT icon state '{IconState}' does not exist in '{IconRsiPath}'.");
+            CrtSawmill.Warning($"CRT icon state '{IconState}' does not exist in '{IconRsiPath}'.");
         }
         catch (Exception exception)
         {
             IconTexture = null;
-            Log.Error($"Failed to load CRT icon '{IconTexturePath ?? IconState}' from '{IconRsiPath}': {exception}");
+            CrtSawmill.Error($"Failed to load CRT icon '{IconTexturePath ?? IconState}' from '{IconRsiPath}': {exception}");
         }
     }
 

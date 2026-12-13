@@ -102,7 +102,7 @@ public sealed partial class RMCCrtOptionButton : Container, IRMCCrtThemedControl
     public void Clear()
     {
         OptionsPopup.Close();
-        Options.DisposeAllChildren();
+        Options.RemoveAllChildren();
         _items.Clear();
         Button.Text = _placeholderText;
         SelectedId = 0;
