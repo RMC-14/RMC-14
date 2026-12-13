@@ -1,14 +1,13 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Linq;
+using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship.ElectronicSystem;
 using Content.Shared._RMC14.Dropship.Fabricator;
 using Content.Shared._RMC14.Dropship.Utility.Components;
-using Content.Shared._RMC14.PayloadDeployment.Components;
 using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.PayloadDeployment.Components;
 using Content.Shared._RMC14.PowerLoader.Events;
 using Content.Shared._RMC14.Xenonids.Acid;
 using Content.Shared.Buckle;
@@ -38,6 +37,8 @@ using Robust.Shared.Network;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using static Content.Shared.Interaction.SharedInteractionSystem;
 using static Content.Shared.Physics.CollisionGroup;
 using DropshipUtilityComponent = Content.Shared._RMC14.Dropship.Utility.Components.DropshipUtilityComponent;
@@ -1117,7 +1118,6 @@ public sealed partial class PowerLoaderSystem : EntitySystem
             }
         }
     }
-
     public void SyncAppearance(Entity<DropshipWeaponPointComponent?> point)
     {
         if (!Resolve(point, ref point.Comp, logMissing: false))
@@ -1134,6 +1134,7 @@ public sealed partial class PowerLoaderSystem : EntitySystem
         var hasRounds = false;
         var maxRounds = 0;
         var rounds = 0;
+        string? ammoType = null;
         if (_container.TryGetContainer(point, point.Comp.AmmoContainerSlotId, out var ammoContainer))
         {
             foreach (var contained in ammoContainer.ContainedEntities)
@@ -1142,7 +1143,7 @@ public sealed partial class PowerLoaderSystem : EntitySystem
                 {
                     rounds = ammo.Rounds;
                     maxRounds = ammo.MaxRounds;
-
+                    ammoType = ammo.AmmoType;
                     // TODO RMC14 partial reloads? or hide it anyways if below the threshold
                     if (ammo.Rounds >= ammo.RoundsPerShot)
                         hasRounds = true;
@@ -1158,19 +1159,25 @@ public sealed partial class PowerLoaderSystem : EntitySystem
             {
                 if (rounds > 0 && hasRounds)
                 {
+
                     rsi = weapon.AmmoAttachedSprite;
-
-                    if (rsi != null &&
-                        weapon.AmmoAttachedSprite != null &&
-                        rounds != maxRounds)
+                    if (rsi != null)
                     {
-                        foreach (var ammoCount in weapon.AmmoSpriteThresholds)
+                        if (weapon.UseAmmoSpriteState && weapon.AmmoSpriteStates != null && ammoType != null && weapon.AmmoAttachedSprite is { } defaultSprite
+                            && weapon.AmmoSpriteStates.TryGetValue(ammoType, out var ammoSprite))
                         {
-                            if (ammoCount > rounds)
-                                continue;
+                            rsi = new SpriteSpecifier.Rsi(defaultSprite.RsiPath, ammoSprite);
+                        }
+                        else if (weapon.AmmoAttachedSprite != null && rounds != maxRounds)
+                        {
+                            foreach (var ammoCount in weapon.AmmoSpriteThresholds)
+                            {
+                                if (ammoCount > rounds)
+                                    continue;
 
-                            rsi = new SpriteSpecifier.Rsi(rsi.RsiPath, weapon.AmmoAttachedSprite.RsiState + "_" + ammoCount);
-                            break;
+                                rsi = new SpriteSpecifier.Rsi(rsi.RsiPath, weapon.AmmoAttachedSprite.RsiState + "_" + ammoCount);
+                                break;
+                            }
                         }
                     }
                 }

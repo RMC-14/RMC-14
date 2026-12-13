@@ -141,6 +141,7 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    ammoType: widowmaker
     travelTime: 3
     explosion:
       total: 2360
@@ -160,6 +161,7 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    ammoType: keeper
     travelTime: 2
     explosion:
       total: 694
@@ -179,6 +181,7 @@
   - type: DropshipFabricatorPrintable
     cost: 500
   - type: DropshipAmmo # TODO RMC14 not usable in fire mission, only direct bombardment
+    ammoType: napalm
     travelTime: 6
     explosion:
       total: 1732
@@ -202,6 +205,7 @@
   - type: DropshipFabricatorPrintable
     cost: 200
   - type: DropshipAmmo
+    ammoType: harpoon
     travelTime: 5
     explosion:
       total: 1705
@@ -221,6 +225,7 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    ammoType: thermobaric
     travelTime: 5
     implosion:
       pullRange: 5.5
@@ -247,6 +252,7 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    ammoType: banshee
     travelTime: 6
     explosion:
       total: 1782
