@@ -106,6 +106,9 @@
   - type: RMCMobCollision
   - type: CMArmorPiercing
     amount: 15
+  - type: Appearance
+    appearanceDataInit:
+      enum.UserAcidedVisuals.Acided: !type:String None
   - type: GenericVisualizer
     visuals:
       enum.MobStateVisuals.State:
