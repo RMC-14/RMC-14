@@ -58,6 +58,19 @@ namespace Content.Client.Chat.UI
         /// </summary>
         public const float SpeechMaxWidth = 256;
 
+        // RMC14
+        private static readonly Type[] AllowedTags =
+        [
+            typeof(BoldItalicTag),
+            typeof(BoldTag),
+            typeof(BulletTag),
+            typeof(ColorTag),
+            typeof(HeadingTag),
+            typeof(ItalicTag),
+            typeof(TextLinkTag),
+        ];
+        // RMC14
+
         private readonly EntityUid _senderEntity;
 
         /// <summary>
@@ -209,6 +222,18 @@ namespace Content.Client.Chat.UI
             return FormatSpeech(SharedChatSystem.GetStringInsideTag(message, tag), fontColor);
         }
 
+        // RMC14
+        protected static void SetMessageWithSpeakerName(RichTextLabel label, FormattedMessage message)
+        {
+            label.SetMessage(message, AllowedTags);
+
+            foreach (var control in label.Controls)
+            {
+                if (control is TextLinkLabel link)
+                    link.UpdateLabelProperties(null, clickable: false);
+            }
+        }
+        // RMC14
     }
 
     public sealed class TextSpeechBubble : SpeechBubble
@@ -225,7 +250,9 @@ namespace Content.Client.Chat.UI
                 MaxWidth = SpeechMaxWidth,
             };
 
-            label.SetMessage(FormatSpeech(message.WrappedMessage, fontColor));
+            // RMC14
+            SetMessageWithSpeakerName(label, FormatSpeech(message.WrappedMessage, fontColor));
+            // RMC14
 
             var panel = new PanelContainer
             {
@@ -240,18 +267,6 @@ namespace Content.Client.Chat.UI
 
     public sealed class FancyTextSpeechBubble : SpeechBubble
     {
-        // RMC14
-        private static readonly Type[] AllowedTags =
-        [
-            typeof(BoldItalicTag),
-            typeof(BoldTag),
-            typeof(BulletTag),
-            typeof(ColorTag),
-            typeof(HeadingTag),
-            typeof(ItalicTag),
-            typeof(TextLinkTag),
-        ];
-
         public FancyTextSpeechBubble(ChatMessage message, EntityUid senderEntity, string speechStyleClass, Color? fontColor = null)
             : base(message, senderEntity, speechStyleClass, fontColor)
         {
@@ -337,14 +352,7 @@ namespace Content.Client.Chat.UI
                 headerContainer.AddChild(iconTexture);
             }
 
-            bubbleHeader.SetMessage(ExtractAndFormatSpeechSubstring(message, "BubbleHeader", fontColor), AllowedTags);
-            // RMC14
-            foreach (var control in bubbleHeader.Controls)
-            {
-                if (control is TextLinkLabel link)
-                    link.UpdateLabelProperties(null, clickable: false);
-            }
-
+            SetMessageWithSpeakerName(bubbleHeader, ExtractAndFormatSpeechSubstring(message, "BubbleHeader", fontColor));
             headerContainer.AddChild(bubbleHeader);
             // RMC14
             bubbleContent.SetMessage(ExtractAndFormatSpeechSubstring(message, "BubbleContent", fontColor));
