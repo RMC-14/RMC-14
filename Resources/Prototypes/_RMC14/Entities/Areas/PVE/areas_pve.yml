@@ -19,7 +19,7 @@
   name: Out Of Bounds
   components:
   - type: Sprite
-    state: oob
+    state: unknown
   - type: Area
     CAS: false
     fulton: false
