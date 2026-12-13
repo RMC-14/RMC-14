@@ -1,45 +1,46 @@
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
+using Robust.Shared.GameStates;
 
 namespace Content.Shared._RMC14.Tools;
 
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class BreachingHammerComponent : Component
 {
-    [DataField]
+    [DataField, AutoNetworkedField]
     public TimeSpan WallDoAfterTime = TimeSpan.FromSeconds(5);
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public TimeSpan ReinforcedDoAfterTime = TimeSpan.FromSeconds(10);
 
-    [DataField]
+    [DataField, AutoNetworkedField ]
     public TimeSpan GirderDoAfterTime = TimeSpan.FromSeconds(3);
 
-    [DataField]
+    [DataField, AutoNetworkedField ]
     public ProtoId<ConstructionGraphPrototype> Graph = "CMGirder";
 
-    [DataField]
+    [DataField, AutoNetworkedField ]
     public string WallNode = "wall";
 
-    [DataField]
+    [DataField, AutoNetworkedField ]
     public string ReinforcedWallNode = "reinforcedWall";
 
-    [DataField]
+    [DataField, AutoNetworkedField ]
     public string GirderNode = "girder";
 
-    [DataField]
+    [DataField, AutoNetworkedField ]
     public EntProtoId WallResult = "CMGirder";
 
-    [DataField]
+    [DataField, AutoNetworkedField ]
     public EntProtoId ReinforcedWallResult = "CMGirderReinforced";
 
-    [DataField]
+    [DataField, AutoNetworkedField ]
     public EntProtoId GirderResult = "RMCGirderDamaged";
 
-    [DataField]
+    [DataField, AutoNetworkedField ]
     public EntityWhitelist? UserWhitelist;
 
-    [DataField]
+    [DataField, AutoNetworkedField ]
     public LocId StartPopup = "rmc-breaching-hammer-start";
 }
