@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Server.Explosion.Components;
 using Content.Server.Explosion.EntitySystems;
 using Content.Shared._RMC14.Armor;
@@ -20,17 +19,17 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.Explosion;
 
-public sealed class RMCProjectileGrenadeSystem : EntitySystem
+public sealed partial class RMCProjectileGrenadeSystem : EntitySystem
 {
-    [Dependency] private readonly DamageableSystem _damage = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly GunIFFSystem _gunIFF = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly RMCStaminaSystem _stamina = default!;
-    [Dependency] private readonly StandingStateSystem _standing = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly TransformSystem _transform = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private GunIFFSystem _gunIFF = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private RMCStaminaSystem _stamina = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private TransformSystem _transform = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _nearbyMobs = new();
 
@@ -65,11 +64,13 @@ public sealed class RMCProjectileGrenadeSystem : EntitySystem
     {
         if (ent.Comp.DirectHit && ent.Comp.DirectHitChance == null && args.ShootCount == 0)
         {
+            //TODO RMC14 this is broken and leaves a ghost projectile that doesn't hit behind
+            //Idk what's breaking it but yes, please set a directHitChance and use that system instead
             var directHit = DirectHit(ent, args.ContentUid, ent.Comp.UnspawnedCount, args.HitEntities);
             if (directHit != null)
             {
                 args.ProjectDirectHitted = args.HitEntities.Count > 0;
-                args.TotalCount = args.TotalCount + (directHit.Value - args.UnSpawnedCount);
+                args.TotalCount = args.TotalCount + (directHit.Value - (args.UnSpawnedCount + 1));
             }
         }
 
@@ -162,6 +163,9 @@ public sealed class RMCProjectileGrenadeSystem : EntitySystem
         if (directHitTarget == null)
             return;
 
+        var rev = new RMCClusterDirectHitEvent(payloadUid, directHitTarget.Value, ent);
+        RaiseLocalEvent(ent, ref rev);
+
         directHitChance = Math.Clamp(directHitChance, 0, 1);
         for (var i = remainingIndices.Count - 1; i >= 0; i--)
         {
@@ -249,19 +253,19 @@ public sealed class RMCProjectileGrenadeSystem : EntitySystem
         // CMArmorSystem also reads armor piercing from an attributed projectile tool. Keep the
         // explicit value for legacy direct hits, which do not provide the tool. RMC14
         var explicitArmorPiercing = attribute ? 0 : armorPiercing;
+
+        var ev = new ProjectileHitEvent(damage, target, projectile.Shooter);
+        RaiseLocalEvent(payloadUid, ref ev);
+
+        if (ev.Handled)
+            return;
+
         _damage.TryChangeDamage(
             target,
             damage,
             origin: attribute ? user : null,
             tool: attribute ? payloadUid : null,
             armorPiercing: explicitArmorPiercing);
-
-        if (attribute &&
-            TryComp(payloadUid, out RMCStaminaDamageOnCollideComponent? staminaDamage) &&
-            TryComp(target, out RMCStaminaComponent? stamina))
-        {
-            _stamina.DoStaminaDamage((target, stamina), staminaDamage.Damage);
-        }
     }
 
     private void IgnoreRemainingProjectiles(Entity<ProjectileGrenadeComponent> grenade, EntityUid target, List<EntityUid> hits)

@@ -178,8 +178,7 @@
       sprite: /Textures/_RMC14/Interface/map_blips/Other/aegis.rsi
       state: aegisob
   - type: TacticalMapTracked
-  - type: XenoMapTracked
-  - type: MarineMapTracked
+    factions: [UNMC, RMCXeno]
   - type: Sprite
     sprite: _RMC14/Structures/ob_warhead_aegis.rsi
     state: ob_warhead_aegis

@@ -3,7 +3,6 @@
   parent: CMSurvivorSecurity
   id: RMCSurvivorUNMCVeteranRifleman
   name: cm-job-name-rifleman
-  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorUNMCVeteranRifleman
   greeting: rmc-job-greeting-varadero
@@ -16,9 +15,7 @@
   - !type:AddComponentSpecial
     components:
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
     - type: Skills
       preset: RMCSkillPresetSurvivorUNMCVeteranRifleman
     - type: RMCSurvivor
@@ -68,7 +65,7 @@
     ears: RMCHeadsetMarineNV
     belt: RMCBeltNV
     gloves: CMHandsBrown
-    id: CMIDCardStandardDogtag
+    id: RMCDogtagNV
     pocket1: RMCPouchSurvivalFill
     back: RMCSatchelNV
     shoes: CMBootsUrbanFilled

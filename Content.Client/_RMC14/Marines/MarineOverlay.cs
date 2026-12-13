@@ -9,11 +9,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._RMC14.Marines;
 
-public sealed class MarineOverlay : Overlay
+public sealed partial class MarineOverlay : Overlay
 {
-    [Dependency] private readonly IEntityManager _entity = default!;
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     private readonly MarineSystem _marine;
     private readonly SpriteSystem _sprite;

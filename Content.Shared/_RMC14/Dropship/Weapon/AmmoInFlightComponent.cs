@@ -1,4 +1,4 @@
-﻿using Content.Shared._RMC14.Atmos;
+using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Explosion.Implosion;
 using Content.Shared.Damage;
@@ -54,7 +54,7 @@ public sealed partial class AmmoInFlightComponent : Component
     public int ArmorPiercing = 10;
 
     [DataField, AutoNetworkedField]
-    public int BulletSpread = 3;
+    public int? BulletSpread;
 
     [DataField, AutoNetworkedField]
     public TimeSpan SoundTravelTime = TimeSpan.FromSeconds(1.1);

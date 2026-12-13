@@ -6,21 +6,17 @@ using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids.Watch;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
-using Robust.Server.GameStates;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
 
 namespace Content.Server._RMC14.Overwatch;
 
-public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
+public sealed partial class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
 {
-    [Dependency] private readonly CommunicationsTowerSystem _communicationsTower = default!;
-    [Dependency] private readonly SharedEyeSystem _eye = default!;
-    [Dependency] private readonly ViewSubscriberSystem _viewSubscriber = default!;
-    [Dependency] private readonly PvsOverrideSystem _pvsOverride = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-
-    private readonly HashSet<EntityUid> _nearby = new();
+    [Dependency] private CommunicationsTowerSystem _communicationsTower = default!;
+    [Dependency] private SharedEyeSystem _eye = default!;
+    [Dependency] private ViewSubscriberSystem _viewSubscriber = default!;
 
     public override void Initialize()
     {
@@ -126,22 +122,22 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
         watching.Watching = toWatch;
         watching.WatchingSession = session;
 
-        _nearby.Clear();
-        _lookup.GetEntitiesInRange(toWatch.Owner, OverwatchWatchingComponent.CameraRadius, _nearby);
-        _nearby.Add(toWatch);
-        watching.OverriddenEntities ??= new();
-        foreach (var nearby in _nearby)
-        {
-            if (nearby == watcher.Owner || TerminatingOrDeleted(nearby))
-                continue;
-
-            _pvsOverride.AddSessionOverride(nearby, session);
-            watching.OverriddenEntities.Add(nearby);
-        }
+        var viewer = SpawnAttachedTo(null, new EntityCoordinates(toWatch, Vector2.Zero));
+        var viewerEye = EnsureComp<EyeComponent>(viewer);
+        _eye.SetPvsScale((viewer, viewerEye), OverwatchWatchingComponent.ZoomAmount);
+        _eye.SetOffset(viewer, watcher.Comp2.Offset, viewerEye);
+        _viewSubscriber.AddViewSubscriber(viewer, session);
+        watching.Viewer = viewer;
 
         toWatch.Comp.Watching.Add(watcher);
         Dirty(toWatch.Owner, toWatch.Comp);
         Dirty(watcher.Owner, watching);
+    }
+
+    protected override void SetViewerOffset(EntityUid watcher, Vector2 offset)
+    {
+        if (TryComp(watcher, out OverwatchWatchingComponent? watching) && watching.Viewer is { } viewer)
+            _eye.SetOffset(viewer, offset);
     }
 
     protected override void Unwatch(Entity<EyeComponent?> watcher, ICommonSession player)
@@ -168,21 +164,18 @@ public sealed class OverwatchConsoleSystem : SharedOverwatchConsoleSystem
             _eye.SetTarget(actor, null, eye);
         }
 
-        if (watching.WatchingSession is { } session)
+        if (watching.Viewer is { } viewer)
         {
-            _viewSubscriber.RemoveViewSubscriber(target, session);
-            if (watching.OverriddenEntities is { } overridden)
-            {
-                foreach (var uid in overridden)
-                {
-                    _pvsOverride.RemoveSessionOverride(uid, session);
-                }
+            if (watching.WatchingSession is { } session)
+                _viewSubscriber.RemoveViewSubscriber(viewer, session);
 
-                overridden.Clear();
-            }
+            if (!TerminatingOrDeleted(viewer))
+                QueueDel(viewer);
 
-            watching.WatchingSession = null;
+            watching.Viewer = null;
         }
+
+        watching.WatchingSession = null;
 
         if (removeComponent)
             RemComp<OverwatchWatchingComponent>(actor);

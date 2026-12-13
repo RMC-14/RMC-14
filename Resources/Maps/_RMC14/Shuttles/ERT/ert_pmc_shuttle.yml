@@ -188,7 +188,7 @@ entities:
     - type: Transform
       pos: -1.4548297,0.57224566
       parent: 1
-- proto: CMComputerDropshipNavigationERTCLF
+- proto: CMComputerDropshipNavigationERTWEYA
   entities:
   - uid: 23
     components:

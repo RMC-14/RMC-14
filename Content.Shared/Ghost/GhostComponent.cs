@@ -56,6 +56,11 @@ public sealed partial class GhostComponent : Component
     [DataField]
     public TimeSpan TimeOfDeath = TimeSpan.Zero;
 
+    // RMC14 start
+    [DataField]
+    public TimeSpan TimeOfDeathInSim = TimeSpan.Zero;
+    // RMC14 end
+
     /// <summary>
     /// Range of the Boo action.
     /// </summary>

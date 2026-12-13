@@ -41,6 +41,7 @@
       - type: EquipSurvivorPreset
         preset: RMCGearSurvivorPresetPara
   hidden: true
+  useLoadoutOfJob: CMSurvivor
 
 - type: entity
   parent: CMSpawnPointJobBase

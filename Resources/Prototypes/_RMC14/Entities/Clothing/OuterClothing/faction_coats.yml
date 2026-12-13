@@ -1,7 +1,7 @@
 # Bureau
 
 - type: entity
-  parent: RMCCoatBureauDeputy
+  parent: [RMCCoatBureauDeputy, RMCBaseJacketButtonable]
   id: RMCCoatBureauTrenchCoatBrown
   name: brown trench-coat
   description: A worn, brown, old style trench-coat. When a bum sees a cop coming, he don't stick around.
@@ -85,7 +85,7 @@
 
 # Fur coats
 - type: entity
-  parent: RMCCoatBureauDeputy
+  parent: RMCCoatBureauTrenchCoatBrown
   id: RMCCoatExpensiveFur
   name: expensive fur-lined trench-coat
   description: A luxurious fur-lined, antique-styled trench coat that exudes classic noir elegance. This exquisite garment is far beyond the average person's budget, accessible only to high-level executives and elite military personnel.

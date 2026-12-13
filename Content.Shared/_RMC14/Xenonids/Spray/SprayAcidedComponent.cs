@@ -1,4 +1,5 @@
-﻿using Content.Shared.Damage;
+using Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
+using Content.Shared.Damage;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
@@ -6,7 +7,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._RMC14.Xenonids.Spray;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
-[Access(typeof(XenoSprayAcidSystem))]
+[Access(typeof(XenoSprayAcidSystem), typeof(XenoDespoilerAcidBarrageProjectileSystem))]
 public sealed partial class SprayAcidedComponent : Component
 {
     [DataField, AutoNetworkedField]

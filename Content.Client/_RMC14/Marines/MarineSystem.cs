@@ -19,14 +19,14 @@ using Image = SixLabors.ImageSharp.Image;
 
 namespace Content.Client._RMC14.Marines;
 
-public sealed class MarineSystem : SharedMarineSystem
+public sealed partial class MarineSystem : SharedMarineSystem
 {
-    [Dependency] private readonly ContainerSystem _container = default!;
-    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
-    [Dependency] private readonly IOverlayManager _overlays = default!;
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly IResourceCache _resources = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private ContainerSystem _container = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
+    [Dependency] private IOverlayManager _overlays = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IResourceCache _resources = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
 
     private static readonly SpriteSpecifier.Rsi[] FireteamIcons =
     [

@@ -58,6 +58,7 @@
       supplyDrop: false
       weatherEnabled: false
       alwaysPowered: true
+      excludeFromTacticalMap: true
 
 - type: entity
   parent: RMCAreaCorsat
@@ -1268,3 +1269,4 @@
       weatherEnabled: false
       noTunnel: true
       alwaysPowered: true
+      excludeFromTacticalMap: true

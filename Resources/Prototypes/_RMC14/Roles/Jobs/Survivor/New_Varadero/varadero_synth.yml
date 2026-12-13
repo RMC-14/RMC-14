@@ -37,9 +37,7 @@
         state: synth
     - type: IntelRescueSurvivorObjective
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
     - type: JobPrefix
       prefix: rmc-job-prefix-survivor-varadero-synth
     - type: Synth

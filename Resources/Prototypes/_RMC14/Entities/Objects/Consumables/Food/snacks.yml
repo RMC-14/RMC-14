@@ -7,6 +7,7 @@
   - type: Tag
     tags:
       - FoodSnack
+      - RMCUsesFunctionalHelmetSlot
   - type: Sprite
     sprite: _RMC14/Objects/Consumable/Food/packaged.rsi
   - type: SolutionContainerManager
@@ -344,6 +345,10 @@
       - id: RMCFoodSnackBurrito
     sound:
       path: /Audio/Effects/unwrap.ogg
+  - type: Tag
+    tags:
+    - FoodSnack
+    - RMCUsesCosmeticHelmetSlot
 
 
 - type: entity
@@ -368,6 +373,11 @@
           Quantity: 5
         - ReagentId: Protein
           Quantity: 5
+  - type: Tag
+    tags:
+    - FoodSnack
+    - RMCUsesCosmeticHelmetSlot
+
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -384,6 +394,10 @@
       - id: RMCFoodSnackHotdog
     sound:
       path: /Audio/Effects/unwrap.ogg
+  - type: Tag
+    tags:
+    - FoodSnack
+    - RMCUsesCosmeticHelmetSlot
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -410,6 +424,10 @@
           Quantity: 2
         - ReagentId: TableSalt
           Quantity: 2
+  - type: Tag
+    tags:
+    - FoodSnack
+    - RMCUsesCosmeticHelmetSlot
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -426,6 +444,10 @@
     - id: RMCFoodSnackSamosa
     sound:
       path: /Audio/Effects/unwrap.ogg
+  - type: Tag
+    tags:
+    - FoodSnack
+    - RMCUsesCosmeticHelmetSlot
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -452,6 +474,10 @@
           Quantity: 2
         - ReagentId: TableSalt
           Quantity: 2
+  - type: Tag
+    tags:
+    - FoodSnack
+    - RMCUsesCosmeticHelmetSlot
 
 - type: entity
   parent: RMCFoodSnackBase
@@ -617,12 +643,3 @@
   - type: Sprite
     state: eat
 
-- type: entity
-  parent: FoodDonkpocket
-  id: RMCFoodDonkpocket
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Consumable/Food/donk_pocket.rsi
-    state: donkpocket
-  - type: Item
-    size: Small

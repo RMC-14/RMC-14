@@ -1,5 +1,3 @@
-# Synth survivor languages
-
 - type: entity
   id: RMCLanguagePresetSynth
   name: Synth Languages
@@ -34,14 +32,14 @@
   name: Synth Language Learning
   categories: [ HideSpawnMenu ]
   components:
-  - type: LanguageLearningPreset
+  - type: LanguageLearningPreset # The numbers here are relatively arbitrary for live testing.
     learnableLanguages:
     - Xeno
     firstContactLanguages:
     - Xeno
-    comprehensionThreshold: 0.8
+    comprehensionThreshold: 0.6
     learningRange: 8.0
-    baseWordLearningRate: 0.05
+    baseWordLearningRate: 0.065
 
 - type: entity
   parent: RMCLanguageLearningPresetSynth
@@ -49,8 +47,8 @@
   name: Survivor Synth Colonist Language Learning
   categories: [ HideSpawnMenu ]
   components:
-  - type: LanguageLearningPreset
+  - type: LanguageLearningPreset # The numbers here are relatively arbitrary for live testing.
     languages:
       Xeno:
-        initialBoostedWordCount: 18
-        initialBoostedWordComprehension: 0.4
+        initialBoostedWordCount: 25
+        initialBoostedWordComprehension: 0.5

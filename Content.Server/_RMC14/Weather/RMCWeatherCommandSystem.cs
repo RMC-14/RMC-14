@@ -11,12 +11,12 @@ namespace Content.Server._RMC14.Weather;
 /// <summary>
 ///     Server-side admin command and audit announcements for manually controlling RMC weather cycles.
 /// </summary>
-public sealed class RMCWeatherCommandSystem : EntitySystem
+public sealed partial class RMCWeatherCommandSystem : EntitySystem
 {
-    [Dependency] private readonly IConsoleHost _console = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
-    [Dependency] private readonly RMCWeatherSystem _weather = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private IConsoleHost _console = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private RMCWeatherSystem _weather = default!;
+    [Dependency] private SharedMapSystem _map = default!;
 
     public override void Initialize()
     {
@@ -34,41 +34,39 @@ public sealed class RMCWeatherCommandSystem : EntitySystem
 
     private void OnWeatherStarted(ref RMCWeatherStartedEvent ev)
     {
+        if (!ev.AdminForced)
+            return;
+
         // Weather start/end events are raised by the shared system; the server layer turns them into admin-visible audit text.
         if (ev.Duration is { } value)
         {
-            _chat.SendAdminAnnouncement(Loc.GetString(ev.AdminForced
-                    ? "rmc-weather-admin-started-forced"
-                    : "rmc-weather-admin-started",
+            _chat.SendAdminAnnouncement(Loc.GetString("rmc-weather-admin-started-forced",
                 ("weather", ev.Name),
                 ("map", ev.MapId),
                 ("seconds", (int) value.TotalSeconds)));
             return;
         }
 
-        _chat.SendAdminAnnouncement(Loc.GetString(ev.AdminForced
-                ? "rmc-weather-admin-started-forced-permanent"
-                : "rmc-weather-admin-started-permanent",
+        _chat.SendAdminAnnouncement(Loc.GetString("rmc-weather-admin-started-forced-permanent",
             ("weather", ev.Name),
             ("map", ev.MapId)));
     }
 
     private void OnWeatherEnded(ref RMCWeatherEndedEvent ev)
     {
+        if (!ev.AdminForced)
+            return;
+
         if (ev.Elapsed is { } value)
         {
-            _chat.SendAdminAnnouncement(Loc.GetString(ev.AdminForced
-                    ? "rmc-weather-admin-ended-forced-after"
-                    : "rmc-weather-admin-ended-after",
+            _chat.SendAdminAnnouncement(Loc.GetString("rmc-weather-admin-ended-forced-after",
                 ("weather", ev.Name),
                 ("map", ev.MapId),
                 ("seconds", (int) value.TotalSeconds)));
             return;
         }
 
-        _chat.SendAdminAnnouncement(Loc.GetString(ev.AdminForced
-                ? "rmc-weather-admin-ended-forced"
-                : "rmc-weather-admin-ended",
+        _chat.SendAdminAnnouncement(Loc.GetString("rmc-weather-admin-ended-forced",
             ("weather", ev.Name),
             ("map", ev.MapId)));
     }
