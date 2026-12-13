@@ -2,7 +2,7 @@
   parent: CMSurvivor
   id: CMSurvivorSolarisCMBMarshal
   name: rmc-job-name-survivor-bureau-marshal
-  description: cm-job-description-commanding-officer
+  description: rmc-job-description-survivor-co
   playTimeTracker: RMCJobSurvivorCO
   ranks:
     RMCRankCMBMarshal: []
@@ -31,10 +31,10 @@
       preset: RMCSurvivorPresetNoGun
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: deputy
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
     - type: JobPrefix
       prefix: cm-job-prefix-survivor-cmb-marshal

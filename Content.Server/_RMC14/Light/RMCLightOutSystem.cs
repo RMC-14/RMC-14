@@ -1,11 +1,12 @@
-using Content.Server.Light.EntitySystems;
+using Content.Shared._RMC14.Light;
 using Content.Shared.Light.Components;
+using Content.Server.Light.EntitySystems;
 
 namespace Content.Server._RMC14.Light;
 
-public sealed class RMCLightOutSystem : SharedRMCLightOutSystem
+public sealed partial class RMCLightOutSystem : SharedRMCLightOutSystem
 {
-    [Dependency] private readonly ExpendableLightSystem _expend = default!;
+    [Dependency] private ExpendableLightSystem _expend = default!;
 
     protected override void ExtinguishFlare(EntityUid ent)
     {

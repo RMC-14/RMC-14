@@ -105,8 +105,8 @@
       entries:
       - id: RMCMagazinePistolM13Ext
         points: 6
-      # - id: RMCSpeedLoader44Heavy
-      #   points: 6
+      - id: RMCSpeedLoader44Heavy
+        points: 6
       - id: RMCSpeedLoader44Marksman
         points: 6
       - id: RMCMagazinePistolM1984HP
@@ -164,6 +164,8 @@
         points: 3
       - id: RMCMotionDetector
         points: 8
+      - id: RMCOverwatchCameraTripod
+        points: 5
       - id: RMCWhistle
         points: 3
       - id: RMCSynthResetKey

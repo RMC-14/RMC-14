@@ -40,31 +40,31 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Construction.Tunnel;
 
-public sealed class XenoTunnelSystem : EntitySystem
+public sealed partial class XenoTunnelSystem : EntitySystem
 {
     private const string TunnelPrototypeId = "XenoTunnel";
 
-    [Dependency] private readonly SharedActionsSystem _action = default!;
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly SharedTacticalMapSystem _tacticalMap = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
-    [Dependency] private readonly SharedXenoWeedsSystem _xenoWeeds = default!;
-    [Dependency] private readonly SharedXenoConstructionSystem _xenoConstruct = default!;
+    [Dependency] private SharedActionsSystem _action = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private SharedTacticalMapSystem _tacticalMap = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private SharedXenoWeedsSystem _xenoWeeds = default!;
+    [Dependency] private SharedXenoConstructionSystem _xenoConstruct = default!;
 
     private readonly List<string> _greekLetters = new()
     {
@@ -136,7 +136,7 @@ public sealed class XenoTunnelSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
 
-        EnsureComp<TunnelUIUserComponent>(args.Actor);
+        _tacticalMap.OpenViewer(args.Actor, args.Actor);
     }
 
     private void OnTunnelUIClosed(Entity<XenoTunnelComponent> tunnel, ref BoundUIClosedEvent args)
@@ -144,7 +144,7 @@ public sealed class XenoTunnelSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
 
-        RemCompDeferred<TunnelUIUserComponent>(args.Actor);
+        _tacticalMap.CloseViewer(args.Actor, args.Actor);
     }
 
     private void OnExamine(Entity<XenoTunnelComponent> xenoTunnel, ref ExaminedEvent args)
@@ -215,7 +215,7 @@ public sealed class XenoTunnelSystem : EntitySystem
         if (tunnels.ContainsKey(name))
             return false;
 
-        var newTunnel = Spawn(TunnelPrototypeId, buildLocation);
+        var newTunnel = SpawnAttachedTo(TunnelPrototypeId, buildLocation);
         tunnelEnt = newTunnel;
 
         _hive.SetHive(newTunnel, associatedHiveEnt);
@@ -794,7 +794,7 @@ public sealed class XenoTunnelSystem : EntitySystem
                 TryComp(waterGridId, out MapGridComponent? waterGridComp))
             {
                 var waterTile = _map.GetTileRef(waterGridId, waterGridComp, coords);
-                var waterAnchored = _map.GetAnchoredEntitiesEnumerator(waterGridId, waterGridComp, waterTile.GridIndices);
+                var waterAnchored = _map.GetAnchoredEntities(waterGridId, waterGridComp, waterTile.GridIndices);
                 while (waterAnchored.MoveNext(out var uid))
                 {
                     if (_rmcWaterQuery.HasComp(uid))
@@ -864,12 +864,6 @@ public sealed class XenoTunnelSystem : EntitySystem
 
     private void OpenDestinationUI(Entity<XenoTunnelComponent> tunnel, EntityUid enteringEntity)
     {
-        if (_tacticalMap.TryGetTacticalMap(out var map) &&
-            TryComp(enteringEntity, out TacticalMapUserComponent? userComp))
-        {
-            _tacticalMap.UpdateUserData((enteringEntity, userComp), map);
-        }
-
         _ui.OpenUi(tunnel.Owner, SelectDestinationTunnelUI.Key, enteringEntity);
     }
 }

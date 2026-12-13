@@ -22,23 +22,23 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._RMC14.Power;
 
-public sealed class RMCPowerSystem : SharedRMCPowerSystem
+public sealed partial class RMCPowerSystem : SharedRMCPowerSystem
 {
-    [Dependency] private readonly SharedAmbientSoundSystem _ambientSound = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly BatterySystem _battery = default!;
-    [Dependency] private readonly PowerCellSystem _cell = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly ExplosionSystem _explosion = default!;
-    [Dependency] private readonly SharedPointLightSystem _light = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly MaterialStorageSystem _materialStorage = default!;
-    [Dependency] private readonly RMCPortableGeneratorSystem _portableGenerator = default!;
+    [Dependency] private SharedAmbientSoundSystem _ambientSound = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private BatterySystem _battery = default!;
+    [Dependency] private PowerCellSystem _cell = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ExplosionSystem _explosion = default!;
+    [Dependency] private SharedPointLightSystem _light = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MaterialStorageSystem _materialStorage = default!;
+    [Dependency] private RMCPortableGeneratorSystem _portableGenerator = default!;
 
     [ViewVariables]
     private TimeSpan _nextUpdate;
@@ -88,7 +88,8 @@ public sealed class RMCPowerSystem : SharedRMCPowerSystem
 
     private void OnReceiverPowerChanged(Entity<RMCPowerReceiverComponent> ent, ref PowerChangedEvent args)
     {
-        ent.Comp.Mode = args.Powered ? RMCPowerMode.Active : RMCPowerMode.Off;
+        ent.Comp.Mode = args.Powered ? ent.Comp.RequestedMode : RMCPowerMode.Off;
+        Dirty(ent);
         ToUpdate.Add(ent);
     }
 
@@ -364,6 +365,13 @@ public sealed class RMCPowerSystem : SharedRMCPowerSystem
                     var load = (int) (loadSpan[i] * _powerLoadMultiplier);
                     totalLoad += load;
                     apcComp.Channels[i].Watts = load;
+                }
+
+                totalLoad += area.Comp.OneOffLoad;
+                if (area.Comp.OneOffLoad != 0)
+                {
+                    area.Comp.OneOffLoad = 0;
+                    Dirty(area);
                 }
 
                 var effectiveWattsPer = wattsPer;
