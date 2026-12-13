@@ -97,7 +97,7 @@
 
 - type: entity
   parent: CMJumpsuitSPP
-  id: RMCJumpsuitSPPWebbing
+  id: RMCJumpsuitSPPWebbingSpecialist
   suffix: Webbing, Specialist
   components:
   - type: WebbingClothing

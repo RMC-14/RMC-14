@@ -185,7 +185,7 @@
   parent: RMCGearSPPSpecialistBase
   id: RMCGearSPPSpecialistShotgun
   equipment:
-    jumpsuit: RMCJumpsuitSPPWebbing
+    jumpsuit: RMCJumpsuitSPPWebbingSpecialist
     suitstorage: RMCWeaponShotgunType23Specialist
     outerClothing: RMCArmorSPPHeavy # TODO RMC14: Starts with subdermal armor implant
   storage:
