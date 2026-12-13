@@ -413,10 +413,12 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                         _eyeLerping.AddEye(eyeId);
 
                     if (EntMan.TryGetComponent(eyeId, out EyeComponent? eye))
+                    {
                         screen.Viewport.Eye = eye.Eye;
+                        screen.Viewport.Visible = true;
+                    }
                 }
 
-                screen.Viewport.Visible = true;
                 screen.BottomRow.SetData(exit);
                 break;
             case TacMap:

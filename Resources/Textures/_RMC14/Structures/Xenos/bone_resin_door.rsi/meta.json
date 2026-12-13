@@ -9,12 +9,39 @@
     "states": [
         {
             "name": "bone_resin",
-            "directions": 1
+            "directions": 4
         },
         {
             "name": "bone_resinclosing",
-            "directions": 1,
+            "directions": 4,
             "delays": [
+                [
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.5
+                ],
+                [
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.5
+                ],
+                [
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.5
+                ],
                 [
                     0.1,
                     0.1,
@@ -28,12 +55,39 @@
         },
         {
             "name": "bone_resinopen",
-            "directions": 1
+            "directions": 4
         },
         {
             "name": "bone_resinopening",
-            "directions": 1,
+            "directions": 4,
             "delays": [
+                [
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.5
+                ],
+                [
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.5
+                ],
+                [
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.1,
+                    0.5
+                ],
                 [
                     0.1,
                     0.1,
@@ -47,7 +101,7 @@
         },
         {
             "name": "closed_unlit",
-            "directions": 1
+            "directions": 4
         }
     ]
 }

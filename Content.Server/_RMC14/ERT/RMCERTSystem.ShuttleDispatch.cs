@@ -702,7 +702,7 @@ public sealed partial class RMCERTSystem
             return false;
         }
 
-        if (!spawnerPrototype.TryGetComponent<GridSpawnerComponent>(out var gridSpawner, _componentFactory))
+        if (!spawnerPrototype.TryComp<GridSpawnerComponent>(out var gridSpawner, _componentFactory))
         {
             error = Loc.GetString("rmc-ert-error-shuttle-spawner-missing-grid", ("id", shuttleSpawner.Id));
             return false;

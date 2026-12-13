@@ -7,16 +7,16 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 
-public sealed class XenoDespoilerCatalyzeSystem : EntitySystem
+public sealed partial class XenoDespoilerCatalyzeSystem : EntitySystem
 {
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly XenoDespoilerHypertensionSystem _hyper = default!;
-    [Dependency] private readonly SharedAuraSystem _aura = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private XenoDespoilerHypertensionSystem _hyper = default!;
+    [Dependency] private SharedAuraSystem _aura = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
 
     public override void Initialize()
     {

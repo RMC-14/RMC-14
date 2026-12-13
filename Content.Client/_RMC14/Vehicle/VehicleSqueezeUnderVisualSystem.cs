@@ -5,12 +5,12 @@ using RmcDrawDepth = Content.Shared.DrawDepth.DrawDepth;
 
 namespace Content.Client._RMC14.Vehicle;
 
-public sealed class VehicleSqueezeUnderVisualSystem : EntitySystem
+public sealed partial class VehicleSqueezeUnderVisualSystem : EntitySystem
 {
     private const float UnderVehicleAlpha = 0.5f;
 
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
 
     private EntityUid? _fadedVehicle;
     private int _fadedDrawDepth;

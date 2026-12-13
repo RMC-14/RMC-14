@@ -24,6 +24,15 @@
     - type: InnateCommandSpeech
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
+    - type: Language
+      spokenLanguages:
+      - Spanish
+      - English
+      understoodLanguages:
+      - Spanish
+      - English
+      currentLanguage: English
+      defaultLanguage: English
     - type: NpcFactionMember
       factions:
       - UNMC
@@ -38,9 +47,7 @@
     - type: JobPrefix
       prefix: rmc-job-prefix-survivor-varadero-commander
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
   hidden: true
   useLoadoutOfJob: RMCSurvivorCommandingOfficer # for inheritance
 
@@ -54,7 +61,7 @@
     shoes: CMBootsUrbanFilled
     back: CMSatchelLiaisonSecure
     belt: RMCBeltHolsterPistol
-    id: CMIDCardGold
+    id: RMCIDCardGoldNVCommander
     pocket1: RMCPouchSurvivalFill
     pocket2: RMCPouchGeneralLarge
   storage:

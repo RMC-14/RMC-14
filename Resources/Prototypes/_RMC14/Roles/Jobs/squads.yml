@@ -393,7 +393,6 @@
     - Goggles
     - Armor
     - Gloves
-    radio: MarineMilitaryPolice
     minimapBackground:
      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
      state: background_mp
@@ -469,8 +468,8 @@
 
 - type: entity
   parent: SquadBase
-  id: RMCSquadMarineVaradero
-  name: Varadero Garrison - # the hyphen is intentional
+  id: SquadMarineVaradero
+  name: Garrison Force
   components:
   - type: SquadTeam
     color: "#3b62a7" # Shares the same color as the generic UNMC squad for now

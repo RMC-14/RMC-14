@@ -40,6 +40,12 @@ public sealed partial class ActiveTacticalMapTrackedComponent : Component
     public string? Role;
 
     [ViewVariables]
+    public TacticalMapTileFlags RoofBlocked;
+
+    [ViewVariables]
+    public float RoofRange;
+
+    [ViewVariables]
     public HashSet<EntityUid> Channels = new();
 
     [ViewVariables]

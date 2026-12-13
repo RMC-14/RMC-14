@@ -2,9 +2,9 @@ using Content.Shared.Movement.Systems;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Barrage;
 
-public sealed class XenoDespoilerBarrageChargeSpeedSystem : EntitySystem
+public sealed partial class XenoDespoilerBarrageChargeSpeedSystem : EntitySystem
 {
-    [Dependency] private readonly MovementSpeedModifierSystem _speed = default!;
+    [Dependency] private MovementSpeedModifierSystem _speed = default!;
 
     public override void Initialize()
     {
@@ -18,7 +18,7 @@ public sealed class XenoDespoilerBarrageChargeSpeedSystem : EntitySystem
         _speed.RefreshMovementSpeedModifiers(uid);
     }
 
-    private void OnShutdown(EntityUid uid, XenoDespoilerChargingBarrageComponent comp, ComponentShutdown args)
+    private void OnShutdown(EntityUid uid, XenoDespoilerChargingBarrageComponent comp, ref ComponentShutdown args)
     {
         _speed.RefreshMovementSpeedModifiers(uid);
     }

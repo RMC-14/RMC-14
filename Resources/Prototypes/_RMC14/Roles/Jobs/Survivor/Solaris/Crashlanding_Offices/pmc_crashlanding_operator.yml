@@ -64,7 +64,7 @@
   storage:
     back:
     - CMSheetMetal20
-    - RMCMREWeYa
+    - RMCMREWeYaPMC
 
 - type: entity
   parent: CMSpawnPointJobBase

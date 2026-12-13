@@ -48,21 +48,6 @@
   equipment:
     id: CMIDCardCommandingOfficer
 
-- type: loadout
-  id: GoldMatebaRMC
-  dummyEntity: RMCWeaponRevolverMatebaGold
-  effects:
-  - !type:JobRequirementLoadoutEffect
-    requirement:
-      !type:RoleTimeRequirement
-      role: CMJobCommandingOfficer
-      time: 900000 # 250 hrs
-  equipment:
-    belt: RMCMatebaBeltLuxuriousFilled
-  storage:
-    back:
-    - RMCMatebaCustomizationCaseLuxury
-  groupBy: "mateba"
 
 - type: loadout
   id: SilverMatebaRMC
@@ -81,19 +66,6 @@
   groupBy: "mateba"
 
 - type: loadout
-  id: GoldHandcannonRMC
-  dummyEntity: RMCWeaponPistolHandcannonGold
-  effects:
-  - !type:JobRequirementLoadoutEffect
-    requirement:
-      !type:RoleTimeRequirement
-      role: CMJobCommandingOfficer
-      time: 900000 # 250 hrs
-  equipment:
-    belt: RMCGoldHandcannonBeltFilled
-  groupBy: "handcannon"
-
-- type: loadout
   id: MatebaRMC
   dummyEntity: RMCWeaponRevolverMateba
   equipment:
@@ -101,13 +73,6 @@
   storage:
     back:
     - RMCMatebaCustomizationCase
-  groupBy: "mateba"
-
-- type: loadout
-  id: MatebaSpecialRMC
-  dummyEntity: RMCWeaponRevolverMatebaSpecial
-  equipment:
-    belt: RMCMatebaBeltSpecialFilled
   groupBy: "mateba"
 
 - type: loadout
@@ -129,32 +94,6 @@
   dummyEntity: RMCWeaponRevolverMateba2006M
   equipment:
     belt: RMCMatebaBeltFilled2006M
-  groupBy: "mateba2006"
-
-- type: loadout
-  id: Mateba2006MRMCGold
-  effects:
-  - !type:JobRequirementLoadoutEffect
-    requirement:
-      !type:RoleTimeRequirement
-      role: CMJobCommandingOfficer
-      time: 900000 # 250 hrs
-  dummyEntity: RMCWeaponRevolverMateba2006MGold
-  equipment:
-    belt: RMCMatebaBeltFilled2006MGold
-  groupBy: "mateba2006"
-
-- type: loadout
-  id: Mateba2006MRMCBlackGold
-  effects:
-  - !type:JobRequirementLoadoutEffect
-    requirement:
-      !type:RoleTimeRequirement
-      role: CMJobCommandingOfficer
-      time: 900000 # 250 hrs
-  dummyEntity: RMCWeaponRevolverMateba2006MBlackGold
-  equipment:
-    belt: RMCMatebaBeltFilled2006MBlackGold
   groupBy: "mateba2006"
 
 - type: loadout

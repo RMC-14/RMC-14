@@ -14,31 +14,37 @@
       "name": "recharger-0"
     },
     {
-      "name": "recharger-2"
-    },
-    {
       "name": "recharger-1"
     },
     {
-      "name": "recharger-4"
+      "name": "recharger-2"
     },
     {
       "name": "recharger-3"
     },
     {
-      "name": "recharger-taser"
+      "name": "recharger-4"
     },
     {
-      "name": "recharger-baton"
+      "name": "recharger-5"
     },
     {
-      "name": "recharger-5",
+      "name": "recharger-6"
+    },
+    {
+      "name": "recharger-7",
       "delays": [
         [
           0.1,
           0.1
         ]
       ]
+    },
+    {
+      "name": "recharger-taser"
+    },
+    {
+      "name": "recharger-baton"
     }
   ]
 }

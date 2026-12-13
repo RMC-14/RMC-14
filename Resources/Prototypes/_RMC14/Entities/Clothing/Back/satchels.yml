@@ -1387,8 +1387,8 @@
   - type: StorageFill
     contents:
     - id: RMCRadioHandheldColony
-    - id: RMCMagazineRifleType71
-    - id: RMCMagazineRifleType71
+    - id: RMCMagazineRifleKP71
+    - id: RMCMagazineRifleKP71
 
 - type: entity
   parent: RMCSatchelSPPMedic

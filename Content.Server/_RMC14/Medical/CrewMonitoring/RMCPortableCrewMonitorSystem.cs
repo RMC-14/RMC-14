@@ -11,13 +11,13 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.Medical.CrewMonitoring;
 
-public sealed class RMCPortableCrewMonitorSystem : SharedRMCPortableCrewMonitorSystem
+public sealed partial class RMCPortableCrewMonitorSystem : SharedRMCPortableCrewMonitorSystem
 {
-    [Dependency] private readonly RMCCrewMonitorDataSystem _data = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private RMCCrewMonitorDataSystem _data = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
 
     private const int SensorsPerUpdate = 32;
 

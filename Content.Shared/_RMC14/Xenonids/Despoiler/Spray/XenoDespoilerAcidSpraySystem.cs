@@ -5,10 +5,10 @@ using Content.Shared.Mobs.Systems;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.Spray;
 
-public sealed class XenoDespoilerAcidSpraySystem : EntitySystem
+public sealed partial class XenoDespoilerAcidSpraySystem : EntitySystem
 {
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly XenoSpitSystem _xenoSpit = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private XenoSpitSystem _xenoSpit = default!;
 
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
 

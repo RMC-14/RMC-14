@@ -167,9 +167,9 @@
     outerClothing: RMCArmorSPPRifleman
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponRifleType71
+    suitstorage: RMCWeaponRifleKP71
     id: RMCIDSPP
-    belt: RMCType71BeltFilled
+    belt: RMCKP71BeltFilled
     back: RMCSatchelSPPRifleman
     pocket1: RMCPouchAutoinjectorFill
     pocket2: RMCPouchExplosiveFilledSPP
@@ -185,12 +185,12 @@
     shoes: RMCBootsSPPFilled
     suitstorage: RMCWeaponShotgunType23
     id: RMCIDSPP
-    belt: RMCType71BeltFilled
+    belt: RMCKP71BeltFilled
     back: RMCSatchelSPPRifleman
     pocket1: RMCPouchAutoinjectorFill
     pocket2: RMCPouchShotgunLargeBuckshot
   inhand:
-    - RMCWeaponRifleType71C
+    - RMCWeaponRifleKP71K
 
 - type: playTimeTracker
   id: CMJobSPPRifleman

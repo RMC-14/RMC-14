@@ -9,10 +9,10 @@ using Robust.Shared.Player;
 namespace Content.Server._RMC14.Admin;
 
 [AdminCommand(AdminFlags.Fun)]
-public sealed class RMCShakeMap : LocalizedEntityCommands
+public sealed partial class RMCShakeMap : LocalizedEntityCommands
 {
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly RMCCameraShakeSystem _rmcCameraShake = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private RMCCameraShakeSystem _rmcCameraShake = default!;
 
     public override string Command => "shakemap";
     public string Description => Loc.GetString("cmd-shakemap-description");

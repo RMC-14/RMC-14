@@ -158,6 +158,14 @@
     iconActive:
       sprite: _RMC14/Objects/Weapons/Guns/Attachments/under.rsi
       state: qyj72_bipod-on
+  - type: AttachableWeaponRangedMods
+    modifiers:
+    - conditions:
+        wieldedOnly: true
+        inactiveOnly: true
+      accuracyAddMult: -0.25
+      scatterFlat: 4
+      recoilFlat: 1
 
 - type: entity
   parent: RMCUnderAttachmentBase

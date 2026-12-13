@@ -1,10 +1,7 @@
-using Robust.Client.Graphics;
-using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.RichText;
 using Robust.Shared.IoC;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using static Robust.Client.UserInterface.StylesheetHelpers;
 
@@ -31,10 +28,8 @@ internal sealed class RMCCrtTextStyle
 
         var message = RMCCrtThemeHelpers.CreateTextMessage(null, context, size, heading);
         var node = message.Nodes[0];
-        var fonts = new Stack<Font>();
-        fonts.Push(IoCManager.Resolve<IUserInterfaceManager>().ThemeDefaults.DefaultFont);
-        var font = FontTag.CreateFont(fonts, node, IoCManager.Resolve<IResourceCache>(),
-            IoCManager.Resolve<IPrototypeManager>(), node.Value.StringValue!);
+        var defaultFont = IoCManager.Resolve<IUserInterfaceManager>().ThemeDefaults.DefaultFont;
+        var font = IoCManager.Resolve<MarkupTagManager>().ResolveFont(label, node, defaultFont);
         label.Stylesheet = new Stylesheet(new StyleRule[]
         {
             Element<RichTextLabel>().Prop(Label.StylePropertyFont, font),

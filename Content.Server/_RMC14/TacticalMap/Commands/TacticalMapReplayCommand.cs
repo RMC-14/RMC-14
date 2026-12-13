@@ -4,9 +4,9 @@ using Robust.Shared.Console;
 namespace Content.Server._RMC14.TacticalMap;
 
 [AnyCommand]
-public sealed class TacticalMapReplayCommand : LocalizedEntityCommands
+public sealed partial class TacticalMapReplayCommand : LocalizedEntityCommands
 {
-    [Dependency] private readonly TacticalMapReplaySystem _replay = default!;
+    [Dependency] private TacticalMapReplaySystem _replay = default!;
 
     public override string Command => "tacmapreplay";
 

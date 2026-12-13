@@ -149,7 +149,7 @@ rmc-job-description-corporate-dome = You are the last remaining contingent of We
 
 # New Varadero Survivor Variants
 
-rmc-job-greeting-varadero = It's been days since the military's retreat from the naval base. Unable to make it to the rendezvous point, the tunnel to New Varadero City was blown, and you were sealed inside with the xenonids. With no way off this island, you've had to run, hide, fight and band together with whoever you could to stay alive this long. 
+rmc-job-greeting-varadero = It's been days since the military's retreat from the naval base. Unable to make it to the rendezvous point, the tunnel to New Varadero City was blown, and you were sealed inside with the xenonids. With no way off this island, you've had to run, hide, fight and band together with whoever you could to stay alive this long.
 
   You may have held the horde at bay for now, but it's only a matter of time before they come back.
 
@@ -167,14 +167,16 @@ rmc-job-name-survivor-new-varadero-contractor = UN Civilian Contractor
 
 rmc-job-prefix-survivor-varadero-rifleman = UNMC RFN
 
-rmc-job-name-survivor-commander-new-varadero = Base Commander
+rmc-job-name-survivor-commander-new-varadero = Commander
 rmc-job-prefix-survivor-varadero-commander = UNMC CDR
 
 rmc-job-name-survivor-varadero-synth = Support Synthetic
 rmc-job-prefix-survivor-varadero-synth = UNMC SYN
 
-rmc-job-name-survivor-varadero-chaplain = Base Chaplain
-rmc-job-prefix-survivor-varadero-chaplain = UNMC CHAP
+rmc-job-name-surivor-beach-bum = Beach Bum
+
+rmc-job-name-survivor-varadero-radio-operator = Radio Operator
+rmc-job-prefix-survivor-varadero-radio-operator = UNMC RO
 
 rmc-job-name-survivor-varadero-un-asst-rep = UN Assistant Representative
 rmc-job-prefix-survivor-varadero-un-asst-rep = UN AST REP
@@ -495,7 +497,7 @@ rmc-job-greeting-shivas-commando = You are a Weston-Yamada Commando!
 
   You were assigned to the protection of the Assistant Operations Manager and their cohort during the outbreak. Your team broke off to attempt control efforts by their lonesome and signal distress, and you have not heard from any of them since. In the meantime, you and your charge have been taking shelter in the panic room in hopes of waiting out the infestation.
 
-  It has been weeks. Supplies are running out. None of you are sure how much longer you can last. The shutters occasionally tremble as freakish claws crawl under them in an attempt to pry them open, but to no avail. You have no idea how long it will be until they succeed. 
+  It has been weeks. Supplies are running out. None of you are sure how much longer you can last. The shutters occasionally tremble as freakish claws crawl under them in an attempt to pry them open, but to no avail. You have no idea how long it will be until they succeed.
 
   You must survive and find a way to contact Weston-Yamada.
 

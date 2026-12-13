@@ -418,7 +418,7 @@
       CMSurvivor:
       - CMSurvivorBeachBum: -1
       - RMCSurvivorHybrisaTMCCMiner: -1
-      - RMCSurvivorNewVaraderoChaplain: -1
+      - RMCSurvivorNewVaraderoRadioOperator: -1
       CMSurvivorCorporate:
       - RMCSurvivorNewVaraderoResearchDirector: 1
       - RMCSurvivorNewVaraderoUNRepresentative: 1

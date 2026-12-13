@@ -15,9 +15,7 @@
   - !type:AddComponentSpecial
     components:
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
     - type: Skills
       preset: RMCSkillPresetSurvivorUNMCVeteranRifleman
     - type: RMCSurvivor
@@ -67,7 +65,7 @@
     ears: RMCHeadsetMarineNV
     belt: RMCBeltNV
     gloves: CMHandsBrown
-    id: CMIDCardStandardDogtag
+    id: RMCDogtagNV
     pocket1: RMCPouchSurvivalFill
     back: RMCSatchelNV
     shoes: CMBootsUrbanFilled

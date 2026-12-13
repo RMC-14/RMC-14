@@ -108,6 +108,9 @@
   - type: Tag
     tags:
     - AllowGhostShownByEvent
+  - type: TacticalMapUser # RMC14
+    liveUpdate: false
+  - type: TacticalMapLiveWhenUnrevivable # RMC14
 
 - type: entity
   parent: BaseMentalAction

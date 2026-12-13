@@ -13,20 +13,20 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Marines.GroundsideOperations;
 
-public abstract class SharedGroundsideOperationsConsoleSystem : EntitySystem
+public abstract partial class SharedGroundsideOperationsConsoleSystem : EntitySystem
 {
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly SharedDropshipSystem _dropship = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly OrbitalCannonSystem _orbitalCannon = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedRMCPowerSystem _power = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private SharedDropshipSystem _dropship = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private OrbitalCannonSystem _orbitalCannon = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCPowerSystem _power = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     // RMC14
-    [Dependency] private readonly RMCAccessSystem _rmcAccess = default!;
+    [Dependency] private RMCAccessSystem _rmcAccess = default!;
 
     public override void Initialize()
     {

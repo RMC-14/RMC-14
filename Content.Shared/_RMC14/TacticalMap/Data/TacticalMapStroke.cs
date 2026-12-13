@@ -5,4 +5,4 @@ namespace Content.Shared._RMC14.TacticalMap;
 
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct TacticalMapStroke(Color Color, float Thickness, bool Smooth, List<Vector2> Points);
+public readonly partial record struct TacticalMapStroke(Color Color, float Thickness, bool Smooth, List<Vector2> Points);

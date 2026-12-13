@@ -4,6 +4,8 @@
   access: [ CMAccessERT ]
   name: rmc-job-name-contractor-covert-standard
   playTimeTracker: RMCJobContractorCovertStandard
+  ranks:
+    RMCRankAEGISMercenaryCovert: []
   startingGear: RMCGearContractorCovertBase
   spawnMenuRoleName: AEGIS Covert Contractor
 

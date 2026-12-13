@@ -1,6 +1,13 @@
-﻿- type: npcFaction
+﻿# Keep in sync with:
+# - Resources/Prototypes/_RMC14/Entities/iff_factions.yml
+# - Content.Shared/_RMC14/Sentry/SharedSentryTargettingSystem.cs
+
+- type: npcFaction
   id: UNMC
   name: rmc-faction-name-unmc
+  friendly:
+  - Bureau
+  - Provost
   hostile:
   - RMCXeno
   - CLF
@@ -19,6 +26,9 @@
   - CLF
   - TSE
   - HEFA
+  - Bureau
+  - RoyalMarines
+  - Provost
 
 - type: npcFaction
   id: RMCDumb
@@ -33,6 +43,9 @@
   - CLF
   - TSE
   - HEFA
+  - Bureau
+  - RoyalMarines
+  - Provost
 
 - type: npcFaction
   id: SPP
@@ -86,6 +99,9 @@
   id: Bureau
   name: rmc-faction-name-bureau
   color: "#2631ad"
+  friendly:
+  - Provost
+  - UNMC
   hostile:
   - RMCXeno
 
@@ -100,6 +116,9 @@
   id: Provost
   name: rmc-faction-name-provost
   color: "#5c0616"
+  friendly:
+  - UNMC
+  - Bureau
   hostile:
   - RMCXeno
 
