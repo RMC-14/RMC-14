@@ -1,6 +1,5 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Marines;
-using Content.Shared._RMC14.NightVision;
 using Content.Shared._RMC14.Stealth;
 using Content.Shared._RMC14.Xenonids.Devour;
 using Content.Shared._RMC14.Xenonids.Hive;
