@@ -37,7 +37,7 @@
     - type: ScoutWhitelist
     - type: SniperWhitelist
     - type: PyroWhitelist
-    - type: QYJWhitelist
+    - type: SPPSpecWhitelist
     - type: JobPrefix
       prefix: rmc-job-prefix-pmc-sniper
     - type: TacticalMapIcon
