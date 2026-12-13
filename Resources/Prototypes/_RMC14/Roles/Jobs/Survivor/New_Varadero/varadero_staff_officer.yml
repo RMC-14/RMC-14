@@ -70,11 +70,8 @@
     belt: RMCBeltNV
     id: CMIDCardStaffOfficer
     pocket1: RMCPouchSurvivalFill
-    back: CMSatchelLiaisonSecure
+    back: CMSatchelLiaisonSecureFillSurvivor
     shoes: CMBootsUrbanFilled
-  storage:
-    back:
-      - CMSheetMetal20
 
 - type: jobIcon
   parent: CMJobIconBase

@@ -100,7 +100,7 @@
 - type: entity
   parent: RMCSkillPresetSurvivor
   id: RMCSkillPresetSurvivorUNMCStaffOfficer
-  name: Survivor UNMC Section Sergeant
+  name: Survivor UNMC Staff Officer
   categories: [ HideSpawnMenu ]
   components:
   - type: SkillPreset

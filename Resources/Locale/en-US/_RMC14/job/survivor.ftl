@@ -167,7 +167,7 @@ rmc-job-name-survivor-new-varadero-contractor = UN Civilian Contractor
 
 rmc-job-prefix-survivor-varadero-rifleman = UNMC RFN
 
-rmc-job-prefix-survivor-varadero-section-sergeant = UNMC SECSGT
+rmc-job-prefix-survivor-varadero-section-sergeant = UNMC SCTSGT
 
 rmc-job-prefix-survivor-varadero-staff-officer = UNMC SO
 
@@ -176,8 +176,6 @@ rmc-job-prefix-survivor-varadero-commander = UNMC CDR
 
 rmc-job-name-survivor-varadero-synth = Support Synthetic
 rmc-job-prefix-survivor-varadero-synth = UNMC SYN
-
-rmc-job-name-surivor-beach-bum = Beach Bum
 
 rmc-job-name-survivor-varadero-radio-operator = Radio Operator
 rmc-job-prefix-survivor-varadero-radio-operator = UNMC RO

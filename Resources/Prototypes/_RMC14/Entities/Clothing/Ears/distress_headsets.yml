@@ -388,7 +388,7 @@
   parent: RMCHeadsetTyrargo
   id: RMCHeadsetMarineNV
   name: UNMC headset
-  description: A headset used by marine personnel and private contractors working on UNMC vessels and installations. All the text written on it seems to be written in Spanish and Portuguese.
+  description: A headset used by Marine personnel and private contractors working on UNMC vessels and installations. All the text written on it seems to be written in Spanish and Portuguese.
   suffix: Survivor, Varadero
   components:
   - type: Sprite
