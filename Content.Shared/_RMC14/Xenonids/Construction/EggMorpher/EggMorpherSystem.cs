@@ -258,7 +258,7 @@ public sealed partial class EggMorpherSystem : EntitySystem
         if (args.Cancelled)
         {
             if (args.Transfered)
-                _popup.PopupEntity(Loc.GetString("rmc-xeno-retrieve-egg-fill-finish", ("morpher", eggMorpher), ("cur_eggs", retrieve.CurEggs), ("max_eggs", retrieve.MaxEggs)), args.User, args.User);
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-egg-fill-finish", ("morpher", eggMorpher), ("cur_eggs", retrieve.CurEggs), ("max_eggs", retrieve.MaxEggs)), args.User, args.User);
             return;
         }
 
@@ -271,6 +271,7 @@ public sealed partial class EggMorpherSystem : EntitySystem
         eggMorpher.Comp.CurParasites++;
         _appearance.SetData(eggMorpher, EggmorpherOverlayVisuals.Number, eggMorpher.Comp.CurParasites);
         args.Transfered = true;
+        Dirty(eggMorpher);
 
         if (_net.IsServer)
             _audio.PlayEntity(eggMorpher.Comp.EggFillSound, args.User, eggMorpher);
@@ -278,7 +279,7 @@ public sealed partial class EggMorpherSystem : EntitySystem
         // Check again for a repeat
         if (retrieve.CurEggs <= 0 || eggMorpher.Comp.CurParasites >= eggMorpher.Comp.MaxParasites)
         {
-            _popup.PopupEntity(Loc.GetString("rmc-xeno-retrieve-egg-fill-finish", ("morpher", eggMorpher), ("cur_eggs", retrieve.CurEggs), ("max_eggs", retrieve.MaxEggs)), args.User, args.User);
+            _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-egg-fill-finish", ("morpher", eggMorpher), ("cur_eggs", retrieve.CurEggs), ("max_eggs", retrieve.MaxEggs)), args.User, args.User);
             args.Repeat = false;
         }
         else
