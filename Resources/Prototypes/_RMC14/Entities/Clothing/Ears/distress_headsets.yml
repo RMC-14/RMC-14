@@ -335,7 +335,7 @@
     - MarineSOF
     radioTextIncrease: 3
 
-# Tyrargo/Varadero survs
+# Tyrargo Survivors
 - type: entity
   parent: RMCHeadsetMarine
   id: RMCHeadsetTyrargo
@@ -383,12 +383,12 @@
     - MarineSurvivor
     radioTextIncrease: 3
 
-# without tracker
+# Varadero Survivors
 - type: entity
   parent: RMCHeadsetTyrargo
   id: RMCHeadsetMarineNV
   name: UNMC headset
-  description: A headset used by Marine personnel and private contractors working on UNMC vessels and installations. All the text written on it seems to be written in Spanish and Portuguese.
+  description: A headset used by marine personnel and private contractors working on UNMC vessels and installations. All the text written on it seems to be written in Spanish and Portuguese.
   suffix: Survivor, Varadero
   components:
   - type: Sprite
@@ -405,6 +405,36 @@
   - type: RMCStaticDefaultChannel
   - type: EncryptionKeyHolder
     defaultChannel: MarineSurvivor
+  - type: GrantSquadLeaderTracker
+    defaultMode: UNMCVaraderoSectionSergeant
+    trackerModes:
+    - UNMCVaraderoCommander
+    - UNMCVaraderoSectionSergeant
+    - FireteamLeader
+
+- type: entity
+  parent: RMCHeadsetMarineNV
+  id: RMCHeadsetMarineNVLeader
+  name: UNMC leader headset
+  description: A headset used by officers and shift supervisors working on UNMC vessels and installations. All the text written on it seems to be written in Spanish and Portuguese.
+  suffix: Survivor
+  components:
+  - type: RMCHeadset
+    channels:
+    - MarineSurvivor
+    radioTextIncrease: 2
+
+- type: entity
+  parent: RMCHeadsetMarineNV
+  id: RMCHeadsetMarineNVCommander
+  name: UNMC officer headset
+  description: A headset used by commanders and other high-ranking officers working on UNMC vessels and installations. All the text written on it seems to be written in Spanish and Portuguese.
+  suffix: Survivor
+  components:
+  - type: RMCHeadset
+    channels:
+    - MarineSurvivor
+    radioTextIncrease: 3
 
 # Paramarine Hybrisa survivor insert
 - type: entity

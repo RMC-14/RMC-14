@@ -24,6 +24,7 @@
     - type: InnateCommandSpeech
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
+    - type: RMCTrackable
     - type: Language
       spokenLanguages:
       - Spanish
@@ -54,7 +55,7 @@
 - type: startingGear
   id: RMCGearSurvivorCommanderNewVaradero
   equipment:
-    ears: RMCHeadsetMarineNV
+    ears: RMCHeadsetMarineNVCommander
     jumpsuit: RMCJumpsuitMarineNVCommander
     head: CMHeadCapOfficerNV
     outerClothing: CMCoatCOFormalWhite

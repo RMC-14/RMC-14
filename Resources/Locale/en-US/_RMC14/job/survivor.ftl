@@ -167,6 +167,10 @@ rmc-job-name-survivor-new-varadero-contractor = UN Civilian Contractor
 
 rmc-job-prefix-survivor-varadero-rifleman = UNMC RFN
 
+rmc-job-prefix-survivor-varadero-section-sergeant = UNMC SECSGT
+
+rmc-job-prefix-survivor-varadero-staff-officer = UNMC SO
+
 rmc-job-name-survivor-commander-new-varadero = Commander
 rmc-job-prefix-survivor-varadero-commander = UNMC CDR
 

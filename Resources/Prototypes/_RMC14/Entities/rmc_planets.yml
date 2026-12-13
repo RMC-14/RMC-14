@@ -430,8 +430,8 @@
       - RMCSurvivorUNMCVehicleCrewman: 2
       - RMCSurvivorUNMCGroundCrewman: 2
       CMSurvivorSecurity:
-      - RMCSurvivorUNMCRifleman: 2
-      - RMCSurvivorUNMCVeteranRifleman: 2
+      - RMCSurvivorUNMCStaffOfficer: 1
+      - RMCSurvivorUNMCSectionSergeant: 1
       CMSurvivorScientist:
       - RMCSurvivorNewVaraderoXenoarchaeologist: 2
       - RMCSurvivorNewVaraderoXenobiologist: 2
