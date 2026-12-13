@@ -4,13 +4,13 @@
   name: rmc-job-name-pmc-field-operations-leader
   whitelistParent: CMCommandingOfficer
   ranks:
-    RMCRankWeYaFieldOperaionsLeader: []
+    RMCRankWeYaFieldOperationsLeader: []
   supervisors: cm-job-supervisors-we-ya
   accessGroups:
   - ColonistPMC
   startingGear: RMCGearSurvivorPMCCommander
   icon: RMCJobIconPMCCommander
-  greeting: rmc-job-greeting-solaris-pmc-commander
+  greeting: rmc-job-greeting-solaris-pmc
   playTimeTracker: RMCJobSurvivorCO
   spawnMenuRoleName: PMC Field Operations Leader (Solaris Special Survivor)
   special:
