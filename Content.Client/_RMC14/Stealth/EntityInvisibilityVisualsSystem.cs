@@ -19,6 +19,9 @@ public sealed partial class EntityInvisibilityVisualsSystem : EntitySystem
     {
         base.Initialize();
 
+        // Replay ticks need to refresh sprite opacity
+        UpdatesOutsidePrediction = true;
+
         SubscribeLocalEvent<EntityTurnInvisibleComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<EntityTurnInvisibleComponent, ComponentShutdown>(OnShutdown);
     }
