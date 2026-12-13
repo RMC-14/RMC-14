@@ -86,7 +86,7 @@
     outerClothing: CMCoatASO
     shoes: CMBootsBlack
     id: CMIDCardASO
-    ears: CMHeadsetSeniorCommand
+    ears: RMCHeadsetMarineCommand
     pocket1: RMCPouchGeneralLarge
     pocket2: RMCPouchGeneralLarge
   storage:
