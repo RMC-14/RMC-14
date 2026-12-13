@@ -39,6 +39,7 @@
     maxIntegrity: 250
   - type: VehicleSpeedModifierAttachment
     speedMultiplier: 1.2
+  - type: VehicleTrampleAttachment
   - type: HardpointVisual
     vehicleState: odrive_enhancer_0
     damagedVehicleState: odrive_enhancer_1

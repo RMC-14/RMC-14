@@ -4,8 +4,10 @@
   access: [ CMAccessERT ]
   name: rmc-job-name-contractor-covert-heavy
   playTimeTracker: RMCJobContractorCovertHeavy
+  ranks:
+    RMCRankAEGISSpecialistCovert: []
   startingGear: RMCGearContractorCovertHeavy
-  spawnMenuRoleName: VAI Covert Contractor Machinegunner
+  spawnMenuRoleName: AEGIS Covert Contractor Machinegunner
 
 - type: entity
   parent: RMCRandomHumanoidContractorHeavy
@@ -26,11 +28,11 @@
 
 - type: entity
   parent: RMCRandomHumanoidContractorCovertHeavy
-  id: RMCRandomHumanoidContractorCovertHeavyM60
-  suffix: Spawner, Player, Friendly, Covert, M60
+  id: RMCRandomHumanoidContractorCovertHeavyHAR
+  suffix: Spawner, Player, Friendly, Covert, M54CE2
   components:
   - type: RandomHumanoidSpawner
-    settings: RMCContractorCovertHeavyM60
+    settings: RMCContractorCovertHeavyHAR
 
 - type: randomHumanoidSettings
   parent: RMCContractorHeavy
@@ -46,40 +48,41 @@
 
 - type: randomHumanoidSettings
   parent: RMCContractorCovertHeavy
-  id: RMCContractorCovertHeavyM60
+  id: RMCContractorCovertHeavyHAR
   components:
   - type: GhostRole
     name: rmc-ghost-name-contractor-covert-heavy
-    job: RMCContractorCovertHeavyM60
+    job: RMCContractorCovertHeavyHAR
 
 - type: job
   parent: RMCContractorCovertHeavy
-  id: RMCContractorCovertHeavyM60
+  id: RMCContractorCovertHeavyHAR
   playTimeTracker: RMCJobContractorCovertHeavy
-  startingGear: RMCGearContractorCovertHeavyM60
-  spawnMenuRoleName: VAI Covert Contractor Machinegunner (M60)
+  startingGear: RMCGearContractorCovertHeavyHAR
+  spawnMenuRoleName: AEGIS Covert Contractor Machinegunner (M54CE2)
 
 - type: startingGear
-  parent: RMCGearContractorHeavy
+  parent: RMCGearContractorCovertHeavyHAR
   id: RMCGearContractorCovertHeavy
-  equipment:
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: RMCArmorHelmetPMCCommando
-    mask: RMCMaskCoifPMC
-    back: RMCSatchelPMCCommando
 
 - type: startingGear
-  parent: RMCGearContractorHeavyM60
-  id: RMCGearContractorCovertHeavyM60
+  parent: RMCGearContractorCovertBase
+  id: RMCGearContractorCovertHeavyHAR
   equipment:
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: RMCArmorHelmetPMCCommando
-    mask: RMCMaskCoifPMC
-    back: RMCSatchelPMCCommando
+    suitstorage: RMCWeaponRifleM54CE2Tactical
+    pocket2: RMCPouchExplosiveFilledPlasticExplosives
+    jumpsuit: RMCJumpsuitContractorHARAPCovert
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMMagazineRifleM54CE2
+    - CMMagazineRifleM54CE2
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    - RMCPacketGrenadeSmokeFilled
+    outerClothing:
+    - RMCRangefinder
 
 - type: playTimeTracker
   id: RMCJobContractorCovertHeavy

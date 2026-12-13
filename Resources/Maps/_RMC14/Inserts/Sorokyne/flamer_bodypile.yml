@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 264.0.2
+  engineVersion: 264.0.16
   forkId: ""
   forkVersion: ""
-  time: 06/02/2026 20:47:17
-  entityCount: 117
+  time: 12/04/2026 07:49:40
+  entityCount: 118
 maps: []
 grids:
 - 1
@@ -901,5 +901,12 @@ entities:
     components:
     - type: Transform
       pos: 1.5,5.5
+      parent: 1
+- proto: RMCWeatherSiren
+  entities:
+  - uid: 118
+    components:
+    - type: Transform
+      pos: 6.5,8.5
       parent: 1
 ...

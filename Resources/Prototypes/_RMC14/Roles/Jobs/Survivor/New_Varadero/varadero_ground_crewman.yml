@@ -2,7 +2,6 @@
   parent: CMSurvivorEngineer
   id: RMCSurvivorUNMCGroundCrewman
   name: rmc-job-name-survivor-ground-crew
-  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorEngineer
   greeting: rmc-job-greeting-varadero
   startingGear: RMCGearSurvivorUNMCGroundCrewman
@@ -19,9 +18,7 @@
   - !type:AddComponentSpecial
     components:
     - type: AssignSquad
-      whitelist:
-        tags:
-        - RMCSquadMarineVaradero
+      squad: SquadMarineVaradero
     - type: Skills
       preset: RMCSkillPresetSurvivorUNMCGroundCrew
     - type: RMCSurvivor
@@ -68,7 +65,7 @@
   equipment:
     ears: RMCHeadsetMarineNV
     gloves: CMHandsInsulated
-    id: CMIDCardStandardDogtag
+    id: RMCDogtagNV
     pocket1: RMCPouchSurvivalFill
     back: RMCSatchelNV
     shoes: CMBootsUrbanFilled

@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Access;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.OrbitalCannon;
@@ -12,17 +13,20 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Marines.GroundsideOperations;
 
-public abstract class SharedGroundsideOperationsConsoleSystem : EntitySystem
+public abstract partial class SharedGroundsideOperationsConsoleSystem : EntitySystem
 {
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly SharedDropshipSystem _dropship = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly OrbitalCannonSystem _orbitalCannon = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedRMCPowerSystem _power = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private SharedDropshipSystem _dropship = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private OrbitalCannonSystem _orbitalCannon = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCPowerSystem _power = default!;
+    [Dependency] private IGameTiming _timing = default!;
+
+    // RMC14
+    [Dependency] private RMCAccessSystem _rmcAccess = default!;
 
     public override void Initialize()
     {
@@ -98,20 +102,17 @@ public abstract class SharedGroundsideOperationsConsoleSystem : EntitySystem
 
     private void OnHighCommand(Entity<GroundsideOperationsConsoleComponent> ent, ref GroundsideOperationsHighCommandMsg args)
     {
-        if (_net.IsServer)
-            TryOpenHighCommand(ent, args.Actor);
+        TryOpenHighCommand(ent, args.Actor);
     }
 
     private void OnRedAlert(Entity<GroundsideOperationsConsoleComponent> ent, ref GroundsideOperationsRedAlertMsg args)
     {
-        if (_net.IsServer)
-            TrySetRedAlert(ent, args.Actor);
+        TrySetRedAlert(ent, args.Actor);
     }
 
     private void OnGeneralQuarters(Entity<GroundsideOperationsConsoleComponent> ent, ref GroundsideOperationsGeneralQuartersMsg args)
     {
-        if (_net.IsServer)
-            TryCallGeneralQuarters(ent, args.Actor);
+        TryCallGeneralQuarters(ent, args.Actor);
     }
 
     protected virtual void TryOpenHighCommand(Entity<GroundsideOperationsConsoleComponent> ent, EntityUid actor)
@@ -126,8 +127,15 @@ public abstract class SharedGroundsideOperationsConsoleSystem : EntitySystem
     {
     }
 
-    protected virtual void TryCallGeneralQuarters(Entity<GroundsideOperationsConsoleComponent> ent, EntityUid actor)
+    protected virtual bool TryCallGeneralQuarters(Entity<GroundsideOperationsConsoleComponent> ent, EntityUid actor)
     {
+        if (!_rmcAccess.HasAccessLevel(actor, ent.Comp.GeneralQuartersAccess))
+        {
+            _popup.PopupPredictedCursor(Loc.GetString("rmc-access-denied"), actor, PopupType.LargeCaution);
+            return false;
+        }
+
+        return true;
     }
 
     protected void RefreshLandingZones(Entity<GroundsideOperationsConsoleComponent> ent)

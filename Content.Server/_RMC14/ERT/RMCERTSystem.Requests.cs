@@ -321,9 +321,6 @@ public sealed partial class RMCERTSystem
             call,
             $"selection={(randomSelection ? "random" : "specific")}, dispatchDelay={call.Comp.LaunchDelay:0}s");
 
-        if (request.Source == RMCERTRequestSource.Admin)
-            AnnounceRequestCreated(request, call);
-
         DirtyState(request);
         Timer.Spawn(TimeSpan.FromSeconds(call.Comp.LaunchDelay), () => Dispatch(request.Id));
         return ResultSuccess(request);

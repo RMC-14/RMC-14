@@ -1,22 +1,23 @@
 using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Hands;
 using Content.Shared._RMC14.Inventory;
+using Content.Shared.Clothing;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.EntityPreset;
 
-public sealed class EntityPresetSystem : EntitySystem
+public sealed partial class EntityPresetSystem : EntitySystem
 {
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly RMCRandomizedPresetSystem _preset = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private RMCRandomizedPresetSystem _preset = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<EquipEntityPresetComponent, MapInitEvent>(OnMapInit,
-            after: [typeof(SharedCMInventorySystem), typeof(RMCHandsSystem), typeof(CMArmorSystem)]);
+            after: [typeof(SharedCMInventorySystem), typeof(RMCHandsSystem), typeof(CMArmorSystem), typeof(LoadoutSystem)]);
     }
 
     private void OnMapInit(Entity<EquipEntityPresetComponent> ent, ref MapInitEvent args)

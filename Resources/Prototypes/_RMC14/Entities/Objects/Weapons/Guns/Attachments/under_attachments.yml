@@ -158,6 +158,14 @@
     iconActive:
       sprite: _RMC14/Objects/Weapons/Guns/Attachments/under.rsi
       state: qyj72_bipod-on
+  - type: AttachableWeaponRangedMods
+    modifiers:
+    - conditions:
+        wieldedOnly: true
+        inactiveOnly: true
+      accuracyAddMult: -0.25
+      scatterFlat: 4
+      recoilFlat: 1
 
 - type: entity
   parent: RMCUnderAttachmentBase
@@ -393,11 +401,15 @@
     reagentWhitelist:
     - RMCNapalmUT
     - WeldingFuel
+  - type: RMCFlamerReagentOverride
+    intensity: 30
+    duration: 20
+    range: 6
+    reagent: RMCNapalmUT
   - type: RemoveComponents # no intense mode
     components:
     - type: UniqueAction
     - type: RMCFlamerIntenseMode
-    - type: RMCFlamerReagentOverride
 
 - type: entity
   parent: RMCAttachmentMiniFlamethrowerAdvanced

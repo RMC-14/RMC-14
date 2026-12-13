@@ -2,7 +2,6 @@
   parent: CMSurvivorScientist
   id: RMCSurvivorHybrisaXenobiologist
   name: rmc-job-name-survivor-xenobiologist
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorHybrisaXenobiologist
   spawnMenuRoleName: Xenobiologist (Hybrisa Survivor)
   special:

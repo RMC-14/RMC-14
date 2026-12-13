@@ -9,7 +9,7 @@
   - ColonistPMC
   startingGear: RMCGearSurvivorPMCEngineer
   icon: RMCJobIconPMCEngineer
-  greeting: rmc-job-greeting-solaris-pmc-engineer
+  greeting: rmc-job-greeting-solaris-pmc
   playTimeTracker: RMCJobSurvivorMilitary
   spawnMenuRoleName: PMC Engineer (Solaris Special Survivor)
   special:
@@ -69,7 +69,7 @@
     - CMSheetMetal20
     - CMSheetPlasteel20
     outerClothing:
-    - RMCMREWeYa
+    - RMCMREWeYaPMC
   inhand:
   - CMBeltUtilityFilled
 

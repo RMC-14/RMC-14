@@ -9,13 +9,13 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Item;
 
-public sealed class MultiHandedHolderSystem : EntitySystem
+public sealed partial class MultiHandedHolderSystem : EntitySystem
 {
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedVirtualItemSystem _virtualItem = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedVirtualItemSystem _virtualItem = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
     public override void Initialize()
     {
@@ -46,7 +46,7 @@ public sealed class MultiHandedHolderSystem : EntitySystem
 
     private void OnVirtualItemDeleted(Entity<MultiHandedHolderComponent> ent, ref VirtualItemDeletedEvent args)
     {
-        if (args.User != ent.Owner)
+        if (args.User != ent.Owner || _timing.ApplyingState)
             return;
 
         _hands.TryDrop(args.User, args.BlockingEntity);

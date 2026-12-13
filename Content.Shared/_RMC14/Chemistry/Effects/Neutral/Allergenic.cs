@@ -27,7 +27,7 @@ public sealed partial class Allergenic : RMCChemicalEffect
         {
             var random = IoCManager.Resolve<IRobustRandom>();
             var rmcEmote = System<SharedRMCEmoteSystem>(args);
-            var chat = System<SharedCMChatSystem>(args);
+            var chat = System<SharedRMCChatSystem>(args);
             switch (random.Next(3))
             {
                 case 0:

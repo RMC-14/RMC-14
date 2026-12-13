@@ -57,34 +57,34 @@ using Content.Shared._RMC14.Xenonids.Rest;
 
 namespace Content.Shared._RMC14.Weapons.Ranged;
 
-public sealed class CMGunSystem : EntitySystem
+public sealed partial class CMGunSystem : EntitySystem
 {
-    [Dependency] private readonly GunAkimboSystem _akimbo = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedBroadphaseSystem _broadphase = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly INetConfigurationManager _netConfig = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedProjectileSystem _projectile = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
-    [Dependency] private readonly RMCProjectileSystem _rmcProjectileSystem = default!;
-    [Dependency] private readonly VehicleWeaponsSystem _vehicleWeapons = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly ItemSlotsSystem _slots = default!;
-    [Dependency] private readonly StandingStateSystem _standing = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly UseDelaySystem _useDelay = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private GunAkimboSystem _akimbo = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedBroadphaseSystem _broadphase = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private INetConfigurationManager _netConfig = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedProjectileSystem _projectile = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
+    [Dependency] private RMCProjectileSystem _rmcProjectileSystem = default!;
+    [Dependency] private VehicleWeaponsSystem _vehicleWeapons = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private ItemSlotsSystem _slots = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private UseDelaySystem _useDelay = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
     private EntityQuery<PhysicsComponent> _physicsQuery;
     private EntityQuery<ProjectileComponent> _projectileQuery;
@@ -160,6 +160,7 @@ public sealed class CMGunSystem : EntitySystem
         SubscribeLocalEvent<GunDualWieldingComponent, GotEquippedHandEvent>(OnDualWieldingEquippedHand);
         SubscribeLocalEvent<GunDualWieldingComponent, GotUnequippedHandEvent>(OnDualWieldingUnequippedHand);
         SubscribeLocalEvent<GunDualWieldingComponent, GunRefreshModifiersEvent>(OnDualWieldingRefreshModifiers);
+        SubscribeLocalEvent<GunDualWieldingComponent, AttemptShootEvent>(OnDualWieldingAttemptShoot);
 
         SubscribeLocalEvent<UnremoveableComponent, RMCItemDropAttemptEvent>(OnUnremoveableDropAttempt);
 
@@ -345,9 +346,7 @@ public sealed class CMGunSystem : EntitySystem
 
             var accuracyMultiplier = weapon.Comp.ModifiedAccuracyMultiplier;
             if (TryComp(weapon.Owner, out GunDualWieldingComponent? dualWielding) &&
-                dualWielding.WeaponGroup != GunDualWieldingGroup.None &&
-                TryGetGunUser(weapon.Owner, out var user) &&
-                TryGetOtherDualWieldedGun(user, (weapon.Owner, dualWielding), out _))
+                IsDualWieldPenalized((weapon.Owner, dualWielding)))
             {
                 var shotSeed = TryComp(weapon.Owner, out GunComponent? gun) ? gun.NextFire.Ticks : 0;
                 var akimboRandom = new Xoshiro128P((long) t << 32 | (uint) netId, shotSeed);
@@ -767,10 +766,14 @@ public sealed class CMGunSystem : EntitySystem
 
     private void OnDualWieldingRefreshModifiers(Entity<GunDualWieldingComponent> gun, ref GunRefreshModifiersEvent args)
     {
-        if (gun.Comp.WeaponGroup == GunDualWieldingGroup.None || !TryGetGunUser(gun, out var user))
-            return;
+        var penalized = IsDualWieldPenalized(gun);
+        if (gun.Comp.PenaltyApplied != penalized)
+        {
+            gun.Comp.PenaltyApplied = penalized;
+            Dirty(gun);
+        }
 
-        if (!TryGetOtherDualWieldedGun(user, gun, out _))
+        if (!penalized)
             return;
 
         args.CameraRecoilScalar += gun.Comp.RecoilModifier;
@@ -791,6 +794,20 @@ public sealed class CMGunSystem : EntitySystem
         {
             args.Skip = true;
         }
+    }
+
+    private void OnDualWieldingAttemptShoot(Entity<GunDualWieldingComponent> gun, ref AttemptShootEvent args)
+    {
+        if (gun.Comp.PenaltyApplied != IsDualWieldPenalized(gun))
+            _gun.RefreshModifiers(gun.Owner);
+    }
+
+    private bool IsDualWieldPenalized(Entity<GunDualWieldingComponent> gun)
+    {
+        return gun.Comp.WeaponGroup != GunDualWieldingGroup.None &&
+               TryGetGunUser(gun, out var user) &&
+               TryGetOtherDualWieldedGun(user, gun, out var otherGun) &&
+               _akimbo.IsDualWieldPenalized(user, gun, otherGun);
     }
 
     private bool TryGetOtherDualWieldedGun(EntityUid user, Entity<GunDualWieldingComponent> gun, out Entity<GunDualWieldingComponent> otherGun)
