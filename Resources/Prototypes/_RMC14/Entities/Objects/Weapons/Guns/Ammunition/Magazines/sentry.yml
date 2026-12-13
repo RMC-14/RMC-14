@@ -70,6 +70,9 @@
     capacity: 200
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/sppsr32.rsi
+  - type: Tag
+    tags:
+    - RMCMagazineSentrySPP
 
 - type: entity
   parent: BaseMagazineRifle
@@ -184,6 +187,9 @@
 
 - type: Tag
   id: RMCMagazineSentryShotgun
+
+- type: Tag
+  id: RMCMagazineSentrySPP
 
 - type: Tag
   id: RMCMagazineSentryFire
