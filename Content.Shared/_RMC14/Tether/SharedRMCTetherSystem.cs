@@ -4,7 +4,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Tether;
 
-public abstract partial class SharedRMCTetherSystem : EntitySystem
+public sealed partial class SharedRMCTetherSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
     [Dependency] private IGameTiming _timing = default!;
