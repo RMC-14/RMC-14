@@ -27,8 +27,7 @@ public sealed partial class XenoBurrowSystem : SharedXenoBurrowSystem
             else
                 sprite.Color = burrowed.Active ? Color.White.WithAlpha(0.4f) : Color.White;
 
-            if (burrowed.Active && (localEntity != null &&
-                (_hive.FromSameHive(xeno, localEntity.Value) || HasComp<GhostComponent>(localEntity.Value))))
+            if (burrowed.Active && localEntity != null && _hive.FromSameHive(xeno, localEntity.Value))
                 nightVision.Transparency = burrowed.NightVisionTransparencyInvisible;
             else
                 nightVision.Transparency = burrowed.NightVisionTransparencyBase;
