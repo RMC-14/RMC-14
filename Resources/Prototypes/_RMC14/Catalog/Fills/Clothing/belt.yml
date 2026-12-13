@@ -199,6 +199,18 @@
 
 - type: entity
   parent: RMCBeltGrenadeLarge
+  id: RMCBeltGrenadeLargeCMB
+  suffix: Filled, CMB # TODO RMC14: SEBB, teargas nades
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCBatonSlugHIRR
+      amount: 9
+    - id: CMGrenadeSmoke
+      amount: 2
+
+- type: entity
+  parent: RMCBeltGrenadeLarge
   id: RMCBeltGrenadeHEFA
   name: M276 HEFA rig Mk. XVII
   description: The M276 HEFA rig Mk. XVII is an upgraded version of the M276 grenade rig, with more storage capacity.
@@ -267,6 +279,56 @@
   - type: StorageFill
     contents:
     - id: CMShellShotgunBuckshot
+      amount: 5
+
+- type: entity
+  parent: CMBeltMarine
+  id: RMCBeltMarineFilledSlug
+  suffix: Filled, Slugs
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMShellShotgunSlugs
+      amount: 5
+
+- type: entity
+  parent: CMBeltMarine
+  id: RMCBeltMarineFilledIncendiarySlug
+  suffix: Filled, Incendiary Slugs
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMShellShotgunIncendiary
+      amount: 5
+
+- type: entity
+  parent: CMBeltMarine
+  id: RMCBeltMarineFilledFP9000
+  suffix: Filled, FP9000
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGFP9000
+      amount: 5
+
+- type: entity
+  parent: CMBeltMarine
+  id: RMCBeltMarineFilledType64
+  suffix: Filled, Type 64
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGType64
+      amount: 5
+
+- type: entity
+  parent: CMBeltMarine
+  id: RMCBeltMarineFilledM20
+  suffix: Filled, M20
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM20
       amount: 5
 
 - type: entity
@@ -586,6 +648,36 @@
 
 - type: entity
   parent: RMCM276ShotgunShellLoadingRig
+  id: RMCM276ShotgunShellLoadingRigFillCMB
+  suffix: Filled, CMB
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMShellShotgunBuckshot
+      amount: 4
+    - id: CMShellShotgunSlugs
+      amount: 7
+    - id: CMShellShotgunBeanbag
+      amount: 3
+
+- type: entity
+  parent: RMCM276ShotgunShellLoadingRig
+  id: RMCM276ShotgunShellLoadingRigFillHeavy
+  suffix: Filled, Heavy
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCShellShotgunHeavyBuckshot
+      amount: 2
+    - id: RMCShellShotgunHeavySlugs
+      amount: 3
+    - id: RMCShellShotgunHeavyFlechette
+      amount: 3
+    - id: RMCShellShotgunIncendiaryHeavyBuckshot
+      amount: 3
+
+- type: entity
+  parent: RMCM276ShotgunShellLoadingRig
   id: RMCM276ShotgunShellLoadingRigFillNV
   suffix: Filled, NV
   components:
@@ -668,6 +760,17 @@
     - id: RMCSpeedLoaderMatebaHighImpact
       amount: 3
     - id: RMCWeaponRevolverMatebaGold
+
+- type: entity
+  parent: RMCMatebaBeltLuxurious
+  id: RMCMatebaBeltLuxuriousFilledSanta
+  suffix: Filled, Festeba, Santa
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCSpeedLoaderMatebaHE
+      amount: 5
+    - id: RMCWeaponRevolverMatebaFesteba
 
 - type: entity
   parent: RMCMatebaBeltLuxurious
@@ -870,14 +973,47 @@
 
 - type: entity
   parent: RMCBeltHolsterPistol
-  id: RMCM1911BeltFilledNVCommander
-  suffix: Filled, NV Commander
+  id: RMCM1911SOCOMBeltFilledContractor
+  suffix: Filled, M1911 SOCOM, Contractor
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazinePistolM1911
+      amount: 6
+    - id: CMWeaponPistolM48A4
+
+- type: entity
+  parent: RMCBeltHolsterPistol
+  id: RMCM1911BeltFilled
+  suffix: Filled, M1911
   components:
   - type: StorageFill
     contents:
     - id: CMMagazinePistolM1911
       amount: 6
     - id: CMWeaponPistolM1911
+
+- type: entity
+  parent: RMCBeltHolsterPistol
+  id: RMCKT42BeltFilled
+  suffix: Filled, KT42
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazinePistolKT42
+      amount: 6
+    - id: RMCWeaponPistolKT42
+
+- type: entity
+  parent: RMCBeltHolsterPistol
+  id: RMCMK45BeltFilled
+  suffix: Filled, MK45
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazinePistolMK45
+      amount: 6
+    - id: RMCWeaponPistolMK45
 
 - type: entity
   parent: RMCBeltHolsterPistol
@@ -987,12 +1123,12 @@
 
 - type: entity
   parent: RMCBeltSPPBrown
-  id: RMCType71BeltFilled
-  suffix: Filled, Type 71
+  id: RMCKP71BeltFilled
+  suffix: Filled, KP-71
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleType71
+    - id: RMCMagazineRifleKP71
       amount: 5
 
 - type: entity

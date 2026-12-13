@@ -2,7 +2,6 @@
   parent: CMSurvivor
   id: CMSurvivorMiner
   name: cm-job-name-survivor-miner
-  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivor
   startingGear: RMCGearSurvivorMiner
   special:
@@ -71,3 +70,5 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivorMiner
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetMiner

@@ -3,11 +3,14 @@ using Content.Shared._RMC14.Attachable.Components;
 using Content.Shared._RMC14.Attachable.Events;
 using Content.Shared._RMC14.Stun;
 using Content.Shared.Weapons.Ranged.Events;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Attachable.Systems;
 
-public sealed class ProjectileStunAdjustSystem : EntitySystem
+public sealed partial class ProjectileStunAdjustSystem : EntitySystem
 {
+    [Dependency] private IGameTiming _timing = default!;
+
     private const string ModifierExamineColour = "yellow";
 
     public override void Initialize()
@@ -47,6 +50,9 @@ public sealed class ProjectileStunAdjustSystem : EntitySystem
 
     private void OnAttachableAltered(Entity<GrantProjectileStunAdjustComponent> ent, ref AttachableAlteredEvent args)
     {
+        if (_timing.ApplyingState)
+            return;
+
         switch (args.Alteration)
         {
             case AttachableAlteredType.Attached:

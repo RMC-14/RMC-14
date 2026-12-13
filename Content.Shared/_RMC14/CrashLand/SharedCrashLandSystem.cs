@@ -7,6 +7,7 @@ using Content.Shared._RMC14.ParaDrop;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared._RMC14.Xenonids.Neurotoxin;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Damage;
@@ -39,20 +40,20 @@ namespace Content.Shared._RMC14.CrashLand;
 
 public abstract partial class SharedCrashLandSystem : EntitySystem
 {
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] protected readonly ActionBlockerSystem Blocker = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] protected readonly DamageableSystem Damageable = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] protected ActionBlockerSystem Blocker = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] protected DamageableSystem Damageable = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TurfSystem _turf = default!;
 
     protected static readonly ProtoId<DamageTypePrototype> CrashLandDamageType = "Blunt";
     protected const int CrashLandDamageAmount = 10000;
@@ -62,7 +63,7 @@ public abstract partial class SharedCrashLandSystem : EntitySystem
     private EntityQuery<CrashLandableComponent> _crashLandableQuery;
 
     private readonly EntProtoId<CrashLandingBlockedComponent> _crashLandingBlocker = "RMCCrashLandingBlocker";
-    private readonly float _crashLandingBlockerRadius = 10;
+    private readonly float _crashLandingBlockerRadius = 15;
     private readonly HashSet<Entity<CrashLandingBlockedComponent>> _crashLandingBlockers = new();
 
     public override void Initialize()
@@ -80,7 +81,8 @@ public abstract partial class SharedCrashLandSystem : EntitySystem
         SubscribeLocalEvent<CrashLandingComponent, UpdateCanMoveEvent>(OnUpdateCanMove);
         SubscribeLocalEvent<CrashLandingComponent, VehicleCanRunEvent>(OnVehicleCanRun);
         SubscribeLocalEvent<CrashLandingComponent, RMCIgniteAttemptEvent>(OnIgniteAttempt);
-        SubscribeLocalEvent<CrashLandingComponent, CheckMeleeAttackerEvent>(OnReceivingMeleeAttackAttempt);
+        SubscribeLocalEvent<CrashLandingComponent, CheckMeleeAttackerEvent>(OnCheckMeleeAttacker);
+        SubscribeLocalEvent<CrashLandingComponent, CheckGunAttackerEvent>(OnCheckGunAttacker);
         SubscribeLocalEvent<CrashLandingComponent, GettingAttackedAttemptEvent>(OnGettingAttacked);
         SubscribeLocalEvent<CrashLandingComponent, AttemptMobCollideEvent>(OnAttemptMobCollide);
         SubscribeLocalEvent<CrashLandingComponent, AttemptMobTargetCollideEvent>(OnAttemptMobTargetCollide);
@@ -209,7 +211,12 @@ public abstract partial class SharedCrashLandSystem : EntitySystem
         args.Cancelled = true;
     }
 
-    private void OnReceivingMeleeAttackAttempt(Entity<CrashLandingComponent> ent, ref CheckMeleeAttackerEvent args)
+    private void OnCheckMeleeAttacker(Entity<CrashLandingComponent> ent, ref CheckMeleeAttackerEvent args)
+    {
+        args.Skip = true;
+    }
+
+    private void OnCheckGunAttacker(Entity<CrashLandingComponent> ent, ref CheckGunAttackerEvent args)
     {
         args.Skip = true;
     }
@@ -285,7 +292,7 @@ public abstract partial class SharedCrashLandSystem : EntitySystem
         var physQuery = GetEntityQuery<PhysicsComponent>();
         var valid = true;
 
-        var anchored = _mapSystem.GetAnchoredEntitiesEnumerator(grid, grid.Comp, tile);
+        var anchored = _mapSystem.GetAnchoredEntities(grid, grid.Comp, tile);
         while (anchored.MoveNext(out var ent))
         {
             if (!physQuery.TryGetComponent(ent, out var body))

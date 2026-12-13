@@ -94,11 +94,11 @@
   - type: XenoSprayAcid
     barricadeDamage:
       types:
-        Heat: 5
+        Heat: 4
     range: 7
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
       state: praetorian
   - type: SlowOnPull
     slowdowns:
@@ -129,9 +129,6 @@
     guides:
     - RMCGuideRolePraetorian
   - type: XenoSprayAcid
-    barricadeDamage:
-      types:
-        Heat: 5
     acid: XenoAcidSprayAcidStacks
     plasmaCost: 80
   - type: XenoLeap
@@ -260,6 +257,7 @@
     destrainTo: CMXenoPraetorian
   - type: CMArmor
     xenoArmor: 20
+  - type: MovementSpeedModifier # This is not actually faster in 13 at base if you test it
   - type: XenoClaws
     clawType: Sharp
   - type: XenoFinesse

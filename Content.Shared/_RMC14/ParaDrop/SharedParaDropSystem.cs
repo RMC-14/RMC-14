@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared._RMC14.Xenonids.Neurotoxin;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Coordinates;
@@ -34,18 +35,18 @@ namespace Content.Shared._RMC14.ParaDrop;
 
 public abstract partial class SharedParaDropSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] protected readonly ActionBlockerSystem Blocker = default!;
-    [Dependency] private readonly SharedCrashLandSystem _crashLand = default!;
-    [Dependency] private readonly SharedDropshipSystem _dropship = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] protected ActionBlockerSystem Blocker = default!;
+    [Dependency] private SharedCrashLandSystem _crashLand = default!;
+    [Dependency] private SharedDropshipSystem _dropship = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private const int CrashScatter = 7;
 
@@ -61,7 +62,8 @@ public abstract partial class SharedParaDropSystem : EntitySystem
         SubscribeLocalEvent<ParaDroppingComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ParaDroppingComponent, ComponentShutdown>(OnComponentShutdown);
         SubscribeLocalEvent<ParaDroppingComponent, RMCIgniteAttemptEvent>(OnIgniteAttempt);
-        SubscribeLocalEvent<ParaDroppingComponent, CheckMeleeAttackerEvent>(OnParaDroppingReceivingMeleeAttackAttempt);
+        SubscribeLocalEvent<ParaDroppingComponent, CheckMeleeAttackerEvent>(OnParaDroppingCheckMeleeAttacker);
+        SubscribeLocalEvent<ParaDroppingComponent, CheckGunAttackerEvent>(OnParaDroppingCheckGunAttacker);
         SubscribeLocalEvent<ParaDroppingComponent, GettingAttackedAttemptEvent>(OnGettingAttacked);
         SubscribeLocalEvent<ParaDroppingComponent, AttemptMobCollideEvent>(OnAttemptMobCollide);
         SubscribeLocalEvent<ParaDroppingComponent, AttemptMobTargetCollideEvent>(OnAttemptMobTargetCollide);
@@ -187,7 +189,12 @@ public abstract partial class SharedParaDropSystem : EntitySystem
         args.Cancelled = true;
     }
 
-    private void OnParaDroppingReceivingMeleeAttackAttempt(Entity<ParaDroppingComponent> ent, ref CheckMeleeAttackerEvent args)
+    private void OnParaDroppingCheckMeleeAttacker(Entity<ParaDroppingComponent> ent, ref CheckMeleeAttackerEvent args)
+    {
+        args.Skip = true;
+    }
+
+    private void OnParaDroppingCheckGunAttacker(Entity<ParaDroppingComponent> ent, ref CheckGunAttackerEvent args)
     {
         args.Skip = true;
     }
@@ -338,7 +345,7 @@ public abstract partial class SharedParaDropSystem : EntitySystem
 
         var position = _mapSystem.LocalToTile(grid, gridComp, targetLocation);
         var dropArea = new Box2(position.X - dropScatter, position.Y - dropScatter, position.X + dropScatter, position.Y + dropScatter);
-        var enumerable = _mapSystem.GetTilesEnumerator(grid, gridComp, dropArea);
+        var enumerable = _mapSystem.GetTilesIntersecting(grid, gridComp, dropArea);
 
         var viableTiles = new List<TileRef>();
         while (enumerable.MoveNext(out var tileRef))

@@ -10,6 +10,7 @@
   startingGear: RMCGearICBLiaison
   icon: "RMCJobIconICBLiaison"
   joinNotifyCrew: false
+  access: [ CMAccessERT ]
   accessGroups:
   - RMCWeYaExecColony
   special:
@@ -37,10 +38,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: icc
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
   hidden: true
 
@@ -68,8 +69,8 @@
     raffle:
       settings: short
     requirements:
-    - !type:RoleTimeRequirement
-      role: CMJobLiaison
+    - !type:TotalJobsTimeRequirement
+      group: RMCJobsCorporate
       time: 18000 # 5 Hours
   - type: GhostRoleApplySpecial
 

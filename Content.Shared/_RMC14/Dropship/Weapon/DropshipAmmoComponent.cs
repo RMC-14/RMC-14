@@ -17,7 +17,7 @@ public sealed partial class DropshipAmmoComponent : Component
     public int TargetSpread = 3;
 
     [DataField, AutoNetworkedField]
-    public int BulletSpread = 3;
+    public int? BulletSpread;
 
     [DataField(required: true), AutoNetworkedField]
     public int Rounds = 400;

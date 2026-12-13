@@ -4,17 +4,16 @@ using Content.Client.Atmos.Rotting;
 using Content.Client.Message;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Marines.Skills;
-using Content.Shared._RMC14.Medical.Defibrillator;
 using Content.Shared._RMC14.Medical.HUD;
 using Content.Shared._RMC14.Medical.HUD.Components;
 using Content.Shared._RMC14.Medical.HUD.Systems;
 using Content.Shared._RMC14.Medical.Scanner;
 using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Medical.Wounds;
-using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Temperature;
 using Robust.Client.Graphics;
@@ -25,11 +24,11 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._RMC14.Medical.Scanner;
 
-public sealed class HealthScannerUiData
+public sealed partial class HealthScannerUiData
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _protoManager = default!;
+    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
 
     private HealthScannerWindow? _holocardWindow;
     private NetEntity _lastTarget;
@@ -99,9 +98,7 @@ public sealed class HealthScannerUiData
             window.HealthBar.MinValue = 0;
             window.HealthBar.MaxValue = 100;
 
-            if (_mob.IsDead(target) && (_entities.HasComponent<VictimBurstComponent>(target) ||
-                _rot.IsRotten(target) || _unrevivable.IsUnrevivable(target) ||
-                _entities.HasComponent<RMCDefibrillatorBlockedComponent>(target)))
+            if (_unrevivable.IsPermaDead(target))
             {
                 isPermaDead = true;
                 window.HealthBar.Value = 100;
@@ -159,7 +156,7 @@ public sealed class HealthScannerUiData
                 panel.BackgroundColor = Color.Transparent;
         }
 
-        window.ChemicalsContainer.DisposeAllChildren();
+        window.ChemicalsContainer.RemoveAllChildren();
 
         var anyChemicals = false;
         var anyUnknown = false;
@@ -185,7 +182,7 @@ public sealed class HealthScannerUiData
                     locId = "rmc-health-analyzer-reagent-listing.overdose";
 
                 var label = new RichTextLabel();
-                label.SetMarkupPermissive(Loc.GetString(locId, 
+                label.SetMarkupPermissive(Loc.GetString(locId,
                     ("amount", reagent.Quantity.Float().ToString("F1")),
                     ("reagentColor", prototype.SubstanceColor),
                     ("reagentName", prototype.LocalizedName)));
@@ -218,9 +215,16 @@ public sealed class HealthScannerUiData
         var temperatureMsg = new FormattedMessage();
         if (uiState.Temperature is { } temperatureKelvin)
         {
-            var celsius = TemperatureHelpers.KelvinToCelsius(temperatureKelvin);
-            var fahrenheit = TemperatureHelpers.KelvinToFahrenheit(temperatureKelvin);
-            temperatureMsg.AddText($"{celsius:F1}ºC ({fahrenheit:F1}ºF)");
+            if (uiState.UnpredictedTemperature)
+            {
+                temperatureMsg.AddText("Measuring...");
+            }
+            else
+            {
+                var celsius = TemperatureHelpers.KelvinToCelsius(temperatureKelvin);
+                var fahrenheit = TemperatureHelpers.KelvinToFahrenheit(temperatureKelvin);
+                temperatureMsg.AddText($"{celsius:F1}ºC ({fahrenheit:F1}ºF)");
+            }
         }
         else
         {
@@ -233,7 +237,7 @@ public sealed class HealthScannerUiData
         pulseMsg.AddText(uiState.Pulse);
         window.PulseLabel.SetMessage(pulseMsg);
 
-        window.AdviceContainer.DisposeAllChildren();
+        window.AdviceContainer.RemoveAllChildren();
         // Medication Advice
         if (!isPermaDead)
         {
@@ -291,7 +295,7 @@ public sealed class HealthScannerUiData
             return;
 
         // Defibrillation related
-        if (uiState.State == Shared.Mobs.MobState.Dead)
+        if (uiState.State == MobState.Dead)
         {
             if (_mobThresholds.TryGetDeadThreshold(target, out var deadThreshold))
             {
@@ -364,7 +368,7 @@ public sealed class HealthScannerUiData
         var airloss = uiState.Damage.GetDamagePerGroup(_protoManager).GetValueOrDefault(AirlossGroup);
         var genetic = uiState.Damage.GetDamagePerGroup(_protoManager).GetValueOrDefault(GeneticGroup);
 
-        if (airloss > 0 && uiState.State != Shared.Mobs.MobState.Dead)
+        if (airloss > 0 && uiState.State != MobState.Dead)
         {
             if (airloss > 10 && _mob.IsCritical(target))
                 AddAdvice(Loc.GetString("rmc-health-analyzer-advice-cpr-crit"), window);
@@ -376,7 +380,7 @@ public sealed class HealthScannerUiData
         if (brute > 30 &&
             uiState.Chemicals != null &&
             !uiState.Chemicals.ContainsReagent("CMBicaridine", null) &&
-            uiState.State != Shared.Mobs.MobState.Dead)
+            uiState.State != MobState.Dead)
         {
             AddAdvice(Loc.GetString("rmc-health-analyzer-advice-bicaridine"), window);
         }
@@ -384,7 +388,7 @@ public sealed class HealthScannerUiData
         if (burn > 30 &&
             uiState.Chemicals != null &&
             !uiState.Chemicals.ContainsReagent("CMKelotane", null) &&
-            uiState.State != Shared.Mobs.MobState.Dead)
+            uiState.State != MobState.Dead)
         {
             AddAdvice(Loc.GetString("rmc-health-analyzer-advice-kelotane"), window);
         }
@@ -393,7 +397,7 @@ public sealed class HealthScannerUiData
             uiState.Chemicals != null &&
             !uiState.Chemicals.ContainsReagent("CMDylovene", null) &&
             !uiState.Chemicals.ContainsReagent("Inaprovaline", null) &&
-            uiState.State != Shared.Mobs.MobState.Dead)
+            uiState.State != MobState.Dead)
         {
             AddAdvice(Loc.GetString("rmc-health-analyzer-advice-dylovene"), window);
         }

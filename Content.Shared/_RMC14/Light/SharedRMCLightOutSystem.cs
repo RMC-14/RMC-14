@@ -1,6 +1,6 @@
 using Content.Shared._RMC14.Attachable.Components;
 using Content.Shared._RMC14.Attachable.Systems;
-using Content.Shared._RMC14.Light;
+using Content.Shared._RMC14.Xenonids.Devour;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared.Actions;
 using Content.Shared.Hands.EntitySystems;
@@ -12,26 +12,32 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Standing;
 using Robust.Shared.Containers;
 
-namespace Content.Server._RMC14.Light;
+namespace Content.Shared._RMC14.Light;
 
-public abstract class SharedRMCLightOutSystem : EntitySystem
+public abstract partial class SharedRMCLightOutSystem : EntitySystem
 {
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedHandheldLightSystem _handheldLight = default!;
-    [Dependency] private readonly MobStateSystem _mob = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly AttachableToggleableSystem _attachableToggleable = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedHandheldLightSystem _handheldLight = default!;
+    [Dependency] private MobStateSystem _mob = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private AttachableToggleableSystem _attachableToggleable = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<RMCLightsOutOnDeathComponent, XenoParasiteInfectEvent>(OnInfect);
+        SubscribeLocalEvent<RMCLightsOutOnDeathComponent, XenoDevouredEvent>(OnDevoured);
         SubscribeLocalEvent<RMCLightsOutOnDeathComponent, MobStateChangedEvent>(OnDeath);
         SubscribeLocalEvent<RMCLightsOutOnDeathComponent, DropHandItemsEvent>(OnDropItems, before: [typeof(SharedHandsSystem)]);
     }
 
     private void OnInfect(Entity<RMCLightsOutOnDeathComponent> ent, ref XenoParasiteInfectEvent args)
+    {
+        TurnOffLights(ent);
+    }
+
+    private void OnDevoured(Entity<RMCLightsOutOnDeathComponent> ent, ref XenoDevouredEvent args)
     {
         TurnOffLights(ent);
     }
@@ -73,6 +79,8 @@ public abstract class SharedRMCLightOutSystem : EntitySystem
                 _handheldLight.TurnOff((invEnt, handLight));
                 Dirty(invEnt, handLight);
             }
+
+            ExtinguishFlare(invEnt);
 
             if (TryComp<AttachableHolderComponent>(invEnt, out var holder))
             {
