@@ -31,9 +31,9 @@ public sealed partial class RequisitionsBui : BoundUserInterface, IRefreshableBu
         "rmc-requisitions-black-market-mendoza-random-7",
     ];
 
-    [Dependency] private readonly IEntityManager _entities = default!;
-    [Dependency] private readonly ILocalizationManager _localization = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private ILocalizationManager _localization = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private readonly SpriteSystem _sprite;
     private readonly Dictionary<CartKey, RequisitionsProductCard> _productCards = new();
@@ -245,7 +245,7 @@ public sealed partial class RequisitionsBui : BoundUserInterface, IRefreshableBu
         if (_categoryView == view)
             return;
         _categoryView = view;
-        _window.CategoriesContainer.DisposeAllChildren();
+        _window.CategoriesContainer.RemoveAllChildren();
 
         var buttons = new List<Button>();
         if (_blackMarketMode)
@@ -353,7 +353,7 @@ public sealed partial class RequisitionsBui : BoundUserInterface, IRefreshableBu
         {
             if (!CanUseBlackMarket() || SelectedCategory == null && string.IsNullOrWhiteSpace(search))
             {
-                _window.ProductsContainer.DisposeAllChildren();
+                _window.ProductsContainer.RemoveAllChildren();
                 _blackMarketCategoryHeader = null;
                 _productCards.Clear();
                 _renderedCatalog = null;
@@ -388,7 +388,7 @@ public sealed partial class RequisitionsBui : BoundUserInterface, IRefreshableBu
                 cursor = card.Quantity.LineEditControl.CursorPosition;
             }
         }
-        _window.ProductsContainer.DisposeAllChildren();
+        _window.ProductsContainer.RemoveAllChildren();
         _blackMarketCategoryHeader = null;
         _productCards.Clear();
         _productCardsBlackMarket = _blackMarketMode;

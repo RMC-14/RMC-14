@@ -21,23 +21,23 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Medical.Scanner;
 
-public sealed class HealthScannerSystem : EntitySystem
+public sealed partial class HealthScannerSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedEntityStorageSystem _entityStorage = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedRMCBloodstreamSystem _rmcBloodstream = default!;
-    [Dependency] private readonly RMCHandsSystem _rmcHands = default!;
-    [Dependency] private readonly RMCPulseSystem _rmcPulse = default!;
-    [Dependency] private readonly SharedRMCTemperatureSystem _rmcTemperature = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly UseDelaySystem _useDelay = default!;
-    [Dependency] private readonly SharedInteractionSystem _interact = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
+    [Dependency] private RMCHandsSystem _rmcHands = default!;
+    [Dependency] private RMCPulseSystem _rmcPulse = default!;
+    [Dependency] private SharedRMCTemperatureSystem _rmcTemperature = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private UseDelaySystem _useDelay = default!;
+    [Dependency] private SharedInteractionSystem _interact = default!;
 
     public override void Initialize()
     {
@@ -118,9 +118,7 @@ public sealed class HealthScannerSystem : EntitySystem
 
         _audio.PlayPredicted(scanner.Comp.Sound, scanner, args.User);
         _ui.OpenUi(scanner.Owner, HealthScannerUIKey.Key, args.User);
-
-        if (_timing.IsFirstTimePredicted)
-            UpdateUI(scanner);
+        UpdateUI(scanner);
     }
 
     /// <param name="scanner">The Health Scanner</param>
@@ -189,8 +187,14 @@ public sealed class HealthScannerSystem : EntitySystem
         if (!_rmcHands.TryGetHolder(scanner, out var user) || !_interact.InRangeAndAccessible(user, scanner.Comp.Target.Value))
             return;
 
-        FixedPoint2 blood = 0;
-        FixedPoint2 maxBlood = 0;
+        var state = GetScanState(target, scanner.Comp.DetailLevel);
+        _ui.SetUiState(scanner.Owner, HealthScannerUIKey.Key, new HealthScannerBuiState(state));
+    }
+
+    public HealthScanState GetScanState(EntityUid target, HealthScanDetailLevel detailLevel)
+    {
+        var blood = FixedPoint2.Zero;
+        var maxBlood = FixedPoint2.Zero;
         if (_rmcBloodstream.TryGetBloodSolution(target, out var bloodstream))
         {
             blood = bloodstream.Volume;
@@ -207,9 +211,21 @@ public sealed class HealthScannerSystem : EntitySystem
         var woundTypes = wound != null ? wound.WoundGroups : new();
         var mobState = TryComp<MobStateComponent>(target, out var mob) ? mob.CurrentState : MobState.Alive;
 
-        var state = new HealthScanState(GetNetEntity(target), mobState, damage, wounds, woundTypes, blood, maxBlood, temperature, pulse, chemicals, bleeding, scanner.Comp.DetailLevel);
-
-        _ui.SetUiState(scanner.Owner, HealthScannerUIKey.Key, new HealthScannerBuiState(state));
+        return new HealthScanState(
+            GetNetEntity(target),
+            mobState,
+            damage,
+            wounds,
+            woundTypes,
+            blood,
+            maxBlood,
+            temperature,
+            pulse,
+            chemicals,
+            bleeding,
+            detailLevel,
+            _net.IsClient // TODO RMC14 predict temperature
+        );
     }
 
     public override void Update(float frameTime)

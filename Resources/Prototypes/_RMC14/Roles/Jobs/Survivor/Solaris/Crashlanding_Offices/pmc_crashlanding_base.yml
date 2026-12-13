@@ -2,7 +2,7 @@
   parent: CMSurvivor
   id: RMCSurvivorPMCBase
   name: rmc-job-name-pmc-standard
-  description: rmc-job-description-survivor
+  description: rmc-job-description-solaris-pmc
   ranks:
     RMCRankOperator: []
   supervisors: cm-job-supervisors-we-ya

@@ -1,4 +1,8 @@
-﻿- type: entity
+﻿# Keep in sync with:
+# - Resources/Prototypes/_RMC14/Factions/rmc_factions.yml
+# - Content.Shared/_RMC14/Sentry/SharedSentryTargettingSystem.cs
+
+- type: entity
   id: FactionMarine
   categories: [ HideSpawnMenu ]
   components:
@@ -80,3 +84,25 @@
     - SPPEngi
     - SPPMed
     - SPPCCT
+
+- type: entity
+  id: FactionRoyalMarines
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: IFFFaction
+  - type: FactionFrequencies
+    channels:
+    - RoyalMarine
+
+- type: entity
+  id: FactionHalcyon
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: IFFFaction
+
+- type: entity
+  parent: FactionSurvivor
+  id: FactionHEFA
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: IFFFaction

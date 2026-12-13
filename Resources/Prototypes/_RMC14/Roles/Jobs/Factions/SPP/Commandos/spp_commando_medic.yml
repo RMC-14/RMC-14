@@ -95,7 +95,7 @@
     outerClothing: RMCArmorSPPCommando
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponRifleType73Filled
+    suitstorage: RMCWeaponRifleKP71MFilled
     mask: RMCMaskBalaclavaSPPCommando
     eyes: RMCGlassesSPPCommandoNightVision
     id: RMCIDSPP
@@ -117,10 +117,10 @@
     - RMCHandcuffs
     - RMCHandcuffs
     pocket1:
-    - RMCMagazineRifleType71AP
-    - RMCMagazineRifleType71AP
-    - RMCMagazineRifleType71AP
-    - RMCMagazineRifleType71AP
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
 
 - type: playTimeTracker
   id: CMJobSPPCommmandoMedic

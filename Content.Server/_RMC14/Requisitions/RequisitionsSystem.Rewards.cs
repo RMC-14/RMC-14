@@ -13,9 +13,9 @@ namespace Content.Server._RMC14.Requisitions
 {
     public sealed partial class RequisitionsSystem
     {
-        [Dependency] private readonly PaperSystem _paperSystem = default!;
-        [Dependency] private readonly ItemSlotsSystem _slots = default!;
-        [Dependency] private readonly MetaDataSystem _metaSystem = default!;
+        [Dependency] private PaperSystem _paperSystem = default!;
+        [Dependency] private ItemSlotsSystem _slots = default!;
+        [Dependency] private MetaDataSystem _metaSystem = default!;
 
         private void PrintInvoice(
             EntityUid requisitionOrder,
@@ -26,7 +26,7 @@ namespace Content.Server._RMC14.Requisitions
         {
             // Create a sheet of paper to write the order details on
             // Order information sprinkled with flavor text
-            var printedPaper = EntityManager.SpawnEntity(paperwork, coordinates);
+            var printedPaper = SpawnAttachedTo(paperwork, coordinates);
 
             if (noReward && TryComp(printedPaper, out RequisitionsInvoiceComponent? invoice))
             {

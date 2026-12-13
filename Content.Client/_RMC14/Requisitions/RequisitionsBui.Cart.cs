@@ -89,7 +89,7 @@ public sealed partial class RequisitionsBui
                 }
             }
 
-            _window.CartContainer.DisposeAllChildren();
+            _window.CartContainer.RemoveAllChildren();
             _cartRows.Clear();
             _cartRowsBlackMarket = _blackMarketMode;
             _cartCatalog = CurrentCatalog;

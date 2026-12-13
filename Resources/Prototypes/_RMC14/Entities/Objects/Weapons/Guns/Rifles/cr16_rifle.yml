@@ -1,6 +1,6 @@
 - type: entity
   parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
-  id: RMCWeaponRifleCR16 # TODO: Make the M16 grenadier rifle when impact nades exist
+  id: RMCWeaponRifleCR16
   name: CR16 rifle
   description: The Combat Rifle, Model 16 - an old but reliable design that still finds use across the colonies by security forces and rebels alike. Chambered in 5.56x45mm.
   suffix: Filled
@@ -69,6 +69,7 @@
           tags:
           - RMCMagazineRifleCR16
           - RMCMagazineRifleCR16Ext
+          - RMCMagazineRifleCR16AP
   - type: GunDamageModifier
     multiplier: 1.3
   - type: AttachableHolder
@@ -80,6 +81,7 @@
           - RMCAttachmentBarrelCharger
           - RMCAttachmentExtendedBarrel
           - RMCAttachmentExtendedCompensator
+          - RMCAttachmentRecoilCompensator
           - RMCAttachmentSuppressor
           - RMCM5Bayonet
         random:
@@ -139,10 +141,68 @@
 
 - type: entity
   parent: RMCWeaponRifleCR16
+  id: RMCWeaponRifleCR16A2 # RMC14 TODO: implement M203 incendiary impact, HE impact, and buckshot airburst grenades. And implement the impact nades /correctly/, they can't be thrown for effect in parity and need to be launched instead.
+  name: CR16A2 grenadier rifle
+  description: A variant of the Combat Rifle, Model 16, offering an attached underbarrel grenade launcher designed to supplement a squad or section's firepower. Produced in limited numbers, and never caught traction. Chambered in 5.56x45mm.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16a2.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+  - type: Clothing
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16a2.rsi
+  - type: Gun
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_cr16.ogg
+  - type: AttachableHolder
+    randomAttachmentChance: 0.42
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentExtendedCompensator
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentSuppressor
+          - RMCM5Bayonet
+        random:
+        - RMCAttachmentSuppressor
+        - RMCM5Bayonet
+        - RMCAttachmentRecoilCompensator
+        - RMCAttachmentExtendedBarrel
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentS84xTelescopicScope
+          - RMCAttachmentS42xTelescopicMiniscope
+        random:
+        - RMCAttachmentS5RedDotSight
+        - RMCAttachmentS6ReflexSight
+        - RMCAttachmentS42xTelescopicMiniscope
+      rmc-aslot-stock:
+        locked: true
+        startingAttachable: RMCAttachmentCR16Stock
+        whitelist:
+          tags:
+          - RMCAttachmentCR16Stock
+      rmc-aslot-underbarrel:
+        locked: true
+        startingAttachable: RMCAttachmentM203GrenadeLauncher
+        whitelist:
+          tags:
+          - RMCAttachmentM203GrenadeLauncher
+
+- type: entity
+  parent: RMCWeaponRifleCR16
   id: RMCWeaponRifleCR16A5
-  name: CR16A5 Rifle
-  suffix: Filled
-  description: A modernised version of the Combat Rifle, Model 16. Chambered in 5.56x45mm.
+  name: CR16A5 rifle
+  description: A modernised version of the Combat Rifle, Model 16, which sacrifices the iconic carry handle and reduces the length of the barrel for the sake of improved ergonomics. Chambered in 5.56x45mm.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16a5.rsi
@@ -151,15 +211,137 @@
       map: [ "enum.GunVisualLayers.Base" ]
   - type: Clothing
     sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16a5.rsi
+  - type: Gun
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_cr16a5.ogg
   - type: AttachableHolderVisuals
     offsets:
       rmc-aslot-barrel: 0.685, 0.0625
       rmc-aslot-rail: -0.25, 0.125
       rmc-aslot-stock: -0.59, 0
       rmc-aslot-underbarrel: 0.135, -0.275
+
+- type: entity
+  parent: RMCWeaponRifleCR16
+  id: RMCWeaponRifleCR16Commando
+  name: CR16C carbine
+  description: The CR16C "Commando" carbine, which differs from the standard Combat Rifle, Model 16, in featuring a collapsible stock, significantly reduced length, and a unique barrel moderator that reduces flash, sound, and muzzle climb. Chambered in 5.56x45mm.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16commando.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+  - type: Clothing
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16commando.rsi
+  - type: Gun
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_cr16.ogg
+  - type: RMCSelectiveFire
+    baseFireModes:
+    - SemiAuto
+    - Burst
+    recoilUnwielded: 4
+    scatterWielded: 6
+    scatterUnwielded: 14
+    baseFireRate: 6.667
+    burstScatterMult: 4
+    modifiers:
+      Burst:
+        fireDelay: 0.0999
+        maxScatterModifier: 10
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 6
+      FullAuto:
+        fireDelay: 0
+        maxScatterModifier: 13
+        useBurstScatterMult: true
+        unwieldedScatterMultiplier: 2
+        shotsToMaxScatter: 4
+  - type: RMCWeaponAccuracy
+    accuracyMultiplier: 1.3
+    accuracyMultiplierUnwielded: 0.85
+  - type: AttachableHolder
+    randomAttachmentChance: 0.75
+    slots:
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentS42xTelescopicMiniscope
+        random:
+        - RMCAttachmentS5RedDotSight
+        - RMCAttachmentS6ReflexSight
+        - RMCAttachmentRailFlashlight
+      rmc-aslot-stock:
+        locked: true
+        startingAttachable: RMCAttachmentCR16StockCollapsible
+        whitelist:
+          tags:
+          - RMCAttachmentCR16StockCollapsible
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentLaserSight
+        random:
+        - RMCAttachmentVerticalGrip
+        - RMCAttachmentFlashlightGrip
+        - RMCAttachmentLaserSight
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-rail: -0.285, 0.185
+      rmc-aslot-stock: -0.5625, 0
+      rmc-aslot-underbarrel: 0.125, -0.275
+
+- type: entity
+  parent: RMCWeaponRifleCR16Commando
+  id: RMCWeaponRifleCR16CommandoA2
+  name: CR16CA2 carbine
+  description: The successor to CR16C "Commando" carbine, which abandons the integrated carry handle in favour of a short rail atop the receiver. Very few numbers were ever produced, and the fact you're seeing it at all is a small miracle. Chambered in 5.56x45mm.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16commandoa2.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+  - type: Clothing
+    sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16commandoa2.rsi
   - type: Gun
     soundGunshot:
       path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_cr16a5.ogg
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-rail:
+        startingAttachable: RMCAttachmentS6ReflexSight
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentS42xTelescopicMiniscope
+      rmc-aslot-stock:
+        locked: true
+        startingAttachable: RMCAttachmentCR16StockCollapsible
+        whitelist:
+          tags:
+          - RMCAttachmentCR16StockCollapsible
+      rmc-aslot-underbarrel:
+        startingAttachable: RMCAttachmentLaserSight
+        whitelist:
+          tags:
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentLaserSight
+  - type: AttachableHolderVisuals
+    offsets:
+      rmc-aslot-rail: -0.25, 0.125
+      rmc-aslot-stock: -0.5625, 0
+      rmc-aslot-underbarrel: 0.125, -0.275
 
 - type: entity
   parent: CMMagazineRifleBase
@@ -214,10 +396,38 @@
   - type: Appearance
 
 - type: entity
+  parent: RMCMagazineRifleCR16
+  id: RMCMagazineRifleCR16AP
+  name: "CR16 AP magazine (5.56x45mm)"
+  description: A twenty-round magazine of armor-piercing 5.56x45mm cartridges, machined to fit CR16-pattern rifles.
+  components:
+  - type: Tag
+    tags:
+    - CMMagazineRifle
+    - RMCMagazineRifleCR16AP
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - RMCCartridgeRifleCR16AP
+    proto: RMCCartridgeRifleCR16AP
+    capacity: 20
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/cr16.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: ammo_band
+      color: "#1F951F"
+  - type: Appearance
+
+- type: entity
   parent: CMBaseCartridgeRifle
   id: RMCCartridgeRifleCR16
-  name: cartridge (5.56x45)
-  description: A 5.56x45 rifle cartridge
+  name: cartridge (5.56x45mm)
+  description: A standard 5.56x45mm rifle cartridge.
   components:
   - type: Tag
     tags:
@@ -225,6 +435,19 @@
     - RMCCartridgeRifleCR16
   - type: CartridgeAmmo
     proto: BulletRifle556x45mm
+
+- type: entity
+  parent: RMCCartridgeRifleCR16
+  id: RMCCartridgeRifleCR16AP
+  name: armor-piercing cartridge (5.56x45mm)
+  description: An armor-piercing 5.56x45mm rifle cartridge.
+  components:
+  - type: Tag
+    tags:
+    - Cartridge
+    - RMCCartridgeRifleCR16AP
+  - type: CartridgeAmmo
+    proto: BulletRifle556x45mmAP
 
 - type: entity
   parent: BulletRifle10x24mm
@@ -245,4 +468,10 @@
   id: RMCMagazineRifleCR16Ext
 
 - type: Tag
+  id: RMCMagazineRifleCR16AP
+
+- type: Tag
   id: RMCCartridgeRifleCR16
+
+- type: Tag
+  id: RMCCartridgeRifleCR16AP

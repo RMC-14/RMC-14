@@ -163,6 +163,18 @@ public sealed partial class RMCERTSystem
         if (args.Handled)
             return;
 
+        if (ent.Comp.Spent)
+        {
+            _popup.PopupEntity(Loc.GetString("rmc-ert-popup-beacon-spent"), ent, args.User, PopupType.MediumCaution);
+            return;
+        }
+
+        if (_timing.CurTime < ent.Comp.LastUsed + ent.Comp.Cooldown)
+        {
+            _popup.PopupEntity(Loc.GetString("rmc-ert-popup-beacon-cooldown"), ent, args.User, PopupType.MediumCaution);
+            return;
+        }
+
         if (TryComp(ent, out AccessReaderComponent? access) &&
             !_access.IsAllowed(args.User, ent, access))
         {

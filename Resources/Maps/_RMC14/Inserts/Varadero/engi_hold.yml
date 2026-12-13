@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 264.0.2
+  engineVersion: 264.0.16
   forkId: ""
   forkVersion: ""
-  time: 08/18/2026 22:10:16
-  entityCount: 223
+  time: 12/04/2026 07:51:27
+  entityCount: 224
 maps: []
 grids:
 - 1
@@ -1093,6 +1093,9 @@ entities:
     - type: Transform
       pos: 8.74136,7.7813597
       parent: 1
+    missingComponents:
+    - Tag
+    - Clothing
 - proto: RMCLightFixtureOffset
   entities:
   - uid: 214
@@ -1295,6 +1298,14 @@ entities:
     components:
     - type: Transform
       pos: 6.5,10.5
+      parent: 1
+- proto: RMCStormSiren
+  entities:
+  - uid: 151
+    components:
+    - type: Transform
+      rot: -1.5707963267948966 rad
+      pos: 10.5,4.5
       parent: 1
 - proto: RMCTablePrison
   entities:

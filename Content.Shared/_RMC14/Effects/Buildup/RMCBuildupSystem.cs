@@ -9,15 +9,15 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Effects.Buildup;
 
-public sealed class RMCBuildupSystem : EntitySystem
+public sealed partial class RMCBuildupSystem : EntitySystem
 {
-    [Dependency] private readonly EntityWhitelistSystem _entityWhitelist = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly RMCSizeStunSystem _size = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private RMCSizeStunSystem _size = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly List<ProtoId<RMCBuildupPrototype>> _remove = new();
 

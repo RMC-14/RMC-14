@@ -8,11 +8,11 @@ using static Robust.Client.GameObjects.SpriteComponent;
 
 namespace Content.Client._RMC14.Requisitions;
 
-public sealed class RequisitionsSystem : SharedRequisitionsSystem
+public sealed partial class RequisitionsSystem : SharedRequisitionsSystem
 {
-    [Dependency] private readonly AnimationPlayerSystem _animation = default!;
-    [Dependency] private readonly IClientGameTiming _timing = default!;
-    [Dependency] private readonly RMCUserInterfaceSystem _rmcUI = default!;
+    [Dependency] private AnimationPlayerSystem _animation = default!;
+    [Dependency] private IClientGameTiming _timing = default!;
+    [Dependency] private RMCUserInterfaceSystem _rmcUI = default!;
 
     private const string AnimationKey = "cm_requisitions_animation";
 
