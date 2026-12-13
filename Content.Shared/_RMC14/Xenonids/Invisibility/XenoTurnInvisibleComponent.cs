@@ -40,4 +40,10 @@ public sealed partial class XenoTurnInvisibleComponent : Component
 
     [DataField, AutoNetworkedField]
     public Color BaseColor = Color.White;
+
+    [DataField, AutoNetworkedField]
+    public float? NightVisionTransparencyBase = null;
+
+    [DataField, AutoNetworkedField]
+    public float? NightVisionTransparencyInvisible = 0.4f;
 }

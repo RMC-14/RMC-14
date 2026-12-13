@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Marines;
+using Content.Shared._RMC14.NightVision;
 using Content.Shared._RMC14.Stealth;
 using Content.Shared._RMC14.Xenonids.Devour;
 using Content.Shared._RMC14.Xenonids.Hive;
@@ -73,6 +74,12 @@ public sealed partial class XenoInvisibilitySystem : EntitySystem
             invis.Opacity = xeno.Comp.Opacity;
             invis.DarkFactor = xeno.Comp.DarkFactor;
             Dirty(xeno, invis);
+
+            if (TryComp<RMCNightVisionVisibleComponent>(xeno, out var nightVis))
+            {
+                nightVis.Transparency = xeno.Comp.NightVisionTransparencyInvisible;
+                Dirty(xeno, nightVis);
+            }
 
             //Half a second cooldown to prevent double clicks
             StartCooldown((xeno, xenoInvis), xeno.Comp.ToggleLockoutTime, true);
@@ -148,6 +155,12 @@ public sealed partial class XenoInvisibilitySystem : EntitySystem
         RemCompDeferred<EntityActiveInvisibleComponent>(xeno);
         StartCooldown(xeno, cooldownTime, false);
         _movementSpeed.RefreshMovementSpeedModifiers(xeno);
+
+        if (TryComp<XenoTurnInvisibleComponent>(xeno, out var invis) && TryComp<RMCNightVisionVisibleComponent>(xeno, out var nightVis))
+        {
+            nightVis.Transparency = invis.NightVisionTransparencyBase;
+            Dirty(xeno, nightVis);
+        }
 
         if (!xeno.Comp.DidPopup)
         {

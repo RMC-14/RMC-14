@@ -140,7 +140,7 @@ public sealed partial class NightVisionOverlay : Overlay
         var colorCache = sprite.Color;
         if (transparency != null)
         {
-            var color = sprite.Color * Color.White.WithAlpha(transparency.Value);
+            var color = sprite.Color.WithAlpha(transparency.Value);
             sprite.Color = color;
         }
         sprite.Render(handle, eyeRot, rotation, position: position);
