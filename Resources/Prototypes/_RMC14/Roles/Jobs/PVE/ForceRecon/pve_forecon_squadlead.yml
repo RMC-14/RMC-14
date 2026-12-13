@@ -12,6 +12,8 @@
   accessGroups:
   - SquadLeader
   spawnMenuRoleName: FORECON Squad Lead (PVE)
+  greeting: rmc-job-greeting-pve-unmc-forecon
+  supervisors: cm-job-supervisors-company-command
   special:
   - !type:AddComponentSpecial
     components:

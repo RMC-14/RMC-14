@@ -138,7 +138,7 @@ public sealed partial class XenoParasiteThrowerSystem : SharedXenoParasiteThrowe
             }
 
             _rmcObstacleSlamming.MakeImmune(heldEntity);
-            _throw.TryThrow(heldEntity, target, user: xeno, baseThrowSpeed: 20);
+            _throw.TryThrow(heldEntity, target, user: xeno, baseThrowSpeed: 20, compensateFriction: true);
 
             // Not parity but should help the ability be more consistent/not look weird since para AI goes rest on idle.
             if (TryComp<ParasiteAIComponent>(heldEntity, out var ai) && !_mobState.IsDead(heldEntity))

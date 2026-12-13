@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   save: false
   parent: BaseMobSpecies
   id: RMCBaseMobSpeciesOrganic
@@ -120,6 +120,11 @@
     damage:
       types:
         Heat: 1
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          RMCBallisticHit
   - type: RMCRevivable
   - type: RMCMedicalExamine
   - type: FireVisuals
@@ -259,6 +264,9 @@
   - type: StunShakeable
   - type: StunShakeableUser
   - type: MindCheck
+  - type: Appearance
+    appearanceDataInit:
+      enum.UserAcidedVisuals.Acided: !type:String None
   - type: GenericVisualizer
     visuals:
       enum.CreamPiedVisuals.Creamed:
@@ -350,6 +358,7 @@
   - type: DeafenWhileCrit
   - type: RMCStopDropRollVisuals
   - type: XenoToggleChargingDamage
+    stageLoss: 1
     damage:
       types:
         Blunt: 0.25 # TODO RMC14 to the chest only
@@ -361,6 +370,7 @@
     stageMultipliers:
       8: 8
   - type: XenoToggleChargingKnockback
+    stageLoss: 0
   - type: XenoToggleChargingParalyze
   - type: ParatoxinVisuals
   - type: RMCMobStateDrawDepth

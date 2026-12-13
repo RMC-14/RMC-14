@@ -14,6 +14,15 @@
   metamorphicChangeColor: true
 
 - type: reagent
+  id: RMCChocolateMilk
+  parent: BaseDrink
+  name: reagent-name-rmc-chocolate-milk
+  desc: reagent-desc-rmc-chocolate-milk
+  physicalDesc: reagent-physical-desc-creamy
+  flavor: creamy
+  color: "#AD8F70"
+
+- type: reagent
   id: MangoAguaFresca
   parent: BaseDrink
   name: reagent-name-mango-agua-fresca

@@ -1,12 +1,15 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Taken/modified from cmss13 at https://github.com/cmss13-devs/cmss13/blob/master/icons/effects/blood.dmi",
+  "copyright": "Taken/modified from cmss13 as of https://github.com/cmss13-devs/cmss13/commit/bb62c7b29da9a6040d43cd0e969496d51f9b8d37",
   "size": {
     "x": 32,
     "y": 32
   },
   "states": [
+    {
+        "name": "drip"
+    },
     {
       "name": "mfloor1"
     },
@@ -29,6 +32,27 @@
       "name": "mfloor7"
     },
     {
+      "name": "synthfloor1"
+    },
+    {
+      "name": "synthfloor2"
+    },
+    {
+      "name": "synthfloor3"
+    },
+    {
+      "name": "synthfloor4"
+    },
+    {
+      "name": "synthfloor5"
+    },
+    {
+      "name": "synthfloor6"
+    },
+    {
+      "name": "synthfloor7"
+    },
+    {
       "name": "xfloor1"
     },
     {
@@ -48,9 +72,6 @@
     },
     {
       "name": "xfloor7"
-    },
-    {
-        "name": "drip"
     },
     {
         "name": "vomit_1"

@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Random;
+using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Leap;
@@ -11,6 +12,8 @@ using Content.Shared.Effects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Stunnable;
+using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -35,6 +38,8 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
     [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedMeleeWeaponSystem _weapons = default!;
+    [Dependency] private SharedRMCMeleeWeaponSystem _rmcweapons = default!;
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
 
     private readonly HashSet<Entity<MobStateComponent>> _hit = new();
@@ -73,12 +78,31 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
 
         _audio.PlayPredicted(ent.Comp.EmpoweredDamageSound, ent, ent);
 
-        var damage = _damageable.TryChangeDamage(target, ent.Comp.EmpoweredDamage, origin: ent, tool: ent);
+        //Act like a normal damage thing
+        var baseDamage = _weapons.GetDamage(ent, ent);
 
-        if (damage?.GetTotal() > FixedPoint2.Zero)
+        if (baseDamage == null)
+            return;
+
+        var hitEvent = new MeleeHitEvent(new List<EntityUid> { target }, ent, ent, baseDamage, null);
+        RaiseLocalEvent(ent, hitEvent);
+
+        if (!hitEvent.Handled)
         {
-            var filter = Filter.Pvs(target, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == ent.Owner);
-            _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { ent }, filter);
+            var attackedEvent = new AttackedEvent(ent, ent, target.ToCoordinates());
+            RaiseLocalEvent(target, attackedEvent);
+
+            var modifiedDamage = DamageSpecifier.ApplyModifierSets(baseDamage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
+
+            var damage = _damageable.TryChangeDamage(target, modifiedDamage, origin: ent, tool: ent);
+
+            if (damage?.GetTotal() > FixedPoint2.Zero)
+            {
+                var filter = Filter.Pvs(target, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == ent.Owner);
+                _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { ent }, filter);
+            }
+
+            _rmcweapons.DoLunge(ent, target);
         }
 
         if (!_userAcidedQuery.HasComp(target))
