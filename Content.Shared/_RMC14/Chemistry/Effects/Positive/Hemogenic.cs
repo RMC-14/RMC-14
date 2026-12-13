@@ -6,6 +6,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared._RMC14.Body;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
@@ -42,7 +43,7 @@ public sealed partial class Hemogenic : RMCChemicalEffect
         var rmcBloodstream = System<SharedRMCBloodstreamSystem>(args);
         if (Potency > 3 &&
             rmcBloodstream.TryGetBloodSolution(args.TargetEntity, out var bloodSolution) &&
-			entityManager.TryGetComponent<RMCBloodComponent>(target, out var rmcBlood) &&
+            TryComp<RMCBloodComponent>(args, out var rmcBlood) &&
             bloodSolution.Volume > rmcBlood.BloodNormal + 10) // TODO RMC14 Also check if they're not a Yautja.
         {
             TryChangeDamage(args, BluntType, potency);

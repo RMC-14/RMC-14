@@ -21,6 +21,11 @@ using Content.Shared.Popups;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Speech.EntitySystems;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Containers;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
 
 namespace Content.Shared.Body.Systems;
 
@@ -39,9 +44,9 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
     [Dependency] private SharedStutteringSystem _stutteringSystem = default!;
 
     // RMC14
-    [Dependency] private readonly CMStasisBagSystem _cmStasisBag = default!;
-    [Dependency] private readonly SharedRMCDamageableSystem _rmcDamageable = default!;
-    [Dependency] private readonly SharedRMCBloodstreamSystem _rmcBloodstream = default!;
+    [Dependency] private CMStasisBagSystem _cmStasisBag = default!;
+    [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
+    [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
 
     public override void Initialize()
     {

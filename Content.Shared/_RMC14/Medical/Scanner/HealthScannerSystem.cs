@@ -15,6 +15,9 @@ using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Timing;
 using Content.Shared.UserInterface;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Network;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Medical.Scanner;
 
@@ -217,6 +220,7 @@ public sealed partial class HealthScannerSystem : EntitySystem
             woundTypes,
             blood,
             maxBlood,
+            bloodThresholds,
             temperature,
             pulse,
             chemicals,
