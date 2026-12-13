@@ -1324,14 +1324,24 @@
 
 - type: entity
   parent: CMWebbing
-  id: RMCWebbingSPPCommandFilled
-  suffix: Filled
+  id: RMCWebbingSPPSPPCommandFilled
+  suffix: Filled, SPP Command
   components:
   - type: StorageFill
     contents:
     - id: RMCMagazineRifleKP71AP
     - id: RMCMagazineRifleKP71AP
     - id: RMCMagazineRifleKP71AP
+
+- type: entity
+  parent: CMWebbingBlack
+  id: RMCWebbingFilledSPPSpecialist
+  suffix: Filled, SPP Specialist
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCShellShotgunIncendiaryHeavyBuckshot
+      amount: 5
 
 - type: entity
   parent: CMWebbingBrown

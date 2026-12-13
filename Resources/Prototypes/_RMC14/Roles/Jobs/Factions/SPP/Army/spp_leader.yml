@@ -33,19 +33,7 @@
       currentLanguage: Russian
       defaultLanguage: Russian
     - type: Skills
-      skills:
-        RMCSkillConstruction: 2
-        RMCSkillCqc: 1
-        RMCSkillEndurance: 2
-        RMCSkillEngineer: 2
-        RMCSkillFirearms: 1
-        RMCSkillFireman: 1
-        RMCSkillIntel: 1
-        RMCSkillJtac: 2
-        RMCSkillLeadership: 1
-        RMCSkillMedical: 1
-        RMCSkillVehicles: 1
-        RMCSkillPolice: 1
+      preset: RMCSkillPresetSPPLeader
     - type: MarineOrders
     - type: SquadArmorWearer
       leader: true
@@ -56,6 +44,8 @@
     - type: RMCPointing
     - type: JobPrefix
       prefix: rmc-job-prefix-spp-leader
+    - type: EquipEntityPreset
+      preset: RMCSurvivorPresetSPPLeaderSidearm
   hidden: true
 
 - type: entity
@@ -119,23 +109,38 @@
   equipment:
     head: CMHeadCapSPPBeret
     ears: RMCHeadsetSPPCommand
-    ears2: RMCM5CameraGear
-    jumpsuit: RMCJumpsuitSPPWebbing
-    outerClothing: RMCArmorSPPRifleman
+    jumpsuit: RMCJumpsuitSPPOfficerAmmoFilled
+    outerClothing: RMCArmorSPPHeavy
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponRifleKP71
+    suitstorage: RMCWeaponRifleKP71Flamer
     id: RMCIDSPP
     belt: RMCBeltHolsterRevolverZHNK72Fill
-    back: RMCSatchelSPPRifleman
-    pocket1: RMCPouchAutoinjectorFill
+    back: RMCSatchelSPP
+    pocket1: RMCPouchFirstAidERTFill
     pocket2: RMCPouchFuelTankFilledExtinguisher
   storage:
     back:
-    - RMCBoxZiptie
-    jumpsuit:
+    - RMCGrenadeWhitePhosphorusSPP
+    - RMCGrenadeWhitePhosphorusSPP
+    - RMCGrenadeWhitePhosphorusSPP
     - RMCMagazineRifleKP71AP
-    - RMCMagazineRifleKP71AP
+    - CMFireExtinguisherPortable
+    - RMCMRESPP
+    outerClothing:
+    - RMCRangefinder
+
+- type: entity
+  id: RMCSurvivorPresetSPPLeaderSidearm
+  name: spp leader sidearm preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomStartingGear:
+      belt:
+      - RMCBeltHolsterPistolSPPT73
+      - RMCBeltHolsterPistolSPPNP92
+      - RMCBeltHolsterRevolverZHNK72Fill
 
 - type: playTimeTracker
   id: CMJobSPPLeader

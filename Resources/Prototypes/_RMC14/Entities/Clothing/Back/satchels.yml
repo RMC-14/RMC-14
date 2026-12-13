@@ -1365,7 +1365,7 @@
   - type: StorageFill
     contents:
     - id: RMCMRESPP
-    - id: CMDefibrillator
+    - id: RMCDefibrillatorCompact
     - id: CMAdvFirstAidKitFilled
     - id: CMRollerBedSpawnFolded
 
