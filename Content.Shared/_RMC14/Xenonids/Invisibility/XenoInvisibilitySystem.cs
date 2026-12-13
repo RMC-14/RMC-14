@@ -75,12 +75,6 @@ public sealed partial class XenoInvisibilitySystem : EntitySystem
             invis.DarkFactor = xeno.Comp.DarkFactor;
             Dirty(xeno, invis);
 
-            if (TryComp<RMCNightVisionVisibleComponent>(xeno, out var nightVis))
-            {
-                nightVis.Transparency = xeno.Comp.NightVisionTransparencyInvisible;
-                Dirty(xeno, nightVis);
-            }
-
             //Half a second cooldown to prevent double clicks
             StartCooldown((xeno, xenoInvis), xeno.Comp.ToggleLockoutTime, true);
             _movementSpeed.RefreshMovementSpeedModifiers(xeno);
@@ -155,12 +149,6 @@ public sealed partial class XenoInvisibilitySystem : EntitySystem
         RemCompDeferred<EntityActiveInvisibleComponent>(xeno);
         StartCooldown(xeno, cooldownTime, false);
         _movementSpeed.RefreshMovementSpeedModifiers(xeno);
-
-        if (TryComp<XenoTurnInvisibleComponent>(xeno, out var invis) && TryComp<RMCNightVisionVisibleComponent>(xeno, out var nightVis))
-        {
-            nightVis.Transparency = invis.NightVisionTransparencyBase;
-            Dirty(xeno, nightVis);
-        }
 
         if (!xeno.Comp.DidPopup)
         {
