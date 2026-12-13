@@ -219,8 +219,66 @@
     - RMCSentryWeYa
 
 - type: entity
+  parent: RMCSentry
+  id: RMCSentrySPP
+  name: SPP SDS-R3 sentry gun
+  description: A compact version of the SPP defense sentry SDS-R1. Designed for deployment in the field.
+  components:
+  - type: SentryTargeting
+    friendlyFactions:
+    - SPP
+    originalFaction: SPP
+  - type: NpcFactionMember
+    factions:
+    - SPP
+  - type: UserIFF
+    factions:
+    - FactionSPP
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Sentries/sentry.rsi
+    drawdepth: Mobs
+    noRot: true
+    layers:
+    - map: [ "base" ]
+      state: spp_defense_base_off
+    - map: [ "sentry" ]
+      state: normal_spp_sentry_handheld
+  - type: Icon
+    sprite: _RMC14/Objects/Weapons/Sentries/sentry.rsi
+    state: normal_spp_sentry_handheld
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.SentryLayers.Layer:
+        base:
+          Item: { state: "", visible: false }
+          Off: { state: spp_defense_base_off, visible: true }
+          On: { state: spp_defense_base, visible: true }
+        sentry:
+          Item: { state: normal_spp_sentry_handheld }
+          Off: { state: normal_spp_sentry_noammo }
+          On: { state: normal_spp_sentry_on }
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: GunDamageModifier
+    multiplier: 1.2
+  - type: Sentry
+    upgrades: null
+    startingMagazine: RMCMagazineSentrySPP
+    magazineTag: RMCMagazineSentrySPP
+
+- type: entity
   parent: RMCSentryMini
-  id: RMCSentryMiniSPP # TODO RMC14: Replace with the real one.
+  id: RMCSentryMiniSPP
   name: SPP SDS-R8 light sentry
   description: A compact version of the SPP defense sentry SDS-R7. Designed for deployment in the field.
   components:
@@ -234,6 +292,48 @@
   - type: UserIFF
     factions:
     - FactionSPP
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Sentries/sentry.rsi
+    drawdepth: Mobs
+    noRot: true
+    layers:
+    - map: [ "base" ]
+      state: spp_defense_base_off
+    - map: [ "sentry" ]
+      state: light_spp_sentry_handheld
+  - type: Icon
+    sprite: _RMC14/Objects/Weapons/Sentries/sentry.rsi
+    state: light_spp_sentry_handheld
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.SentryLayers.Layer:
+        base:
+          Item: { state: "", visible: false }
+          Off: { state: spp_defense_base_off, visible: true }
+          On: { state: spp_defense_base, visible: true }
+        sentry:
+          Item: { state: light_spp_sentry_handheld }
+          Off: { state: light_spp_sentry_noammo }
+          On: { state: light_spp_sentry_on }
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Gun
+    fireRate: 3.33
+  - type: Sentry
+    upgrades: null
+    startingMagazine: RMCMagazineSentrySPP
+    magazineTag: RMCMagazineSentrySPP
+    maxDeviation: 180
 
 - type: entity
   parent: RMCSentry
@@ -560,6 +660,55 @@
     whitelist:
       components:
       - Xeno
+
+- type: entity
+  parent: RMCSentryFire
+  id: RMCSentryFireSPP
+  name: SPP SDS-R5 sentry flamer
+  description: A deployable, fully-automated turret with AI targeting capabilities used by the SPP.
+  components:
+  - type: Gun
+    fireRate: 1
+    projectileSpeed: 20.0
+  - type: Icon
+    sprite: _RMC14/Objects/Weapons/Sentries/sentry.rsi
+    state: normal_spp_flamer_handheld
+  - type: GenericVisualizer
+    visuals:
+      enum.SentryLayers.Layer:
+        base:
+          Item: { state: "", visible: false }
+          Off: { state: spp_defense_base_off, visible: true }
+          On: { state: spp_defense_base, visible: true }
+        sentry:
+          Item: { state: normal_spp_flamer_handheld }
+          Off: { state: normal_spp_flamer_noammo }
+          On: { state: normal_spp_flamer_on }
+  - type: SentryTargeting
+    friendlyFactions:
+    - SPP
+    originalFaction: SPP
+  - type: NpcFactionMember
+    factions:
+    - SPP
+  - type: UserIFF
+    factions:
+    - FactionSPP
+  - type: Sentry
+    upgrades: null
+    startingMagazine: RMCMagazineSentryFireSPP
+    magazineTag: RMCMagazineSentryFireSPP
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
 - type: entity
   parent: RMCSentry

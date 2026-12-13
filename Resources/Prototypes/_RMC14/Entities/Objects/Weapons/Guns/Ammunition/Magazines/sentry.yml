@@ -36,7 +36,7 @@
   id: RMCMagazineSentryEmpty
   suffix: empty
   components:
-  - type: RMCEmptyMag  
+  - type: RMCEmptyMag
 
 
 - type: entity
@@ -59,6 +59,17 @@
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/un12g.rsi
 
+
+- type: entity
+  parent: RMCMagazineSentry
+  id: RMCMagazineSentrySPP
+  name: SR32 ammo drum (10x32mm Caseless)
+  description: An ammo drum of 200 10x32mm caseless rounds for the SPP SDS-R3 Sentry Gun. Just feed it into the sentry gun's ammo port when its ammo is depleted.
+  components:
+  - type: BallisticAmmoProvider
+    capacity: 500
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/sppsr32.rsi
 
 - type: entity
   parent: BaseMagazineRifle
@@ -88,6 +99,33 @@
       color: "#EE6515"
 
 - type: entity
+  parent: RMCMagazineSentryFire
+  id: RMCMagazineSentryFireSPP
+  name: spp sentry incinerator tank
+  description: A fuel tank of Ultra Thick Gel Napthal Fuel, used in the SPP SDS-R5 Sentry Flamer.
+  components:
+  - type: Tag
+    tags:
+    - RMCMagazineSentryFire
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    whitelist:
+      tags:
+      - RMCBulletSentryFireProjectileGreen
+    proto: RMCBulletSentryFireProjectileGreen
+    capacity: 200
+    cycleable: false
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/sentry_flametank.rsi
+    layers:
+    - state: flametank
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+    - state: flametank_strip
+      color: "#00dd00"
+
+- type: entity
   parent: BaseMagazineRifle
   id: RMCMagazineSentryFireBlue
   name: sentry incinerator fuel tank
@@ -113,7 +151,7 @@
       map: ["enum.GunVisualLayers.Mag"]
     - state: flametank_strip
       color: "#00b8ff"
-  
+
 - type: entity
   parent: BaseMagazineRifle
   id: RMCMagazineSentryFireSmoke
