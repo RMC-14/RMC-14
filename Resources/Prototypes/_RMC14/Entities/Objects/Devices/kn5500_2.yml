@@ -1,0 +1,25 @@
+- type: entity
+  parent: BaseItem
+  id: RMCKN5500PDA
+  name: KN5500/2 PDA
+  description: A Karnak Electronics handheld terminal for reading ARES announcements.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Devices/kn5500_2.rsi
+    state: on
+  - type: Item
+    size: Small
+  - type: ARESExternalTerminal
+    showsLogs: true
+    portableLog: ARESTabAnnouncementLogs
+  - type: ActivatableUI
+    key: enum.ARESExternalTerminalUIKey.Key
+    inHandsOnly: true
+  - type: ActivatableUIBlacklist
+    blacklist:
+      components:
+      - Xeno
+  - type: UserInterface
+    interfaces:
+      enum.ARESExternalTerminalUIKey.Key:
+        type: ARESExternalTerminalBui

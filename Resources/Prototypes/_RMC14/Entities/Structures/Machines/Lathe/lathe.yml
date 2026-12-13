@@ -121,7 +121,10 @@
   - CMRodMetal
   - RMCKitchenKnife
   - RMCUniversalRecorder
-  #    - Airlock electronics (50 metal, 50 glass)->(62, 62)
+  - RMCDoorElectronics
+  - RMCDoorElectronicsSPP
+  - RMCDoorElectronicsWeYa
+  - RMCDoorElectronicsTSEPA
   #    - Fire alarm electronics (50 metal, 50 glass)->(62, 62)
   #    - Power control module (50 metal, 50 glass)->(62, 62)
   - RMCTablePartTan

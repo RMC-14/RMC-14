@@ -34,6 +34,11 @@ public sealed partial class ARESExternalTerminalComponent : Component
     [DataField, AutoNetworkedField]
     public bool ShowsLogs = false;
 
+    [DataField]
+    public EntProtoId<ARESLogTypeComponent>? PortableLog;
+
+    public EntityUid? PortableLoginCard;
+
     [DataField, AutoNetworkedField]
     public string LoggedInUser = "";
 

@@ -96,8 +96,8 @@
       - id: CMSandbagEmpty25
         name: sandbags x25
         points: 20
-#      - id: ES-11 Mobile Fuel Canister
-#        points: 5
+      - id: RMCES11MobileFuelCanister
+        points: 5
       - id: CMWelderSmall
         points: 5
     - name: Restricted Firearms

@@ -120,6 +120,7 @@
     pocket2: RMCPouchConstructionFillFull
   inhand:
     - RMCToolWebbingSmallFilled
+    - RMCDoorElectronicsSPP
 
 - type: playTimeTracker
   id: CMJobSPPEngineer

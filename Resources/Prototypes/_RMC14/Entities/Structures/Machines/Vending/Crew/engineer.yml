@@ -21,7 +21,6 @@
       takeAll: CMStandard
       entries:
       - id: RMCOuterClothingExternalWebbing
-      - id: CMHeadsetEngineer
       - id: CMMRE
         name: MRE
       # map
@@ -49,6 +48,8 @@
       choices: { CMBackpack: 1 }
       entries:
       - id: CMBackpackMarineTech
+        replaceSlot: back
+      - id: CMSatchelMarineTech
         replaceSlot: back
       - id: CMBackpackWelder
         replaceSlot: back
@@ -121,7 +122,7 @@
   - type: CMVendorBundle
     bundle:
     - RMCLightReplacer
-    # demo scanner
+    - RMCDemolitionsScanner
     - TrashBag
     - RMCToolboxMechanicalFilled
     - RMCFlashlight
