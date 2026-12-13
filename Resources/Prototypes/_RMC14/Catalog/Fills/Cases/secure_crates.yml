@@ -44,6 +44,32 @@
     - id: RMCMagazineRifleL90
       amount: 10
 
+- type: entity
+  parent: RMCSecureCase
+  id: RMCSecureCaseShotgunShellMixed
+  name: 12 Gauge ammunition crate (x20)
+  description: An ammunition case containing eight boxes of slugs, eight boxes of buckshot, and four boxes of flechette rounds.
+  components:
+  - type: CrateOpenable
+    spawn:
+    - id: RMCBoxShotgunSlugs
+      amount: 8
+    - id: RMCBoxShotgunBuckshot
+      amount: 8
+    - id: RMCBoxShotgunFlechette
+      amount: 4
+
+- type: entity
+  parent: RMCSecureCase
+  id: RMCSecureCaseML66D
+  name: ML66D ammunition drum case (x6)
+  description: An ammunition case containing six ML66D ammunition drums.
+  components:
+  - type: CrateOpenable
+    spawn:
+    - id: RMCMagazineML66D
+      amount: 6
+
 # Strapped
 
 - type: entity

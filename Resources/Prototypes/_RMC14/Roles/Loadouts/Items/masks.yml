@@ -50,35 +50,35 @@
   id: MaskScarfRedRMC
   cost: 2
   equipment:
-    mask: RMCMaskScarfRed
+    mask: RMCMaskScarfRedDown
   groupBy: "wrap"
 
 - type: loadout
   id: MaskScarfBlackRMC
   cost: 2
   equipment:
-    mask: RMCMaskScarfBlack
+    mask: RMCMaskScarfBlackDown
   groupBy: "wrap"
 
 - type: loadout
   id: MaskScarfGrayRMC
   cost: 2
   equipment:
-    mask: RMCMaskScarfGray
+    mask: RMCMaskScarfGrayDown
   groupBy: "wrap"
 
 - type: loadout
   id: MaskScarfGreenRMC
   cost: 2
   equipment:
-    mask: RMCMaskScarfGreen
+    mask: RMCMaskScarfGreenDown
   groupBy: "wrap"
 
 - type: loadout
   id: MaskScarfTanRMC
   cost: 2
   equipment:
-    mask: RMCMaskScarfTan
+    mask: RMCMaskScarfTanDown
   groupBy: "wrap"
 
 - type: loadout

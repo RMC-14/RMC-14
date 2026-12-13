@@ -143,7 +143,7 @@
       entries:
       - id: CMMaskGas
         amount: 15
-      - id: RMCMaskScarfGray
+      - id: RMCMaskScarfGrayDown
         amount: 10
       - id: CMMaskCoif
         amount: 10

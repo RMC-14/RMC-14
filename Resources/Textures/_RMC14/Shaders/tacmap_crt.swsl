@@ -1,0 +1,22 @@
+light_mode unshaded;
+
+uniform sampler2D overlay_texture;
+uniform highp vec2 overlay_scale;
+uniform highp vec2 overlay_offset;
+uniform highp vec2 overlay_texel;
+uniform mediump float overlay_strength;
+uniform mediump float overlay_density;
+
+void fragment() {
+    lowp vec4 base = zTexture(UV);
+    highp vec2 tileCoord = UV / TEXTURE_PIXEL_SIZE;
+    highp vec2 overlayUv = fract((tileCoord + overlay_offset) * overlay_scale);
+    highp vec4 overlay = zTextureSpec(overlay_texture, overlayUv);
+    highp vec4 averaged = (overlay +
+        zTextureSpec(overlay_texture, fract(overlayUv + vec2(overlay_texel.x, 0.0))) +
+        zTextureSpec(overlay_texture, fract(overlayUv + vec2(0.0, overlay_texel.y))) +
+        zTextureSpec(overlay_texture, fract(overlayUv + overlay_texel))) * 0.25;
+    overlay = mix(overlay, averaged, smoothstep(0.4, 0.8, overlay_density));
+    mediump float amount = clamp(overlay.a * overlay_strength, 0.0, 1.0);
+    COLOR = base.a > 0.0 ? vec4(mix(base.rgb, overlay.rgb, amount), base.a) : vec4(0.0);
+}

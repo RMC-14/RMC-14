@@ -1,0 +1,22 @@
+- type: soundCollection
+  id: RMCBallisticHit
+  files:
+    - /Audio/_RMC14/Bullets/bullet_impact1.ogg
+    - /Audio/_RMC14/Bullets/bullet_impact1.ogg
+    - /Audio/_RMC14/Bullets/bullet_impact2.ogg
+    - /Audio/_RMC14/Bullets/impact_flesh_1.ogg
+    - /Audio/_RMC14/Bullets/impact_flesh_2.ogg
+    - /Audio/_RMC14/Bullets/impact_flesh_3.ogg
+    - /Audio/_RMC14/Bullets/impact_flesh_4.ogg
+
+- type: soundCollection
+  id: RMCBallisticBounce
+  files:
+    - /Audio/_RMC14/Bullets/bullet_ricochet1.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet2.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet3.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet4.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet5.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet6.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet7.ogg
+    - /Audio/_RMC14/Bullets/bullet_ricochet8.ogg

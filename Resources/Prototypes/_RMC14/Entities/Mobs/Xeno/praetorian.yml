@@ -94,7 +94,7 @@
   - type: XenoSprayAcid
     barricadeDamage:
       types:
-        Heat: 5
+        Heat: 4
     range: 7
   - type: TacticalMapIcon
     icon:
@@ -129,9 +129,6 @@
     guides:
     - RMCGuideRolePraetorian
   - type: XenoSprayAcid
-    barricadeDamage:
-      types:
-        Heat: 5
     acid: XenoAcidSprayAcidStacks
     plasmaCost: 80
   - type: XenoLeap

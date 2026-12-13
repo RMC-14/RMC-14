@@ -5,20 +5,22 @@
   name: rmc-job-name-contractor-heavy
   playTimeTracker: RMCJobContractorHeavy
   startingGear: RMCGearContractorHeavy
-  spawnMenuRoleName: VAI Contractor Machinegunner
+  icon: RMCJobIconAEGISHeavy
+  ranks:
+    RMCRankAEGISSpecialist: []
+  spawnMenuRoleName: AEGIS Contractor Machinegunner
   special:
   - !type:AddComponentSpecial
     components:
     - type: NpcFactionMember
       factions:
-      - VAI
+      - AEGIS
     - type: Skills
-      skills:
-        RMCSkillFireman: 1
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillEndurance: 2
-        RMCSkillFirearms: 2
+      preset: RMCSkillPresetContractorMachinegunner
+    - type: AssignSquad
+      whitelist:
+        tags:
+        - RMCSquadContractor
     - type: SquadArmorWearer
     - type: JobPrefix
       prefix: rmc-job-prefix-contractor-standard
@@ -34,19 +36,19 @@
 
 - type: entity
   parent: RMCRandomHumanoidContractorHeavy
-  id: RMCRandomHumanoidContractorHeavyMAR40LMG
-  suffix: Spawner, Player, Friendly, MAR40 LMG
+  id: RMCRandomHumanoidContractorHeavyMAR50
+  suffix: Spawner, Player, Friendly, MAR50
   components:
   - type: RandomHumanoidSpawner
-    settings: RMCContractorHeavy
+    settings: RMCContractorHeavyMAR50
 
 - type: entity
   parent: RMCRandomHumanoidContractorHeavy
-  id: RMCRandomHumanoidContractorHeavyM60
-  suffix: Spawner, Player, Friendly, M60
+  id: RMCRandomHumanoidContractorHeavyHAR
+  suffix: Spawner, Player, Friendly, HAR
   components:
   - type: RandomHumanoidSpawner
-    settings: RMCContractorHeavyM60
+    settings: RMCContractorHeavyHAR
 
 - type: randomHumanoidSettings
   parent: RMCContractorStandard
@@ -62,47 +64,77 @@
 
 - type: randomHumanoidSettings
   parent: RMCContractorHeavy
-  id: RMCContractorHeavyM60
+  id: RMCContractorHeavyHAR
   components:
   - type: GhostRole
     name: rmc-ghost-name-contractor-heavy
-    job: RMCContractorHeavyM60
+    job: RMCContractorHeavyHAR
+
+- type: randomHumanoidSettings
+  parent: RMCContractorHeavy
+  id: RMCContractorHeavyMAR50
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-heavy
+    job: RMCContractorHeavyMAR50
 
 - type: job
   parent: RMCContractorHeavy
-  id: RMCContractorHeavyM60
+  id: RMCContractorHeavyHAR
   playTimeTracker: RMCJobContractorHeavy
-  startingGear: RMCGearContractorHeavyM60
-  spawnMenuRoleName: VAI Contractor Machinegunner (M60)
+  startingGear: RMCGearContractorHeavyHAR
+  spawnMenuRoleName: AEGIS Contractor Machinegunner (M54CE2)
+
+- type: job
+  parent: RMCContractorHeavy
+  id: RMCContractorHeavyMAR50
+  playTimeTracker: RMCJobContractorHeavy
+  startingGear: RMCGearContractorHeavyMAR50
+  spawnMenuRoleName: AEGIS Contractor Machinegunner (MAR50)
 
 - type: startingGear
   parent: RMCGearContractorDutyBase
   id: RMCGearContractorHeavy
   equipment:
-    outerClothing: RMCArmorM3LightPadded
-    belt: RMCBeltMachineGunner
-    pocket1: RMCPouchExplosiveFilledHEDP
-    pocket2: RMCPouchMagazineLarge
-    suitstorage: RMCWeaponLMGM60
-  storage:
-    belt:
-    - RMCMagazineLMGM60
-    - RMCMagazineLMGM60
-    - RMCExplosiveBreachingCharge
-    pocket2:
-    - RMCMagazineLMGM60
-    - RMCMagazineLMGM60
-    back:
-    - RMCGrenadeBlastM12
-    - RMCGrenadeBlastM12
-    - CMCrowbar
-    - RMCMREWeYaPMC
+    belt: RMCM1911SOCOMBeltFilledContractor
+    pocket2: RMCPouchExplosiveFilledPlasticExplosives
 
 - type: startingGear
   parent: RMCGearContractorHeavy
-  id: RMCGearContractorHeavyM60
+  id: RMCGearContractorHeavyHAR
   equipment:
-    suitstorage: RMCWeaponLMGM60
+    suitstorage: RMCWeaponRifleM54CE2Tactical
+    jumpsuit: RMCJumpsuitContractorHAR
+  storage:
+    back:
+    - CMMagazineRifleM54CE2AP
+    - CMMagazineRifleM54CE2AP
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+
+- type: startingGear
+  parent: RMCGearContractorHeavy
+  id: RMCGearContractorHeavyMAR50
+  equipment:
+    jumpsuit: RMCJumpsuitContractorMAR50
+    suitstorage: RMCWeaponMar50LMGTactical
+  storage:
+    back:
+    - RMCMagazineMar50LMG
+    - RMCMagazineMar50LMG
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
 
 - type: playTimeTracker
   id: RMCJobContractorHeavy
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconAEGISHeavy
+  icon:
+    sprite: _RMC14/Interface/job_icons/contractor.rsi
+    state: ctr_heavy

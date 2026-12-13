@@ -3,3 +3,15 @@
   name: Corporate Commando
   prefix: OPR.
   paygrade: WY-COM
+
+- type: rank
+  id: RMCRankWeYaCommandoLeader
+  name: Corporate Commando Leader
+  prefix: TML.
+  paygrade: WY-COMLD
+
+- type: rank
+  id: RMCRankWeYaCommandoGunner
+  name: Corporate Commando Gunner
+  prefix: GNR.
+  paygrade: WY-GUN

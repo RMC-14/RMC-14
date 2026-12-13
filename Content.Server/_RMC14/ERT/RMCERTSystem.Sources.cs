@@ -27,6 +27,7 @@ using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.ERT;
 using Content.Shared._RMC14.Evacuation;
 using Content.Shared._RMC14.Marines.Announce;
+using Content.Shared._RMC14.Marines.GroundsideOperations;
 using Content.Shared._RMC14.Rules;
 using Content.Shared.Buckle;
 using Content.Shared.Database;
@@ -65,7 +66,7 @@ public sealed partial class RMCERTSystem
 
     private void OnMarineCommunicationsDistressBeacon(Entity<MarineCommunicationsComputerComponent> ent, ref MarineCommunicationsDistressBeaconMsg args)
     {
-        if (!CanInteractWithDistressConsole(ent, args.Actor))
+        if (!CanInteractWithDistressConsole(ent, args.UiKey, args.Actor))
             return;
 
         if (!CanUseConsoleDistress(ent, out var reason))
@@ -74,15 +75,23 @@ public sealed partial class RMCERTSystem
             return;
         }
 
-        var ev = new RMCERTConsoleDistressReasonEvent(GetNetEntity(ent.Owner));
+        var ev = new RMCERTConsoleDistressReasonEvent(GetNetEntity(ent.Owner), args.UiKey);
         _dialog.OpenInput(args.Actor, Loc.GetString("rmc-ert-prompt-console-reason"), ev, true, ent.Comp.DistressReasonLimit);
+    }
+
+    private void OnGroundsideOperationsDistressBeacon(
+        Entity<GroundsideOperationsConsoleComponent> ent,
+        ref MarineCommunicationsDistressBeaconMsg args)
+    {
+        if (TryComp(ent, out MarineCommunicationsComputerComponent? communications))
+            OnMarineCommunicationsDistressBeacon((ent.Owner, communications), ref args);
     }
 
     private void OnConsoleReason(Entity<ActorComponent> ent, ref RMCERTConsoleDistressReasonEvent args)
     {
         if (!TryGetEntity(args.Console, out var consoleUid) ||
             !TryComp(consoleUid.Value, out MarineCommunicationsComputerComponent? consoleComp) ||
-            !CanInteractWithDistressConsole(consoleUid.Value, ent.Owner))
+            !CanInteractWithDistressConsole(consoleUid.Value, args.UiKey, ent.Owner))
         {
             return;
         }
@@ -97,9 +106,9 @@ public sealed partial class RMCERTSystem
         CreateConsoleDistressRequest(console, ent.Owner, args.Message);
     }
 
-    private bool CanInteractWithDistressConsole(EntityUid console, EntityUid user)
+    private bool CanInteractWithDistressConsole(EntityUid console, Enum uiKey, EntityUid user)
     {
-        if (!_ui.IsUiOpen(console, MarineCommunicationsComputerUI.Key, user) ||
+        if (!_ui.IsUiOpen(console, uiKey, user) ||
             !_blocker.CanInteract(user, console) ||
             !_interaction.InRangeUnobstructed(user, console))
         {
@@ -153,6 +162,18 @@ public sealed partial class RMCERTSystem
     {
         if (args.Handled)
             return;
+
+        if (ent.Comp.Spent)
+        {
+            _popup.PopupEntity(Loc.GetString("rmc-ert-popup-beacon-spent"), ent, args.User, PopupType.MediumCaution);
+            return;
+        }
+
+        if (_timing.CurTime < ent.Comp.LastUsed + ent.Comp.Cooldown)
+        {
+            _popup.PopupEntity(Loc.GetString("rmc-ert-popup-beacon-cooldown"), ent, args.User, PopupType.MediumCaution);
+            return;
+        }
 
         if (TryComp(ent, out AccessReaderComponent? access) &&
             !_access.IsAllowed(args.User, ent, access))

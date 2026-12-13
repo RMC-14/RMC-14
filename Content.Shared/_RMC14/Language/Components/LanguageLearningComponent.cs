@@ -77,7 +77,7 @@ public sealed partial class LanguageLearningComponent : Component
     public float FluentComprehensionThreshold = 0.6f;
 
     [DataField]
-    public float MasteredComprehensionThreshold = 0.8f;
+    public float MasteredComprehensionThreshold = 0.5f;
 
     [DataField]
     public int MaxContextWordsStored = 50;
