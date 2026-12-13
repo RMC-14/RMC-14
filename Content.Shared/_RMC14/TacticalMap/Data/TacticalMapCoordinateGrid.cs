@@ -5,7 +5,7 @@ namespace Content.Shared._RMC14.TacticalMap;
 
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct TacticalMapCoordinateGrid(bool Enabled, int CellSize)
+public readonly partial record struct TacticalMapCoordinateGrid(bool Enabled, int CellSize)
 {
     public const int MinCellSize = 1;
     public const int MaxCellSize = 1024;

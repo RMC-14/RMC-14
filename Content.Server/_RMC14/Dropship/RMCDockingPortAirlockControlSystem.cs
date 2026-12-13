@@ -9,12 +9,12 @@ using Robust.Server.GameObjects;
 
 namespace Content.Server._RMC14.Dropship;
 
-public sealed class RMCDockingPortAirlockControlSystem : EntitySystem
+public sealed partial class RMCDockingPortAirlockControlSystem : EntitySystem
 {
-    [Dependency] private readonly DoorSystem _door = default!;
-    [Dependency] private readonly DropshipSystem _dropship = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private DoorSystem _door = default!;
+    [Dependency] private DropshipSystem _dropship = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private TagSystem _tag = default!;
 
     public override void Initialize()
     {

@@ -29,9 +29,6 @@ public sealed partial class TacticalMapComponent : Component
     public bool BaseDirty = true;
 
     [ViewVariables]
-    public bool RoofsDirty = true;
-
-    [ViewVariables]
     public Dictionary<TacticalMapChannelKey, EntityUid> Channels = new();
 
     [ViewVariables]

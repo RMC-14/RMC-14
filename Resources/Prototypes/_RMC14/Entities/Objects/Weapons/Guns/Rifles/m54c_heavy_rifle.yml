@@ -24,7 +24,7 @@
     - Burst
     - FullAuto
     soundGunshot:
-      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_m54c_2.ogg
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_m54c_1.ogg
   - type: RMCSelectiveFire
     baseFireModes:
     - SemiAuto

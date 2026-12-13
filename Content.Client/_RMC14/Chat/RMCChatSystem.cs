@@ -9,9 +9,9 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._RMC14.Chat;
 
-public sealed class RMCChatSystem : SharedRMCChatSystem
+public sealed partial class RMCChatSystem : SharedRMCChatSystem
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private IConfigurationManager _config = default!;
 
     private int _repeatHistory;
 
@@ -51,10 +51,14 @@ public sealed class RMCChatSystem : SharedRMCChatSystem
             old.Count++;
             var copy = new FormattedMessage(old.FormattedMessage);
             copy.AddMarkupPermissive($" [color=red]x{old.Count}[/color]");
-            old.IconControl?.Orphan();
-            contents.SetMessage(old.Index, copy);
-            if (old.LanguageIcon != null)
-                old.IconControl = contents.Children.OfType<LanguageIconTag.LanguageIconControl>().LastOrDefault();
+            foreach (var control in old.TagControls)
+            {
+                control.Orphan();
+            }
+
+            var childCount = contents.ChildCount;
+            contents.SetMessage(old.Index, copy, tagsAllowed: null);
+            old.TagControls = contents.Children.Skip(childCount).ToList();
             repeated = true;
             break;
         }

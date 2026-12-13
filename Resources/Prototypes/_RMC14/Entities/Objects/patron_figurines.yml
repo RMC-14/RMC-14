@@ -2772,7 +2772,7 @@
   parent: RMCBaseFigurinePatron
   id: RMCFigurinePatronBethanyAWXiphos
   name: Bethany AW Xiphos figurine
-  description: "Peak!"
+  description: "It yearns to be called Lieutenant Xiphos..."
   components:
   - type: Sprite
     state: bethany_aw_xiphos
@@ -3017,17 +3017,6 @@
     state: jatayu_nerd_corvuson
   - type: PatronFigurine
     id: e75feb1b-2b5c-4f56-bccb-b0c45bff5d54
-
-- type: entity
-  parent: RMCBaseFigurinePatron
-  id: RMCFigurinePatronCadeStripesSagan
-  name: Cade 'Stripes' Sagan figurine
-  #description: ""
-  components:
-  - type: Sprite
-    state: cade_stripes_sagan
-  - type: PatronFigurine
-    id: 26f7eb05-ab44-460a-bd6b-036929ef9951
 
 - type: entity
   parent: RMCBaseFigurinePatron
@@ -3289,3 +3278,225 @@
     state: adam_salamander_thatcher
   - type: PatronFigurine
     id: 9d95fbe2-0ce1-4e5b-9805-3a1fc8e1c01e
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronTabulaAWMorningstar
+  name: Tabula AW Morningstar figurine
+  description: "A made-to-order figurine of Tabula AW Morningstar, created to reinvigorate public support for the AW program. She is holding a command tablet and MK80 pistol. She is standing on top of a dead xenonid queen. On the underside of the base is the Weston Yamada logo, and the United Nations flag. Made in Hybrisa Prospera."
+  components:
+  - type: Sprite
+    state: tabula_aw_morningstar
+  - type: PatronFigurine
+    id: 4b990ba8-b949-4217-ac41-aaf44b6ea726
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronRaniaPasiphae
+  name: Rania Pasiphae figurine
+  description: "Dont look away from it for too long, it has a habit of stealing boots..."
+  components:
+  - type: Sprite
+    state: rania_pasiphae
+  - type: PatronFigurine
+    id: 73a3a0cf-a9c4-430e-b17d-d4ae6d9919a3
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronLyudmilaHyenaSavanna
+  name: Lyudmila 'Hyena' Savanna figurine
+  description: "Not really Italian, not at all an elf, definitely not a hyena."
+  components:
+  - type: Sprite
+    state: lyudmila_hyena_savanna
+  - type: PatronFigurine
+    id: f474ef00-ad23-4b44-84ea-c7d76e6bcebd
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronPaduxi-Utamukeeus
+  name: Paduxi-Utamukeeus figurine
+  description: "Mou Mou Mou."
+  components:
+  - type: Sprite
+    state: paduxi-utamukeeus
+  - type: PatronFigurine
+    id: f5337777-19e0-4a33-9a4b-800ec7ce5ff3
+    extra: "2026-12-04Z"
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronAxelFitzroy
+  name: Axel Fitzroy figurine
+  description: "I KNOW THAT GUY!!!"
+  components:
+  - type: Sprite
+    state: axel_fitzroy
+  - type: PatronFigurine
+    id: 2d5ec43b-b34d-4772-b249-5ebde1e94c95
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronKonamiRunner
+  name: Konami Runner figurine
+  #description: ""
+  components:
+  - type: Sprite
+    state: konami_runner
+  - type: PatronFigurine
+    id: 210c356b-32a7-407a-9546-c47ccf72d5c8
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatrondisposalunit
+  name: disposal unit figurine
+  description: "I would like my figurine model to be a trash can."
+  components:
+  - type: Sprite
+    state: disposal_unit
+  - type: PatronFigurine
+    id: 6a7e778f-3c1e-4aa8-8c97-2a10d7e05548
+    extra: "2026-12-04Z"
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronWomboniusWomboWallace
+  name: Wombonius 'Wombo' Wallace figurine
+  description: "Wombo, The Moth who loves the light a little to much. Rumor has it that he visited 'The Grand Light' and got some brain damage, but no one will speak about it..."
+  components:
+  - type: Sprite
+    state: wombonius_wombo_wallace
+  - type: PatronFigurine
+    id: b2689f81-b87c-4678-a9fd-e8af1722b0ca
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronJackLancerCroshaw
+  name: Jack 'Lancer' Croshaw figurine
+  #description: ""
+  components:
+  - type: Sprite
+    state: jack_lancer_croshaw
+  - type: PatronFigurine
+    id: 90bb7c1f-3219-4383-834c-302215957fcf
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronMichaelCarrotsSanchez
+  name: Michael 'Carrots' Sanchez figurine
+  description: "A very orange Bravo FTL. He seems to be screaming about something, probably the cades."
+  components:
+  - type: Sprite
+    state: michael_carrots_sanchez
+  - type: PatronFigurine
+    id: dbc54e24-1325-4f6d-96a9-468a20114b11
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronVarrunBoogerKross
+  name: Varrun 'Booger' Kross figurine
+  description: "He's green for an amazing reason!"
+  components:
+  - type: Sprite
+    state: varrun_booger_kross
+  - type: PatronFigurine
+    id: 8b54fc12-8e25-4e2a-a9ae-61469dd2338e
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronJeanineSheepherderPygmalion
+  name: Jeanine 'Sheepherder' Pygmalion figurine
+  description: "She looks like she is about to bark..."
+  components:
+  - type: Sprite
+    state: jeanine_sheepherder_pygmalion
+  - type: PatronFigurine
+    id: de0a5973-62d1-4152-9a0d-9b6661aee90a
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronToaFlameAhi
+  name: Toa 'Flame' Ahi figurine
+  description: "This ideal corpsman has a surprisingly low malpractice rate among his surviving patients."
+  components:
+  - type: Sprite
+    state: toa_flame_ahi
+  - type: PatronFigurine
+    id: 58793637-841b-4a45-956e-ffa044f22be3
+    extra: "2026-12-04Z"
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronSebastianLivewireGalliard
+  name: Sebastian 'Livewire' Galliard figurine
+  description: "A Squad Leader with a questionable habit of becoming bugfood."
+  components:
+  - type: Sprite
+    state: sebastian_livewire_galliard
+  - type: PatronFigurine
+    id: fb7c1884-5dc9-424f-befe-2c22109f6471
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronAriochPhoenixArcalis
+  name: Arioch 'Phoenix' Arcalis figurine
+  description: "This little figurine reeks of fuel/napalm and iron. As you can see it portrays that one and only big living scar tissue of 'Phoenix'. You don't know why it is quite hot to the touch."
+  components:
+  - type: Sprite
+    state: arioch_phoenix_arcalis
+  - type: PatronFigurine
+    id: b52476f7-bf7b-4279-9490-b2d7ad8d63e3
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronSolusFirebrush
+  name: Solus Firebrush figurine
+  description: "This moff is very...VERY Fluffy...Pet him!"
+  components:
+  - type: Sprite
+    state: solus_firebrush
+  - type: PatronFigurine
+    id: 26f7eb05-ab44-460a-bd6b-036929ef9951
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronSusieKrestel
+  name: Susie Krestel figurine
+  description: "The Little Gem of the Krestel Family.\n\nLooks like it ate a waffle."
+  components:
+  - type: Sprite
+    state: susie_krestel
+  - type: PatronFigurine
+    id: 641386c8-39d5-42ac-abc5-3490e44fdbc3
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronAlexisQueenGreenholt
+  name: Alexis 'Queen' Greenholt figurine
+  description: "A small figurine of the Queen of Bravo. They say that the FOB is her kingdom and as long as she stands, the FOB will weather any attack... unless someone pulls out their laser designator."
+  components:
+  - type: Sprite
+    state: alexis_queen_greenholt
+  - type: PatronFigurine
+    id: e12250b2-96cf-4b61-8d96-99a5a80c9e0b
+
+- type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCFigurinePatronMAT
+  name: MAT figurine
+  description: "Silent. Savage. Impossibly fast.\n\nHidden in the weed, Step on a single weed, and it's already there. Moving at blistering speed, it erupts from the shadows before you can even draw breath. No warning. No footsteps. No time to scream.\n\nIts glossy purple exoskeleton blends into the darkness. Once its claws close around you, there's no escape. You're dragged into the dark, and the dark doesn't give you back.\n\nEvery step is a risk. Every weed is a tripwire."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/patron_figurines_large.rsi
+    state: mat
+    scale: 0.25, 0.25
+  - type: PatronFigurine
+    id: 0d3d3018-882f-4a00-83b3-6d3dd9d6ce22
+  - type: EmitSoundOnUse
+    sound:
+      path: /Audio/_RMC14/Weapons/alien_knockdown.ogg
+      params:
+        volume: 5
+        maxDistance: 1
+  - type: UseDelay
+    delay: 120

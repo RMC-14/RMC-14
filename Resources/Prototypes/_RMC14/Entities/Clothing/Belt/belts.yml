@@ -48,6 +48,7 @@
     blacklist:
       tags:
       - RMCAttachmentUnderbarrel
+      - RMCWeaponShotgunM357 # Shotgun so small, it would of fit.
   - type: IgnoreContentsSize
     items:
       tags:
@@ -263,6 +264,7 @@
       - Sentry
       - EmptySandbag
       - FullSandbag
+      - PlantedFlag
   - type: IgnoreContentsSize
     items:
       components:
@@ -271,6 +273,7 @@
       - Material
       - Sentry
       - FullSandbag
+      - PlantedFlag
 
 - type: entity
   parent: CMBeltUtility

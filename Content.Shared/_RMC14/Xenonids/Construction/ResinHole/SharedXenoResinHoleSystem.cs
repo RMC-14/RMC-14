@@ -14,17 +14,17 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._RMC14.Xenonids.Construction.ResinHole;
 
-public abstract class SharedXenoResinHoleSystem : EntitySystem
+public abstract partial class SharedXenoResinHoleSystem : EntitySystem
 {
-    [Dependency] protected readonly SharedAppearanceSystem _appearanceSystem = default!;
-    [Dependency] protected readonly MobStateSystem _mobState = default!;
-    [Dependency] protected readonly RMCHandsSystem _rmcHands = default!;
-    [Dependency] protected readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] protected readonly INetManager _net = default!;
-    [Dependency] protected readonly SharedPopupSystem _popup = default!;
-    [Dependency] protected readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly AreaSystem _areas = default!;
-    [Dependency] private readonly SharedXenoAnnounceSystem _announce = default!;
+    [Dependency] protected SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] protected MobStateSystem _mobState = default!;
+    [Dependency] protected RMCHandsSystem _rmcHands = default!;
+    [Dependency] protected SharedXenoHiveSystem _hive = default!;
+    [Dependency] protected INetManager _net = default!;
+    [Dependency] protected SharedPopupSystem _popup = default!;
+    [Dependency] protected SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private AreaSystem _areas = default!;
+    [Dependency] private SharedXenoAnnounceSystem _announce = default!;
 
     public override void Initialize()
     {
@@ -34,16 +34,16 @@ public abstract class SharedXenoResinHoleSystem : EntitySystem
         SubscribeLocalEvent<XenoResinHoleComponent, ActivateInWorldEvent>(OnActivateInWorldResinHole);
 
         SubscribeLocalEvent<XenoResinHoleComponent, XenoResinHoleActivationEvent>(OnResinHoleActivation);
-		SubscribeLocalEvent<XenoResinHoleComponent, GettingAttackedAttemptEvent>(OnXenoResinHoleAttacked);
-	}
+        SubscribeLocalEvent<XenoResinHoleComponent, GettingAttackedAttemptEvent>(OnXenoResinHoleAttacked);
+    }
 
-	private void OnXenoResinHoleAttacked(Entity<XenoResinHoleComponent> resinHole, ref GettingAttackedAttemptEvent args)
-	{
-		if (_hive.FromSameHive(args.Attacker, resinHole.Owner) && resinHole.Comp.TrapPrototype != null)
-			args.Cancelled = true;
-	}
+    private void OnXenoResinHoleAttacked(Entity<XenoResinHoleComponent> resinHole, ref GettingAttackedAttemptEvent args)
+    {
+        if (_hive.FromSameHive(args.Attacker, resinHole.Owner) && resinHole.Comp.TrapPrototype != null)
+            args.Cancelled = true;
+    }
 
-	protected bool CanPlaceInHole(EntityUid uid, Entity<XenoResinHoleComponent> resinHole, EntityUid user)
+    protected bool CanPlaceInHole(EntityUid uid, Entity<XenoResinHoleComponent> resinHole, EntityUid user)
     {
         if (!HasComp<XenoParasiteComponent>(uid) ||
             _mobState.IsDead(uid))
@@ -57,10 +57,10 @@ public abstract class SharedXenoResinHoleSystem : EntitySystem
             return false;
         }
 
-        if (!_rmcHands.IsPickupByAllowed(uid, user))
+        if (!_rmcHands.IsPickupByAllowed(uid, user) && user != uid)
             return false;
 
-        if (!HasComp<ParasiteAIComponent>(uid))
+        if (!HasComp<ParasiteAIComponent>(uid) && user != uid)
         {
             _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-awake-child", ("parasite", uid)), user, user, PopupType.SmallCaution);
             return false;
@@ -109,13 +109,13 @@ public abstract class SharedXenoResinHoleSystem : EntitySystem
         if (resinHole.Comp.TrapPrototype != null)
             return;
 
-        SetTrapType(resinHole, XenoResinHoleComponent.ParasitePrototype);
-        _popup.PopupEntity(Loc.GetString("rmc-xeno-construction-resin-hole-enter-parasite", ("parasite", args.User)), resinHole);
-        // Yes, parasites claim any resin traps as their own
-        _hive.SetSameHive(args.User, resinHole.Owner);
-        QueueDel(args.User);
+        var ev = new XenoPlaceParasiteInHoleDoAfterEvent();
+        var doAfterArgs = new DoAfterArgs(EntityManager, args.User, (HasComp<ParasiteAIComponent>(args.User) ? TimeSpan.Zero : resinHole.Comp.AddParasiteDelay), ev, resinHole, resinHole, args.User)
+        {
+            BreakOnMove = true,
+        };
 
-        _appearanceSystem.SetData(resinHole.Owner, XenoResinHoleVisuals.Contained, ContainedTrap.Parasite);
+        _doAfter.TryStartDoAfter(doAfterArgs);
     }
 
     private void OnResinHoleActivation(Entity<XenoResinHoleComponent> ent, ref XenoResinHoleActivationEvent args)
