@@ -67,7 +67,7 @@
   description: An ammo drum of 200 10x32mm caseless rounds for the SPP SDS-R3 Sentry Gun. Just feed it into the sentry gun's ammo port when its ammo is depleted.
   components:
   - type: BallisticAmmoProvider
-    capacity: 500
+    capacity: 200
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Magazines/sppsr32.rsi
 
