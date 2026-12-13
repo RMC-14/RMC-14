@@ -99,7 +99,7 @@
 - type: entity
   parent: RMCWeaponRifleKP71K
   id: RMCWeaponRifleKP71KRifleman
-  suffix: ERT, Rifleman
+  suffix: Rifleman
   components:
   - type: AttachableHolder
     slots:
