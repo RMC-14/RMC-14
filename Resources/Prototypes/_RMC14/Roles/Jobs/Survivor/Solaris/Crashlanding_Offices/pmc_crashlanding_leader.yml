@@ -77,7 +77,7 @@
     back:
     - CMSheetMetal20
     outerClothing:
-    - RMCMREWeYa
+    - RMCMREWeYaPMC
 
 - type: entity
   parent: CMSpawnPointJobBase
