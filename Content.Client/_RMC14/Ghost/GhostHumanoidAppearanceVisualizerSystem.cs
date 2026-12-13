@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Numerics;
 using Content.Client.DisplacementMap;
 using Content.Client.Humanoid;
 using Content.Shared._RMC14.Ghost;
@@ -7,6 +8,7 @@ using Content.Shared._RMC14.Webbing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Hands.Components;
 using Content.Shared.Humanoid;
+using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Item;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -112,10 +114,21 @@ public sealed partial class GhostHumanoidAppearanceVisualizerSystem : EntitySyst
         EnsureTemplateLayers((ent.Owner, sprite));
         ClearLayers((ent.Owner, sprite, visuals));
 
+        visuals.OriginalScale ??= sprite.Scale;
+        _sprite.SetScale((ent.Owner, sprite), visuals.OriginalScale.Value);
+
         if (sprite.AllLayers.Any())
             _sprite.LayerSetVisible((ent.Owner, sprite), 0, false);
 
         _humanoid.RefreshAppearance(ent.Owner, ent.Comp.Appearance, sprite);
+
+        if (_prototype.TryIndex(ent.Comp.Appearance.Species, out SpeciesPrototype? species) &&
+            _prototype.TryIndex(species.Prototype, out EntityPrototype? speciesPrototype) &&
+            speciesPrototype.TryComp(out SpriteComponent? speciesSprite, _compFactory) &&
+            speciesSprite.Scale != Vector2.One)
+        {
+            _sprite.SetScale((ent.Owner, sprite), speciesSprite.Scale);
+        }
 
         var speciesId = (string?)ent.Comp.Appearance.Species;
         var insertionIndices = new Dictionary<string, int>();
@@ -515,6 +528,9 @@ public sealed partial class GhostHumanoidAppearanceVisualizerSystem : EntitySyst
         }
 
         ClearLayers((ent.Owner, sprite, visuals));
+
+        if (visuals.OriginalScale is { } originalScale)
+            _sprite.SetScale((ent.Owner, sprite), originalScale);
 
         if (sprite.AllLayers.Any())
             _sprite.LayerSetVisible((ent.Owner, sprite), 0, true);

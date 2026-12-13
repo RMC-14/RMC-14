@@ -181,7 +181,7 @@
       - id: CMPenClicky
         orGroup: MarineGift
         weight: 2.5
-        
+
       # STANDARD ROLL
       - id: SnapPopBox
         orGroup: MarineGift
@@ -208,9 +208,6 @@
         orGroup: MarineGift
         weight: 3
       - id: RevolverCapGun
-        orGroup: MarineGift
-        weight: 3
-      - id: RMCKatanaDull
         orGroup: MarineGift
         weight: 3
       - id: ToyDeathRipley
@@ -385,7 +382,7 @@
       path: /Audio/Effects/unwrap.ogg
   - type: Tag
     tags:
-    - RMCMarinePresent 
+    - RMCMarinePresent
 
 - type: Tag
   id: RMCMarinePresent

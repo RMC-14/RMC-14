@@ -755,6 +755,9 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<bool> RMCLarvaQueueVictimPriorityEnabled =
         CVarDef.Create("rmc.larva_queue_victim_priority_enabled", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
 
+    public static readonly CVarDef<bool> RMCUnrestOnMove =
+        CVarDef.Create("rmc.unrest_on_move", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
+
     public static readonly CVarDef<string> RMCChemMasterPresets =
         CVarDef.Create("rmc.chemmaster_presets", "", CVar.CLIENT | CVar.ARCHIVE);
 

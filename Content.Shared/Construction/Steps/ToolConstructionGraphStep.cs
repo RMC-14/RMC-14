@@ -9,9 +9,7 @@ namespace Content.Shared.Construction.Steps
     [DataDefinition]
     public sealed partial class ToolConstructionGraphStep : ConstructionGraphStep
     {
-        // Begin RMC14
-        [Dependency] private IPrototypeManager _protoManager = default!;
-        
+        // Begin RMC14        
         [DataField("tools", required:true)]
         public List<ProtoId<ToolQualityPrototype>> Tools { get; private set; } = new();
         // End RMC14
@@ -31,9 +29,10 @@ namespace Content.Shared.Construction.Steps
                 return;
             }
 
+            var protoManager = IoCManager.Resolve<IPrototypeManager>();
             foreach (var tool in Tools)
             {
-                if (!_protoManager.TryIndex(tool, out ToolQualityPrototype? quality))
+                if (!protoManager.TryIndex(tool, out ToolQualityPrototype? quality))
                     continue;
 
                 examinedEvent.PushMarkup(Loc.GetString("construction-use-tool-entity", ("toolName", Loc.GetString(quality.ToolName))));
@@ -44,7 +43,7 @@ namespace Content.Shared.Construction.Steps
         {
             var prototype = IoCManager.Resolve<IPrototypeManager>();
 
-            var qualities = Tools.Select(tool => _protoManager.Index<ToolQualityPrototype>(tool)).ToList();
+            var qualities = Tools.Select(tool => prototype.Index<ToolQualityPrototype>(tool)).ToList();
             
             var names = qualities.Select(quality => Loc.GetString(quality.ToolName)).ToList();
 

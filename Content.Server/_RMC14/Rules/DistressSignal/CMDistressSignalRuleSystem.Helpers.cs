@@ -141,9 +141,12 @@ public sealed partial class CMDistressSignalRuleSystem
         {
             tunnels.Add(ent);
         }
-        
+
         foreach (var tunnel in tunnels)
         {
+            if (EntityManager.IsQueuedForDeletion(tunnel))
+                continue;
+
             // Replace all pre-mapped tunnels with a new tunnel with name and associated with the hive
             if (_xenoTunnel.TryPlaceTunnel(hive, null, tunnel.ToCoordinates(), out var newTunnel))
                 RemCompDeferred<DeletedByWeedKillerComponent>(newTunnel.Value);

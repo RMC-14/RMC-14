@@ -96,6 +96,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     public void Repopulate()
     {
         Contents.Clear();
+        RepeatQueue.Clear(); // RMC14
 
         foreach (var message in _controller.History)
         {
@@ -129,6 +130,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     private void OnChannelFilter(ChatChannel channel, bool active)
     {
         Contents.Clear();
+        RepeatQueue.Clear(); // RMC14
 
         foreach (var message in _controller.History)
         {

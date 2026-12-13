@@ -1,0 +1,20 @@
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "explosionvisualizer"
+version = "0.1.0"
+description = "Simulate and compare CM and RMC explosions."
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib",
+    "numpy",
+]
+
+[project.scripts]
+explosionvisualizer = "explosionvisualizer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

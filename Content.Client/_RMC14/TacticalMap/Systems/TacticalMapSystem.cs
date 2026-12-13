@@ -306,8 +306,8 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
                     blips.Add(new TacticalMapBlipView(net, blip));
             }
 
-            if (snapshotTime == null || snapshot.TakenAt > snapshotTime)
-                snapshotTime = snapshot.TakenAt;
+            if (snapshot.TakenAt is { } takenAt && (snapshotTime == null || takenAt > snapshotTime))
+                snapshotTime = takenAt;
         }
 
         return snapshotTime;

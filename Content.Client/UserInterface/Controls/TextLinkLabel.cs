@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Client.UserInterface.ControlExtensions;
 using Content.Client.UserInterface.RichText;
 using Content.Shared.Chat;
@@ -22,6 +23,7 @@ public sealed class TextLinkLabel : Label
 
     public TextLinkLabel()
     {
+        ReservesSpace = true; // RMC14
         OnKeyBindDown += OnKeybindDown;
         OnMouseEntered += _ => OnHoverChanged(true);
         OnMouseExited += _ => OnHoverChanged(false);
@@ -46,6 +48,12 @@ public sealed class TextLinkLabel : Label
         DefaultCursorShape = _canClickLink ? CursorShape.Hand : CursorShape.Arrow;
 
         OnHoverChanged(false);
+    }
+
+    // RMC14
+    protected override Vector2 MeasureCore(Vector2 availableSize)
+    {
+        return base.MeasureCore(new Vector2(float.PositiveInfinity, availableSize.Y));
     }
 
     private void OnHoverChanged(bool hovering)

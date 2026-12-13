@@ -677,9 +677,6 @@
   - type: Tag
     tags:
     - RMCSynthAllowedArmor
-  - type: RemoveComponents
-    components:
-    - type: MoveOrderArmor
 
 # Forced Camo Variants for Vendor Parity
 - type: entity
