@@ -74,7 +74,7 @@
           RMCSkillMedical: 2
   - type: RMCStorageEjectHand
   - type: StoreAfterFailedInteract
-  - type: RMCStorageShakable  
+  - type: RMCStorageShakable
 
 - type: entity
   parent: CMPersonalStorageBase
@@ -391,8 +391,8 @@
     contents:
     - id: CMAdvFirstAidKitFilled
     - id: RMCDefibrillatorCompact
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCSyringeCase
     - id: RMCPackFlareL96
     - id: RMCMagazineRifleL24
@@ -406,8 +406,8 @@
     contents:
     - id: CMAdvFirstAidKitFilled
     - id: RMCDefibrillatorCompact
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCSyringeCase
     - id: RMCPackFlareL96
 
@@ -418,10 +418,11 @@
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleL24AP
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: RMCMagazineRifleL8303AP
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCPackFlareL96
+    - id: RMCMRETSE
 
 - type: entity
   parent: RMCBackpackRCMSmallPVP
@@ -430,11 +431,12 @@
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleL83A3AP
-    - id: RMCMagazineRifleL83A3
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: RMCMagazineRifleL24AP
+    - id: RMCMagazineRifleL24
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCPackFlareL96
+    - id: RMCMRETSE
 
 - type: entity
   parent: RMCBackpackRCMSmallPVP
@@ -447,8 +449,8 @@
     - id: RMCPowerCellSmartgun
     - id: RMCMagazineSmartGunHT
       amount: 2
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCPackFlareL96
 
 - type: entity
@@ -462,8 +464,8 @@
     - id: RMCDefibrillatorCompact
     - id: RMCSyringeCase
     - id: CMCautery
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCMagazineRifleL24
     - id: RMCPackFlareL96
 
@@ -617,9 +619,9 @@
   - type: StorageFill
     contents:
     - id: CMAdvFirstAidKitFilled
-    - id: RMCDefibrillatorCompact
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175 // Why the FUCK does the medic get nades?
+    - id: CMDefibrillator
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCHeadRoyalBeret
     - id: RMCMaskGasRCM
     - id: RMCSyringeCase

@@ -10,7 +10,7 @@
   icon: "RMCJobIconRoyalCommando"
   joinNotifyCrew: false
   supervisors: cm-job-supervisors-royal-tl
-  spawnMenuRoleName: RCM Rifleman
+  spawnMenuRoleName: Royal Crown Marines Rifleman
   access: [ CMAccessERT ]
   special:
   - !type:AddComponentSpecial
@@ -71,9 +71,9 @@
     outerClothing: RMCArmorRoyalLightFilled
     gloves: RMCHandsVeteranRoyalMarine
     shoes: RMCBootsRoyalFilled
-    suitstorage: RMCWeaponRifleL83A3
+    suitstorage: RMCWeaponRifleL24
     id: RMCIDRoyalMarinesCommando
-    belt: RMCBeltRCML83A3
+    belt: RMCBeltRCML24
     back: RMCBackpackRCMSmallPVPRifleman
     pocket1: RMCPouchGeneralLargeFilledRCM
     pocket2: RMCPouchMedkitFillRoyal

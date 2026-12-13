@@ -35,8 +35,8 @@
     recoilWielded: 2
     recoilUnwielded: 2
     scatterWielded: 3
-    scatterUnwielded: 10
-    baseFireRate: 2.75
+    scatterUnwielded: 11
+    baseFireRate: 3.64
     burstScatterMult: 1
     modifiers:
       Burst:
