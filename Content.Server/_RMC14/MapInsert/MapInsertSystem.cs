@@ -8,6 +8,7 @@ using Content.Shared._RMC14.Storage.Containers;
 using Content.Shared.Decals;
 using Robust.Server.Physics;
 using Robust.Shared.EntitySerialization.Systems;
+using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -23,6 +24,7 @@ namespace Content.Server._RMC14.MapInsert;
 public sealed partial class MapInsertSystem : EntitySystem
 {
     [Dependency] private AreaSystem _areas = default!;
+    [Dependency] private ChunkEntitySystem _chunkEntities = default!;
     [Dependency] private IComponentFactory _compFactory = default!;
     [Dependency] private DecalSystem _decals = default!;
     [Dependency] private GridFixtureSystem _fixture = default!;
@@ -127,36 +129,55 @@ public sealed partial class MapInsertSystem : EntitySystem
             }
         }
 
-        // Clear all entities on map in insert area
-        MapInsertSmimsh(insertGrid, mainGrid, ent.Comp.ClearEntities, ent.Comp.ClearDecals);
-
-        //Decals not handled in Merge(), so do it here
-        if (!TryComp(insertGrid, out DecalGridComponent? insertDecalGrid))
-            return;
-
-        foreach (var chunk in insertDecalGrid.ChunkCollection.ChunkCollection.Values)
-        {
-            foreach (var (decalUid, decal) in chunk.Decals)
-            {
-                _decals.SetDecalPosition(insertGrid, decalUid, new EntityCoordinates(mainGrid, decal.Coordinates + coordinatesi));
-            }
-        }
+        var decalBounds = ent.Comp.ClearDecals ? new List<Box2>() : null;
+        MapInsertSmimsh(insertGrid, ent.Comp.ClearEntities, decalBounds);
 
         // Need delay to allow physics to settle, otherwise entities get pushed around
-        Timer.Spawn(TimeSpan.FromMilliseconds(50),
-            () =>
-            {
-                _fixture.Merge(mainGrid, insertGrid, coordinatesi, Angle.Zero);
-                _areas.RefreshMinimap(mainGrid);
-            });
+        Timer.Spawn(TimeSpan.FromMilliseconds(50), () => MergeMapInsert(mainGrid, insertGrid, coordinatesi, decalBounds));
 
         QueueDel(ent);
     }
 
-    private void MapInsertSmimsh(EntityUid uid, EntityUid mainGridUid, bool clearEntities, bool clearDecals, FixturesComponent? manager = null, MapGridComponent? grid = null, TransformComponent? xform = null)
+    private void MergeMapInsert(EntityUid mainGrid, EntityUid insertGrid, Vector2i offset, List<Box2>? decalBounds)
+    {
+        if (!TryComp(mainGrid, out MapGridComponent? destination) || !TryComp(insertGrid, out MapGridComponent? source))
+            return;
+
+        // Merge copies the tiles to the destination and deletes the insert grid.
+        var decals = new List<Decal>();
+        foreach (var chunk in _chunkEntities.GetChunks(insertGrid))
+        {
+            if (TryComp(chunk.Owner, out DecalChunkComponent? decalChunk))
+                decals.AddRange(decalChunk.Decals.Values);
+        }
+
+        // Another insert can place decals here before this one merges.
+        if (decalBounds != null)
+        {
+            foreach (var bounds in decalBounds)
+            {
+                var mainGridDecals = _decals.GetDecalsIntersecting(mainGrid, bounds);
+                foreach (var decal in mainGridDecals)
+                {
+                    _decals.RemoveDecal(mainGrid, decal.Index);
+                }
+            }
+        }
+
+        _fixture.Merge(mainGrid, insertGrid, offset, Angle.Zero, destination, source);
+        foreach (var decal in decals)
+        {
+            var position = decal.Coordinates + offset;
+            _decals.TryAddDecal(decal.WithCoordinates(position), new EntityCoordinates(mainGrid, position), out _);
+        }
+
+        _areas.RefreshMinimap(mainGrid);
+    }
+
+    private void MapInsertSmimsh(EntityUid uid, bool clearEntities, List<Box2>? decalBounds, FixturesComponent? manager = null, MapGridComponent? grid = null, TransformComponent? xform = null)
     {
         // This code is based on the Smimsh function for shuttle ftl, but we need some tweaks for our use-case
-        if (!(clearEntities || clearDecals))
+        if (!clearEntities && decalBounds == null)
             return;
 
         if (!Resolve(uid, ref manager, ref grid, ref xform) || xform.MapUid == null)
@@ -174,13 +195,19 @@ public sealed partial class MapInsertSystem : EntitySystem
 
             aabb = aabb.Enlarged(-0.05f);
             aabb = aabb.Translated(new Vector2(-_mergeOffset));
-            _lookupEnts.Clear();
-            _immuneEnts.Clear();
-            // TODO: Ideally we'd query first BEFORE moving grid but needs adjustments above.
-            _lookup.GetLocalEntitiesIntersecting(xform.MapUid.Value, aabb, _lookupEnts, flags: LookupFlags.Uncontained);
 
+            //Decals spawn based on bottom left corner
+            //To test for centers of decals we have shift the aabb down and to the left half a tile
+            decalBounds?.Add(aabb.Translated(new Vector2(-0.5f)));
+
+            // Clear all entities on map in insert area
             if (clearEntities)
             {
+                _lookupEnts.Clear();
+                _immuneEnts.Clear();
+                // TODO RMC14: Ideally we'd query first BEFORE moving grid but needs adjustments above.
+                _lookup.GetLocalEntitiesIntersecting(xform.MapUid.Value, aabb, _lookupEnts, flags: LookupFlags.Uncontained);
+
                 foreach (var ent in _lookupEnts)
                 {
                     if (ent == uid || _immuneEnts.Contains(ent))
@@ -197,18 +224,6 @@ public sealed partial class MapInsertSystem : EntitySystem
                     RemComp<SpawnOnTerminateComponent>(ent);
                     RemComp<RMCContainerEmptyOnDestructionComponent>(ent);
                     QueueDel(ent);
-                }
-            }
-
-            if (clearDecals)
-            {
-                //Decals spawn based on bottom left corner
-                //To test for centers of decals we have shift the aabb down and to the left half a tile
-                var decalAabb = aabb.Translated(new Vector2(-0.5f));
-                var mainGridDecals = _decals.GetDecalsIntersecting(mainGridUid, decalAabb);
-                foreach (var decal in mainGridDecals)
-                {
-                    _decals.RemoveDecal(mainGridUid, decal.Index);
                 }
             }
         }

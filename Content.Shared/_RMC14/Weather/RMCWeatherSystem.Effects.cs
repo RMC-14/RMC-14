@@ -9,15 +9,16 @@ using Content.Shared.Ghost;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Maths;
 using Robust.Shared.Random;
 
 namespace Content.Shared._RMC14.Weather;
 
 public sealed partial class RMCWeatherSystem
 {
+    [Dependency] private ChunkEntitySystem _chunkEntities = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedDecalSystem _decals = default!;
     [Dependency] private SharedRMCFlammableSystem _flammable = default!;
@@ -102,22 +103,9 @@ public sealed partial class RMCWeatherSystem
             return;
 
         ent.Comp.CleanCooldown -= delta;
-        if (ent.Comp.CleanCooldown <= TimeSpan.Zero &&
-            work.Chunks.Count == 0 &&
-            work.Decals.Count == 0)
+        if (ent.Comp.CleanCooldown <= TimeSpan.Zero && work.Chunks.Count == 0)
         {
-            var grids = EntityQueryEnumerator<MapGridComponent, DecalGridComponent>();
-            while (grids.MoveNext(out var grid, out _, out var decals))
-            {
-                if (Transform(grid).MapID != mapId)
-                    continue;
-
-                foreach (var indices in decals.ChunkCollection.ChunkCollection.Keys)
-                {
-                    work.Chunks.Enqueue((grid, indices));
-                }
-            }
-
+            QueueDecalChunks(work, mapId);
             ent.Comp.CleanCooldown = WeatherCleanInterval;
         }
 
@@ -222,56 +210,75 @@ public sealed partial class RMCWeatherSystem
         }
     }
 
-    private void CleanDecalBatch(WeatherWork work, MapId mapId)
+    private void QueueDecalChunks(WeatherWork work, MapId mapId)
     {
-        if (work.Decals.Count == 0 && work.Chunks.TryDequeue(out var next))
+        var decalChunkQuery = GetEntityQuery<DecalChunkComponent>();
+        var grids = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+        while (grids.MoveNext(out var grid, out _, out var xform))
         {
-            work.CurrentChunk = next;
-            if (TryComp(next.Grid, out DecalGridComponent? decals) &&
-                decals.ChunkCollection.ChunkCollection.TryGetValue(next.Indices, out var nextChunk))
-            {
-                foreach (var id in nextChunk.Decals.Keys)
-                {
-                    work.Decals.Enqueue(id);
-                }
-            }
-        }
-
-        var (grid, indices) = work.CurrentChunk;
-        if (work.Decals.Count == 0)
-            return;
-
-        if (!TryComp(grid, out MapGridComponent? mapGrid) ||
-            !TryComp(grid, out DecalGridComponent? decalGrid) ||
-            !decalGrid.ChunkCollection.ChunkCollection.TryGetValue(indices, out var chunk) ||
-            Transform(grid).MapID != mapId)
-        {
-            work.Decals.Clear();
-            return;
-        }
-
-        for (var count = 0; count < DecalBatchSize && work.Decals.TryDequeue(out var decalId); count++)
-        {
-            if (!chunk.Decals.TryGetValue(decalId, out var decal) || !decal.Cleanable)
+            if (xform.MapID != mapId)
                 continue;
 
-            var coords = new EntityCoordinates(grid, decal.Coordinates);
-            if (_mapSystem.TryGetTileRef(grid, mapGrid, coords, out var tile) &&
-                _weather.CanWeatherAffect(grid, mapGrid, tile) &&
-                !IsRMCWeatherBlocked(mapId, _transform.ToMapCoordinates(coords).Position) &&
-                _random.Prob(CleanDecalChance))
+            foreach (var chunk in _chunkEntities.GetChunks(grid))
             {
-                _decals.RemoveDecal(grid, decalId);
+                if (decalChunkQuery.TryGetComponent(chunk.Owner, out var decals))
+                    work.Chunks.Enqueue((chunk.Owner, chunk.Comp, decals));
             }
+        }
+    }
+
+    private void CleanDecalBatch(WeatherWork work, MapId mapId)
+    {
+        var remaining = DecalBatchSize;
+        while (remaining > 0 && work.Chunks.TryPeek(out var next))
+        {
+            var (_, chunk, decalChunk) = next;
+            var grid = chunk.Root;
+            if (chunk.Deleted || decalChunk.Deleted || decalChunk.Decals.Count == 0 ||
+                !TryComp(grid, out MapGridComponent? mapGrid) || Transform(grid).MapID != mapId)
+            {
+                work.Decals.Clear();
+                work.Chunks.Dequeue();
+                remaining--;
+                continue;
+            }
+
+            if (work.Decals.Count == 0)
+            {
+                foreach (var entry in decalChunk.Decals)
+                {
+                    work.Decals.Enqueue(entry);
+                }
+            }
+
+            while (remaining > 0 && work.Decals.TryDequeue(out var queued))
+            {
+                remaining--;
+
+                // Chunk-local IDs can be reused between ticks.
+                if (!decalChunk.Decals.TryGetValue(queued.Key, out var decal) || decal != queued.Value || !decal.Cleanable)
+                    continue;
+
+                var coords = new EntityCoordinates(grid, decal.Coordinates);
+                if (_mapSystem.TryGetTileRef(grid, mapGrid, coords, out var tile) &&
+                    _weather.CanWeatherAffect(grid, mapGrid, tile) &&
+                    !IsRMCWeatherBlocked(mapId, _transform.ToMapCoordinates(coords).Position) &&
+                    _random.Prob(CleanDecalChance))
+                {
+                    _decals.RemoveDecal(grid, new DecalIndex(chunk.Chunk, queued.Key));
+                }
+            }
+
+            if (work.Decals.Count == 0)
+                work.Chunks.Dequeue();
         }
     }
 
     private sealed class WeatherWork
     {
         public readonly Queue<(EntityUid, WeatherEffect)> Gameplay = new();
-        public readonly Queue<(EntityUid Grid, Vector2i Indices)> Chunks = new();
-        public readonly Queue<uint> Decals = new();
-        public (EntityUid Grid, Vector2i Indices) CurrentChunk;
+        public readonly Queue<Entity<ChunkEntityComponent, DecalChunkComponent>> Chunks = new();
+        public readonly Queue<KeyValuePair<ushort, Decal>> Decals = new();
         public float AcidMultiplier;
     }
 
