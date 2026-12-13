@@ -175,7 +175,7 @@
 - type: entity
   parent: ClothingEyesBase
   id: RMCGlassesExperimentalMeson
-  name: experimental meson goggles # TODO RMC14 meson tile vision see description below
+  name: Experimental Meson Goggles # TODO RMC14 meson tile vision see description below
   description: An improved but experimental version of the standard issue meson goggles, due to increased complexity these can only be worn by synthetics. Allows for full night vision. # TODO RMC14 and viewing of the surroundings. Click it to toggle.
   components:
   - type: Item
@@ -200,6 +200,7 @@
   - type: ComponentToggler
     components:
     - type: NightVisionItem
+      mesons: true
   - type: Appearance
   - type: RMCItemToggleClothingVisuals
   - type: GenericVisualizer
@@ -208,6 +209,11 @@
         enum.ToggleableVisuals.Layer:
           True: {state: icon-on}
           False: {state: icon}
+  - type: WhitelistPickupBy
+    whitelist:
+      components:
+        - Synth
+    pickupDeniedPopup: rmc-too-complex-to-pickup
 
 - type: entity
   parent: [ClothingEyesHudMedical, BaseToggleClothing]

@@ -1,0 +1,33 @@
+- type: entity
+  parent: [RMCBaseMeleeWeapon, Sledgehammer]
+  id: RMCSynthBreachingHammer
+  name: B5 Breaching Hammer
+  description: This monstrosity of a sledgehammer is made of solid tungsten carbide and hits with enough force to level walls like they’re made of paper. It tears through steel and concrete without slowing down, and is completely unusable by anyone without superhuman strength. It’s too heavy for a normal person to even lift or leverage.
+  suffix: RMC
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Melee/breaching.rsi
+  - type: Clothing
+    slots: Back
+    sprite: _RMC14/Objects/Weapons/Melee/breaching.rsi
+  - type: MeleeWeapon
+    attackRate: 0.5
+    damage:
+      types:
+        Blunt: 25
+    soundHit:
+      collection: GenericHit
+    wideAnimationRotation: 90
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 20
+  - type: BreachingHammer
+    userWhitelist:
+      components:
+      - Synth
+  - type: WhitelistPickupBy
+    whitelist:
+      components:
+      - Synth
+    pickupDeniedPopup: rmc-too-heavy-to-pickup
