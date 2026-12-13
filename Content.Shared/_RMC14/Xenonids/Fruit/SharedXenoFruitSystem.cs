@@ -12,6 +12,7 @@ using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Actions;
+using Content.Shared.Actions.Components;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Coordinates.Helpers;
@@ -26,7 +27,6 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
-using Content.Shared.IdentityManagement;
 using Content.Shared.Maps;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -34,10 +34,12 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
+using Content.Shared.StatusEffect;
 using Content.Shared.Tag;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -47,42 +49,40 @@ using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using static Content.Shared.Physics.CollisionGroup;
-using Content.Shared.StatusEffect;
 
 namespace Content.Shared._RMC14.Xenonids.Fruit;
 
-public sealed class SharedXenoFruitSystem : EntitySystem
+public sealed partial class SharedXenoFruitSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IMapManager _map = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLogs = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogs = default!;
 
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
-    [Dependency] private readonly XenoPlasmaSystem _xenoPlasma = default!;
-    [Dependency] private readonly XenoShieldSystem _xenoShield = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MobThresholdSystem _mobThreshold = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
+    [Dependency] private XenoShieldSystem _xenoShield = default!;
 
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedXenoPheromonesSystem _xenoPhero = default!;
-    [Dependency] private readonly SharedXenoWeedsSystem _xenoWeeds = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly SharedAuraSystem _aura = default!;
-    [Dependency] private readonly IComponentFactory _componentFactory = default!;
-    [Dependency] private readonly StatusEffectsSystem _status = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private SharedXenoPheromonesSystem _xenoPhero = default!;
+    [Dependency] private SharedXenoWeedsSystem _xenoWeeds = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private SharedAuraSystem _aura = default!;
+    [Dependency] private IComponentFactory _componentFactory = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
 
     private static readonly ProtoId<DamageTypePrototype> FruitPlantDamageType = "Blunt";
 
@@ -127,6 +127,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
         SubscribeLocalEvent<XenoFruitEffectSpeedComponent, ComponentShutdown>(OnXenoFruitEffectSpeedShutdown);
         SubscribeLocalEvent<XenoFruitEffectHasteComponent, MeleeHitEvent>(OnXenoFruitEffectHasteHit);
         SubscribeLocalEvent<XenoFruitEffectHasteComponent, ComponentShutdown>(OnXenoFruitEffectHasteShutdown);
+        SubscribeLocalEvent<XenoFruitEffectHasteComponent, EntInsertedIntoContainerMessage>(OnXenoFruitEffectHasteEntInsertedIntoContainer);
         // Fruit state updates
         SubscribeLocalEvent<XenoFruitComponent, AfterAutoHandleStateEvent>(OnXenoFruitAfterState);
         SubscribeLocalEvent<XenoFruitComponent, DestructionEventArgs>(OnXenoFruitDestruction);
@@ -352,7 +353,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
         }
 
         // Target not on weeds
-        target = target.SnapToGrid(EntityManager, _map);
+        target = target.SnapToGrid(EntityManager);
         if (checkWeeds && !_xenoWeeds.IsOnWeeds((gridId, grid), target))
         {
             popup = Loc.GetString("rmc-xeno-fruit-plant-failed-weeds");
@@ -377,7 +378,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
 
         // Target has fruit, resin hole, egg, xeno construct or other obstruction on it
         var tile = _mapSystem.CoordinatesToTile(gridId, grid, target);
-        var anchored = _mapSystem.GetAnchoredEntitiesEnumerator(gridId, grid, tile);
+        var anchored = _mapSystem.GetAnchoredEntities(gridId, grid, tile);
         while (anchored.MoveNext(out var uid))
         {
             // Target on another fruit
@@ -427,7 +428,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
             return;
         }
 
-        var coordinates = _transform.GetMoverCoordinates(xeno).SnapToGrid(EntityManager, _map);
+        var coordinates = _transform.GetMoverCoordinates(xeno).SnapToGrid(EntityManager);
 
         if (!coordinates.IsValid(EntityManager))
             return;
@@ -467,7 +468,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
 
         if (_net.IsServer)
         {
-            var entity = Spawn(xeno.Comp.FruitChoice, coordinates);
+            var entity = SpawnAttachedTo(xeno.Comp.FruitChoice, coordinates);
             var fruit = EnsureComp<XenoFruitComponent>(entity);
             var xform = Transform(entity);
 
@@ -1067,6 +1068,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
             return;
 
         xeno.Comp.ReductionCurrent += xeno.Comp.ReductionPerSlash;
+        Dirty(xeno, xeno.Comp);
 
         SetReducedUseDelays(xeno.Owner, xeno.Comp.ReductionCurrent);
     }
@@ -1076,6 +1078,15 @@ public sealed class SharedXenoFruitSystem : EntitySystem
         _popup.PopupClient(Loc.GetString("rmc-xeno-fruit-effect-end"), xeno.Owner, xeno.Owner, PopupType.MediumCaution);
 
         SetReducedUseDelays(xeno.Owner, 0);
+    }
+
+    private void OnXenoFruitEffectHasteEntInsertedIntoContainer(Entity<XenoFruitEffectHasteComponent> xeno, ref EntInsertedIntoContainerMessage ev)
+    {
+        if (HasComp<ActionComponent>(ev.Entity))
+        {
+            var reduceEv = new ActionReducedUseDelayEvent(xeno.Comp.ReductionCurrent);
+            RaiseLocalEvent(ev.Entity, reduceEv);
+        }
     }
 
     #endregion
@@ -1160,7 +1171,7 @@ public sealed class SharedXenoFruitSystem : EntitySystem
 
     public string GetFruitSprite(EntityPrototype ent)
     {
-        if (!ent.TryGetComponent<XenoFruitComponent>(out var fruit, _componentFactory))
+        if (!ent.TryComp<XenoFruitComponent>(out var fruit, _componentFactory))
             return "fruit_lesser_spent";
 
         return fruit.GrownState;

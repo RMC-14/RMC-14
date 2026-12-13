@@ -5,7 +5,10 @@
   name: rmc-job-name-weya-commando-gunner
   playTimeTracker: RMCJobWeYaCommandoGunner
   startingGear: RMCGearWeYaCommandoGunner
-  spawnMenuRoleName: We-Ya Commando Heavy Gunner
+  icon: RMCJobIconPMCCommandoGunner
+  ranks:
+    RMCRankWeYaCommandoGunner: []
+  spawnMenuRoleName: We-Ya Commando Gunner
   special:
   - !type:AddComponentSpecial
     components:
@@ -15,34 +18,25 @@
     - type: Language
       spokenLanguages:
       - English
+      - SignLanguage
       - Japanese
       understoodLanguages:
       - English
+      - SignLanguage
       - Japanese
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillMedical: 2
-        RMCSkillCqc: 1
-        RMCSkillFirearms: 2
-        RMCSkillPolice: 2
-        RMCSkillFireman: 2
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillSmartGun: 1
-        RMCSkillEndurance: 3
-        RMCSkillJtac: 1
-        RMCSkillVehicles: 1
+      preset: RMCSkillPresetWeYaCommandoGunner
     - type: JobPrefix
-      prefix: rmc-job-prefix-pmc-gunner
+      prefix: rmc-job-prefix-pmc-commando
     - type: TacticalMapIcon
       icon:
         sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
         state: pmc_sg
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
-        state: background_pmc
+        state: background_wy_com
 
 - type: entity
   parent: RMCRandomHumanoidPMCGunner
@@ -66,31 +60,34 @@
       time: 18000 # 5 Hours
 
 - type: startingGear
+  parent: RMCGearWeYaCommandoBase
   id: RMCGearWeYaCommandoGunner
   equipment:
-    id: CMIDCardCommando
-    ears: RMCHeadsetDistressPMC
-    jumpsuit: RMCJumpsuitVeteranPMCCommando
-    outerClothing: CMArmorM4PMCSmartGunHarnessCommando
-    gloves: RMCHandsVeteranPMCCommando
-    head: RMCArmorHelmetPMCCommando
-    shoes: RMCBootsPMCCommandoFilled
-    mask: RMCMaskCoifPMC
     eyes: RMCGlassesSmartGunSight
-    back: RMCSatchelPMCCommandoFilled
-    belt: RMCBeltSmartGunOperatorPistolPMCFilled
-    pocket1: RMCPouchMedicalSocFill
-    pocket2: RMCPouchDrumPMC
+    belt: RMCBeltSmartGunOperatorPistolPMC
+    outerClothing: RMCArmorM4PMCCommandoGunner
     suitstorage: RMCSmartGunPMC
+    pocket1: RMCPouchDrumPMCFill
+    back: RMCScabbardMacheteSGFilled
   storage:
-    back:
-    - RMCMotionDetector
-    - RMCExplosiveBreachingCharge
-    - RMCGrenadeBlastM12
-    - RMCHandheldDistressBeaconWeYa
-    pocket2:
-    - RMCMagazineSmartGun
-    - RMCMagazineSmartGun
+    belt:
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMK80 # TODO RMC14: WO MK80
+    outerClothing:
+    - RMCPowerCellSmartgun
+    - RMCTacticalPrybar
+    - CMMagazinePistolMK80
+    - CMMagazinePistolMK80
 
 - type: playTimeTracker
   id: RMCJobWeYaCommandoGunner
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconPMCCommandoGunner
+  icon:
+    sprite: _RMC14/Interface/job_icons/We-Ya/pmc.rsi
+    state: pmc_commando_sg

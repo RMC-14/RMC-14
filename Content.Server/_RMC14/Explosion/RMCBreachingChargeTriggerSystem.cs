@@ -4,10 +4,10 @@ using Content.Shared.Explosion.Components;
 
 namespace Content.Server._RMC14.Explosion;
 
-public sealed class RMCBreachingChargeTriggerSystem : EntitySystem
+public sealed partial class RMCBreachingChargeTriggerSystem : EntitySystem
 {
-    [Dependency] private readonly ExplosionSystem _explosion = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private ExplosionSystem _explosion = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {

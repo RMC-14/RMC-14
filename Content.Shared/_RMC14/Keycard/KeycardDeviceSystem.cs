@@ -16,19 +16,19 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Keycard;
 
-public sealed class KeycardDeviceSystem : EntitySystem
+public sealed partial class KeycardDeviceSystem : EntitySystem
 {
-    [Dependency] private readonly AccessReaderSystem _accessReader = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private readonly RMCAlertLevelSystem _alertLevel = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly DialogSystem _dialog = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly OrbitalCannonSystem _orbitalCannon = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedRMCPowerSystem _power = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private AccessReaderSystem _accessReader = default!;
+    [Dependency] private ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private RMCAlertLevelSystem _alertLevel = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private DialogSystem _dialog = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private OrbitalCannonSystem _orbitalCannon = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCPowerSystem _power = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private static readonly ProtoId<AccessLevelPrototype> SeniorCommand = "RMCAccessSeniorCommand";
 

@@ -7,7 +7,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._RMC14.Medical.BodyScanner;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(SharedBodyScannerSystem))]
+[Access(typeof(BodyScannerSystem))]
 public sealed partial class BodyScannerComponent : Component
 {
     [DataField]

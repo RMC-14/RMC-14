@@ -6,9 +6,9 @@ using Robust.Shared.Console;
 namespace Content.Server._RMC14.ERT;
 
 [AdminCommand(AdminFlags.Fun)]
-public sealed class RMCERTAdminForceCallCommand : LocalizedCommands
+public sealed partial class RMCERTAdminForceCallCommand : LocalizedCommands
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     public override string Command => "rmcertcall";
 

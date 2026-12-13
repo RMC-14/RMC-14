@@ -53,6 +53,7 @@
     - RMCTelevision
     title: rmc-television-title
     stayConnected: true
+  - type: RMCCameraAerial
   - type: Machine
     board: RMCCircuitboardTelevision
 

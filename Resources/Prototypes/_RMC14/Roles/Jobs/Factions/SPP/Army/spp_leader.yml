@@ -124,7 +124,7 @@
     outerClothing: RMCArmorSPPRifleman
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponRifleType71
+    suitstorage: RMCWeaponRifleKP71
     id: RMCIDSPP
     belt: RMCBeltHolsterRevolverZHNK72Fill
     back: RMCSatchelSPPRifleman
@@ -134,8 +134,8 @@
     back:
     - RMCBoxZiptie
     jumpsuit:
-    - RMCMagazineRifleType71AP
-    - RMCMagazineRifleType71AP
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
 
 - type: playTimeTracker
   id: CMJobSPPLeader

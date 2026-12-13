@@ -432,9 +432,9 @@
   components:
   - type: StorageFill
     contents:
+    - id: CMMagazinePistolMK80
+    - id: CMMagazinePistolMK80
     - id: RMCMK80RCM
-    - id: CMMagazinePistolMK80
-    - id: CMMagazinePistolMK80
 
 - type: entity
   parent: RMCWebbingHolsterBlack
@@ -1329,9 +1329,9 @@
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleType71AP
-    - id: RMCMagazineRifleType71AP
-    - id: RMCMagazineRifleType71AP
+    - id: RMCMagazineRifleKP71AP
+    - id: RMCMagazineRifleKP71AP
+    - id: RMCMagazineRifleKP71AP
 
 - type: entity
   parent: CMWebbingBrown

@@ -9,9 +9,9 @@ using Robust.Shared.Timing;
 namespace Content.Client._RMC14.Marines.CommandTablet;
 
 [UsedImplicitly]
-public sealed class CommandTabletBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed partial class CommandTabletBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private CommandTabletWindow? _window;
     private bool _confirmingEvacuation;

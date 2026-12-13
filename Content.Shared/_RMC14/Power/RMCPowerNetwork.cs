@@ -3,11 +3,11 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._RMC14.Power;
 
 [DataRecord]
-public readonly record struct RMCPowerNetworkKey(EntityUid Map, string PowerNet);
+public readonly partial record struct RMCPowerNetworkKey(EntityUid Map, string PowerNet);
 
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct RMCPowerNetworkStats(
+public readonly partial record struct RMCPowerNetworkStats(
     float AvailableGeneration,
     float Generation,
     float Demand,

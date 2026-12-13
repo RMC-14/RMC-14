@@ -62,3 +62,43 @@
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13"
   source: "https://github.com/cmss13-devs/cmss13/blob/ffbfb98e07642857222dbe0792d029c0ceb2b38c/sound/bullets/shield_impact_c4.ogg"
+
+- files: ["bullet_ricochet1.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/bullets/bullet_ricochet1.ogg"
+
+- files: ["bullet_ricochet2.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/bullets/bullet_ricochet2.ogg"
+
+- files: ["bullet_ricochet3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/bullets/bullet_ricochet3.ogg"
+
+- files: ["bullet_ricochet4.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/bullets/bullet_ricochet4.ogg"
+
+- files: ["bullet_ricochet5.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/bullets/bullet_ricochet5.ogg"
+
+- files: ["bullet_ricochet6.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/bullets/bullet_ricochet6.ogg"
+
+- files: ["bullet_ricochet7.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/bullets/bullet_ricochet7.ogg"
+
+- files: ["bullet_ricochet8.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/bullets/bullet_ricochet8.ogg"

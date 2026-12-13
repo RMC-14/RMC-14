@@ -219,7 +219,7 @@
     sections:
     - name: Prepared Meals
       entries:
-      - id: RMCMREWeYa
+      - id: RMCMREWeYaPMC
         name: PMC Combat Ration
         amount: 15
       - id: RMCMarinePreparedMealPMCIkanBakar

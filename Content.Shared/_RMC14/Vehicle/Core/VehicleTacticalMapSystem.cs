@@ -2,9 +2,9 @@ using Content.Shared._RMC14.TacticalMap;
 
 namespace Content.Shared._RMC14.Vehicle;
 
-public sealed class VehicleTacticalMapSystem : EntitySystem
+public sealed partial class VehicleTacticalMapSystem : EntitySystem
 {
-    [Dependency] private readonly VehicleSystem _vehicle = default!;
+    [Dependency] private VehicleSystem _vehicle = default!;
 
     public override void Initialize()
     {

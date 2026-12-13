@@ -4,10 +4,10 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Dialog;
 
-public sealed class DialogSystem : EntitySystem
+public sealed partial class DialogSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     public override void Initialize()
     {
@@ -173,11 +173,11 @@ public sealed class DialogSystem : EntitySystem
             dialog.Comp.EventTarget,
             DialogUiKey.Key,
             message);
-        RaiseLocalEvent(attempt);
+        RaiseLocalEvent(ref attempt);
         if (attempt.Cancelled)
             return false;
 
-        RaiseLocalEvent(dialog.Comp.EventTarget, attempt);
+        RaiseLocalEvent(dialog.Comp.EventTarget, ref attempt);
         return !attempt.Cancelled;
     }
 
