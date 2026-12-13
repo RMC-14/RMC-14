@@ -483,6 +483,9 @@
       sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
       state: background_unmc
     canSupplyDrop: false
+    leaderIcon:
+      sprite: _RMC14/Interface/job_icons/UNMC/other.rsi
+      state: hudsquad_nv_sctsgt
   - type: Tag
     tags:
     - RMCSquadMarineVaradero

@@ -12,7 +12,7 @@
       time: 252000 # 70 hours
     RMCRankStaffSergeant: []
   spawnMenuRoleName: UNMC Section Sergeant (NV Survivor)
-  icon: "CMJobIconSquadLeader"
+  icon: "RMCJobIconSurvivorSectionSergeantNewVaradero"
   hasIcon: true
   special:
   - !type:AddComponentSpecial
@@ -20,6 +20,9 @@
     - type: AssignSquad
       squad: SquadMarineVaradero
     - type: SquadLeader
+      icon:
+        sprite: _RMC14/Interface/job_icons/UNMC/other.rsi
+        state: hudsquad_nv_sctsgt
     - type: Skills
       preset: RMCSkillPresetSurvivorUNMCSectionSergeant
     - type: RMCSurvivor
@@ -91,3 +94,11 @@
         - [ RMCArmorHelmetCF5 ]
         - [ RMCHeadCapPatrolNV ]
         - [ RMCBoonieNV ]
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSectionSergeantNewVaradero
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/other.rsi
+    state: hudsquad_nv_sctsgt
+
