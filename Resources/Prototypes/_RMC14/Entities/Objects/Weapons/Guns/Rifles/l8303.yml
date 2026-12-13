@@ -1,6 +1,6 @@
 - type: entity
   parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
-  id: RMCWeaponRifleL8303 # L64A3 in CM
+  id: RMCWeaponRifleL8303 # L64A3 in CM. Stats here are for the marksman variant because that's the only one actually used in PvP
   name: L8303 battle rifle
   description: A lightweight battle rifle in use by the Royal Crown Marines and Royal Paramarines. An indigenous TSE design, originally dubbed the L83A4 LSW and designed as a squad support weapon to provide suppressive fire, the L83A4 LSW was poorly suited for sustained use because it fed from standard 30-round magazines and its' larger caliber made controlling recoil nigh impossible. However, Royal troops found its' longer barrel and bipod made it exceptionally effective over longer distances, which eventually led to the L8303 design being adopted into the RCM's service.
   suffix: Filled
