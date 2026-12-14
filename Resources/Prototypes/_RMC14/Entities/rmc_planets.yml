@@ -419,6 +419,7 @@
       - CMSurvivorBeachBum: -1
       - RMCSurvivorHybrisaTMCCMiner: -1
       - RMCSurvivorNewVaraderoRadioOperator: -1
+      - RMCSurvivorUNMCRifleman: -1
       CMSurvivorCorporate:
       - RMCSurvivorNewVaraderoResearchDirector: 1
       - RMCSurvivorNewVaraderoUNRepresentative: 1

@@ -40,8 +40,8 @@
       - Civilian
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/command.rsi
-        state: xo
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
+        state: nv_co
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_unmc
