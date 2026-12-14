@@ -26,7 +26,10 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentInit>(OnExplosionInit);
-        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentRemove>(OnCompRemove);
+        // RMC14
+        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentRemove>(OnExplosionRemove);
+        SubscribeLocalEvent<ExplosionVisualsTexturesComponent, ComponentRemove>(OnTexturesRemove);
+        // RMC14
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentHandleState>(OnExplosionHandleState);
         _overlayMan.AddOverlay(new ExplosionOverlay(_appearance));
     }
@@ -51,11 +54,19 @@ public sealed partial class ExplosionOverlaySystem : EntitySystem
         component.SpaceTileSize = state.SpaceTileSize;
     }
 
-    private void OnCompRemove(EntityUid uid, ExplosionVisualsComponent component, ComponentRemove args)
+    // TODO RMC14 upstream might've done this differently.
+    private void OnExplosionRemove(Entity<ExplosionVisualsComponent> ent, ref ComponentRemove args)
     {
-        if (TryComp(uid, out ExplosionVisualsTexturesComponent? textures) && !Deleted(textures.LightEntity))
-            QueueDel(textures.LightEntity);
+        if (!TerminatingOrDeleted(ent))
+            RemComp<ExplosionVisualsTexturesComponent>(ent);
     }
+
+    private void OnTexturesRemove(Entity<ExplosionVisualsTexturesComponent> ent, ref ComponentRemove args)
+    {
+        if (!Deleted(ent.Comp.LightEntity))
+            QueueDel(ent.Comp.LightEntity);
+    }
+    // RMC14
 
     private void OnExplosionInit(EntityUid uid, ExplosionVisualsComponent component, ComponentInit args)
     {
