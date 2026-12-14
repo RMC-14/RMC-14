@@ -1,21 +1,5 @@
 AdminOnly: false
 Entries:
-- author: Dalothis
-  changes:
-  - message: PVE headsets have been brought up to feature parity with each other.
-    type: Tweak
-  - message: PVE leadership roles now have headsets that enlarge their radio messages.
-    type: Tweak
-  id: 194
-  time: '2026-11-06T23:20:00.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11024
-- author: Vermidia
-  changes:
-  - message: Ghost prop calling is now disabled by default.
-    type: Tweak
-  id: 195
-  time: '2026-11-06T23:21:13.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10622
 - author: RangerXVII
   changes:
   - message: Larva now has more titles.
@@ -4000,5 +3984,21 @@ Entries:
   id: 693
   time: '2026-12-14T02:06:10.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11643
+- author: Vermidia
+  changes:
+  - message: Health scanners work on stasis bags again.
+    type: Fix
+  id: 694
+  time: '2026-12-14T03:39:47.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11647
+- author: Dygon
+  changes:
+  - message: Fixed repeated messages breaking chat and speech bubbles.
+    type: Fix
+  - message: The chat scroll down button now stays on top of chat messages.
+    type: Fix
+  id: 695
+  time: '2026-12-14T03:52:45.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11648
 Name: RMC14
 Order: -1
