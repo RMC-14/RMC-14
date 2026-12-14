@@ -11,6 +11,7 @@ using Content.Shared._RMC14.Intel;
 using Content.Shared.Chat;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Database;
+using Content.Shared.GameTicking;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Content.Shared.Paper;
@@ -54,19 +55,89 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
     private static readonly EntProtoId ReportProto = "RMCChemResearchReport";
     private static readonly EntProtoId UniqueNotesProto = "RMCChemUniqueSynthesisNotes";
 
+    private static readonly TimeSpan ViewerUpdateInterval = TimeSpan.FromSeconds(1);
+
     private readonly Dictionary<int, ContractStats> _contractStats = new();
+
+    private EntityUid? _viewedResearch;
+    private readonly HashSet<ICommonSession> _viewers = new();
+    private readonly HashSet<ICommonSession> _newViewers = new();
+    private TimeSpan _nextViewerUpdate;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<RoundStartingEvent>(OnRoundStarting);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeLocalEvent<IntelChemSynthesisPaperComponent, MapInitEvent>(OnSynthesisPaperMapInit);
         SubscribeLocalEvent<RMCChemSynthesisNotesComponent, BeforeActivatableUIOpenEvent>(OnNotesBeforeUIOpen, before: [typeof(PaperSystem)]);
+        SubscribeLocalEvent<RMCChemistryResearchViewerComponent, BoundUIOpenedEvent>(OnViewerUIOpened);
     }
 
     private void OnRoundStarting(RoundStartingEvent ev)
     {
         EnsureResearch();
+    }
+
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
+    {
+        _contractStats.Clear();
+        _viewedResearch = null;
+        _viewers.Clear();
+    }
+
+    private void OnViewerUIOpened(Entity<RMCChemistryResearchViewerComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        if (!TryComp(args.Actor, out ActorComponent? actor))
+            return;
+
+        var research = EnsureResearch();
+        SyncViewedResearch(research);
+        if (_viewers.Add(actor.PlayerSession))
+            _pvsOverride.AddSessionOverride(research, actor.PlayerSession);
+    }
+
+    private void SyncViewedResearch(EntityUid research)
+    {
+        if (_viewedResearch == research)
+            return;
+
+        _viewedResearch = research;
+        _viewers.Clear();
+    }
+
+    private void UpdateViewers(EntityUid research)
+    {
+        SyncViewedResearch(research);
+
+        _newViewers.Clear();
+        var machines = EntityQueryEnumerator<RMCChemistryResearchViewerComponent, UserInterfaceComponent>();
+        while (machines.MoveNext(out _, out var ui))
+        {
+            foreach (var actors in ui.Actors.Values)
+            {
+                foreach (var actorUid in actors)
+                {
+                    if (TryComp(actorUid, out ActorComponent? actor))
+                        _newViewers.Add(actor.PlayerSession);
+                }
+            }
+        }
+
+        foreach (var session in _viewers)
+        {
+            if (!_newViewers.Contains(session))
+                _pvsOverride.RemoveSessionOverride(research, session);
+        }
+
+        foreach (var session in _newViewers)
+        {
+            if (!_viewers.Contains(session))
+                _pvsOverride.AddSessionOverride(research, session);
+        }
+
+        _viewers.Clear();
+        _viewers.UnionWith(_newViewers);
     }
 
     private void OnSynthesisPaperMapInit(Entity<IntelChemSynthesisPaperComponent> ent, ref MapInitEvent args)
@@ -89,7 +160,14 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
         if (!TryGetResearch(out var research))
             return;
 
-        if (_timing.CurTime < research.Value.Comp.NextReroll)
+        var time = _timing.CurTime;
+        if (time >= _nextViewerUpdate)
+        {
+            _nextViewerUpdate = time + ViewerUpdateInterval;
+            UpdateViewers(research.Value);
+        }
+
+        if (time < research.Value.Comp.NextReroll)
             return;
 
         RerollContracts(research.Value);
@@ -103,7 +181,6 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
         var id = Spawn(ResearchProto);
         var comp = EnsureComp<RMCChemistryResearchComponent>(id);
         var ent = (Entity<RMCChemistryResearchComponent>) (id, comp);
-        _pvsOverride.AddGlobalOverride(id);
         RerollContracts(ent);
         SeedStaticPendingChemicals();
 
@@ -135,7 +212,7 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
 
         _intel.AddAnalyzedChemical(points);
         _intel.MarkChemicalAnalyzed(reagentId);
-        RefreshArchivedReports();
+        InvalidateArchivedReports(clearanceChanged: false);
     }
 
     public bool TryDiscoverDnaDisintegrating(string reagentName)
@@ -186,7 +263,7 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
         var research = EnsureResearch();
         research.Comp.ClearanceLevel = Math.Clamp(level, 1, research.Comp.MaxClearanceLevel);
         Dirty(research);
-        RefreshArchivedReports();
+        InvalidateArchivedReports(clearanceChanged: true);
         return research.Comp.ClearanceLevel;
     }
 
@@ -202,7 +279,7 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
 
         research.Comp.ClearanceLevel++;
         Dirty(research);
-        RefreshArchivedReports();
+        InvalidateArchivedReports(clearanceChanged: true);
 
         var newHighest = research.Comp.ClearanceLevel > research.Comp.HighestClearanceLevel;
         if (newHighest)
@@ -238,7 +315,7 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
 
         research.Comp.ReachedXAccess = true;
         Dirty(research);
-        RefreshArchivedReports();
+        InvalidateArchivedReports(clearanceChanged: true);
         return true;
     }
 
@@ -286,7 +363,7 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
             {
                 var tier = _random.Next(1, 4);
                 var stats = _generator.RollStats(tier);
-                _contractStats[i] = stats;
+                _contractStats[research.Comp.Contracts.Count] = stats;
                 research.Comp.Contracts.Add(new ContractSlot
                 {
                     Name = stats.Name,
@@ -573,12 +650,15 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
         return _rmcReagent.TryIndex(reagentId, out var reagent) ? reagent.LocalizedName : reagentId;
     }
 
-    public void SaveDocument(string category, EntityUid report, string title, bool manualScan = false)
+    public void SaveDocument(string category, EntityUid report, string compound, bool manualScan = false)
     {
         if (CopyDocument(report, null) is not { } archived)
             return;
 
         var research = EnsureResearch();
+        if (!manualScan)
+            EnsureComp<RMCArchivedReportComponent>(archived).Revision = research.Comp.ReportRevision;
+
         if (!research.Comp.Documents.TryGetValue(category, out var list))
             research.Comp.Documents[category] = list = new List<DocumentEntry>();
 
@@ -586,7 +666,7 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
         {
             Id = research.Comp.NextDocumentId++,
             Report = GetNetEntity(archived),
-            Title = title,
+            Compound = compound,
             Time = _timing.CurTime,
             ManualScan = manualScan,
         });
@@ -595,54 +675,49 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
 
     public bool PublishDocument(int id)
     {
-        if (!TryGetDocument(id, published: false, out var category, out var entry))
+        if (!TryGetDocument(id, out _, out _))
             return false;
 
         var research = EnsureResearch();
-        if (!research.Comp.Published.TryGetValue(category, out var published))
-            research.Comp.Published[category] = published = new List<DocumentEntry>();
-
-        if (published.Any(e => e.Id == id))
+        if (!research.Comp.PublishedIds.Add(id))
             return false;
 
-        published.Add(new DocumentEntry { Id = entry.Id, Report = entry.Report, Title = entry.Title, Time = entry.Time, ManualScan = entry.ManualScan });
         Dirty(research);
         return true;
     }
 
     public bool UnpublishDocument(int id)
     {
-        if (!TryGetDocument(id, published: true, out var category, out var entry) &&
-            !TryGetDocument(id, published: false, out category, out entry))
-        {
+        if (!TryGetDocument(id, out var category, out var entry))
             return false;
-        }
 
         var research = EnsureResearch();
-        if (!research.Comp.Published.TryGetValue(category, out var list))
-            return false;
+        var removed = false;
+        foreach (var other in research.Comp.Documents[category])
+        {
+            if (other.Compound == entry.Compound)
+                removed |= research.Comp.PublishedIds.Remove(other.Id);
+        }
 
-        var compound = GetCompoundName(entry.Title);
-        var removed = list.RemoveAll(e => GetCompoundName(e.Title) == compound);
-        Dirty(research);
-        return removed > 0;
+        if (removed)
+            Dirty(research);
+
+        return removed;
     }
 
-    private static string GetCompoundName(string title)
+    public bool IsPublished(int id)
     {
-        var dashIndex = title.IndexOf(" - ", StringComparison.Ordinal);
-        return dashIndex < 0 ? title : title[(dashIndex + 3)..];
+        return TryGetResearch(out var research) && research.Value.Comp.PublishedIds.Contains(id);
     }
 
-    public bool TryGetDocument(int id, bool published, out string category, [NotNullWhen(true)] out DocumentEntry? entry)
+    public bool TryGetDocument(int id, out string category, [NotNullWhen(true)] out DocumentEntry? entry)
     {
         category = string.Empty;
         entry = null;
         if (!TryGetResearch(out var research))
             return false;
 
-        var dict = published ? research.Value.Comp.Published : research.Value.Comp.Documents;
-        foreach (var (key, list) in dict)
+        foreach (var (key, list) in research.Value.Comp.Documents)
         {
             if (list.FirstOrDefault(e => e.Id == id) is not { } found)
                 continue;
@@ -658,57 +733,60 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
     private bool TryGetArchivedReport(int id, [NotNullWhen(true)] out EntityUid? report)
     {
         report = null;
-        if (!TryGetDocument(id, published: false, out _, out var entry) &&
-            !TryGetDocument(id, published: true, out _, out entry))
+        if (!TryGetDocument(id, out _, out var entry) ||
+            GetEntity(entry.Report) is not { Valid: true } uid)
         {
             return false;
         }
 
-        if (GetEntity(entry.Report) is not { Valid: true } uid)
-            return false;
-
+        EnsureReportCurrent(uid);
         report = uid;
         return true;
     }
 
-    private void RefreshArchivedReports()
+    private void EnsureReportCurrent(EntityUid report)
+    {
+        if (!TryComp(report, out RMCArchivedReportComponent? archived) ||
+            !TryGetResearch(out var research) ||
+            archived.Revision == research.Value.Comp.ReportRevision)
+        {
+            return;
+        }
+
+        _generator.RefreshReport(report);
+        archived.Revision = research.Value.Comp.ReportRevision;
+    }
+
+    private void InvalidateArchivedReports(bool clearanceChanged)
     {
         if (!TryGetResearch(out var research))
             return;
 
-        var renamed = new Dictionary<int, string>();
+        research.Value.Comp.ReportRevision++;
+        if (!clearanceChanged)
+            return;
+
+        var renamed = false;
         foreach (var list in research.Value.Comp.Documents.Values)
         {
             foreach (var entry in list)
             {
-                if (entry.ManualScan || GetEntity(entry.Report) is not { Valid: true } report)
+                if (entry.ManualScan ||
+                    GetEntity(entry.Report) is not { Valid: true } report ||
+                    !HasComp<RMCArchivedReportComponent>(report) ||
+                    !_generator.TryGetReportName(report, out var name) ||
+                    name == entry.Compound)
+                {
                     continue;
+                }
 
-                var oldName = Name(report);
-                _generator.RefreshReport(report);
-
-                var newName = Name(report);
-                if (newName == oldName || !entry.Title.EndsWith(oldName, StringComparison.Ordinal))
-                    continue;
-
-                entry.Title = entry.Title[..^oldName.Length] + newName;
-                renamed[entry.Id] = entry.Title;
+                entry.Compound = name;
+                renamed = true;
             }
         }
 
-        if (renamed.Count == 0)
-            return;
-
-        foreach (var list in research.Value.Comp.Published.Values)
-        {
-            foreach (var entry in list)
-            {
-                if (renamed.TryGetValue(entry.Id, out var title))
-                    entry.Title = title;
-            }
-        }
-
-        Dirty(research.Value);
+        if (renamed)
+            Dirty(research.Value);
     }
 
     public void RequestAnnouncement(EntityUid computer, int id, EntityUid actor)
@@ -774,7 +852,7 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
     private bool TryGetAnnouncementName(EntityUid computer, int id, EntityUid actor, [NotNullWhen(true)] out string? name)
     {
         name = null;
-        if (!TryGetDocument(id, published: true, out _, out var entry))
+        if (!IsPublished(id) || !TryGetDocument(id, out _, out var entry))
         {
             _popup.PopupEntity("The document must be published to announce information to medical staff. Ask the Chief Medical Officer to publish it.", computer, actor);
             return false;
@@ -790,7 +868,7 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
                TryComp(report, out RMCChemResearchReportComponent? reportComp) &&
                reportComp.ReagentId is { } reagentId
             ? GetReagentName(reagentId)
-            : GetCompoundName(entry.Title);
+            : entry.Compound;
         return true;
     }
 

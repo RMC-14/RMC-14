@@ -37,10 +37,13 @@ public sealed partial class RMCChemistryResearchComponent : Component
     public Dictionary<string, List<DocumentEntry>> Documents = new();
 
     [DataField, AutoNetworkedField]
-    public Dictionary<string, List<DocumentEntry>> Published = new();
+    public HashSet<int> PublishedIds = new();
 
     [DataField, AutoNetworkedField]
     public int NextDocumentId = 1;
+
+    [DataField]
+    public int ReportRevision;
 
     [DataField, AutoNetworkedField]
     public HashSet<string> IdentifiedIds = new();
@@ -138,7 +141,7 @@ public sealed partial class DocumentEntry
     public NetEntity Report;
 
     [DataField]
-    public string Title = string.Empty;
+    public string Compound = string.Empty;
 
     [DataField]
     public TimeSpan Time;

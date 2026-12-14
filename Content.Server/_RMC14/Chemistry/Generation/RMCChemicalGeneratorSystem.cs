@@ -31,6 +31,17 @@ public sealed record ContractStats(
     string IngredientHintId,
     int CreditReward);
 
+internal readonly record struct ReportClassification(
+    bool IsGenerated,
+    bool Ultra,
+    bool HasTier,
+    int Tier,
+    bool TierClassified,
+    bool XClassified)
+{
+    public bool Classified => TierClassified || XClassified;
+}
+
 public sealed class RMCChemicalGeneratorSystem : EntitySystem
 {
     [Dependency] private readonly IntelSystem _intel = default!;
@@ -57,11 +68,20 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
     private static readonly ProtoId<ChemGeneratorPropertyPrototype> EncryptedId = "Encrypted";
     private readonly Dictionary<string, List<string>> _legendaryCombines = new();
 
+    private Dictionary<Type, ChemGeneratorPropertyPrototype>? _propertiesByEffect;
+
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         RollLegendaryCombines();
+    }
+
+    private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (args.WasModified<ChemGeneratorPropertyPrototype>())
+            _propertiesByEffect = null;
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
@@ -763,11 +783,18 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
         if (effects.Count == 0)
             return result;
 
-        var pool = _prototype.EnumeratePrototypes<ChemGeneratorPropertyPrototype>().ToList();
+        if (_propertiesByEffect == null)
+        {
+            _propertiesByEffect = new Dictionary<Type, ChemGeneratorPropertyPrototype>();
+            foreach (var prototype in _prototype.EnumeratePrototypes<ChemGeneratorPropertyPrototype>())
+            {
+                _propertiesByEffect.TryAdd(prototype.Effect.GetType(), prototype);
+            }
+        }
+
         foreach (var effect in effects)
         {
-            var property = pool.FirstOrDefault(p => p.Effect.GetType() == effect.GetType());
-            if (property == null)
+            if (!_propertiesByEffect.TryGetValue(effect.GetType(), out var property))
                 continue;
 
             result.Add((property, (int) effect.Level));
@@ -782,10 +809,7 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
         WriteReport(report, reagentId, reagent, sampleNumber, simulatorReport);
 
         if (category != null)
-        {
-            var title = sampleNumber > 0 ? $"{sampleNumber} - {Name(report)}" : Name(report);
-            _research.SaveDocument(category, report, title);
-        }
+            _research.SaveDocument(category, report, Name(report));
 
         return report;
     }
@@ -802,7 +826,21 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
         WriteReport(report, reagentId, reagent, comp.SampleNumber, comp.SimulatorReport);
     }
 
-    private void WriteReport(EntityUid report, ProtoId<ReagentPrototype> reagentId, Reagent reagent, int sampleNumber, bool simulatorReport)
+    public bool TryGetReportName(EntityUid report, [NotNullWhen(true)] out string? name)
+    {
+        name = null;
+        if (!TryComp(report, out RMCChemResearchReportComponent? comp) ||
+            comp.ReagentId is not { } reagentId ||
+            !_rmcReagent.TryIndex(reagentId, out var reagent))
+        {
+            return false;
+        }
+
+        name = GetReportName(reagent, comp.SimulatorReport, GetClassification(reagentId, reagent), GetProperties(reagent));
+        return true;
+    }
+
+    private ReportClassification GetClassification(ProtoId<ReagentPrototype> reagentId, Reagent reagent)
     {
         var isGenerated = IsGenerated(reagentId);
         var ultra = isGenerated && reagent.ChemClass >= ChemClass.Special || reagent.ChemClass == ChemClass.Hydro;
@@ -812,7 +850,27 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
 
         var xClassified = !isGenerated && reagent.ChemClass == ChemClass.Special && !_research.HasXAccess();
 
-        var classified = tierClassified || xClassified;
+        return new ReportClassification(isGenerated, ultra, hasTier, tier, tierClassified, xClassified);
+    }
+
+    private static string GetReportName(
+        Reagent reagent,
+        bool simulatorReport,
+        ReportClassification classification,
+        List<(ChemGeneratorPropertyPrototype Property, int Level)> allProperties)
+    {
+        if (simulatorReport)
+            return $"Simulation result for {reagent.LocalizedName}{GetPropertyCodes(allProperties)}";
+
+        var codes = classification.Ultra && !classification.Classified ? GetPropertyCodes(allProperties) : string.Empty;
+        return $"Analysis of {reagent.LocalizedName}{codes}";
+    }
+
+    private void WriteReport(EntityUid report, ProtoId<ReagentPrototype> reagentId, Reagent reagent, int sampleNumber, bool simulatorReport)
+    {
+        var classification = GetClassification(reagentId, reagent);
+        var (isGenerated, ultra, hasTier, tier, tierClassified, xClassified) = classification;
+        var classified = classification.Classified;
 
         var allProperties = GetProperties(reagent);
         var properties = classified ? new List<(ChemGeneratorPropertyPrototype Property, int Level)>() : allProperties;
@@ -829,19 +887,18 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
         if (reagent.ChemClass >= ChemClass.Special && !_research.IsIdentified(reagentId))
             comp.SavedEmissionSpectrum = true;
 
+        _metaData.SetEntityName(report, GetReportName(reagent, simulatorReport, classification, allProperties));
+
         var sb = new StringBuilder();
         if (simulatorReport)
         {
             var simulatedName = $"{reagent.LocalizedName}{GetPropertyCodes(allProperties)}";
-            _metaData.SetEntityName(report, $"Simulation result for {simulatedName}");
             RMCChemPaperFormat.AppendHeader(sb, "Official Company Document", "Simulated Synthesis Report");
             sb.AppendLine();
             sb.AppendLine($"[bold][head=3]Result for {simulatedName}[/head][/bold]");
         }
         else
         {
-            var codes = ultra && !classified ? GetPropertyCodes(properties) : string.Empty;
-            _metaData.SetEntityName(report, $"Analysis of {reagent.LocalizedName}{codes}");
             RMCChemPaperFormat.AppendHeader(sb, "Official Weston-Yamada Document", "Automated A-XRF Report");
             sb.AppendLine();
             sb.AppendLine($"[bold][head=3]Analysis of {reagent.LocalizedName}[/head][/bold]");

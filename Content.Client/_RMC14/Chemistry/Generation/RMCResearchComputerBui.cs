@@ -90,7 +90,7 @@ public sealed class RMCResearchComputerBui : BoundUserInterface, IRefreshableBui
     {
         var ordered = column == SortColumn.Time
             ? flattened.OrderBy(x => x.Entry.Time)
-            : flattened.OrderBy(x => GetCompoundName(x.Entry.Title).ToUpperInvariant());
+            : flattened.OrderBy(x => x.Entry.Compound.ToUpperInvariant());
 
         return ascending ? ordered : ordered.Reverse();
     }
@@ -143,8 +143,8 @@ public sealed class RMCResearchComputerBui : BoundUserInterface, IRefreshableBui
         _window.CycleEnd = research.NextReroll;
 
         PopulateContracts(research);
-        PopulateDocuments(_window.DocumentsBox, _window.DocumentsEmptyLabel, research, research.Documents, isPublishedTab: false);
-        PopulateDocuments(_window.PublishedBox, _window.PublishedEmptyLabel, research, research.Published, isPublishedTab: true);
+        PopulateDocuments(_window.DocumentsBox, _window.DocumentsEmptyLabel, research, isPublishedTab: false);
+        PopulateDocuments(_window.PublishedBox, _window.PublishedEmptyLabel, research, isPublishedTab: true);
 
         _window.NextAnnounceAt = research.NextAnnounceAt;
         _window.UpdateAnnounceButtons();
@@ -277,7 +277,7 @@ public sealed class RMCResearchComputerBui : BoundUserInterface, IRefreshableBui
         box.RemoveChildrenAfter(research.Contracts.Count);
     }
 
-    private void PopulateDocuments(BoxContainer box, Label emptyLabel, RMCChemistryResearchComponent research, Dictionary<string, List<DocumentEntry>> documents, bool isPublishedTab)
+    private void PopulateDocuments(BoxContainer box, Label emptyLabel, RMCChemistryResearchComponent research, bool isPublishedTab)
     {
         var sortColumn = isPublishedTab ? _publishedSort : _documentsSort;
         var sortAscending = isPublishedTab ? _publishedSortAscending : _documentsSortAscending;
@@ -287,23 +287,22 @@ public sealed class RMCResearchComputerBui : BoundUserInterface, IRefreshableBui
 
         var hideOld = _window!.HideOldReportsButton.Pressed;
 
-        var publishedKeys = research.Published
-            .SelectMany(kv => kv.Value.Select(e => (Category: kv.Key, Compound: GetCompoundName(e.Title))))
-            .ToHashSet();
-
-        var publishedIds = research.Published
-            .SelectMany(kv => kv.Value.Select(e => e.Id))
+        var publishedIds = research.PublishedIds;
+        var publishedKeys = research.Documents
+            .SelectMany(kv => kv.Value.Where(e => publishedIds.Contains(e.Id)).Select(e => (Category: kv.Key, e.Compound)))
             .ToHashSet();
 
         var flattened = ApplySort(
-            documents.SelectMany(kv => kv.Value.Select(entry => (Category: kv.Key, Entry: entry))),
+            research.Documents.SelectMany(kv => kv.Value
+                .Where(entry => !isPublishedTab || publishedIds.Contains(entry.Id))
+                .Select(entry => (Category: kv.Key, Entry: entry))),
             sortColumn,
             sortAscending).ToList();
 
         if (hideOld)
         {
             var newest = flattened
-                .GroupBy(x => (x.Category, GetCompoundName(x.Entry.Title)))
+                .GroupBy(x => (x.Category, x.Entry.Compound))
                 .Select(g => g.Max(x => x.Entry.Id))
                 .ToHashSet();
             flattened = flattened.Where(x => newest.Contains(x.Entry.Id)).ToList();
@@ -327,11 +326,11 @@ public sealed class RMCResearchComputerBui : BoundUserInterface, IRefreshableBui
                 box.AddChild(row);
             }
 
-            var rowPublished = isPublishedTab || publishedKeys.Contains((category, GetCompoundName(entry.Title)));
+            var rowPublished = isPublishedTab || publishedKeys.Contains((category, entry.Compound));
 
             row.ScanTimeLabel.Text = entry.Time.ToString(@"hh\:mm\:ss");
             row.TypeLabel.Text = category;
-            row.CompoundLabel.Text = GetCompoundName(entry.Title);
+            row.CompoundLabel.Text = entry.Compound;
             row.Id = entry.Id;
             row.SetPublished(rowPublished);
             row.CanAnnounce = publishedIds.Contains(entry.Id);
@@ -347,11 +346,5 @@ public sealed class RMCResearchComputerBui : BoundUserInterface, IRefreshableBui
         }
 
         box.RemoveChildrenAfter(index);
-    }
-
-    private static string GetCompoundName(string title)
-    {
-        var dashIndex = title.IndexOf(" - ", StringComparison.Ordinal);
-        return dashIndex < 0 ? title : title[(dashIndex + 3)..];
     }
 }

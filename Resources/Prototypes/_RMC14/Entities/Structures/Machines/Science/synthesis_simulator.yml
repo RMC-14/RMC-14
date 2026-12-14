@@ -46,6 +46,7 @@
     isCorrodible: false
   - type: InteractionOutline
   - type: RMCResearchComputer
+  - type: RMCChemistryResearchViewer
   - type: UserInterface
     interfaces:
       enum.RMCResearchComputerUi.Key:
@@ -146,6 +147,7 @@
     channel: Equipment
   - type: ActivatableUIRequiresPower
   - type: RMCSynthesisSimulator
+  - type: RMCChemistryResearchViewer
   - type: ItemSlots
     slots:
       synthesis_simulator_target_slot:
