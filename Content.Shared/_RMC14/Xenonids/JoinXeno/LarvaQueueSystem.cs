@@ -18,19 +18,19 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Xenonids.JoinXeno;
 
-public sealed class LarvaQueueSystem : EntitySystem
+public sealed partial class LarvaQueueSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly FollowerSystem _follower = default!;
-    [Dependency] private readonly SharedGameTicker _gameTicker = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly INetConfigurationManager _netConfig = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private FollowerSystem _follower = default!;
+    [Dependency] private SharedGameTicker _gameTicker = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private INetConfigurationManager _netConfig = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     [ViewVariables]
     public static readonly Dictionary<EntityUid, LinkedList<NetUserId>> Queue = new();
@@ -183,10 +183,6 @@ public sealed class LarvaQueueSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        var denyQueuing = _config.GetCVar(RMCCVars.RMCLarvaQueueRoundstartDelaySeconds);
-        if (_gameTicker.RoundDuration().TotalSeconds <= denyQueuing)
-            return;
-
         if (!TryComp(ent, out ActorComponent? actor) || !TryComp(ent, out GhostComponent? ghost) ||
             !TryGetEntity(args.Hive, out var hiveUid) || !TryComp(hiveUid, out HiveComponent? hiveComp))
             return;
@@ -194,7 +190,6 @@ public sealed class LarvaQueueSystem : EntitySystem
         var hive = new Entity<HiveComponent>(hiveUid.Value, hiveComp);
         var session = actor.PlayerSession.UserId;
         var actorEntity = actor.PlayerSession.AttachedEntity;
-        var larvaWaitTime = _config.GetCVar(RMCCVars.RMCLarvaQueueWaitSeconds);
 
         if (actorEntity == null)
             return;
@@ -205,7 +200,13 @@ public sealed class LarvaQueueSystem : EntitySystem
             return;
         }
 
-        if ((_gameTiming.RealTime - ghost.TimeOfDeath).TotalSeconds >= larvaWaitTime)
+        var deathJoinTime = ghost.TimeOfDeathInSim.TotalSeconds + _config.GetCVar(RMCCVars.RMCLarvaQueueWaitSeconds);
+        var delayJoinTime = _gameTicker.RoundStartTimeSpan.TotalSeconds + _config.GetCVar(RMCCVars.RMCLarvaQueueRoundstartDelaySeconds);
+        delayJoinTime += _gameTicker.RoundDuration().TotalSeconds / 1_000_000; // tiny value so players who queue earlier get a better spot
+        var deathCausedDelay = deathJoinTime > delayJoinTime;
+        var joinTime = double.Max(deathJoinTime, delayJoinTime);
+
+        if (_gameTiming.CurTime.TotalSeconds >= joinTime)
         {
             Queue.GetOrNew(hive).AddLast(session);
             var position = GetQueuePosition(session, hive);
@@ -217,11 +218,11 @@ public sealed class LarvaQueueSystem : EntitySystem
         }
         else
         {
-            PreQueue.GetOrNew(hive).Add(session, larvaWaitTime + ghost.TimeOfDeath.TotalSeconds);
-            var timeLeft = TimeSpan.FromSeconds(larvaWaitTime) + ghost.TimeOfDeath - _gameTiming.RealTime;
-            _popup.PopupEntity(
-                $"You died too recently, and will be added to the queue in {timeLeft.TotalSeconds:F0} seconds.",
-                actorEntity.Value, actorEntity.Value);
+            PreQueue.GetOrNew(hive).Add(session, joinTime);
+            var timeLeft = TimeSpan.FromSeconds(joinTime) - _gameTiming.CurTime;
+            var msg = deathCausedDelay ? $"You died too recently, and will be added to the queue in {timeLeft.TotalSeconds:F0} seconds."
+                : $"Joining is disabled until 15 minutes into the round. You will be added to the queue in {timeLeft.TotalSeconds:F0} seconds.";
+            _popup.PopupEntity(msg, actorEntity.Value, actorEntity.Value);
         }
     }
 
@@ -242,7 +243,7 @@ public sealed class LarvaQueueSystem : EntitySystem
             _reservedBurstLarva.Remove(larvaEnt);
             _larvaInfector.Remove(larvaEnt);
 
-            if (!EntityManager.EntityExists(larvaEnt) || _mobState.IsDead(larvaEnt))
+            if (!Exists(larvaEnt) || _mobState.IsDead(larvaEnt))
             {
                 SendOfferExpired(args.SenderSession, larvaDied: true);
                 TryOfferToQueue(offer.Hive.Owner);
@@ -279,7 +280,7 @@ public sealed class LarvaQueueSystem : EntitySystem
         if (ghost == null || !HasComp<GhostComponent>(ghost.Value))
             return;
 
-        if (EntityManager.EntityExists(offer.TargetLarva.Value))
+        if (Exists(offer.TargetLarva.Value))
             _follower.StartFollowingEntity(ghost.Value, offer.TargetLarva.Value);
     }
 
@@ -601,7 +602,7 @@ public sealed class LarvaQueueSystem : EntitySystem
         if (!PreQueue.TryGetValue(hiveId, out var pq) || !pq.TryGetValue(userId, out var promotionTime))
             return null;
 
-        var remaining = promotionTime - _gameTiming.RealTime.TotalSeconds;
+        var remaining = promotionTime - _gameTiming.CurTime.TotalSeconds;
         return TimeSpan.FromSeconds(remaining > 0 ? remaining : 0);
     }
 
@@ -639,13 +640,51 @@ public sealed class LarvaQueueSystem : EntitySystem
         NotifyQueuePositions(hive);
     }
 
+    public void AddToLarvaQueueBack(Entity<HiveComponent> hive, NetUserId userId)
+    {
+        if (_net.IsClient)
+            return;
+
+        if (_pendingOffers.ContainsKey(userId))
+            return;
+
+        if (PreQueue.TryGetValue(hive.Owner, out var preQueue))
+            preQueue.Remove(userId);
+
+        if (Queue.TryGetValue(hive.Owner, out var queue))
+            queue.Remove(userId);
+
+        Queue.GetOrNew(hive.Owner).AddLast(userId);
+
+        TryOfferToQueue(hive);
+    }
+
+    public bool InAnyQueue(NetUserId userId)
+    {
+        if (_pendingOffers.ContainsKey(userId))
+            return true;
+
+        var hives = EntityQueryEnumerator<HiveComponent>();
+        while (hives.MoveNext(out var hiveId, out var hive))
+        {
+            if (PreQueue.TryGetValue(hiveId, out var preQueue)
+                && preQueue.ContainsKey(userId))
+                return true;
+
+            if (Queue.TryGetValue(hiveId, out var queue)
+                && queue.Contains(userId))
+                return true;
+        }
+
+        return false;
+    }
+
     public override void Update(float frameTime)
     {
         if (_net.IsClient)
             return;
 
         var time = _gameTiming.CurTime;
-        var realTime = _gameTiming.RealTime;
 
         var expiredDisconnected = new List<NetUserId>();
         foreach (var (userId, expiry) in _disconnectExpiresAt)
@@ -666,14 +705,16 @@ public sealed class LarvaQueueSystem : EntitySystem
             if (!TryComp(hive, out HiveComponent? hiveComp))
                 continue;
 
-            var toPromote = new List<NetUserId>();
+            var toPromote = new List<(NetUserId UserId, double JoinTime)>();
             foreach (var (userId, userTime) in hivePreQueue)
             {
-                if (userTime <= realTime.TotalSeconds)
-                    toPromote.Add(userId);
+                if (userTime <= time.TotalSeconds)
+                    toPromote.Add((userId, userTime));
             }
+            // sort by jointime for maximum fairness
+            toPromote.Sort((a, b) => a.JoinTime.CompareTo(b.JoinTime));
 
-            foreach (var userId in toPromote)
+            foreach (var (userId, _) in toPromote)
             {
                 hivePreQueue.Remove(userId);
                 Queue.GetOrNew(hive).AddLast(userId);
@@ -708,7 +749,7 @@ public sealed class LarvaQueueSystem : EntitySystem
             }
 
             if (offer.TargetLarva is { } larvaEnt
-                && (!EntityManager.EntityExists(larvaEnt) || _mobState.IsDead(larvaEnt) || !HasComp<LarvaQueuedComponent>(larvaEnt)))
+                && (!Exists(larvaEnt) || _mobState.IsDead(larvaEnt) || !HasComp<LarvaQueuedComponent>(larvaEnt)))
             {
                 entityDiedOffers.Add((userId, larvaEnt));
             }

@@ -1365,7 +1365,7 @@
   - type: StorageFill
     contents:
     - id: RMCMRESPP
-    - id: CMDefibrillator
+    - id: RMCDefibrillatorCompact
     - id: CMAdvFirstAidKitFilled
     - id: CMRollerBedSpawnFolded
 
@@ -1387,8 +1387,8 @@
   - type: StorageFill
     contents:
     - id: RMCRadioHandheldColony
-    - id: RMCMagazineRifleType71
-    - id: RMCMagazineRifleType71
+    - id: RMCMagazineRifleKP71
+    - id: RMCMagazineRifleKP71
 
 - type: entity
   parent: RMCSatchelSPPMedic

@@ -7,7 +7,7 @@
   icon: RMCJobIconAEGISEngineer
   startingGear: RMCGearContractorEngineer
   ranks:
-    RMCRankAEGISEngineeringSpecialist: []
+    RMCRankAEGISSpecialist: []
   spawnMenuRoleName: AEGIS Contractor Engineering Specialist
   special:
   - !type:AddComponentSpecial

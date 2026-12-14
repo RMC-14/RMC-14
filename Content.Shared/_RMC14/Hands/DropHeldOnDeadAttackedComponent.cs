@@ -16,4 +16,11 @@ public sealed partial class DropHeldOnDeadAttackedComponent : Component
     {
         Params = AudioParams.Default.WithVolume(-3f),
     };
+
+    // Not predicted so the client doesn't skip a popup
+    [DataField]
+    public TimeSpan LastPopup;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan PopupCooldown = TimeSpan.FromSeconds(1);
 }

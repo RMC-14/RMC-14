@@ -52,6 +52,7 @@
     protoIds:
     - RMCTelevision
     title: rmc-television-title
+  - type: RMCCameraAerial
   - type: Machine
     board: RMCCircuitboardTelevision
 

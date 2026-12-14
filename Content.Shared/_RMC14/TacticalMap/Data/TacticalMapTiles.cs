@@ -30,25 +30,9 @@ public sealed class TacticalMapChunk
     public readonly uint[] Flags = new uint[TileCount];
     public GameTick LastUpdate;
 
-    // low 16 bits are what the area allows, high 16 bits are what roofs block
-    public static uint PackFlags(TacticalMapTileFlags area, TacticalMapTileFlags roofBlocked)
-    {
-        return (uint) area | ((uint) roofBlocked << 16);
-    }
-
     public static TacticalMapTileFlags GetAreaFlags(uint packed)
     {
         return (TacticalMapTileFlags) (packed & 0xFFFF);
-    }
-
-    public static TacticalMapTileFlags GetRoofBlocked(uint packed)
-    {
-        return (TacticalMapTileFlags) (packed >> 16);
-    }
-
-    public static TacticalMapTileFlags GetEffectiveFlags(uint packed)
-    {
-        return GetAreaFlags(packed) & ~GetRoofBlocked(packed);
     }
 
     public static Vector2i ToChunk(Vector2i tile)
