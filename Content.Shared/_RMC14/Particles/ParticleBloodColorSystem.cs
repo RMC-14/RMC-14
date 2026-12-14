@@ -5,7 +5,7 @@ namespace Content.Shared._RMC14.Particles;
 
 public sealed class ParticleBloodColorSystem : EntitySystem
 {
-    [Dependency] private readonly RMCReagentSystem _reagent = default!;
+    [Dependency] private RMCReagentSystem _reagent = default!;
 
     public bool TryGetBloodColor(EntityUid uid, out Color color)
     {

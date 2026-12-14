@@ -20,16 +20,16 @@ namespace Content.Client._RMC14.Particles.Visuals;
 /// </summary>
 public sealed class ExplosionParticleSystem : EntitySystem
 {
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly ParticleSystem _particles = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly IClientGameTiming _timing = default!;
-    [Dependency] private readonly ParticleTileColorSystem _tileColor = default!;
-    [Dependency] private readonly ITileDefinitionManager _tileDefinition = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly RMCWaterSystem _water = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private ParticleSystem _particles = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private IClientGameTiming _timing = default!;
+    [Dependency] private ParticleTileColorSystem _tileColor = default!;
+    [Dependency] private ITileDefinitionManager _tileDefinition = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private RMCWaterSystem _water = default!;
 
     private static readonly TimeSpan MaxAge = TimeSpan.FromSeconds(1);
 

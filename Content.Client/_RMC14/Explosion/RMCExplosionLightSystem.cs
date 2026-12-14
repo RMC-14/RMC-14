@@ -8,8 +8,8 @@ namespace Content.Client._RMC14.Explosion;
 
 public sealed class RMCExplosionLightSystem : EntitySystem
 {
-    [Dependency] private readonly SharedPointLightSystem _lights = default!;
-    [Dependency] private readonly IClientGameTiming _timing = default!;
+    [Dependency] private SharedPointLightSystem _lights = default!;
+    [Dependency] private IClientGameTiming _timing = default!;
 
     public override void FrameUpdate(float frameTime)
     {

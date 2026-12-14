@@ -5,8 +5,8 @@ namespace Content.Shared._RMC14.Sprite;
 
 public sealed class RMCSpriteDescentSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {

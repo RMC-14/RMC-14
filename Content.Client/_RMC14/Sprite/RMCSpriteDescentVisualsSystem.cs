@@ -10,10 +10,10 @@ namespace Content.Client._RMC14.Sprite;
 
 public sealed class RMCSpriteDescentVisualsSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleEmitterSystem _particleEmitter = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly SpriteTreeSystem _spriteTree = default!;
-    [Dependency] private readonly IClientGameTiming _timing = default!;
+    [Dependency] private ParticleEmitterSystem _particleEmitter = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SpriteTreeSystem _spriteTree = default!;
+    [Dependency] private IClientGameTiming _timing = default!;
 
     public override void Initialize()
     {

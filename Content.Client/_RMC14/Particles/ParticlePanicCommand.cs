@@ -9,7 +9,7 @@ namespace Content.Client._RMC14.Particles;
 [AnyCommand]
 public sealed class ParticlePanicCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     public string Command => "particlepanic";
     public string Description => "Kills all active particle emitters and clears every live particle immediately.";

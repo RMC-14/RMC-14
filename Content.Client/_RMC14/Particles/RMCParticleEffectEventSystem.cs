@@ -7,10 +7,10 @@ namespace Content.Client._RMC14.Particles;
 
 public sealed class RMCParticleEffectEventSystem : EntitySystem
 {
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly ParticleSystem _particles = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly ParticleTileColorSystem _tileColor = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private ParticleSystem _particles = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private ParticleTileColorSystem _tileColor = default!;
 
     private static readonly ProtoId<ParticleEffectPrototype> ImpactSmoke = "RMCImpactSmoke";
     private static readonly ProtoId<ParticleEffectPrototype> ImpactFlash = "RMCImpactFlash";

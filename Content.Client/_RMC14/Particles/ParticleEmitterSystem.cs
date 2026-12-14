@@ -8,8 +8,8 @@ namespace Content.Client._RMC14.Particles;
 /// </summary>
 public sealed class ParticleEmitterSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleSystem _particles = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private ParticleSystem _particles = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly Dictionary<EntityUid, List<ActiveEmitter>> _activeEmitters = new();
 

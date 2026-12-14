@@ -11,16 +11,15 @@ namespace Content.Client._RMC14.Particles;
 /// </summary>
 public sealed class ParticleTileColorSystem : EntitySystem
 {
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
-    [Dependency] private readonly IResourceManager _resource = default!;
-    [Dependency] private readonly ITileDefinitionManager _tileDefinition = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private IResourceManager _resource = default!;
+    [Dependency] private ITileDefinitionManager _tileDefinition = default!;
 
     private readonly Dictionary<int, Color?> _tileColors = new();
 
     public Tile? GetTile(MapCoordinates coords)
     {
-        if (!_mapManager.TryFindGridAt(coords, out var gridUid, out var grid))
+        if (!_map.TryFindGridAt(coords, out var gridUid, out var grid))
             return null;
 
         var tile = _map.GetTileRef(gridUid, grid, coords).Tile;

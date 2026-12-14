@@ -6,8 +6,8 @@ namespace Content.Shared._RMC14.Particles;
 
 public sealed class StructureDebrisParticleSystem : EntitySystem
 {
-    [Dependency] private readonly RMCParticleEffectSystem _particleEffects = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private RMCParticleEffectSystem _particleEffects = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private static readonly ProtoId<ParticleEffectPrototype> HitSmoke = "RMCImpactSmoke";
 

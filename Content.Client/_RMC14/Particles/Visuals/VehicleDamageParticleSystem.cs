@@ -6,7 +6,7 @@ namespace Content.Client._RMC14.Particles.Visuals;
 
 public sealed class VehicleDamageParticleSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleSystem _particles = default!;
+    [Dependency] private ParticleSystem _particles = default!;
 
     private readonly Dictionary<EntityUid, ActiveSmoke> _active = new();
 

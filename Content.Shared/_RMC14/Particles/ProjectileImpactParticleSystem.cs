@@ -15,13 +15,13 @@ namespace Content.Shared._RMC14.Particles;
 
 public sealed class ProjectileImpactParticleSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleBloodColorSystem _bloodColor = default!;
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly RMCParticleEffectSystem _particleEffects = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private ParticleBloodColorSystem _bloodColor = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private RMCParticleEffectSystem _particleEffects = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private static readonly EntProtoId<ProjectileImpactParticleSettingsComponent> Settings = "RMCProjectileImpactParticleSettings";
 

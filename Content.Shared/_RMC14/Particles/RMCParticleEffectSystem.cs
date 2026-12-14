@@ -12,10 +12,10 @@ namespace Content.Shared._RMC14.Particles;
 
 public sealed class RMCParticleEffectSystem : EntitySystem
 {
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly List<(RMCParticleEffectEvent Effect, ICommonSession? Excluded)> _pendingEffects = new();
     private readonly List<(NetEntity Source, MapCoordinates Coords)> _pendingStops = new();

@@ -13,15 +13,15 @@ namespace Content.Shared._RMC14.Particles;
 
 public sealed class DamageBloodParticleSystem : EntitySystem
 {
-    [Dependency] private readonly ParticleBloodColorSystem _bloodColor = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly RMCParticleEffectSystem _particleEffects = default!;
-    [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly ProjectileImpactParticleSystem _projectileImpact = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private ParticleBloodColorSystem _bloodColor = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private RMCParticleEffectSystem _particleEffects = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private ProjectileImpactParticleSystem _projectileImpact = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
 
