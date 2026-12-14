@@ -7,7 +7,10 @@
   requirements:
   - !type:RoleTimeRequirement
     role: CMJobLiaison
-    time: 270000 # 75 hours
+    time: 108000 # 30 hours
+  - !type:TotalJobsTimeRequirement
+    group: RMCJobsLiaisonCorrespondent
+    time: 180000 # 50 hours
   setPreference: false
   ranks:
     RMCRankWeYaExecutiveSpecialist: []
