@@ -70,7 +70,7 @@
     mask: RMCCombatUtilityKnifeA
     ears: RMCHeadsetDistressCLF
     id: RMCIDCardCLFSoldier
-    belt: RMCM276ShotgunShellLoadingRigFill # TODO RMC14 'Random' fill?sss
+    belt: RMCM276ShotgunShellLoadingRigFill # TODO RMC14 'Random' fill?
     back: RMCWeaponShotgunM12
     pocket1: RMCFlashlightCombat
     pocket2: RMCPouchFirstAidERTFill
