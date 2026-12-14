@@ -12,12 +12,14 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
 {
     [Dependency] private IConfigurationManager _config = default!;
 
+    private bool _repeatEnabled;
     private int _repeatHistory;
 
     public override void Initialize()
     {
         base.Initialize();
 
+        Subs.CVar(_config, RMCCVars.RMCChatRepeatEnabled, v => _repeatEnabled = v, true);
         Subs.CVar(_config, RMCCVars.RMCChatRepeatHistory, v => _repeatHistory = v, true);
     }
 
@@ -31,6 +33,12 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
         bool repeatCheckSender,
         string? languageIcon)
     {
+        if (!_repeatEnabled)
+        {
+            chat.RepeatQueue.Clear();
+            return false;
+        }
+
         var repeated = false;
         foreach (var old in chat.RepeatQueue)
         {
