@@ -1,29 +1,5 @@
 AdminOnly: false
 Entries:
-- author: kleinerstation13
-  changes:
-  - message: Fixed Riot in Progress survivor roles not spawning with security belts where applicable
-    type: Fix
-  - message: Fixed CMB Riot Control Officer corpses not having HUD icons
-    type: Fix
-  id: 197
-  time: '2026-11-06T23:25:09.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10873
-- author: Vixting
-  changes:
-  - message: Fixed xenos not being tracked on evolving / devolving inside vehicle interior
-    type: Fix
-  - message: Fixed burrowed burrower blocking vehicles
-    type: Fix
-  - message: Fixed bug with sentry arc targetting
-    type: Fix
-  - message: Fixed being able to drag vendors, cades, emplacements into vehicle interiors
-    type: Fix
-  - message: Tweaked vehicle collision to make it navigate better
-    type: Tweak
-  id: 198
-  time: '2026-11-06T23:26:30.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10932
 - author: Thereisabear
   changes:
   - message: Added new and redesigned playtime icons for xenonids made by thefairykings.
@@ -4000,5 +3976,21 @@ Entries:
   id: 696
   time: '2026-12-14T05:53:25.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11649
+- author: carccborg
+  changes:
+  - message: Fixed CAS weaponry offsets for real this time
+    type: Fix
+  id: 697
+  time: '2026-12-14T08:57:57.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11653
+- author: Dygon
+  changes:
+  - message: Fixed certain abilities not working when targeting an empty tile.
+    type: Fix
+  - message: Fixed being unable to return to your body after disconnecting as a ghost
+    type: Fix
+  id: 698
+  time: '2026-12-14T08:59:19.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11652
 Name: RMC14
 Order: -1
