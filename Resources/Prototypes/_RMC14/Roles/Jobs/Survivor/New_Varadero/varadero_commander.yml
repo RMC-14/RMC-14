@@ -2,7 +2,6 @@
   parent: RMCSurvivorCommandingOfficer
   id: RMCSurvivorCommanderNewVaradero
   name: rmc-job-name-survivor-commander-new-varadero
-  description: cm-job-description-commanding-officer
   playTimeTracker: RMCJobSurvivorCO
   ranks:
     RMCRankLieutenantColonel: []
