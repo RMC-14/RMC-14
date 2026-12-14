@@ -69,7 +69,7 @@ public sealed partial class RMCGhostTargetSystem : EntitySystem
     private static readonly LocId SurvivorsTitle = "rmc-ghost-target-window-group-survivors";
     private static readonly LocId EscapedTitle = "rmc-ghost-target-window-group-escaped";
     private static readonly LocId OthersTitle = "rmc-ghost-target-window-group-others";
-    private static readonly LocId DeadsTitle = "rmc-ghost-target-window-group-deads";
+    private static readonly LocId DeadsTitle = "rmc-ghost-target-window-group-deceased";
     private static readonly LocId CryoTitle = "rmc-ghost-target-window-group-cryo";
     private static readonly LocId GhostsTitle = "rmc-ghost-target-window-group-ghosts";
     private static readonly LocId WarpPointsTitle = "rmc-ghost-target-window-group-warp-points";
