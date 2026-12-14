@@ -31,18 +31,13 @@
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillCqc: 1
-        RMCSkillFirearms: 2
-        RMCSkillPolice: 2
-        RMCSkillFireman: 2
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillSpecialistWeapons: 1
-        RMCSkillMeleeWeapons: 1
-        RMCSkillEndurance: 3
-        RMCSkillJtac: 1
+      preset: RMCSkillPresetWeYaPMCSpecialist
+    - type: DemoSpecWhitelist # Yes, this is correct!
+    - type: GrenadeSpecWhitelist
+    - type: ScoutWhitelist
     - type: SniperWhitelist
+    - type: PyroWhitelist
+    - type: SPPSpecWhitelist
     - type: JobPrefix
       prefix: rmc-job-prefix-pmc-sniper
     - type: TacticalMapIcon
