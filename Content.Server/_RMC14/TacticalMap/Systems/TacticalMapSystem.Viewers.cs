@@ -54,6 +54,7 @@ public sealed partial class TacticalMapSystem
 
         SubscribeLocalEvent<XenoOvipositorChangedEvent>(OnOvipositorChanged);
         SubscribeLocalEvent<GhostComponent, TacticalMapPointActivatedEvent>(OnGhostPointActivated);
+        SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
 
         Subs.BuiEvents<TacticalMapUserComponent>(TacticalMapUserUi.Key,
@@ -118,6 +119,18 @@ public sealed partial class TacticalMapSystem
     private void OnOvipositorChanged(ref XenoOvipositorChangedEvent ev)
     {
         MarkAllSessionsDirty();
+    }
+
+    // it reopens uis that stayed open while detached without raising BoundUIOpenedEvent
+    private void OnPlayerAttached(PlayerAttachedEvent ev)
+    {
+        foreach (var (uid, key) in UI.GetActorUis(ev.Entity).ToList())
+        {
+            if (key is TacticalMapUserUi && HasComp<TacticalMapUserComponent>(uid))
+                OpenViewer(uid, ev.Entity);
+            else if (TryComp(uid, out TacticalMapComputerComponent? computer) && computer.UiKeys.Contains(key))
+                OpenViewer(uid, ev.Entity);
+        }
     }
 
     private void OnPlayerDetached(PlayerDetachedEvent ev)
