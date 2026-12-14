@@ -1,12 +1,5 @@
 AdminOnly: false
 Entries:
-- author: RangerXVII
-  changes:
-  - message: Larva now has more titles.
-    type: Tweak
-  id: 196
-  time: '2026-11-06T23:24:30.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9824
 - author: kleinerstation13
   changes:
   - message: Fixed Riot in Progress survivor roles not spawning with security belts where applicable
@@ -4000,5 +3993,12 @@ Entries:
   id: 695
   time: '2026-12-14T03:52:45.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11648
+- author: Dygon
+  changes:
+  - message: Fixed explosion lights not disappearing.
+    type: Fix
+  id: 696
+  time: '2026-12-14T05:53:25.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11649
 Name: RMC14
 Order: -1
