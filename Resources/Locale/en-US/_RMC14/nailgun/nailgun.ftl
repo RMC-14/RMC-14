@@ -1,4 +1,4 @@
-rmc-nailgun-no-nails-message = You require at least 4 nails to complete this task!
+rmc-nailgun-no-nails-message = You require at least {$amount} nails to complete this task!
 rmc-nailgun-no-material-message = You'll need some adequate repair material in your other hand to patch up {THE($target)}!
 rmc-nailgun-lost-stack = You seem to have misplaced the repair material!
 
