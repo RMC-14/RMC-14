@@ -4,6 +4,12 @@
   prefix: REB.
 
 - type: rank
+  id: RMCRankCLFRebelLeader
+  name: Rebel Leader
+  prefix: REBLDR.
+
+
+- type: rank
   id: RMCRankCLFRebelCommander
   name: Rebel Commander
   prefix: REBC.

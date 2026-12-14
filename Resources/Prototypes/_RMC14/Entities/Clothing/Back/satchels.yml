@@ -1220,6 +1220,22 @@
     - id: RMCExplosivePlastic
 
 - type: entity
+  parent: RMCSatchelLightpack
+  id: RMCSatchelLightpackFilledCLFSpecialist
+  suffix: Filled, CLF Specialist
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMFirstAidKitFilled
+    - id: RMCFlashlightCombat
+    - id: CMCrowbar
+    - id: RMCMRECLF
+    - id: RMCWeaponLauncherDisposableFolded
+    - id: RMCGrenadeIED
+    - id: RMCGrenadeIED
+    - id: RMCRangefinder
+
+- type: entity
   parent: RMCSatchelLightpack5Slot
   id: RMCSatchelLightpackFilledPara
   suffix: Paramarine, Survivor, Filled
