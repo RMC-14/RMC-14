@@ -124,10 +124,16 @@ public sealed class RMCCameraBui : RMCPopOutBui<RMCCameraWindow>
             _eyeLerping.RemoveEye(oldCamera);
 
         if (computer.CurrentCamera is not { } camera)
+        {
+            _currentCamera = null;
+            Window.Viewport.Visible = false;
+            Window.CameraName.Text = string.Empty;
             return;
+        }
 
         _eyeLerping.AddEye(camera);
         _currentCamera = camera;
+        Window.Viewport.Visible = true;
 
         if (EntMan.TryGetComponent(camera, out EyeComponent? eye))
             Window.Viewport.Eye = eye.Eye;

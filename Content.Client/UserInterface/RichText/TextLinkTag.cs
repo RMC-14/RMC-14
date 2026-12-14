@@ -1,14 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using Robust.Client.Graphics;
+using Content.Client._RMC14.UserInterface;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.RichText;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Chat;
-using Robust.Client.ResourceManagement;
 
 namespace Content.Client.UserInterface.RichText;
 
@@ -28,10 +26,9 @@ namespace Content.Client.UserInterface.RichText;
 [UsedImplicitly]
 public sealed partial class TextLinkTag : IMarkupTagHandler
 {
-    [Dependency] private readonly IEntityManager _entity = default!;
-    [Dependency] private readonly IUserInterfaceManager _ui = default!;
-    [Dependency] private readonly IResourceCache _cache = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private MarkupTagManager _markupTags = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
 
     public string Name => "textlink";
     public static Color DefaultLinkColor => Color.CornflowerBlue;
@@ -40,6 +37,7 @@ public sealed partial class TextLinkTag : IMarkupTagHandler
     private const string ColorOverrideAttributeName = "color"; // DefaultLinkColor override
     private const string UseEntityNameColorAttributeName = "entitynamecolor"; // entity links only: opt into per-entity name coloring
     private const string FontAttributeName = "font"; // RMC14 entity links only: font prototype, defaults to bold
+    private const string FullNameAttributeName = "fullname"; // RMC14 entity links only: name for name color when some link is split by chat highlights
 
     private delegate bool TryResolveLink(MarkupNode node, out LinkData data);
     private readonly (string AttributeName, TryResolveLink Resolver)[] _resolvers; // for parsing link to correct resolver
@@ -104,7 +102,8 @@ public sealed partial class TextLinkTag : IMarkupTagHandler
                 ? fontId
                 : BoldTag.BoldFont;
 
-            linkLabel.FontOverride = FontTag.CreateFont(new Stack<Font>(), node, _cache, _prototype, font);
+            var fontTag = new MarkupNode("font", new MarkupParameter(font), node.Attributes);
+            linkLabel.FontOverride = _markupTags.ResolveFont(linkLabel, fontTag);
         }
 
         // Must be runnable from a pre-connected context!
@@ -122,7 +121,7 @@ public sealed partial class TextLinkTag : IMarkupTagHandler
             return null;
         }
 
-        return Color.TryFromHex(colorStr);
+        return Color.TryFromHex(colorStr, out var color) ? color : null;
     }
 }
 

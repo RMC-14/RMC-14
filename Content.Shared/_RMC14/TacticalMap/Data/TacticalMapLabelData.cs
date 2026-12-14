@@ -5,4 +5,4 @@ namespace Content.Shared._RMC14.TacticalMap;
 
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct TacticalMapLabelData(string Text, Color Color);
+public readonly partial record struct TacticalMapLabelData(string Text, Color Color);

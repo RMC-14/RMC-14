@@ -10,9 +10,9 @@ using Robust.Client.UserInterface;
 namespace Content.Client._RMC14.Xenonids.Construction.Tunnel;
 
 [UsedImplicitly]
-public sealed class SelectDestinationTunnelBui : BoundUserInterface
+public sealed partial class SelectDestinationTunnelBui : BoundUserInterface
 {
-    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private IPlayerManager _player = default!;
 
     private static readonly Color RouteColor = Color.FromHex("#F535AA");
 

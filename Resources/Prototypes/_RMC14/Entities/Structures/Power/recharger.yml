@@ -39,7 +39,7 @@
     channel: Equipment
   - type: Charger
     chargeRate: 1000
-    chargeLevelSteps: 6
+    chargeLevelSteps: 8 # 0 = power/idle, 1-6 = bar fill, 7 = full blink
   - type: ItemSlots
     slots:
       charger_slot:

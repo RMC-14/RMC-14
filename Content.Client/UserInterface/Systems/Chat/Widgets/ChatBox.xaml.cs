@@ -1,4 +1,4 @@
-using System.Linq;
+// RMC14
 using Content.Client._RMC14.Chat;
 // RMC14
 using Content.Client.UserInterface.Controls;
@@ -23,8 +23,8 @@ namespace Content.Client.UserInterface.Systems.Chat.Widgets;
 [Virtual]
 public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 {
-    [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly ILogManager _log = default!;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private ILogManager _log = default!;
 
     private readonly ISawmill _sawmill;
     private readonly ChatUIController _controller;
@@ -96,6 +96,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     public void Repopulate()
     {
         Contents.Clear();
+        RepeatQueue.Clear(); // RMC14
 
         foreach (var message in _controller.History)
         {
@@ -129,6 +130,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     private void OnChannelFilter(ChatChannel channel, bool active)
     {
         Contents.Clear();
+        RepeatQueue.Clear(); // RMC14
 
         foreach (var message in _controller.History)
         {
@@ -171,12 +173,8 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         if (_entManager.SystemOrNull<RMCChatSystem>()?.TryRepetition(this, Contents, formatted, sender, unwrapped, channel, repeatCheckSender, languageIcon) ?? false)
             return;
 
-        var childCount = Contents.ChildCount; // RMC14
-        Contents.AddMessage(formatted);
-
+        Contents.AddMessage(formatted, tagsAllowed: null);
         // RMC14
-        if (RepeatQueue.Count > 0 && RepeatQueue.Last().Index == Contents.EntryCount - 1)
-            RepeatQueue.Last().TagControls = Contents.Children.Skip(childCount).ToList();
     }
 
     // RMC14

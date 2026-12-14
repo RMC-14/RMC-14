@@ -58,7 +58,12 @@ public sealed partial class TextLinkTag
             return squadColor;
         }
 
-        node.Value.TryGetString(out var name);
+        if (!node.Attributes.TryGetValue(FullNameAttributeName, out var fullNameParam) ||
+            !fullNameParam.TryGetString(out var name))
+        {
+            node.Value.TryGetString(out name);
+        }
+
         return Color.FromHex(chatUi.GetNameColor(FormattedMessage.EscapeText(name ?? string.Empty)));
         // RMC14 ens
     }

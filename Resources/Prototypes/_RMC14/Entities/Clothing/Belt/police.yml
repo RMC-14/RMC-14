@@ -35,7 +35,7 @@
       - RMCLighter
     blacklist:
       tags:
-      - RMCWeaponShotgun
+      - RMCWeaponShotgunM357 # Shotgun so small, it would of fit.
   - type: FixedItemSizeStorage
 
 - type: entity
