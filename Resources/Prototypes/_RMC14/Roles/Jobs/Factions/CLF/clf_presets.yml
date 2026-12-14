@@ -162,7 +162,7 @@
       - RMCCoatMilitiaHauberk
       - RMCArmorVest
       - RMCArmorBulletproof
-      head: # rebel_helmet // TODO RMC14: Swat helmet, rebel headband
+      head: # rebel_helmet // TODO RMC14: Swat helmet, rambo headband
       - RMCHeadMilitiaHood
       - RMCHeadMilitiaBucket
       - RMCArmorHelmetSkullcap
