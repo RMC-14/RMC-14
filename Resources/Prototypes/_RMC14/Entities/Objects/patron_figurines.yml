@@ -12,6 +12,14 @@
   - type: Figurine
 
 - type: entity
+  parent: RMCBaseFigurinePatron
+  id: RMCBaseFigurinePatronLarge
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/patron_figurines_large.rsi
+    scale: 0.25, 0.25
+
+- type: entity
   parent: MarkerBase
   id: RMCSpawnerFigurinePatron
   name: patron figurine spawner
@@ -3481,15 +3489,13 @@
     id: e12250b2-96cf-4b61-8d96-99a5a80c9e0b
 
 - type: entity
-  parent: RMCBaseFigurinePatron
+  parent: RMCBaseFigurinePatronLarge
   id: RMCFigurinePatronMAT
   name: MAT figurine
   description: "Silent. Savage. Impossibly fast.\n\nHidden in the weed, Step on a single weed, and it's already there. Moving at blistering speed, it erupts from the shadows before you can even draw breath. No warning. No footsteps. No time to scream.\n\nIts glossy purple exoskeleton blends into the darkness. Once its claws close around you, there's no escape. You're dragged into the dark, and the dark doesn't give you back.\n\nEvery step is a risk. Every weed is a tripwire."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/patron_figurines_large.rsi
     state: mat
-    scale: 0.25, 0.25
   - type: PatronFigurine
     id: 0d3d3018-882f-4a00-83b3-6d3dd9d6ce22
   - type: EmitSoundOnUse
@@ -3500,3 +3506,14 @@
         maxDistance: 1
   - type: UseDelay
     delay: 120
+
+- type: entity
+  parent: RMCBaseFigurinePatronLarge
+  id: RMCFigurinePatronProQueen
+  name: PRO Queen figurine
+  description: "A battle hardened queen. An ominous energy emits from this sculpture.\n\nYou hear faint whispers echo through you... the longer you stare into the sculpture the more drawn you feel toward it, as if it was an old friend, compelling you to listen..."
+  components:
+  - type: Sprite
+    state: pro_queen
+  - type: PatronFigurine
+    id: a847b5a3-45cd-4ce0-97aa-f225626b97cc
