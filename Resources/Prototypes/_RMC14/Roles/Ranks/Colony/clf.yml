@@ -8,7 +8,6 @@
   name: Rebel Leader
   prefix: REBLDR.
 
-
 - type: rank
   id: RMCRankCLFRebelCommander
   name: Rebel Commander
