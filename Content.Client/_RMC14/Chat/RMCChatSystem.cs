@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using Content.Client.UserInterface.Systems.Chat.Widgets;
+﻿using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Chat;
 using Content.Shared.Chat;
@@ -51,14 +50,8 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
             old.Count++;
             var copy = new FormattedMessage(old.FormattedMessage);
             copy.AddMarkupPermissive($" [color=red]x{old.Count}[/color]");
-            foreach (var control in old.TagControls)
-            {
-                control.Orphan();
-            }
 
-            var childCount = contents.ChildCount;
             contents.SetMessage(old.Index, copy, tagsAllowed: null);
-            old.TagControls = contents.Children.Skip(childCount).ToList();
             repeated = true;
             break;
         }
