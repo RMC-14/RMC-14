@@ -178,20 +178,6 @@
 
 # Misc
 - type: entity
-  parent: RMCArmbandBase
-  id: RMCRedArmband
-  name: red armband
-  description: A fancy red armband!
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/red_armband.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/red_armband.rsi
-      state: armband
-
-- type: entity
   parent: RMCHEFAArmband
   id: RMCCargoArmband
   name: cargo armband
@@ -265,4 +251,89 @@
   - type: UniformAccessory
     playerSprite:
       sprite: _RMC14/Objects/Clothing/Accessory/Armbands/engi_armband.rsi
+      state: armband
+
+# Colored
+- type: entity
+  parent: RMCArmbandBase
+  id: RMCRedArmband
+  name: red armband
+  description: A fancy red armband!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/red_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/red_armband.rsi
+      state: armband
+
+- type: entity
+  parent: RMCArmbandBase
+  id: RMCYellowArmband
+  name: yellow armband
+  description: A fancy yellow armband!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/bravo_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/bravo_armband.rsi
+      state: armband
+
+- type: entity
+  parent: RMCArmbandBase
+  id: RMCPurpleArmband
+  name: purple armband
+  description: A fancy purple armband!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/charlie_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/charlie_armband.rsi
+      state: armband
+
+- type: entity
+  parent: RMCArmbandBase
+  id: RMCBlueArmband
+  name: blue armband
+  description: A fancy blue armband!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/delta_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/delta_armband.rsi
+      state: armband
+
+- type: entity
+  parent: RMCArmbandBase
+  id: RMCForestGreenArmband
+  name: forest green armband
+  description: A fancy forest green armband!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/echo_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/echo_armband.rsi
+      state: armband
+
+- type: entity
+  parent: RMCArmbandBase
+  id: RMCKhakiArmband
+  name: khaki armband
+  description: A fancy khaki armband!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/foxtrot_armband.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Armbands/foxtrot_armband.rsi
       state: armband

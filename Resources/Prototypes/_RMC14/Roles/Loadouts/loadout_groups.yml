@@ -457,6 +457,12 @@
   loadouts:
   - UNMCSquadPatchRMC
   - SquadArmbandRMC
+  - RedArmbandRMC
+  - YellowArmbandRMC
+  - PurpleArmbandRMC
+  - BlueArmbandRMC
+  - ForestGreenArmbandRMC
+  - KhakiArmbandRMC
   - PatchPeaceRMC
   - FieldMedicPatchRMC
   - PDTLKitRMC
