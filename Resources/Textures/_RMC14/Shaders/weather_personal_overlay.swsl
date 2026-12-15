@@ -33,8 +33,8 @@ const highp int BLUR_TAPS = 12;
 const highp float WOBBLE_FREQ = 4.0;  // wobble cycles in radians per tile
 
 const highp float PI = 3.14159265;
-const highp float FOV_SOFT = 0.25;    // softness of the visible/occluded boundary, in tiles
-const highp float FOV_MAP_OFFSET_Y = 0.75;  // row of the FOV map the engine reads (see its X-ray shader)
+const highp float FOV_SOFT = 0;    // softness of the visible/occluded boundary, in tiles
+const highp float FOV_MAP_OFFSET_Y = 0.25;  // row of the FOV map the engine reads (see its X-ray shader)
 const highp float FOV_BIAS = -0.75 / 32.0;  // depth bias the engine applies before comparing
 
 // 1 if a point rayDist tiles from the eye along this ray is visible, 0 if it is FOV-occluded.

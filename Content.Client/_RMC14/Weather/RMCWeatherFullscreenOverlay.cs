@@ -70,7 +70,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         RotatesWithCamera = true,
     };
 
-    public float MaskBlur = 25f;        // blur applied to the rain mask before use (0 = off); larger = softer tile edges
+    public float MaskBlur = 16f;        // blur applied to the rain mask before use (0 = off); larger = softer tile edges
 
     // Extra tiles drawn past the screen edge so the blur doesn't fade the mask near the borders.
     private const float MaskMargin = 2f;
@@ -204,7 +204,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
                         continue;
 
                     anyRain = true;
-                    handle.DrawRect(Box2.FromDimensions(tile.GridIndices, Vector2.One),
+                    handle.DrawRect(Box2.FromDimensions(tile.GridIndices - new Vector2(0.25f, 0.25f), Vector2.One * 1.5f),
                         new Color(d, d, d, 1f));
                 }
             }
@@ -247,6 +247,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         AdvanceNoise(TintNoise2, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
 
         var fovDrawn = _light.Enabled && _light.DrawHardFov && viewport.Eye is { DrawFov: true, DrawLight: true };
+
         _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
         _shader.SetParameter("mask", _mask.Texture);
 
@@ -324,23 +325,6 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         if (IsOpenToRain(grid, index, mapId, gridWorld))
             return 1f;
 
-        // A wall has no rain of its own, but it should not read as a gap in the rain. If it touches
-        // rain, count it as raining so the tint and blur don't pause for the wall's tile.
-        if (!IsWall(grid, index))
-            return 0f;
-
-        for (var dx = -1; dx <= 1; dx++)
-        {
-            for (var dy = -1; dy <= 1; dy++)
-            {
-                if (dx == 0 && dy == 0)
-                    continue;
-
-                if (IsOpenToRain(grid, new Vector2i(index.X + dx, index.Y + dy), mapId, gridWorld))
-                    return 1f;
-            }
-        }
-
         return 0f;
     }
 
@@ -369,20 +353,6 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
 
         _openCache[key] = open;
         return open;
-    }
-
-    /// <summary>
-    ///     Whether the tile holds an anchored FOV occluder (a wall).
-    /// </summary>
-    private bool IsWall(Entity<MapGridComponent> grid, Vector2i index)
-    {
-        foreach (var uid in _map.GetAnchoredEntities(grid.Owner, grid.Comp, index))
-        {
-            if (_entMan.TryGetComponent(uid, out OccluderComponent? occluder) && occluder.Enabled)
-                return true;
-        }
-
-        return false;
     }
 
     private bool IsRMCWeatherBlocked(MapId mapId, Vector2 worldPosition)
