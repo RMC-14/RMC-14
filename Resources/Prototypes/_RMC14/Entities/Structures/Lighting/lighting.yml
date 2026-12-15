@@ -654,3 +654,41 @@
   components:
   - type: Sprite
     sprite: _RMC14/Structures/Wallmounts/LightingOffset/light_bulb.rsi
+
+- type: entity
+  abstract: true
+  parent: RMCLightFixtureSmallRedAlwaysPoweredOffset
+  id: RMCLightFixtureSmallTurretWarningBase
+  name: turret warning light
+  description: A red warning light wired to the landing zone turrets. It spins while they are active.
+  components:
+  - type: PointLight
+    radius: 15
+    energy: 5.0
+    softness: 1
+    falloff: 10
+    color: "#880808"
+    lightMask: RMCNarrowDoubleCone
+  - type: RotatingLight
+    speed: 22.5
+
+- type: entity
+  parent: RMCLightFixtureSmallTurretWarningBase
+  id: RMCLightFixtureSmallTurretWarning
+  suffix: LZ turrets
+  components:
+  - type: Sprite
+    state: bulb0
+    layers:
+    - state: bulb0
+      map: ["enum.PoweredLightLayers.Base"]
+  - type: PointLight
+    enabled: false
+  - type: Appearance
+  - type: TurretWarningLight
+
+# general testing light so no longer have to mess about with dropships, also for general pointlight testing too, please use them more mappers they're soul
+- type: entity
+  parent: RMCLightFixtureSmallTurretWarningBase
+  id: RMCLightFixtureSmallTurretWarningDebug
+  suffix: Always on, DEBUG, DO NOT MAP
