@@ -28,8 +28,8 @@ uniform highp vec2 eyeWorld;          // eye position in world space (tiles)
 uniform sampler2D fovMask;            // the viewport's FOV render target
 uniform highp float fovEnabled;       // 1 if fovMask is bound, 0 otherwise
 
-const highp int MARCH_STEPS = 32;
-const highp int BLUR_TAPS = 12;
+const highp int MARCH_STEPS = 8;
+const highp int BLUR_TAPS = 8;
 const highp float WOBBLE_FREQ = 4.0;  // wobble cycles in radians per tile
 
 const highp float PI = 3.14159265;
