@@ -44,12 +44,12 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     private IRenderTexture? _maskBlurBuffer;
 
     // Tuning knobs
-    public float StartObscurationTiles = 3f; // tiles of full-density rain before the effect begins
+    public float StartObscurationTiles = 2f; // tiles of full-density rain before the effect begins
     public float FullObscurationTiles = 7f; // tiles of full-density rain needed for max strength
-    public float MaxBlurPx = 20f;
+    public float MaxBlurPx = 15f;
     public float MaxWobblePx = 1f;
-    public float TintStartTiles = 4f;  // tiles of full-density rain before tinting begins
-    public float TintEndTiles = 12f;    // tiles of full-density rain at which tinting is at its maximum
+    public float TintStartTiles = 3f;  // tiles of full-density rain before tinting begins
+    public float TintEndTiles = 8f;    // tiles of full-density rain at which tinting is at its maximum
     public float TintAmount = 1f;    // tint strength at its maximum: 0 = none, 1 = fully the tint color
 
     // Tint noise: two independent layers that vary the brightness of the tint so it is not a flat color.
