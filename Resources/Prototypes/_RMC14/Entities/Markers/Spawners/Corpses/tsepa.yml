@@ -15,3 +15,21 @@
   components:
   - type: CorpseSpawner
     spawn: RMCCorpseTSEPAConstableBurst
+
+# Trijent constable
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: RMCSpawnerCorpseTrijentConstable
+  name: Corpse Spawner - Trijent TSEPA Constable
+  components:
+  - type: CorpseSpawner
+    spawn: RMCCorpseTrijentTSEPAConstable
+
+- type: entity
+  parent: RMCSpawnerCorpseConstable
+  id: RMCSpawnerCorpseTrijentConstableBurst
+  name: Corpse Spawner - Trijent TSEPA Constable
+  suffix: RMC14, Burst
+  components:
+  - type: CorpseSpawner
+    spawn: RMCCorpseTrijentTSEPAConstableBurst
