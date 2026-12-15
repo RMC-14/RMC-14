@@ -69,7 +69,7 @@
       required: true
       defaultMarkings: [ RMCUnderwearBoxersBlue ]
     Chest:
-      points: 2
+      points: 4
       required: false
     Tail:
       points: 1

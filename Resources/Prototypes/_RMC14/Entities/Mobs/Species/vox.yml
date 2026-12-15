@@ -44,7 +44,7 @@
       Unsexed: RMCUnisexVox
   - type: FixedIdentity
     name: cm-chatsan-replacement-vox
-# TODO RMC14 port tails and wagging
+  - type: Wagging
   - type: MeleeWeapon
     soundHit:
       path: /Audio/Weapons/pierce.ogg # To not be confused with xeno sounds
