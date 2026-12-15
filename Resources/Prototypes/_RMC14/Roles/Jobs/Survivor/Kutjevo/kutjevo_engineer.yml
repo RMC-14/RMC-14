@@ -17,17 +17,21 @@
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
     - type: EquipSurvivorPreset
-      preset: RMCGearSurvivorPresetKutjevoEngineer
+      preset: RMCSurvivorPresetKutjevoEngineer
   useLoadoutOfJob: CMSurvivorEngineer # for inheritance
 
 - type: startingGear
-  parent: RMCGearSurvivorEngineer
   id: RMCGearSurvivorKutjevoEngineer
   equipment:
-    head: ArmorHelmetPMCKutjevo
-    mask: RMCMaskKutjevoRespirator
-    jumpsuit: RMCJumpsuitKutjevoDrysuit
     outerClothing: RMCHazardVestBlack
+    ears: CMHeadsetColony
+    eyes: RMCWeldingGoggles
+    gloves: CMHandsInsulated
+    shoes: RMCShoesJackboots
+    back: CMSatchelEngineerSurvivorFill
+    id: CMIDCardColonistEngineer
+    pocket1: RMCPouchSurvivalFill
+    pocket2: RMCWelderIndustrial
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -42,7 +46,7 @@
       state: surv
 
 - type: entity
-  parent: RMCSurvivorPresetEngineer
-  id: RMCGearSurvivorPresetKutjevoEngineer
+  parent: [RMCSurvivorPresetEngineer, RMCSurvivorPresetKutjevoOutfit]
+  id: RMCSurvivorPresetKutjevoEngineer
   name: kutjevo engineer colonist preset
   categories: [ HideSpawnMenu ]
