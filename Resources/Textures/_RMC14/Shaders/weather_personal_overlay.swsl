@@ -31,6 +31,7 @@ uniform highp float fovEnabled;       // 1 if fovMask is bound, 0 otherwise
 const highp int MARCH_STEPS = 8;
 const highp int BLUR_TAPS = 8;
 const highp float WOBBLE_FREQ = 4.0;  // wobble cycles in radians per tile
+const highp float OCCLUDED_GATE_TILES = 1.0;  // tiles of real rain seen before the occluded-area tint is fully enabled
 
 const highp float PI = 3.14159265;
 const highp float FOV_MAP_OFFSET_Y = 0.25;  // row of the FOV map the engine reads (see its X-ray shader)
@@ -65,21 +66,38 @@ void fragment() {
     // Per-pixel jitter on the start offset hides banding from the fixed step count.
     highp float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 
-    // Accumulate rain along the ray. Blur counts the real rain everywhere. Tint uses the real rain
-    // at points the eye can see, and assumes occludedDensity at points it can't, so the tint keeps
-    // building with distance inside FOV-occluded areas as if it were raining there.
+    // Accumulate rain along the ray. The blur uses the real rain everywhere, counted in march steps.
+    // For the tint we also record the real density over the steps the eye can see.
+    highp float tilesPerStep = distTiles / float(MARCH_STEPS);
     highp float density = 0.0;
-    highp float tintDensity = 0.0;
+    highp float visDensity = 0.0; // sum of real density over visible steps
+    highp float visCount = 0.0;   // number of visible steps
     for (highp int i = 0; i < MARCH_STEPS; i++) {
         highp float t = (float(i) + jitter) / float(MARCH_STEPS);
         highp float d = texture2D(mask, mix(eyeUV, uv, t)).r;
         density += d;
-        tintDensity += mix(occludedDensity, d, fovVisibility(t * distTiles, occluderDist));
+
+        highp float vis = fovVisibility(t * distTiles, occluderDist);
+        visDensity += d * vis;
+        visCount += vis;
     }
     // Total rain crossed, in tiles of full-density rain.
-    highp float tilesPerStep = distTiles / float(MARCH_STEPS);
     highp float rainTiles = density * tilesPerStep;
-    highp float tintRainTiles = tintDensity * tilesPerStep;
+
+    // Tint: the visible part of the ray is measured by its exact length (the occluder distance), not
+    // by counting whole march steps, which overcounted when only one jittered sample fell before a
+    // nearby wall. Real rain is averaged over the visible samples (the eye's own tile if there are none).
+    highp float visibleTiles = clamp(occluderDist, 0.0, distTiles);
+    highp float avgVisible = texture2D(mask, eyeUV).r;
+    if (visCount > 0.5) {
+        avgVisible = visDensity / visCount;
+    }
+    highp float seenTiles = avgVisible * visibleTiles;
+
+    // Behind the occluder, rain is assumed, but only if real rain was seen on the way there. The gate
+    // is smooth so there is no threshold to band on.
+    highp float gate = smoothstep(0.0, OCCLUDED_GATE_TILES, seenTiles);
+    highp float tintRainTiles = seenTiles + occludedDensity * gate * (distTiles - visibleTiles);
 
     // Nothing until startObscurationTiles, then ease in to full strength at fullObscurationTiles.
     // For a straight linear ramp use:
