@@ -135,7 +135,7 @@ public sealed partial class SquadSystem : EntitySystem
             return;
 
         var rsi = wearer.Leader ? ent.Comp.LeaderRsi : ent.Comp.Rsi;
-        var layer = $"squad_{nameof(SquadArmorLayers)}.{ent.Comp.Layer}";
+        var layer = $"enum.{nameof(SquadArmorLayers)}.{ent.Comp.Layer}";
         if (args.Layers.Any(l => l.Item1 == layer))
             return;
 
