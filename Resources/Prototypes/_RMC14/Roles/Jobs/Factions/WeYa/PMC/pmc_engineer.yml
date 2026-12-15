@@ -31,17 +31,7 @@
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillFirearms: 2
-        RMCSkillPolice: 2
-        RMCSkillFireman: 2
-        RMCSkillConstruction: 3
-        RMCSkillEngineer: 4
-        RMCSkillMedical: 1
-        RMCSkillEndurance: 3
-        RMCSkillJtac: 2
-        RMCSkillCqc: 1
-        RMCSkillPowerLoader: 2
+      preset: RMCSkillPresetWeYaPMCEngineer
     - type: JobPrefix
       prefix: rmc-job-prefix-pmc-engineer
     - type: TacticalMapIcon

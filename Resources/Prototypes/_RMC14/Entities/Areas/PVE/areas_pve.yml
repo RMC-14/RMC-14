@@ -1,14 +1,16 @@
-﻿- type: entity
+﻿# Maps that are live uploaded should use these by default
+# Live uploaded areas have a tendency to break.
+
+- type: entity
   parent: RMCAreaBase
   id: RMCAreaPVE
+  description: Use these for live uploaded maps instead of custom areas.
+  suffix: Base
   abstract: true
   components:
-  - type: Sprite
-    sprite: _RMC14/Areas/areas_fiorina.rsi
   - type: Area
     buildSpecial: true
     powerNet: ground
-    minimapColor: '#6C6767D8'
     weatherEnabled: false
 
 - type: entity
@@ -17,7 +19,7 @@
   name: Out Of Bounds
   components:
   - type: Sprite
-    state: oob
+    state: unknown
   - type: Area
     CAS: false
     fulton: false
@@ -34,49 +36,12 @@
     weatherEnabled: true
     excludeFromTacticalMap: true
 
-- type: entity
-  parent: RMCAreaPVE
-  id: RMCAreaPVEOutdoors
-  name: Outdoors
-  components:
-  - type: Sprite
-    state: base_icon
-  - type: Area
-    CAS: true
-    fulton: true
-    mortarPlacement: true
-    mortarFire: true
-    lasing: true
-    medevac: true
-    OB: true
-    supplyDrop: true
-    minimapColor: '#6C6767D8'
-    weatherEnabled: true
-
-- type: entity
-  parent: RMCAreaPVEOutdoors
-  id: RMCAreaPVELZ
-  name: Landing Zone
-  components:
-  - type: Sprite
-    state: base_icon
-  - type: Area
-    CAS: true
-    fulton: true
-    mortarPlacement: true
-    mortarFire: true
-    lasing: true
-    medevac: true
-    OB: true
-    supplyDrop: true
-    landingZone: true
-    minimapColor: '#6C6767D8'
-    weatherEnabled: true
-
+# Indoors
 - type: entity
   parent: RMCAreaPVE
   id: RMCAreaPVEIndoors
   name: Indoors
+  suffix: Roof 0
   components:
   - type: Sprite
     sprite: _RMC14/Areas/areas_kutjevo.rsi
@@ -90,9 +55,173 @@
     medevac: true
     OB: true
     supplyDrop: true
-    minimapColor: '#EBE5E5E3'
+    minimapColor: '#6C6767D8'
     weatherEnabled: false
 
+- type: entity
+  parent: RMCAreaPVEIndoors
+  id: RMCAreaPVEIndoors1
+  name: Indoors
+  suffix: Roof 1
+  components:
+  - type: Area
+    CAS: true
+    fulton: true
+    mortarPlacement: true
+    OB: true
+    supplyDrop: true
+    mortar: false
+    lasing: false
+    medevac: false
+    paradropping: false
+    weatherEnabled: false
+
+- type: entity
+  parent: RMCAreaPVEIndoors
+  id: RMCAreaPVEIndoors2
+  name: Indoors
+  suffix: Roof 2
+  components:
+  - type: Area
+    CAS: true
+    mortarPlacement: true
+    OB: true
+    mortar: false
+    lasing: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    weatherEnabled: false
+
+- type: entity
+  parent: RMCAreaPVEIndoors
+  id: RMCAreaPVEIndoors3
+  name: Indoors
+  suffix: Roof 3
+  components:
+  - type: Area
+    mortarPlacement: true
+    OB: true
+    mortar: false
+    lasing: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    CAS: false
+    weatherEnabled: false
+  
+- type: entity
+  parent: RMCAreaPVEIndoors
+  id: RMCAreaPVEIndoors4
+  name: Indoors
+  suffix: Roof 4
+  components:
+  - type: Area
+    CAS: false
+    mortarPlacement: false
+    mortar: false
+    lasing: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    OB: false
+    weatherEnabled: false
+
+# Outside
+- type: entity
+  parent: RMCAreaPVE
+  id: RMCAreaPVEOutside
+  name: Outside
+  suffix: Roof 0
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_kutjevo.rsi
+    state: base_ico
+  - type: Area
+    CAS: true
+    fulton: true
+    lasing: true
+    mortar: true
+    medevac: true
+    OB: true
+    supplyDrop: true
+    paradropping: true
+    minimapColor: '#EBE5E5E3'
+    weatherEnabled: true
+
+- type: entity
+  parent: RMCAreaPVEOutside
+  id: RMCAreaPVEOutside1
+  name: Outside
+  suffix: Roof 1
+  components:
+  - type: Area
+    CAS: true
+    fulton: true
+    mortarPlacement: true
+    OB: true
+    supplyDrop: true
+    mortar: false
+    lasing: false
+    medevac: false
+    paradropping: false
+    weatherEnabled: true
+
+- type: entity
+  parent: RMCAreaPVEOutside
+  id: RMCAreaPVEOutside2
+  suffix: Roof 2
+  components:
+  - type: Area
+    CAS: true
+    mortarPlacement: true
+    OB: true
+    mortar: false
+    lasing: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    weatherEnabled: true
+
+- type: entity
+  parent: RMCAreaPVEOutside
+  id: RMCAreaPVEOutside3
+  suffix: Roof 3
+  components:
+  - type: Area
+    mortarPlacement: true
+    OB: true
+    mortar: false
+    lasing: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    CAS: false
+    weatherEnabled: true
+
+- type: entity
+  parent: RMCAreaPVEOutside
+  id: RMCAreaPVEOutside4
+  suffix: Roof 4
+  components:
+  - type: Area
+    CAS: false
+    mortarPlacement: false
+    OB: false
+    mortar: false
+    lasing: false
+    medevac: false
+    paradropping: false
+    fulton: false
+    supplyDrop: false
+    weatherEnabled: true
+
+# Shuttles
 - type: entity
   parent: RMCAreaPVEIndoors
   id: RMCAreaPVEShuttle

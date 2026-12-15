@@ -1,0 +1,14 @@
+<cc:XenoPrioritySlotsWindow
+    xmlns="https://spacestation14.io"
+    xmlns:cc="clr-namespace:Content.Client._RMC14.Xenonids.Evolution"
+    Title="Priority Evolution Slots"
+    MinSize="360 300">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+        <Label Name="UsedLabel" Access="Public" HorizontalAlignment="Center" StyleClasses="LabelBold" />
+        <Label Text="Castes with priority slots are drawn first in the tier 3 raffle."
+               HorizontalAlignment="Center" FontColorOverride="#aaaaaa" />
+        <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
+            <BoxContainer Name="CastesContainer" Access="Public" Orientation="Vertical" SeparationOverride="4" />
+        </ScrollContainer>
+    </BoxContainer>
+</cc:XenoPrioritySlotsWindow>

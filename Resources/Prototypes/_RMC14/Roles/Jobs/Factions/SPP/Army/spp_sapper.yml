@@ -32,14 +32,7 @@
       currentLanguage: Russian
       defaultLanguage: Russian
     - type: Skills
-      skills:
-        RMCSkillConstruction: 2
-        RMCSkillEndurance: 1
-        RMCSkillEngineer: 3
-        RMCSkillFirearms: 1
-        RMCSkillFireman: 1
-        RMCSkillJtac: 1
-        RMCSkillVehicles: 1
+      preset: RMCSkillPresetSPPSapper
     - type: SquadArmorWearer
     - type: JobPrefix
       prefix: rmc-job-prefix-spp-engineer
@@ -108,18 +101,23 @@
     ears: RMCHeadsetSPPEngineer
     eyes: RMCWeldingGoggles
     mask: RMCMaskGasSPP
-    jumpsuit: CMJumpsuitSPPEngi
+    jumpsuit: RMCJumpsuitSPPEngiWebbingTools
     outerClothing: RMCArmorSPPRifleman
     gloves: RMCHandsVeteranInsulated
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponRifleKP71Flamer
+    suitstorage: RMCWeaponRifleKP71KRifleman
     id: RMCIDSPP
-    belt: RMCKP71BeltFilled
+    belt: RMCBeltSPPBrown
     back: RMCSatchelSPPWelderEngineer
-    pocket1: RMCPouchAutoinjectorFill
+    pocket1: RMCPouchFirstAidERTFill
     pocket2: RMCPouchConstructionFillFull
-  inhand:
-    - RMCToolWebbingSmallFilled
+  storage:
+    belt:
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71
+    - RMCMagazineRifleKP71
 
 - type: playTimeTracker
   id: CMJobSPPEngineer

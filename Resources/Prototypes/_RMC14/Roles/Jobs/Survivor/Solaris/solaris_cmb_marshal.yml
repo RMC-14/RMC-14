@@ -2,7 +2,7 @@
   parent: CMSurvivor
   id: CMSurvivorSolarisCMBMarshal
   name: rmc-job-name-survivor-bureau-marshal
-  description: cm-job-description-commanding-officer
+  description: rmc-job-description-survivor-co
   playTimeTracker: RMCJobSurvivorCO
   ranks:
     RMCRankCMBMarshal: []
