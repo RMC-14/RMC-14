@@ -43,7 +43,7 @@
       Female: RMCUnisexVox
       Unsexed: RMCUnisexVox
   - type: FixedIdentity
-    name: cm-chatsan-replacement-vox
+    name: cm-chatsan-word-replacement-vox
   - type: Wagging
   - type: MeleeWeapon
     soundHit:
