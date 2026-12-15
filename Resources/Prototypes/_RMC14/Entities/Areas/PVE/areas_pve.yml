@@ -68,9 +68,9 @@
     CAS: true
     fulton: true
     mortarPlacement: false
+    mortarFire: true
     OB: true
     supplyDrop: true
-    mortarFire: true
     lasing: false
     medevac: false
     paradropping: false
@@ -85,8 +85,8 @@
   - type: Area
     CAS: true
     mortarPlacement: false
-    OB: true
     mortarFire: false
+    OB: true
     lasing: false
     medevac: false
     paradropping: false
@@ -102,8 +102,8 @@
   components:
   - type: Area
     mortarPlacement: false
-    OB: true
     mortarFire: false
+    OB: true
     lasing: false
     medevac: false
     paradropping: false
@@ -163,9 +163,9 @@
     CAS: true
     fulton: true
     mortarPlacement: false
+    mortarFire: true
     OB: true
     supplyDrop: true
-    mortarFire: true
     lasing: false
     medevac: false
     paradropping: false
@@ -179,8 +179,8 @@
   - type: Area
     CAS: true
     mortarPlacement: false
-    OB: true
     mortarFire: false
+    OB: true
     lasing: false
     medevac: false
     paradropping: false
@@ -195,8 +195,8 @@
   components:
   - type: Area
     mortarPlacement: false
-    OB: true
     mortarFire: false
+    OB: true
     lasing: false
     medevac: false
     paradropping: false
@@ -213,8 +213,8 @@
   - type: Area
     CAS: false
     mortarPlacement: false
+    mortarFire: false
     OB: false
-    mortar: false
     lasing: false
     medevac: false
     paradropping: false
