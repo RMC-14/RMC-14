@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using Content.Client.Overlays;
 using Content.Shared._RMC14.Medical.HUD;
 using Content.Shared._RMC14.Medical.HUD.Components;
@@ -16,6 +16,7 @@ public sealed partial class ShowHolocardIconsSystem : EquipmentHudSystem<Holocar
     private static readonly ProtoId<HealthIconPrototype> Emergency = "EmergencyHolocardIcon";
     private static readonly ProtoId<HealthIconPrototype> Xeno = "XenoHolocardIcon";
     private static readonly ProtoId<HealthIconPrototype> Permadead = "PermaHolocardIcon";
+    private static readonly ProtoId<HealthIconPrototype> SSD = "SSDHolocardIcon";
 
     public override void Initialize()
     {
@@ -70,6 +71,10 @@ public sealed partial class ShowHolocardIconsSystem : EquipmentHudSystem<Holocar
                 data.HolocardIcon = Permadead;
                 data.Description = Loc.GetString("hc-permadead-description");
                 break;
+            case HolocardStatus.SSD:
+                data.HolocardIcon = SSD;
+                data.Description = Loc.GetString("hc-ssd-description");
+                break;
             default:
                 data = default;
                 return false;
@@ -98,6 +103,9 @@ public sealed partial class ShowHolocardIconsSystem : EquipmentHudSystem<Holocar
             case HolocardStatus.Permadead:
                 holocardName = Loc.GetString("hc-permadead-name");
                 break;
+            case HolocardStatus.SSD:
+                holocardName = Loc.GetString("hc-ssd-name");
+                break;
             default:
                 return false;
         }
@@ -120,6 +128,9 @@ public sealed partial class ShowHolocardIconsSystem : EquipmentHudSystem<Holocar
                 break;
             case HolocardStatus.Permadead:
                 holocardColor = Color.Black;
+                break;
+            case HolocardStatus.SSD:
+                holocardColor = Color.CornflowerBlue;
                 break;
             default:
                 return false;
