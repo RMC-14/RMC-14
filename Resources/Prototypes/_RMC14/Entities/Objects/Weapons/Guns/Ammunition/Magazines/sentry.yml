@@ -109,7 +109,7 @@
   components:
   - type: Tag
     tags:
-    - RMCMagazineSentryFire
+    - RMCMagazineSentryFireSPP
   - type: BallisticAmmoProvider
     mayTransfer: True
     whitelist:
@@ -190,6 +190,9 @@
 
 - type: Tag
   id: RMCMagazineSentrySPP
+
+- type: Tag
+  id: RMCMagazineSentryFireSPP
 
 - type: Tag
   id: RMCMagazineSentryFire
