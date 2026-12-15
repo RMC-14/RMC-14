@@ -218,6 +218,12 @@ public abstract partial class SharedRMCBloodstreamSystem : EntitySystem
             // Blood is removed from the bloodstream at a 1-1 rate with the bleed amount
             // There is no passive reduction here - bleed stop is handled by the wound system
             _bloodstream.TryModifyBloodLevel((ent, ent.Comp1), -ent.Comp1.BleedAmount);
+
+            // TODO RMC14
+            // Cryox/Clonex should reduce bloodloss here somewhat (-0.67 bleed) while in a cryo tube and under the
+            // CRYO_LIQUID_TEMPERATURE
+            // No bleeding effects are also supposed to stop bloodloss but thats currently handled by wounds
+            // So I think thats fine?
         }
     }
 
