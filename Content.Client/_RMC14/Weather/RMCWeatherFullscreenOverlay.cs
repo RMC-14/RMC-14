@@ -18,6 +18,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
 {
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private ILightManager _light = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -245,12 +246,13 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         AdvanceNoise(TintNoise1, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
         AdvanceNoise(TintNoise2, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
 
+        var fovDrawn = _light.Enabled && _light.DrawHardFov && viewport.Eye is { DrawFov: true, DrawLight: true };
         _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
         _shader.SetParameter("mask", _mask.Texture);
 
         var fovTarget = viewport.FovRenderTarget;
         // FovRenderTarget is a polar distance map, sampled by angle in the shader.
-        _shader.SetParameter("fovEnabled", fovTarget != null ? 1f : 0f);
+        _shader.SetParameter("fovEnabled", fovDrawn ? 1f : 0f);
         if (fovTarget != null)
             _shader.SetParameter("fovMask", fovTarget.Texture);
         _shader.SetParameter("eyeUV", eyeUv);
