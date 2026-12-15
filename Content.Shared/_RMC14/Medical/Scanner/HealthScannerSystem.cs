@@ -195,14 +195,15 @@ public sealed partial class HealthScannerSystem : EntitySystem
     {
         var blood = FixedPoint2.Zero;
         var maxBlood = FixedPoint2.Zero;
-        if (_rmcBloodstream.TryGetBloodSolution(target, out var bloodstream))
+        if (_rmcBloodstream.TryGetBloodVolumes(target, out var bloodVol, out var normalBloodVol))
         {
-            blood = bloodstream.Volume;
-            maxBlood = bloodstream.MaxVolume;
+            blood = bloodVol;
+            maxBlood = normalBloodVol;
         }
 
         _rmcBloodstream.TryGetChemicalSolution(target, out _, out var chemicals);
         _rmcTemperature.TryGetCurrentTemperature(target, out var temperature);
+        _rmcBloodstream.TryGetBloodThresholds(target, out var bloodThresholds);
 
         var pulse = _rmcPulse.TryGetPulseReading(target, true, out _);
         var bleeding = _rmcBloodstream.IsBleeding(target);
@@ -219,6 +220,7 @@ public sealed partial class HealthScannerSystem : EntitySystem
             woundTypes,
             blood,
             maxBlood,
+            bloodThresholds,
             temperature,
             pulse,
             chemicals,

@@ -43,7 +43,8 @@ public sealed partial class Hemogenic : RMCChemicalEffect
         var rmcBloodstream = System<SharedRMCBloodstreamSystem>(args);
         if (Potency > 3 &&
             rmcBloodstream.TryGetBloodSolution(args.TargetEntity, out var bloodSolution) &&
-            bloodSolution.Volume > 570) // TODO RMC14 Also check if they're not a Yautja.
+            TryComp<RMCBloodComponent>(args, out var rmcBlood) &&
+            bloodSolution.Volume > rmcBlood.BloodNormal + 10) // TODO RMC14 Also check if they're not a Yautja.
         {
             TryChangeDamage(args, BluntType, potency);
             TryChangeDamage(args, AsphyxiationType, potency * 2);
