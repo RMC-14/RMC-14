@@ -65,7 +65,7 @@ public sealed partial class WebbingSystem : SharedWebbingSystem
                 clothingSprite.LayerSetState(clothingLayer, sprite.RsiState);
             }
 
-        args.Layers.Add(($"webbing_{nameof(WebbingVisualLayers)}.{layer}", new PrototypeLayerData
+        args.Layers.Add(($"enum.{nameof(WebbingVisualLayers)}.{layer}", new PrototypeLayerData
         {
             RsiPath = sprite.RsiPath.CanonPath,
             State = sprite.RsiState,
