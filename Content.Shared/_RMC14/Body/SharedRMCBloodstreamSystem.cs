@@ -2,6 +2,7 @@ using Content.Shared._RMC14.BlurredVision;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Synth;
+using Content.Shared._RMC14.Temperature;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
@@ -41,6 +42,8 @@ public abstract partial class SharedRMCBloodstreamSystem : EntitySystem
     [Dependency] private RMCSizeStunSystem _rmcStun = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private MobThresholdSystem _mobThreshold = default!;
+    [Dependency] private SharedRMCTemperatureSystem _rmcTemperature = default!;
+    private const int CRYO_LIQUID_TEMPERATURE = 210;
 
     private static readonly TimeSpan MaxEyeBlurTime = TimeSpan.FromSeconds(100);
 
@@ -225,7 +228,10 @@ public abstract partial class SharedRMCBloodstreamSystem : EntitySystem
 
         if (_mob.IsDead(ent) ||
             !TryGetBloodSolution(ent, out var blood) ||
-            !TryComp<DamageableComponent>(ent, out var damage)) //TODO RMC14 do not process when in cryo
+            !TryComp<DamageableComponent>(ent, out var damage))
+            return;
+
+        if (_rmcTemperature.TryGetCurrentTemperature(ent, out var temp) && temp < CRYO_LIQUID_TEMPERATURE) // No blood processing when cold enough
             return;
 
         bool isSynth = HasComp<SynthComponent>(ent);
