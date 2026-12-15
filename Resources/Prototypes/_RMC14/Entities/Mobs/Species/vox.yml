@@ -1,6 +1,6 @@
 - type: entity
   save: false
-  name: Urist R McVox
+  name: Uristititi R McVox
   parent: [RMCMobVoxAppearance, RMCBaseMobSpeciesOrganic]
   id: RMCMobVox
   suffix: RMC14
