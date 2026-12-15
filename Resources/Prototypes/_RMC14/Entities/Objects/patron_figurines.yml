@@ -3476,6 +3476,14 @@
     state: susie_krestel
   - type: PatronFigurine
     id: 641386c8-39d5-42ac-abc5-3490e44fdbc3
+  - type: EmitSoundOnUse
+    sound:
+      path: /Audio/Animals/fox4.ogg
+      params:
+        volume: 10
+        maxDistance: 1
+  - type: UseDelay
+    delay: 120
 
 - type: entity
   parent: RMCBaseFigurinePatron
