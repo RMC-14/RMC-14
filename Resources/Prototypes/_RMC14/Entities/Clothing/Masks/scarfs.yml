@@ -45,15 +45,17 @@
 # SQUADS
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfSquad
   name: UNMC squad tactical wrap
-  suffix: DO NOT MAP
+  suffix: Squad, DO NOT MAP
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/squad.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/squad.rsi
+  - type: IdentityBlocker
+    coverage: MOUTH
   - type: RMCMapToSquad
     map:
       SquadAlpha: RMCMaskScarfAlphaDown
@@ -64,9 +66,10 @@
       SquadFoxtrot: RMCMaskScarfFoxtrotDown
 
 - type: entity
-  parent: RMCBaseScarfMask
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfAlpha
   name: alpha tactical wrap
+  suffix: Squad
   description: A tactical wrap used by soldiers to conceal their face.
   components:
   - type: Sprite
@@ -82,9 +85,10 @@
   name: alpha tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfBravo
   name: bravo tactical wrap
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/bravo.rsi
@@ -97,9 +101,10 @@
   name: bravo tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfCharlie
   name: charlie tactical wrap
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/charlie.rsi
@@ -112,9 +117,10 @@
   name: charlie tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfDelta
   name: delta tactical wrap
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/delta.rsi
@@ -127,9 +133,10 @@
   name: delta tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfEcho
   name: echo tactical wrap
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/echo.rsi
@@ -142,9 +149,10 @@
   name: echo tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCMaskScarfSquad
   id: RMCMaskScarfFoxtrot
   name: foxtrot tactical wrap
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Scarfs/foxtrot.rsi
@@ -159,7 +167,7 @@
 # COLOURS
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfRed
   name: red tactical wrap
   components:
@@ -174,7 +182,82 @@
   name: red tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
+  id: RMCMaskScarfYellow
+  name: yellow tactical wrap
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/bravo.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/bravo.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskScarfYellow]
+  id: RMCMaskScarfYellowDown
+  name: yellow tactical wrap
+
+- type: entity
+  parent: RMCBaseScarfMask
+  id: RMCMaskScarfPurple
+  name: purple tactical wrap
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/charlie.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/charlie.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskScarfPurple]
+  id: RMCMaskScarfPurpleDown
+  name: purple tactical wrap
+
+- type: entity
+  parent: RMCBaseScarfMask
+  id: RMCMaskScarfBlue
+  name: blue tactical wrap
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/delta.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/delta.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskScarfBlue]
+  id: RMCMaskScarfBlueDown
+  name: blue tactical wrap
+
+- type: entity
+  parent: RMCBaseScarfMask
+  id: RMCMaskScarfForestGreen
+  name: forest green tactical wrap
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/echo.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/echo.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskScarfForestGreen]
+  id: RMCMaskScarfForestGreenDown
+  name: forest green tactical wrap
+
+- type: entity
+  parent: RMCBaseScarfMask
+  id: RMCMaskScarfKhaki
+  name: khaki tactical wrap
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/foxtrot.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Scarfs/foxtrot.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskScarfKhaki]
+  id: RMCMaskScarfKhakiDown
+  name: khaki tactical wrap
+
+- type: entity
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfBlack
   name: black tactical wrap
   components:
@@ -189,7 +272,7 @@
   name: black tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfGray
   name: grey tactical wrap
   components:
@@ -204,7 +287,7 @@
   name: grey tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfGreen
   name: green tactical wrap
   components:
@@ -219,7 +302,7 @@
   name: green tactical wrap
 
 - type: entity
-  parent: RMCMaskScarfAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskScarfTan
   name: tan tactical wrap
   components:
@@ -341,8 +424,31 @@
 
 - type: entity
   parent: RMCBaseScarfMask
+  id: RMCMaskNeckerchiefSquad
+  name: UNMC squad neckerchief
+  suffix: Squad, DO NOT MAP
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/squad.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/squad.rsi
+  - type: Tag
+    tags:
+    - RMCK9Wearable
+  - type: RMCMapToSquad
+    map:
+      SquadAlpha: RMCMaskNeckerchiefAlpha
+      SquadBravo: RMCMaskNeckerchiefBravo
+      SquadCharlie: RMCMaskNeckerchiefCharlie
+      SquadDelta: RMCMaskNeckerchiefDelta
+      SquadEcho: RMCMaskNeckerchiefEcho
+      SquadFoxtrot: RMCMaskNeckerchiefFoxtrot
+
+- type: entity
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefAlpha
-  name: neckerchief
+  name: alpha neckerchief
+  suffix: Squad
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
   components:
   - type: Sprite
@@ -356,11 +462,13 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefAlpha]
   id: RMCMaskNeckerchiefAlphaDown
-  name: neckerchief
+  name: alpha neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefBravo
+  name: bravo neckerchief
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/bravo.rsi
@@ -370,11 +478,13 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefBravo]
   id: RMCMaskNeckerchiefBravoDown
-  name: neckerchief
+  name: bravo neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefCharlie
+  name: charlie neckerchief
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/charlie.rsi
@@ -384,11 +494,13 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefCharlie]
   id: RMCMaskNeckerchiefCharlieDown
-  name: neckerchief
+  name: charlie neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefDelta
+  name: delta neckerchief
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/delta.rsi
@@ -398,11 +510,13 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefDelta]
   id: RMCMaskNeckerchiefDeltaDown
-  name: neckerchief
+  name: delta neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefEcho
+  name: echo neckerchief
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/echo.rsi
@@ -412,11 +526,13 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefEcho]
   id: RMCMaskNeckerchiefEchoDown
-  name: neckerchief
+  name: echo neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefSquad
   id: RMCMaskNeckerchiefFoxtrot
+  name: foxtrot neckerchief
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/foxtrot.rsi
@@ -426,25 +542,32 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefFoxtrot]
   id: RMCMaskNeckerchiefFoxtrotDown
-  name: neckerchief
+  name: foxtrot neckerchief
+
+# COLORED
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCBaseScarfMask
   id: RMCMaskNeckerchiefTan
+  name: tan neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/tan.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/tan.rsi
+  - type: Tag
+    tags:
+    - RMCK9Wearable
 
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefTan]
   id: RMCMaskNeckerchiefTanDown
-  name: neckerchief
+  name: tan neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefBlack
+  name: black neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/black.rsi
@@ -454,11 +577,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefBlack]
   id: RMCMaskNeckerchiefBlackDown
-  name: neckerchief
+  name: black neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefGray
+  name: gray neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/gray.rsi
@@ -468,11 +592,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefGray]
   id: RMCMaskNeckerchiefGrayDown
-  name: neckerchief
+  name: gray neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefGreen
+  name: green neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/green.rsi
@@ -482,30 +607,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefGreen]
   id: RMCMaskNeckerchiefGreenDown
-  name: neckerchief
+  name: green neckerchie
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
-  id: RMCMaskNeckerchiefSquad
-  name: UNMC squad neckerchief
-  suffix: DO NOT MAP
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/squad.rsi
-  - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/squad.rsi
-  - type: RMCMapToSquad
-    map:
-      SquadAlpha: RMCMaskNeckerchiefAlpha
-      SquadBravo: RMCMaskNeckerchiefBravo
-      SquadCharlie: RMCMaskNeckerchiefCharlie
-      SquadDelta: RMCMaskNeckerchiefDelta
-      SquadEcho: RMCMaskNeckerchiefEcho
-      SquadFoxtrot: RMCMaskNeckerchiefFoxtrot
-
-- type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefWhite
+  name: white neckerchief
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/white.rsi
@@ -515,12 +622,12 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefWhite]
   id: RMCMaskNeckerchiefWhiteDown
-  name: neckerchief
+  name: white neckerchief
 
 - type: entity
-  parent: RMCMaskNeckerchiefAlpha
+  parent: RMCMaskNeckerchiefTan
   id: RMCMaskNeckerchiefRed
-  name: neckerchief
+  name: red neckerchief
   description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
   components:
   - type: Sprite
@@ -531,4 +638,84 @@
 - type: entity
   parent: [RMCBaseScarfDown, RMCMaskNeckerchiefRed]
   id: RMCMaskNeckerchiefRedDown
-  name: neckerchief
+  name: red neckerchief
+
+- type: entity
+  parent: RMCMaskNeckerchiefTan
+  id: RMCMaskNeckerchiefYellow
+  name: yellow neckerchief
+  description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/bravo.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/bravo.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskNeckerchiefYellow]
+  id: RMCMaskNeckerchiefYellowDown
+  name: yellow neckerchief
+
+- type: entity
+  parent: RMCMaskNeckerchiefTan
+  id: RMCMaskNeckerchiefPurple
+  name: purple neckerchief
+  description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/charlie.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/charlie.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskNeckerchiefPurple]
+  id: RMCMaskNeckerchiefPurpleDown
+  name: purple neckerchief
+
+- type: entity
+  parent: RMCMaskNeckerchiefTan
+  id: RMCMaskNeckerchiefBlue
+  name: blue neckerchief
+  description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/delta.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/delta.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskNeckerchiefBlue]
+  id: RMCMaskNeckerchiefBlueDown
+  name: blue neckerchief
+
+- type: entity
+  parent: RMCMaskNeckerchiefTan
+  id: RMCMaskNeckerchiefForestGreen
+  name: forest green neckerchief
+  description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/echo.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/echo.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskNeckerchiefForestGreen]
+  id: RMCMaskNeckerchiefForestGreenDown
+  name: forest green neckerchief
+
+- type: entity
+  parent: RMCMaskNeckerchiefTan
+  id: RMCMaskNeckerchiefKhaki
+  name: khaki neckerchief
+  description: A simple cloth worn around the neck, adjustable between a loose fit or a more tightly secured style.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/foxtrot.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/Neckerchief/foxtrot.rsi
+
+- type: entity
+  parent: [RMCBaseScarfDown, RMCMaskNeckerchiefKhaki]
+  id: RMCMaskNeckerchiefKhakiDown
+  name: khaki neckerchief

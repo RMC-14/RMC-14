@@ -90,7 +90,7 @@
   parent: CMHeadBandGreen
   id: RMCHeadBandSquad
   name: UNMC squad headband
-  suffix: DO NOT MAP
+  suffix: Squad, DO NOT MAP
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/headband/squad.rsi
@@ -107,9 +107,10 @@
       SquadIntel: CMHeadBandIntel
 
 - type: entity
-  parent: CMHeadBandGreen
+  parent: RMCHeadBandSquad
   id: CMHeadBandAlpha
   name: alpha headband
+  suffix: Squad
   description: Piece of cloth in colors of your squad.
   components:
   - type: Sprite
@@ -125,9 +126,10 @@
       state: hat
 
 - type: entity
-  parent: CMHeadBandAlpha
+  parent: RMCHeadBandSquad
   id: CMHeadBandBravo
   name: bravo headband
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/headband/bravo.rsi
@@ -142,9 +144,10 @@
       state: hat
 
 - type: entity
-  parent: CMHeadBandAlpha
+  parent: RMCHeadBandSquad
   id: CMHeadBandCharlie
   name: charlie headband
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/headband/charlie.rsi
@@ -159,9 +162,10 @@
       state: hat
 
 - type: entity
-  parent: CMHeadBandAlpha
+  parent: RMCHeadBandSquad
   id: CMHeadBandDelta
   name: delta headband
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/headband/delta.rsi
@@ -176,9 +180,10 @@
       state: hat
 
 - type: entity
-  parent: CMHeadBandAlpha
+  parent: RMCHeadBandSquad
   id: CMHeadBandEcho
   name: echo headband
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/headband/echo.rsi
@@ -193,9 +198,10 @@
       state: hat
 
 - type: entity
-  parent: CMHeadBandAlpha
+  parent: RMCHeadBandSquad
   id: CMHeadBandFoxtrot
   name: foxtrot headband
+  suffix: Squad
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/headband/foxtrot.rsi
@@ -211,9 +217,10 @@
 
 # Role specific
 - type: entity
-  parent: CMHeadBandRed
+  parent: RMCHeadBandSquad
   id: CMHeadBandIntel
   name: intel headband
+  suffix: Squad
   description: A piece of cloth that belonged to an experienced special forces operative, nobody seems to recall his name though. Viper..? Serpent..?
   components:
   - type: Sprite
