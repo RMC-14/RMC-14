@@ -43,7 +43,7 @@
       Female: RMCUnisexVox
       Unsexed: RMCUnisexVox
   - type: FixedIdentity
-    name: rmc-chatsan-replacement-vox
+    name: cm-chatsan-word-vox
 # TODO RMC14 port tails and wagging
   - type: MeleeWeapon
     soundHit:
