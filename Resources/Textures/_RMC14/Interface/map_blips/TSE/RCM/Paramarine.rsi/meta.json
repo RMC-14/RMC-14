@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Made by Ozehk (Github)",
+  "size": {
+    "x": 7,
+    "y": 7
+  },
+  "states": [
+    {
+      "name": "rmc_para_engi"
+    },
+    {
+      "name": "rmc_para_medic"
+    },
+    {
+      "name": "rmc_para_rifleman"
+    },
+    {
+      "name": "rmc_para_pilot"
+    },
+    {
+      "name": "rmc_para_synth"
+    }
+  ]
+}
