@@ -33,14 +33,13 @@ const highp int BLUR_TAPS = 8;
 const highp float WOBBLE_FREQ = 4.0;  // wobble cycles in radians per tile
 
 const highp float PI = 3.14159265;
-const highp float FOV_SOFT = 0;    // softness of the visible/occluded boundary, in tiles
 const highp float FOV_MAP_OFFSET_Y = 0.25;  // row of the FOV map the engine reads (see its X-ray shader)
 const highp float FOV_BIAS = -0.75 / 32.0;  // depth bias the engine applies before comparing
 
 // 1 if a point rayDist tiles from the eye along this ray is visible, 0 if it is FOV-occluded.
-// occluderDist is the distance from the eye to the nearest occluder along the ray.
+// occluderDist is the distance from the eye to the nearest occluder along the ray. Hard edge, like the engine's own test.
 highp float fovVisibility(highp float rayDist, highp float occluderDist) {
-    return 1.0 - smoothstep(occluderDist - FOV_SOFT, occluderDist + FOV_SOFT, rayDist);
+    return 1.0 - step(occluderDist, rayDist);
 }
 
 void fragment() {
@@ -98,25 +97,33 @@ void fragment() {
     highp vec4 result = vec4(0.0);
 
     if (strength >= 0.01) {
-        // Distortion
+        // Distortion. With maxWobblePx <= 0 it is disabled and the sin/cos work is skipped.
         // Anchor the pattern to world space so it moves with the scenery instead of sliding
         // across it as the camera moves. Only TIME animates it.
-        highp vec2 worldPos = eyeWorld + toPixel;
-        highp vec2 wobble = vec2(
-            sin(worldPos.y * WOBBLE_FREQ + TIME * 2.0),
-            cos(worldPos.x * WOBBLE_FREQ + TIME * 1.6)
-        ) * maxWobblePx * amt;
-        highp vec2 base = uv + wobble * SCREEN_PIXEL_SIZE;
-
-        // Spiral disc blur, radius scales with obscuration
-        highp vec3 col = vec3(0.0);
-        for (highp int i = 0; i < BLUR_TAPS; i++) {
-            highp float a = float(i) * 2.399963; // golden angle
-            highp float r = sqrt((float(i) + 0.5) / float(BLUR_TAPS));
-            highp vec2 off = vec2(cos(a), sin(a)) * r * maxBlurPx * amt;
-            col += texture2D(SCREEN_TEXTURE, base + off * SCREEN_PIXEL_SIZE).rgb;
+        highp vec2 base = uv;
+        if (maxWobblePx > 0.0) {
+            highp vec2 worldPos = eyeWorld + toPixel;
+            highp vec2 wobble = vec2(
+                sin(worldPos.y * WOBBLE_FREQ + TIME * 2.0),
+                cos(worldPos.x * WOBBLE_FREQ + TIME * 1.6)
+            ) * maxWobblePx * amt;
+            base = uv + wobble * SCREEN_PIXEL_SIZE;
         }
-        col /= float(BLUR_TAPS);
+
+        // Spiral disc blur, radius scales with obscuration. With maxBlurPx <= 0 the blur is disabled
+        // and the taps are skipped, leaving a single sample (still wobbled).
+        highp vec3 col = vec3(0.0);
+        if (maxBlurPx <= 0.0) {
+            col = texture2D(SCREEN_TEXTURE, base).rgb;
+        } else {
+            for (highp int i = 0; i < BLUR_TAPS; i++) {
+                highp float a = float(i) * 2.399963; // golden angle
+                highp float r = sqrt((float(i) + 0.5) / float(BLUR_TAPS));
+                highp vec2 off = vec2(cos(a), sin(a)) * r * maxBlurPx * amt;
+                col += texture2D(SCREEN_TEXTURE, base + off * SCREEN_PIXEL_SIZE).rgb;
+            }
+            col /= float(BLUR_TAPS);
+        }
 
         // Heavy rain also drains color.
         highp float lum = dot(col, vec3(0.299, 0.587, 0.114));
