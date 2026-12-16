@@ -183,7 +183,6 @@ public sealed partial class CMDistressSignalRuleSystem
 
             rule.ForceEndAt = time + _forceEndHijackTime;
             RaiseEndgameChanged(wasEndgame);
-            AddShipTacticalMap();
         }
 
         var didCameraShake = false;
@@ -199,6 +198,7 @@ public sealed partial class CMDistressSignalRuleSystem
             }
 
             StunAllEntitiesOnAlmayer(xform);
+            EnsureComp<TacticalMapComponent>(uid);
         }
     }
 
@@ -233,16 +233,6 @@ public sealed partial class CMDistressSignalRuleSystem
                 continue;
 
             reference.Add(child);
-        }
-    }
-
-    private void AddShipTacticalMap()
-    {
-        var warshipQuery = EntityQueryEnumerator<AlmayerComponent, MapComponent>();
-
-        while (warshipQuery.MoveNext(out var ship, out _, out _))
-        {
-            EnsureComp<TacticalMapComponent>(ship);
         }
     }
 }
