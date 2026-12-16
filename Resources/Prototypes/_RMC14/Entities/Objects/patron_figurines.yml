@@ -3525,3 +3525,11 @@
     state: pro_queen
   - type: PatronFigurine
     id: a847b5a3-45cd-4ce0-97aa-f225626b97cc
+  - type: EmitSoundOnUse
+    sound:
+      path: /Audio/_RMC14/Xeno/alien_queen_screech.ogg
+      params:
+        volume: -5
+        maxDistance: 1
+  - type: UseDelay
+    delay: 120
