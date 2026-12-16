@@ -86,3 +86,52 @@
     state: halcyon
   - type: Clothing
     sprite: _RMC14/Objects/CMIDs/halcyon.rsi
+
+- type: entity
+  parent: RMCIDSPP
+  id: RMCIDSPPCorpseReservist
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorArmyReservist
+
+- type: entity
+  parent: RMCIDSPP
+  id: RMCIDSPPCorpsePCG
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorArmedPoliceOfficer
+
+- type: entity
+  parent: RMCIDSPP
+  id: RMCIDSPPCorpseMiner
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorSoroMiner
+
+- type: entity
+  parent: RMCIDSPP
+  id: RMCIDSPPCorpseMoHDoctor
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorMoHDoctor
+
+- type: entity
+  parent: RMCIDSPP
+  id: RMCIDSPPCorpseCivilian
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorSoroCivilian
+
+- type: entity
+  parent: RMCIDSPP
+  id: RMCIDSPPCorpseMSCResearcher
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorMSCResearcher
+
+- type: entity
+  parent: RMCIDSPP
+  id: RMCIDSPPCorpseEngineer
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorInfrastructureEngineer

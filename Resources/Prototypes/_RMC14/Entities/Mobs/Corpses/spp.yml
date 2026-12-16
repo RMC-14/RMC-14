@@ -53,7 +53,7 @@
     back:
     - RMCRadioHandheldColonyOff
 
-# SPP Colonist (Randomly selects a loadout job (Civilian, Doctor, Engineer, Scientist, Miner, Security))
+# SPP Colonist (Randomly selects a Sorokyne loadout job (Civilian, Doctor, Engineer, Scientist, Miner, Security))
 - type: randomHumanoidSettings
   parent: RMCCorpse
   id: RMCCorpseSPPColonist
@@ -64,106 +64,140 @@
                   RMCGearCorpseSPPEngineer,
                   RMCGearCorpseSPPScientist,
                   RMCGearCorpseSPPMiner,
-                  RMCGearCorpseSPPSecurity ]
+                  RMCGearCorpseSPPPCG,
+                  RMCGearCorpseSPPReservist ]
 
 # Civilian Job
 - type: startingGear
+  parent: RMCGearSurvivorBaseNoBackpack
   id: RMCGearCorpseSPPColonist
   equipment:
-    jumpsuit: CMJumpsuitSPP
+    jumpsuit: CMJumpsuitSPPCiv3
     back: CMSatchel
-    shoes: CMBootsBlack
-    id: CMIDCardColonist
+    id: RMCIDSPPCorpseCivilian
+    shoes: RMCShoesLaceup
+    outerClothing: RMCOuterClothingExternalWebbingBlack
+    head: RMCHeadCapSPPCivilianPlantWorker
     ears: RMCHeadsetDistressSPP
+  storage:
+    back:
+    - CMSheetMetal20
+    - RMCMaskGasSPP
 
 # Doctor job
 - type: startingGear
+  parent: RMCGearSurvivorBaseNoBackpack
   id: RMCGearCorpseSPPDoctor
   equipment:
-    jumpsuit: CMJumpsuitSPPMedic
-    back: CMSatchelMedical
-    shoes: CMBootsBlackFilled
-    eyes: RMCGlassesMedicalHUDGlasses
-    gloves: CMHandsLatex
-    id: CMIDCardColonistDoctor
+    jumpsuit: CMJumpsuitLiaisonBrown
+    head: RMCHeadCapSPPCivilianPlantWorker
     ears: RMCHeadsetDistressSPP
-    mask: CMMaskSterile
-    outerClothing: RMCMedicalApron
+    shoes: RMCShoesLaceup
+    id: RMCIDSPPCorpseMoHDoctor
+    outerClothing: RMCLabcoatLong
+    back: CMSatchel
+    pocket2: RMCPouchFirstResponderFill
   storage:
     back:
-    - RMCRadioHandheldColonyOff
+    - CMSheetMetal20
+    - RMCMaskGasSPP
+    - CMFirstAidKitFilledRobust
 
 #Engineer job
 - type: startingGear
+  parent: RMCGearSurvivorBase
   id: RMCGearCorpseSPPEngineer
   equipment:
-    jumpsuit: CMJumpsuitSPPEngi
-    back: CMSatchelEngineer
-    shoes: CMBootsBlackFilled
-    head: RMCHardHat
-    eyes: RMCWeldingGoggles
-    gloves: CMHandsInsulated
+    jumpsuit: RMCJumpsuitCivilianBrown
+    back: CMSatchelEngineerSurvivorFill
+    shoes: CMBootsBrownFilled
+    head: RMCHardhatOrange
     outerClothing: RMCHazardVest
-    id: CMIDCardColonistEngineer
-    ears: RMCHeadsetDistressSPP
+    id: RMCIDSPPCorpseEngineer
     belt: CMBeltUtilityFilled
+    gloves: CMHandsInsulated
+    ears: RMCHeadsetDistressSPP
+    pocket2: RMCWelderIndustrial
   storage:
     back:
-    - RMCRadioHandheldColonyOff
+    - RMCMaskGasSPP
 
 # Scientist job
 - type: startingGear
+  parent: RMCGearSurvivorBaseNoBackpack
   id: RMCGearCorpseSPPScientist
   equipment:
-    jumpsuit: RMCJumpsuitCivilianVirologist
-    back: RMCSatchelVirology
-    shoes: CMBootsBlackFilled
-    gloves: CMHandsLatex
-    outerClothing: RMCLabcoat
-    id: RMCIDCardColonistScientist
-    mask: CMMaskSterile
-    eyes: RMCGlassesReagentHUDGlasses
+    gloves: RMCHandsVeteran
+    jumpsuit: RMCJumpsuitCivilianScientist
+    outerClothing: RMCLabcoatBrown
+    pocket2: RMCPouchMedicalFill
+    shoes: RMCShoesLaceupBrown
+    id: RMCIDSPPCorpseMSCResearcher
+    back: RMCSatchelBlack
     ears: RMCHeadsetDistressSPP
-    head: CMHeadCapSurgGreen
   storage:
     back:
-    - RMCRadioHandheldColonyOff
+    - CMSheetMetal20
     - RMCMotionDetector
+    - RMCMaskGasSPP
 #    # T3 research notes
 
 # Miner job
 - type: startingGear
+  parent: RMCGearSurvivorBase
   id: RMCGearCorpseSPPMiner
   equipment:
-    jumpsuit: RMCJumpsuitTMCC
-    back: CMBackpackEngineer
-    shoes: RMCShoesJackboots
-    head: RMCHardhatRedTMCC
-    outerClothing: RMCArmorTMCCAlt
-    id: RMCIDCardMinerCorpse
+    head: RMCHardhatWhiteAlt
+    jumpsuit: RMCJumpsuitSPPCiv5
+    back: CMSatchelEngineer
+    outerClothing: RMCOuterClothingExternalWebbingBrown
+    shoes: RMCBootsSPP
+    pocket2: RMCPouchToolsFill
+    gloves: RMCHandsVeteran
+    id: RMCIDSPPCorpseMiner
     ears: RMCHeadsetDistressSPP
-    pocket1: RMCPouchToolsFill
-    gloves: RMCHandsCombat
   storage:
     back:
-    - RMCFlashlightLantern
-    - RMCRadioHandheldColonyOff
+    - CMSheetMetal20
+    - RMCMaskGasSPP
 
-# Security job
+# Security jobs (PaP, Reservist)
 - type: startingGear
-  id: RMCGearCorpseSPPSecurity
+  parent: RMCGearSurvivorBase
+  id: RMCGearCorpseSPPPCG
   equipment:
-    jumpsuit: CMJumpsuitSPP
-    back: CMSatchelSecurity
-    head: ArmorHelmetSPP
-    outerClothing: RMCArmorSPP
-    shoes: RMCBootsSPPFilled
+    head: CMHeadCapSPPPeakedPolice
     eyes: CMGlassesSecurity
-    gloves: CMHandsBlackMarine
-    id: CMIDCardColonistSecurity
-    ears: RMCHeadsetDistressSPP
-    belt: CMBeltSecurityMPFilled
+    jumpsuit: RMCJumpsuitSPPPCG
+    outerClothing: RMCCoatPCG
+    gloves: RMCHandsVeteran
+    shoes: CMBootsBlackFilled
+    pocket1: RMCPouchSurvivalBlackFilled
+    pocket2: RMCPouchMagazine
+    id: RMCIDSPPCorpsePCG
+    back: RMCSatchelBlack
+    ears: RMCHeadsetSPPPCG
   storage:
     back:
-    - RMCM5Bayonet
-    - RMCRadioHandheldColonyOff
+    - CMSheetMetal20
+    - RMCMaskGasSPP
+
+- type: startingGear
+  parent: RMCGearSurvivorBase
+  id: RMCGearCorpseSPPReservist
+  equipment:
+    suitstorage: RMCWeaponRifleType77
+    jumpsuit: RMCJumpsuitSPPArmy
+    shoes: CMBootsBlackFilled
+    gloves: RMCHandsVeteran
+    belt: RMCBeltSPPBrownHalfFill
+    back: RMCSatchelLightpack5Slot
+    ears: RMCHeadsetDistressSPP
+    id: RMCIDSPPCorpseReservist
+    pocket1: RMCPouchSurvivalBlackFilled
+    pocket2: RMCPouchFirstAidSPPArmyFill
+    outerClothing: RMCArmorSPPArmy
+    head: RMCArmorHelmetSPPArmy
+  storage:
+    back:
+    - CMSheetMetal20
