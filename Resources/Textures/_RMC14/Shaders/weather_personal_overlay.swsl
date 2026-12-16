@@ -1,4 +1,3 @@
-// Resources/Textures/Shaders/rain_obscure.swsl
 // Obscures each pixel based on the total rain between the eye and that pixel.
 
 uniform sampler2D SCREEN_TEXTURE;
@@ -6,16 +5,16 @@ uniform sampler2D mask;               // red = rain density (0..1) per tile, dra
 uniform highp vec2 eyeUV;             // eye position in 0..1 screen space
 uniform highp vec2 viewSize;          // viewport size in pixels
 uniform highp float pixelsPerTile;    // current on-screen size of one tile, in pixels
-uniform highp float startObscurationTiles; // tiles of full-density rain before the effect begins (try 2.0)
-uniform highp float fullObscurationTiles; // tiles of full-density rain needed for max effect (try 6.0)
+uniform highp float startObscurationTiles; // tiles of full-density rain before the effect begins
+uniform highp float fullObscurationTiles;  // tiles of full-density rain needed for max effect
 uniform highp float maxBlurPx;        // blur radius at full obscuration (try 8.0)
 uniform highp float maxWobblePx;      // distortion at full obscuration (try 3.0)
-uniform highp vec4 tintColor;          // color the scene fades toward (rgb used)
-uniform highp float tintStartTiles;    // tiles of full-density rain before tinting begins (try 1.0)
-uniform highp float tintEndTiles;      // tiles of full-density rain at which tinting is at its maximum (try 8.0)
-uniform highp float tintAmount;        // tint strength at its maximum: 0 = none, 1 = fully tintColor (try 0.6)
-uniform highp float occludedDensity; // rain density assumed in FOV-occluded areas, so tint keeps building there (try 1.0)
-uniform sampler2D noiseTexture;      // tiling noise used to vary the tint
+uniform highp vec4 tintColor;         // color the scene fades toward (rgb used)
+uniform highp float tintStartTiles;   // tiles of full-density rain before tinting begins (try 1.0)
+uniform highp float tintEndTiles;     // tiles of full-density rain at which tinting is at its maximum (try 8.0)
+uniform highp float tintFactor;       // tint strength at its maximum: 0 = none, 1 = fully tintColor (try 0.6)
+uniform highp float occludedDensity;  // rain density assumed in FOV-occluded areas, so tint keeps building there (try 1.0)
+uniform sampler2D noiseTexture;       // tiling noise used to vary the tint
 uniform highp float noiseScale1;      // layer 1: tiles per repeat of the noise texture
 uniform highp vec2 noiseOffset1;      // layer 1: scroll position, in world tiles
 uniform highp float noiseStrength1;   // layer 1: brightness variation of the tint (0 = none)
@@ -30,11 +29,11 @@ uniform highp float fovEnabled;       // 1 if fovMask is bound, 0 otherwise
 
 const highp int MARCH_STEPS = 8;
 const highp int BLUR_TAPS = 8;
-const highp float WOBBLE_FREQ = 4.0;  // wobble cycles in radians per tile
+const highp float WOBBLE_FREQ = 4.0;          // radians per tile
 const highp float OCCLUDED_GATE_TILES = 1.0;  // tiles of real rain seen before the occluded-area tint is fully enabled
 
 const highp float PI = 3.14159265;
-const highp float FOV_MAP_OFFSET_Y = 0.25;  // row of the FOV map the engine reads (see its X-ray shader)
+const highp float FOV_MAP_OFFSET_Y = 0.25;  // 0.25 is for front-face FOV, which lets us treat walls as being obscured even if they're visible
 const highp float FOV_BIAS = -0.75 / 32.0;  // depth bias the engine applies before comparing
 
 // 1 if a point rayDist tiles from the eye along this ray is visible, 0 if it is FOV-occluded.
@@ -49,13 +48,12 @@ void fragment() {
     // Distance from the eye to this pixel, measured in tiles.
     highp vec2 deltaPx = (uv - eyeUV) * viewSize;
     highp float distTiles = length(deltaPx) / pixelsPerTile;
+
     // Eye -> pixel offset in world tiles, in WORLD orientation. The screen-to-world rows undo any camera
     // rotation; with an unrotated camera this is just deltaPx / pixelsPerTile.
     highp vec2 toPixel = vec2(dot(screenToWorldX, deltaPx), dot(screenToWorldY, deltaPx));
 
-    // Distance to the nearest FOV occluder in this pixel's direction. The FOV target is a polar map:
-    // one column per direction around the eye (angle = atan(y, -x)), distance stored packed.
-    // This mirrors the engine's own lookup: row 0.75, unpacked, with the same bias.
+    // Get distance to the nearest FOV occluder in this pixel's direction.
     highp float occluderDist = 1000000.0; // effectively infinite when FOV data is unavailable
     if (fovEnabled > 0.5) {
         highp vec2 dir = toPixel + vec2(0.00001, 0.0); // avoids atan(0, 0)
@@ -66,12 +64,11 @@ void fragment() {
     // Per-pixel jitter on the start offset hides banding from the fixed step count.
     highp float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 
-    // Accumulate rain along the ray. The blur uses the real rain everywhere, counted in march steps.
-    // For the tint we also record the real density over the steps the eye can see.
+    // Accumulate rain
     highp float tilesPerStep = distTiles / float(MARCH_STEPS);
-    highp float density = 0.0;
-    highp float visDensity = 0.0; // sum of real density over visible steps
-    highp float visCount = 0.0;   // number of visible steps
+    highp float density = 0.0;    // sum of rain even hidden behind FOV
+    highp float visDensity = 0.0; // sum of rain over visible steps only
+    highp float visCount = 0.0;   // number of steps before we get obstructed by FOV
     for (highp int i = 0; i < MARCH_STEPS; i++) {
         highp float t = (float(i) + jitter) / float(MARCH_STEPS);
         highp float d = texture2D(mask, mix(eyeUV, uv, t)).r;
@@ -81,75 +78,68 @@ void fragment() {
         visDensity += d * vis;
         visCount += vis;
     }
-    // Total rain crossed, in tiles of full-density rain.
     highp float rainTiles = density * tilesPerStep;
 
-    // Tint: the visible part of the ray is measured by its exact length (the occluder distance), not
-    // by counting whole march steps, which overcounted when only one jittered sample fell before a
-    // nearby wall. Real rain is averaged over the visible samples (the eye's own tile if there are none).
+    // calculate roughly how much rain we see before we encountered a FOV obstruction
     highp float visibleTiles = clamp(occluderDist, 0.0, distTiles);
-    highp float avgVisible = texture2D(mask, eyeUV).r;
+    highp float avgVisible = texture2D(mask, eyeUV).r; // use rain at eye position if obstruction blocked all march steps
     if (visCount > 0.5) {
         avgVisible = visDensity / visCount;
     }
     highp float seenTiles = avgVisible * visibleTiles;
 
-    // Behind the occluder, rain is assumed, but only if real rain was seen on the way there. The gate
-    // is smooth so there is no threshold to band on.
+    // When we're outdoors in the rain, we need the tint to cover the FOV blocked areas so that
+    // it doesn't become obvious where the walls are, but when we're indoors we don't want tint
+    // to appear in FOV blocked areas as it gives away that there's weather (and it looks bad).
+    // To solve this, we treat FOV obscured areas as "raining" ONLY IF we saw some rain before the obstruction.
+    // We use a smoothstep gate to prevent pop in and sharp edges.
     highp float gate = smoothstep(0.0, OCCLUDED_GATE_TILES, seenTiles);
     highp float tintRainTiles = seenTiles + occludedDensity * gate * (distTiles - visibleTiles);
 
-    // Nothing until startObscurationTiles, then ease in to full strength at fullObscurationTiles.
-    // For a straight linear ramp use:
-    //   clamp((rainTiles - startObscurationTiles) / (fullObscurationTiles - startObscurationTiles), 0.0, 1.0)
-    highp float amt = smoothstep(startObscurationTiles, fullObscurationTiles, rainTiles);
+    highp float obscureStrength = smoothstep(startObscurationTiles, fullObscurationTiles, rainTiles);
 
     // Tinting ramps up over its own range, independent of the blur/wobble ramp.
-    highp float tintRamp = smoothstep(tintStartTiles, tintEndTiles, tintRainTiles);
-    highp float tintMix = tintRamp * tintAmount;
+    highp float tintStrength = smoothstep(tintStartTiles, tintEndTiles, tintRainTiles);
+    highp float tintMix = tintStrength * tintFactor;
 
     // Overall effect strength: the pixel is processed if either effect is active.
-    highp float strength = max(amt, tintRamp);
+    highp float strength = max(obscureStrength, tintStrength);
 
     // Default: fully transparent, so alpha blending leaves the existing pixel untouched.
     highp vec4 result = vec4(0.0);
 
     if (strength >= 0.01) {
-        // Distortion. With maxWobblePx <= 0 it is disabled and the sin/cos work is skipped.
-        // Anchor the pattern to world space so it moves with the scenery instead of sliding
-        // across it as the camera moves. Only TIME animates it.
+        // Distortion, anchored to world space
         highp vec2 base = uv;
         if (maxWobblePx > 0.0) {
             highp vec2 worldPos = eyeWorld + toPixel;
             highp vec2 wobble = vec2(
                 sin(worldPos.y * WOBBLE_FREQ + TIME * 2.0),
                 cos(worldPos.x * WOBBLE_FREQ + TIME * 1.6)
-            ) * maxWobblePx * amt;
+            ) * maxWobblePx * obscureStrength;
             base = uv + wobble * SCREEN_PIXEL_SIZE;
         }
 
-        // Spiral disc blur, radius scales with obscuration. With maxBlurPx <= 0 the blur is disabled
-        // and the taps are skipped, leaving a single sample (still wobbled).
+        // Spiral disc blur, radius scales with obscuration strength
         highp vec3 col = vec3(0.0);
         if (maxBlurPx <= 0.0) {
             col = texture2D(SCREEN_TEXTURE, base).rgb;
         } else {
             for (highp int i = 0; i < BLUR_TAPS; i++) {
-                highp float a = float(i) * 2.399963; // golden angle
-                highp float r = sqrt((float(i) + 0.5) / float(BLUR_TAPS));
-                highp vec2 off = vec2(cos(a), sin(a)) * r * maxBlurPx * amt;
+                highp float angle = float(i) * 2.399963;
+                highp float radius = sqrt((float(i) + 0.5) / float(BLUR_TAPS));
+                highp vec2 off = vec2(cos(angle), sin(angle)) * radius * maxBlurPx * obscureStrength;
                 col += texture2D(SCREEN_TEXTURE, base + off * SCREEN_PIXEL_SIZE).rgb;
             }
             col /= float(BLUR_TAPS);
         }
 
-        // Heavy rain also drains color.
+        // Desaturatation
         highp float lum = dot(col, vec3(0.299, 0.587, 0.114));
-        col = mix(col, vec3(lum), amt * 0.3);
+        col = mix(col, vec3(lum), obscureStrength * 0.3);
 
-        // Vary the tint with two layers of scrolling noise so it isn't a flat color. Each layer has its
-        // own scale, speed and direction, so the pattern doesn't move as one blob. Both are anchored
-        // to world space (they move with the scenery, not the screen).
+        // Apply two separate noise layers to the tint for variance. Offset calculated outside of shader.
+        // Noise is anchored to the world.
         highp vec2 noiseWorld = eyeWorld + toPixel;
         highp float n1 = texture2D(noiseTexture, fract((noiseWorld - noiseOffset1) / noiseScale1)).r;
         highp float n2 = texture2D(noiseTexture, fract((noiseWorld - noiseOffset2) / noiseScale2)).r;

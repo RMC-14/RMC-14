@@ -96,6 +96,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         ent.Comp.CleanCooldown = WeatherCleanInterval;
         ent.Comp.FirstDropComplete = false;
         ent.Comp.EventStartedAt = TimeSpan.Zero;
+        ent.Comp.CurrentDisplayData = null;
         Dirty(ent);
     }
 
@@ -312,6 +313,41 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         _audio.PlayGlobal(_audio.ResolveSound(weatherEvent.LightningSound), Filter.BroadcastMap(Transform(ent).MapID), true);
     }
 
+    public bool IsRMCWeatherBlocked(MapId mapId, Vector2 position)
+    {
+        // RMC blockers use sprite bounds, allowing small shelters to block weather without changing whole tiles.
+        _weatherBlockers.Clear();
+        var radius = RMCWeatherConstants.BlockerLookupRadius;
+        var bounds = new Box2(
+            position - new Vector2(radius, radius),
+            position + new Vector2(radius, radius));
+        _lookup.GetEntitiesIntersecting(mapId, bounds, _weatherBlockers, LookupFlags.Static | LookupFlags.Approximate);
+
+        foreach (var blocker in _weatherBlockers)
+        {
+            var uid = blocker.Owner;
+            if (!TryComp(uid, out TransformComponent? xform))
+                continue;
+
+            var blockerBounds = _lookup.GetAABBNoContainer(uid,
+                _transform.GetWorldPosition(xform),
+                _transform.GetWorldRotation(xform));
+
+            if (blockerBounds.Contains(position))
+                return true;
+        }
+
+        return false;
+    }
+
+    public RMCWeatherOverylayData? GetMapWeatherOverlayData(EntityUid mapUid)
+    {
+        if (!TryComp(mapUid, out RMCWeatherCycleComponent? cycle))
+            return null;
+
+        return cycle.CurrentDisplayData;
+    }
+
     public override void Update(float frameTime)
     {
         if (_net.IsClient)
@@ -480,6 +516,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         ent.Comp.CleanCooldown = WeatherCleanInterval;
         ent.Comp.EventStartedAt = _timing.CurTime;
         ent.Comp.AdminForcedEvent = adminForced;
+        ent.Comp.CurrentDisplayData = weatherEvent.DisplayData;
         // One-shot weather interactions, like acid dilution, key off this to avoid shrinking every effect tick.
         ent.Comp.EventSequence++;
         _weather.SetWeather(mapId, weatherProto, endTime);
@@ -516,6 +553,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         ent.Comp.EffectCooldown = WeatherEffectInterval;
         ent.Comp.CleanCooldown = WeatherCleanInterval;
         ent.Comp.EventStartedAt = TimeSpan.Zero;
+        ent.Comp.CurrentDisplayData = null;
         Dirty(ent);
 
         if (hasEvent)
@@ -771,33 +809,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
             return false;
 
         return _weather.CanWeatherAffect(grid.Owner, grid.Comp, tile);
-    }
-
-    private bool IsRMCWeatherBlocked(MapId mapId, Vector2 position)
-    {
-        // RMC blockers use sprite bounds, allowing small shelters to block weather without changing whole tiles.
-        _weatherBlockers.Clear();
-        var radius = RMCWeatherConstants.BlockerLookupRadius;
-        var bounds = new Box2(
-            position - new Vector2(radius, radius),
-            position + new Vector2(radius, radius));
-        _lookup.GetEntitiesIntersecting(mapId, bounds, _weatherBlockers, LookupFlags.Uncontained);
-
-        foreach (var blocker in _weatherBlockers)
-        {
-            var uid = blocker.Owner;
-            if (!TryComp(uid, out TransformComponent? xform))
-                continue;
-
-            var blockerBounds = _lookup.GetAABBNoContainer(uid,
-                _transform.GetWorldPosition(xform),
-                _transform.GetWorldRotation(xform));
-
-            if (blockerBounds.Contains(position))
-                return true;
-        }
-
-        return false;
     }
 
     private bool TryGetWeatherTile(EntityUid uid, MapId mapId, out Entity<MapGridComponent> grid, out TileRef tile)

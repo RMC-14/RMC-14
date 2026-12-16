@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.Damage;
 using Content.Shared.Weather;
 using Robust.Shared.Audio;
@@ -110,6 +111,9 @@ public sealed partial class RMCWeatherCycleComponent : Component
     /// </summary>
     [DataField]
     public int EventSequence;
+
+    [DataField, AutoNetworkedField]
+    public RMCWeatherOverylayData? CurrentDisplayData = null;
 }
 
 /// <summary>
@@ -195,6 +199,85 @@ public sealed partial class RMCWeatherEvent
     /// </summary>
     [DataField]
     public RMCWeatherScreenOverlay ScreenOverlay = RMCWeatherScreenOverlay.None;
+
+    [DataField]
+    public RMCWeatherOverylayData DisplayData = new();
+}
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class RMCWeatherOverylayData
+{
+    /// <summary>
+    /// Distance at which obsuration beings, in tiles. Obscuration is blur and wobble. Tint is separate.
+    /// </summary>
+    [DataField]
+    public float ObscurationStartDistance = 2f;
+
+    /// <summary>
+    /// Distance at which obsuration reaches max strength, in tiles.
+    /// </summary>
+    [DataField]
+    public float ObscurationMaxDistance = 7f;
+
+    /// <summary>
+    /// How much radial blur to apply at max obscuration. Roughly in pixels. 0-5 should be good.
+    /// </summary>
+    [DataField]
+    public float BlurStrength = 0f;
+
+    /// <summary>
+    /// How much wobble to apply at max obscuration. Roughly in pixels. 0-2 should be good.
+    /// </summary>
+    [DataField]
+    public float WobbleStrength = 0f;
+
+    /// <summary>
+    /// Distance at which tinting begins, in tiles.
+    /// </summary>
+    [DataField]
+    public float TintStartDistance = 3f;
+
+    /// <summary>
+    /// Distance at which tinting is maxed, in tiles.
+    /// If max tint strength is 1, this is the distance at which nothing is visible anymore.
+    /// </summary>
+    [DataField]
+    public float TintMaxDistance = 8f;
+
+    /// <summary>
+    /// Max tint factor, from 0-1. 1 causes complete obscuration past the tint max strength distance.
+    /// </summary>
+    [DataField]
+    public float MaxTintFactor = 1f;
+
+    [DataField]
+    public Color? TintColor = new(0.24f, 0.27f, 0.42f); // dark bluish gray
+
+    [DataField]
+    public RMCWeatherNoiseLayerData? NoiseLayer1 = new() { Strength = 0.3f, Scale = 16f, Velocity = new(-0.6f, -0.9f) };
+
+    [DataField]
+    public RMCWeatherNoiseLayerData? NoiseLayer2 = new() { Strength = 0.2f, Scale = 7f, Velocity = new(-0.4f, -1.3f) };
+}
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class RMCWeatherNoiseLayerData
+{
+    [DataField]
+    public float Strength = 0.3f;
+
+    [DataField]
+    public float Scale = 16f;
+
+    [DataField]
+    public Vector2 Velocity = new(-0.6f, -0.9f);
+
+    /// <summary>
+    /// When true, the velocity is relative to the camera instead of the world.
+    /// Set to false if you want to simulate a "wind" that is consistent in the world.
+    /// </summary>
+    [DataField]
+    public bool RotatesWithCamera = true;
 }
 
 [RegisterComponent]

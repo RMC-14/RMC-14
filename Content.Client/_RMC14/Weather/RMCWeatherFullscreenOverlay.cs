@@ -28,47 +28,22 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     // How often cached per-tile densities are thrown away and recomputed.
     private static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(0.5);
 
-    private readonly EntityLookupSystem _lookup = default!;
     private readonly SharedMapSystem _map;
+    private readonly RMCWeatherSystem _rmcWeather;
     private readonly WeatherSystem _weather;
     private readonly SharedTransformSystem _xform;
 
     private readonly Texture _noiseTexture;
     private readonly ShaderInstance _shader;
     private List<Entity<MapGridComponent>> _grids = new();
-    private readonly HashSet<Entity<RMCBlockWeatherComponent>> _weatherBlockers = new();
     private readonly Dictionary<(EntityUid Grid, Vector2i Index), float> _densityCache = new();
     private readonly Dictionary<(EntityUid Grid, Vector2i Index), bool> _openCache = new();
     private TimeSpan _cacheClearAt = TimeSpan.Zero;
     private IRenderTexture? _mask;
     private IRenderTexture? _maskBlurBuffer;
 
-    // Tuning knobs
-    public float StartObscurationTiles = 2f; // tiles of full-density rain before the effect begins
-    public float FullObscurationTiles = 7f; // tiles of full-density rain needed for max strength
-    public float MaxBlurPx = 15f;
-    public float MaxWobblePx = 1f;
-    public float TintStartTiles = 3f;  // tiles of full-density rain before tinting begins
-    public float TintEndTiles = 8f;    // tiles of full-density rain at which tinting is at its maximum
-    public float TintAmount = 1f;    // tint strength at its maximum: 0 = none, 1 = fully the tint color
-
-    // Tint noise: two independent layers that vary the brightness of the tint so it is not a flat color.
-    // Different scales and directions keep the pattern from moving as a single blob.
-    public NoiseLayer TintNoise1 = new()
-    {
-        Strength = 0.3f,                  // 0 = none, 0.3 = brightness varies by up to +/-30%
-        Scale = 16f,                      // tiles per repeat of the noise texture; larger = bigger blotches
-        Velocity = new Vector2(-0.2f, -1.2f), // tiles per second (x right, y up); this is down-left
-        RotatesWithCamera = true,         // true: direction is relative to the screen; false: fixed in world space
-    };
-
-    public NoiseLayer TintNoise2 = new()
-    {
-        Strength = 0.2f,
-        Scale = 7f,
-        Velocity = new Vector2(-0.9f, -1.6f), // mostly down, a little left
-        RotatesWithCamera = true,
-    };
+    private Vector2 _noise1Offset;
+    private Vector2 _noise2Offset;
 
     public float MaskBlur = 16f;        // blur applied to the rain mask before use (0 = off); larger = softer tile edges
 
@@ -80,24 +55,6 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     private const int MaskDownscale = 4;
 
     public float OccludedRainDensity = 1f; // rain density assumed inside FOV-occluded areas for tinting (0 = none, 1 = full)
-    public Color Tint = new(0.24f, 0.27f, 0.42f); // dark bluish gray
-
-    /// <summary>
-    ///     Settings for one layer of scrolling noise.
-    /// </summary>
-    public sealed class NoiseLayer
-    {
-        public float Strength;
-        public float Scale = 16f;
-        public Vector2 Velocity;
-        public bool RotatesWithCamera = true;
-
-        /// <summary>
-        ///     Runtime scroll position in world tiles. Integrated each frame on the CPU so that changing
-        ///     the velocity (or the camera rotating) never makes the noise jump.
-        /// </summary>
-        public Vector2 Offset;
-    }
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;
@@ -105,8 +62,8 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     public RMCWeatherFullscreenOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _lookup = _entMan.System<EntityLookupSystem>();
         _map = _entMan.System<SharedMapSystem>();
+        _rmcWeather = _entMan.System<RMCWeatherSystem>();
         _weather = _entMan.System<WeatherSystem>();
         _xform = _entMan.System<SharedTransformSystem>();
 
@@ -127,6 +84,10 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         // No active weather on this map: nothing to draw, no mask pass, no shader pass.
         var weatherAlpha = GetWeatherAlpha(args.MapUid);
         if (weatherAlpha <= 0f)
+            return;
+
+        var overlayData = _rmcWeather.GetMapWeatherOverlayData(args.MapUid);
+        if (overlayData == null)
             return;
 
         var handle = args.WorldHandle;
@@ -243,8 +204,8 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
 
         // Advance both tint noise layers.
         var dt = (float)_timing.FrameTime.TotalSeconds;
-        AdvanceNoise(TintNoise1, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
-        AdvanceNoise(TintNoise2, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
+        AdvanceNoise(ref _noise1Offset, overlayData.NoiseLayer1, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
+        AdvanceNoise(ref _noise2Offset, overlayData.NoiseLayer2, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
 
         var fovDrawn = _light.Enabled && _light.DrawHardFov && viewport.Eye is { DrawFov: true, DrawLight: true };
 
@@ -262,22 +223,22 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         _shader.SetParameter("pixelsPerTile", pixelsPerTile);
         _shader.SetParameter("screenToWorldX", screenToWorldX);
         _shader.SetParameter("screenToWorldY", screenToWorldY);
-        _shader.SetParameter("startObscurationTiles", StartObscurationTiles);
-        _shader.SetParameter("fullObscurationTiles", FullObscurationTiles);
-        _shader.SetParameter("maxBlurPx", MaxBlurPx);
-        _shader.SetParameter("maxWobblePx", MaxWobblePx);
-        _shader.SetParameter("tintColor", Tint);
-        _shader.SetParameter("tintStartTiles", TintStartTiles);
-        _shader.SetParameter("tintEndTiles", TintEndTiles);
-        _shader.SetParameter("tintAmount", TintAmount);
+        _shader.SetParameter("startObscurationTiles", overlayData.ObscurationStartDistance);
+        _shader.SetParameter("fullObscurationTiles", overlayData.ObscurationMaxDistance);
+        _shader.SetParameter("maxBlurPx", overlayData.BlurStrength);
+        _shader.SetParameter("maxWobblePx", overlayData.WobbleStrength);
+        _shader.SetParameter("tintColor", overlayData.TintColor ?? Color.Black);
+        _shader.SetParameter("tintStartTiles", overlayData.TintStartDistance);
+        _shader.SetParameter("tintEndTiles", overlayData.TintMaxDistance);
+        _shader.SetParameter("tintFactor", overlayData.MaxTintFactor);
         _shader.SetParameter("occludedDensity", weatherAlpha * OccludedRainDensity);
         _shader.SetParameter("noiseTexture", _noiseTexture);
-        _shader.SetParameter("noiseScale1", MathF.Max(TintNoise1.Scale, 0.01f));
-        _shader.SetParameter("noiseOffset1", TintNoise1.Offset);
-        _shader.SetParameter("noiseStrength1", TintNoise1.Strength);
-        _shader.SetParameter("noiseScale2", MathF.Max(TintNoise2.Scale, 0.01f));
-        _shader.SetParameter("noiseOffset2", TintNoise2.Offset);
-        _shader.SetParameter("noiseStrength2", TintNoise2.Strength);
+        _shader.SetParameter("noiseScale1", MathF.Max(overlayData.NoiseLayer1?.Scale ?? 1f, 0.01f));
+        _shader.SetParameter("noiseOffset1", _noise1Offset);
+        _shader.SetParameter("noiseStrength1", overlayData.NoiseLayer1?.Strength ?? 0f);
+        _shader.SetParameter("noiseScale2", MathF.Max(overlayData.NoiseLayer2?.Scale ?? 1f, 0.01f));
+        _shader.SetParameter("noiseOffset2", _noise2Offset);
+        _shader.SetParameter("noiseStrength2", overlayData.NoiseLayer2?.Strength ?? 0f);
 
         handle.SetTransform(Matrix3x2.Identity);
         handle.UseShader(_shader);
@@ -289,12 +250,16 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     ///     Moves a noise layer's scroll position forward by one frame.
     /// </summary>
     private static void AdvanceNoise(
-        NoiseLayer layer,
+        ref Vector2 offset,
+        RMCWeatherNoiseLayerData? layer,
         float dt,
         float pixelsPerTile,
         Vector2 screenToWorldX,
         Vector2 screenToWorldY)
     {
+        if (layer == null)
+            return;
+
         var scale = MathF.Max(layer.Scale, 0.01f);
 
         // The velocity is in tiles per second. If it is relative to the screen, rotate it into
@@ -308,8 +273,8 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
                 Vector2.Dot(screenToWorldY, screenVelocityPx));
         }
 
-        var offset = layer.Offset + velocity * dt;
-        layer.Offset = new Vector2(offset.X % scale, offset.Y % scale);
+        offset = offset + velocity * dt;
+        offset = new Vector2(offset.X % scale, offset.Y % scale);
     }
 
     /// <summary>
@@ -348,38 +313,11 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         {
             // Blockers live in world space, but tile indices are grid space: convert the tile center.
             var worldCenter = Vector2.Transform(new Vector2(index.X + 0.5f, index.Y + 0.5f), gridWorld);
-            open = !IsRMCWeatherBlocked(mapId, worldCenter);
+            open = !_rmcWeather.IsRMCWeatherBlocked(mapId, worldCenter);
         }
 
         _openCache[key] = open;
         return open;
-    }
-
-    private bool IsRMCWeatherBlocked(MapId mapId, Vector2 worldPosition)
-    {
-        // Client overlay uses the same sprite-bound blockers as server gameplay effects.
-        _weatherBlockers.Clear();
-        var radius = RMCWeatherConstants.BlockerLookupRadius;
-        var bounds = new Box2(
-            worldPosition - new Vector2(radius, radius),
-            worldPosition + new Vector2(radius, radius));
-        _lookup.GetEntitiesIntersecting(mapId, bounds, _weatherBlockers, LookupFlags.Static | LookupFlags.Approximate);
-
-        foreach (var blocker in _weatherBlockers)
-        {
-            var uid = blocker.Owner;
-            if (!_entMan.TryGetComponent(uid, out TransformComponent? xform))
-                continue;
-
-            var blockerBounds = _lookup.GetAABBNoContainer(uid,
-                _xform.GetWorldPosition(xform),
-                _xform.GetWorldRotation(xform));
-
-            if (blockerBounds.Contains(worldPosition))
-                return true;
-        }
-
-        return false;
     }
 
     public float GetWeatherAlpha(EntityUid mapUid)
