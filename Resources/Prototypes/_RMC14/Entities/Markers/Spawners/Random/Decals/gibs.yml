@@ -29,3 +29,29 @@
   - type: RandomDecalSpawner
     decals:
     - RMCDecalGibSplatterLesserDrone
+
+- type: entity
+  parent: RMCDecalSpawnerGibsBase
+  id: RMCDecalSpawnerGibsHumanoid
+  name: gibs spawner
+  suffix: RMC14, Humanoid
+  components:
+  - type: RandomDecalSpawner
+    decals:
+    - RMCDecalGibSplatterHumanoid1
+    - RMCDecalGibSplatterHumanoid2
+    - RMCDecalGibSplatterHumanoid3
+    color: "#830303"
+
+- type: entity
+  parent: RMCDecalSpawnerGibsBase
+  id: RMCDecalSpawnerGibsSynthetic
+  name: gibs spawner
+  suffix: RMC14, Synth
+  components:
+  - type: RandomDecalSpawner
+    decals:
+    - RMCDecalGibSplatterHumanoid1
+    - RMCDecalGibSplatterHumanoid2
+    - RMCDecalGibSplatterHumanoid3
+    color: "#EBEBEB"
