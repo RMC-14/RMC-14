@@ -1,4 +1,3 @@
-using Content.Shared._RMC14.Random;
 using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
@@ -60,10 +59,13 @@ public sealed partial class RMCProjectileAccuracyComponent : Component
 
     [DataField, AutoNetworkedField]
     public HashSet<NetEntity> Dodged = new();
+
+    [DataField, AutoNetworkedField]
+    public float MinimumRange;
 }
 
 [DataRecord, Serializable, NetSerializable]
-public record struct AccuracyFalloffThreshold(
+public partial record struct AccuracyFalloffThreshold(
     /// <summary>
     /// The range at which accuracy falloff starts to take effect.
     /// Conversion from 13: accurate_range

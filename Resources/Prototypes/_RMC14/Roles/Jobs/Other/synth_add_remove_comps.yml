@@ -21,6 +21,9 @@
     state: half
     onlyHalf: true
     alert: SynthNightVision
+  - type: RMCBloodSplatterer
+    bloodDecal: RMCDecalSpawnerSyntheticBloodSplatters
+    bloodMinorDecal: RMCDecalSpawnerSyntheticBloodDrip
   - type: EyeProtection
   - type: WoundableUntreatable
   - type: Insulated
@@ -38,7 +41,7 @@
   - type: ScoutWhitelist
   - type: SniperWhitelist
   - type: PyroWhitelist
-  - type: QYJWhitelist
+  - type: SPPSpecWhitelist
 
 - type: entity
   id: RMCSynthRemoveComponents
@@ -55,5 +58,6 @@
   - type: Dna
   - type: InjectableSolution
   - type: IVDripTarget
+  - type: HiddenAppearance
   - type: RMCSuicide
     damage: { }

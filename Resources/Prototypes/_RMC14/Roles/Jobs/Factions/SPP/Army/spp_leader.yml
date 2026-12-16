@@ -1,4 +1,4 @@
-﻿- type: job
+- type: job
   parent: CMJobBase
   id: RMCSPPLeader
   name: rmc-job-name-spp-leader
@@ -9,6 +9,7 @@
   startingGear: RMCGearSPPLeader
   icon: "RMCJobIconSPPLeader"
   joinNotifyCrew: false
+  access: [ CMAccessERT ]
   accessGroups:
   - Colonist
   - HospitalCorpsman
@@ -119,11 +120,11 @@
     head: CMHeadCapSPPBeret
     ears: RMCHeadsetSPPCommand
     ears2: RMCM5CameraGear
-    jumpsuit: CMJumpsuitSPP
+    jumpsuit: RMCJumpsuitSPPWebbing
     outerClothing: RMCArmorSPPRifleman
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponRifleType71
+    suitstorage: RMCWeaponRifleKP71
     id: RMCIDSPP
     belt: RMCBeltHolsterRevolverZHNK72Fill
     back: RMCSatchelSPPRifleman
@@ -132,8 +133,9 @@
   storage:
     back:
     - RMCBoxZiptie
-    - RMCMagazineRifleType71AP
-    - RMCMagazineRifleType71AP
+    jumpsuit:
+    - RMCMagazineRifleKP71AP
+    - RMCMagazineRifleKP71AP
 
 - type: playTimeTracker
   id: CMJobSPPLeader

@@ -12,6 +12,8 @@
   accessGroups:
   - SquadLeader
   spawnMenuRoleName: FORECON Squad Lead (PVE)
+  greeting: rmc-job-greeting-pve-unmc-forecon
+  supervisors: cm-job-supervisors-company-command
   special:
   - !type:AddComponentSpecial
     components:
@@ -28,7 +30,7 @@
       squad: SquadFORECON
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
         state: leader
     - type: MarineOrders
     - type: RMCPointing
@@ -55,7 +57,7 @@
   id: RMCJobFORECONPVESquadLead
   equipment:
     id: CMDogtagRifleman
-    ears: RMCHeadsetMarine
+    ears: RMCHeadsetForeconLeaderPVE
     jumpsuit: JumpsuitMarine
     shoes: CMBootsBlackFilled
 

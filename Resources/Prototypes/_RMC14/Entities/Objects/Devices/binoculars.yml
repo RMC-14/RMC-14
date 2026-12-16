@@ -44,6 +44,11 @@
       Snow: s_binoculars
       Classic: c_binoculars
       Urban: u_binoculars
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-binoculars
+    whitelist:
+      components:
+      - Xeno
 
 - type: entity
   parent: RMCBinoculars
@@ -139,6 +144,11 @@
       Snow: s_rangefinder
       Classic: c_rangefinder
       Urban: u_rangefinder
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-rangefinder
+    whitelist:
+      components:
+      - Xeno
 
 - type: entity
   parent: RMCRangefinder
@@ -154,6 +164,11 @@
   - type: Rangefinder
     mode: Designator
     canDesignate: true
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-laser-designator
+    whitelist:
+      components:
+      - Xeno
 
 - type: entity
   parent: RMCLaserDesignator
@@ -204,6 +219,11 @@
     laserState: laser_beam_spotter
     laserAlpha: 1
     gradualAlpha: false
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-laser-designator-special
+    whitelist:
+      components:
+      - Xeno
 
 - type: entity
   parent: RMCLaserDesignator
@@ -215,6 +235,11 @@
     delay: 3
   - type: Corrodible
     isCorrodible: false
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-laser-designator-special
+    whitelist:
+      components:
+      - Xeno
 
 - type: entity
   id: RMCRangefinderTarget
@@ -229,7 +254,13 @@
   - type: PointLight
     enabled: true
     radius: 3
+    color: "#67ff4f"
   - type: RMCNightVisionVisibleInView
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-laser-range
+    whitelist:
+      components:
+      - Xeno
 
 - type: entity
   parent: RMCRangefinderTarget
@@ -247,6 +278,13 @@
   - type: Eye
     zoom: 0.5, 0.5
     drawFov: false
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-laser-cas
+    whitelist:
+      components:
+      - Xeno
+  - type: PointLight
+    color: "#ff5c5c"
 
 - type: entity
   parent: RMCRangefinderTarget

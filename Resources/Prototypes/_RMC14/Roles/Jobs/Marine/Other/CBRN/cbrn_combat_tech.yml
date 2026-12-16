@@ -11,9 +11,10 @@
   supervisors: cm-job-supervisors-sl
   ranks:
     RMCRankCorporal: []
+  access: [ CMAccessERT ]
   accessGroups:
   - ShipMasterAccess
-  overwatchRoleName: Combat Technicians
+  overwatchRoleName: rmc-overwatch-role-combat-technicians
   spawnMenuRoleName: CBRN Combat Techician
   roleWeight: 1
   displayWeight: 1
@@ -49,7 +50,7 @@
       prefix: cm-job-prefix-combat-tech
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
         state: engi
   hidden: true
 
@@ -101,8 +102,8 @@
   storage:
     back:
     - RMCGeigerCounter
-    # RMC TODO: reagent scanner 
-    # RMC TODO: gas/atmos analyzer 
+    # RMC TODO: reagent scanner
+    # RMC TODO: gas/atmos analyzer
     - RMCSprayBottleSpaceCleaner
     - CMBodyBagFolded
     - CMBodyBagFolded

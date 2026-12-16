@@ -24,10 +24,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: exec_super
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
   hasIcon: true
   hidden: true
@@ -70,6 +70,9 @@
     pocket2: CMClipboard # TODO RMC14 notepad
   inhand:
   - RMCBriefcasePaperPen # TODO RMC14 secure briefcase
+  storage:
+    back:
+    - RMCBusinessCardHolderFilled
 
 - type: playTimeTracker
   id: RMCJobCorporateLegalSupervisor
@@ -103,10 +106,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: exec_spec
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
   hasIcon: true
   hidden: true
@@ -149,6 +152,9 @@
     pocket2: CMClipboard # TODO RMC14 notepad
   inhand:
   - CMPaper
+  storage:
+    back:
+    - RMCBusinessCardHolderFilled
 
 - type: playTimeTracker
   id: RMCJobCorporateExecutiveSpecialist
@@ -179,10 +185,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: exec_super
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
   hasIcon: true
   hidden: true
@@ -220,6 +226,9 @@
     back: CMSatchel
     id: CMIDCardPMCExecutive
     ears: RMCHeadsetDistressWeYa
+  storage:
+    back:
+    - RMCBusinessCardHolderFilled
 
 - type: playTimeTracker
   id: RMCJobCorporateExecutiveSupervisor
@@ -257,10 +266,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: ass_man
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
   hasIcon: true
   hidden: true
@@ -301,6 +310,9 @@
     id: CMIDCardPMCExecutive
     ears: RMCHeadsetDistressPMCDirector
     head: RMCHeadCapManager
+  storage:
+    back:
+    - RMCBusinessCardHolderFilled
 
 - type: playTimeTracker
   id: RMCJobCorporateAssistantManager
@@ -338,10 +350,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: div_man
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
   hasIcon: true
   hidden: true
@@ -407,10 +419,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: chief_man
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
   hasIcon: true
   hidden: true
@@ -479,10 +491,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: dep_director
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
   hasIcon: true
   hidden: true
@@ -523,6 +535,9 @@
     id: CMIDCardPMCExecutive
     ears: RMCHeadsetDistressPMCDirector
     head: ArmorHelmetPMCDirector
+  storage:
+    back:
+    - RMCBusinessCardHolderFilled
 
 - type: playTimeTracker
   id: RMCJobCorporateDeputyDirector
@@ -563,10 +578,10 @@
     - type: RMCTrackable
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
         state: director
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
   hasIcon: true
   hidden: true

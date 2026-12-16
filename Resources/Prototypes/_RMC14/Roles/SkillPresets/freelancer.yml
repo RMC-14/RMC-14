@@ -1,0 +1,39 @@
+- type: entity
+  id: RMCSkillPresetFreelancerRifleman
+  name: Freelancer Rifleman
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillConstruction: 2
+      RMCSkillEngineer: 2
+      RMCSkillEndurance: 2
+      RMCSkillFireman: 1
+      RMCSkillFirearms: 1
+
+- type: entity
+  parent: RMCSkillPresetFreelancerRifleman
+  id: RMCSkillPresetFreelancerLeader
+  name: Freelancer Leader
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillCqc: 1
+      RMCSkillMedical: 2
+      RMCSkillFireman: 2
+      RMCSkillJtac: 3
+      RMCSkillLeadership: 2
+      RMCSkillOverwatch: 1
+      RMCSkillPolice: 2
+
+- type: entity
+  parent: RMCSkillPresetFreelancerRifleman
+  id: RMCSkillPresetFreelancerMedic
+  name: Freelancer Medic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillMedical: 2
+      RMCSkillSurgery: 1

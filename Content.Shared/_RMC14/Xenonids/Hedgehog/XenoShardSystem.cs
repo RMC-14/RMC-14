@@ -16,25 +16,27 @@ using Content.Shared._RMC14.Explosion;
 using Content.Shared.Coordinates;
 using Content.Shared.Projectiles;
 using Content.Shared._RMC14.Xenonids.Sweep;
+using Content.Shared.IdentityManagement;
+using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Xenonids.Hedgehog;
 
-public sealed class XenoShardSystem : EntitySystem
+public sealed partial class XenoShardSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
-    [Dependency] private readonly CMArmorSystem _armor = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedAuraSystem _aura = default!;
-    [Dependency] private readonly XenoProjectileSystem _xenoProjectile = default!;
-    [Dependency] private readonly XenoShieldSystem _shield = default!;
-    [Dependency] private readonly XenoEnergySystem _energy = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedRMCExplosionSystem _explosion = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private CMArmorSystem _armor = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedAuraSystem _aura = default!;
+    [Dependency] private XenoProjectileSystem _xenoProjectile = default!;
+    [Dependency] private XenoShieldSystem _shield = default!;
+    [Dependency] private XenoEnergySystem _energy = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedRMCExplosionSystem _explosion = default!;
 
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private XenoSystem _xeno = default!;
 
     public override void Initialize()
     {
@@ -73,7 +75,7 @@ public sealed class XenoShardSystem : EntitySystem
 
     private void OnShardHitBy(Entity<XenoShardComponent> ent, ref DamageChangedEvent args)
     {
-        if (args.Damageable.Damage == null || args.Damageable.Damage.GetTotal() <= FixedPoint2.Zero)
+        if (!args.DamageIncreased || _timing.ApplyingState)
             return;
 
         if (!HasComp<ProjectileComponent>(args.Tool))
@@ -174,9 +176,18 @@ public sealed class XenoShardSystem : EntitySystem
         _shield.ApplyShield(ent, XenoShieldSystem.ShieldType.Hedgehog, ent.Comp.ShieldAmount, visualState: ent.Comp.VisualState);
 
         // Show CM13-style messages
-        var selfMsg = Loc.GetString("rmc-spike-shield-self");
-        var othersMsg = Loc.GetString("rmc-spike-shield-others", ("user", ent));
-        _popup.PopupPredicted(selfMsg, othersMsg, ent, ent);
+        var selfMessage = Loc.GetString("rmc-spike-shield-self");
+        _popup.PopupClient(selfMessage, ent, ent);
+
+        var others = Filter.PvsExcept(ent).Recipients;
+        foreach (var other in others)
+        {
+            if (other.AttachedEntity is not { } otherEnt)
+            continue;
+
+            var otherMessage = Loc.GetString("rmc-spike-shield-others", ("user", Identity.Name(ent, EntityManager, otherEnt)));
+            _popup.PopupEntity(otherMessage, ent, otherEnt);
+        }
         _aura.GiveAura(ent, Color.Blue, ent.Comp.ShieldDuration, 2);
 
         args.Handled = true;

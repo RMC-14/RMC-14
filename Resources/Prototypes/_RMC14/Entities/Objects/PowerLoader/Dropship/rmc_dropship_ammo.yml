@@ -35,6 +35,7 @@
     cost: 275
   - type: DropshipAmmo
     ammoType: 30mm_crate
+    bulletSpread: 3
     rounds: 400
     maxRounds: 400
     roundsPerShot: 40
@@ -124,7 +125,6 @@
     maxRounds: 1
     roundsPerShot: 1
     targetSpread: 3 # TODO RMC14 max 6 when no longer lased
-    bulletSpread: 0
     travelTime: 6
     weapon: RMCDropshipAttachmentGuidedMissileLauncher
     soundCockpit: /Audio/_RMC14/Effects/rocketpod_fire.ogg
@@ -141,11 +141,12 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    ammoType: widowmaker
     travelTime: 3
     explosion:
-      total: 3000
-      slope: 5.5
-      max: 55
+      total: 2360
+      slope: 3.93
+      max: 30
 
 - type: entity
   parent: RMCDropshipAttachmentAmmoRocket
@@ -160,10 +161,11 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    ammoType: keeper
     travelTime: 2
     explosion:
-      total: 905
-      slope: 15
+      total: 694
+      slope: 24.91
       max: 45
 
 - type: entity
@@ -179,11 +181,12 @@
   - type: DropshipFabricatorPrintable
     cost: 500
   - type: DropshipAmmo # TODO RMC14 not usable in fire mission, only direct bombardment
+    ammoType: napalm
     travelTime: 6
     explosion:
-      total: 1780
-      slope: 7.2
-      max: 50
+      total: 1732
+      slope: 2.1
+      max: 18
     fire:
       type: RMCTileFireNapalm
       range: 3
@@ -202,11 +205,12 @@
   - type: DropshipFabricatorPrintable
     cost: 200
   - type: DropshipAmmo
+    ammoType: harpoon
     travelTime: 5
     explosion:
-      total: 1850
-      slope: 3.2
-      max: 32
+      total: 1705
+      slope: 1.9
+      max: 14
 
 - type: entity
   parent: RMCDropshipAttachmentAmmoRocket
@@ -221,6 +225,7 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    ammoType: thermobaric
     travelTime: 5
     implosion:
       pullRange: 5.5
@@ -247,11 +252,12 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    ammoType: banshee
     travelTime: 6
     explosion:
-      total: 2000
-      slope: 5.5
-      max: 40
+      total: 1782
+      slope: 1.95
+      max: 18
     fire:
       type: RMCTileFireBanshee
       range: 1
@@ -273,7 +279,6 @@
     rounds: 6
     maxRounds: 6
     roundsPerShot: 1
-    bulletSpread: 0
     travelTime: 8
     weapon: RMCDropshipAttachmentRocketPod
     soundCockpit: /Audio/_RMC14/Effects/rocketpod_fire.ogg
@@ -291,9 +296,9 @@
   - type: DropshipAmmo
     ammoType: minirocket
     explosion:
-      total: 850
-      slope: 8
-      max: 40
+      total: 727
+      slope: 4.09
+      max: 20
     impactEffects:
     - RMCEffectExplosionParticle
     - RMCSmokeExplosionProofSmall

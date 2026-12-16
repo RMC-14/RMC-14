@@ -69,16 +69,11 @@
           False: {visible: false}
   - type: MaxDamage
     max: 500
-  - type: MarineMapTracked
-  - type: XenoMapTracked
   - type: TacticalMapTracked
-  - type: ActiveTacticalMapTracked
-    icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
-      state: supply
+    factions: [UNMC, RMCXeno]
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Other/objects.rsi
       state: supply
   - type: ApcPowerReceiver
   - type: RMCPowerReceiver
@@ -93,6 +88,11 @@
       components:
       - Xeno
   - type: RMCMesonsNonviewable
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-comms
+    whitelist:
+      components:
+      - Xeno
 
 - type: entity
   parent: RMCCommunicationsTower

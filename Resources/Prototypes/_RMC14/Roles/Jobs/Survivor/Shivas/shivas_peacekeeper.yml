@@ -2,7 +2,6 @@
   parent: CMSurvivorSecurity
   id: RMCSurvivorShivasILRCPeacekeeper
   name: cm-job-name-survivor-un-peacekeeper
-  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorShivasILRCPeacekeeper
   spawnMenuRoleName: ILRC Peacekeeper (Shivas Survivor)

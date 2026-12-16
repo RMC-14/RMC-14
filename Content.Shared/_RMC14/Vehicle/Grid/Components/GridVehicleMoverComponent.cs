@@ -54,6 +54,9 @@ public sealed partial class GridVehicleMoverComponent : Component
     [AutoNetworkedField]
     public float CurrentSpeed;
 
+    [AutoNetworkedField]
+    public float PendingBumpSlowdown = 1f;
+
     /// <summary>
     /// maximum forward driving speed in grid units / second
     /// </summary>
@@ -97,7 +100,7 @@ public sealed partial class GridVehicleMoverComponent : Component
     /// maximum sideways lane offset used for normal lane correction
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float TileOffsetLimit = 1f;
+    public float TileOffsetLimit = 1.5f;
 
     /// <summary>
     /// sideways lane offset sampling step for finding clear lanes
@@ -115,7 +118,7 @@ public sealed partial class GridVehicleMoverComponent : Component
     /// maximum sideways correction speed in grid units / second
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float LaneCorrectionSpeed = 4f;
+    public float LaneCorrectionSpeed = 6f;
 
     /// <summary>
     /// distance between continuous collision probes while moving
@@ -128,18 +131,6 @@ public sealed partial class GridVehicleMoverComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float MovementCollisionInset = 0.05f;
-
-    /// <summary>
-    /// maximum sideways nudge distance used to bypass blocking mobs
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float BlockingMobBypassNudgeLimit = 1.75f;
-
-    /// <summary>
-    /// sideways sampling step used to find a bypass around blocking mobs
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public float BlockingMobBypassNudgeStep = 0.1f;
 
     /// <summary>
     /// delay before the vehicle can be pushed again
@@ -269,6 +260,18 @@ public sealed partial class GridVehicleMoverComponent : Component
     /// </summary>
     [NonSerialized]
     public Vector2i TurnNudgeCacheDir;
+
+    /// <summary>
+    /// number of fixed steps to skip lane searches after a failed search
+    /// </summary>
+    [NonSerialized]
+    public int LaneSearchSkipSteps;
+
+    /// <summary>
+    /// move direction that triggered the current lane search skip
+    /// </summary>
+    [NonSerialized]
+    public Vector2i LaneSearchCacheDir;
 
     /// <summary>
     /// active multiplier applied to movement speed after smashing objects

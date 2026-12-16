@@ -13,6 +13,8 @@
   - Colony
   - RMCWeYa
   spawnMenuRoleName: WEYA PMC Team Lead (PVE)
+  greeting: rmc-job-greeting-pve-pmc
+  supervisors: rmc-job-supervisors-pmc-force-leader
   special:
   - !type:AddComponentSpecial
     components:
@@ -35,10 +37,10 @@
     - type: PyroWhitelist
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
         state: pmc_tl
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_pmc
   hidden: true
 
@@ -58,6 +60,7 @@
   id: RMCJobPMCTeamLeadPVE
   equipment:
     id: RMCIDCardPMC
+    ears: RMCHeadsetPMCLeaderPVE
 
 - type: playTimeTracker
   id: CMJobPMCTeamLeadPVE
