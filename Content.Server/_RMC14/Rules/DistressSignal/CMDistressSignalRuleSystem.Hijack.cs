@@ -16,7 +16,6 @@ using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Content.Shared.StatusEffect;
 using Robust.Shared.Collections;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 
 namespace Content.Server._RMC14.Rules.DistressSignal;
