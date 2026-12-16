@@ -12,6 +12,15 @@
     },
     {
       "name": "lesser_drone"
-    }
+    },
+	{
+	  "name": "gibmid1"
+	},
+	{
+	  "name": "gibmid2"
+	},
+	{
+	  "name": "gibmid3"
+	}
   ]
 }
