@@ -1,0 +1,61 @@
+- type: job
+  parent: RMCSurvivorSunRidersBase
+  id: RMCSurvivorSunRidersCombatEngineer
+  name: rmc-job-name-sr-combat-engineer
+  icon: "RMCJobIconSurvivorSunRidersCombatEngineer"
+  startingGear: RMCGearSunRidersCombatEngineer
+  ranks:
+    RMCRankLanceCorporal: []
+  spawnMenuRoleName: Sun Riders Combat Engineer (Kutjevo Special Survivor)
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSunRidersSquadLeader
+    - type: JobPrefix
+      prefix: rmc-job-prefix-sr-combat-engineer
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        state: engi
+    - type: IntelRescueSurvivorObjective
+    - type: AssignSquad
+      whitelist:
+        tags:
+        - RMCSquadSunRidersPVP
+    - type: EquipSurvivorPreset
+      preset: RMCEntityPresetSunRiders
+  hidden: true
+
+- type: startingGear
+  parent: RMCGearSunRidersBase
+  id: RMCGearSunRidersCombatEngineer
+  equipment:
+    jumpsuit: RMCJumpsuitSurvivorMarineDropPouchAlt
+    back: RMCSatchelMarineForeconSurvivorFill
+    shoes: CMBootsBrownFilled
+    outerClothing: RMCOuterClothingExternalWebbingForeconSurvivorFill
+    id: CMIDCardStandardDogtag
+    gloves: CMHandsBrown
+    eyes: RMCWeldingGogglesSuperior
+    ears: RMCHeadsetSunRidersPVP
+    pocket1: RMCPouchFirstAidInjectors
+    pocket2: RMCPouchFirstAidSplintsGauzeOintment
+    suitstorage: RMCFlashlight
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMSpawnPointSunRidersCombatEngineer
+  name: sun riders combat engineer spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorSunRidersSquadLeader
+  - type: Sprite
+    state: marine_spawn
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSunRidersCombatEngineer
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+    state: hudsquad_sr_eng

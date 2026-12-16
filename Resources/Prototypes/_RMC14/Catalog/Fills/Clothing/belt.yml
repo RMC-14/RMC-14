@@ -715,6 +715,7 @@
       amount: 2
     - id: CMWeaponPistolM1911
 
+
 - type: entity
   parent: RMCBeltSmartGunOperatorPistol
   id: RMCBeltSmartGunOperatorPistolSurvivorFilled
@@ -1003,6 +1004,17 @@
     - id: CMMagazinePistolM1911
       amount: 6
     - id: CMWeaponPistolM1911
+
+- type: entity
+  parent: RMCBeltHolsterPistol
+  id: RMCBeltPistolSunRidersFilled
+  suffix: Filled, Sun Riders, Survivor
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazinePistolM1911
+      amount: 3
+    - id: RMCWeaponPistolM48A4NoAttachments
 
 - type: entity
   parent: RMCBeltHolsterPistol

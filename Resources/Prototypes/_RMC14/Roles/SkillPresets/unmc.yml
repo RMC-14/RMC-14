@@ -85,6 +85,8 @@
     skills:
       RMCSkillPilot: 2
       RMCSkillPowerLoader: 2
+      RMCSkillMedical: 2
+      RMCSkillEngineer: 2
 
 - type: entity
   parent: RMCSkillPresetSunRidersRifleman
@@ -94,9 +96,10 @@
   components:
   - type: SkillPreset
     skills:
-      RMCSkillLeadership: 1
+      RMCSkillJtac: 2
+      RMCSkillEngineer: 3
       RMCSkillConstruction: 2
-      RMCSkillJtac: 3
+      RMCSkillPowerLoader: 2
 
 - type: entity
   parent: RMCSkillPresetSunRidersRifleman
@@ -122,6 +125,7 @@
     skills:
       RMCSkillFirearms: 2
       RMCSkillSpecialistWeapons: 1
+      RMCSkillEndurance: 3
 
 - type: entity
   parent: RMCSkillPresetSunRidersRifleman

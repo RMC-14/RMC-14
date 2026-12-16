@@ -71,9 +71,9 @@
       - [ RMCPackFlareM94BP ]
       - [ RMCPackFlareM94BP ]
     randomWeapon:
-    - [ RMCM1911BeltFilledForecon ]
-    - [ RMCM1911BeltFilledForecon ]
-    - [ RMCM1911BeltFilledForecon ]
+    - [ RMCBeltPistolSunRidersFilled ]
+    - [ RMCBeltPistolSunRidersFilled ]
+    - [ RMCBeltPistolSunRidersFilled ]
     - [ RMCMotionDetector ]
     tryEquipRandomWeapon: true
 

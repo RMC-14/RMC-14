@@ -24,6 +24,8 @@
         - RMCSquadSunRidersPVP
     - type: EquipSurvivorPreset
       preset: RMCEntityPresetSunRidersSquadSpecialist
+    - type: JobPrefix
+      prefix: rmc-job-prefix-sr-squad-specialist
   startingGear: RMCGearSunRidersSquadSpecialist
   hidden: true
 

@@ -616,8 +616,8 @@
     - Gloves
     radio: MarineSurvivor
     minimapBackground:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
-      state: background_solardevils
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      state: background_sunriders
     canSupplyDrop: false
     group: SunRiders
   - type: Tag

@@ -464,6 +464,9 @@ rmc-job-description-sr = You are a stranded marine from the Sun Riders platoon. 
 rmc-job-name-sr-designated-marksman = Designated Marksman
 rmc-job-name-sr-section-sergeant = Section Sergeant
 rmc-job-name-sr-squad-specialist = Squad Specialist
+rmc-job-prefix-sr-squad-specialist = SPEC
+rmc-job-name-sr-combat-engineer = Combat Engineer
+rmc-job-prefix-sr-combat-engineer = CEN
 rmc-job-name-sr-platco = Platoon Commander
 rmc-job-name-sr-pilot = Pilot
 

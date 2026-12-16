@@ -43,12 +43,12 @@
     shoes: CMBootsBrownFilled
     outerClothing: CMArmorB12Damaged
     id: CMIDCardStandardDogtag
+    belt: RMCBeltPistolSunRidersFilled
     ears: RMCHeadsetSunRidersPVP
     pocket1: RMCPouchFirstAidInjectors
     pocket2: RMCPouchFirstAidSplintsGauzeOintment
     suitstorage: RMCFlashlight
     gloves: CMHandsBrown
-    belt: CMBeltUtilityFilled
 
 - type: entity
   parent: CMSpawnPointJobBase

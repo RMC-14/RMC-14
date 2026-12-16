@@ -1083,7 +1083,12 @@
     state: icon
   - type: Item
     size: Small
-    heldPrefix: unlit
+    sprite: _RMC14/Objects/Misc/flares.rsi
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
   - type: Appearance
   - type: PointLight
     enabled: false
@@ -1109,6 +1114,15 @@
     proto: RMCFlareM94BP
   - type: RMCAirProjectile
     prototype: RMCAirFlareM94BP
+  - type: ToggleableVisuals
+    spriteLayer: flame
+    inhandVisuals:
+      left:
+      - state: inhand-left-flame
+        color: "#56a8c2"
+      right:
+      - state: inhand-right-flame
+        color: "#56a8c2"
 
 - type: entity
   parent: RMCFlareBullet
