@@ -62,6 +62,8 @@
     prototypes: [ RMCGearCorpseSPPColonist,
                   RMCGearCorpseSPPDoctor,
                   RMCGearCorpseSPPEngineer,
+                  RMCGearCorpseSPPReactorTechnician,
+                  RMCGearCorpseSPPLiaison,
                   RMCGearCorpseSPPScientist,
                   RMCGearCorpseSPPMiner,
                   RMCGearCorpseSPPPCG,
@@ -83,6 +85,25 @@
     back:
     - CMSheetMetal20
     - RMCMaskGasSPP
+
+# Corporate Job
+- type: startingGear
+  parent: RMCGearSurvivorBaseNoBackpack
+  id: RMCGearCorpseSPPLiaison
+  equipment:
+    id: RMCIDSPPCorpseCorporateLiaison
+    jumpsuit: RMCJumpsuitLiaisonBrownTie
+    back: CMSatchelLiaisonSecure
+    shoes: RMCBootsSPP
+    gloves: RMCHandsVeteran
+    ears: RMCHeadsetDistressHalcyon
+    pocket2: RMCPouchDocument
+    outerClothing: RMCCoatBureauTrenchCoatBrown
+  storage:
+    back:
+    - CMSheetMetal20
+    - RMCMaskGasSPP
+    - RMCBusinessCardHolderFilled
 
 # Doctor job
 - type: startingGear
@@ -116,6 +137,22 @@
     id: RMCIDSPPCorpseEngineer
     belt: CMBeltUtilityFilled
     gloves: CMHandsInsulated
+    ears: RMCHeadsetDistressSPP
+    pocket2: RMCWelderIndustrial
+  storage:
+    back:
+    - RMCMaskGasSPP
+
+- type: startingGear
+  parent: RMCGearSurvivorBaseNoBackpack
+  id: RMCGearCorpseSPPReactorTechnician
+  equipment:
+    head: RMCHeadCapSPPCivilianPlantWorker
+    outerClothing: RMCLabcoatShort
+    shoes: RMCShoesWhite
+    back: RMCSatchelCivilianFill
+    id: RMCIDSPPCorpseReactorTechnician
+    jumpsuit: RMCJumpsuitNormCivilianWhiteAlt
     ears: RMCHeadsetDistressSPP
     pocket2: RMCWelderIndustrial
   storage:
