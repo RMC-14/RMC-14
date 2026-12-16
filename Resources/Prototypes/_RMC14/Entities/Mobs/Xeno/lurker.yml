@@ -72,8 +72,8 @@
         Brute: 35
   - type: Tackle
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2.7
-    baseSprintSpeed: 5
+    baseWalkSpeed: 3
+    baseSprintSpeed: 6
   - type: SlowOnPull
     slowdowns:
     - multiplier: 0.53
@@ -200,7 +200,7 @@
     plasmaCost: 0
     plasmaUpkeep: 0
     plasmaUseDelay: 1000
-    speedMultiplier: 1.3
+    speedMultiplier: 1.1
   - type: XenoStrain
     name: rmc-xeno-vampire-name
     description: rmc-xeno-vampire-description
