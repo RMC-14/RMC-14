@@ -1,6 +1,7 @@
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Rules;
+using Content.Shared._RMC14.TacticalMap;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Hive;
@@ -15,6 +16,7 @@ using Content.Shared.Popups;
 using Content.Shared.Roles;
 using Content.Shared.StatusEffect;
 using Robust.Shared.Collections;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 
 namespace Content.Server._RMC14.Rules.DistressSignal;
@@ -181,6 +183,7 @@ public sealed partial class CMDistressSignalRuleSystem
 
             rule.ForceEndAt = time + _forceEndHijackTime;
             RaiseEndgameChanged(wasEndgame);
+            AddShipTacticalMap();
         }
 
         var didCameraShake = false;
@@ -230,6 +233,16 @@ public sealed partial class CMDistressSignalRuleSystem
                 continue;
 
             reference.Add(child);
+        }
+    }
+
+    private void AddShipTacticalMap()
+    {
+        var warshipQuery = EntityQueryEnumerator<AlmayerComponent, MapComponent>();
+
+        while (warshipQuery.MoveNext(out var ship, out _, out _))
+        {
+            EnsureComp<TacticalMapComponent>(ship);
         }
     }
 }
