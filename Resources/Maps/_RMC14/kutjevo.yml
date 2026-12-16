@@ -183,6 +183,24 @@ entities:
         duration: 360
         displayName: rmc-weather-name-sandstorm
         cleansDecals: False
+        displayData:
+          obscurationStartDistance: 2.0
+          obscurationMaxDistance: 7.0
+          blurStrength: 0.0
+          wobbleStrength: 0.0
+          tintStartDistance: 3.0
+          tintMaxDistance: 8.0
+          maxTintFactor: 1.0
+          tintColor: "#4F4D00" # dark yellow
+          noiseLayer1:
+            strength: 0.35
+            scale: 16.0
+            velocity: -0.1,-0.9
+          noiseLayer2:
+            strength: 0.25
+            scale: 13.0
+            velocity: 3.7,-0.2
+            rotatesWithCamera: false
       - weatherType: RMCStrataStormLight
         screenOverlay: Medium
         name: Rainstorm
@@ -195,6 +213,23 @@ entities:
         fireSmotheringStrength: 4
         duration: 240
         displayName: rmc-weather-name-rainstorm
+        displayData:
+          obscurationStartDistance: 1.0
+          obscurationMaxDistance: 5.0
+          blurStrength: 0.0
+          wobbleStrength: 0.0
+          tintStartDistance: 2.0
+          tintMaxDistance: 6.0
+          maxTintFactor: 1.0
+          tintColor: "#3D456B" # bluish gray
+          noiseLayer1:
+            strength: 0.3
+            scale: 16.0
+            velocity: -0.6,-0.8
+          noiseLayer2:
+            strength: 0.2
+            scale: 7.0
+            velocity: -0.2,-1.3
       minTimeBetweenEvents: 1200
       minTimeBetweenChecks: 0
       minCheckVariance: 0
