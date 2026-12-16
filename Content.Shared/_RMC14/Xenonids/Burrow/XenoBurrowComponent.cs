@@ -76,4 +76,13 @@ public sealed partial class XenoBurrowComponent : Component
 
     [DataField]
     public SoundSpecifier BurrowUpSound = new SoundPathSpecifier("/Audio/_RMC14/Xeno/burrowoff.ogg");
+
+    [DataField, AutoNetworkedField]
+    public float? NightVisionTransparencyBase = null;
+
+    [DataField, AutoNetworkedField]
+    public float? NightVisionTransparencyBurrowed = 0.4f;
+
+    [DataField, AutoNetworkedField]
+    public Color BaseColor = Color.White;
 }

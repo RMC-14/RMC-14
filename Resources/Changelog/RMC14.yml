@@ -1,149 +1,5 @@
 AdminOnly: false
 Entries:
-- author: Gripyn
-  changes:
-  - message: New lobby art by Edon Illustrations
-    type: Add
-  id: 181
-  time: '2026-11-06T23:04:15.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11043
-- author: MechanicaVII
-  changes:
-  - message: Xenos can now release a hosts from their nest early via the "Release host" verb.
-    type: Add
-  id: 182
-  time: '2026-11-06T23:06:36.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10660
-- author: Vermidia
-  changes:
-  - message: Fixed parasite resin traps spawning multiple parasites sometimes.
-    type: Fix
-  - message: Fixed resin traps being placeable next to other resin traps in some circumstances.
-    type: Fix
-  id: 183
-  time: '2026-11-06T23:07:21.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10949
-- author: Vermidia
-  changes:
-  - message: Small host spawn variants now differ between maps.
-    type: Add
-  id: 184
-  time: '2026-11-06T23:09:18.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10325
-- author: Hank-Hill-Propane-Man
-  changes:
-  - message: The name and description of hornet grenade packets and starshell creates were flipped to be correct
-    type: Fix
-  id: 185
-  time: '2026-11-06T23:10:05.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11052
-- author: CatAndHats
-  changes:
-  - message: Obfuscated Fruit planting/feeding, Acid blood hitting someone, devouring, and regurgitating popups so they no longer reveal names between factions
-    type: Fix
-  id: 186
-  time: '2026-11-06T23:10:43.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10757
-- author: CatAndHats
-  changes:
-  - message: Fixed xeno names being revealed to marines for many abilities - Crusher Hunker-Down, Valkyrie Hook, Ravager Empower, Hedgehog Shield, Vampire Headbite, Steelcrest Soak, Gardener Fruit Planting and multiple Resin Surge actions, and Healer Sacrifice.
-    type: Fix
-  - message: Changed the Valkyrie Hook text popup to only show at the end, not the start and end, so it should now be more readable
-    type: Tweak
-  id: 187
-  time: '2026-11-06T23:13:40.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10697
-- author: noctyrnal
-  changes:
-  - message: Changed the colour of Boilers, Sapper Boilers and CAS lasers to fit them more accordingly.
-    type: Tweak
-  id: 188
-  time: '2026-11-06T23:14:06.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10987
-- author: PursuitinAshes
-  changes:
-  - message: The dedicated PvCI role has been removed, with some of its clothing added as playtime rewards for PvIs.
-    type: Tweak
-  id: 189
-  time: '2026-11-06T23:15:35.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9531
-- author: Arcticular1, BramvanZijp
-  changes:
-  - message: Added the medical & engineering specialization kits that XOs & SOs get to the CO's equipment vendor.
-    type: Add
-  id: 190
-  time: '2026-11-06T23:16:18.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10412
-- author: Vermidia
-  changes:
-  - message: Added Xeno Last Stand. When there is one xeno left they get told this, fully healed, and can no longer heal from any sources, unless they're a queen.
-    type: Add
-  id: 191
-  time: '2026-11-06T23:18:41.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10409
-- author: MidZik
-  changes:
-  - message: Fixed vampire lurker's flurry ability not working on dropships.
-    type: Fix
-  id: 192
-  time: '2026-11-06T23:19:03.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11037
-- author: kleinerstation13
-  changes:
-  - message: Provost inspectors now have access to the MP equipment vendor.
-    type: Tweak
-  - message: SOP and MLaw books are now in SecTech vendors, as well as being recommended in the MP equipment vendor.
-    type: Tweak
-  id: 193
-  time: '2026-11-06T23:19:29.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11048
-- author: Dalothis
-  changes:
-  - message: PVE headsets have been brought up to feature parity with each other.
-    type: Tweak
-  - message: PVE leadership roles now have headsets that enlarge their radio messages.
-    type: Tweak
-  id: 194
-  time: '2026-11-06T23:20:00.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11024
-- author: Vermidia
-  changes:
-  - message: Ghost prop calling is now disabled by default.
-    type: Tweak
-  id: 195
-  time: '2026-11-06T23:21:13.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10622
-- author: RangerXVII
-  changes:
-  - message: Larva now has more titles.
-    type: Tweak
-  id: 196
-  time: '2026-11-06T23:24:30.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9824
-- author: kleinerstation13
-  changes:
-  - message: Fixed Riot in Progress survivor roles not spawning with security belts where applicable
-    type: Fix
-  - message: Fixed CMB Riot Control Officer corpses not having HUD icons
-    type: Fix
-  id: 197
-  time: '2026-11-06T23:25:09.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10873
-- author: Vixting
-  changes:
-  - message: Fixed xenos not being tracked on evolving / devolving inside vehicle interior
-    type: Fix
-  - message: Fixed burrowed burrower blocking vehicles
-    type: Fix
-  - message: Fixed bug with sentry arc targetting
-    type: Fix
-  - message: Fixed being able to drag vendors, cades, emplacements into vehicle interiors
-    type: Fix
-  - message: Tweaked vehicle collision to make it navigate better
-    type: Tweak
-  id: 198
-  time: '2026-11-06T23:26:30.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10932
 - author: Thereisabear
   changes:
   - message: Added new and redesigned playtime icons for xenonids made by thefairykings.
@@ -4000,5 +3856,141 @@ Entries:
   id: 680
   time: '2026-12-13T01:42:12.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11473
+- author: Vermidia
+  changes:
+  - message: Fixed survivor labcoat and hazard vests suitstorages having the wrong whitelist.
+    type: Fix
+  - message: Allow some items to fit in labcoat/jacket/hazard vest suit storage without being a survivor.
+    type: Tweak
+  id: 681
+  time: '2026-12-13T02:04:27.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11300
+- author: Arykh
+  changes:
+  - message: Fixed the Body Scanner.
+    type: Fix
+  id: 682
+  time: '2026-12-13T07:48:21.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11628
+- author: stuff3541
+  changes:
+  - message: Added Breaching Hammer and Maintenance Jack.
+    type: Add
+  - message: Increased experimental Tools vender point amount to parity (45).
+    type: Tweak
+  id: 683
+  time: '2026-12-13T17:23:53.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11395
+- author: kleinerstation13
+  changes:
+  - message: Fixed SPP ERT loadouts
+    type: Tweak
+  id: 684
+  time: '2026-12-14T01:57:50.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11630
+- author: Meara1179
+  changes:
+  - message: The HERMES console now has a search bar, allowing users to filter logs in a category containing the searched for text.
+    type: Add
+  id: 685
+  time: '2026-12-14T01:59:02.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11555
+- author: kleinerstation13
+  changes:
+  - message: Fixes M20A magbox being empty instead of full like intended on Solaris
+    type: Fix
+  id: 686
+  time: '2026-12-14T01:59:31.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11629
+- author: kleinerstation13
+  changes:
+  - message: Added the L8303 DMR for RCM Marksmen
+    type: Add
+  - message: Fixed RCM ERT loadouts
+    type: Tweak
+  id: 687
+  time: '2026-12-14T02:00:27.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11636
+- author: kleinerstation13
+  changes:
+  - message: Fixed Weston-Yamada PMC ERT loadouts
+    type: Tweak
+  id: 688
+  time: '2026-12-14T02:01:07.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11638
+- author: PursuitInAshes
+  changes:
+  - message: "[PVE] UNS Rover's lights have been fixed."
+    type: Fix
+  id: 689
+  time: '2026-12-14T02:02:08.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11635
+- author: Vermidia
+  changes:
+  - message: Fixed clone not showing up on the health scanners.
+    type: Fix
+  id: 690
+  time: '2026-12-14T02:03:07.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11640
+- author: PursuitInAshes
+  changes:
+  - message: Added dedicated areas for live uploaded maps.
+    type: Add
+  id: 691
+  time: '2026-12-14T02:03:48.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11634
+- author: Vermidia
+  changes:
+  - message: Xenos can see invisible lurkers of the same hive much easier with their night vision (the lurker is not more visible to themself). They cannot see burrowed burrowers of other hives.
+    type: Tweak
+  id: 692
+  time: '2026-12-14T02:05:23.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11627
+- author: Dygon
+  changes:
+  - message: Fixed the King's "Bulwark" ability sometimes causing lag.
+    type: Fix
+  id: 693
+  time: '2026-12-14T02:06:10.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11643
+- author: Vermidia
+  changes:
+  - message: Health scanners work on stasis bags again.
+    type: Fix
+  id: 694
+  time: '2026-12-14T03:39:47.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11647
+- author: Dygon
+  changes:
+  - message: Fixed repeated messages breaking chat and speech bubbles.
+    type: Fix
+  - message: The chat scroll down button now stays on top of chat messages.
+    type: Fix
+  id: 695
+  time: '2026-12-14T03:52:45.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11648
+- author: Dygon
+  changes:
+  - message: Fixed explosion lights not disappearing.
+    type: Fix
+  id: 696
+  time: '2026-12-14T05:53:25.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11649
+- author: carccborg
+  changes:
+  - message: Fixed CAS weaponry offsets for real this time
+    type: Fix
+  id: 697
+  time: '2026-12-14T08:57:57.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11653
+- author: Dygon
+  changes:
+  - message: Fixed certain abilities not working when targeting an empty tile.
+    type: Fix
+  - message: Fixed being unable to return to your body after disconnecting as a ghost
+    type: Fix
+  id: 698
+  time: '2026-12-14T08:59:19.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11652
 Name: RMC14
-Order: 100
+Order: -1

@@ -1,9 +1,12 @@
-using System.Linq;
 using Content.Client._RMC14.Graphics;
+using Content.Shared._RMC14.NightVision;
 using Content.Shared._RMC14.Stealth;
+using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Invisibility;
+using Content.Shared.Ghost;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._RMC14.Stealth;
@@ -14,6 +17,8 @@ public sealed partial class EntityInvisibilityVisualsSystem : EntitySystem
 
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private IPlayerManager _player = default!;
 
     public override void Initialize()
     {
@@ -72,10 +77,12 @@ public sealed partial class EntityInvisibilityVisualsSystem : EntitySystem
             SetShaderParams(sprite, CompOrNull<EntityActiveInvisibleComponent>(uid));
         }
 
+        var localEntity = _player.LocalEntity;
+
         // TODO RMC14 having two TurnInvisible components for marine/xeno that share functionality
         // is a bit weird. Consider refactoring to remove some duplication
-        var xenoInvis = EntityQueryEnumerator<XenoTurnInvisibleComponent, SpriteComponent>();
-        while (xenoInvis.MoveNext(out var uid, out var invis, out var sprite))
+        var xenoInvis = EntityQueryEnumerator<XenoTurnInvisibleComponent, SpriteComponent, RMCNightVisionVisibleComponent>();
+        while (xenoInvis.MoveNext(out var uid, out var invis, out var sprite, out var nightvis))
         {
             // TODO RMC14 Xenos can't use the invis PostShader marines use, because the night vision overlay
             // does not work with post shaders. A future engine update (v286 I believe) should enable a fix.
@@ -83,6 +90,11 @@ public sealed partial class EntityInvisibilityVisualsSystem : EntitySystem
             var activeInvis = CompOrNull<EntityActiveInvisibleComponent>(uid);
             var opacity = activeInvis?.Opacity ?? 1;
             var darkFactor = activeInvis?.DarkFactor ?? 0;
+
+            if (activeInvis != null && localEntity != null && localEntity != uid && _hive.FromSameHive(uid, localEntity.Value))
+                nightvis.Transparency = invis.NightVisionTransparencyInvisible;
+            else
+                nightvis.Transparency = invis.NightVisionTransparencyBase;
 
             var k = 1 - float.Clamp(darkFactor, 0, 1);
             sprite.Color = (new Color(k, k, k) * invis.BaseColor).WithAlpha(opacity);
