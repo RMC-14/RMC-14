@@ -11,7 +11,7 @@
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      preset: RMCSkillPresetSunRidersSquadLeader
+      preset: RMCSkillPresetSunRidersCombatEngineer
     - type: JobPrefix
       prefix: rmc-job-prefix-sr-combat-engineer
     - type: TacticalMapIcon
@@ -31,17 +31,8 @@
   parent: RMCGearSunRidersBase
   id: RMCGearSunRidersCombatEngineer
   equipment:
-    jumpsuit: RMCJumpsuitSurvivorMarineDropPouchAlt
-    back: RMCSatchelMarineForeconSurvivorFill
-    shoes: CMBootsBrownFilled
-    outerClothing: RMCOuterClothingExternalWebbingForeconSurvivorFill
-    id: CMIDCardStandardDogtag
-    gloves: CMHandsBrown
     eyes: RMCWeldingGogglesSuperior
-    ears: RMCHeadsetSunRidersPVP
-    pocket1: RMCPouchFirstAidInjectors
-    pocket2: RMCPouchFirstAidSplintsGauzeOintment
-    suitstorage: RMCFlashlight
+    belt: CMBeltUtilityFilled
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -49,7 +40,7 @@
   name: sun riders combat engineer spawn point
   components:
   - type: SpawnPoint
-    job_id: RMCSurvivorSunRidersSquadLeader
+    job_id: RMCSurvivorSunRidersCombatEngineer
   - type: Sprite
     state: marine_spawn
 

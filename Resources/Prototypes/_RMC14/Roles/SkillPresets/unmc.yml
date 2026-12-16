@@ -90,8 +90,8 @@
 
 - type: entity
   parent: RMCSkillPresetSunRidersRifleman
-  id: RMCSkillPresetSunRidersSquadLeader
-  name: Sun Riders Squad Leader
+  id: RMCSkillPresetSunRidersCombatEngineer
+  name: Sun Riders Combat Engineer
   categories: [ HideSpawnMenu ]
   components:
   - type: SkillPreset
