@@ -14,4 +14,7 @@
       map: ["enum.NukeVisualLayers.Unlit"]
       shader: unshaded
       visible: false
+  - type: GuideHelp
+    guides:
+    - RMCGuideNuke
 #RMC14 Placeholder
