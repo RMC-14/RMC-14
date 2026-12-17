@@ -229,6 +229,9 @@ public abstract partial class SharedXenoPheromonesSystem : EntitySystem
 
     private void OnWardingRemove(Entity<XenoWardingPheromonesComponent> ent, ref ComponentRemove args)
     {
+        if (TerminatingOrDeleted(ent))
+            return;
+
         if (TryComp(ent, out MobThresholdsComponent? thresholds))
             _mobThreshold.VerifyThresholds(ent, thresholds);
     }
