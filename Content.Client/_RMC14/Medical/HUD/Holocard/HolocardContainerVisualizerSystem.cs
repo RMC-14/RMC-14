@@ -44,6 +44,10 @@ public sealed partial class HolocardContainerVisualizerSystem : VisualizerSystem
                 state += "_holoblack";
                 break;
 
+            case HolocardStatus.SSD:
+                state += "_holoblue";
+                break;
+
             default:
                 SpriteSystem.LayerSetVisible(spriteEnt, layer, false);
                 return;
