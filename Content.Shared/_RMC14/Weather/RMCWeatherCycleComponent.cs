@@ -196,13 +196,13 @@ public sealed partial class RMCWeatherEvent
 public sealed partial class RMCWeatherOverylayData
 {
     /// <summary>
-    /// Distance at which obsuration beings, in tiles. Obscuration is blur and wobble. Tint is separate.
+    /// Distance at which obscuration beings, in tiles. Obscuration is blur and wobble. Tint is separate.
     /// </summary>
     [DataField]
     public float ObscurationStartDistance = 2f;
 
     /// <summary>
-    /// Distance at which obsuration reaches max strength, in tiles.
+    /// Distance at which obscuration reaches max strength, in tiles.
     /// </summary>
     [DataField]
     public float ObscurationMaxDistance = 7f;
