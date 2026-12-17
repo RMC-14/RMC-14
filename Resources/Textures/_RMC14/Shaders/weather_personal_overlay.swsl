@@ -9,7 +9,7 @@ uniform highp float startObscurationTiles; // tiles of full-density rain before 
 uniform highp float fullObscurationTiles;  // tiles of full-density rain needed for max effect
 uniform highp float maxBlurPx;        // blur radius at full obscuration (try 8.0)
 uniform highp float maxWobblePx;      // distortion at full obscuration (try 3.0)
-uniform highp vec4 tintColor;         // color the scene fades toward (rgb used)
+uniform highp vec4 tintColor;         // color the scene fades toward
 uniform highp float tintStartTiles;   // tiles of full-density rain before tinting begins (try 1.0)
 uniform highp float tintEndTiles;     // tiles of full-density rain at which tinting is at its maximum (try 8.0)
 uniform highp float tintFactor;       // tint strength at its maximum: 0 = none, 1 = fully tintColor (try 0.6)

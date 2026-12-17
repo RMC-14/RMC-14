@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Shared._RMC14.Areas;
-using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Announce;
@@ -17,7 +16,6 @@ using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -437,7 +435,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         for (var i = 0; i < steps; i++)
         {
             var point = from + dir * ((i + 0.5f) * segment);
-            var density = RainAt(point, _gridResults, _gridInverseMatricies) ? 1f : 0f;
+            var density = CanContainWeather(point, _gridResults, _gridInverseMatricies) ? 1f : 0f;
             rain += density * segment * weatherStrength;
 
             if (rain >= stopAt)
@@ -447,7 +445,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         return rain;
     }
 
-    private bool RainAt(Vector2 world, List<Entity<MapGridComponent>> grids, Dictionary<EntityUid, Matrix3x2> gridInverseMatricies)
+    private bool CanContainWeather(Vector2 world, List<Entity<MapGridComponent>> grids, Dictionary<EntityUid, Matrix3x2> gridInverseMatricies)
     {
         foreach (var grid in grids)
         {
@@ -469,7 +467,10 @@ public sealed partial class RMCWeatherSystem : EntitySystem
             || fromCoords.MapId == MapId.Nullspace)
             return false;
 
-        // TODO RMC14 ideally looking up weather data would be faster in the first place
+        // ideally looking up weather data would be faster in the first place,
+        // but this cache is for situations where someone is checking for occlusion on many items at the same time.
+        // for example, a massive pile of items being right clicked won't cause thousands of measurements every tick
+        // on the client
         if (_timing.CurTick != _lastCacheClearTick)
         {
             _weatherOcclusionCache.Clear();
