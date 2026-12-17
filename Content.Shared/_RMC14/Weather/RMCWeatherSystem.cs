@@ -413,6 +413,10 @@ public sealed partial class RMCWeatherSystem : EntitySystem
             || fromCoords.MapId == MapId.Nullspace)
             return false;
 
+        if (GetMapWeatherOverlayData(fromCoords.MapId) is not { } overlayData
+            || !overlayData.OccludesAtMaxTint)
+            return false;
+
         // ideally looking up weather data would be faster in the first place,
         // but this cache is for situations where someone is checking for occlusion on many items at the same time.
         // for example, a massive pile of items being right clicked won't cause thousands of measurements every tick
@@ -431,13 +435,11 @@ public sealed partial class RMCWeatherSystem : EntitySystem
             return weatherOcclusion;
 
         var result = false;
-        if (GetMapWeatherOverlayData(fromCoords.MapId) is { } overlayData)
-        {
-            var weatherOccludeDistance = overlayData.TintMaxDistance + margin;
-            var weatherAmount = MeasureWeather(fromCoords, toCoords, stopAt: weatherOccludeDistance);
-            if (weatherAmount >= weatherOccludeDistance)
-                result = true;
-        }
+
+        var weatherOccludeDistance = overlayData.TintMaxDistance + margin;
+        var weatherAmount = MeasureWeather(fromCoords, toCoords, stopAt: weatherOccludeDistance);
+        if (weatherAmount >= weatherOccludeDistance)
+            result = true;
 
         _weatherOcclusionCache[key] = result;
 

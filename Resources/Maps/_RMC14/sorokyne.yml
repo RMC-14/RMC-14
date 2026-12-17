@@ -3221,6 +3221,7 @@ entities:
           tintMaxDistance: 9.0
           maxTintFactor: 0.8 # no full-obscuration as it's very light rain
           tintColor: "#3D456B" # bluish gray
+          occludesAtMaxTint: false
           noiseLayer1:
             strength: 0.3
             scale: 16.0

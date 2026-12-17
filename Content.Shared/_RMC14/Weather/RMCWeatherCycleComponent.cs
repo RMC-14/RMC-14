@@ -228,6 +228,7 @@ public sealed partial class RMCWeatherOverylayData
     /// <summary>
     /// Distance at which tinting is maxed, in tiles.
     /// If max tint strength is 1, this is the distance at which nothing is visible anymore.
+    /// This value also determines when examining objects stops working, if OccludeExamineAtMaxTint is true.
     /// </summary>
     [DataField]
     public float TintMaxDistance = 8f;
@@ -240,6 +241,12 @@ public sealed partial class RMCWeatherOverylayData
 
     [DataField]
     public Color? TintColor = new(0.24f, 0.27f, 0.42f); // dark bluish gray
+
+    /// <summary>
+    /// If true, vision is considered occluded once TintMaxDistance of weather has been reached.
+    /// </summary>
+    [DataField]
+    public bool OccludesAtMaxTint = true;
 
     [DataField]
     public RMCWeatherNoiseLayerData? NoiseLayer1 = new() { Strength = 0.3f, Scale = 16f, Velocity = new(-0.6f, -0.9f) };
