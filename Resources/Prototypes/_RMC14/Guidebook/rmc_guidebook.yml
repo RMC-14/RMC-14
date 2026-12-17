@@ -68,13 +68,14 @@
   - RMCGuideSquadLeader
   - RMCGuideNewIcons
   - RMCGuidebookOB ## TEST REMOVE AFTER
+  - RMCGuidebookNuke ## TEST REMOVE AFTER
 
 - type: guideEntry
   parent: RMC
-  id: RMCGuidebookOB
+  id: RMCGuidebookNuke
   priority: 98
-  name: "OB guide"
-  text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideOB.xml"
+  name: "Nuke"
+  text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideNuke.xml"
 
 - type: guideEntry
   parent: RMC
