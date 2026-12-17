@@ -105,7 +105,6 @@ void fragment() {
     // Overall effect strength: the pixel is processed if either effect is active.
     highp float strength = max(obscureStrength, tintStrength);
 
-    // Default: fully transparent, so alpha blending leaves the existing pixel untouched.
     highp vec4 result = vec4(0.0);
 
     if (strength >= 0.01) {
