@@ -225,7 +225,7 @@
 - type: entity
   parent: RMCGuidebookBase
   id: RMCGuidebookNuke
-  name: "Fission Mailed: How to Operate a Blockbuster."
+  name: "Fission Mailed: How to Operate a Blockbuster"
   description: A book containing important information and instructions regarding the operation of a 'Blockbuster' Large Atomic Fission Demolition Device.
   components:
   - type: Sprite
