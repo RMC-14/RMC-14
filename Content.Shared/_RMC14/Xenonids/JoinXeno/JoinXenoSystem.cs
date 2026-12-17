@@ -49,7 +49,6 @@ public sealed partial class JoinXenoSystem : EntitySystem
         {
             SubscribeLocalEvent<RMCPlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
             SubscribeLocalEvent<BurrowedLarvaChangedEvent>(OnBurrowedLarvaChanged);
-            SubscribeNetworkEvent<JoinBurrowedLarvaRequest>(OnJoinBurrowedLarva);
             SubscribeNetworkEvent<BurrowedLarvaStatusRequest>(OnBurrowedLarvaStatusRequest);
         }
 
@@ -72,13 +71,6 @@ public sealed partial class JoinXenoSystem : EntitySystem
     {
         if (_net.IsClient)
             return;
-
-        var denyQueuing = _config.GetCVar(RMCCVars.RMCLarvaQueueRoundstartDelaySeconds);
-        if (_gameTicker.RoundDuration().TotalSeconds <= denyQueuing)
-        {
-            _popup.PopupEntity(Loc.GetString("rmc-join-xeno-observing-disabled", ("seconds", denyQueuing)), args.Performer, args.Performer);
-            return;
-        }
 
         TryComp<ActorComponent>(ent, out var actor);
 
@@ -173,28 +165,6 @@ public sealed partial class JoinXenoSystem : EntitySystem
         SendLarvaStatus(null);
     }
 
-    private void OnJoinBurrowedLarva(JoinBurrowedLarvaRequest msg, EntitySessionEventArgs args)
-    {
-        if (!_rmcGameTicker.PlayerGameStatuses.TryGetValue(args.SenderSession.UserId, out var status) ||
-            status == PlayerGameStatus.JoinedGame)
-        {
-            return;
-        }
-
-        var query = EntityQueryEnumerator<CMDistressSignalRuleComponent>();
-        while (query.MoveNext(out var comp))
-        {
-            if (!TryComp(comp.Hive, out HiveComponent? hive) ||
-                !_hive.JoinBurrowedLarva((comp.Hive, hive), args.SenderSession))
-            {
-                continue;
-            }
-
-            _rmcGameTicker.PlayerJoinGame(args.SenderSession);
-            break;
-        }
-    }
-
     private void OnBurrowedLarvaStatusRequest(BurrowedLarvaStatusRequest msg, EntitySessionEventArgs args)
     {
         SendLarvaStatus(args.SenderSession);
@@ -234,12 +204,12 @@ public sealed partial class JoinXenoSystem : EntitySystem
         RaiseNetworkEvent(ev);
     }
 
-    public void ClientJoinLarva()
+    public void ClientJoinLarvaQueue()
     {
         if (_net.IsServer)
             return;
 
-        var ev = new JoinBurrowedLarvaRequest();
+        var ev = new JoinLarvaQueueRequest();
         RaiseNetworkEvent(ev);
     }
 }

@@ -17,10 +17,10 @@ rmc-larva-queue-burrowed-larva = Burrowed Larva
 rmc-larva-queue-removed = You have been removed from the queue.
 rmc-larva-queue-added = You have been added to the queue at position {$position}.
 rmc-larva-queue-died-recently = You died too recently, and will be added to the queue in {$seconds} seconds.
+rmc-larva-queue-roundstart-delay = Joining is disabled until 15 minutes into the round. You will be added to the queue in {$seconds} seconds.
 rmc-larva-queue-position-update = You are now in position {$position} of the larva queue for ({$hive}).
 
 ### Join as Xeno dialog
-rmc-join-xeno-observing-disabled = Joining a hive while observing is disabled for the first {$seconds} seconds of the round.
 rmc-join-xeno-dialog-title = Join as Xeno
 rmc-join-xeno-dialog-description = Available Hives
 rmc-join-xeno-join-queue = Join Larva Queue for ({$hive})

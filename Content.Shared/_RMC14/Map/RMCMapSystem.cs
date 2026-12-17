@@ -79,7 +79,12 @@ public sealed partial class RMCMapSystem : EntitySystem
 
     public RMCAnchoredEntitiesEnumerator GetAnchoredEntitiesEnumerator(EntityCoordinates coords, Direction? offset = null, DirectionFlag facing = DirectionFlag.None)
     {
-        if (_transform.GetGrid(coords) is not { } gridId ||
+        return GetAnchoredEntitiesEnumerator(_transform.GetGrid(coords), coords, offset, facing);
+    }
+
+    public RMCAnchoredEntitiesEnumerator GetAnchoredEntitiesEnumerator(EntityUid? gridUid, EntityCoordinates coords, Direction? offset = null, DirectionFlag facing = DirectionFlag.None)
+    {
+        if (gridUid is not { } gridId ||
             !_mapGridQuery.TryComp(gridId, out var gridComp))
         {
             return RMCAnchoredEntitiesEnumerator.Empty;

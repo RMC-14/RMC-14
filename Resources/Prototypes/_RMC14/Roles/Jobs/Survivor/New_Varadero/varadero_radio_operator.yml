@@ -2,7 +2,6 @@
   parent: CMSurvivor
   id: RMCSurvivorNewVaraderoRadioOperator
   name: rmc-job-name-survivor-varadero-radio-operator
-  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivor
   startingGear: RMCGearSurvivorVaraderoRadioOperator
   greeting: rmc-job-greeting-varadero

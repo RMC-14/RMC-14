@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.JoinXeno;
 using Content.Shared._RMC14.Xenonids.Weeds;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Climbing.Components;
@@ -29,6 +30,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Prototypes;
+using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
@@ -47,6 +49,7 @@ namespace Content.Shared._RMC14.Xenonids.Evolution;
 public sealed partial class XenoEvolutionSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _action = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ClimbSystem _climb = default!;
@@ -77,12 +80,14 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
     private TimeSpan _evolveSameCasteCooldown;
     private TimeSpan _earlyEvoBoostBefore;
     private TimeSpan _queenRequirementGracePeriod;
+    private float _prioritySlotFraction;
     private const string RaffleGraceHealth = "rmc-xeno-evolution-raffle-grace-health";
 
     private readonly TimeSpan _raffleGracePeriod = TimeSpan.FromSeconds(30);
     private readonly TimeSpan _raffleHealingStall = TimeSpan.FromSeconds(5);
     private readonly TimeSpan _raffleResolveInterval = TimeSpan.FromSeconds(1);
     private TimeSpan _nextRaffleResolve;
+    private readonly Dictionary<int, List<EntProtoId>> _prioritySlotCastes = new();
 
     private readonly HashSet<EntityUid> _climbable = new();
     private readonly HashSet<EntityUid> _doors = new();
@@ -95,6 +100,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         _mobStateQuery = GetEntityQuery<MobStateComponent>();
 
         SubscribeLocalEvent<MarinesLandedChangedEvent>(OnMarinesLandedChanged);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
         SubscribeLocalEvent<HiveComponent, XenoHiveQueenChangedEvent>(OnHiveQueenChanged);
 
         SubscribeLocalEvent<XenoDevolveComponent, XenoOpenDevolveActionEvent>(OnXenoOpenDevolveAction);
@@ -133,6 +139,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         Subs.CVar(_config, RMCCVars.RMCXenoEvolveSameCasteCooldownSeconds, v => _evolveSameCasteCooldown = TimeSpan.FromSeconds(v), true);
         Subs.CVar(_config, RMCCVars.RMCXenoEarlyEvoPointBoostBeforeMinutes, v => _earlyEvoBoostBefore = TimeSpan.FromMinutes(v), true);
         Subs.CVar(_config, RMCCVars.RMCXenoQueenRequirementGracePeriodMinutes, v => _queenRequirementGracePeriod = TimeSpan.FromMinutes(v), true);
+        Subs.CVar(_config, RMCCVars.RMCXenoPrioritySlotFraction, v => _prioritySlotFraction = v, true);
     }
 
     private void OnXenoOpenDevolveAction(Entity<XenoDevolveComponent> xeno, ref XenoOpenDevolveActionEvent args)
@@ -287,8 +294,11 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         {
             if (TryComp(xeno, out XenoRaffleCandidateComponent? interrupted) && interrupted.Evolving)
             {
-                interrupted.Evolving = false;
-                Dirty(xeno, interrupted);
+                if (IsRaffleActive(xeno) && _mind.TryGetMind(xeno, out _, out _))
+                    LoseRaffleWin((xeno.Owner, interrupted));
+                else
+                    ReleaseRaffleWin((xeno.Owner, interrupted));
+
                 if (_xenoHive.GetHive(xeno.Owner) is { } candHive)
                     RefreshRaffleUi(candHive);
             }
@@ -300,7 +310,12 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
         var wonRaffle = TryComp(xeno, out XenoRaffleCandidateComponent? won) && won.Target.Id == args.Choice.Id;
 
+        var raffleEvolve = won is { Evolving: true } && won.Target.Id == args.Choice.Id;
+
         var newXeno = TransferXeno(xeno, args.Choice);
+        if (raffleEvolve)
+            RemComp<XenoRaffleTicketsComponent>(newXeno);
+
         var ev = new NewXenoEvolvedEvent(xeno, newXeno, true);
         RaiseLocalEvent(newXeno, ref ev, true);
 
@@ -348,14 +363,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
     private void OnOvipositorChanged(ref XenoOvipositorChangedEvent ev)
     {
-        if (_net.IsClient)
-            return;
-
-        var xenos = EntityQueryEnumerator<ActorComponent, XenoEvolutionComponent>();
-        while (xenos.MoveNext(out var uid, out _, out _))
-        {
-            _ui.SetUiState(uid, XenoEvolutionUIKey.Key, BuildEvolveState(uid));
-        }
+        RefreshAllEvolutionUis();
     }
 
     private void OnMarinesLandedChanged(ref MarinesLandedChangedEvent ev)
@@ -371,23 +379,20 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
                 comp.MarinesLanded = ev.Landed;
                 Dirty(uid, comp);
             }
-
-            if (HasComp<ActorComponent>(uid))
-                _ui.SetUiState(uid, XenoEvolutionUIKey.Key, BuildEvolveState(uid));
         }
+
+        RefreshAllEvolutionUis();
     }
 
     private void OnHiveQueenChanged(Entity<HiveComponent> ent, ref XenoHiveQueenChangedEvent ev)
     {
-        if (_net.IsClient)
-            return;
+        RefreshRaffleUi(ent);
+    }
 
-        var xenos = EntityQueryEnumerator<ActorComponent, XenoEvolutionComponent, HiveMemberComponent>();
-        while (xenos.MoveNext(out var uid, out _, out _, out var member))
-        {
-            if (member.Hive == ent.Owner)
-                _ui.SetUiState(uid, XenoEvolutionUIKey.Key, BuildEvolveState(uid));
-        }
+    private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (args.WasModified<EntityPrototype>())
+            _prioritySlotCastes.Clear();
     }
 
     public bool ContainedCheckPopup(EntityUid xeno, bool doPopup = true)
@@ -620,29 +625,8 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         if (!_xenoHive.TryGetTierLimit((hive, hive.Comp), tier, out var limit))
             return true;
 
-        var existing = 0;
-        var total = hive.Comp.BurrowedLarva;
-
-        var current = EntityQueryEnumerator<XenoComponent, HiveMemberComponent>();
         var slotCount = hive.Comp.FreeSlots.ToDictionary();
-        while (current.MoveNext(out var uid, out var existingComp, out var member))
-        {
-            if (_mobState.IsDead(uid))
-                continue;
-
-            if (member.Hive != hive.Owner || !existingComp.CountedInSlots)
-                continue;
-
-            total++;
-
-            if (existingComp.Tier < tier)
-                continue;
-
-            if (slotCount.ContainsKey(existingComp.Role.Id) && slotCount[existingComp.Role.Id] > 0)
-                slotCount[existingComp.Role.Id] -= 1;
-            else
-                existing++;
-        }
+        CountTierMembers(hive, tier, slotCount, out var existing, out var total);
 
         if (reserved != null)
         {
@@ -662,6 +646,32 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             return false;
 
         return true;
+    }
+
+    private void CountTierMembers(Entity<HiveComponent> hive, int tier, Dictionary<EntProtoId, int> slotCount, out int existing, out int total)
+    {
+        existing = 0;
+        total = hive.Comp.BurrowedLarva;
+
+        var current = EntityQueryEnumerator<XenoComponent, HiveMemberComponent>();
+        while (current.MoveNext(out var uid, out var existingComp, out var member))
+        {
+            if (_mobState.IsDead(uid))
+                continue;
+
+            if (member.Hive != hive.Owner || !existingComp.CountedInSlots)
+                continue;
+
+            total++;
+
+            if (existingComp.Tier < tier)
+                continue;
+
+            if (slotCount.ContainsKey(existingComp.Role.Id) && slotCount[existingComp.Role.Id] > 0)
+                slotCount[existingComp.Role.Id] -= 1;
+            else
+                existing++;
+        }
     }
 
     private XenoHiveRaffleComponent EnsureHiveRaffle(EntityUid hive)
@@ -703,6 +713,22 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         if (!CanRaffleFor(xeno, raffle, target, targetXeno.Tier, out var leapfrog))
             return false;
 
+        if (TryComp(xeno, out XenoRaffleCandidateComponent? existing))
+        {
+            if (existing.Evolving)
+            {
+                _popup.PopupEntity("We are already evolving.", xeno, xeno, PopupType.MediumCaution);
+                return false;
+            }
+
+            if (existing.Tier != targetXeno.Tier)
+            {
+                existing.GraceUntil = null;
+                existing.Skipped = false;
+                existing.Bumped = false;
+            }
+        }
+
         var cand = EnsureComp<XenoRaffleCandidateComponent>(xeno);
         cand.Target = target;
         cand.Tier = targetXeno.Tier;
@@ -718,20 +744,16 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         return true;
     }
 
-    private bool CanRaffleFor(Entity<XenoEvolutionComponent> xeno, XenoHiveRaffleComponent raffle, EntProtoId target, int targetTier, out bool leapfrog)
+    private bool CanRaffleFor(Entity<XenoEvolutionComponent> xeno, XenoHiveRaffleComponent raffle, EntProtoId target, int targetTier, out bool leapfrog, bool held = false)
     {
         leapfrog = false;
         if (!raffle.RaffleTiers.TryGetValue(targetTier, out var phaseAEnabled))
             return false;
 
-        if (xeno.Comp.EvolvesTo.Contains(target) ||
-            xeno.Comp.EarlyEvolvesTo.Contains(target) ||
-            xeno.Comp.EvolvesToWithoutPoints.Contains(target))
-        {
+        if (IsDirectEvolution(xeno, target))
             return true;
-        }
 
-        var phaseAOpen = phaseAEnabled && !raffle.PhaseAClosedTiers.Contains(targetTier);
+        var phaseAOpen = phaseAEnabled && (held || !raffle.PhaseAClosedTiers.Contains(targetTier));
         var currentTier = CompOrNull<XenoComponent>(xeno)?.Tier ?? 0;
         if (!phaseAOpen || currentTier >= targetTier || !IsInEvolutionLine(xeno, target))
             return false;
@@ -749,7 +771,8 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         }
 
         var xeno = new Entity<XenoEvolutionComponent>(newXeno, evolution);
-        if (!CanRaffleFor(xeno, EnsureHiveRaffle(hive), old.Target, old.Tier, out var leapfrog))
+        var held = old.Bumped || old.GraceUntil != null;
+        if (!CanRaffleFor(xeno, EnsureHiveRaffle(hive), old.Target, old.Tier, out var leapfrog, held))
             return false;
 
         var cand = EnsureComp<XenoRaffleCandidateComponent>(newXeno);
@@ -757,6 +780,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         cand.Tier = old.Tier;
         cand.Leapfrog = leapfrog;
         cand.RaffleCost = leapfrog ? ComputeLeapfrogCost(xeno, old.Target) : FixedPoint2.Zero;
+        cand.Bumped = held;
 
         var progress = old.Leapfrog
             ? old.RaffleProgress - FixedPoint2.Max(FixedPoint2.Zero, old.RaffleCost - cand.RaffleCost)
@@ -766,7 +790,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         return true;
     }
 
-    private bool ShouldRaffle(Entity<XenoEvolutionComponent> xeno, EntProtoId target)
+    private bool ShouldRaffle(Entity<XenoEvolutionComponent> xeno, EntProtoId target, RaffleHiveSnapshot? snapshot = null)
     {
         if (!_prototypes.TryIndex(target, out var proto) ||
             !proto.TryComp(out XenoComponent? targetXeno, _compFactory) ||
@@ -775,7 +799,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             return false;
         }
 
-        var raffle = EnsureHiveRaffle(hive);
+        var raffle = snapshot?.Raffle ?? EnsureHiveRaffle(hive);
         if (!raffle.RaffleTiers.TryGetValue(targetXeno.Tier, out var phaseAEnabled))
             return false;
 
@@ -785,7 +809,27 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         if (targetXeno.BypassTierCount)
             return false;
 
-        return HasRaffleQueue(hive, targetXeno.Tier, xeno) || !HasTierRoom(hive, target, targetXeno.Tier);
+        if (snapshot == null)
+            return HasRaffleQueue(hive, targetXeno.Tier, xeno) || !HasTierRoom(hive, target, targetXeno.Tier);
+
+        var queued = snapshot.Queued.GetValueOrDefault(targetXeno.Tier);
+        if (TryComp(xeno, out XenoRaffleCandidateComponent? self) &&
+            self.Tier == targetXeno.Tier &&
+            CountsInQueue(xeno, self))
+        {
+            queued--;
+        }
+
+        if (queued > 0)
+            return true;
+
+        if (!snapshot.TierRoom.TryGetValue(target.Id, out var room))
+        {
+            room = HasTierRoom(hive, target, targetXeno.Tier);
+            snapshot.TierRoom[target.Id] = room;
+        }
+
+        return !room;
     }
 
     private bool HasRaffleQueue(EntityUid hive, int tier, EntityUid except)
@@ -793,17 +837,33 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         var query = EntityQueryEnumerator<XenoRaffleCandidateComponent, HiveMemberComponent>();
         while (query.MoveNext(out var uid, out var cand, out var member))
         {
-            if (uid != except && member.Hive == hive && cand.Tier == tier)
+            if (uid != except && member.Hive == hive && cand.Tier == tier && CountsInQueue(uid, cand))
                 return true;
         }
 
         return false;
     }
 
+    private bool IsRaffleActive(EntityUid xeno)
+    {
+        return HasComp<ActorComponent>(xeno);
+    }
+
+    private bool CountsInQueue(EntityUid uid, XenoRaffleCandidateComponent cand)
+    {
+        return cand.Evolving || cand.GraceUntil != null || IsRaffleActive(uid);
+    }
+
     private void OnXenoLeaveRaffleBui(Entity<XenoEvolutionComponent> xeno, ref XenoLeaveRaffleBuiMsg args)
     {
         if (_net.IsClient)
             return;
+
+        if (TryComp(xeno, out XenoRaffleCandidateComponent? cand) && cand.Evolving)
+        {
+            _popup.PopupEntity("We are already evolving.", xeno, xeno, PopupType.MediumCaution);
+            return;
+        }
 
         LeaveRaffle(xeno.Owner);
     }
@@ -815,6 +875,13 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
         if (_xenoHive.GetHive(xeno) is { } hive)
             RefreshRaffleUi(hive);
+    }
+
+    private static bool IsDirectEvolution(Entity<XenoEvolutionComponent> xeno, EntProtoId target)
+    {
+        return xeno.Comp.EvolvesTo.Contains(target) ||
+               xeno.Comp.EvolvesToWithoutPoints.Contains(target) ||
+               !xeno.Comp.MarinesLanded && xeno.Comp.EarlyEvolvesTo.Contains(target);
     }
 
     private bool IsInEvolutionLine(Entity<XenoEvolutionComponent> xeno, EntProtoId target)
@@ -884,6 +951,12 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
     private void ResolveRaffles()
     {
+        var capHives = EntityQueryEnumerator<HiveComponent>();
+        while (capHives.MoveNext(out var capHiveUid, out var capHive))
+        {
+            UpdatePrioritySlotCap((capHiveUid, capHive));
+        }
+
         var byHive = new Dictionary<EntityUid, List<Entity<XenoRaffleCandidateComponent>>>();
 
         var query = EntityQueryEnumerator<XenoRaffleCandidateComponent>();
@@ -899,38 +972,65 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             byHive.GetOrNew(candHive.Owner).Add((uid, cand));
         }
 
+        var changedHives = new HashSet<EntityUid>();
+        var drawKeys = new Dictionary<EntityUid, double>();
         foreach (var (hiveUid, candidates) in byHive)
         {
-            if (!TryComp(hiveUid, out HiveComponent? hiveComp))
+            if (!HasComp<HiveComponent>(hiveUid))
                 continue;
 
-            var hive = new Entity<HiveComponent>(hiveUid, hiveComp);
             var raffle = EnsureHiveRaffle(hiveUid);
             var changed = false;
 
-            _random.Shuffle(candidates);
-            candidates.Sort((a, b) => GetRafflePriority(a.Comp).CompareTo(GetRafflePriority(b.Comp)));
+            drawKeys.Clear();
+            foreach (var cand in candidates)
+            {
+                drawKeys[cand.Owner] = Math.Pow(_random.NextDouble(), 1.0 / GetRaffleTickets(cand.Owner));
+            }
+
+            candidates.Sort((a, b) =>
+            {
+                var priority = GetRafflePriority(a.Comp).CompareTo(GetRafflePriority(b.Comp));
+                return priority != 0 ? priority : drawKeys[b.Owner].CompareTo(drawKeys[a.Owner]);
+            });
 
             var reserved = new List<XenoTierReservation>();
             var wonTiers = new HashSet<int>();
             var assignedTiers = new HashSet<int>();
+            var resolved = new HashSet<EntityUid>();
 
             foreach (var cand in candidates)
             {
-                var wasEvolving = cand.Comp.Evolving;
-                var hadGrace = cand.Comp.GraceUntil != null;
-                if (TryResolveCandidate(cand, reserved))
-                    changed = true;
+                if (GetRafflePriority(cand.Comp) > 1)
+                    continue;
 
-                if (!wasEvolving && cand.Comp.Evolving)
+                resolved.Add(cand.Owner);
+                changed |= ResolveRaffleCandidate(cand, reserved, wonTiers, assignedTiers);
+            }
+
+            var priorityLeft = GetPrioritySlotsLeft(hiveUid, raffle, candidates);
+            foreach (var cand in candidates)
+            {
+                if (resolved.Contains(cand.Owner) ||
+                    !priorityLeft.TryGetValue(cand.Comp.Target, out var left) ||
+                    left <= 0)
                 {
-                    wonTiers.Add(cand.Comp.Tier);
-                    assignedTiers.Add(cand.Comp.Tier);
+                    continue;
                 }
-                else if (!hadGrace && cand.Comp.GraceUntil != null)
-                {
-                    assignedTiers.Add(cand.Comp.Tier);
-                }
+
+                resolved.Add(cand.Owner);
+                changed |= ResolveRaffleCandidate(cand, reserved, wonTiers, assignedTiers);
+
+                if (cand.Comp.Evolving || cand.Comp.GraceUntil != null)
+                    priorityLeft[cand.Comp.Target] = left - 1;
+            }
+
+            foreach (var cand in candidates)
+            {
+                if (resolved.Contains(cand.Owner))
+                    continue;
+
+                changed |= ResolveRaffleCandidate(cand, reserved, wonTiers, assignedTiers);
             }
 
             foreach (var tier in assignedTiers)
@@ -947,8 +1047,16 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
                 if (cand.Comp.Evolving || !HasComp<XenoRaffleCandidateComponent>(cand))
                     continue;
 
+                if (cand.Comp.GraceUntil == null &&
+                    assignedTiers.Contains(cand.Comp.Tier) &&
+                    IsRaffleActive(cand.Owner))
+                {
+                    AddDrawLost(cand.Owner);
+                }
+
                 if (cand.Comp.Leapfrog &&
                     cand.Comp.GraceUntil == null &&
+                    !cand.Comp.Bumped &&
                     raffle.PhaseAClosedTiers.Contains(cand.Comp.Tier))
                 {
                     _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-raffle-left-closed"), cand.Owner, cand.Owner, PopupType.MediumCaution);
@@ -965,16 +1073,224 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             }
 
             if (changed)
-                RefreshRaffleUi(hive);
+                changedHives.Add(hiveUid);
         }
+
+        var hives = EntityQueryEnumerator<HiveComponent>();
+        while (hives.MoveNext(out var hiveUid, out var hiveComp))
+        {
+            RefreshRaffleUi((hiveUid, hiveComp), onlyIfTiersChanged: !changedHives.Contains(hiveUid));
+        }
+    }
+
+    private int GetRaffleTickets(EntityUid xeno)
+    {
+        if (!TryComp(xeno, out XenoRaffleTicketsComponent? tickets) ||
+            !_mind.TryGetMind(xeno, out var mindId, out _) ||
+            tickets.Mind != mindId)
+        {
+            return 1;
+        }
+
+        return 1 + Math.Max(0, tickets.DrawsLost);
+    }
+
+    private void AddDrawLost(EntityUid xeno)
+    {
+        if (!_mind.TryGetMind(xeno, out var mindId, out _))
+            return;
+
+        var tickets = EnsureComp<XenoRaffleTicketsComponent>(xeno);
+        if (tickets.Mind != mindId)
+        {
+            tickets.Mind = mindId;
+            tickets.DrawsLost = 0;
+        }
+
+        tickets.DrawsLost++;
+    }
+
+    private void CarryRaffleTickets(EntityUid oldXeno, EntityUid newXeno)
+    {
+        if (!TryComp(oldXeno, out XenoRaffleTicketsComponent? old))
+            return;
+
+        var tickets = EnsureComp<XenoRaffleTicketsComponent>(newXeno);
+        tickets.Mind = old.Mind;
+        tickets.DrawsLost = old.DrawsLost;
+    }
+
+    private bool ResolveRaffleCandidate(
+        Entity<XenoRaffleCandidateComponent> cand,
+        List<XenoTierReservation> reserved,
+        HashSet<int> wonTiers,
+        HashSet<int> assignedTiers)
+    {
+        var wasEvolving = cand.Comp.Evolving;
+        var hadGrace = cand.Comp.GraceUntil != null;
+        var changed = TryResolveCandidate(cand, reserved);
+
+        if (!wasEvolving && cand.Comp.Evolving)
+        {
+            wonTiers.Add(cand.Comp.Tier);
+            assignedTiers.Add(cand.Comp.Tier);
+        }
+        else if (!hadGrace && cand.Comp.GraceUntil != null)
+        {
+            assignedTiers.Add(cand.Comp.Tier);
+        }
+
+        return changed;
+    }
+
+    private Dictionary<EntProtoId, int> GetPrioritySlotsLeft(
+        EntityUid hive,
+        XenoHiveRaffleComponent raffle,
+        List<Entity<XenoRaffleCandidateComponent>> candidates)
+    {
+        var left = new Dictionary<EntProtoId, int>(raffle.PrioritySlots);
+        if (left.Count == 0)
+            return left;
+
+        var roles = new Dictionary<string, EntProtoId>();
+        foreach (var caste in left.Keys)
+        {
+            if (_prototypes.TryIndex(caste, out var proto) &&
+                proto.TryComp(out XenoComponent? casteXeno, _compFactory))
+            {
+                roles[casteXeno.Role.Id] = caste;
+            }
+        }
+
+        var xenos = EntityQueryEnumerator<XenoComponent, HiveMemberComponent>();
+        while (xenos.MoveNext(out var uid, out var xeno, out var member))
+        {
+            if (member.Hive != hive || _mobState.IsDead(uid))
+                continue;
+
+            if (roles.TryGetValue(xeno.Role.Id, out var caste))
+                left[caste]--;
+        }
+
+        foreach (var cand in candidates)
+        {
+            if ((cand.Comp.Evolving || cand.Comp.GraceUntil != null) &&
+                left.TryGetValue(cand.Comp.Target, out var count))
+            {
+                left[cand.Comp.Target] = count - 1;
+            }
+        }
+
+        return left;
+    }
+
+    private XenoHiveRaffleComponent UpdatePrioritySlotCap(Entity<HiveComponent> hive)
+    {
+        var raffle = EnsureHiveRaffle(hive);
+        if (_net.IsClient)
+            return raffle;
+
+        var cap = 0;
+        if (_xenoHive.TryGetTierLimit((hive, hive.Comp), raffle.PrioritySlotTier, out var limit))
+        {
+            CountTierMembers(hive, raffle.PrioritySlotTier, hive.Comp.FreeSlots.ToDictionary(), out _, out var total);
+            var slots = (int) Math.Ceiling((limit * total).Double());
+            cap = (int) Math.Floor(slots * _prioritySlotFraction);
+        }
+
+        var used = raffle.PrioritySlots.Values.Sum();
+        if (cap == raffle.PrioritySlotCap && used <= cap)
+            return raffle;
+
+        raffle.PrioritySlotCap = cap;
+        while (used > cap)
+        {
+            var largest = raffle.PrioritySlots.MaxBy(kv => kv.Value).Key;
+            if (--raffle.PrioritySlots[largest] <= 0)
+                raffle.PrioritySlots.Remove(largest);
+
+            used--;
+        }
+
+        Dirty(hive, raffle);
+        return raffle;
+    }
+
+    public IReadOnlyList<EntProtoId> GetPrioritySlotCastes(int tier)
+    {
+        if (_prioritySlotCastes.TryGetValue(tier, out var cached))
+            return cached;
+
+        var castes = new HashSet<EntProtoId>();
+        foreach (var proto in _prototypes.EnumeratePrototypes<EntityPrototype>())
+        {
+            if (proto.Abstract || !proto.TryComp(out XenoEvolutionComponent? evolution, _compFactory))
+                continue;
+
+            foreach (var target in evolution.EvolvesTo)
+            {
+                if (_prototypes.TryIndex(target, out var targetProto) &&
+                    targetProto.TryComp(out XenoComponent? targetXeno, _compFactory) &&
+                    targetXeno.Tier == tier &&
+                    !targetXeno.BypassTierCount)
+                {
+                    castes.Add(target);
+                }
+            }
+        }
+
+        var sorted = castes.OrderBy(c => _prototypes.Index(c).Name).ToList();
+        _prioritySlotCastes[tier] = sorted;
+        return sorted;
+    }
+
+    public bool TryChangePrioritySlots(Entity<HiveComponent> hive, EntProtoId caste, int change)
+    {
+        if (_net.IsClient)
+            return false;
+
+        var raffle = UpdatePrioritySlotCap(hive);
+        if (!GetPrioritySlotCastes(raffle.PrioritySlotTier).Contains(caste))
+            return false;
+
+        var next = raffle.PrioritySlots.GetValueOrDefault(caste) + change;
+        if (next < 0)
+            return false;
+
+        if (change > 0 && raffle.PrioritySlots.Values.Sum() + change > raffle.PrioritySlotCap)
+            return false;
+
+        if (next == 0)
+            raffle.PrioritySlots.Remove(caste);
+        else
+            raffle.PrioritySlots[caste] = next;
+
+        Dirty(hive, raffle);
+        return true;
+    }
+
+    public void OpenPrioritySlotsUi(EntityUid user)
+    {
+        if (_net.IsClient || _xenoHive.GetHive(user) is not { } hive)
+            return;
+
+        UpdatePrioritySlotCap(hive);
+        _ui.OpenUi(user, XenoPrioritySlotsUIKey.Key, user);
+        _ui.SetUiState(user, XenoPrioritySlotsUIKey.Key, new XenoPrioritySlotsBuiState(BuildRaffleSnapshot(hive).Candidates));
     }
 
     private static int GetRafflePriority(XenoRaffleCandidateComponent cand)
     {
-        if (cand.Evolving || cand.GraceUntil != null)
+        if (cand.Evolving)
             return 0;
 
-        return cand.Skipped ? 2 : 1;
+        if (cand.GraceUntil != null)
+            return 1;
+
+        if (cand.Bumped)
+            return 2;
+
+        return cand.Skipped ? 4 : 3;
     }
 
     private bool TryResolveCandidate(
@@ -993,7 +1309,20 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             return false;
         }
 
-        if (cand.Comp.Leapfrog && !IsInEvolutionLine((cand.Owner, evo), cand.Comp.Target))
+        if (!IsRaffleActive(cand.Owner))
+        {
+            if (cand.Comp.GraceUntil == null)
+                return false;
+
+            ReleaseRaffleWin(cand);
+            return true;
+        }
+
+        var stillValid = cand.Comp.Leapfrog
+            ? IsInEvolutionLine((cand.Owner, evo), cand.Comp.Target)
+            : IsDirectEvolution((cand.Owner, evo), cand.Comp.Target);
+
+        if (!stillValid)
         {
             _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-raffle-out-of-line"), cand.Owner, cand.Owner, PopupType.MediumCaution);
             RemComp<XenoRaffleCandidateComponent>(cand);
@@ -1002,51 +1331,57 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
         if (!CanEvolvePopup((cand.Owner, evo), cand.Comp.Target, false, ignoreEvolvesTo: cand.Comp.Leapfrog, reserved: reserved, ignoreFixable: true))
         {
-            return ClearGraceIfHeld(cand);
+            return LoseGraceIfHeld(cand);
         }
 
         if (cand.Comp.Leapfrog && cand.Comp.RaffleProgress < cand.Comp.RaffleCost)
-            return ClearGraceIfHeld(cand);
+            return LoseGraceIfHeld(cand);
 
-        if (GetUnmetGraceRequirement((cand.Owner, evo)) is { } reason)
+        var reason = GetUnmetGraceRequirement((cand.Owner, evo));
+        if (reason == null)
         {
-            if (cand.Comp.Skipped)
-                return false;
-
-            var now = _timing.CurTime;
-            if (cand.Comp.GraceUntil is { } until)
+            if (_actionBlocker.CanInteract(cand.Owner, null) && StartRaffleEvolve(cand, (cand.Owner, evo)))
             {
-                var healing = reason == RaffleGraceHealth && UpdateGraceHealing(cand, now);
-                if (now < until || healing)
-                {
-                    reserved.Add(reservation);
-                    return false;
-                }
-
-                _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-raffle-missed"), cand.Owner, cand.Owner, PopupType.MediumCaution);
-                cand.Comp.GraceUntil = null;
-                cand.Comp.Skipped = true;
-                Dirty(cand);
+                reserved.Add(reservation);
                 return true;
             }
 
-            cand.Comp.GraceUntil = now + _raffleGracePeriod;
-            cand.Comp.GraceDamage = CompOrNull<DamageableComponent>(cand)?.TotalDamage ?? FixedPoint2.Zero;
-            cand.Comp.GraceHealedAt = null;
+            if (cand.Comp.GraceUntil == null)
+                return false;
+        }
+
+        if (cand.Comp.Skipped)
+            return false;
+
+        var now = _timing.CurTime;
+        if (cand.Comp.GraceUntil is { } until)
+        {
+            var healing = reason == RaffleGraceHealth && UpdateGraceHealing(cand, now);
+            if (now < until || healing)
+            {
+                reserved.Add(reservation);
+                return false;
+            }
+
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-raffle-missed"), cand.Owner, cand.Owner, PopupType.MediumCaution);
+            cand.Comp.GraceUntil = null;
+            cand.Comp.Skipped = true;
             Dirty(cand);
-            reserved.Add(reservation);
-            _popup.PopupEntity(
-                Loc.GetString(reason, ("seconds", (int)_raffleGracePeriod.TotalSeconds)),
-                cand.Owner,
-                cand.Owner,
-                PopupType.LargeCaution);
             return true;
         }
 
-        if (!StartRaffleEvolve(cand, (cand.Owner, evo)))
+        if (reason == null)
             return false;
 
+        cand.Comp.GraceUntil = now + _raffleGracePeriod;
+        cand.Comp.Bumped = false;
+        cand.Comp.GraceDamage = CompOrNull<DamageableComponent>(cand)?.TotalDamage ?? FixedPoint2.Zero;
+        cand.Comp.GraceHealedAt = null;
+        Dirty(cand);
         reserved.Add(reservation);
+        var graceMsg = Loc.GetString(reason, ("seconds", (int)_raffleGracePeriod.TotalSeconds));
+        _popup.PopupEntity(graceMsg, cand.Owner, cand.Owner, PopupType.LargeCaution);
+        AnnounceRaffleWin(cand, evo, graceMsg);
         return true;
     }
 
@@ -1064,25 +1399,60 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         if (!_doAfter.TryStartDoAfter(doAfter))
             return false;
 
+        var announced = cand.Comp.GraceUntil != null;
         cand.Comp.Evolving = true;
         cand.Comp.GraceUntil = null;
+        cand.Comp.Bumped = false;
         Dirty(cand);
 
         _jitter.DoJitter(cand.Owner, evo.Comp.EvolutionDelay, true, 80, 8, true);
         _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-start-others", ("xeno", cand.Owner)), cand.Owner, Filter.PvsExcept(cand.Owner), true, PopupType.Medium);
         _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-start-self"), cand.Owner, cand.Owner, PopupType.Medium);
-        _audio.PlayGlobal(evo.Comp.RaffleWonSound, cand.Owner);
+        if (!announced)
+            AnnounceRaffleWin(cand, evo.Comp, "We begin to evolve.");
+
         return true;
     }
 
-    private bool ClearGraceIfHeld(Entity<XenoRaffleCandidateComponent> cand)
+    private void AnnounceRaffleWin(Entity<XenoRaffleCandidateComponent> cand, XenoEvolutionComponent evo, string detail)
+    {
+        var caste = _prototypes.Index(cand.Comp.Target).Name;
+        AnnounceToCandidate(cand, $"The hive has chosen us to become a {caste}! {detail}", evo.RaffleWonSound);
+    }
+
+    private void AnnounceToCandidate(EntityUid xeno, string message, SoundSpecifier? sound = null)
+    {
+        _xenoAnnounce.Announce(default, Filter.Entities(xeno), message, _xenoAnnounce.WrapHive(message), sound, includeGhosts: false);
+    }
+
+    private bool LoseGraceIfHeld(Entity<XenoRaffleCandidateComponent> cand)
     {
         if (cand.Comp.GraceUntil == null)
             return false;
 
-        cand.Comp.GraceUntil = null;
-        Dirty(cand);
+        LoseRaffleWin(cand);
         return true;
+    }
+
+    private void LoseRaffleWin(Entity<XenoRaffleCandidateComponent> cand)
+    {
+        cand.Comp.GraceUntil = null;
+        cand.Comp.Evolving = false;
+        cand.Comp.Skipped = false;
+        cand.Comp.Bumped = true;
+        Dirty(cand);
+
+        var caste = _prototypes.Index(cand.Comp.Target).Name;
+        AnnounceToCandidate(cand, $"We have lost the {caste} slot the hive chose us for. We remain in the raffle & will be first in line when the next one opens.");
+    }
+
+    private void ReleaseRaffleWin(Entity<XenoRaffleCandidateComponent> cand)
+    {
+        cand.Comp.GraceUntil = null;
+        cand.Comp.Evolving = false;
+        cand.Comp.Skipped = true;
+        cand.Comp.Bumped = false;
+        Dirty(cand);
     }
 
     private bool UpdateGraceHealing(Entity<XenoRaffleCandidateComponent> cand, TimeSpan now)
@@ -1128,75 +1498,177 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         return null;
     }
 
-    private XenoEvolveBuiState BuildEvolveState(EntityUid xeno)
+    private XenoEvolveBuiState BuildEvolveState(EntityUid xeno, RaffleHiveSnapshot? snapshot = null)
     {
-        var candidates = new Dictionary<string, int>();
         var raffleGated = new HashSet<string>();
         var leapfrogTargets = new List<string>();
-        var phaseAActive = false;
+        var openRaffleTiers = new HashSet<int>();
 
-        if (_xenoHive.GetHive(xeno) is { } hive &&
-            TryComp(xeno, out XenoEvolutionComponent? evoComp))
+        if (_xenoHive.GetHive(xeno) is not { } hive ||
+            !TryComp(xeno, out XenoEvolutionComponent? evoComp))
         {
-            var xenoEnt = new Entity<XenoEvolutionComponent>(xeno, evoComp);
-            var raffle = EnsureHiveRaffle(hive);
-            var currentTier = CompOrNull<XenoComponent>(xeno)?.Tier ?? 0;
+            return new XenoEvolveBuiState(LackingOvipositor(), new Dictionary<string, int>(), raffleGated, leapfrogTargets, openRaffleTiers, new Dictionary<int, XenoRaffleTierInfo>());
+        }
 
-            foreach (var target in evoComp.EvolvesTo)
+        snapshot ??= BuildRaffleSnapshot(hive);
+
+        var xenoEnt = new Entity<XenoEvolutionComponent>(xeno, evoComp);
+        var raffle = snapshot.Raffle;
+        var currentTier = CompOrNull<XenoComponent>(xeno)?.Tier ?? 0;
+
+        foreach (var target in evoComp.EvolvesTo)
+        {
+            if (ShouldRaffle(xenoEnt, target, snapshot))
+                raffleGated.Add(target.Id);
+        }
+
+        foreach (var target in evoComp.EarlyEvolvesTo)
+        {
+            if (ShouldRaffle(xenoEnt, target, snapshot))
+                raffleGated.Add(target.Id);
+        }
+
+        foreach (var (tier, phaseAEnabled) in raffle.RaffleTiers)
+        {
+            var phaseAOpen = phaseAEnabled && !raffle.PhaseAClosedTiers.Contains(tier);
+            if (!phaseAOpen)
+                continue;
+
+            openRaffleTiers.Add(tier);
+
+            if (currentTier < tier &&
+                raffle.LeapfrogTargets.TryGetValue(tier, out var targets))
             {
-                if (ShouldRaffle(xenoEnt, target))
-                    raffleGated.Add(target.Id);
-            }
-
-            foreach (var target in evoComp.EarlyEvolvesTo)
-            {
-                if (ShouldRaffle(xenoEnt, target))
-                    raffleGated.Add(target.Id);
-            }
-
-            foreach (var (tier, phaseAEnabled) in raffle.RaffleTiers)
-            {
-                var phaseAOpen = phaseAEnabled && !raffle.PhaseAClosedTiers.Contains(tier);
-                if (!phaseAOpen)
-                    continue;
-
-                phaseAActive = true;
-
-                if (currentTier < tier &&
-                    raffle.LeapfrogTargets.TryGetValue(tier, out var targets))
+                foreach (var target in targets)
                 {
-                    foreach (var target in targets)
-                    {
-                        if (IsInEvolutionLine(xenoEnt, target))
-                            leapfrogTargets.Add(target.Id);
-                    }
+                    if (IsInEvolutionLine(xenoEnt, target))
+                        leapfrogTargets.Add(target.Id);
                 }
-            }
-
-            var query = EntityQueryEnumerator<XenoRaffleCandidateComponent, HiveMemberComponent>();
-            while (query.MoveNext(out _, out var cand, out var member))
-            {
-                if (member.Hive != hive.Owner)
-                    continue;
-
-                candidates[cand.Target.Id] = candidates.GetValueOrDefault(cand.Target.Id) + 1;
             }
         }
 
-        return new XenoEvolveBuiState(LackingOvipositor(), candidates, raffleGated, leapfrogTargets, phaseAActive);
+        return new XenoEvolveBuiState(LackingOvipositor(), snapshot.Candidates, raffleGated, leapfrogTargets, openRaffleTiers, snapshot.Tiers);
     }
 
-    private void RefreshRaffleUi(Entity<HiveComponent> hive)
+    private RaffleHiveSnapshot BuildRaffleSnapshot(Entity<HiveComponent> hive)
+    {
+        var snapshot = new RaffleHiveSnapshot(EnsureHiveRaffle(hive));
+        var held = new Dictionary<int, int>();
+        var waiting = new Dictionary<int, int>();
+
+        var query = EntityQueryEnumerator<XenoRaffleCandidateComponent, HiveMemberComponent>();
+        while (query.MoveNext(out var uid, out var cand, out var member))
+        {
+            if (member.Hive != hive.Owner || !CountsInQueue(uid, cand))
+                continue;
+
+            snapshot.Queued[cand.Tier] = snapshot.Queued.GetValueOrDefault(cand.Tier) + 1;
+            snapshot.Candidates[cand.Target.Id] = snapshot.Candidates.GetValueOrDefault(cand.Target.Id) + 1;
+
+            if (cand.Evolving || cand.GraceUntil != null)
+            {
+                held[cand.Tier] = held.GetValueOrDefault(cand.Tier) + 1;
+                continue;
+            }
+
+            waiting[cand.Tier] = waiting.GetValueOrDefault(cand.Tier) + 1;
+        }
+
+        foreach (var tier in snapshot.Raffle.RaffleTiers.Keys)
+        {
+            var used = held.GetValueOrDefault(tier);
+            var max = -1;
+            if (_xenoHive.TryGetTierLimit((hive, hive.Comp), tier, out var limit))
+            {
+                CountTierMembers(hive, tier, hive.Comp.FreeSlots.ToDictionary(), out var existing, out var total);
+                used += existing;
+                max = (int) Math.Ceiling((limit * total).Double());
+            }
+
+            snapshot.Tiers[tier] = new XenoRaffleTierInfo(used, max, waiting.GetValueOrDefault(tier));
+        }
+
+        return snapshot;
+    }
+
+    private void RefreshAllEvolutionUis()
     {
         if (_net.IsClient)
             return;
 
-        var xenos = EntityQueryEnumerator<ActorComponent, XenoEvolutionComponent, HiveMemberComponent>();
-        while (xenos.MoveNext(out var uid, out _, out _, out var member))
+        var snapshots = new Dictionary<EntityUid, RaffleHiveSnapshot>();
+        var xenos = EntityQueryEnumerator<ActorComponent, XenoEvolutionComponent>();
+        while (xenos.MoveNext(out var uid, out _, out _))
         {
-            if (member.Hive == hive.Owner)
-                _ui.SetUiState(uid, XenoEvolutionUIKey.Key, BuildEvolveState(uid));
+            if (!_ui.IsUiOpen(uid, XenoEvolutionUIKey.Key))
+                continue;
+
+            RaffleHiveSnapshot? snapshot = null;
+            if (_xenoHive.GetHive(uid) is { } hive && !snapshots.TryGetValue(hive.Owner, out snapshot))
+            {
+                snapshot = BuildRaffleSnapshot(hive);
+                snapshots[hive.Owner] = snapshot;
+            }
+
+            _ui.SetUiState(uid, XenoEvolutionUIKey.Key, BuildEvolveState(uid, snapshot));
         }
+    }
+
+    private void RefreshRaffleUi(Entity<HiveComponent> hive, bool onlyIfTiersChanged = false)
+    {
+        if (_net.IsClient)
+            return;
+
+        RaffleHiveSnapshot? snapshot = null;
+        var xenos = EntityQueryEnumerator<ActorComponent, HiveMemberComponent>();
+        while (xenos.MoveNext(out var uid, out _, out var member))
+        {
+            if (member.Hive != hive.Owner)
+                continue;
+
+            var evolutionOpen = HasComp<XenoEvolutionComponent>(uid) && _ui.IsUiOpen(uid, XenoEvolutionUIKey.Key);
+            var priorityOpen = _ui.IsUiOpen(uid, XenoPrioritySlotsUIKey.Key);
+            if (!evolutionOpen && !priorityOpen)
+                continue;
+
+            if (snapshot == null)
+            {
+                snapshot = BuildRaffleSnapshot(hive);
+                var unchanged = TiersEqual(snapshot.Raffle.LastSentTiers, snapshot.Tiers);
+                snapshot.Raffle.LastSentTiers = snapshot.Tiers;
+                if (onlyIfTiersChanged && unchanged)
+                    return;
+            }
+
+            if (priorityOpen)
+                _ui.SetUiState(uid, XenoPrioritySlotsUIKey.Key, new XenoPrioritySlotsBuiState(snapshot.Candidates));
+
+            if (evolutionOpen)
+                _ui.SetUiState(uid, XenoEvolutionUIKey.Key, BuildEvolveState(uid, snapshot));
+        }
+    }
+
+    private static bool TiersEqual(Dictionary<int, XenoRaffleTierInfo> a, Dictionary<int, XenoRaffleTierInfo> b)
+    {
+        if (a.Count != b.Count)
+            return false;
+
+        foreach (var (tier, info) in a)
+        {
+            if (!b.TryGetValue(tier, out var other) || other != info)
+                return false;
+        }
+
+        return true;
+    }
+
+    private sealed class RaffleHiveSnapshot(XenoHiveRaffleComponent raffle)
+    {
+        public readonly XenoHiveRaffleComponent Raffle = raffle;
+        public readonly Dictionary<string, int> Candidates = new();
+        public readonly Dictionary<int, int> Queued = new();
+        public readonly Dictionary<int, XenoRaffleTierInfo> Tiers = new();
+        public readonly Dictionary<string, bool> TierRoom = new();
     }
 
     // TODO RMC14 make this a property of the hive component
@@ -1328,6 +1800,8 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
             LeaveRaffle(xeno);
         }
+
+        CarryRaffleTickets(xeno, newXeno);
 
         foreach (var held in _hands.EnumerateHeld(xeno))
         {

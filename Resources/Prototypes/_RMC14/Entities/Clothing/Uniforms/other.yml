@@ -680,7 +680,7 @@
 
 # Contractor
 - type: entity
-  parent: RMCArmoredUniformBase
+  parent: [RMCArmoredUniformBase, RMCAlternateFoldableUniformBase]
   id: RMCJumpsuitContractor
   name: AEGIS operations uniform
   description: Standard-issue uniform for AEGIS operators in the field. They have shards of light Kevlar to help protect against stabbing weapons and bullets.
@@ -805,7 +805,7 @@
     startingWebbing: RMCWebbingContractorL42AAP
 
 - type: entity
-  parent: RMCJumpsuitContractor
+  parent: RMCJumpsuitContractorCovert
   id: RMCJumpsuitContractorHARAPCovert
   suffix: Webbing, Machinegunner, HAR AP
   components:

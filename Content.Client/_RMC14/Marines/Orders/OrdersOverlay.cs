@@ -39,7 +39,8 @@ public sealed partial class OrdersOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (!_entity.HasComponent<MarineComponent>(_players.LocalEntity))
+        var localEntity = _players.LocalEntity;
+        if (!_entity.HasComponent<MarineComponent>(localEntity) && !_entity.HasComponent<ShowMarineIconsComponent>(localEntity))
             return;
 
         var handle = args.WorldHandle;
