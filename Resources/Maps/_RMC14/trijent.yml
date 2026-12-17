@@ -486,7 +486,7 @@ entities:
           tintStartDistance: 3.0
           tintMaxDistance: 8.0
           maxTintFactor: 1.0
-          tintColor: "#685620" # darkish yellow
+          tintColor: "#B37A42" # greyish orange
           noiseLayer1:
             strength: 0.3
             scale: 16.0
