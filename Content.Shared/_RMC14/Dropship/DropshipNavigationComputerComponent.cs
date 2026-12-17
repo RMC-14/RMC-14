@@ -1,6 +1,7 @@
-﻿using Content.Shared._RMC14.Marines.Skills;
-using Content.Shared._RMC14.Weapons.Ranged.IFF;
-using Robust.Shared.Audio;
+﻿using Content.Shared.Doors.Components;
+using Content.Shared.Shuttles.Systems;
+using Content.Shared.Timing;
+using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -12,7 +13,7 @@ namespace Content.Shared._RMC14.Dropship;
 /// <summary>
 /// Navigation settings for a dropship flight computer, including restricted destination routing flags.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 [Access(typeof(SharedDropshipSystem))]
 public sealed partial class DropshipNavigationComputerComponent : Component
 {
@@ -64,12 +65,6 @@ public sealed partial class DropshipNavigationComputerComponent : Component
     [DataField, AutoNetworkedField]
     public EntProtoId<IFFFactionComponent> Faction = "FactionMarine";
 
-    [DataField, AutoNetworkedField]
-    public bool RemoteControl = false;
-
-    /// <summary>
-    /// Duration after forced shutdown before this console can launch again.
-    /// </summary>
     [DataField, AutoNetworkedField]
     public TimeSpan LockoutDuration = TimeSpan.FromMinutes(10);
 
@@ -174,9 +169,30 @@ public sealed partial class DropshipNavigationComputerComponent : Component
     [DataField, AutoNetworkedField]
     public bool ShowLaunchAlarmControls = true;
 
-    /// <summary>
-    /// Whether remote control controls should be shown.
-    /// </summary>
     [DataField, AutoNetworkedField]
-    public bool ShowRemoteControlControls = true;
+    public bool ShowAutopilotControls = true;
+
+    [AutoNetworkedField]
+    public NetEntity? FlyBy;
+
+    [AutoNetworkedField]
+    public List<Destination> Destinations = new();
+
+    [AutoNetworkedField]
+    public Dictionary<DoorLocation, bool> DoorLockStatus = new();
+
+    [AutoNetworkedField]
+    public FTLState? TravelState;
+
+    [AutoNetworkedField]
+    public StartEndTime TravelTime;
+
+    [AutoNetworkedField]
+    public string TravelDestination = string.Empty;
+
+    [AutoNetworkedField]
+    public string TravelDeparture = string.Empty;
+
+    [AutoNetworkedField]
+    public DropshipNavigationAutopilotStatus? Autopilot;
 }
