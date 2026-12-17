@@ -19,6 +19,12 @@
       offset: 0.715, 0.025
   - type: Item
     size: Large
+  - type: TargetingLaser
+    laserState: laser_beam_intense
+    targetingLaserType: Intense
+  - type: AimedShot
+    aimedShotCooldown: 3.33
+  - type: GunIDLock # TODO RMC14: GUN_WY_RESTRICTED
   - type: Clothing
     sprite: _RMC14/Objects/Weapons/Guns/Snipers/m96s/snow.rsi
   - type: Tag
@@ -154,7 +160,7 @@
   - type: Projectile
     damage:
       types:
-        Piercing: 300 # TODO RMC14: 150% damage to runners (225), 300% against Big xenos (450), and 200% against all others (300). For now it's just 300, base damage should be 150 when this multiplier is added
+        Piercing: 100 # TODO RMC14: 150% damage to runners, 300% against Big xenos, and 200% against all others // RMC14: Reduced damage to 100
   - type: RMCProjectileDamageFalloff
     thresholds:
     - range: 32
