@@ -185,7 +185,7 @@
   id: ActionXenoTailStabLanceAlt
   parent: ActionXenoTailStabLance
   name: Tail Lance Slam
-  description: Strikes the targeted enemy, doing low armor-piercing damage, from up to 2.5 tiles away. The cooldown is faster if you miss.
+  description: Strikes the targeted enemy from up to 2.5 tiles away, doing low armor-piercing damage. The cooldown is faster if you miss.
   components:
   - type: Action
     itemIconStyle: NoItem
