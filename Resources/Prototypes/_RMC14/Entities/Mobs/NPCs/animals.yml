@@ -185,7 +185,8 @@
 #-- Fauna --
 #TODO: More variations
 #-- Rabbits --
-- type: entity #first mob attempt, feel free to go over it and find redundancies or tidy it up, so far i found three
+#first mob attempt, feel free to go over it and find redundancies or tidy it up
+- type: entity
   parent: RMCSimpleMob
   id: RMCMobGreyRabbit
   name: grey rabbit
@@ -224,7 +225,7 @@
       params:
         volume: -2
         pitch: 1.3
-        variation: 0.5
+        variation: 0.2
   - type: DamageStateVisuals
     states:
       Alive:
@@ -255,6 +256,41 @@
       25: Critical
       60: Dead
 
+- type: entity
+  parent: RMCMobGreyRabbit
+  id: RMCMobBrownRabbit
+  name: brown rabbit
+  components:
+  - type: Sprite
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: rmcbrownrabbit
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: rmcbrownrabbit
+      Critical:
+        Base: rmcdead1
+      Dead:
+        Base: rmcdead1
+
+- type: entity
+  parent: RMCMobGreyRabbit
+  id: RMCMobWhiteRabbit
+  name: white rabbit
+  components:
+  - type: Sprite
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: rmcwhiterabbit
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: rmcwhiterabbit
+      Critical:
+        Base: rmcdead2
+      Dead:
+        Base: rmcdead2
 
 #-- Pets --
 # TODO: Fill pets with tungston cubes to prevent animal abuse, add way to pat and pickup. Obfuscate name for xeno to refer to them as Fuzzys/Pet
@@ -525,6 +561,25 @@
   - type: WarpPoint
     follow: true
     location: kitten
+    
+- type: entity
+  parent: RMCMobGreyRabbit
+  id: RMCMobRabbitPet
+  name: hopkins
+  description: Hopkins is our fluffy and for some reason pink companion. DO NOT STEW.
+  components:
+  - type: Sprite
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: rmcyeobun
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: rmcyeobun
+      Critical:
+        Base: rmcdead3
+      Dead:
+        Base: rmcdead3
 
 # Spawners
 - type: entity
@@ -730,3 +785,80 @@
   - type: ConditionalSpawner
     prototypes:
     - RMCMobMouseDoc
+
+- type: entity
+  parent: MarkerBase
+  id: RMCSpawnMobRabbit
+  name: rabbit spawner
+  suffix: RMC
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - RMCMobGreyRabbit
+    - RMCMobWhiteRabbit
+    - RMCMobBrownRabbit
+  - type: Sprite
+    layers:
+    - state: green
+    - state: icongrey
+      sprite: _RMC14/Mobs/Animals/rabbit.rsi
+
+- type: entity
+  parent: MarkerBase
+  id: RMCSpawnMobRabbitGrey
+  name: grey rabbit spawner
+  suffix: RMC
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - RMCMobGreyRabbit
+  - type: Sprite
+    layers:
+    - state: green
+    - state: icongrey
+      sprite: _RMC14/Mobs/Animals/rabbit.rsi
+
+- type: entity
+  parent: MarkerBase
+  id: RMCSpawnMobRabbitWhite
+  name: white rabbit spawner
+  suffix: RMC
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - RMCMobWhiteRabbit
+  - type: Sprite
+    layers:
+    - state: green
+    - state: iconwhite
+      sprite: _RMC14/Mobs/Animals/rabbit.rsi
+
+- type: entity
+  parent: MarkerBase
+  id: RMCSpawnMobRabbitBrown
+  name: brown rabbit spawner
+  suffix: RMC
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - RMCMobBrownRabbit
+  - type: Sprite
+    layers:
+    - state: green
+    - state: iconbrown
+      sprite: _RMC14/Mobs/Animals/rabbit.rsi
+
+- type: entity
+  parent: MarkerBase
+  id: RMCSpawnMobHopkins
+  name: hopkins spawner
+  suffix: RMC
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - RMCMobRabbitPet
+  - type: Sprite
+    layers:
+    - state: green
+    - state: iconhopkins
+      sprite: _RMC14/Mobs/Animals/rabbit.rsi

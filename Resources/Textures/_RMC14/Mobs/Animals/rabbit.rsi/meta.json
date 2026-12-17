@@ -13,6 +13,39 @@
         {
             "name": "rmcgreyrabbit",
             "directions": 4
+        },
+        {
+            "name": "rmcdead1"
+        },
+        {
+            "name": "rmcdead2"
+        },
+        {
+            "name": "rmcdead3"
+        },
+        {
+            "name": "rmcbrownrabbit",
+            "directions": 4
+        },
+        {
+            "name": "rmcwhiterabbit",
+            "directions": 4
+        },
+        {
+            "name": "rmcyeobun",
+            "directions": 4
+        },
+        {
+            "name": "iconbrown"
+        },
+        {
+            "name": "icongrey"
+        },
+        {
+            "name": "iconhopkins"
+        },
+        {
+            "name": "iconwhite"
         }
     ]
 }

@@ -686,7 +686,7 @@
 - type: entity
   parent: CMFoodBase
   id: RMCFoodRabbitCooked
-  name: cooked rabbit
+  name: cooked rabbit meat
   description: Coulda stewed this...
   components:
   - type: Sprite
