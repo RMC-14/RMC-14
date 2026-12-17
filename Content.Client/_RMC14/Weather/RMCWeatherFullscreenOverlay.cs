@@ -82,7 +82,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
             return;
 
         // No active weather on this map: nothing to draw, no mask pass, no shader pass.
-        var weatherAlpha = GetWeatherAlpha(args.MapUid);
+        var weatherAlpha = _rmcWeather.GetWeatherStrength(args.MapUid);
         if (weatherAlpha <= 0f)
             return;
 
@@ -318,20 +318,6 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
 
         _openCache[key] = open;
         return open;
-    }
-
-    public float GetWeatherAlpha(EntityUid mapUid)
-    {
-        if (!_entMan.TryGetComponent(mapUid, out WeatherComponent? weather))
-            return 0f;
-
-        var alpha = 0f;
-        foreach (var data in weather.Weather.Values)
-        {
-            alpha = MathF.Max(alpha, _weather.GetPercent(data, mapUid));
-        }
-
-        return Math.Clamp(alpha, 0f, 1f);
     }
 
     protected override void DisposeBehavior()

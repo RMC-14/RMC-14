@@ -62,6 +62,12 @@ public sealed partial class RMCWeatherSystem : EntitySystem
     private EntityQuery<BlockWeatherComponent> _blockQuery;
     // RMC weather blockers can protect only part of a tile, so cache the lookup set for point-in-bounds checks.
     private readonly HashSet<Entity<RMCBlockWeatherComponent>> _weatherBlockers = new();
+    private List<Entity<MapGridComponent>> _gridResults = new();
+    private Dictionary<EntityUid, Matrix3x2> _gridInverseMatricies = new();
+
+    private const float WeatherOcclusionCacheCellSize = 0.5f;
+    private readonly Dictionary<WeatherOcclusionKey, bool> _weatherOcclusionCache = new();
+    private GameTick _lastCacheClearTick = GameTick.First;
 
     public override void Initialize()
     {
@@ -346,6 +352,149 @@ public sealed partial class RMCWeatherSystem : EntitySystem
             return null;
 
         return cycle.CurrentDisplayData;
+    }
+
+    public RMCWeatherOverylayData? GetMapWeatherOverlayData(MapId mapId)
+    {
+        if (!_mapSystem.TryGetMap(mapId, out var mapUid))
+            return null;
+
+        return GetMapWeatherOverlayData(mapUid.Value);
+    }
+
+    public float GetWeatherStrength(Entity<WeatherComponent?> map)
+    {
+        if (!Resolve(map, ref map.Comp, false))
+            return 0f;
+
+        var strength = 0f;
+        foreach (var data in map.Comp.Weather.Values)
+        {
+            strength = MathF.Max(strength, _weather.GetPercent(data, map));
+        }
+
+        return Math.Clamp(strength, 0f, 1f);
+    }
+
+    public float GetWeatherStrength(MapId mapId)
+    {
+        if (!_mapSystem.TryGetMap(mapId, out var mapUid))
+            return 0f;
+
+        return GetWeatherStrength(mapUid.Value);
+    }
+
+    /// <summary>
+    ///     Walks the tiles between two points and returns how much rain lies between them,
+    ///     in "tiles of full-density rain".
+    /// </summary>
+    /// <param name="from">Start position</param>
+    /// <param name="to">End position</param>
+    /// <param name="stopAt">Return as soon as the total reaches this, since the caller only needs to know it was exceeded.</param>
+    /// <param name="stepSize">How long each probe step should be. Smaller is more accurate but more expensive</param>
+    public float MeasureWeather(
+        MapCoordinates fromCoords,
+        MapCoordinates toCoords,
+        float stopAt = float.PositiveInfinity,
+        float stepSize = 0.5f)
+    {
+        // Ensure coords on the same map
+        if (fromCoords.MapId != toCoords.MapId)
+            return 0f;
+
+        var weatherStrength = GetWeatherStrength(fromCoords.MapId);
+        if (weatherStrength <= 0.01f)
+            return 0f;
+
+        var from = fromCoords.Position;
+        var to = toCoords.Position;
+        var delta = to - from;
+        var length = delta.Length();
+        if (length <= 0.0001f)
+            return 0f;
+
+        var bounds = new Box2(
+            Vector2.Min(fromCoords.Position, toCoords.Position),
+            Vector2.Max(fromCoords.Position, toCoords.Position)).Enlarged(0.5f);
+
+        _gridResults.Clear();
+        _mapSystem.FindGridsIntersecting(fromCoords.MapId, bounds, ref _gridResults, approx: true);
+
+        // Grids with fewer chunks take priority for figuring out weather on the tile, in cases of overlap
+        _gridResults.Sort((a, b) => a.Comp.ChunkCount.CompareTo(b.Comp.ChunkCount));
+
+        _gridInverseMatricies.Clear();
+        foreach (var grid in _gridResults)
+        {
+            _gridInverseMatricies[grid] = _transform.GetInvWorldMatrix(grid);
+        }
+
+        var steps = Math.Max(1, (int)MathF.Ceiling(length / MathF.Max(stepSize, 0.05f)));
+        var segment = length / steps; // equal segments, so there is no short, badly weighted last one
+        var dir = delta / length;
+
+        var rain = 0f;
+        for (var i = 0; i < steps; i++)
+        {
+            var point = from + dir * ((i + 0.5f) * segment);
+            var density = RainAt(point, _gridResults, _gridInverseMatricies) ? 1f : 0f;
+            rain += density * segment * weatherStrength;
+
+            if (rain >= stopAt)
+                break;
+        }
+
+        return rain;
+    }
+
+    private bool RainAt(Vector2 world, List<Entity<MapGridComponent>> grids, Dictionary<EntityUid, Matrix3x2> gridInverseMatricies)
+    {
+        foreach (var grid in grids)
+        {
+            var local = Vector2.Transform(world, gridInverseMatricies[grid]);
+            var index = new Vector2i((int)MathF.Floor(local.X), (int)MathF.Floor(local.Y));
+
+            if (!_mapSystem.TryGetTileRef(grid, grid, index, out var tileRef) || tileRef.Tile.IsEmpty)
+                continue;
+
+            return CanWeatherAffectArea(grid, grid, tileRef);
+        }
+
+        return false;
+    }
+
+    public bool IsWeatherOccluded(MapCoordinates fromCoords, MapCoordinates toCoords, float margin = 0.2f)
+    {
+        if (fromCoords.MapId != toCoords.MapId
+            || fromCoords.MapId == MapId.Nullspace)
+            return false;
+
+        // TODO RMC14 ideally looking up weather data would be faster in the first place
+        if (_timing.CurTick != _lastCacheClearTick)
+        {
+            _weatherOcclusionCache.Clear();
+            _lastCacheClearTick = _timing.CurTick;
+        }
+
+        var fromKey = (Vector2i)(fromCoords.Position / WeatherOcclusionCacheCellSize);
+        var toKey = (Vector2i)(toCoords.Position / WeatherOcclusionCacheCellSize);
+        var key = new WeatherOcclusionKey(fromCoords.MapId, fromKey, toKey);
+
+        if (_weatherOcclusionCache.TryGetValue(key, out var weatherOcclusion))
+            return weatherOcclusion;
+
+        var result = false;
+        if (GetMapWeatherOverlayData(fromCoords.MapId) is { } overlayData)
+        {
+            var weatherOccludeDistance = overlayData.TintMaxDistance + margin;
+            var weatherAmount = MeasureWeather(fromCoords, toCoords, stopAt: weatherOccludeDistance);
+            if (weatherAmount >= weatherOccludeDistance)
+                result = true;
+        }
+
+        _weatherOcclusionCache[key] = result;
+
+        return result;
     }
 
     public override void Update(float frameTime)
@@ -828,4 +977,8 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         grid = (gridUid, gridComp);
         return true;
     }
+    private readonly record struct WeatherOcclusionKey(
+        MapId MapId,
+        Vector2i From,
+        Vector2i To);
 }

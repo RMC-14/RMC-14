@@ -161,7 +161,8 @@ namespace Content.Shared.Examine
                         overwatched,
                         examined.Value,
                         GetExaminerRange(overwatched),
-                        predicate: predicate);
+                        predicate: predicate,
+                        ignoreWeather: false);
                 }
                 else if (TryComp<XenoWatchingComponent>(examiner, out var watcher) && watcher.Watching is { } watched)
                 {
@@ -169,7 +170,8 @@ namespace Content.Shared.Examine
                         watched,
                         examined.Value,
                         GetExaminerRange(watched),
-                        predicate: predicate);
+                        predicate: predicate,
+                        ignoreWeather: false);
                 }
                 // RMC
                 else if (Comp<TransformComponent>(examiner).MapID != target.MapId &&
@@ -180,14 +182,16 @@ namespace Content.Shared.Examine
                         vehicleWatched,
                         examined.Value,
                         GetExaminerRange(vehicleWatched),
-                        predicate: predicate);
+                        predicate: predicate,
+                        ignoreWeather: false);
                 }
 
                 return InRangeUnOccluded(
                     examiner,
                     examined.Value,
                     GetExaminerRange(examiner),
-                    predicate: predicate);
+                    predicate: predicate,
+                    ignoreWeather: false);
             }
             else
             {
@@ -200,14 +204,16 @@ namespace Content.Shared.Examine
                         vehicleWatched,
                         target,
                         GetExaminerRange(vehicleWatched),
-                        predicate: predicate);
+                        predicate: predicate,
+                        ignoreWeather: false);
                 }
 
                 return InRangeUnOccluded(
                     examiner,
                     target,
                     GetExaminerRange(examiner),
-                    predicate: predicate);
+                    predicate: predicate,
+                    ignoreWeather: false);
             }
         }
 
@@ -216,8 +222,6 @@ namespace Content.Shared.Examine
         /// </summary>
         public float GetExaminerRange(EntityUid examiner, MobStateComponent? mobState = null)
         {
-            var range = ExamineRange;
-
             if (Resolve(examiner, ref mobState, logMissing: false))
             {
                 if (MobStateSystem.IsDead(examiner, mobState))
@@ -227,30 +231,10 @@ namespace Content.Shared.Examine
                     return CritExamineRange;
 
                 if (TryComp<BlurryVisionComponent>(examiner, out var blurry))
-                    range = Math.Clamp(ExamineRange - blurry.Magnitude * ExamineBlurrinessMult, 2, ExamineRange);
+                    return Math.Clamp(ExamineRange - blurry.Magnitude * ExamineBlurrinessMult, 2, ExamineRange);
             }
-
-            // RMC14: Bad weather clamps exposed examine range, scaling with the current eye zoom.
-            return GetWeatherExaminerRange(examiner, range);
+            return ExamineRange;
         }
-
-        // RMC14 start - weather examine range.
-        private float GetWeatherExaminerRange(EntityUid examiner, float baseRange)
-        {
-            if (!TryComp(examiner, out TransformComponent? xform) ||
-                !_rmcWeather.TryGetCurrentExamineRange(xform.MapID, out var weatherRange) ||
-                !_rmcWeather.IsWeatherExposed(examiner))
-            {
-                return baseRange;
-            }
-
-            var zoomScale = 1f;
-            if (TryComp<EyeComponent>(examiner, out var eye))
-                zoomScale = Math.Max(eye.Zoom.X, eye.Zoom.Y);
-
-            return Math.Min(baseRange, Math.Clamp(weatherRange * zoomScale, 0, baseRange));
-        }
-        // RMC14 end
 
         /// <summary>
         /// True if occluders are drawn for this entity, otherwise false.
@@ -260,18 +244,18 @@ namespace Content.Shared.Examine
             return TryComp<EyeComponent>(uid, out var eye) && eye.DrawFov;
         }
 
-        public bool InRangeUnOccluded(MapCoordinates origin, MapCoordinates other, float range, Ignored? predicate)
+        public bool InRangeUnOccluded(MapCoordinates origin, MapCoordinates other, float range, Ignored? predicate, bool ignoreWeather = true) // RMC14 added ignoreWeather
         {
             // No, rider. This is better.
             // ReSharper disable once ConvertToLocalFunction
             var wrapped = (EntityUid uid, Ignored? wrapped)
                 => wrapped != null && wrapped(uid);
 
-            return InRangeUnOccluded(origin, other, range, predicate, wrapped);
+            return InRangeUnOccluded(origin, other, range, predicate, wrapped, ignoreWeather);
         }
 
         public bool InRangeUnOccluded<TState>(MapCoordinates origin, MapCoordinates other, float range,
-            TState state, Func<EntityUid, TState, bool> predicate)
+            TState state, Func<EntityUid, TState, bool> predicate, bool ignoreWeather = true) // RMC14 added ignoreWeather
         {
             if (other.MapId != origin.MapId ||
                 other.MapId == MapId.Nullspace) return false;
@@ -295,7 +279,7 @@ namespace Content.Shared.Examine
             var rayResults = _occluderRaycastResults;
             _occluder.IntersectRay(rayResults, origin.MapId, ray, length);
 
-            if (rayResults.Count == 0) return true;
+            //if (rayResults.Count == 0) return true; // RMC14 removed for weather check below
 
             foreach (var result in rayResults)
             {
@@ -317,10 +301,15 @@ namespace Content.Shared.Examine
                 return false;
             }
 
+            // RMC14 start
+            if (!ignoreWeather)
+                return !_rmcWeather.IsWeatherOccluded(origin, other);
+            // RMC14 end
+
             return true;
         }
 
-        public bool InRangeUnOccluded(EntityUid origin, EntityUid other, float range = ExamineRange, Ignored? predicate = null)
+        public bool InRangeUnOccluded(EntityUid origin, EntityUid other, float range = ExamineRange, Ignored? predicate = null, bool ignoreWeather = true) // RMC14 added ignoreWeather
         {
             var ev = new InRangeOverrideEvent(origin, other);
             RaiseLocalEvent(origin, ref ev);
@@ -333,22 +322,22 @@ namespace Content.Shared.Examine
             var originPos = _transform.GetMapCoordinates(origin);
             var otherPos = _transform.GetMapCoordinates(other);
 
-            return InRangeUnOccluded(originPos, otherPos, range, predicate);
+            return InRangeUnOccluded(originPos, otherPos, range, predicate, ignoreWeather);
         }
 
-        public bool InRangeUnOccluded(EntityUid origin, EntityCoordinates other, float range = ExamineRange, Ignored? predicate = null)
+        public bool InRangeUnOccluded(EntityUid origin, EntityCoordinates other, float range = ExamineRange, Ignored? predicate = null, bool ignoreWeather = true) // RMC14 added ignoreWeather)
         {
             var originPos = _transform.GetMapCoordinates(origin);
             var otherPos = _transform.ToMapCoordinates(other);
 
-            return InRangeUnOccluded(originPos, otherPos, range, predicate);
+            return InRangeUnOccluded(originPos, otherPos, range, predicate, ignoreWeather);
         }
 
-        public bool InRangeUnOccluded(EntityUid origin, MapCoordinates other, float range = ExamineRange, Ignored? predicate = null)
+        public bool InRangeUnOccluded(EntityUid origin, MapCoordinates other, float range = ExamineRange, Ignored? predicate = null, bool ignoreWeather = true) // RMC14 added ignoreWeather)
         {
             var originPos = _transform.GetMapCoordinates(origin);
 
-            return InRangeUnOccluded(originPos, other, range, predicate);
+            return InRangeUnOccluded(originPos, other, range, predicate, ignoreWeather);
         }
 
         public FormattedMessage GetExamineText(EntityUid entity, EntityUid? examiner)
