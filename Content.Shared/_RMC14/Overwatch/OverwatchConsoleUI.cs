@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._RMC14.AntiAir;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared.Mobs;
@@ -38,11 +39,13 @@ public enum OverwatchConsoleUI
 public sealed class OverwatchConsoleBuiState(
     List<OverwatchSquad> squads,
     Dictionary<NetEntity, List<OverwatchMarine>> marines,
-    Dictionary<NetEntity, List<OverwatchTripodCamera>> cameras) : BoundUserInterfaceState
+    Dictionary<NetEntity, List<OverwatchTripodCamera>> cameras,
+    RMCShipAntiAirStatus antiAir = default) : BoundUserInterfaceState
 {
     public readonly List<OverwatchSquad> Squads = squads;
     public readonly Dictionary<NetEntity, List<OverwatchMarine>> Marines = marines;
     public readonly Dictionary<NetEntity, List<OverwatchTripodCamera>> Cameras = cameras;
+    public readonly RMCShipAntiAirStatus AntiAir = antiAir;
 }
 
 [Serializable, NetSerializable]
