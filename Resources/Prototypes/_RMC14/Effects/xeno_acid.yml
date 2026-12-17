@@ -163,6 +163,8 @@
   - type: XenoDespoilerAcidSpray
   - type: TimedDespawn
     lifetime: 2
+  - type: SprayExtinguishTileFire
+    extinguishAmount: 13
 
 - type: entity
   parent: RMCEffectDespoilerAcidSpray
