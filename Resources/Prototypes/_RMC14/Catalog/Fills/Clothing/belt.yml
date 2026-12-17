@@ -715,6 +715,7 @@
       amount: 2
     - id: CMWeaponPistolM1911
 
+
 - type: entity
   parent: RMCBeltSmartGunOperatorPistol
   id: RMCBeltSmartGunOperatorPistolSurvivorFilled
@@ -747,6 +748,17 @@
     - id: CMMagazineSMGM63
       amount: 2
     - id: RMCWeaponSMGM63FilledSurvivor
+
+- type: entity
+  parent: RMCBeltHolsterSMGPouch
+  id: RMCHolsterSMGPouchFilledExtendedAlt
+  suffix: Filled, Extended Mag, Alt
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineSMGM63Ext
+      amount: 1
+    - id: RMCWeaponSMGM63ExtendedFilled
 
 - type: entity
   parent: RMCMatebaBeltLuxurious
@@ -995,6 +1007,17 @@
 
 - type: entity
   parent: RMCBeltHolsterPistol
+  id: RMCBeltPistolSunRidersFilled
+  suffix: Filled, Sun Riders, Survivor
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazinePistolM1911
+      amount: 3
+    - id: RMCWeaponPistolM48A4NoAttachments
+
+- type: entity
+  parent: RMCBeltHolsterPistol
   id: RMCKT42BeltFilled
   suffix: Filled, KT42
   components:
@@ -1036,6 +1059,17 @@
     - id: RMCSpeedLoaderM44
       amount: 6
     - id: RMCWeaponRevolverM44
+
+- type: entity
+  parent: RMCBeltHolsterRevolver
+  id: RMCM2112BeltFilled
+  suffix: Filled, Model 2112
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCSpeedLoaderM44
+      amount: 6
+    - id: RMCWeaponRevolverModel2112
 
 - type: entity
   parent: RMCBeltHolsterPistol
@@ -1130,6 +1164,28 @@
     contents:
     - id: RMCMagazineRifleKP71
       amount: 5
+
+- type: entity
+  parent: RMCBeltHolsterM13
+  id: RMCBeltHolsterM13FilledSurvivor
+  suffix: Filled, Survivor, Sun Riders
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazinePistolM13
+      amount: 2
+    - id: RMCWeaponPistolM13
+
+- type: entity
+  parent: CMBeltMarine
+  id: RMCM4SPRBeltFilledSunRidersSurvivor
+  suffix: Filled, Sun Riders, Survivor
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM4SPR
+      amount: 2
+    - id: CMMagazineRifleM4SPRExt
 
 - type: entity
   parent: CMBeltMarine

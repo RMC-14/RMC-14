@@ -661,6 +661,18 @@
       Urban: _RMC14/Objects/Clothing/Back/Satchels/Marines/medic/snow-urban.rsi
 
 - type: entity
+  parent: CMSatchelMarineMedic
+  id: CMSatchelMarineMedicFilledSurvivor
+  suffix: Filled, Survivor
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCRadioHandheldColony
+    - id: CMFireExtinguisherPortable
+    - id: CMDefibrillator
+    - id: CMHealthAnalyzer
+
+- type: entity
   parent: CMSatchelMarine
   id: CMSatchelMarineTech
   name: Marine technician chestrig
@@ -944,6 +956,15 @@
       map: [ "openLayer" ]
     - state: closed
       map: [ "closedLayer" ]
+
+- type: entity
+  parent: RMCBackpackRTOBroken
+  id: RMCBackpackRTOFilledSurvivor
+  suffix: Survivor, Sun Riders
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCRadioHandheldColony
 
 - type: entity
   parent: CMSatchel
