@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/fc6beab41c447b91d2524b02fadeebfae13f26c1/icons/obj/structures/machinery/defenses/sentry.dmi, modified by Vermidia for omni",
+  "copyright": "Taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/fc6beab41c447b91d2524b02fadeebfae13f26c1/icons/obj/structures/machinery/defenses/sentry.dmi, modified by Vermidia for omni. spp sentry states taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/3bca209034693038740c87dfdd41458444932e60/icons/obj/structures/machinery/defenses/upp_defenses.dmi",
   "size": {
     "x": 32,
     "y": 32
@@ -12,6 +12,12 @@
     },
     {
       "name": "defense_base_off"
+    },
+    {
+      "name": "spp_defense_base"
+    },
+    {
+      "name": "spp_defense_base_off"
     },
     {
       "name": "normal_uac_sentry",
@@ -152,6 +158,42 @@
       "name": "omni_uad_sentry_handheld"
     },
     {
+      "name": "light_spp_sentry",
+      "directions": 4
+    },
+    {
+      "name": "light_spp_sentry_on",
+      "directions": 4
+    },
+    {
+      "name": "light_spp_sentry_noammo",
+      "directions": 4
+    },
+    {
+      "name": "light_spp_sentry_destroyed"
+    },
+    {
+      "name": "light_spp_sentry_handheld"
+    },
+    {
+      "name": "normal_spp_sentry",
+      "directions": 4
+    },
+    {
+      "name": "normal_spp_sentry_on",
+      "directions": 4
+    },
+    {
+      "name": "normal_spp_sentry_noammo",
+      "directions": 4
+    },
+    {
+      "name": "normal_spp_sentry_destroyed"
+    },
+    {
+      "name": "normal_spp_sentry_handheld"
+    },
+    {
       "name": "normal_uac_flamer",
       "directions": 4
     },
@@ -168,6 +210,24 @@
     },
     {
       "name": "normal_uac_flamer_handheld"
+    },
+    {
+      "name": "normal_spp_flamer",
+      "directions": 4
+    },
+    {
+      "name": "normal_spp_flamer_on",
+      "directions": 4
+    },
+    {
+      "name": "normal_spp_flamer_noammo",
+      "directions": 4
+    },
+    {
+      "name": "normal_spp_flamer_destroyed"
+    },
+    {
+      "name": "normal_spp_flamer_handheld"
     },
     {
       "name": "mini_uac_flamer",
