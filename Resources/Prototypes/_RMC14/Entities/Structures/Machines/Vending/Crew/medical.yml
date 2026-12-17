@@ -39,6 +39,23 @@
       entries:
       - id: CMHandsLatex
       - id: CMHeadsetMedical
+    - name: Books
+      jobs:
+      - CMNurse
+      - CMDoctor
+      - RMCFieldDoctor
+      - CMResearcher
+      - CMCMO
+      entries:
+      - id: RMCGuidebookMedical
+        amount: 5
+        recommended: true
+      #- id: RMCGuidebookSurgery TODO: RMC14 surgery guidebook section pending newmed
+      #  amount: 5
+      #  recommended: true
+      - id: RMCGuidebookChemistry
+        amount: 5
+        recommended: true
     - name: Eyewear
       choices: { CMEyewear: 1 }
       entries:
@@ -104,7 +121,7 @@
       - id: RMCCoatSnow
       - id: RMCMaskBalaclava
       - id: RMCMaskTornScarfBlack
-        name: Snow Scarf 
+        name: Snow Scarf
     - name: Headwear
       choices: { CMHeadwear: 1 }
       jobs:

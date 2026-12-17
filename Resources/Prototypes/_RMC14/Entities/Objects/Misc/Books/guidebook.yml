@@ -124,8 +124,7 @@
     guides:
     - RMCGuideRoleMaintenanceTechnician
 
-# TODO RMC14 OB Cannon, Powerloader Operations
-
+# Medical guidebooks
 - type: entity
   parent: RMCGuidebookBase
   id: RMCGuidebookSurgery
@@ -210,6 +209,9 @@
     guides:
     - RMCGuideCorporateLiaison
 
+# RMC14 Engineering
+
+# TODO RMC14 Powerloader Operations, various engineering books.
 - type: entity
   parent: RMCGuidebookBase
   id: RMCGuidebookOB
