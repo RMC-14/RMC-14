@@ -325,7 +325,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         var bounds = new Box2(
             position - new Vector2(radius, radius),
             position + new Vector2(radius, radius));
-        _lookup.GetEntitiesIntersecting(mapId, bounds, _weatherBlockers, LookupFlags.Static | LookupFlags.Approximate);
+        _lookup.GetEntitiesIntersecting(mapId, bounds, _weatherBlockers, LookupFlags.Static);
 
         foreach (var blocker in _weatherBlockers)
         {

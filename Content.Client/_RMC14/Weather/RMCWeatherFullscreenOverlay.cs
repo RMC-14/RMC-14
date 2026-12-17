@@ -71,7 +71,9 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        return args.Viewport.Eye != null;
+        return args.Viewport.Eye != null
+            && _rmcWeather.GetWeatherStrength(args.MapUid) > 0f
+            && _rmcWeather.GetMapWeatherOverlayData(args.MapUid) != null;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
