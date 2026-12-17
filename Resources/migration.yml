@@ -1714,3 +1714,6 @@ RMCGunRackType71Filled: RMCGunRackKP71Filled
 RMCGunRackType71EmptyPVE: RMCGunRackKP71EmptyPVE
 RMCGunRackType71FilledPVE: RMCGunRackKP71FilledPVE
 RMCBoxBulletsRifleType71HalfEmpty: RMCBoxBulletsRifleKP71HalfEmpty
+
+# 2026-12-11
+FoodSunflower: RMCFoodSunflower

@@ -1,9 +1,259 @@
 
 - type: entity
-  name: plump-helmet
-  parent: FoodProduceBase
-  id: FoodMushroomPlump
-  description: "Plumus Hellmus: Oh, SHUT UP about the BLOODY mushrooms already! MOVE IT, marines!"
+  abstract: true
+  parent: FoodInjectableBase
+  id: RMCFoodProduceBase
+  components:
+  - type: SolutionContainerManager
+  - type: Sprite
+    state: produce
+  - type: Produce
+  - type: PotencyVisuals
+  - type: Appearance
+  - type: Extractable
+    grindableSolutionName: food
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodApple
+  name: apple
+  description: It's a little piece of Eden.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - apple
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 14
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+        - ReagentId: Vitamin
+          Quantity: 4
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/apple.rsi
+  - type: Produce
+    seedId: rmcapple
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceApple
+        Quantity: 10
+  - type: Tag
+    tags:
+    - Fruit
+  - type: FoodSequenceElement
+    entries:
+      Burger: Apple
+      Taco: Apple
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodBanana
+  name: banana
+  description: Rich in potassium.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - banana
+  - type: Food
+    trash:
+    - TrashBananaPeel
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 6
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: Vitamin
+          Quantity: 2
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/banana.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmcbanana
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceBanana
+        Quantity: 10
+  - type: Tag
+    tags:
+    - Fruit
+    - Banana
+  - type: FoodSequenceElement
+    entries:
+      Burger: Banana
+      Taco: Banana
+
+- type: entity
+  parent: BaseItem
+  id: RMCTrashBananaPeel
+  name: banana peel
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/banana.rsi
+    state: peel
+  - type: Slippery
+  - type: StepTrigger
+    intersectRatio: 0.2
+  - type: CollisionWake
+    enabled: false
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      slips:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.2,-0.2,0.2,0.2"
+        hard: false
+        layer:
+        - SlipLayer
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.2,-0.2,0.2,0.2"
+        density: 30
+        mask:
+        - ItemMask
+  - type: Tag
+    tags:
+    - Recyclable
+    - Trash
+    - BananaPeel
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 4
+        reagents:
+        - ReagentId: PulpedBananaPeel
+          Quantity: 4
+  - type: Extractable
+    grindableSolutionName: food
+  - type: SpaceGarbage
+  - type: Food
+    requiresSpecialDigestion: true
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodBerries
+  name: berries
+  description: A handful of various types of berries.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - berry
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 11
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+        - ReagentId: Vitamin
+          Quantity: 4
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/berry.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmcberry
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceBerry
+        Quantity: 10
+  - type: Tag
+    tags:
+    - Fruit
+  - type: FoodSequenceElement
+    entries:
+      Taco: Berries
+      Burger: BerriesBurger
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodCabbage
+  name: cabbage
+  description: Ewwwwwwwwww. Cabbage.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - cabbage
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 14
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+        - ReagentId: Vitamin
+          Quantity: 4
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/cabbage.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmccabbage
+  - type: Tag
+    tags:
+    - Vegetable
+  - type: FoodSequenceElement
+    entries:
+      Burger: CabbageBurger
+      Taco: Cabbage
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodCarrot
+  name: carrot
+  description: It's good for the eyes!
+  components:
+  - type: FlavorProfile
+    flavors:
+    - carrot
+  - type: Tag
+    tags:
+    - Carrot
+    - Vegetable
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 12
+        reagents:
+        - ReagentId: JuiceCarrot
+          Quantity: 5
+        - ReagentId: Vitamin
+          Quantity: 4
+        - ReagentId: CMImidazoline
+          Quantity: 3
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/carrot.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmccarrot
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceCarrot
+        Quantity: 10
+      - ReagentId: Oculine
+        Quantity: 2
+  - type: FoodSequenceElement
+    entries:
+      Burger: CarrotBurger
+      Taco: Carrot
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodChanterelle
+  name: chanterelle cluster
+  description: "Cantharellus Cibarius: These jolly yellow little shrooms sure look tasty!"
   components:
   - type: SolutionContainerManager
     solutions:
@@ -12,94 +262,222 @@
         - ReagentId: Nutriment
           Quantity: 5
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/plump.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/chanterelle.rsi
   - type: Item
     heldPrefix: produce
   - type: Produce
-    seedId: plump
+    seedId: rmcchanterelle
   - type: Tag
     tags:
     - Vegetable
+    - Mushroom
 
 - type: entity
-  name: peanut
-  parent: FoodProduceBase
-  id: FoodPeanut
-  description: "Nuts!"
+  parent: RMCFoodProduceBase
+  id: RMCFoodCherry
+  name: cherry
+  description: Juicy red cherry with a pit inside.
   components:
+  - type: FlavorProfile
+    flavors:
+    - cherry
   - type: SolutionContainerManager
     solutions:
       food:
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 2
-        - ReagentId: RMCPeanutButter
-          Quantity: 2
-  - type: Extractable
-    juiceSolution:
-      reagents:
-      - ReagentId: RMCPeanutButter
-        Quantity: 5
-  - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/peanut.rsi
-  - type: Item
-    heldPrefix: produce
-  - type: Produce
-    seedId: peanut
-  - type: Tag
-    tags:
-    - Vegetable
-
-- type: entity
-  name: white beet
-  parent: FoodProduceBase
-  id: FoodWhiteBeet
-  description: "You can't beat white-beet."
-  components:
-  - type: SolutionContainerManager
-    solutions:
-      food:
+        maxVol: 8
         reagents:
         - ReagentId: Nutriment
           Quantity: 3
-        - ReagentId: RMCSugar
-          Quantity: 2
+        - ReagentId: Vitamin
+          Quantity: 3
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
-  - type: Item
-    heldPrefix: produce
+    sprite: _RMC14/Objects/Kitchen/Plants/cherry.rsi
   - type: Produce
-    seedId: whitebeet
+    seedId: rmccherry
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceCherry
+        Quantity: 5
   - type: Tag
     tags:
-    - Vegetable
+    - Fruit
+  - type: FoodSequenceElement
+    entries:
+      Taco: Cherry
+      Burger: Cherry
 
 - type: entity
-  name: sunflower
-  parent: ProduceBase
-  id: FoodSunflower
-  description: "It's beautiful! A certain person might beat you to death if you trample these."
+  parent: RMCFoodProduceBase
+  id: RMCFoodChiliPepper
+  name: chili pepper
+  description: Spicy, best not touch your eyes.
   components:
+  - type: FlavorProfile
+    flavors:
+    - spicy
   - type: SolutionContainerManager
     solutions:
       food:
+        maxVol: 18
         reagents:
         - ReagentId: Nutriment
-          Quantity: 2
+          Quantity: 4
+        - ReagentId: CapsaicinOil
+          Quantity: 10
+        - ReagentId: Vitamin
+          Quantity: 4
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/chili.rsi
   - type: Item
     heldPrefix: produce
   - type: Produce
-    seedId: sunflower
+    seedId: rmcchili
   - type: Tag
     tags:
     - Vegetable
+    - Chili
+  - type: FoodSequenceElement
+    entries:
+      Taco: ChiliPepper
+      Burger: ChiliPepper
+      Skewer: ChiliPepperSkewer
 
 - type: entity
-  name: bundle of grass
+  parent: RMCFoodProduceBase
+  id: RMCFoodChiliIcePepper
+  name: chilly pepper
+  description: Icy hot.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - spicy
+    - cold
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 18
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+        - ReagentId: FrostOil
+          Quantity: 10
+        - ReagentId: Vitamin
+          Quantity: 4
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/chiliice.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmcchiliice
+  - type: FoodSequenceElement
+    entries:
+      Taco: ChillyPepper
+      Burger: ChillyPepper
+      Skewer: ChillyPepperSkewer
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodCocoaPod
+  name: cocoa pod
+  description: You can never have too much chocolate!
+  components:
+  - type: FlavorProfile
+    flavors:
+    - chocolate
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 14
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: Vitamin
+          Quantity: 1
+        - ReagentId: CocoaPowder
+          Quantity: 1
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/cocoapod.rsi
+  - type: Produce
+    seedId: rmccocoa
+  - type: SpawnItemsOnUse
+    items:
+    - id: FoodCocoaBeans
+    sound:
+      path: /Audio/Effects/packetrip.ogg
+  - type: Tag
+    tags:
+    - Fruit
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodCorn
+  name: ear of corn
+  description: Needs some butter! And some cooking...
+  components:
+  - type: FlavorProfile
+    flavors:
+    - corn
+  - type: Food
+    trash:
+    - FoodCornTrash
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Cornmeal
+          Quantity: 15
+        - ReagentId: Nutriment
+          Quantity: 5
+  - type: Tag
+    tags:
+    - Corn
+    - Vegetable
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/corn.rsi
+  - type: Produce
+    seedId: rmccorn
+  - type: Extractable
+    grindableSolutionName: food
+    juiceSolution:
+      reagents:
+      - ReagentId: Cornoil
+        Quantity: 3
+      - ReagentId: Enzyme
+        Quantity: 2
+  - type: FoodSequenceElement
+    entries:
+      Burger: Corn
+      Taco: Corn
+      Skewer: CornSkewer
+
+- type: entity
+  parent: BaseItem
+  id: RMCFoodCornTrash
+  name: corn cob
+  description: Not a dang kernel left.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/corn.rsi
+    state: corncob
+  - type: Item
+    size: Tiny
+  - type: Tag
+    tags:
+    - Trash
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Cornmeal
+          Quantity: 10
+
+- type: entity
   parent: ProduceBase
-  id: FoodGrass
+  id: RMCFoodGrass
+  name: bundle of grass
   description: "Go ahead, touch some grass."
   components:
   - type: Sprite
@@ -107,21 +485,88 @@
   - type: Item
     heldPrefix: produce
   - type: Produce
-    seedId: grass
+    seedId: rmcgrass
   - type: Tag
     tags:
     - Vegetable
 
 - type: entity
-  name: mango
-  parent: FoodProduceBase
+  parent: RMCFoodProduceBase
+  id: RMCFoodLemon
+  name: lemon
+  description: When life gives you lemons, be grateful they aren't limes.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - sour
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 9
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+        - ReagentId: Vitamin
+          Quantity: 4
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/lemon.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmclemon
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceLemon
+        Quantity: 10
+  - type: Tag
+    tags:
+    - Lemon
+    - Fruit
+  - type: FoodSequenceElement
+    entries:
+      Burger: Lemon
+      Taco: Lemon
+
+- type: entity
+  parent: RMCFoodLemon
+  id: RMCFoodLime
+  name: lime
+  description: Cures Space Scurvy, allows you to act like a Space Pirate.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - sour
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/lime.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmclime
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceLime
+        Quantity: 10
+  - type: Tag
+    tags:
+    - Lime
+    - Fruit
+  - type: FoodSequenceElement
+    entries:
+      Burger: Lime
+      Taco: Lime
+
+- type: entity
+  parent: RMCFoodProduceBase
   id: RMCFoodMango
+  name: mango
   description: "MANGO MANGO MANGO"
   components:
   - type: FlavorProfile
     flavors:
-      - sweet
-      - fruity
+    - sweet
+    - fruity
   - type: SolutionContainerManager
     solutions:
       food:
@@ -149,3 +594,471 @@
     entries:
       Taco: RMCMango
       Burger: RMCMangoBurger
+
+- type: entity
+  parent: RMCFoodLemon
+  id: RMCFoodOrange
+  name: orange
+  description: Healthy, very orange.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - orange
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/orange.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmcorange
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceOrange
+        Quantity: 10
+  - type: Tag
+    tags:
+    - Fruit
+  - type: FoodSequenceElement
+    entries:
+      Burger: Orange
+      Taco: Orange
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodPeanut
+  name: peanut
+  description: "Nuts!"
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: RMCPeanutButter
+          Quantity: 2
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: RMCPeanutButter
+        Quantity: 5
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/peanut.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmcpeanut
+  - type: Tag
+    tags:
+    - Vegetable
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodMushroomPlump
+  name: plump-helmet
+  description: "Plumus Hellmus: Oh, SHUT UP about the BLOODY mushrooms already! MOVE IT, marines!"
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/plump.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmcplump
+  - type: Tag
+    tags:
+    - Vegetable
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodPoppy
+  name: poppy
+  description: A flower with extracts often used in the production of medicine.
+  components:
+  - type: Clothing
+    slots:
+    - HEAD
+    quickEquip: false
+  - type: FlavorProfile
+    flavors:
+    - medicine
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 22
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+        - ReagentId: CMBicaridine
+          Quantity: 20
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/poppy.rsi
+  - type: Produce
+    seedId: rmcpoppy
+  - type: Extractable
+    grindableSolutionName: food
+  - type: Tag
+    tags:
+    - Flower
+  - type: FoodSequenceElement
+    entries:
+      Taco: Poppy
+      Burger: Poppy
+  - type: HelmetAccessory
+    rsi:
+      sprite: Objects/Specific/Hydroponics/poppy.rsi
+      state: equipped-HELMET
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodPotato
+  name: potato
+  description: The space Irish starved to death after their potato crops died. Sadly they were unable to fish for space carp due to it being the queen's space. Bringing this up to any space IRA member will drive them insane with anger.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - potatoes
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 14
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+        - ReagentId: Vitamin
+          Quantity: 4
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/potato.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmcpotato
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuicePotato
+        Quantity: 10
+  - type: Tag
+    tags:
+    - Potato
+    - Vegetable
+  - type: FoodSequenceElement
+    entries:
+      Burger: Potato
+      Taco: Potato
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodPumpkin
+  name: pumpkin
+  description: A large, orange... berry. Seriously.
+  components:
+  - type: Item
+    size: Small
+    heldPrefix: produce
+  - type: FlavorProfile
+    flavors:
+    - pumpkin
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 25
+        reagents:
+        - ReagentId: PumpkinFlesh
+          Quantity: 20
+        - ReagentId: Vitamin
+          Quantity: 5
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/pumpkin.rsi
+  - type: Produce
+    seedId: rmcpumpkin
+  - type: Damageable
+    damageContainer: Biological
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 16
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: desecration
+      - !type:SpillBehavior
+        solution: food
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Butcherable
+    butcheringType: Knife
+    spawned:
+    - id: CarvedPumpkin
+    - id: RMCPumpkinSeeds
+  - type: Tag
+    tags:
+    - Fruit
+    - Vegetable
+
+- type: entity
+  id: RMCRiceBushel
+  parent: RMCFoodProduceBase
+  name: rice bushel
+  description: Can be ground into rice, perfect for pudding or sake.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/rice.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Rice
+          Quantity: 10
+  - type: Produce
+    seedId: rmcrice
+
+- type: entity
+  parent: RMCFoodProduceBase
+  id: RMCFoodSoybeans
+  name: soybeans
+  description: For those who can't stand seeing good old meat.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/soybean.rsi
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 4
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 4
+  - type: Produce
+    seedId: rmcsoybean
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: MilkSoy
+        Quantity: 5
+  - type: Tag
+    tags:
+    - Vegetable
+  - type: FoodSequenceElement
+    entries:
+      Taco: Soybeans
+      Burger: SoybeansBurger
+
+- type: entity
+  description: Sickly sweet.
+  id: RMCFoodSugarcane
+  name: sugarcane
+  parent: RMCFoodProduceBase
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/sugarcane.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Sugar
+          Quantity: 10
+  - type: Produce
+    seedId: rmcsugarcane
+
+- type: entity
+  parent: ProduceBase
+  id: RMCFoodSunflower
+  name: sunflower
+  description: "It's beautiful! A certain person might beat you to death if you trample these."
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 2
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmcsunflower
+  - type: Tag
+    tags:
+    - Vegetable
+
+- type: entity
+  parent: [RMCFoodProduceBase, ItemHeftyBase]
+  id: RMCFoodTomato
+  name: tomato
+  description: I say to-mah-to, you say tom-mae-to.
+  components:
+  - type: FlavorProfile
+    flavors:
+    - tomato
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 14
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 7
+        - ReagentId: Vitamin
+          Quantity: 3
+        - ReagentId: Water
+          Quantity: 4
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/tomato.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmctomato
+  - type: Extractable
+    grindableSolutionName: food
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceTomato
+        Quantity: 10
+  - type: Damageable
+    damageContainer: Biological
+  - type: DamageOnHighSpeedImpact
+    minimumSpeed: 0.1
+    damage:
+      types:
+        Blunt: 1
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: desecration
+      - !type:SpillBehavior
+        solution: food
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Tag
+    tags:
+    - Fruit
+    - Vegetable
+  - type: FoodSequenceElement
+    entries:
+      Skewer: TomatoSkewer
+      Burger: Tomato
+      Taco: Tomato
+
+- type: entity
+  parent: [RMCFoodProduceBase, ItemHeftyBase]
+  id: RMCFoodWatermelon
+  name: watermelon
+  description: Round green object that you can slice and eat.
+  components:
+  - type: Item
+    size: Small
+    heldPrefix: produce
+  - type: FlavorProfile
+    flavors:
+    - watermelon
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 25
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+        - ReagentId: Vitamin
+          Quantity: 5
+        - ReagentId: Water
+          Quantity: 10
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/watermelon.rsi
+  - type: Produce
+    seedId: rmcwatermelon
+  - type: Extractable
+    juiceSolution:
+      reagents:
+      - ReagentId: JuiceWatermelon
+        Quantity: 20
+  - type: Damageable
+    damageContainer: Biological
+  - type: DamageOnHighSpeedImpact
+    minimumSpeed: 0.1
+    damage:
+      types:
+        Blunt: 1
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: desecration
+      - !type:SpillBehavior
+        solution: food
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: SliceableFood
+    count: 5
+    slice: FoodWatermelonSlice
+  - type: Butcherable
+    butcheringType: Knife
+    spawned:
+    - id: ClothingHeadHatWatermelon
+  - type: Tag
+    tags:
+    - Fruit
+
+- type: entity
+  id: RMCWheatBushel
+  parent: RMCFoodProduceBase
+  name: wheat bushel
+  description: Sigh... wheat... a-grain?
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/wheat.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Flour
+          Quantity: 10
+  - type: Produce
+    seedId: rmcwheat
+  - type: Tag
+    tags:
+    - Wheat
+
+- type: entity
+  name: white beet
+  parent: RMCFoodProduceBase
+  id: RMCFoodWhiteBeet
+  description: "You can't beat white-beet."
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 3
+        - ReagentId: RMCSugar
+          Quantity: 2
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
+  - type: Item
+    heldPrefix: produce
+  - type: Produce
+    seedId: rmcwhitebeet
+  - type: Tag
+    tags:
+    - Vegetable

@@ -240,34 +240,6 @@
 
 - type: entity
   parent: FoodMealBase
-  id: RMCFoodBurgerPlain
-  name: plain burger
-  description: A boring, dry burger.
-  components:
-  - type: FlavorProfile
-    flavors:
-    - bun
-    - meaty
-  - type: Sprite
-    sprite: _RMC14/Objects/Consumable/Food/dishes.rsi
-    state: hamburger
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 25
-        reagents:
-        - ReagentId: Nutriment
-          Quantity: 2
-        - ReagentId: Protein
-          Quantity: 6
-        - ReagentId: Vitamin
-          Quantity: 3
-  - type: Tag
-    tags:
-    - Meat
-
-- type: entity
-  parent: FoodMealBase
   id: RMCFoodStewedSoyMeat
   name: stewed soy meat
   description: Even non-vegetarians will LOVE this!
