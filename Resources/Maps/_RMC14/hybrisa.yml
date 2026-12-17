@@ -19086,7 +19086,7 @@ entities:
           wobbleStrength: 0
           tintStartDistance: 3.0
           tintMaxDistance: 9.0
-          maxTintFactor: 0.9 # no full-obscuration as it's very light rain
+          maxTintFactor: 0.95 # no full-obscuration as it's very light rain
           tintColor: "#3D456B" # bluish gray
           noiseLayer1:
             strength: 0.3
