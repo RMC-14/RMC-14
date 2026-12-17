@@ -13622,10 +13622,26 @@ entities:
         lightningChance: 0.04
         fireSmotheringStrength: 1
         weatherType: RMCHybrisaRainLight
-        screenOverlay: Low
         duration: 900
         name: Hybrisa Light Rain
         displayName: rmc-weather-name-light-rain
+        displayData:
+          obscurationStartDistance: 2.0
+          obscurationMaxDistance: 7.0
+          blurStrength: 1.0
+          wobbleStrength: 0.5
+          tintStartDistance: 3.0
+          tintMaxDistance: 8.0
+          maxTintFactor: 1.0
+          tintColor: "#3D456B" # bluish gray
+          noiseLayer1:
+            strength: 0.3
+            scale: 16.0
+            velocity: -0.6,-0.8
+          noiseLayer2:
+            strength: 0.2
+            scale: 7.0
+            velocity: -0.2,-1.3
       - lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
         lightningEffects:
@@ -13634,10 +13650,26 @@ entities:
         lightningChance: 0.02
         fireSmotheringStrength: 0
         weatherType: RMCHybrisaRainVeryLight
-        screenOverlay: Low
         duration: 900
         name: Hybrisa Very Light Rain
         displayName: rmc-weather-name-very-light-rain
+        displayData:
+          obscurationStartDistance: 3.0
+          obscurationMaxDistance: 8.0
+          blurStrength: 0.5
+          wobbleStrength: 0
+          tintStartDistance: 3.0
+          tintMaxDistance: 9.0
+          maxTintFactor: 0.9 # no full-obscuration as it's very light rain
+          tintColor: "#3D456B" # bluish gray
+          noiseLayer1:
+            strength: 0.3
+            scale: 16.0
+            velocity: -0.6,-0.8
+          noiseLayer2:
+            strength: 0.2
+            scale: 7.0
+            velocity: -0.2,-1.0
     - type: GravityShake
       shakeTimes: 10
     - type: AreaGrid

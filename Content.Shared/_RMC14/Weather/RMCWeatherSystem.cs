@@ -86,7 +86,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         EnsureComp<RMCAmbientLightEffectsComponent>(ent);
 
         ent.Comp.State = RMCWeatherCycleState.Idle;
-        ent.Comp.CurrentScreenOverlay = RMCWeatherScreenOverlay.None;
         ent.Comp.CurrentEventIndex = null;
         ent.Comp.ForcedEvent = null;
         ent.Comp.AdminForcedEvent = false;
@@ -202,7 +201,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
 
     private string GetWeatherEventCompletionHint(RMCWeatherEvent weatherEvent)
     {
-        return $"{GetEventDisplayName(weatherEvent)} - {weatherEvent.ScreenOverlay}, {FormatWeatherDuration(weatherEvent.Duration)}";
+        return $"{GetEventDisplayName(weatherEvent)} - View tiles: {weatherEvent.DisplayData.TintMaxDistance:F1} - Duration: {FormatWeatherDuration(weatherEvent.Duration)}";
     }
 
     private static string FormatWeatherDuration(TimeSpan duration)
@@ -241,59 +240,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         }
 
         return true;
-    }
-
-    public bool TryGetCurrentScreenOverlay(MapId mapId, out RMCWeatherScreenOverlay overlay)
-    {
-        overlay = RMCWeatherScreenOverlay.None;
-
-        // More than one cycle can exist on a map; the strongest active overlay owns the screen restriction.
-        var weatherQuery = EntityQueryEnumerator<RMCWeatherCycleComponent>();
-        while (weatherQuery.MoveNext(out var uid, out var cycle))
-        {
-            if (Transform(uid).MapID != mapId ||
-                cycle.State != RMCWeatherCycleState.Running ||
-                cycle.CurrentScreenOverlay == RMCWeatherScreenOverlay.None ||
-                (byte) cycle.CurrentScreenOverlay <= (byte) overlay)
-            {
-                continue;
-            }
-
-            overlay = cycle.CurrentScreenOverlay;
-        }
-
-        return overlay != RMCWeatherScreenOverlay.None;
-    }
-
-    public bool TryGetCurrentExamineRange(MapId mapId, out float range)
-    {
-        range = float.MaxValue;
-        var found = false;
-
-        // Examine range uses the clear vertical radius so server checks match what the player can see through.
-        var weatherQuery = EntityQueryEnumerator<RMCWeatherCycleComponent>();
-        while (weatherQuery.MoveNext(out var uid, out var cycle))
-        {
-            if (Transform(uid).MapID != mapId ||
-                cycle.State != RMCWeatherCycleState.Running ||
-                cycle.CurrentScreenOverlay == RMCWeatherScreenOverlay.None)
-            {
-                continue;
-            }
-
-            range = Math.Min(range, RMCWeatherScreenOverlayData.GetClearRange(cycle.CurrentScreenOverlay));
-            found = true;
-        }
-
-        return found;
-    }
-
-    public bool IsWeatherExposed(EntityUid uid)
-    {
-        if (!TryComp(uid, out TransformComponent? xform))
-            return false;
-
-        return IsWeatherExposed(uid, xform.MapID);
     }
 
     public void HandleWeatherEffects(Entity<RMCWeatherCycleComponent> ent, RMCWeatherEvent weatherEvent)
@@ -633,7 +579,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         if (!TryGetCurrentEvent(ent.Comp, out var weatherEvent))
         {
             ent.Comp.State = RMCWeatherCycleState.Idle;
-            ent.Comp.CurrentScreenOverlay = RMCWeatherScreenOverlay.None;
             ent.Comp.CheckCooldown = GetCheckDelay(ent.Comp);
             Dirty(ent);
             return;
@@ -648,7 +593,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         {
             Log.Error($"Unable to find RMC weather prototype {weatherEvent.WeatherType} for {ToPrettyString(ent)}.");
             ent.Comp.State = RMCWeatherCycleState.Idle;
-            ent.Comp.CurrentScreenOverlay = RMCWeatherScreenOverlay.None;
             ent.Comp.CheckCooldown = GetCheckDelay(ent.Comp);
             Dirty(ent);
             return;
@@ -659,7 +603,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
             ? _timing.CurTime + weatherEvent.Duration
             : (TimeSpan?) null;
         ent.Comp.State = RMCWeatherCycleState.Running;
-        ent.Comp.CurrentScreenOverlay = weatherEvent.ScreenOverlay;
         ent.Comp.EventRemaining = weatherEvent.Duration;
         ent.Comp.LightningCooldown = TimeSpan.Zero;
         ent.Comp.EffectCooldown = WeatherEffectInterval;
@@ -692,7 +635,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
 
         _weather.SetWeather(mapId, null, null);
         ent.Comp.State = RMCWeatherCycleState.Cooldown;
-        ent.Comp.CurrentScreenOverlay = RMCWeatherScreenOverlay.None;
         ent.Comp.CurrentEventIndex = null;
         ent.Comp.ForcedEvent = null;
         ent.Comp.AdminForcedEvent = false;

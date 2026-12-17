@@ -171,7 +171,6 @@ entities:
     - type: RMCWeatherCycle
       weatherEvents:
       - weatherType: RMCSolarisSand
-        screenOverlay: Medium
         name: Sandstorm
         lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
@@ -189,9 +188,9 @@ entities:
           blurStrength: 0.0
           wobbleStrength: 0.0
           tintStartDistance: 3.0
-          tintMaxDistance: 8.0
+          tintMaxDistance: 7.0
           maxTintFactor: 1.0
-          tintColor: "#634A00" # dark yellowish brown
+          tintColor: "#564100" # yellowish brown
           noiseLayer1:
             strength: 0.35
             scale: 16.0
@@ -202,7 +201,6 @@ entities:
             velocity: 3.7,-0.2
             rotatesWithCamera: false
       - weatherType: RMCStrataStormLight
-        screenOverlay: Medium
         name: Rainstorm
         lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
@@ -216,8 +214,8 @@ entities:
         displayData:
           obscurationStartDistance: 1.0
           obscurationMaxDistance: 5.0
-          blurStrength: 0.0
-          wobbleStrength: 0.0
+          blurStrength: 2.0
+          wobbleStrength: 1.0
           tintStartDistance: 2.0
           tintMaxDistance: 6.0
           maxTintFactor: 1.0

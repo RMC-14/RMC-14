@@ -56,12 +56,6 @@ public sealed partial class RMCWeatherCycleComponent : Component
     public RMCWeatherCycleState State = RMCWeatherCycleState.Idle;
 
     /// <summary>
-    ///     Active fullscreen obstruction level; client overlay and examine range both read this value.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public RMCWeatherScreenOverlay CurrentScreenOverlay = RMCWeatherScreenOverlay.None;
-
-    /// <summary>
     ///     Index into WeatherEvents for normal randomly selected events.
     /// </summary>
     [DataField]
@@ -194,12 +188,6 @@ public sealed partial class RMCWeatherEvent
     [DataField]
     public SoundSpecifier? WarningSound;
 
-    /// <summary>
-    ///     CM fullscreen obstruction severity for local overlay, examine range, and click-through checks.
-    /// </summary>
-    [DataField]
-    public RMCWeatherScreenOverlay ScreenOverlay = RMCWeatherScreenOverlay.None;
-
     [DataField]
     public RMCWeatherOverylayData DisplayData = new();
 }
@@ -316,41 +304,6 @@ public enum RMCWeatherWarningMode : byte
     Default,
     SirenOnly,
     None,
-}
-
-[Serializable, NetSerializable]
-public enum RMCWeatherScreenOverlay : byte
-{
-    None,
-    Low,
-    Medium,
-    High,
-}
-
-/// <summary>
-///     Converts weather severity into the shared clear/full radii used by drawing and examine checks.
-/// </summary>
-public static class RMCWeatherScreenOverlayData
-{
-    public const float FullscreenTiles = 15f;
-
-    public static RMCWeatherScreenOverlayRadii GetRadii(RMCWeatherScreenOverlay overlay)
-    {
-        return overlay switch
-        {
-            // CMSS13 uses 15x15 fullscreen states and stretches them to the client view.
-            // RMC keeps the same idea, with a slightly stronger vertical frame for widescreen clients.
-            RMCWeatherScreenOverlay.Low => new(13f, 11f, 13.4f, 11.6f),
-            RMCWeatherScreenOverlay.Medium => new(11f, 9f, 11.5f, 9.6f),
-            RMCWeatherScreenOverlay.High => new(9f, 7.5f, 9.5f, 8.1f),
-            _ => new(FullscreenTiles, FullscreenTiles, FullscreenTiles, FullscreenTiles),
-        };
-    }
-
-    public static float GetClearRange(RMCWeatherScreenOverlay overlay)
-    {
-        return GetRadii(overlay).ClearY;
-    }
 }
 
 public readonly record struct RMCWeatherScreenOverlayRadii(float ClearX, float ClearY, float FullX, float FullY);

@@ -111,10 +111,26 @@ entities:
         lightningChance: 0.02
         fireSmotheringStrength: 4
         weatherType: RMCStrataStormLight
-        screenOverlay: Medium
         duration: 1000
         name: Heavy Rain
         displayName: rmc-weather-name-heavy-rain
+        displayData:
+          obscurationStartDistance: 1.0
+          obscurationMaxDistance: 5.0
+          blurStrength: 2.0
+          wobbleStrength: 1.0
+          tintStartDistance: 2.0
+          tintMaxDistance: 6.0
+          maxTintFactor: 1.0
+          tintColor: "#21294F" # dark bluish gray
+          noiseLayer1:
+            strength: 0.3
+            scale: 16.0
+            velocity: -0.6,-0.8
+          noiseLayer2:
+            strength: 0.2
+            scale: 7.0
+            velocity: -0.3,-1.6
   - uid: 2
     components:
     - type: MetaData
