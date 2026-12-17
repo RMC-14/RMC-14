@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCCLFHeavyGunnerPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-clf
   name: rmc-job-name-clf-pve-heavy-gunner
   description: rmc-ghost-role-information-clf-pve-description
   playTimeTracker: CMJobCLFHeavyGunnerPVE

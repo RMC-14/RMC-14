@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: CMPMCOperatorPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-pmc
   name: rmc-job-name-pmc-standard
   description: rmc-job-description-pmc-pve-standard
   playTimeTracker: CMJobPMCOperativePVE

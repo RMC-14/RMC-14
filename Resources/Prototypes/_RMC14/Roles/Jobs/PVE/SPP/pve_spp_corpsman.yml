@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCSPPCorpsmanPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-spp
   name: rmc-job-name-spp-corpsman
   description: rmc-job-description-spp-corpsman-pve
   playTimeTracker: RMCJobSPPCorpsmanPVE
