@@ -50,7 +50,7 @@
       - id: RMCGuidebookMedical
         amount: 5
         recommended: true
-      #- id: RMCGuidebookSurgery TODO: RMC14 surgery guidebook section pending newmed
+      #- id: RMCGuidebookSurgery TODO RMC14 surgery guidebook section pending newmed
       #  amount: 5
       #  recommended: true
       - id: RMCGuidebookChemistry

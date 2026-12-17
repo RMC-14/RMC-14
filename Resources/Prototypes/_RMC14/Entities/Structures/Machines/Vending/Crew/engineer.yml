@@ -17,6 +17,16 @@
       takeAll: CMMaintenanceSet
       entries:
       - id: CMVendorBundleCrewMaintenanceEssentials
+    - name: Manuals
+      jobs:
+      - CMMaintTech
+      entries:
+      - id: RMCGuidebookEngineering
+        amount: 3
+        recommended: true
+      - id: RMCGuidebookOB
+        amount: 3
+        recommended: true
     - name: Standard Equipment
       takeAll: CMStandard
       entries:

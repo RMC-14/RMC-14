@@ -60,31 +60,7 @@
     sprite: _RMC14/Objects/Misc/Books/Other/book.rsi
   - type: GuideHelp
     guides:
-    - RMCGuideCommandRoles
-
-- type: entity
-  parent: RMCGuidebookBase
-  id: RMCGuidebookEngineering
-  name: "Tools, Radiowaves And Electrical Grids"
-  description: A book containing basic, yet important information regarding engineering procedures. Written by the United Nations Space Navy.
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Misc/Books/Other/engineering_0.rsi
-  - type: GuideHelp
-    guides:
-    - RMCGuideRoleMaintenanceTechnician
-
-- type: entity
-  parent: RMCGuidebookBase
-  id: RMCGuidebookConstruction
-  name: "Construction Destruction"
-  description: A detailed guide containing a series of diagrams and tables regarding the required resources and proper procedures to building, from barricades to floor tiles. Written by the United Nations Space Navy.
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Misc/Books/Other/engineering_0.rsi
-  - type: GuideHelp
-    guides:
-    - RMCGuideRoleCombatTechnician
+    - RMCGuideCommandRole
 
 - type: entity
   parent: RMCGuidebookBase
@@ -212,6 +188,34 @@
 # RMC14 Engineering
 
 # TODO RMC14 Powerloader Operations, various engineering books.
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookEngineering
+  name: "Tools, Radiowaves And Electrical Grids"
+  description: A book containing basic, yet important information regarding engineering procedures. Written by the United Nations Space Navy.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/engineering_0.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideCommunicationsTowers
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookConstruction
+  name: "Construction Destruction"
+  description: A detailed guide containing a series of diagrams and tables regarding the required resources and proper procedures to building, from barricades to floor tiles. Written by the United Nations Space Navy.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/engineering_0.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideCommunicationsTowers
+
 - type: entity
   parent: RMCGuidebookBase
   id: RMCGuidebookOB
