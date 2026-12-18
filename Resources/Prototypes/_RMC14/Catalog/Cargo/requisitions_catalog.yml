@@ -307,14 +307,14 @@
         crate: RMCCrateResearchPhoron
       - cost: 2000
         crate: RMCCrateResearchPlastic
-    - name: Restricted Equipment
+    - name: Limited Equipment
       entries:
       - cost: 2000
-        crate: RMCCrateRestrictedEquipmentArmorM4
+        crate: RMCCrateLimitedEquipmentArmorM4
       - cost: 2000
-        crate: RMCCrateRestrictedEquipmentArmorB12
+        crate: RMCCrateLimitedEquipmentArmorB12
       - cost: 2000
-        crate: RMCCrateRestrictedEquipmentIntelSupportKit
+        crate: RMCCrateLimitedEquipmentIntelSupportKit
     - name: Supplies
       entries:
       - cost: 2000
