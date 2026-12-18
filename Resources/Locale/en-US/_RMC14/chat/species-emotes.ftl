@@ -58,3 +58,7 @@ rmc-emote-name-slime-wobble = Wobble
 rmc-emote-slime-bubble = bubbles.
 rmc-emote-slime-pop = pops!
 rmc-emote-slime-wobble = wobbles.
+
+rmc-emote-name-rabbit-thump = Thump Feet
+
+rmc-emote-rabbit-thump = thumps {POSS-ADJ($entity)} feet.

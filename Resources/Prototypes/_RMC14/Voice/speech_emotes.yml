@@ -427,3 +427,25 @@
   - cheeps
   - cheeping
   - cheeped
+
+# Rabbit - Maybe Rodentia? TBD.
+- type: emote
+  id: RMCRabbitThump
+  name: rmc-emote-name-rabbit-thump
+  category: Vocal
+  available: false
+  icon: Interface/Emotes/tailslap.png #todo maybe new icon
+  whitelist:
+    components:
+    - Vocal
+  blacklist:
+    components:
+    - BorgChassis
+  chatMessages: ["rmc-emote-rabbit-thump"]
+  chatTriggers:
+  - thumps
+  - thumps feet
+  - thumps their feet
+  - thumps her feet
+  - thumps his feet
+  - thumps its feet
