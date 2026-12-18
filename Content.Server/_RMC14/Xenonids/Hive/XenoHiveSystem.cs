@@ -307,6 +307,8 @@ public sealed partial class XenoHiveSystem : SharedXenoHiveSystem
 
                 _metaData.SetEntityName(ent, replace.Name);
 
+                _metaData.SetEntityDescription(ent, replace.Description);
+
                 if (replace.TryComp(out DamageableComponent? damageable, _compFactory))
                     AddComp(ent, _serialization.CreateCopy(damageable, notNullableOverride: true), true);
 
