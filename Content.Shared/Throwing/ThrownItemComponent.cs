@@ -50,5 +50,9 @@ namespace Content.Shared.Throwing
         /// </summary>
         [DataField]
         public Vector2? OriginalScale = null;
+
+        // RMC14
+        [DataField, AutoNetworkedField]
+        public EntityUid? PredictedBy = null;
     }
 }
