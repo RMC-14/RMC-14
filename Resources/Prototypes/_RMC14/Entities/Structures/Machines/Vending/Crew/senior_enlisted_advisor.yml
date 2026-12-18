@@ -94,6 +94,7 @@
         amount: 10
         recommended: true
       - id: RMCGuidebookSOP
+        name: Standard Operating Procedure
         amount: 10
         recommended: true
       - id: RMCGuidebookMedical
@@ -108,6 +109,10 @@
       - id: RMCGuidebookConstruction
         amount: 10
       - id: RMCGuidebookOB
+        amount: 10
+      - id: RMCGuidebookNuke
+        amount: 10
+      - id: RMCGuidebookRequsitions
         amount: 10
     - name: Patches
       takeAll: RMCPatch

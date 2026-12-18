@@ -185,6 +185,18 @@
     guides:
     - RMCGuideCorporateLiaison
 
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookRequsitions
+  name: "Logistics Wins Wars"
+  description: A book containing important information and instructions regarding the operation the Automatic Storage and Retrival System as well as the basics of the marine logistics chain.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/requsitions.rsi
+  - type: GuideHelp
+    guides:
+    - RMCRequisitions
+
 # RMC14 Engineering
 
 # TODO RMC14 Powerloader Operations, various engineering books.
