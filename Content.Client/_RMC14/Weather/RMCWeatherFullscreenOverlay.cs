@@ -24,7 +24,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
 
     private static readonly ProtoId<ShaderPrototype> WeatherShader = "RMCWeatherPersonalOverlay";
 
-    private static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(0.5);
+    private static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(0.1);
 
     private readonly SharedMapSystem _map;
     private readonly RMCWeatherSystem _rmcWeather;
