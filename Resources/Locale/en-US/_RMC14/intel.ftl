@@ -11,7 +11,7 @@ rmc-intel-folders = Folders
 rmc-intel-manuals = Manuals
 rmc-intel-data = Data
 rmc-intel-retrieve = Retrieve
-rmc-intel-misc = Miscellaneous
+rmc-intel-misc = Other
 rmc-intel-personal = Personal Clues
 
 rmc-intel-data-disk-uploaded = {$baseName} (uploaded)
@@ -94,6 +94,10 @@ rmc-ui-intel-recover-corpses = [color=#5B88B0]Recover corpses:[/color]
 rmc-ui-intel-colony-comms = [color=#5B88B0]Colony communications:[/color]
 rmc-ui-intel-colony-power = [color=#5B88B0]Colony power:[/color]
 rmc-ui-intel-clues = [bold]Clues[/bold]
+rmc-ui-intel-search-placeholder = Search clues...
+rmc-ui-intel-hide-areas = Hide Areas
+rmc-ui-intel-show-areas = Show Areas
+rmc-ui-intel-clue-area-preposition = in
 rmc-ui-intel-points-value = { $value }
 rmc-ui-intel-tier-value = { $value }
 rmc-ui-intel-total-credits = Total earned credits: { $value }
@@ -125,8 +129,8 @@ rmc-intel-tech-unlock-tier-2-name = Unlock Tier 2
 rmc-intel-tech-unlock-tier-3-name = Unlock Tier 3
 rmc-intel-tech-unlock-tier-4-name = Unlock Tier 4
 rmc-intel-tech-unlock-tier-description = Transitions the tree to another tier.
-rmc-intel-tech-requisition-arc-name = Humvee ARC
-rmc-intel-tech-requisition-arc-description = Unlocks the ARC-configured humvee for vehicle supply.
+rmc-intel-tech-requisition-arc-name = M540-B Armored Recon Carrier
+rmc-intel-tech-requisition-arc-description = Purchase an M540-B Armored Recon Carrier, specialized in assisting groundside command. Able to be driven by CIC personal.
 rmc-intel-tech-requisition-budget-name = Requisition Budget Increase
 rmc-intel-tech-requisition-budget-description = Distributes resources to requisitions for spending.
 rmc-intel-tech-dropship-budget-name = Dropship Budget Increase
@@ -147,7 +151,8 @@ rmc-intel-tech-nuclear-device-description = Purchase a nuclear device. Only purc
 ## Tech Tree Announcements
 rmc-intel-tech-announcement-special-assets-author = ALMAYER SPECIAL ASSETS AUTHORIZED
 rmc-intel-tech-announcement-defcon-author = ALMAYER DEFCON LEVEL INCREASED
-rmc-intel-tech-announcement-arc = ARC deployment has been authorised for this operation.
+rmc-intel-tech-announcement-arc-author = M540-B ARC ACQUIRED
+rmc-intel-tech-announcement-arc = An M540-B Armored Recon Carrier has been authorized and will be delivered in the vehicle bay.
 rmc-intel-tech-announcement-requisition-budget = Additional supply budget has been authorised for this operation.
 rmc-intel-tech-announcement-dropship-budget = Additional dropship part fabricator points have been authorised for this operation.
 rmc-intel-tech-announcement-tier-2 = THREAT ASSESSMENT LEVEL INCREASED TO LEVEL 2. LEVEL 2 assets have been authorised to handle the situation.
@@ -158,4 +163,12 @@ rmc-intel-tech-announcement-tier-3 = THREAT ASSESSMENT LEVEL INCREASED TO LEVEL 
 rmc-intel-tech-announcement-wake-troops = Additional troops are being taken out of cryo.
 rmc-intel-tech-announcement-wake-specialist = An additional specialist is being taken out of cryo.
 rmc-intel-tech-announcement-tier-4 = THREAT ASSESSMENT LEVEL INCREASED TO LEVEL 4. LEVEL 4 assets have been authorised to handle the situation.
-rmc-intel-tech-announcement-nuclear-device = The deployment of Nuclear Ordnance has been authorized and will be delivered to the Requisitions Department via ASRS.
+rmc-intel-tech-announcement-nuclear-device-author = NUCLEAR ARSENAL ACQUIRED
+rmc-intel-tech-announcement-nuclear-device = The deployment of a Large Atomic Fission Demolition Device have been authorized and will be delivered to the Requisitions Department, via ASRS.
+
+# RMC Intel Detector
+rmc-intel-detector-not-on = Turn the data detector on first.
+rmc-intel-detector-has-intel = The data detector has detected intelligence on your person.
+rmc-intel-detector-no-intel = The data detector does not react.
+rmc-intel-detector-cooldown = The data detector needs to cool down before another self-scan can be performed.
+rmc-intel-detector-self-check-examine = Use the data detector on yourself to perform a self-scan for intelligence.

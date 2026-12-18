@@ -18,6 +18,7 @@ using Content.Shared.Popups;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
@@ -27,20 +28,53 @@ using static Content.Shared.Physics.CollisionGroup;
 
 namespace Content.Shared._RMC14.Xenonids.Fortify;
 
-public sealed class XenoFortifySystem : EntitySystem
+public sealed partial class XenoFortifySystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly CMArmorSystem _armor = default!;
-    [Dependency] private readonly SharedRMCExplosionSystem _explode = default!;
-    [Dependency] private readonly FixtureSystem _fixtures = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _speed = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private CMArmorSystem _armor = default!;
+    [Dependency] private SharedRMCExplosionSystem _explode = default!;
+    [Dependency] private FixtureSystem _fixtures = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private MovementSpeedModifierSystem _speed = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+
+    public bool IsFortified(EntityUid xeno)
+    {
+        return TryComp<XenoFortifyComponent>(xeno, out var fortify) && fortify.Fortified;
+    }
+
+    public bool TryBreakFortify(EntityUid xeno)
+    {
+        if (!TryComp<XenoFortifyComponent>(xeno, out var fortify) || !fortify.Fortified)
+            return false;
+
+        Unfortify((xeno, fortify));
+        return true;
+    }
+
+    public bool TryRelocateFortified(Entity<XenoFortifyComponent?> xeno, EntityCoordinates target)
+    {
+        if (!Resolve(xeno, ref xeno.Comp, false) || !xeno.Comp.Fortified)
+            return false;
+
+        var xform = Transform(xeno);
+
+        if (!xeno.Comp.CanMoveFortified && xform.Anchored)
+        {
+            _transform.Unanchor(xeno.Owner, xform);
+            _transform.SetCoordinates(xeno.Owner, xform, target);
+            _transform.AnchorEntity((xeno.Owner, xform));
+            return true;
+        }
+
+        _transform.SetCoordinates(xeno.Owner, xform, target);
+        return true;
+    }
 
     public override void Initialize()
     {
@@ -99,6 +133,7 @@ public sealed class XenoFortifySystem : EntitySystem
 
         args.XenoArmor += xeno.Comp.Armor;
         args.FrontalArmor += xeno.Comp.FrontalArmor;
+        args.ExplosionArmor += xeno.Comp.ExplosionArmor;
     }
 
     private void OnXenoFortifyBeforeStatusAdded(Entity<XenoFortifyComponent> xeno, ref BeforeStatusEffectAddedEvent args)
@@ -116,7 +151,7 @@ public sealed class XenoFortifySystem : EntitySystem
             if (armor <= 0)
                 return;
 
-            var resist = (float)Math.Pow(1.1, armor / 5.0);
+            var resist = (float)Math.Pow(1.1, armor / 10.0);
             args.DamageCoefficient /= resist;
         }
     }

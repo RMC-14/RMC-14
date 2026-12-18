@@ -4,10 +4,10 @@ using Robust.Shared.Console;
 
 namespace Content.Server.Administration.Commands
 {
-    [AdminCommand(AdminFlags.Ban)]
-    public sealed class PardonCommand : LocalizedCommands
+    [AdminCommand(AdminFlags.Unban)] // RMC Ban -> Unban
+    public sealed partial class PardonCommand : LocalizedCommands
     {
-        [Dependency] private readonly IServerDbManager _dbManager = default!;
+        [Dependency] private IServerDbManager _dbManager = default!;
 
         public override string Command => "pardon";
 

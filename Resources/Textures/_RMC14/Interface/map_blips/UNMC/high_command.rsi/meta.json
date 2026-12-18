@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "https://github.com/cmss13-devs/cmss13/blob/59fc61c54e33934e2fe178128b829e026b3df9bf/icons/ui_icons/map_blips.dmi",
+  "size": {
+    "x": 7,
+    "y": 7
+  },
+  "states": [
+    {
+      "name": "general1"
+    },
+    {
+      "name": "general2"
+    },
+    {
+      "name": "general3"
+    },
+    {
+      "name": "general4"
+    },
+    {
+      "name": "general5"
+    },
+    {
+      "name": "general6"
+    }
+  ]
+}

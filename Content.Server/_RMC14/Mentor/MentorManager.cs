@@ -1,12 +1,15 @@
 ﻿using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Database;
+using Content.Server.Discord;
 using Content.Server.Players.RateLimiting;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Mentor;
 using Content.Shared.Administration;
+using Content.Shared.Database;
 using Content.Shared.Players.RateLimiting;
 using Content.Shared.Roles;
 using Robust.Server.Player;
@@ -19,18 +22,20 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._RMC14.Mentor;
 
-public sealed class MentorManager : IPostInjectInit
+public sealed partial class MentorManager : IPostInjectInit
 {
-    [Dependency] private readonly IAdminManager _admin = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly IServerDbManager _db = default!;
-    [Dependency] private readonly ILogManager _log = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly PlayerRateLimitManager _rateLimit = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly UserDbDataManager _userDb = default!;
-    [Dependency] private readonly IEntityManager _entMan = default!;
+    [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private DiscordWebhook _discord = default!;
+    [Dependency] private ILogManager _log = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private PlayerRateLimitManager _rateLimit = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private UserDbDataManager _userDb = default!;
+    [Dependency] private IEntityManager _entMan = default!;
 
     private const string RateLimitKey = "MentorHelp";
     private static readonly ProtoId<JobPrototype> MentorJob = "CMSeniorEnlistedAdvisor";
@@ -40,6 +45,8 @@ public sealed class MentorManager : IPostInjectInit
     private readonly Dictionary<NetUserId, (TimeSpan Timestamp, bool Typing)> _typingUpdateTimestamps = new();
     private readonly Dictionary<NetUserId, List<NetUserId>> _destinationClaims = new();
     private readonly Dictionary<NetUserId, HashSet<NetUserId>> _mentorClaims = new();
+    private bool _rateLimitRegistered;
+    private WebhookIdentifier? _webhookId;
 
     private async Task LoadData(ICommonSession player, CancellationToken cancel)
     {
@@ -129,6 +136,10 @@ public sealed class MentorManager : IPostInjectInit
     private void OnMentorHelpClientMessage(MentorHelpClientMsg message)
     {
         if (!_player.TryGetSessionById(message.MsgChannel.UserId, out var author))
+            return;
+
+        // CountAction throws if the key was never registered (see PostInject).
+        if (_rateLimitRegistered && _rateLimit.CountAction(author, RateLimitKey) != RateLimitStatus.Allowed)
             return;
 
         SendMentorMessage(author.UserId, author.Name, author, author.Name, message.Message, message.MsgChannel);
@@ -415,11 +426,22 @@ public sealed class MentorManager : IPostInjectInit
         );
         var messages = new List<MentorMessage> { mentorMsg };
         var receive = new MentorMessagesReceivedMsg { Messages = messages };
+
+        if (author != null)
+        {
+            _adminLog.Add(LogType.RMCMentorHelp,
+                LogImpact.Low,
+                $"Mentor help {(isMentor ? "reply" : "message")} from {author:Player} in {destinationName} ({destination}) ticket: {message}");
+
+            _ = SendWebhook(authorName ?? author.Name, destinationName, message);
+        }
+
         foreach (var recipient in recipients)
         {
             try
             {
-                _net.ServerSendMessage(receive, recipient);
+                if (recipient.IsConnected)
+                    _net.ServerSendMessage(receive, recipient);
             }
             catch (Exception e)
             {
@@ -429,6 +451,26 @@ public sealed class MentorManager : IPostInjectInit
 
         if (author != null)
             SendTypingUpdate(author.Channel, destination, false);
+    }
+
+    private async Task SendWebhook(string author, string destination, string message)
+    {
+        if (_webhookId is not { } webhookId)
+            return;
+
+        try
+        {
+            var content = $"MHELP ({destination}): **{author}:** {message}";
+            if (content.Length > 2000)
+                content = content[..2000];
+
+            var payload = new WebhookPayload { Content = content };
+            await _discord.CreateMessage(webhookId, payload);
+        }
+        catch (Exception e)
+        {
+            _log.RootSawmill.Error($"Error sending mentor help webhook:\n{e}");
+        }
     }
 
     private void SendTypingUpdate(INetChannel author, Guid destination, bool typing)
@@ -526,8 +568,21 @@ public sealed class MentorManager : IPostInjectInit
                     _ => { }
                 )
             );
+            _rateLimitRegistered = true;
         }
 
         _player.PlayerStatusChanged += OnPlayerStatusChanged;
+
+        if (_config.IsCVarRegistered(RMCCVars.RMCMentorHelpWebhook.Name))
+        {
+            _config.OnValueChanged(RMCCVars.RMCMentorHelpWebhook,
+                value =>
+                {
+                    _webhookId = null;
+                    if (!string.IsNullOrWhiteSpace(value))
+                        _discord.GetWebhook(value, data => _webhookId = data.ToIdentifier());
+                },
+                true);
+        }
     }
 }

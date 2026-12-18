@@ -2,7 +2,6 @@
   parent: CMSurvivorSecurity
   id: CMSurvivorSolarisILRCPeacekeeper
   name: cm-job-name-survivor-un-peacekeeper
-  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorSolarisILRCPeacekeeper
   spawnMenuRoleName: ILRC Peacekeeper (Solaris Survivor)
@@ -19,7 +18,7 @@
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
     - type: EquipSurvivorPreset
-      preset: RMCGearSurvivorPresetILRCPeacekeeper
+      preset: RMCSurvivorPresetSecurity
   useLoadoutOfJob: CMSurvivorSecurity # for inheritance
 
 - type: startingGear

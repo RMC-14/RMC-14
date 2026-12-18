@@ -21,16 +21,16 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.Sentry.Laptop;
 
-public sealed class SentryLaptopSystem : SharedSentryLaptopSystem
+public sealed partial class SentryLaptopSystem : SharedSentryLaptopSystem
 {
-    [Dependency] private readonly AreaSystem _areaServer = default!;
-    [Dependency] private readonly SharedSentryTargetingSystem _sentryTargetingServer = default!;
-    [Dependency] private readonly UserInterfaceSystem _uiServer = default!;
-    [Dependency] private readonly SharedTransformSystem _transformServer = default!;
-    [Dependency] private readonly IGameTiming _timingServer = default!;
-    [Dependency] private readonly ViewSubscriberSystem _viewSubscriber = default!;
-    [Dependency] private readonly NpcFactionSystem _faction = default!;
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
+    [Dependency] private AreaSystem _areaServer = default!;
+    [Dependency] private SharedSentryTargetingSystem _sentryTargetingServer = default!;
+    [Dependency] private UserInterfaceSystem _uiServer = default!;
+    [Dependency] private SharedTransformSystem _transformServer = default!;
+    [Dependency] private IGameTiming _timingServer = default!;
+    [Dependency] private ViewSubscriberSystem _viewSubscriber = default!;
+    [Dependency] private NpcFactionSystem _faction = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
 
     private EntityQuery<ActorComponent> _actorQuery;
 
@@ -52,6 +52,7 @@ public sealed class SentryLaptopSystem : SharedSentryLaptopSystem
         SubscribeLocalEvent<SentryLaptopComponent, SentryLaptopGlobalResetTargetingBuiMsg>(OnGlobalResetTargetingMsg);
         SubscribeLocalEvent<SentryLaptopComponent, SentryLaptopGlobalTogglePowerBuiMsg>(OnGlobalTogglePowerMsg);
         SubscribeLocalEvent<SentryLaptopComponent, SentryLaptopCloseCameraBuiMsg>(OnCloseCameraMsg);
+        SubscribeLocalEvent<SentryLaptopComponent, BoundUIClosedEvent>(OnBoundUIClosed);
         SubscribeLocalEvent<SentryComponent, ComponentShutdown>(OnSentryShutdown);
 
         SubscribeLocalEvent<SentryLaptopWatcherComponent, ComponentShutdown>(OnWatcherShutdown);
@@ -232,6 +233,21 @@ public sealed class SentryLaptopSystem : SharedSentryLaptopSystem
         watcher.CurrentSentry = null;
         Dirty(user, watcher);
         RemCompDeferred<SentryLaptopWatcherComponent>(user);
+    }
+
+    private void OnBoundUIClosed(Entity<SentryLaptopComponent> laptop, ref BoundUIClosedEvent args)
+    {
+        if (args.UiKey is not SentryLaptopUiKey)
+            return;
+
+        var user = args.Actor;
+        if (!TryComp<SentryLaptopWatcherComponent>(user, out var watcher))
+            return;
+
+        if (watcher.Laptop != null && watcher.Laptop != laptop.Owner)
+            return;
+
+        ClearWatcher(user, watcher);
     }
 
     private void OnWatcherShutdown(Entity<SentryLaptopWatcherComponent> watcher, ref ComponentShutdown args)

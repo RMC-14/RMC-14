@@ -5,6 +5,12 @@
   tags: ["station", "markings"]
 
 # Blood
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalBloodDrip
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: drip
 
 - type: decal
   parent: RMCDecalBloodBase
@@ -55,6 +61,57 @@
     sprite: _RMC14/Decals/blood_floor.rsi
     state: mfloor7
 
+# Synth Blood Versions
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalSyntheticBloodFloor1
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: synthfloor1
+
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalSyntheticBloodFloor2
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: synthfloor2
+
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalSyntheticBloodFloor3
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: synthfloor3
+
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalSyntheticBloodFloor4
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: synthfloor4
+
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalSyntheticBloodFloor5
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: synthfloor5
+
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalSyntheticBloodFloor6
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: synthfloor6
+
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalSyntheticBloodFloor7
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: synthfloor7
+
+# Trails
 - type: decal
   parent: RMCDecalBloodBase
   id: RMCDecalBloodTrail1
@@ -245,3 +302,32 @@
   sprite:
     sprite: _RMC14/Decals/blood_floor.rsi
     state: xfloor7
+
+# Vomit
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalVomitFloor1
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: vomit_1
+
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalVomitFloor2
+  sprite:
+      sprite: _RMC14/Decals/blood_floor.rsi
+      state: vomit_2
+
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalVomitFloor3
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: vomit_3
+
+- type: decal
+  parent: RMCDecalBloodBase
+  id: RMCDecalVomitFloor4
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: vomit_4

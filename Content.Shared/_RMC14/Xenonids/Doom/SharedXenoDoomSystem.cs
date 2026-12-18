@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.BlurredVision;
+using Content.Shared._RMC14.Body;
 using Content.Shared._RMC14.CameraShake;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
@@ -16,23 +17,24 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Doom;
-public abstract class SharedXenoDoomSystem : EntitySystem
+public abstract partial class SharedXenoDoomSystem : EntitySystem
 {
-    [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcAction = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] protected readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] protected readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
-    [Dependency] private readonly RMCDazedSystem _daze = default!;
-    [Dependency] private readonly RMCSlowSystem _slow = default!;
-    [Dependency] private readonly StatusEffectsSystem _status = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
-    [Dependency] private readonly RMCCameraShakeSystem _cameraShake = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private SharedPointLightSystem _pointLight = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcAction = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] protected EntityLookupSystem _entityLookup = default!;
+    [Dependency] protected SharedTransformSystem _transform = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private RMCDazedSystem _daze = default!;
+    [Dependency] private RMCSlowSystem _slow = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private RMCCameraShakeSystem _cameraShake = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private SharedRMCBloodstreamSystem _rmcblood = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _mobs = new();
     public override void Initialize()
@@ -135,7 +137,7 @@ public abstract class SharedXenoDoomSystem : EntitySystem
 
         foreach (var mob in _mobs)
         {
-            if (!_examine.InRangeUnOccluded(xeno, mob))
+            if (!_examine.InRangeUnOccluded(xeno, mob, xeno.Comp.Range))
                 continue;
 
             if (!_xeno.CanAbilityAttackTarget(xeno, mob))
@@ -145,14 +147,14 @@ public abstract class SharedXenoDoomSystem : EntitySystem
             _daze.TryDaze(mob, xeno.Comp.DazeTime);
             _slow.TrySuperSlowdown(mob, xeno.Comp.SlowTime, ignoreDurationModifier: true);
 
-            if (!_solution.TryGetSolution(mob.Owner, xeno.Comp.TargetSolution, out var solEnt, out var solu))
+            if (_rmcblood.TryGetChemicalSolution(mob.Owner, out var solEnt, out var solu))
             {
-                if (solu == null || solEnt == null)
-                    return;
+                if (solu == null)
+                    continue;
 
                 foreach (var chemical in solu.GetReagentPrototypes(_prototypeManager).Keys)
                 {
-                    _solution.RemoveReagent(solEnt.Value, chemical.ID, xeno.Comp.RemovalPerReagent);
+                    _solution.RemoveReagent(solEnt, chemical.ID, xeno.Comp.RemovalPerReagent);
                 }
             }
 

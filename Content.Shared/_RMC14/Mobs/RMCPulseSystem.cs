@@ -1,18 +1,18 @@
+using Content.Shared._RMC14.Random;
 using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
-using Robust.Shared.Random;
 using static Content.Shared._RMC14.Mobs.RMCPulseComponent;
 
 namespace Content.Shared._RMC14.Mobs;
 
-public sealed class RMCPulseSystem : EntitySystem
+public sealed partial class RMCPulseSystem : EntitySystem
 {
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private RMCPseudoRandomSystem _rmcPseudoRandom = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
 
     public override void Initialize()
     {
@@ -39,7 +39,7 @@ public sealed class RMCPulseSystem : EntitySystem
 
         UpdatePulseState((uid, pulse));
 
-        return GeneratePulseValue(pulse.State, byMachine);
+        return GeneratePulseValue(uid, pulse.State, byMachine);
     }
 
     /// <summary>
@@ -90,20 +90,21 @@ public sealed class RMCPulseSystem : EntitySystem
         return bloodPercent <= ThreadyBloodThreshold ? PulseState.Thready : PulseState.Normal;
     }
 
-    private int GeneratePulseValue(PulseState state, bool byMachine)
+    private int GeneratePulseValue(EntityUid uid, PulseState state, bool byMachine)
     {
+        var xoroshiro = _rmcPseudoRandom.GetXoroshiro64S(uid);
         var basePulse = state switch
         {
             PulseState.None => 0,
-            PulseState.Slow => _random.Next(40, 60),
-            PulseState.Normal => _random.Next(60, 90),
-            PulseState.Fast => _random.Next(90, 120),
-            PulseState.VeryFast => _random.Next(120, 160),
+            PulseState.Slow => _rmcPseudoRandom.Next(ref xoroshiro, 40, 60),
+            PulseState.Normal => _rmcPseudoRandom.Next(ref xoroshiro, 60, 90),
+            PulseState.Fast => _rmcPseudoRandom.Next(ref xoroshiro, 90, 120),
+            PulseState.VeryFast => _rmcPseudoRandom.Next(ref xoroshiro, 120, 160),
             PulseState.Thready => ThreadyPulseThreshold, // Always shows ">250"
-            _ => 0
+            _ => 0,
         };
 
-        var variation = byMachine ? 0 : _random.Next(-10, 11);
+        var variation = byMachine ? 0 : _rmcPseudoRandom.Next(ref xoroshiro, -10, 11);
         return state is PulseState.None or PulseState.Thready
             ? basePulse
             : Math.Max(0, basePulse + variation);

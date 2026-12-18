@@ -4,10 +4,10 @@ using Robust.Shared.Console;
 
 namespace Content.Server.Administration.Commands;
 
-[AdminCommand(AdminFlags.Ban)]
-public sealed class RoleUnbanCommand : LocalizedCommands
+[AdminCommand(AdminFlags.Unban)] // RMC14 Ban -> UnBan
+public sealed partial class RoleUnbanCommand : LocalizedCommands
 {
-    [Dependency] private readonly IBanManager _banManager = default!;
+    [Dependency] private IBanManager _banManager = default!;
 
     public override string Command => "roleunban";
 

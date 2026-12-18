@@ -2,11 +2,11 @@
   parent: CMSurvivorCorporate
   id: CMSurvivorFiorinaCorporateLiaison
   name: cm-job-name-survivor-fiorina-corporate-liaison
-  description: cm-job-description-survivor
   startingGear: RMCGearSurvivorFiorinaCorporateLiaison
   accessGroups:
   - ColonistCorporate
   spawnMenuRoleName: Corporate Liaison (Fiorina Survivor)
+  icon: "CMJobIconLiaison"
 
 - type: startingGear
   parent: RMCGearSurvivorCorporate
