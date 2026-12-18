@@ -1114,6 +1114,8 @@
       - id: RMCBeltConstruction
       - id: RMCBeltUtilityGeneral
     - name: Job Guides
+      jobs:
+      - CMChiefEngineer
       entries:
       - id: RMCGuidebookEngineering
         amount: 5
@@ -1253,6 +1255,8 @@
       - id: RMCQuartermasterJacket
       - id: RMCOuterClothingExternalWebbing
     - name: Job Guides
+      jobs:
+      - CMQuartermaster
       entries:
       - id: RMCGuidebookRequsitions
         amount: 10
@@ -1361,6 +1365,19 @@
       entries:
       - id: CMHandsLatex
       - id: CMHeadsetCMO
+    - name: Job Guides
+      jobs:
+      - CMCMO
+      entries:
+      - id: RMCGuidebookMedical
+        amount: 10
+        recommended: true
+      #- id: RMCGuidebookSurgery TODO RMC14 surgery guidebook section pending newmed
+      #  amount: 10
+      #  recommended: true
+      - id: RMCGuidebookChemistry
+        amount: 10
+        recommended: true
     - name: Eyewear
       jobs:
       - CMCMO

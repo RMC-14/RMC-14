@@ -158,10 +158,10 @@
         amount: 6
       - id: RMCPowerCell
         amount: 14
-    - type: GuideHelp
-      guides:
-      - RMCGuideRoleMaintenanceTechnician
-      - RMCGuideRoleCombatTechnician
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideRoleCombatTechnician
 
 
 # Components
@@ -201,10 +201,10 @@
       - id: CMStockPartCapacitor
         amount: 8
     #TODO Console screen, scanning module
-    - type: GuideHelp
-      guides:
-      - RMCGuideRoleMaintenanceTechnician
-      - RMCGuideRoleCombatTechnician
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideRoleCombatTechnician
 
 # Science
 - type: entity
