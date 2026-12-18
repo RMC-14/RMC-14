@@ -136,7 +136,6 @@
     - name: Job Guide
       entries:
       - id: RMCGuidebookIntel
-        amount: 3
         recommended: true
     - name: Gloves
       choices: { CMHands: 1 }
@@ -372,3 +371,6 @@
     - id: CMPamphletIntel
     - id: RMCIntelDetector
     - id: RMCPouchDocument
+  - type: GuideHelp
+    guides:
+    - RMCIntel
