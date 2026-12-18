@@ -1,0 +1,16 @@
+- type: entity
+  id: RMCSurvivorPresetKutjevoOutfit
+  name: random kutjevo outfit preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomStartingGear:
+      jumpsuit:
+      - RMCJumpsuitKutjevoJumper
+      - RMCJumpsuitKutjevoDrysuit
+      head:
+      - ArmorHelmetPMCKutjevo
+    randomOutfits:
+    - [ RMCGogglesKutjevo, RMCMaskKutjevoRespirator ]
+    - [ RMCMaskKutjevoRespirator ]
+    - [ RMCGogglesKutjevo ]

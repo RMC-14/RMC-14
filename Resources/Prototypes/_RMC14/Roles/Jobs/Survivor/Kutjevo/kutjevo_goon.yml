@@ -3,7 +3,6 @@
   id: RMCSurvivorKutjevoGoon
   name: rmc-job-name-pmc-corporate-goon
   startingGear: RMCGearSurvivorKutjevoGoon
-  hasIcon: true
   spawnMenuRoleName: We-Ya Goon (Kutjevo Survivor)
 
 - type: startingGear
@@ -12,9 +11,7 @@
   equipment:
     eyes: RMCGogglesKutjevo
     head: RMCArmorHelmetPMCKutjevoSecurity
-    mask: RMCMaskKutjevoRespirator
     jumpsuit: RMCJumpsuitVeteranPMCKutjevo
-    ears: RMCHeadsetDistressWeYa
 
 - type: entity
   parent: CMSpawnPointJobBase
