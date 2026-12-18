@@ -125,7 +125,7 @@ public sealed partial class InjectorComponent : Component
 
     // RMC14
     [DataField, AutoNetworkedField]
-    public bool CanRemoveBloodChemicals = false;
+    public float ChemicalRemovalRatio = 0.046f;
 
     [DataField, AutoNetworkedField]
     public bool CanDirectInjectIntoBlood = true;

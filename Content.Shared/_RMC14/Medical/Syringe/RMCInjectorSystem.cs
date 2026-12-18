@@ -29,23 +29,22 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Medical.Syringe;
 
-public sealed class RMCInjectorSystem : EntitySystem
+public sealed partial class RMCInjectorSystem : EntitySystem
 {
-    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly SharedCombatModeSystem _combatSystem = default!;
-    [Dependency] private readonly MobStateSystem _mob = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly DamageableSystem _damage = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedInjectorSystem _injector = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private SharedCombatModeSystem _combatSystem = default!;
+    [Dependency] private MobStateSystem _mob = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private RMCPseudoRandomSystem _pseudoRNG = default!;
+    [Dependency] private SharedInjectorSystem _injector = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
 
     public override void Initialize()
     {
@@ -93,6 +92,8 @@ public sealed class RMCInjectorSystem : EntitySystem
                 return;
             }
 
+            var xoshiro = _pseudoRNG.GetXoroshiro64S(args.User);
+
             // Humanoids only
             if (HasComp<MarineComponent>(hit) && hit != args.User)
             {
@@ -101,10 +102,8 @@ public sealed class RMCInjectorSystem : EntitySystem
                 RaiseLocalEvent(hit, ref ev);
 
                 // TODO RMC14 replace with predictedrandom
-                var seed = (long)1 << 32 | GetNetEntity(args.User).Id;
-                var random = new Xoshiro128P(seed, (long)_timing.CurTick.Value << 32 | GetNetEntity(hit).Id).NextFloat(0f, 1f);
 
-                if (ev.Melee > syringe.Comp.MinArmorBlock && random < syringe.Comp.ArmorFailChance)
+                if (ev.Melee > syringe.Comp.MinArmorBlock && _pseudoRNG.Prob(ref xoshiro, syringe.Comp.ArmorFailChance))
                 {
                     _audio.PlayPredicted(syringe.Comp.ArmorSound, hit, args.User);
                     _popup.PopupClient(Loc.GetString("rmc-syringe-combat-armor", ("target", Identity.Name(hit, EntityManager, args.User).Value), ("injector", syringe)), args.User, PopupType.SmallCaution);
@@ -125,7 +124,7 @@ public sealed class RMCInjectorSystem : EntitySystem
                 TryComp<InjectorComponent>(syringe, out var inject) &&
                 _solution.TryGetSolution(syringe.Owner, inject.SolutionName, out _, out var solu))
             {
-                inject.TransferAmount = _random.Next(0, Math.Max(0, solu.Volume.Int() - syringe.Comp.CombatInjectPenalty));
+                inject.TransferAmount = _pseudoRNG.Next(ref xoshiro, 0, Math.Max(0, (solu.Volume.Int() + 1) - syringe.Comp.CombatInjectPenalty));
                 _injector.TryForceInject((syringe, inject), hit, args.User);
 
                 _popup.PopupClient(Loc.GetString("rmc-syringe-combat-success", ("target", Identity.Name(hit, EntityManager, args.User).Value), ("injector", syringe)), args.User, PopupType.SmallCaution);
@@ -138,10 +137,7 @@ public sealed class RMCInjectorSystem : EntitySystem
 
     private void BreakSyringe(Entity<RMCSyringeComponent> syringe, EntityUid user)
     {
-        if (_net.IsClient)
-            return;
-
-        var broken = SpawnAtPosition(syringe.Comp.BrokenSyringe, syringe.Owner.ToCoordinates());
+        var broken = PredictedSpawnAtPosition(syringe.Comp.BrokenSyringe, syringe.Owner.ToCoordinates());
         _audio.PlayEntity(syringe.Comp.BreakSound, user, broken);
 
         foreach (var hand in _hands.EnumerateHands(user))
