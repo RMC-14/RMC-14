@@ -1,6 +1,7 @@
 using Content.Client.Stylesheets;
 using Content.Client.Stylesheets.SheetletConfigs;
 using Content.Client.Stylesheets.Stylesheets;
+using Content.Client.UserInterface.Systems.Chat.Controls;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -26,6 +27,16 @@ public sealed class RMCButtonSheetlet<T> : Sheetlet<T> where T : PalettedStylesh
         [
             E<Button>()
                 .Class("chatSelectorOptionButton")
+                .Box(selectorButton),
+
+            E<Button>()
+                .Class(ContainerButton.StyleClassButton)
+                .Class(ChannelSelectorItemButton.StyleClassChatSelectorOptionButton)
+                .Box(selectorButton),
+
+            E<Button>()
+                .Class(ContainerButton.StyleClassButton)
+                .Class(ChatInputBox.StyleClassChatFilterOptionButton)
                 .Box(selectorButton),
 
             E<TextEdit>()

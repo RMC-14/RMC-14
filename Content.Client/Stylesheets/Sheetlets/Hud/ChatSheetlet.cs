@@ -47,16 +47,6 @@ public sealed class ChatSheetlet<T> : Sheetlet<T> where T: PalettedStylesheet, I
                 .Prop(LineEdit.StylePropertyStyleBox, new StyleBoxEmpty()),
             E<Button>().Class(ChatInputBox.StyleClassChatFilterOptionButton).Box(chatChannelButton),
             E<ContainerButton>().Class(ChatInputBox.StyleClassChatFilterOptionButton).Box(chatFilterButton),
-            // RMC14
-            E<Button>()
-                .Class(ContainerButton.StyleClassButton)
-                .Class(ChannelSelectorItemButton.StyleClassChatSelectorOptionButton)
-                .Box(chatChannelButton),
-            E<Button>()
-                .Class(ContainerButton.StyleClassButton)
-                .Class(ChatInputBox.StyleClassChatFilterOptionButton)
-                .Box(chatFilterButton),
-            // RMC14
         ];
     }
 }
