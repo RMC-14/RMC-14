@@ -210,6 +210,18 @@
     guides:
     - RMCGuideRoleCAS
 
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookIntel
+  name: "Classified Materials Handling"
+  description: "This secure dossier contains instructions on handling sensitive intelligence, on the cover written in bold red letters are the words: 'Sensitive Compartmented Information'."
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/intelligence_officer.rsi
+  - type: GuideHelp
+    guides:
+    - RMCIntel
+
 # RMC14 Squad
 - type: entity
   parent: RMCGuidebookBase

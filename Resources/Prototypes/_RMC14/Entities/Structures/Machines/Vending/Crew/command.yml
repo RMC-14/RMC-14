@@ -1567,6 +1567,13 @@
     # ////////////////////////////////////
     # Auxiliary Support Officer
     # ////////////////////////////////////
+    - name: Job Guide
+      jobs:
+      - CMAuxiliarySupportOfficer
+      entries:
+      - id: RMCGuidebookIntel
+        amount: 3
+        recommended: true
     - name: Uniform
       jobs:
       - CMAuxiliarySupportOfficer
