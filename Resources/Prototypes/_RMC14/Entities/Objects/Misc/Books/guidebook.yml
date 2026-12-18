@@ -197,18 +197,34 @@
     guides:
     - RMCRequisitions
 
-# TODO Sprite & description
+# JTAC
 - type: entity
   parent: RMCGuidebookBase
   id: RMCGuidebookJTAC
   name: "JTAC bible"
-  description: TODO
+  description: "An significantly trimmed version of the real deal, this version includes all the important information and instructions regarding the operation of the AUD-25 dropships\nIt's reduced size makes it a must have quick reference handbook for any pilot or dropship crew chief."
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Misc/Books/Other/engineering_1.rsi
+    sprite: _RMC14/Objects/Misc/Books/Other/jtac_bible.rsi
   - type: GuideHelp
     guides:
     - RMCGuideRoleCAS
+
+# JTAC (admeme)
+- type: entity
+  parent: RMCLaserDesignatorScout
+  id: RMCGuidebookJTACAdmeme
+  name: "JTAC bible"
+  suffix: Admeme, DO NOT MAP
+  description: "The complete JTAC bible, including an optics system and a laser designator. Perfect for calling upon the power of CAS!\nBatteries sold separately"
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Devices/binoculars.rsi
+    layers:
+    - state: jtac_admeme
+    - state: laser_cas
+  - type: ItemCamouflage
+    states: {}
 
 - type: entity
   parent: RMCGuidebookBase
@@ -309,7 +325,7 @@
   description: A book containing important information and instructions regarding the operation of a 'Blockbuster' Large Atomic Fission Demolition Device.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Misc/Books/Other/engineering_1.rsi
+    sprite: _RMC14/Objects/Misc/Books/Other/nuclear.rsi
   - type: GuideHelp
     guides:
     - RMCGuideNuke
