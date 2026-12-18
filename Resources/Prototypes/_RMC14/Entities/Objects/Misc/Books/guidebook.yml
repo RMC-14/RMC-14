@@ -197,6 +197,20 @@
     guides:
     - RMCRequisitions
 
+# TODO Sprite & description
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookJTAC
+  name: "JTAC bible"
+  description: TODO
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/engineering_1.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCAS
+
+
 # RMC14 Engineering
 
 # TODO RMC14 Powerloader Operations, various engineering books.
