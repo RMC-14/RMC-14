@@ -1113,6 +1113,12 @@
       entries:
       - id: RMCBeltConstruction
       - id: RMCBeltUtilityGeneral
+    - name: Job Guides
+      entries:
+      - id: RMCGuidebookEngineering
+        amount: 5
+      - id: RMCGuidebookOB
+        amount: 5
     - name: Patches
       jobs:
       - CMChiefEngineer
