@@ -703,9 +703,16 @@ public sealed partial class ChatSystem : SharedChatSystem
     // ReSharper disable once InconsistentNaming
     private string SanitizeInGameICMessage(EntityUid source, string message, out string? emoteStr, bool capitalize = true, bool punctuate = false, bool capitalizeTheWordI = true)
     {
-        var newMessage = SanitizeMessageReplaceWords(source, message.Trim());
+        // RMC14
+        var newMessage = message.Trim();
+        var prefix = _rmcChat.GetRadioPrefix(source, newMessage);
+        if (prefix.Length > 0)
+            newMessage = newMessage[prefix.Length..];
+        else
+            GetRadioKeycodePrefix(source, newMessage, out newMessage, out prefix);
 
-        GetRadioKeycodePrefix(source, newMessage, out newMessage, out var prefix);
+        newMessage = SanitizeMessageReplaceWords(source, newMessage);
+        // RMC14
 
         if (capitalize)
             newMessage = SanitizeMessageCapital(newMessage);
@@ -775,7 +782,6 @@ public sealed partial class ChatSystem : SharedChatSystem
         var msg = message;
 
         // RMC14
-        msg = _wordreplacement.ApplyReplacements(msg, ChatSanitize_Accent);
         msg = _rmcChat.SanitizeMessageReplaceWords(source, msg);
         // RMC14
 

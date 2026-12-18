@@ -13,6 +13,7 @@ namespace Content.Shared._RMC14.Chat;
 
 public abstract partial class SharedRMCChatSystem : EntitySystem
 {
+    [Dependency] private SharedChatSystem _chat = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private SharedRMCGhostSystem _rmcGhost = default!;
     [Dependency] private SquadSystem _squadSystem = default!;
@@ -38,6 +39,13 @@ public abstract partial class SharedRMCChatSystem : EntitySystem
     public virtual string SanitizeMessageReplaceWords(EntityUid source, string msg)
     {
         return msg;
+    }
+
+    public string SanitizeMessage(EntityUid source, string msg)
+    {
+        msg = SanitizeMessageReplaceWords(source, msg);
+        msg = _chat.SanitizeMessageCapital(msg);
+        return _chat.SanitizeMessageCapitalizeTheWordI(msg);
     }
 
     public virtual void ChatMessageToOne(
