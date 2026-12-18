@@ -219,7 +219,7 @@
 - type: entity
   parent: RMCGuidebookBase
   id: RMCGuidebookOB
-  name: "UNMC Orbital Bombardment System Manual"
+  name: "Orbital Bombardment System Manual"
   description: This book contains instructions on how to operate a standard-issue United Nations Marine Core Orbital Artillery Cannon.
   components:
   - type: Sprite
