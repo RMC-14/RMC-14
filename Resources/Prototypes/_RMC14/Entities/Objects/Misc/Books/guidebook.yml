@@ -210,6 +210,42 @@
     guides:
     - RMCGuideRoleCAS
 
+# RMC14 Squad
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookSL
+  name: "Squad Leading 101"
+  description: This book contains instructions on how to lead a standard sized Marine Corps Squad.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/squad_leader.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideSquadLeader
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookWS
+  name: "Elite Assets of the UNMC"
+  description: This book contains instructions on how to operate your unique specialized weaponry.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/weapon_spec.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleSpec
+
+- type: entity
+  parent: RMCGuidebookBase
+  id: RMCGuidebookSGO
+  name: "ML66A 'Smart Gun' and you"
+  description: This book contains instructions on how to operate a standard-issue United Nations Marine Core ML66A 'Smart Gun'.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/Books/Other/sgo.rsi
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleSGO
 
 # RMC14 Engineering
 

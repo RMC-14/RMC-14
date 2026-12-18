@@ -196,6 +196,10 @@
       - id: CMVendorBundleWeaponsSpecialistApparel
       - id: CMMRE
       #- id: CMMap # TODO: Make a map
+    - name: Job Guide
+      entries:
+      - id: RMCGuidebookWS
+        recommended: true
     - name: Backpack
       choices: { CMBackpack: 1 }
       entries:
