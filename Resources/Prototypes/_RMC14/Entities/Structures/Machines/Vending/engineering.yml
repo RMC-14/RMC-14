@@ -70,6 +70,10 @@
         amount: 4
       - id: RMCLightReplacer
         amount: 4
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideRoleCombatTechnician
 
 # Circuits
 - type: entity
@@ -119,7 +123,10 @@
 #       amount: 2
 #     - id: RMCAtmosphericConsoleCircuitboard
 #       amount: 2
-
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideRoleCombatTechnician
 
 # Electronics
 - type: entity
@@ -151,6 +158,10 @@
         amount: 6
       - id: RMCPowerCell
         amount: 14
+    - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideRoleCombatTechnician
 
 
 # Components
@@ -190,7 +201,10 @@
       - id: CMStockPartCapacitor
         amount: 8
     #TODO Console screen, scanning module
-
+    - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideRoleCombatTechnician
 
 # Science
 - type: entity
