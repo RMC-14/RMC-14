@@ -645,59 +645,37 @@
   - type: Tag
     tags:
     - Meat
-    
+
 - type: entity
-  parent: FoodMealBase
+  parent: RMCFoodMeatRawBase
   id: RMCFoodRabbit
   name: rabbit meat
-  description: Raw, ew!
+  description: Raw and tender rabbit meat. Ew!
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Consumable/Food/meat.rsi
-    layers:
-    - map: ["base"]
-      state: rmcrawrabbit
-  - type: Item
-    size: Small
-  - type: Food
-  - type: FlavorProfile
-    flavors:
-      - meaty
-  - type: Tag
-    tags:
-    - Raw
-    - Meat
-  - type: Perishable
-    rotAfter: 300
-    molsPerSecondPerUnitMass: 0
-  - type: RotInto
-    entity: RMCFoodMeatRotten
-    stage: 1
+    state: rmcrawrabbit
   - type: SolutionContainerManager
     solutions:
       food:
         maxVol: 10
         reagents:
         - ReagentId: UncookedAnimalProteins
-          Quantity: 8        
+          Quantity: 8
         - ReagentId: Fat
           Quantity: 2
-          
+
 - type: entity
-  parent: CMFoodBase
+  parent: RMCFoodMeatBase
   id: RMCFoodRabbitCooked
   name: cooked rabbit meat
-  description: Coulda stewed this...
+  description: Could have stewed this..
   components:
+  - type: Tag
+    tags:
+    - Cooked
+    - Meat
   - type: Sprite
-    sprite: _RMC14/Objects/Consumable/Food/meat.rsi
     state: rmccookedrabbit
-  - type: FlavorProfile
-    flavors:
-    - meaty
-  - type: Item
-    size: Small
-  - type: Food
   - type: SolutionContainerManager
     solutions:
       food:
@@ -709,5 +687,5 @@
           Quantity: 10
   - type: FoodSequenceElement
     entries:
-      Burger: RMCFoodRabbitCooked
+      Burger: RMCRabbitBurger
       Taco: RMCFoodRabbitCooked

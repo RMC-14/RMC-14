@@ -819,7 +819,7 @@
     FoodOnionSlice: 1
     FoodGarlic: 1
     FoodMeatBacon: 1
-    
+
 - type: microwaveMealRecipe
   id: RecipeRabbitCooked
   name: Rabbit recipe
@@ -828,7 +828,7 @@
   group: Savory
   solids:
     RMCFoodRabbit: 1
-    
+
 - type: microwaveMealRecipe
   id: RecipeRabbitStew
   name: Rabbit Stew recipe

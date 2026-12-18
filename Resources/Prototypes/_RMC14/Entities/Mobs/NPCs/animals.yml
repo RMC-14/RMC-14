@@ -742,77 +742,69 @@
 
 - type: entity
   parent: MarkerBase
+  id: RMCSpawnMobRabbitGrey
+  name: grey rabbit spawner
+  suffix: RMC
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - state: icongrey
+      sprite: _RMC14/Mobs/Animals/rabbit.rsi
+  - type: ConditionalSpawner
+    prototypes:
+    - RMCMobGreyRabbit
+
+- type: entity
+  parent: RMCSpawnMobRabbitGrey
   id: RMCSpawnMobRabbit
   name: rabbit spawner
-  suffix: RMC
+  suffix: RMC, Random
   components:
   - type: ConditionalSpawner
     prototypes:
     - RMCMobGreyRabbit
     - RMCMobWhiteRabbit
     - RMCMobBrownRabbit
-  - type: Sprite
-    layers:
-    - state: green
-    - state: icongrey
-      sprite: _RMC14/Mobs/Animals/rabbit.rsi
 
 - type: entity
-  parent: MarkerBase
-  id: RMCSpawnMobRabbitGrey
-  name: grey rabbit spawner
-  suffix: RMC
-  components:
-  - type: ConditionalSpawner
-    prototypes:
-    - RMCMobGreyRabbit
-  - type: Sprite
-    layers:
-    - state: green
-    - state: icongrey
-      sprite: _RMC14/Mobs/Animals/rabbit.rsi
-
-- type: entity
-  parent: MarkerBase
+  parent: RMCSpawnMobRabbitGrey
   id: RMCSpawnMobRabbitWhite
   name: white rabbit spawner
-  suffix: RMC
   components:
-  - type: ConditionalSpawner
-    prototypes:
-    - RMCMobWhiteRabbit
   - type: Sprite
     layers:
     - state: green
     - state: iconwhite
       sprite: _RMC14/Mobs/Animals/rabbit.rsi
-
-- type: entity
-  parent: MarkerBase
-  id: RMCSpawnMobRabbitBrown
-  name: brown rabbit spawner
-  suffix: RMC
-  components:
   - type: ConditionalSpawner
     prototypes:
-    - RMCMobBrownRabbit
+    - RMCMobWhiteRabbit
+
+- type: entity
+  parent: RMCSpawnMobRabbitGrey
+  id: RMCSpawnMobRabbitBrown
+  name: brown rabbit spawner
+  components:
   - type: Sprite
     layers:
     - state: green
     - state: iconbrown
       sprite: _RMC14/Mobs/Animals/rabbit.rsi
-
-- type: entity
-  parent: MarkerBase
-  id: RMCSpawnMobHopkins
-  name: hopkins spawner
-  suffix: RMC
-  components:
   - type: ConditionalSpawner
     prototypes:
-    - RMCMobRabbitPet
+    - RMCMobBrownRabbit
+
+- type: entity
+  parent: RMCSpawnMobRabbitGrey
+  id: RMCSpawnMobHopkins
+  name: Hopkins spawner
+  components:
   - type: Sprite
     layers:
     - state: green
     - state: iconhopkins
       sprite: _RMC14/Mobs/Animals/rabbit.rsi
+  - type: ConditionalSpawner
+    prototypes:
+    - RMCMobRabbitPet
