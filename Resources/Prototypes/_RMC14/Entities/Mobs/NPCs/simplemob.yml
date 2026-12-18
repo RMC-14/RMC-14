@@ -10,7 +10,7 @@
   suffix: CM
   components:
   - type: NameIdentifier
-    group: GenericNumber
+    group: null
   - type: ShortExamine
   - type: NpcFactionMember
     factions:
@@ -193,6 +193,96 @@
       Skewer: RatSkewer
   - type: FixedIdentity
     name: cm-chatsan-replacement-rat
+
+- type: entity
+  abstract: true
+  parent: RMCSimpleMob
+  id: RMCRabbit
+  name: abstract rabbit
+  suffix: RMC
+  description: "Adorable when it flops around.\nWasn't there a recipe..."
+  components:
+  - type: Sprite
+    drawdepth: SmallMobs
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.2
+        density: 100
+        mask:
+        - SmallMobMask
+        layer:
+        - SmallMobLayer
+  - type: Tag
+    tags: []
+  - type: HTN
+    rootTask:
+      task: RuminantCompound
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    damage:
+      groups:
+        Brute: 0
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      25: Critical
+      60: Dead
+  - type: Hunger
+    thresholds:
+      Overfed: 40
+      Okay: 30
+      Peckish: 20
+      Starving: 15
+      Dead: 0
+  - type: Thirst
+    startingThirst: 30
+    thresholds:
+      OverHydrated: 40
+      Okay: 30
+      Thirsty: 20
+      Parched: 15
+      Dead: 0
+  - type: Vocal
+    sounds:
+      Male: RMCRabbit
+      Female: RMCRabbit
+      Unsexed: RMCRabbit
+  - type: Speech
+    speechSounds: Squeak
+    speechVerb: SmallMob
+    allowedEmotes: ['Squeak', 'DefaultDeathgasp', 'RMCRabbitThump']
+  - type: ReplacementAccent
+    accent: mouse
+  - type: Deathgasp
+  - type: InteractionPopup
+    successChance: 0.75
+    interactSuccessString: petting-success-rabbit
+    interactSuccessSpawn: EffectHearts
+    interactSuccessSound:
+      path: /Audio/_RMC14/Voice/Avali/avali_2_exclaim.ogg
+      params:
+        volume: -8
+        variation: 0.05
+    interactFailureString: petting-failure-rabbit
+    interactFailureSound:
+      path: /Audio/Voice/Reptilian/reptilian_tailthump.ogg
+      params:
+        volume: -2
+        pitch: 1.3
+        variation: 0.2
+  - type: Butcherable
+    spawned:
+    - id: RMCFoodRabbit
+      amount: 4
+  - type: FireVisuals
+    sprite: Mobs/Effects/onfire.rsi
+    normalState: Mouse_burning
+  - type: FixedIdentity
+    name: rmc-chatsan-replacement-rabbit
 
 #TODO: Emotes: "chimper","scratch","jump","roll","tail","rocks about", "creaks", "chimpers". chance 80 to use, equip or throw nearby objects. chance 50 volcalise/emote. What tf do those chance values mean? beats me check 13
 - type: entity

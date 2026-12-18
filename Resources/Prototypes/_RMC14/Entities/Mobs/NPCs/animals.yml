@@ -181,51 +181,20 @@
   id: RMCMobRatTimmyHybrisa
   name: Old Timmy
   description: An ancient looking rat from the old days of the colony.
-  
+
 #-- Fauna --
 #TODO: More variations
 #-- Rabbits --
-#first mob attempt, feel free to go over it and find redundancies or tidy it up
 - type: entity
-  parent: RMCSimpleMob
+  parent: RMCRabbit
   id: RMCMobGreyRabbit
   name: grey rabbit
-  suffix: RMC
-  description: Look at it go, isn't it cute? ..I could go for some stew actually.
   components:
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeCircle
-          radius: 0.2
-        density: 100
-        mask:
-        - SmallMobMask
-        layer:
-        - SmallMobLayer
   - type: Sprite
-    drawdepth: SmallMobs
     sprite: _RMC14/Mobs/Animals/rabbit.rsi
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: rmcgreyrabbit
-  - type: InteractionPopup
-    successChance: 0.75
-    interactSuccessString: petting-success-rabbit
-    interactSuccessSpawn: EffectHearts
-    interactSuccessSound:
-      path: /Audio/_RMC14/Voice/Avali/avali_2_exclaim.ogg
-      params:
-        volume: -8
-        variation: 0.05
-    interactFailureString: petting-failure-rabbit
-    interactFailureSound:
-      path: /Audio/Voice/Reptilian/reptilian_tailthump.ogg
-      params:
-        volume: -2
-        pitch: 1.3
-        variation: 0.2
   - type: DamageStateVisuals
     states:
       Alive:
@@ -234,34 +203,14 @@
         Base: rmcdead4
       Dead:
         Base: rmcdead4
-  - type: Butcherable
-    spawned:
-    - id: RMCFoodRabbit
-      amount: 4
-  - type: Vocal
-    sounds:
-      Male: Mouse
-      Female: Mouse
-      Unsexed: Mouse
-  - type: Speech
-    speechSounds: Squeak
-    speechVerb: SmallMob
-    allowedEmotes: ['Squeak', 'DefaultDeathgasp']
-  - type: Deathgasp
-  - type: Bloodstream
-    bloodMaxVolume: 150
-  - type: MobThresholds
-    thresholds:
-      0: Alive
-      25: Critical
-      60: Dead
 
 - type: entity
-  parent: RMCMobGreyRabbit
+  parent: RMCRabbit
   id: RMCMobBrownRabbit
   name: brown rabbit
   components:
   - type: Sprite
+    sprite: _RMC14/Mobs/Animals/rabbit.rsi
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: rmcbrownrabbit
@@ -275,11 +224,12 @@
         Base: rmcdead1
 
 - type: entity
-  parent: RMCMobGreyRabbit
+  parent: RMCRabbit
   id: RMCMobWhiteRabbit
   name: white rabbit
   components:
   - type: Sprite
+    sprite: _RMC14/Mobs/Animals/rabbit.rsi
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: rmcwhiterabbit
@@ -561,14 +511,15 @@
   - type: WarpPoint
     follow: true
     location: kitten
-    
+
 - type: entity
-  parent: RMCMobGreyRabbit
+  parent: RMCRabbit
   id: RMCMobRabbitPet
-  name: hopkins
-  description: Hopkins is our fluffy and for some reason pink companion. DO NOT STEW.
+  name: Hopkins
+  description: "A fluffy and inexplicably pink companion.\nDO NOT STEW."
   components:
   - type: Sprite
+    sprite: _RMC14/Mobs/Animals/rabbit.rsi
     layers:
     - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: rmcyeobun
@@ -580,6 +531,9 @@
         Base: rmcdead3
       Dead:
         Base: rmcdead3
+  - type: Grammar
+    attributes:
+      proper: true
 
 # Spawners
 - type: entity
