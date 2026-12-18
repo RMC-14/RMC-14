@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-4.0",
+  "copyright": "Made by SharkSnake98 on GitHub",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "canned_boiled_condensed_milk"
+    },
+    {
+      "name": "canned_buckwheat"
+    },
+    {
+      "name": "canned_buckwheat_open"
+    },
+    {
+      "name": "canned_condensed_milk"
+    },
+    {
+      "name": "canned_meat"
+    },
+    {
+      "name": "canned_meat_open"
+    },
+    {
+      "name": "canned_meatballs"
+    },
+    {
+      "name": "canned_meatballs_open"
+    },
+    {
+      "name": "canned_pasta"
+    },
+    {
+      "name": "canned_pasta_open"
+    },
+    {
+      "name": "canned_rice"
+    },
+    {
+      "name": "canned_rice_open"
+    },
+    {
+      "name": "canned_soup"
+    },
+    {
+      "name": "canned_soup_open"
+    },
+    {
+      "name": "canned_speck"
+    },
+    {
+      "name": "canned_speck_open"
+    },
+    {
+      "name": "canned_stew"
+    },
+    {
+      "name": "canned_stew_open"
+    },
+    {
+      "name": "canned_vegetables"
+    },
+    {
+      "name": "canned_vegetables_open"
+    },
+    {
+      "name": "canned_condensed_milk_open"
+    },
+    {
+      "name": "canned_boiled_condensed_milk_open"
+    }
+  ]
+}

@@ -286,6 +286,44 @@
     trash:
     - RMCFoodPacketPepperChipsTrash
 
+- type: entity
+  parent: RMCFoodSnackBase
+  id: RMCFoodSnackIRPArmyBiscuitsWrapper
+  name: IRP army biscuits
+  description: Also known as army galets. An oven baked, crunchy and salty biscuit, which can be combined with some spread or eaten by themselves.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/spp_mre_food.rsi
+    state: biscuits_package
+  - type: Item
+    size: Tiny
+  - type: SpawnItemsOnUse
+    items:
+      - id: RMCFoodSnackIRPArmyBiscuits
+    sound:
+      path: /Audio/Effects/unwrap.ogg
+
+- type: entity
+  parent: RMCFoodSnackBase
+  id: RMCFoodSnackIRPArmyBiscuits
+  name: IRP army biscuits
+  description: Also known as army galets. An oven baked, crunchy and salty biscuit, which can be combined with some spread or eaten by themselves.
+  components:
+  - type: FlavorProfile
+    flavors:
+      - salty
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/spp_mre/spp_mre_food.rsi
+    state: biscuits_package_o
+  - type: Item
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+
 # Packaged Hot Foods
 
 - type: entity
