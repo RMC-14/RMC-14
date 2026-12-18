@@ -5,6 +5,7 @@ uniform sampler2D mask;               // red = rain density (0..1) per tile, dra
 uniform highp vec2 eyeUV;             // eye position in 0..1 screen space
 uniform highp vec2 viewSize;          // viewport size in pixels
 uniform highp float pixelsPerTile;    // current on-screen size of one tile, in pixels
+uniform highp float weatherStrength;  // rain density assumed in FOV-occluded areas, so tint keeps building there (try 1.0)
 uniform highp float startObscurationTiles; // tiles of full-density rain before the effect begins
 uniform highp float fullObscurationTiles;  // tiles of full-density rain needed for max effect
 uniform highp float maxBlurPx;        // blur radius at full obscuration (try 8.0)
@@ -13,7 +14,6 @@ uniform highp vec4 tintColor;         // color the scene fades toward
 uniform highp float tintStartTiles;   // tiles of full-density rain before tinting begins (try 1.0)
 uniform highp float tintEndTiles;     // tiles of full-density rain at which tinting is at its maximum (try 8.0)
 uniform highp float tintFactor;       // tint strength at its maximum: 0 = none, 1 = fully tintColor (try 0.6)
-uniform highp float occludedDensity;  // rain density assumed in FOV-occluded areas, so tint keeps building there (try 1.0)
 uniform sampler2D noiseTexture;       // tiling noise used to vary the tint
 uniform highp float noiseScale1;      // layer 1: tiles per repeat of the noise texture
 uniform highp vec2 noiseOffset1;      // layer 1: scroll position, in world tiles
@@ -78,6 +78,8 @@ void fragment() {
         visDensity += d * vis;
         visCount += vis;
     }
+    density *= weatherStrength;
+    visDensity *= weatherStrength;
     highp float rainTiles = density * tilesPerStep;
 
     // calculate roughly how much rain we see before we encountered a FOV obstruction
@@ -94,7 +96,7 @@ void fragment() {
     // To solve this, we treat FOV obscured areas as "raining" ONLY IF we saw some rain before the obstruction.
     // We use a smoothstep gate to prevent pop in and sharp edges.
     highp float gate = smoothstep(0.0, OCCLUDED_GATE_TILES, seenTiles);
-    highp float tintRainTiles = seenTiles + occludedDensity * gate * (distTiles - visibleTiles);
+    highp float tintRainTiles = seenTiles + weatherStrength * gate * (distTiles - visibleTiles);
 
     highp float obscureStrength = smoothstep(startObscurationTiles, fullObscurationTiles, rainTiles);
 

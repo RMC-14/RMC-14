@@ -81,8 +81,8 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         if (ScreenTexture == null)
             return;
 
-        var weatherAlpha = _rmcWeather.GetWeatherStrength(args.MapUid);
-        if (weatherAlpha <= 0f)
+        var weatherStrength = _rmcWeather.GetWeatherStrength(args.MapUid);
+        if (weatherStrength <= 0f)
             return;
 
         var overlayData = _rmcWeather.GetMapWeatherOverlayData(args.MapUid);
@@ -148,19 +148,18 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
                 foreach (var tile in _map.GetTilesIntersecting(grid.Owner, grid.Comp, worldAABB.Enlarged(MaskMargin)))
                 {
                     var key = (grid.Owner, tile.GridIndices);
-                    if (!_densityCache.TryGetValue(key, out var baseDensity))
+                    if (!_densityCache.TryGetValue(key, out var density))
                     {
-                        baseDensity = GetRainDensity(grid, tile.GridIndices, mapId, gridWorld);
-                        _densityCache[key] = baseDensity;
+                        density = GetRainDensity(grid, tile.GridIndices, mapId, gridWorld);
+                        _densityCache[key] = density;
                     }
 
-                    var d = weatherAlpha * baseDensity;
-                    if (d <= 0f)
+                    if (density <= 0f)
                         continue;
 
                     anyRain = true;
                     handle.DrawRect(Box2.FromDimensions(tile.GridIndices - new Vector2(0.25f, 0.25f), Vector2.One * 1.5f),
-                        new Color(d, d, d, 1f));
+                        new Color(density, density, density, 1f));
                 }
             }
         }, Color.Black);
@@ -210,6 +209,8 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         _shader.SetParameter("screenToWorldX", screenToWorldX);
         _shader.SetParameter("screenToWorldY", screenToWorldY);
 
+        _shader.SetParameter("weatherStrength", weatherStrength);
+
         _shader.SetParameter("startObscurationTiles", overlayData.ObscurationStartDistance);
         _shader.SetParameter("fullObscurationTiles", overlayData.ObscurationMaxDistance);
         _shader.SetParameter("maxBlurPx", overlayData.BlurStrength);
@@ -219,8 +220,6 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         _shader.SetParameter("tintStartTiles", overlayData.TintStartDistance);
         _shader.SetParameter("tintEndTiles", overlayData.TintMaxDistance);
         _shader.SetParameter("tintFactor", overlayData.MaxTintFactor);
-
-        _shader.SetParameter("occludedDensity", weatherAlpha * OccludedRainDensity);
 
         _shader.SetParameter("noiseTexture", _noiseTexture);
         _shader.SetParameter("noiseScale1", MathF.Max(overlayData.NoiseLayer1?.Scale ?? 1f, 0.01f));
