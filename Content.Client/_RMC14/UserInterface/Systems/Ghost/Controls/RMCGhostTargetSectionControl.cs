@@ -1,4 +1,5 @@
 using Content.Client.Stylesheets;
+using Content.Client.Stylesheets.Fonts;
 using Content.Shared._RMC14.Ghost;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -23,7 +24,7 @@ internal sealed class RMCGhostTargetSectionControl
     {
         Heading = new CollapsibleHeading();
         Heading.Label.StyleClasses.Add(StyleNano.StyleClassLabelSmall);
-        Heading.Label.FontOverride = resourceCache.NotoStack("Bold", 11);
+        Heading.Label.FontOverride = new NotoFontFamilyStack(resourceCache).GetFont(11, FontKind.Bold);
         Heading.ChevronMargin = new Thickness(4, 0, 3, 0);
         _headingStyle = RMCGhostTargetStyles.CreateRoundedBox(resourceCache, Color.White);
         _headingStyle.SetContentMarginOverride(StyleBox.Margin.Top, 3);

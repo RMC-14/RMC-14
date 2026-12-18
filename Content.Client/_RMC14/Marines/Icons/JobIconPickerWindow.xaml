@@ -6,7 +6,7 @@
     <BoxContainer Orientation="Vertical" SeparationOverride="3" Margin="2">
         <BoxContainer Orientation="Horizontal" SeparationOverride="4">
             <LineEdit Name="SearchBar" PlaceHolder="Search..." HorizontalExpand="True" />
-            <Button Name="ClearButton" Text="Clear Icon" StyleClasses="ButtonColorRed" />
+            <Button Name="ClearButton" Text="Clear Icon" StyleClasses="negative" />
         </BoxContainer>
         <ScrollContainer HScrollEnabled="False" VScrollEnabled="True" VerticalExpand="True">
             <GridContainer Name="IconGrid" Columns="8" Margin="0 0 10 0">

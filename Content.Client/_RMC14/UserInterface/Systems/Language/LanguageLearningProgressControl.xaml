@@ -24,7 +24,7 @@
                         <TextureButton Name="ExpandButton"
                                        Scale="0.3 0.3"
                                        VerticalAlignment="Center"
-                                       StyleClasses="SpeciesInfoDefault"
+                                       StyleIdentifier="SpeciesInfoDefault"
                                        Visible="False"/>
                     </BoxContainer>
                     <Label Name="StatsLabel"

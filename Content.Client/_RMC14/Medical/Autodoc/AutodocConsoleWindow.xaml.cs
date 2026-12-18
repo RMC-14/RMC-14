@@ -159,8 +159,8 @@ public sealed partial class AutodocConsoleWindow : DefaultWindow
                           state.BloodTransfusion || state.Filtering || state.HealingToxin ||
                           state.InternalBleeding || state.BrokenBone || state.OrganDamage || state.RemoveLarva;
 
-        SetButtonStyleClass(StartSurgeryButton, StyleNano.StyleClassButtonColorGreen, anySelected);
-        SetButtonStyleClass(EjectButton, StyleNano.StyleClassButtonColorRed, state.SurgeryInProgress);
+        SetButtonStyleClass(StartSurgeryButton, StyleClass.Positive, anySelected);
+        SetButtonStyleClass(EjectButton, StyleClass.Negative, state.SurgeryInProgress);
 
         // Disable buttons except eject during surgery
         StartSurgeryButton.Disabled = state.SurgeryInProgress;
