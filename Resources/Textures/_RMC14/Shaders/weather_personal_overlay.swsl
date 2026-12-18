@@ -137,6 +137,13 @@ void fragment() {
         highp float lum = dot(col, vec3(0.299, 0.587, 0.114));
         col = mix(col, vec3(lum), obscureStrength * 0.3);
 
+        // To ensure sprites drawn behind the FOV (such as via heat vision) get obscured due to weather
+        // even if the FOV is drawn without tint, we tint the pixel black based on how much actual
+        // weather was measured. We also respect the limit imposed by tint factor, so if the weather
+        // doesn't completely obscure pixels, this black tint won't either.
+        highp float behindFov = 1.0 - fovVisibility(distTiles, occluderDist);
+        col = mix(col, vec3(0.0), min(obscureStrength, tintFactor) * behindFov);
+
         // Apply two separate noise layers to the tint for variance. Offset calculated outside of shader.
         // Noise is anchored to the world.
         highp vec2 noiseWorld = eyeWorld + toPixel;
