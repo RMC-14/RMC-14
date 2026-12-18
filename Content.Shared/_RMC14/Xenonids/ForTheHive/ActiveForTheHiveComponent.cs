@@ -8,13 +8,13 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Xenonids.ForTheHive;
 
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ActiveForTheHiveComponent : Component
 {
     [DataField]
     public TimeSpan Duration;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public TimeSpan TimeLeft;
 
     [DataField]
@@ -38,13 +38,13 @@ public sealed partial class ActiveForTheHiveComponent : Component
     [DataField]
     public float MaxVolume = 23f;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public DamageSpecifier BaseDamage = new();
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float AcidRangeRatio = 200f;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float BurnRangeRatio = 100f;
 
     [DataField]
@@ -74,7 +74,7 @@ public sealed partial class ActiveForTheHiveComponent : Component
     [DataField]
     public TimeSpan CorpseSpawnTime = TimeSpan.FromSeconds(0.5);
 
-    [DataField]//From Delays
+    [DataField] //From Delays
     public FixedPoint2 SlowDown = FixedPoint2.New(0.45);
 
     [DataField]

@@ -1,6 +1,5 @@
 using Content.Shared.Damage;
 using Robust.Shared.GameStates;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Xenonids.ForTheHive;
 
@@ -21,6 +20,12 @@ public sealed partial class ForTheHiveComponent : Component
 
     [DataField, AutoNetworkedField]
     public int Minimum = 200;
+
+    [DataField, AutoNetworkedField]
+    public float AcidRangeRatio = 200f;
+
+    [DataField, AutoNetworkedField]
+    public float BurnRangeRatio = 100f;
 
     [DataField, AutoNetworkedField]
     public DamageSpecifier BaseDamage = new();
