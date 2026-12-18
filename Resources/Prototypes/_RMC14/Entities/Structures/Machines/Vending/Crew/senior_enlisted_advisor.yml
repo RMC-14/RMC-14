@@ -114,6 +114,8 @@
         amount: 10
       - id: RMCGuidebookRequsitions
         amount: 10
+      - id: RMCGuidebookJTAC
+        amount: 10
     - name: Patches
       takeAll: RMCPatch
       entries:
