@@ -191,7 +191,7 @@
     - id: RMCHandcuffs
 
 - type: entity
-  parent: RMCSatchelTSEPA
+  parent: RMCSatchelBlack
   id: RMCSatchelBlackFillParaCO
   suffix: Paramarine, Survivor, Filled, CO
   components:
