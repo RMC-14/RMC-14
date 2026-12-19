@@ -34,7 +34,7 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
 
     public bool CanCreate(ICommonSession admin)
     {
-        return CanEdit(admin);
+        return _admins.HasAdminFlag(admin, AdminFlags.EditNotes); // RMC14
     }
 
     public bool CanDelete(ICommonSession admin)
@@ -44,7 +44,7 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
 
     public bool CanEdit(ICommonSession admin)
     {
-        return _admins.HasAdminFlag(admin, AdminFlags.EditNotes);
+        return _admins.HasAdminFlag(admin, AdminFlags.EditNotes) && CanView(admin); // RMC14
     }
 
     public bool CanView(ICommonSession admin)
