@@ -37,6 +37,7 @@ public sealed partial class RMCDualTubeSystem : EntitySystem
         SubscribeLocalEvent<RMCDualTubeComponent, GetVerbsEvent<Verb>>(OnGetVerbs);
         SubscribeLocalEvent<RMCDualTubeComponent, GetItemActionsEvent>(OnGetItemActions);
         SubscribeLocalEvent<RMCDualTubeComponent, RMCToggleChamberSwapActionEvent>(OnToggleChamberSwapAction);
+        SubscribeLocalEvent<RMCDualTubeComponent, GunShotEvent>(OnGunShot, after: [typeof(SharedPumpActionSystem)]);
 
         CommandBinds.Builder
             .Bind(CMKeyFunctions.RMCToggleShotgunTube,
@@ -161,7 +162,25 @@ public sealed partial class RMCDualTubeSystem : EntitySystem
             return false;
         }
 
-        var tube = new Entity<BallisticAmmoProviderComponent>(ent, ballistic);
+        SwapTube(ent, (ent, ballistic), user);
+        return true;
+    }
+
+    private void OnGunShot(Entity<RMCDualTubeComponent> ent, ref GunShotEvent args)
+    {
+        if (!TryComp(ent, out BallisticAmmoProviderComponent? ballistic) ||
+            ballistic.Count > 0 ||
+            ent.Comp.Entities.Count + ent.Comp.UnspawnedCount <= 0)
+        {
+            return;
+        }
+
+        SwapTube(ent, (ent, ballistic), args.User);
+    }
+
+    private void SwapTube(Entity<RMCDualTubeComponent> ent, Entity<BallisticAmmoProviderComponent> tube, EntityUid user)
+    {
+        var ballistic = tube.Comp;
         TryComp(ent, out PumpActionComponent? pump);
         var pumped = pump is { Pumped: true };
 
@@ -183,7 +202,6 @@ public sealed partial class RMCDualTubeSystem : EntitySystem
             _pumpAction.SetPumped((ent, pump), ballistic.Count > 0);
 
         _audio.PlayPredicted(ent.Comp.SwitchSound, ent, user);
-        return true;
     }
 
     private void MoveChamberedRound(Entity<RMCDualTubeComponent> ent, Entity<BallisticAmmoProviderComponent> tube)
