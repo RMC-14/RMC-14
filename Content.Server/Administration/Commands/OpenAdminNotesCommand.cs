@@ -7,6 +7,7 @@ using Robust.Shared.Console;
 namespace Content.Server.Administration.Commands;
 
 [AdminCommand(AdminFlags.ViewNotes)]
+[AdminCommand(AdminFlags.EditNotes)] // RMC14
 public sealed partial class OpenAdminNotesCommand : LocalizedCommands
 {
     [Dependency] private IAdminNotesManager _adminNotes = default!;
