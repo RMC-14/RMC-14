@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: RMCAreaBase
   id: RMCAreaAlmayer
   suffix: Almayer Area
@@ -276,7 +276,7 @@
   - type: Area
     zLevel: 2
     hijackEvacuationArea: true
-    hijackEvacuationWeight: 1.1
+    hijackEvacuationWeight: 0.1
     hijackEvacuationType: Multiply
 
 - type: entity
