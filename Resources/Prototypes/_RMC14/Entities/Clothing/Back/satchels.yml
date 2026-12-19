@@ -181,7 +181,7 @@
     - RMCAccessSeniorCommand
 
 - type: entity
-  parent: RMCSatchelBlack
+  parent: RMCSatchelTSEPA
   id: RMCSatchelBlackFillSurvivorConstable
   suffix: Survivor, Constable
   components:
@@ -191,7 +191,7 @@
     - id: RMCHandcuffs
 
 - type: entity
-  parent: RMCSatchelBlack
+  parent: RMCSatchelTSEPA
   id: RMCSatchelBlackFillParaCO
   suffix: Paramarine, Survivor, Filled, CO
   components:

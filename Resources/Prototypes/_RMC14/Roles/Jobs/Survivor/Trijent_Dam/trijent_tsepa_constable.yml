@@ -37,21 +37,20 @@
       preset: RMCSurvivorPresetTrijentTSEPAConstable
     - type: JobPrefix
       prefix: rmc-job-prefix-tsepa-constable
+  useLoadoutOfJob: CMSurvivorSecurity # for inheritance
 
 - type: startingGear
   parent: RMCGearSurvivorBase
   id: RMCGearSurvivorTrijentTSEPAConstable
   equipment:
     id: RMCIDCardTSEPASurvivor
-    jumpsuit: RMCJumpsuitTSEPAWarm
     ears: RMCHeadsetTSEPA
-    pocket2: RMCPouchMagazineLarge
     eyes: RMCGlassesSecurityBlue
-    gloves: RMCHandsVeteran
-    shoes: RMCShoesJackboots
-    back: CMSatchelSecuritySurvivorFill
-    pocket1: RMCPouchSurvivalFill
-    head: RMCHeadCapTSEPAPeaked
+    back: RMCSatchelBlackFillSurvivorConstable
+    pocket1: RMCPouchSurvivalBlackFilled
+  storage:
+    back:
+    - RMCHandcuffs
 
 - type: entity
   parent: RMCSurvivorPresetSecurity
@@ -60,8 +59,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: EntityPreset
+    primaryWeapons: [ ]
     randomOutfits:
-    - [ RMCCoatTSEPA ]
-    - [ RMCCoatTSEPAFormal ]
-    - [ RMCCoatTSEPAHighVisVest ]
-    - [ RMCCoatTSEPAHighVis ]
+    - [ RMCJumpsuitTSEPA, RMCBeltHolsterPistolTSEFilledL54, RMCShoesLaceup, RMCHeadCapTSEPAPeaked, RMCCoatTSEPA, RMCWeaponSMGPCAC5A5, RMCPouchMagazineFilledPCAC5 ]
+    - [ RMCJumpsuitTSEPA, RMCBeltHolsterPistolTSEFilledL54, RMCShoesLaceup, RMCHeadCapTSEPAPeaked, RMCCoatTSEPAFormal, RMCWeaponSMGPCAC5A5, RMCPouchMagazineFilledPCAC5 ]
+    - [ RMCJumpsuitTSEPAWarm, CMBeltSecurityMPFilled, RMCBootsCorporate, RMCHeadCapTSEPAPeaked, RMCArmorVestTSEPA, RMCHandsCombat, RMCWeaponShotgunM12, RMCPouchShotgunFilledPolicing, RMCExplosiveBreachingChargeRubberTSEPA ]
+    - [ RMCJumpsuitTSEPAWarm, CMBeltSecurityMPFilled, RMCBootsCorporate, RMCHeadCapTSEPAPeaked, RMCCoatTSEPAHighVis, RMCHandsCombat, RMCWeaponSMGPCAC5A5, RMCPouchMagazineFilledPCAC5 ]
+    - [ RMCJumpsuitTSEPAWarm, RMCBeltHolsterPistolTSEFilledL54, RMCBootsCorporate, RMCHeadCapTSEPAPeakedGoldSilver, RMCCoatTSEPAHighVisVest, RMCHandsCombat, RMCWeaponShotgunM12, RMCPouchShotgunFilledPolicing ]
+    - [ RMCJumpsuitTSEPA, RMCBeltHolsterPistolTSEFilledL54, RMCShoesLaceup, RMCHeadCapTSEPAPeakedGold, RMCCoatTSEPAFormal, RMCHandsCombat, RMCWeaponShotgunM12, RMCPouchShotgunFilledPolicing ]
