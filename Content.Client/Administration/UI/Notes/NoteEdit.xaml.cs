@@ -264,7 +264,7 @@ public sealed partial class NoteEdit : FancyWindow
     /// </summary>
     private void UpdateSubmitButton()
     {
-        if (!CanEdit)
+        if (!IsCreating && !CanEdit) // RMC14
         {
             SubmitButton.Disabled = true;
             return;
