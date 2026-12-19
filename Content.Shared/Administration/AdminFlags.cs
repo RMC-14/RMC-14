@@ -155,5 +155,10 @@
         ///     Segmented Ban and Unban for finer permission control. Anyone with +UNBAN should have +BAN.
         /// </summary>
         Unban = 1ul << 34,
+
+        /// <summary>
+        ///     Flag for login gate to RMC14.Admin.
+        /// </summary>
+        WebAdmin = 1ul << 35,
     }
 }
