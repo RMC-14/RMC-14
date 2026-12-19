@@ -163,6 +163,15 @@ namespace Content.Client.Input
             // RMC14 end
             human.AddFunction(CMKeyFunctions.RMCRest);
             human.AddFunction(CMKeyFunctions.RMCResist);
+            human.AddFunction(CMKeyFunctions.RMCTargetHead);
+            human.AddFunction(CMKeyFunctions.RMCTargetRightArm);
+            human.AddFunction(CMKeyFunctions.RMCTargetChest);
+            human.AddFunction(CMKeyFunctions.RMCTargetLeftArm);
+            human.AddFunction(CMKeyFunctions.RMCTargetRightLeg);
+            human.AddFunction(CMKeyFunctions.RMCTargetAbdomen);
+            human.AddFunction(CMKeyFunctions.RMCTargetLeftLeg);
+            human.AddFunction(CMKeyFunctions.RMCTargetNext);
+            human.AddFunction(CMKeyFunctions.RMCTargetPrevious);
             human.AddFunction(CMKeyFunctions.RMCOpenLanguageMenu);
             human.AddFunction(CMKeyFunctions.RMCCycleLanguage);
             human.AddFunction(CMKeyFunctions.RMCVehicleHorn);

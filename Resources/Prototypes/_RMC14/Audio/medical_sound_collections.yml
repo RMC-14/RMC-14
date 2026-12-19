@@ -2,3 +2,17 @@
   id: CMPillBottleOpen
   files:
   - /Audio/_RMC14/Medical/pillbottle.ogg
+
+- type: soundCollection
+  id: RMCBoneBreak
+  files:
+  - /Audio/_RMC14/Medical/Bones/bone_break1.ogg
+  - /Audio/_RMC14/Medical/Bones/bone_break2.ogg
+  - /Audio/_RMC14/Medical/Bones/bone_break3.ogg
+  - /Audio/_RMC14/Medical/Bones/bone_break4.ogg
+  - /Audio/_RMC14/Medical/Bones/bone_break5.ogg
+  - /Audio/_RMC14/Medical/Bones/bone_break6.ogg
+  - /Audio/_RMC14/Medical/Bones/bone_break7.ogg
+  - /Audio/_RMC14/Medical/Bones/crack1.ogg
+  - /Audio/_RMC14/Medical/Bones/crack2.ogg
+  - /Audio/_RMC14/Medical/Bones/crackandbleed.ogg

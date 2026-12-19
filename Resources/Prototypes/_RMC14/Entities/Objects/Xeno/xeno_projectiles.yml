@@ -59,6 +59,7 @@
     amount: 10
   - type: XenoProjectile
     deleteOnFriendlyXeno: true
+  - type: RMCProjectileScrambledZone
   - type: RMCProjectileAccuracy
     accuracy: 110
 
@@ -99,6 +100,7 @@
     armorResistsKnockdown: true
   - type: XenoProjectile
     deleteOnFriendlyXeno: true
+  - type: RMCProjectileScrambledZone
   - type: DrainOnHit
   - type: ProjectileMaxRange
     max: 5
@@ -135,6 +137,7 @@
     paralyze: 4
   - type: XenoProjectile
     deleteOnFriendlyXeno: false
+  - type: RMCProjectileScrambledZone
   - type: ProjectileMaxRange
     max: 4
   - type: RMCProjectileAccuracy
@@ -157,6 +160,7 @@
     armorResistsKnockdown: false
   - type: XenoProjectile
     deleteOnFriendlyXeno: true
+  - type: RMCProjectileScrambledZone
   - type: ProjectileMaxRange
     max: 4
 

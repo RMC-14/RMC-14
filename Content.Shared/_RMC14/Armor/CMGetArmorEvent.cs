@@ -12,5 +12,6 @@ public record struct CMGetArmorEvent(
     int FrontalArmor = 0,
     int SideArmor = 0,
     double ArmorModifier = 1,
-    int ExplosionArmor = 0
+    int ExplosionArmor = 0,
+    int InternalDamage = 0
 ) : IInventoryRelayEvent;
