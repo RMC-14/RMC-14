@@ -129,7 +129,7 @@ public sealed partial class TacticalMapReplaySystem : EntitySystem
                         continue;
 
                     _tracked.Add(net);
-                    system.RecordEntity(recording, net, blip.Name, blip.Role);
+                    system.RecordEntity(recording, net, blip.Name, blip.Role, blip.DrawPriority);
                     frame.Add(CreateReplayBlip(recording, net, blip, channelIndex));
                     await SuspendIfOutOfTime();
                 }
@@ -141,7 +141,7 @@ public sealed partial class TacticalMapReplaySystem : EntitySystem
                     continue;
 
                 var blip = untracked.Blip;
-                system.RecordEntity(recording, untracked.Entity, blip.Name, blip.Role);
+                system.RecordEntity(recording, untracked.Entity, blip.Name, blip.Role, blip.DrawPriority);
                 frame.Add(CreateReplayBlip(recording, untracked.Entity, blip, GetGroupIndex(recording, untracked.Group)));
                 await SuspendIfOutOfTime();
             }
@@ -338,7 +338,7 @@ public sealed partial class TacticalMapReplaySystem : EntitySystem
 
         var recording = GetRecording(untracked.Map, map);
         var blip = untracked.Blip;
-        RecordEntity(recording, untracked.Entity, blip.Name, blip.Role);
+        RecordEntity(recording, untracked.Entity, blip.Name, blip.Role, blip.DrawPriority);
         AddDeath(recording,
             untracked.Entity,
             blip.Indices,
@@ -379,7 +379,7 @@ public sealed partial class TacticalMapReplaySystem : EntitySystem
 
             var recording = GetRecording(mapId, map);
             var net = GetNetEntity(uid);
-            RecordEntity(recording, net, tracked.Name, tracked.Role);
+            RecordEntity(recording, net, tracked.Name, tracked.Role, tracked.DrawPriority);
             AddDeath(recording,
                 net,
                 tracked.Indices,
@@ -591,12 +591,12 @@ public sealed partial class TacticalMapReplaySystem : EntitySystem
         return recording;
     }
 
-    private void RecordEntity(Recording recording, NetEntity net, string? name, string? role)
+    private void RecordEntity(Recording recording, NetEntity net, string? name, string? role, int drawPriority)
     {
         if (recording.Entities.TryGetValue(net.Id, out var existing))
         {
-            if (existing.Name != name || existing.Role != role)
-                recording.Entities[net.Id] = existing with { Name = name, Role = role };
+            if (existing.Name != name || existing.Role != role || existing.DrawPriority != drawPriority)
+                recording.Entities[net.Id] = existing with { Name = name, Role = role, DrawPriority = drawPriority };
 
             return;
         }
@@ -607,7 +607,8 @@ public sealed partial class TacticalMapReplaySystem : EntitySystem
             name,
             role,
             HasComp<MobStateComponent>(uid),
-            HasComp<XenoComponent>(uid));
+            HasComp<XenoComponent>(uid),
+            drawPriority);
     }
 
     private int GetChannelIndex(Recording recording, EntityUid channelId, TacticalMapChannelComponent channel)

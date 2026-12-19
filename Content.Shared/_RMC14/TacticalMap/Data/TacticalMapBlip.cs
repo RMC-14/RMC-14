@@ -29,7 +29,8 @@ public readonly partial record struct TacticalMapBlip(
     string? Name = null,
     string? Role = null,
     TacticalMapTileFlags RoofBlocked = TacticalMapTileFlags.None,
-    float RoofRange = 0f)
+    float RoofRange = 0f,
+    int DrawPriority = 0)
 {
     public const int DefibStages = 5;
 

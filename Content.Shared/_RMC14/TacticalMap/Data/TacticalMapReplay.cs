@@ -60,7 +60,7 @@ public sealed class TacticalMapReplayMap(
 public readonly record struct TacticalMapReplayChannel(string Name, Color Color, bool HasBlips);
 
 [Serializable, NetSerializable]
-public readonly record struct TacticalMapReplayEntity(int Entity, string? Name, string? Role, bool Mob, bool Xeno);
+public readonly record struct TacticalMapReplayEntity(int Entity, string? Name, string? Role, bool Mob, bool Xeno, int DrawPriority);
 
 [Serializable, NetSerializable]
 public readonly record struct TacticalMapReplayDeath(

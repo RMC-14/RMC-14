@@ -103,6 +103,7 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
     {
         CancelJobs();
         _dirtyTracked.Clear();
+        _redirectedTracked.Clear();
         _selfTracked.Clear();
         _viewerSessions.Clear();
         _actorSessions.Clear();
