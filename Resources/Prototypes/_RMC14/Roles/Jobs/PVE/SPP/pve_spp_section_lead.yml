@@ -4,6 +4,10 @@
   name: rmc-job-name-spp-sectionsergeant
   description: rmc-job-description-spp-sectionsergeant
   playTimeTracker: RMCJobSPPSectionLeadPVE
+  requirements:
+  - !type:RoleTimeRequirement
+    role: CMJobSquadLeader
+    time: 10800 # 3 hours
   ranks:
     RMCRankSPPStarshiySerzhant: []
   startingGear: RMCJobSPPSectionLeadPVEGear

@@ -4,6 +4,10 @@
   name: rmc-job-name-rcm-pve-troop-sergeant
   description: rmc-ghost-role-information-rcm-description
   playTimeTracker: RMCJobRoyalTroopSargePVE
+  requirements:
+  - !type:RoleTimeRequirement
+    role: CMJobSquadLeader
+    time: 10800 # 3 hours
   ranks:
     RMCRankTSEColourSergeant: [ ]
   startingGear: RMCGearRoyalTroopSargePVE
