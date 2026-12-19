@@ -1026,3 +1026,9 @@ cm-chatsan-word-replacement-gamba = gamble
 
 cm-chatsan-word-pheros = pheros
 cm-chatsan-word-replacement-pheros = pheromones
+
+cm-chatsan-word-vox = vox
+cm-chatsan-word-replacement-vox = feathered host
+
+cm-chatsan-word-voxes = voxes
+cm-chatsan-word-replacement-voxes = feathered hosts
