@@ -95,6 +95,7 @@ public partial class SharedBodySystem
             }
         }
 
+        // TODO RMC14 legs further down than the part that comes off or goes on never leave or join LegEntities
         foreach (var slotId in ent.Comp.Children.Keys)
         {
             if (!Containers.TryGetContainer(ent, GetPartSlotContainerId(slotId), out var container))
