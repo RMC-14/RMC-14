@@ -32,6 +32,8 @@
         reagents:
         - ReagentId: Nicotine
           Quantity: 18
+  - type: BlackMarketValue
+    value: 15
 
 - type: entity
   id: CMTarbackCigarSpent
@@ -51,6 +53,8 @@
       - Cigar
       - Trash
       - Burnt
+  - type: BlackMarketValue
+    value: 0
 
 - type: entity
   id: RMCTarbackTube
@@ -91,6 +95,8 @@
     blacklist:
       components:
       - Xeno
+  - type: BlackMarketValue
+    value: 30
 
 # Shio Royals
 - type: entity
@@ -134,6 +140,8 @@
     - Cigar
     - Trash
     - Burnt
+  - type: BlackMarketValue
+    value: 0
 
 - type: entity
   parent: RMCTarbackTube
