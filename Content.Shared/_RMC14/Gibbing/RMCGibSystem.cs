@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared.Body.Events;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
@@ -30,6 +31,7 @@ public sealed partial class RMCGibSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<RMCSpawnEntitiesOnGibComponent, BeingGibbedEvent>(OnGibbed);
+        SubscribeLocalEvent<RMCSpawnEntitiesOnGibComponent, LarvaBurstDoAfterEvent>(OnParasiteBurst);
         SubscribeLocalEvent<RMCGibOnDeathComponent, MobStateChangedEvent>(OnDeath);
     }
 
@@ -38,11 +40,24 @@ public sealed partial class RMCGibSystem : EntitySystem
         if (_net.IsClient)
             return;
 
+        SpawnEntities(ent);
+    }
+
+    private void OnParasiteBurst(Entity<RMCSpawnEntitiesOnGibComponent> ent, ref LarvaBurstDoAfterEvent args)
+    {
+        if (_net.IsClient || args.Cancelled || args.Handled || !ent.Comp.SpawnOnParasiteBurst)
+        {
+            return;
+        }
+
+        SpawnEntities(ent);
+    }
+
+    private void SpawnEntities(Entity<RMCSpawnEntitiesOnGibComponent> ent)
+    {
         foreach (var protoId in ent.Comp.Entities)
         {
-            var position = _transform.GetMoverCoordinates(ent);
-            var newEntity = SpawnAttachedTo(protoId, position);
-            _transform.AttachToGridOrMap(newEntity);
+            SpawnAttachedTo(protoId, Transform(ent).Coordinates);
         }
     }
 

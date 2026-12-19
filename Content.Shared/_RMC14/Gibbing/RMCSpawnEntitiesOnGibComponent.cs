@@ -11,4 +11,7 @@ public sealed partial class RMCSpawnEntitiesOnGibComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public List<EntProtoId> Entities = new();
+
+    [DataField, AutoNetworkedField]
+    public bool SpawnOnParasiteBurst = false;
 }

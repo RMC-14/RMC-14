@@ -11,3 +11,24 @@
   sprite:
     sprite: _RMC14/Decals/gibs.rsi
     state: lesser_drone
+
+- type: decal
+  id: RMCDecalGibSplatterHumanoid1
+  parent: RMCDecalBloodBase
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: gibmid1
+
+- type: decal
+  id: RMCDecalGibSplatterHumanoid2
+  parent: RMCDecalBloodBase
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: gibmid2
+
+- type: decal
+  id: RMCDecalGibSplatterHumanoid3
+  parent: RMCDecalBloodBase
+  sprite:
+    sprite: _RMC14/Decals/blood_floor.rsi
+    state: gibmid3
