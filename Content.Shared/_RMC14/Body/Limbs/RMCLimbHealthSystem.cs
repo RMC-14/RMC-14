@@ -34,19 +34,29 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
     private static readonly EntProtoId<SkillDefinitionComponent> EnduranceSkill = "RMCSkillEndurance";
 
+    // mixed into the seed so the split doesnt roll the same numbers the limb pick did
+    private const int PlanSeedSalt = 0x2545F491;
+
     // every zone in order so limbs always get listed the same way on client and server and seeded rolls match
     private static readonly RMCTargetZone[] Zones = Enum.GetValues<RMCTargetZone>();
 
     private readonly List<RMCTargetZone> _limbs = new();
     private readonly List<RMCTargetZone> _picked = new();
-    private readonly List<RMCTargetZone> _present = new();
+    private readonly List<RMCTargetZone> _spillTargets = new();
     private readonly List<RMCTargetZone> _neighbours = new();
     private readonly HashSet<RMCTargetZone> _visited = new();
     private readonly Dictionary<RMCTargetZone, float> _weights = new();
     private readonly Stack<List<LimbChange>> _changePool = new();
+    private readonly List<LimbChange> _plan = new();
+    private readonly List<LimbChange> _planScratch = new();
+    private readonly List<string> _lostTypes = new();
 
     // where limb changes get written while damage is split, null while re-syncing
     private List<LimbChange>? _changes;
+
+    // who the plan was worked out for and when since it only counts for the damage call that made it
+    private EntityUid? _planOwner;
+    private GameTick _planTick;
 
     private bool _limbsCanBreak;
 
@@ -100,21 +110,34 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         ent.Comp.CurrentHitTick = _timing.CurTick;
     }
 
-    // like cm13 brute and burn that land on a limb the mob no longer has are lost but anything else in the hit still lands
+    // works out where all the brute and burn ends up before the body takes it
+    // whatever lands on a limb the mob no longer has or runs out of limbs to spill onto gets lost
+    // and the rest of the hit still lands
     private void OnDamageModifyAfterResist(Entity<RMCLimbHealthComponent> ent, ref DamageModifyAfterResistEvent args)
     {
-        if (GetCurrentHit(ent.AsNullable()) is not { Zone: { } zone } hit ||
-            hit.Mode is not (RMCLimbHitMode.Limb or RMCLimbHitMode.AnyLimb) ||
-            !IsMissing(ent.AsNullable(), zone) ||
-            !IsDamage(args.Damage))
-        {
+        _planOwner = null;
+        if (GetCurrentHit(ent.AsNullable()) is not { } hit || !IsDamage(args.Damage))
             return;
-        }
+
+        var (brute, burn) = GetBruteBurn(args.Damage);
+        brute = FixedPoint2.Max(brute, FixedPoint2.Zero);
+        burn = FixedPoint2.Max(burn, FixedPoint2.Zero);
+
+        // seeded so a predicted hit loses the same damage on the client as on the server
+        var random = GetRandom(ent, args.Damage, args.Tool, PlanSeedSalt);
+        _plan.Clear();
+        PlanDamage(ent, hit, brute, burn, true, _plan, ref random);
+        _planOwner = ent;
+        _planTick = _timing.CurTick;
+
+        var (keptBrute, keptBurn) = SumPlan(_plan);
+        if (keptBrute >= brute && keptBurn >= burn)
+            return;
 
         // a copy so the weapon or projectile the damage came from keeps its own
         var damage = new DamageSpecifier(args.Damage);
-        RemoveDamage(damage, BruteGroup);
-        RemoveDamage(damage, BurnGroup);
+        LoseDamage(damage, BruteGroup, brute - keptBrute);
+        LoseDamage(damage, BurnGroup, burn - keptBurn);
         args.Damage = damage;
     }
 
@@ -132,6 +155,15 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         {
             var (brute, burn) = GetBruteBurn(delta);
             _changes = changes;
+
+            // the damage lands where it was planned right before the body took it which leaves only heals
+            if ((brute > FixedPoint2.Zero || burn > FixedPoint2.Zero) && TryTakePlan(ent))
+            {
+                changed |= ApplyPlan(ent, _plan);
+                brute = FixedPoint2.Min(brute, FixedPoint2.Zero);
+                burn = FixedPoint2.Min(burn, FixedPoint2.Zero);
+            }
+
             changed |= ApplyChange(ent, hit, brute, burn);
             _changes = null;
         }
@@ -233,6 +265,16 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         _changes.Add(new LimbChange(zone, healed, spillover, brute, burn, incomingBrute));
     }
 
+    // the plan only counts for the damage call that made it
+    private bool TryTakePlan(EntityUid ent)
+    {
+        if (_planOwner != ent || _planTick != _timing.CurTick)
+            return false;
+
+        _planOwner = null;
+        return true;
+    }
+
     /// <summary>
     ///     sets where the next damage on this mob lands, call it right before the damage call
     ///     it only counts for damage dealt in the same tick
@@ -286,9 +328,8 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     // the aimed limb by its aim chance otherwise a random other limb picked the way the hit mode says, like cm13's rand_zone
     private RMCTargetZone PickZone(Entity<RMCLimbHealthComponent> ent, RMCLimbHit hit, DamageSpecifier damage, EntityUid? source)
     {
-        // a single limb hit can land on a limb the mob no longer has and that damage gets thrown away
-        // TODO RMC14 explosions spread and spillover still skip missing limbs but cm13 loses the share that lands on one which needs the split decided before the damage lands
-        FillWeights(ent, hit.Mode, hit.Mode != RMCLimbHitMode.Explosion);
+        // the hit can land on a limb the mob no longer has and whatever lands there gets lost
+        FillWeights(ent, hit.Mode, true);
         var random = GetRandom(ent, damage, source);
         if (hit.Zone is { } zone)
         {
@@ -331,11 +372,11 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return PickWeighted(NextFloat(ref random));
     }
 
-    // only used on the server so it doesn't need a seed
-    private RMCTargetZone RandomLimb(Entity<RMCLimbHealthComponent> ent, RMCLimbHitMode mode)
+    // a random limb the mob still has picked the way the hit mode says
+    private RMCTargetZone RandomLimb(Entity<RMCLimbHealthComponent> ent, RMCLimbHitMode mode, ref SplitMix64 random)
     {
         FillWeights(ent, mode);
-        return _weights.Count == 0 ? RMCTargetZone.Chest : PickWeighted(_random.NextFloat());
+        return _weights.Count == 0 ? RMCTargetZone.Chest : PickWeighted(NextFloat(ref random));
     }
 
     // picks a limb from _weights with a roll from 0 up to 1 without allocating anything
@@ -453,14 +494,15 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     }
 
     // seeded the same on client and server so predicted hits roll the same limb
-    private SplitMix64 GetRandom(EntityUid target, DamageSpecifier damage, EntityUid? source)
+    private SplitMix64 GetRandom(EntityUid target, DamageSpecifier damage, EntityUid? source, int salt = 0)
     {
         var sourceId = TryGetNetEntity(source, out var sourceNet) ? sourceNet.Value.Id : 0;
         var seed = unchecked(
             (int)_timing.CurTick.Value * 397 ^
             GetNetEntity(target).Id * 31 ^
             sourceId * 17 ^
-            damage.GetTotal().Value);
+            damage.GetTotal().Value ^
+            salt);
 
         return new SplitMix64(seed);
     }
@@ -469,6 +511,12 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     private static float NextFloat(ref SplitMix64 random)
     {
         return unchecked((ulong) random.Next() >> 40) / (float) (1 << 24);
+    }
+
+    // a seeded pick from a list that isnt empty
+    private static int NextIndex(ref SplitMix64 random, int count)
+    {
+        return Math.Min((int) (NextFloat(ref random) * count), count - 1);
     }
 
     // damage lands brute and burn together so they fill and spill over the same limbs, heals come off each on its own
@@ -488,36 +536,87 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return brute != FixedPoint2.Zero || burn != FixedPoint2.Zero;
     }
 
+    // damage the body already took without a plan for it so none of it can be lost
     private void DamageLimbs(Entity<RMCLimbHealthComponent> ent, RMCLimbHit hit, FixedPoint2 brute, FixedPoint2 burn)
+    {
+        var random = new SplitMix64(_random.Next());
+        _planScratch.Clear();
+        PlanDamage(ent, hit, brute, burn, false, _planScratch, ref random);
+        ApplyPlan(ent, _planScratch);
+    }
+
+    // works out where damage lands on the limbs without touching them yet
+    // when it can be lost whatever lands on a missing limb or has nowhere left to spill gets left out
+    private void PlanDamage(
+        Entity<RMCLimbHealthComponent> ent,
+        RMCLimbHit hit,
+        FixedPoint2 brute,
+        FixedPoint2 burn,
+        bool canLose,
+        List<LimbChange> plan,
+        ref SplitMix64 random)
     {
         switch (hit.Mode)
         {
             case RMCLimbHitMode.Spread:
-                SpreadDamage(ent, brute, burn, hit.SpreadChance);
+                PlanSpread(ent, brute, burn, hit.SpreadChance, canLose, plan, ref random);
                 break;
             case RMCLimbHitMode.Explosion:
-                ExplosionDamage(ent, hit.Zone, brute, burn);
+                PlanExplosion(ent, GetLandingZone(ent, hit, canLose, ref random), brute, burn, canLose, plan, ref random);
                 break;
             default:
-                AddLimbDamage(ent, hit.Zone ?? RandomLimb(ent, hit.Mode), brute, burn);
+                PlanLimb(ent, GetLandingZone(ent, hit, canLose, ref random), brute, burn, canLose, plan, ref random);
                 break;
         }
     }
 
-    // every limb that isn't at max has a chance to take an equal share
-    private void SpreadDamage(Entity<RMCLimbHealthComponent> ent, FixedPoint2 brute, FixedPoint2 burn, float chance)
+    // the limb the hit was picked to land on or a random limb the mob still has when there isnt one or it cant be lost
+    private RMCTargetZone GetLandingZone(Entity<RMCLimbHealthComponent> ent, RMCLimbHit hit, bool canLose, ref SplitMix64 random)
     {
-        GetPresentOrAllLimbs(ent, _limbs);
+        if (hit.Zone is { } zone && (canLose || !IsMissing(ent.AsNullable(), zone)))
+            return zone;
+
+        return RandomLimb(ent, hit.Mode, ref random);
+    }
+
+    // the limbs damage can land on with missing ones too when whatever lands on them gets lost
+    private void GetLandableLimbs(Entity<RMCLimbHealthComponent> ent, bool canLose, List<RMCTargetZone> limbs)
+    {
+        if (canLose)
+            GetAllLimbs(ent, limbs);
+        else
+            GetPresentOrAllLimbs(ent, limbs);
+    }
+
+    // every limb that isn't at max has a chance to take an equal share
+    private void PlanSpread(
+        Entity<RMCLimbHealthComponent> ent,
+        FixedPoint2 brute,
+        FixedPoint2 burn,
+        float chance,
+        bool canLose,
+        List<LimbChange> plan,
+        ref SplitMix64 random)
+    {
+        GetLandableLimbs(ent, canLose, _limbs);
         _picked.Clear();
         foreach (var limb in _limbs)
         {
-            if (!IsAtMax(ent, limb) && _random.Prob(chance))
+            if (!IsAtMax(ent, limb) && NextFloat(ref random) < chance)
                 _picked.Add(limb);
         }
 
-        // nothing rolled in but the body already took the damage so it still has to land somewhere
         if (_picked.Count == 0)
+        {
+            // nothing rolled in so none of it lands
+            if (canLose)
+                return;
+
+            // but the body already took it so it still has to land somewhere
             _picked.AddRange(_limbs);
+            if (_picked.Count == 0)
+                return;
+        }
 
         var shareBrute = brute / _picked.Count;
         var shareBurn = burn / _picked.Count;
@@ -527,16 +626,22 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             var last = i == _picked.Count - 1;
             var partBrute = last ? brute - shareBrute * (_picked.Count - 1) : shareBrute;
             var partBurn = last ? burn - shareBurn * (_picked.Count - 1) : shareBurn;
-            AddLimbDamage(ent, _picked[i], partBrute, partBurn);
+            PlanLimb(ent, _picked[i], partBrute, partBurn, canLose, plan, ref random);
         }
     }
 
     // half on one limb then each limb's explosion weight of the other half on top
     // so the focus limb gets 1 part and every limb its weight in parts, mostly the chest abdomen and head
-    private void ExplosionDamage(Entity<RMCLimbHealthComponent> ent, RMCTargetZone? focus, FixedPoint2 brute, FixedPoint2 burn)
+    private void PlanExplosion(
+        Entity<RMCLimbHealthComponent> ent,
+        RMCTargetZone focus,
+        FixedPoint2 brute,
+        FixedPoint2 burn,
+        bool canLose,
+        List<LimbChange> plan,
+        ref SplitMix64 random)
     {
-        var focusZone = focus ?? RandomLimb(ent, RMCLimbHitMode.Explosion);
-        GetPresentOrAllLimbs(ent, _limbs);
+        GetLandableLimbs(ent, canLose, _limbs);
         var total = 0f;
         foreach (var limb in _limbs)
         {
@@ -545,13 +650,13 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
         var focusedBrute = brute / (1 + total);
         var focusedBurn = burn / (1 + total);
-        AddLimbDamage(ent, focusZone, focusedBrute, focusedBurn);
+        PlanLimb(ent, focus, focusedBrute, focusedBurn, canLose, plan, ref random);
 
         var restBrute = brute - focusedBrute;
         var restBurn = burn - focusedBurn;
         if (total <= 0)
         {
-            AddLimbDamage(ent, focusZone, restBrute, restBurn);
+            PlanLimb(ent, focus, restBrute, restBurn, canLose, plan, ref random);
             return;
         }
 
@@ -565,7 +670,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             var partBurn = last ? restBurn - givenBurn : restBurn * share;
             givenBrute += partBrute;
             givenBurn += partBurn;
-            AddLimbDamage(ent, _limbs[i], partBrute, partBurn);
+            PlanLimb(ent, _limbs[i], partBrute, partBurn, canLose, plan, ref random);
         }
     }
 
@@ -623,22 +728,31 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     }
 
     // fills the limb up to its max brute first then burn and passes what doesn't fit on to a neighbouring limb
-    private void AddLimbDamage(Entity<RMCLimbHealthComponent> ent, RMCTargetZone zone, FixedPoint2 brute, FixedPoint2 burn)
+    private void PlanLimb(
+        Entity<RMCLimbHealthComponent> ent,
+        RMCTargetZone zone,
+        FixedPoint2 brute,
+        FixedPoint2 burn,
+        bool canLose,
+        List<LimbChange> plan,
+        ref SplitMix64 random)
     {
         _visited.Clear();
         var spillover = false;
         while (true)
         {
-            var limb = ent.Comp.Limbs.GetValueOrDefault(zone);
+            // whatever reaches a limb the mob no longer has is lost
+            if (canLose && IsMissing(ent.AsNullable(), zone))
+                return;
 
             // with limbs unable to break they just keep taking damage past their max
             if (!_limbsCanBreak || !ent.Comp.Definitions.TryGetValue(zone, out var definition))
             {
-                SetLimb(ent, zone, limb with { Brute = limb.Brute + brute, Burn = limb.Burn + burn });
-                RecordChange(zone, false, spillover, brute, burn, brute);
+                plan.Add(new LimbChange(zone, false, spillover, brute, burn, brute));
                 return;
             }
 
+            var limb = GetPlannedLimb(ent, zone, plan);
             var incomingBrute = brute;
             var room = FixedPoint2.Max(FixedPoint2.Zero, definition.MaxHealth - limb.Brute - limb.Burn);
             var fitBrute = FixedPoint2.Min(brute, room);
@@ -650,32 +764,39 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             var overflow = brute > FixedPoint2.Zero || burn > FixedPoint2.Zero;
 
             // TODO what spills over gets cut again by however much more armour the next limb has than this one
-            // needs armour read per limb and the split decided before the damage lands
-            if (overflow && TryPickSpillover(ent, zone, out var next))
+            // needs armour read per limb
+            if (overflow && TryPickSpillover(ent, zone, canLose, ref random, out var next))
             {
-                SetLimb(ent, zone, limb with { Brute = limb.Brute + fitBrute, Burn = limb.Burn + fitBurn });
-                RecordChange(zone, false, spillover, fitBrute, fitBurn, incomingBrute);
+                plan.Add(new LimbChange(zone, false, spillover, fitBrute, fitBurn, incomingBrute));
                 zone = next;
                 spillover = true;
                 continue;
             }
 
-            // nowhere left to go so the rest stays here since the body already took it
-            // TODO the rest should be lost instead which needs the split decided before the damage lands
-            SetLimb(ent, zone, limb with { Brute = limb.Brute + fitBrute + brute, Burn = limb.Burn + fitBurn + burn });
-            RecordChange(zone, false, spillover, fitBrute + brute, fitBurn + burn, incomingBrute);
+            // nowhere left to spill so the rest is lost unless the body already took it and then it stays here
+            if (canLose)
+                plan.Add(new LimbChange(zone, false, spillover, fitBrute, fitBurn, incomingBrute));
+            else
+                plan.Add(new LimbChange(zone, false, spillover, fitBrute + brute, fitBurn + burn, incomingBrute));
+
             return;
         }
     }
 
     // a random neighbour the damage hasn't passed through yet, either the limb this one hangs off or one hanging off it
-    private bool TryPickSpillover(Entity<RMCLimbHealthComponent> ent, RMCTargetZone zone, out RMCTargetZone next)
+    // missing neighbours count too when whatever spills onto them gets lost
+    private bool TryPickSpillover(
+        Entity<RMCLimbHealthComponent> ent,
+        RMCTargetZone zone,
+        bool canLose,
+        ref SplitMix64 random,
+        out RMCTargetZone next)
     {
-        GetPresentOrAllLimbs(ent, _present);
+        GetLandableLimbs(ent, canLose, _spillTargets);
         ent.Comp.Definitions.TryGetValue(zone, out var current);
 
         _neighbours.Clear();
-        foreach (var limb in _present)
+        foreach (var limb in _spillTargets)
         {
             if (_visited.Contains(limb) || !ent.Comp.Definitions.TryGetValue(limb, out var definition))
                 continue;
@@ -690,8 +811,49 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             return false;
         }
 
-        next = _random.Pick(_neighbours);
+        next = _neighbours[NextIndex(ref random, _neighbours.Count)];
         return true;
+    }
+
+    // puts planned damage on the limbs and records it so each limb raises its event once everything is on
+    private bool ApplyPlan(Entity<RMCLimbHealthComponent> ent, List<LimbChange> plan)
+    {
+        var changed = false;
+        foreach (var change in plan)
+        {
+            var limb = ent.Comp.Limbs.GetValueOrDefault(change.Zone);
+            SetLimb(ent, change.Zone, limb with { Brute = limb.Brute + change.Brute, Burn = limb.Burn + change.Burn });
+            RecordChange(change.Zone, false, change.Spillover, change.Brute, change.Burn, change.IncomingBrute);
+            changed |= change.Brute != FixedPoint2.Zero || change.Burn != FixedPoint2.Zero;
+        }
+
+        return changed;
+    }
+
+    // the limb with whatever the plan already put on it
+    private static RMCLimb GetPlannedLimb(Entity<RMCLimbHealthComponent> ent, RMCTargetZone zone, List<LimbChange> plan)
+    {
+        var limb = ent.Comp.Limbs.GetValueOrDefault(zone);
+        foreach (var change in plan)
+        {
+            if (change.Zone == zone)
+                limb = limb with { Brute = limb.Brute + change.Brute, Burn = limb.Burn + change.Burn };
+        }
+
+        return limb;
+    }
+
+    private static (FixedPoint2 Brute, FixedPoint2 Burn) SumPlan(List<LimbChange> plan)
+    {
+        var brute = FixedPoint2.Zero;
+        var burn = FixedPoint2.Zero;
+        foreach (var change in plan)
+        {
+            brute += change.Brute;
+            burn += change.Burn;
+        }
+
+        return (brute, burn);
     }
 
     // a limb with no damage and no flags drops its entry so healthy limbs never get sent to clients
@@ -739,8 +901,12 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return (present & ZoneBit(zone)) != 0;
     }
 
+    // a limb the mob no longer has holds nothing so it never counts as full
     private static bool IsAtMax(Entity<RMCLimbHealthComponent> ent, RMCTargetZone zone)
     {
+        if (ent.Comp.PresentLimbs != 0 && !IsPresent(ent.Comp.PresentLimbs, zone))
+            return false;
+
         var limb = ent.Comp.Limbs.GetValueOrDefault(zone);
         return ent.Comp.Definitions.TryGetValue(zone, out var definition) &&
                limb.Brute + limb.Burn >= definition.MaxHealth;
@@ -763,12 +929,42 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return brute > 0 || burn > 0;
     }
 
-    // drops what a damage group adds and leaves any heals from it alone
-    private void RemoveDamage(DamageSpecifier damage, ProtoId<DamageGroupPrototype> group)
+    // takes the lost amount off what a damage group adds shared out by how much each of its types adds
+    // heals in the group are left alone
+    private void LoseDamage(DamageSpecifier damage, ProtoId<DamageGroupPrototype> group, FixedPoint2 lost)
     {
+        if (lost <= FixedPoint2.Zero)
+            return;
+
+        _lostTypes.Clear();
+        var added = FixedPoint2.Zero;
         foreach (var type in _prototype.Index(group).DamageTypes)
         {
-            if (damage.DamageDict.TryGetValue(type, out var amount) && amount > FixedPoint2.Zero)
+            if (!damage.DamageDict.TryGetValue(type, out var amount) || amount <= FixedPoint2.Zero)
+                continue;
+
+            _lostTypes.Add(type);
+            added += amount;
+        }
+
+        if (added <= FixedPoint2.Zero)
+            return;
+
+        var kept = FixedPoint2.Max(added - lost, FixedPoint2.Zero);
+        var given = FixedPoint2.Zero;
+        for (var i = 0; i < _lostTypes.Count; i++)
+        {
+            var type = _lostTypes[i];
+
+            // the last type takes what rounding left over so it adds up exactly
+            var share = i == _lostTypes.Count - 1
+                ? kept - given
+                : damage.DamageDict[type] * (kept.Float() / added.Float());
+
+            given += share;
+            if (share > FixedPoint2.Zero)
+                damage.DamageDict[type] = share;
+            else
                 damage.DamageDict.Remove(type);
         }
     }
