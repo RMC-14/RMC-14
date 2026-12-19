@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared.Damage;
 using Content.Shared.Weather;
 using Robust.Shared.Audio;
@@ -55,12 +56,6 @@ public sealed partial class RMCWeatherCycleComponent : Component
     public RMCWeatherCycleState State = RMCWeatherCycleState.Idle;
 
     /// <summary>
-    ///     Active fullscreen obstruction level; client overlay and examine range both read this value.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public RMCWeatherScreenOverlay CurrentScreenOverlay = RMCWeatherScreenOverlay.None;
-
-    /// <summary>
     ///     Index into WeatherEvents for normal randomly selected events.
     /// </summary>
     [DataField]
@@ -110,6 +105,9 @@ public sealed partial class RMCWeatherCycleComponent : Component
     /// </summary>
     [DataField]
     public int EventSequence;
+
+    [DataField, AutoNetworkedField]
+    public RMCWeatherOverylayData? CurrentDisplayData = null;
 }
 
 /// <summary>
@@ -190,11 +188,91 @@ public sealed partial class RMCWeatherEvent
     [DataField]
     public SoundSpecifier? WarningSound;
 
+    [DataField]
+    public RMCWeatherOverylayData DisplayData = new();
+}
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class RMCWeatherOverylayData
+{
     /// <summary>
-    ///     CM fullscreen obstruction severity for local overlay, examine range, and click-through checks.
+    /// Distance at which obscuration beings, in tiles. Obscuration is blur and wobble. Tint is separate.
     /// </summary>
     [DataField]
-    public RMCWeatherScreenOverlay ScreenOverlay = RMCWeatherScreenOverlay.None;
+    public float ObscurationStartDistance = 2f;
+
+    /// <summary>
+    /// Distance at which obscuration reaches max strength, in tiles.
+    /// </summary>
+    [DataField]
+    public float ObscurationMaxDistance = 7f;
+
+    /// <summary>
+    /// How much radial blur to apply at max obscuration. Roughly in pixels. 0-5 should be good.
+    /// </summary>
+    [DataField]
+    public float BlurStrength = 0f;
+
+    /// <summary>
+    /// How much wobble to apply at max obscuration. Roughly in pixels. 0-2 should be good.
+    /// </summary>
+    [DataField]
+    public float WobbleStrength = 0f;
+
+    /// <summary>
+    /// Distance at which tinting begins, in tiles.
+    /// </summary>
+    [DataField]
+    public float TintStartDistance = 3f;
+
+    /// <summary>
+    /// Distance at which tinting is maxed, in tiles.
+    /// If max tint strength is 1, this is the distance at which nothing is visible anymore.
+    /// This value also determines when examining objects stops working, if OccludeExamineAtMaxTint is true.
+    /// </summary>
+    [DataField]
+    public float TintMaxDistance = 8f;
+
+    /// <summary>
+    /// Max tint factor, from 0-1. 1 causes complete obscuration past the tint max strength distance.
+    /// </summary>
+    [DataField]
+    public float MaxTintFactor = 1f;
+
+    [DataField]
+    public Color? TintColor = new(0.24f, 0.27f, 0.42f); // dark bluish gray
+
+    /// <summary>
+    /// If true, vision is considered occluded once TintMaxDistance of weather has been reached.
+    /// </summary>
+    [DataField]
+    public bool OccludesAtMaxTint = true;
+
+    [DataField]
+    public RMCWeatherNoiseLayerData? NoiseLayer1 = new() { Strength = 0.3f, Scale = 16f, Velocity = new(-0.6f, -0.9f) };
+
+    [DataField]
+    public RMCWeatherNoiseLayerData? NoiseLayer2 = new() { Strength = 0.2f, Scale = 7f, Velocity = new(-0.4f, -1.3f) };
+}
+
+[DataDefinition, Serializable, NetSerializable]
+public sealed partial class RMCWeatherNoiseLayerData
+{
+    [DataField]
+    public float Strength = 0.3f;
+
+    [DataField]
+    public float Scale = 16f;
+
+    [DataField]
+    public Vector2 Velocity = new(-0.6f, -0.9f);
+
+    /// <summary>
+    /// When true, the velocity is relative to the camera instead of the world.
+    /// Set to false if you want to simulate a "wind" that is consistent in the world.
+    /// </summary>
+    [DataField]
+    public bool RotatesWithCamera = true;
 }
 
 [RegisterComponent]
@@ -233,41 +311,6 @@ public enum RMCWeatherWarningMode : byte
     Default,
     SirenOnly,
     None,
-}
-
-[Serializable, NetSerializable]
-public enum RMCWeatherScreenOverlay : byte
-{
-    None,
-    Low,
-    Medium,
-    High,
-}
-
-/// <summary>
-///     Converts weather severity into the shared clear/full radii used by drawing and examine checks.
-/// </summary>
-public static class RMCWeatherScreenOverlayData
-{
-    public const float FullscreenTiles = 15f;
-
-    public static RMCWeatherScreenOverlayRadii GetRadii(RMCWeatherScreenOverlay overlay)
-    {
-        return overlay switch
-        {
-            // CMSS13 uses 15x15 fullscreen states and stretches them to the client view.
-            // RMC keeps the same idea, with a slightly stronger vertical frame for widescreen clients.
-            RMCWeatherScreenOverlay.Low => new(13f, 11f, 13.4f, 11.6f),
-            RMCWeatherScreenOverlay.Medium => new(11f, 9f, 11.5f, 9.6f),
-            RMCWeatherScreenOverlay.High => new(9f, 7.5f, 9.5f, 8.1f),
-            _ => new(FullscreenTiles, FullscreenTiles, FullscreenTiles, FullscreenTiles),
-        };
-    }
-
-    public static float GetClearRange(RMCWeatherScreenOverlay overlay)
-    {
-        return GetRadii(overlay).ClearY;
-    }
 }
 
 public readonly record struct RMCWeatherScreenOverlayRadii(float ClearX, float ClearY, float FullX, float FullY);

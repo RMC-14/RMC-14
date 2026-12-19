@@ -1,207 +1,297 @@
 using System.Numerics;
+using Content.Client.Resources;
 using Content.Client.Weather;
-using Content.Shared._RMC14.Admin.AdminGhost;
 using Content.Shared._RMC14.Weather;
-using Content.Shared.Ghost;
-using Content.Shared.Light.Components;
-using Content.Shared.Mobs.Components;
-using Content.Shared.Weather;
-using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Client.Player;
+using Robust.Client.ResourceManagement;
 using Robust.Shared.Enums;
+using Robust.Shared.Graphics;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Weather;
 
-public sealed class RMCWeatherFullscreenOverlay : Overlay
+public sealed partial class RMCWeatherFullscreenOverlay : Overlay
 {
-    private const float MaxOpacity = 1f;
-    private const float FadeInPerSecond = 1.8f;
-    private const float FadeOutPerSecond = 2.4f;
+    [Dependency] private IClyde _clyde = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private ILightManager _light = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private static readonly ProtoId<ShaderPrototype> WeatherShader = "RMCWeatherPersonalOverlay";
 
-    private readonly IEntityManager _entity;
-    private readonly IPlayerManager _player;
-    private readonly WeatherSystem _weather;
-    private readonly SharedMapSystem _map;
-    private readonly SharedTransformSystem _transform;
-    private readonly EntityLookupSystem _lookup;
-    private readonly IGameTiming _timing;
-    private readonly ShaderInstance _shader;
+    private static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(0.1);
 
-    private RMCWeatherScreenOverlay _targetOverlay = RMCWeatherScreenOverlay.None;
-    private RMCWeatherScreenOverlay _drawOverlay = RMCWeatherScreenOverlay.None;
-    private Vector2 _drawClearHalfSize;
-    private Vector2 _drawFullHalfSize;
-    private float _drawAlpha;
-    private readonly HashSet<Entity<RMCBlockWeatherComponent>> _weatherBlockers = new();
+    private readonly SharedMapSystem _map;
+    private readonly RMCWeatherSystem _rmcWeather;
+    private readonly WeatherSystem _weather;
+    private readonly SharedTransformSystem _xform;
+
+    private readonly Texture _noiseTexture;
+    private readonly ShaderInstance _shader;
+    private List<Entity<MapGridComponent>> _grids = new();
+    private readonly Dictionary<(EntityUid Grid, Vector2i Index), float> _densityCache = new();
+    private TimeSpan _cacheClearAt = TimeSpan.Zero;
+    private IRenderTexture? _mask;
+    private IRenderTexture? _maskBlurBuffer;
+
+    private Vector2 _noise1Offset;
+    private Vector2 _noise2Offset;
+
+    public float MaskBlur = 16f;
+
+    // Extra tiles drawn past the edge of the screen, so that the mask blur doesn't always fade to black on the screen edge
+    private const float MaskMargin = 1f;
+
+    // The mask is rendered at 1/MaskDownscale of the viewport size on each axis.
+    private const int MaskDownscale = 4;
+
+    public float OccludedRainDensity = 1f; // rain density assumed inside FOV-occluded areas for tinting (0 = none, 1 = full)
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
+    public override bool RequestScreenTexture => true;
 
-    public RMCWeatherFullscreenOverlay(
-        IEntityManager entity,
-        IPlayerManager player,
-        WeatherSystem weather,
-        SharedMapSystem map,
-        SharedTransformSystem transform,
-        EntityLookupSystem lookup,
-        IGameTiming timing,
-        IPrototypeManager prototypes)
+    public RMCWeatherFullscreenOverlay()
     {
-        _entity = entity;
-        _player = player;
-        _weather = weather;
-        _map = map;
-        _transform = transform;
-        _lookup = lookup;
-        _timing = timing;
-        _shader = prototypes.Index(WeatherShader).InstanceUnique();
-        // Draw above night vision and xeno world-info overlays so weather limits their visibility.
+        IoCManager.InjectDependencies(this);
+        _map = _entMan.System<SharedMapSystem>();
+        _rmcWeather = _entMan.System<RMCWeatherSystem>();
+        _weather = _entMan.System<WeatherSystem>();
+        _xform = _entMan.System<SharedTransformSystem>();
+
+        _noiseTexture = _resourceCache.GetTexture("/Textures/_RMC14/Noise/perlin_noise.png");
+        _shader = _proto.Index<ShaderPrototype>(WeatherShader).InstanceUnique();
+
         ZIndex = 3;
     }
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        // Smooth the local personal overlay in and out as Robust weather alpha changes.
-        var targetAlpha = 0f;
-        _targetOverlay = RMCWeatherScreenOverlay.None;
-        if (TryGetOverlay(args, out var overlay, out var alpha, out var clearHalfSize, out var fullHalfSize))
-        {
-            _targetOverlay = overlay;
-            targetAlpha = alpha;
-            _drawOverlay = overlay;
-            _drawClearHalfSize = clearHalfSize;
-            _drawFullHalfSize = fullHalfSize;
-        }
-
-        var frameTime = (float) _timing.FrameTime.TotalSeconds;
-        var fadeSpeed = targetAlpha > _drawAlpha ? FadeInPerSecond : FadeOutPerSecond;
-        _drawAlpha += Math.Clamp(targetAlpha - _drawAlpha, -fadeSpeed * frameTime, fadeSpeed * frameTime);
-
-        if (_drawAlpha <= 0.005f)
-        {
-            _drawAlpha = 0f;
-            if (_targetOverlay == RMCWeatherScreenOverlay.None)
-                _drawOverlay = RMCWeatherScreenOverlay.None;
-        }
-
-        return _drawOverlay != RMCWeatherScreenOverlay.None && _drawAlpha > 0f;
+        return args.Viewport.Eye != null
+            && _rmcWeather.GetWeatherStrength(args.MapUid) > 0f
+            && _rmcWeather.GetMapWeatherOverlayData(args.MapUid) != null;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        _shader.SetParameter("clearHalfSize", _drawClearHalfSize);
-        _shader.SetParameter("fullHalfSize", _drawFullHalfSize);
-        _shader.SetParameter("overlayAlpha", _drawAlpha);
+        if (ScreenTexture == null)
+            return;
 
-        args.WorldHandle.UseShader(_shader);
-        args.WorldHandle.DrawRect(args.WorldAABB, Color.White);
-        args.WorldHandle.UseShader(null);
-    }
+        var weatherStrength = _rmcWeather.GetWeatherStrength(args.MapUid);
+        if (weatherStrength <= 0f)
+            return;
 
-    private bool TryGetOverlay(
-        OverlayDrawArgs args,
-        out RMCWeatherScreenOverlay overlay,
-        out float alpha,
-        out Vector2 clearHalfSize,
-        out Vector2 fullHalfSize)
-    {
-        // The personal overlay only applies to the local living mob on its own viewport.
-        overlay = RMCWeatherScreenOverlay.None;
-        alpha = 0f;
-        clearHalfSize = default;
-        fullHalfSize = default;
+        var overlayData = _rmcWeather.GetMapWeatherOverlayData(args.MapUid);
+        if (overlayData == null)
+            return;
 
-        if (_player.LocalEntity is not { } player ||
-            _entity.HasComponent<GhostComponent>(player) ||
-            _entity.HasComponent<RMCAdminGhostComponent>(player) ||
-            !_entity.HasComponent<MobStateComponent>(player) ||
-            !_entity.TryGetComponent(player, out TransformComponent? playerXform) ||
-            !_entity.TryGetComponent(player, out EyeComponent? eye) ||
-            args.Viewport.Eye != eye.Eye ||
-            playerXform.MapUid is not { } mapUid ||
-            playerXform.GridUid is not { } gridUid ||
-            playerXform.MapID != args.MapId)
+        var handle = args.WorldHandle;
+        var viewport = args.Viewport;
+        var eye = viewport.Eye!;
+
+        var now = _timing.RealTime;
+        if (now >= _cacheClearAt)
         {
-            return false;
+            _densityCache.Clear();
+            _cacheClearAt = now + CacheLifetime;
         }
 
-        if (!RMCWeatherOverlayHelpers.TryGetCurrentMapOverlay(_entity, playerXform.MapID, out var overlayContext))
-            return false;
+        var maskSize = new Vector2i(
+            Math.Max(1, viewport.Size.X / MaskDownscale),
+            Math.Max(1, viewport.Size.Y / MaskDownscale));
 
-        if (!IsExposedToWeather(player, playerXform, gridUid))
-            return false;
-
-        overlay = overlayContext.Overlay;
-        (clearHalfSize, fullHalfSize) = GetPersonalOverlayRadii(args, overlay);
-        alpha = RMCWeatherOverlayHelpers.GetWeatherAlpha(_entity, _weather, mapUid) * MaxOpacity;
-        return alpha > 0f &&
-            clearHalfSize.X > 0f &&
-            clearHalfSize.Y > 0f &&
-            fullHalfSize.X > clearHalfSize.X &&
-            fullHalfSize.Y > clearHalfSize.Y;
-    }
-
-    private bool IsExposedToWeather(EntityUid player, TransformComponent playerXform, EntityUid gridUid)
-    {
-        // Match server exposure checks: Robust weather tile first, then RMC partial blockers.
-        var moverCoords = _transform.GetMoverCoordinates(player, playerXform);
-
-        if (_transform.GetGrid(moverCoords) is not { } moverGridUid ||
-            moverGridUid != gridUid ||
-            !_entity.TryGetComponent(gridUid, out MapGridComponent? grid) ||
-            !_map.TryGetTileRef(gridUid, grid, moverCoords, out var tile))
+        if (_mask == null || _maskBlurBuffer == null || _mask.Size != maskSize)
         {
-            return false;
+            _mask?.Dispose();
+            _maskBlurBuffer?.Dispose();
+
+            _mask = _clyde.CreateRenderTarget(
+                maskSize,
+                new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8),
+                new TextureSampleParameters { Filter = true },
+                "rain-mask");
+
+            // Scratch buffer for BlurRenderTarget; must match the mask's properties.
+            _maskBlurBuffer = _clyde.CreateRenderTarget(
+                maskSize,
+                new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8),
+                new TextureSampleParameters { Filter = true },
+                "rain-mask-blur-buffer");
         }
 
-        _entity.TryGetComponent(gridUid, out RoofComponent? roof);
-        if (!_weather.CanWeatherAffect(gridUid, grid, tile, roof))
-            return false;
+        // Pass 1: Create a mask that represents how much "rain" is present at each pixel.
+        // Tiles of rain draw white on the mask. White is drawn larger than the tile itself
+        // but then blurred to reduce artifacting and sharp edges on tile borders.
+        var worldBounds = args.WorldBounds;
+        var worldAABB = args.WorldAABB;
+        var mapId = args.MapId;
 
-        var playerMapPos = _transform.ToMapCoordinates(moverCoords).Position;
-        return !IsRMCWeatherBlocked(playerXform.MapID, playerMapPos);
+        var invMatrix = viewport.GetWorldToLocalMatrix();
+        var toMask = Matrix3x2.Multiply(invMatrix, Matrix3x2.CreateScale(1f / MaskDownscale));
+
+        var anyRain = false;
+
+        handle.RenderInRenderTarget(_mask, () =>
+        {
+            _grids.Clear();
+            _map.FindGridsIntersecting(mapId, worldBounds, ref _grids);
+
+            foreach (var grid in _grids)
+            {
+                var gridWorld = _xform.GetWorldMatrix(grid.Owner);
+                handle.SetTransform(Matrix3x2.Multiply(gridWorld, toMask));
+
+                foreach (var tile in _map.GetTilesIntersecting(grid.Owner, grid.Comp, worldAABB.Enlarged(MaskMargin)))
+                {
+                    var key = (grid.Owner, tile.GridIndices);
+                    if (!_densityCache.TryGetValue(key, out var density))
+                    {
+                        density = GetRainDensity(grid, tile.GridIndices, mapId, gridWorld);
+                        _densityCache[key] = density;
+                    }
+
+                    if (density <= 0f)
+                        continue;
+
+                    anyRain = true;
+                    handle.DrawRect(Box2.FromDimensions(tile.GridIndices - new Vector2(0.25f, 0.25f), Vector2.One * 1.5f),
+                        new Color(density, density, density, 1f));
+                }
+            }
+        }, Color.Black);
+
+        if (!anyRain)
+            return;
+
+        if (MaskBlur > 0f)
+            _clyde.BlurRenderTarget(viewport, _mask, _maskBlurBuffer!, eye, MaskBlur / MaskDownscale);
+
+        // Pass 2: Apply weather shader based both on the rain mask generated above, and the FOV texture.
+        var eyePos = eye.Position.Position;
+        var eyeLocal = viewport.WorldToLocal(eyePos);
+        var oneTileLocal = viewport.WorldToLocal(eyePos + Vector2.UnitX);
+        var pixelsPerTile = (oneTileLocal - eyeLocal).Length();
+
+        var size = (Vector2)viewport.Size;
+        var eyeUv = eyeLocal / size;
+        eyeUv.Y = 1f - eyeUv.Y; // WorldToLocal is top-left origin, GL texture space is bottom-left.
+
+        var axisX = viewport.WorldToLocal(eyePos + Vector2.UnitX) - eyeLocal;
+        var axisY = viewport.WorldToLocal(eyePos + Vector2.UnitY) - eyeLocal;
+        axisX.Y = -axisX.Y; // local is y-down; the shader works y-up
+        axisY.Y = -axisY.Y;
+        var det = axisX.X * axisY.Y - axisX.Y * axisY.X;
+        var invDet = MathF.Abs(det) > 0.000001f ? 1f / det : 0f;
+        var screenToWorldX = new Vector2(axisY.Y, -axisY.X) * invDet;
+        var screenToWorldY = new Vector2(-axisX.Y, axisX.X) * invDet;
+
+        var dt = (float)_timing.FrameTime.TotalSeconds;
+        AdvanceNoise(ref _noise1Offset, overlayData.NoiseLayer1, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
+        AdvanceNoise(ref _noise2Offset, overlayData.NoiseLayer2, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
+
+        var fovDrawn = _light.Enabled && _light.DrawHardFov && viewport.Eye is { DrawFov: true, DrawLight: true };
+
+        _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+        _shader.SetParameter("mask", _mask.Texture);
+
+        var fovTarget = viewport.FovRenderTarget;
+        _shader.SetParameter("fovEnabled", fovDrawn ? 1f : 0f);
+        if (fovTarget != null)
+            _shader.SetParameter("fovMask", fovTarget.Texture);
+        _shader.SetParameter("eyeUV", eyeUv);
+        _shader.SetParameter("eyeWorld", eyePos);
+        _shader.SetParameter("viewSize", size);
+        _shader.SetParameter("pixelsPerTile", pixelsPerTile);
+        _shader.SetParameter("screenToWorldX", screenToWorldX);
+        _shader.SetParameter("screenToWorldY", screenToWorldY);
+
+        _shader.SetParameter("weatherStrength", weatherStrength);
+
+        _shader.SetParameter("startObscurationTiles", overlayData.ObscurationStartDistance);
+        _shader.SetParameter("fullObscurationTiles", overlayData.ObscurationMaxDistance);
+        _shader.SetParameter("maxBlurPx", overlayData.BlurStrength);
+        _shader.SetParameter("maxWobblePx", overlayData.WobbleStrength);
+
+        _shader.SetParameter("tintColor", overlayData.TintColor ?? Color.Black);
+        _shader.SetParameter("tintStartTiles", overlayData.TintStartDistance);
+        _shader.SetParameter("tintEndTiles", overlayData.TintMaxDistance);
+        _shader.SetParameter("tintFactor", overlayData.MaxTintFactor);
+
+        _shader.SetParameter("noiseTexture", _noiseTexture);
+        _shader.SetParameter("noiseScale1", MathF.Max(overlayData.NoiseLayer1?.Scale ?? 1f, 0.01f));
+        _shader.SetParameter("noiseOffset1", _noise1Offset);
+        _shader.SetParameter("noiseStrength1", overlayData.NoiseLayer1?.Strength ?? 0f);
+        _shader.SetParameter("noiseScale2", MathF.Max(overlayData.NoiseLayer2?.Scale ?? 1f, 0.01f));
+        _shader.SetParameter("noiseOffset2", _noise2Offset);
+        _shader.SetParameter("noiseStrength2", overlayData.NoiseLayer2?.Strength ?? 0f);
+
+        handle.SetTransform(Matrix3x2.Identity);
+        handle.UseShader(_shader);
+        handle.DrawRect(worldBounds, Color.White);
+        handle.UseShader(null);
     }
 
-    private bool IsRMCWeatherBlocked(MapId mapId, Vector2 position)
+    /// <summary>
+    ///     Moves a noise layer's scroll position forward by one frame.
+    /// </summary>
+    private static void AdvanceNoise(
+        ref Vector2 offset,
+        RMCWeatherNoiseLayerData? layer,
+        float dt,
+        float pixelsPerTile,
+        Vector2 screenToWorldX,
+        Vector2 screenToWorldY)
     {
-        // Client overlay uses the same sprite-bound blockers as server gameplay effects.
-        _weatherBlockers.Clear();
-        var radius = RMCWeatherConstants.BlockerLookupRadius;
-        var bounds = new Box2(
-            position - new Vector2(radius, radius),
-            position + new Vector2(radius, radius));
-        _lookup.GetEntitiesIntersecting(mapId, bounds, _weatherBlockers, LookupFlags.Uncontained);
+        if (layer == null)
+            return;
 
-        foreach (var blocker in _weatherBlockers)
+        var scale = MathF.Max(layer.Scale, 0.01f);
+
+        // The velocity is in tiles per second. If it is relative to the screen, rotate it into
+        // world space using the screen -> world basis.
+        var velocity = layer.Velocity;
+        if (layer.RotatesWithCamera)
         {
-            var uid = blocker.Owner;
-            if (!_entity.TryGetComponent(uid, out TransformComponent? xform))
-                continue;
-
-            var blockerBounds = _lookup.GetAABBNoContainer(uid,
-                _transform.GetWorldPosition(xform),
-                _transform.GetWorldRotation(xform));
-
-            if (blockerBounds.Contains(position))
-                return true;
+            var screenVelocityPx = layer.Velocity * pixelsPerTile;
+            velocity = new Vector2(
+                Vector2.Dot(screenToWorldX, screenVelocityPx),
+                Vector2.Dot(screenToWorldY, screenVelocityPx));
         }
 
-        return false;
+        offset = offset + velocity * dt;
+        offset = new Vector2(offset.X % scale, offset.Y % scale);
     }
 
-    private static (Vector2 ClearHalfSize, Vector2 FullHalfSize) GetPersonalOverlayRadii(
-        OverlayDrawArgs args,
-        RMCWeatherScreenOverlay overlay)
+    /// <summary>
+    ///     Returns 1 if the tile can have rain, 0 otherwise.
+    /// </summary>
+    private float GetRainDensity(
+        Entity<MapGridComponent> grid,
+        Vector2i index,
+        MapId mapId,
+        Matrix3x2 gridWorld)
     {
-        // Keep the clean center on the shared 15x15 square reference, while letting the fade cover the real viewport.
-        var viewport = args.ViewportBounds;
-        return RMCWeatherOverlayHelpers.GetOverlayHalfSizes(overlay, viewport.Width, viewport.Height);
+        if (_map.TryGetTileRef(grid, grid, index, out var tile) &&
+            _weather.CanWeatherAffect(grid, grid, tile))
+        {
+            var worldCenter = Vector2.Transform(new Vector2(index.X + 0.5f, index.Y + 0.5f), gridWorld);
+            return _rmcWeather.IsRMCWeatherBlocked(mapId, worldCenter) ? 0f : 1f;
+        }
+
+        return 0f;
+    }
+
+    protected override void DisposeBehavior()
+    {
+        base.DisposeBehavior();
+        _mask?.Dispose();
+        _mask = null;
+        _maskBlurBuffer?.Dispose();
+        _maskBlurBuffer = null;
+        _densityCache.Clear();
     }
 }
