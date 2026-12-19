@@ -10,7 +10,22 @@
     bodyType: Static
   - type: Sprite
     sprite: _RMC14/Structures/Furniture/vehicle_seats.rsi
-    state: base
+    layers:
+    - state: base
+      map: [ "buckledLayer" ]
+  - type: Strap
+    buckleOffset: 0,0
+  - type: RMCStrapOverlay
+    sprite:
+      sprite: _RMC14/Structures/Furniture/vehicle_seats.rsi
+      state: bars
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.StrapVisuals.State:
+        buckledLayer:
+          True: { state: buckled }
+          False: { state: base }
 
 - type: entity
   parent: CMSeatBase
@@ -79,34 +94,43 @@
   - type: Sprite
     sprite: _RMC14/Structures/Furniture/vehicle_seats.rsi
     state: chair
+  - type: Strap
+    buckleOffset: 0,0
+  - type: RMCStrapOverlay
+    sprite:
+      sprite: _RMC14/Structures/Furniture/vehicle_seats.rsi
+      state: chair_buckled_overlay
 
 - type: entity
-  parent: CMSeatBase
+  parent: CMSeatPassenger
   id: RMCSeatWhite
-  name: passenger seat
-  description: A sturdy chair with a brace that lowers over your body. Prevents being flung around in vehicle during crash being injured as a result. Fasten your seatbelts, kids! Fix with welding tool in case of damage.
-  placement:
-    mode: PlaceFree
   components:
-  - type: Physics
-    bodyType: Static
   - type: Sprite
-    sprite: _RMC14/Structures/Furniture/vehicle_seats.rsi
-    state: vehicle_seat
+    sprite: _RMC14/Structures/Vehicles/Interiors/general_wy.rsi
+    layers:
+    - state: vehicle_seat
+      map: [ "buckledLayer" ]
+  - type: RMCStrapOverlay
+    sprite:
+      sprite: _RMC14/Structures/Vehicles/Interiors/general_wy.rsi
+      state: vehicle_bars
+  - type: GenericVisualizer
+    visuals:
+      enum.StrapVisuals.State:
+        buckledLayer:
+          True: { state: vehicle_seat_buckled }
+          False: { state: vehicle_seat }
 
 - type: entity
-  parent: CMSeatBase
+  parent: CMSeatPassenger
   id: RMCSeatDark
-  name: passenger seat
-  description: A sturdy chair with a brace that lowers over your body. Prevents being flung around in vehicle during crash being injured as a result. Fasten your seatbelts, kids! Fix with welding tool in case of damage.
-  placement:
-    mode: PlaceFree
   components:
-  - type: Physics
-    bodyType: Static
   - type: Sprite
     sprite: _RMC14/Structures/Furniture/hotseat.rsi
-    state: base
+  - type: RMCStrapOverlay
+    sprite:
+      sprite: _RMC14/Structures/Furniture/hotseat.rsi
+      state: bars
 
 - type: entity
   abstract: true
@@ -122,6 +146,12 @@
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/Interiors/general.rsi
     state: armor_chair
+  - type: Strap
+    buckleOffset: 0,0
+  - type: RMCStrapOverlay
+    sprite:
+      sprite: _RMC14/Structures/Vehicles/Interiors/general.rsi
+      state: armor_chair_buckled
   - type: RemoveComponents
     components:
     - type: Damageable
