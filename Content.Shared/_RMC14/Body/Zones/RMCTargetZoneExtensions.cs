@@ -17,8 +17,7 @@ public static class RMCTargetZoneExtensions
         {
             RMCTargetZone.Head or RMCTargetZone.Eyes or RMCTargetZone.Mouth => (BodyPartType.Head, BodyPartSymmetry.None),
             RMCTargetZone.Chest => (BodyPartType.Torso, BodyPartSymmetry.None),
-            // TODO RMC14 abdomen body part
-            RMCTargetZone.Abdomen => (BodyPartType.Torso, BodyPartSymmetry.None),
+            RMCTargetZone.Abdomen => (BodyPartType.Abdomen, BodyPartSymmetry.None),
             RMCTargetZone.LeftArm => (BodyPartType.Arm, BodyPartSymmetry.Left),
             RMCTargetZone.RightArm => (BodyPartType.Arm, BodyPartSymmetry.Right),
             RMCTargetZone.LeftHand => (BodyPartType.Hand, BodyPartSymmetry.Left),

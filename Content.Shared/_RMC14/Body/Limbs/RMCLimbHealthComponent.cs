@@ -14,7 +14,7 @@ public sealed partial class RMCLimbHealthComponent : Component
 {
     /// <summary>
     ///     the damage and flags like a broken bone for every limb that has any so healthy limbs never get sent,
-    ///     flags live here rather than on the body parts because the abdomen has no part yet and clients dont always know another mobs parts,
+    ///     flags live here rather than on the body parts because clients dont always know another mobs parts,
     ///     eyes and mouth count as the head so they never get an entry
     /// </summary>
     [DataField, AutoNetworkedField]

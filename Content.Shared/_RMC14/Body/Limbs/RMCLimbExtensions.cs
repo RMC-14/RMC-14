@@ -13,8 +13,8 @@ public static class RMCLimbExtensions
         return (type, symmetry) switch
         {
             (BodyPartType.Head, _) => RMCTargetZone.Head,
-            // TODO RMC14 abdomen body part
             (BodyPartType.Torso, _) => RMCTargetZone.Chest,
+            (BodyPartType.Abdomen, _) => RMCTargetZone.Abdomen,
             (BodyPartType.Arm, BodyPartSymmetry.Left) => RMCTargetZone.LeftArm,
             (BodyPartType.Arm, BodyPartSymmetry.Right) => RMCTargetZone.RightArm,
             (BodyPartType.Hand, BodyPartSymmetry.Left) => RMCTargetZone.LeftHand,

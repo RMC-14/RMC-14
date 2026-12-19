@@ -414,10 +414,6 @@ public sealed class RMCLimbHealthSystem : EntitySystem
                 continue;
 
             present |= ZoneBit(zone);
-
-            // TODO RMC14 abdomen body part, the torso carries the abdomen until it gets its own part
-            if (zone == RMCTargetZone.Chest)
-                present |= ZoneBit(RMCTargetZone.Abdomen);
         }
 
         if (ent.Comp.PresentLimbs == present)
