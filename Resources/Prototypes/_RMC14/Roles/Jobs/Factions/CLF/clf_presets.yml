@@ -1,0 +1,204 @@
+# TODO RMC14: Sidearms preset
+- type: entity
+  id: RMCEntityPresetCLFBase
+  name: all random clf equipment preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomStartingGear:
+      outerClothing: # rebel_suit
+      - RMCCoatMilitiaBrace
+      - RMCCoatMilitia
+      - RMCCoatMilitiaVest
+      - RMCCoatMilitiaHauberk
+      - RMCArmorVest
+      - RMCArmorBulletproof
+      head: # rebel_helmet // TODO RMC14: Swat helmet, rebel headband
+      - RMCHeadMilitiaHood
+      - RMCHeadMilitiaBucket
+      - RMCArmorHelmetSkullcap
+      - RMCArmorHelmetSecurity
+      - RMCHelmetWelding
+      - RMCHardHat
+      - RMCHeadBandana
+      - CMHeadBandRebel
+      - CMHeadBandRed
+      shoes: # rebel_shoes // TODO RMC14: SWAT shoes
+      - RMCShoesBlack
+      - RMCShoesBrown
+      - RMCShoesLeather
+      - RMCShoesCombat
+      gloves: # rebel_gloves // TODO RMC14: SWAT gloves, non-upstream botany gloves
+      - RMCHandsBlack
+      - ClothingHandsGlovesLeather
+      - RMCHandsCombat
+      belt:
+      - CMBeltUtilityFilled
+      - CMBeltKnifeFilled
+      - RMCM82FHolsterFilled
+      - RMCBeltUtilityGeneral
+      - RMCScabbardKatanaFilled
+      - RMCScabbardMacheteFilled
+      - CMBeltMarine
+
+# I believe this is supposed to look for slots and fill them, for simplicity's sake this only adds ammo as uniforms with webbings.
+- type: entity
+  parent: RMCEntityPresetCLFBase
+  id: RMCEntityPresetCLFWeapon
+  name: random clf weapon preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons: # rebel_weapon
+    - [ WeaponShotgunM357, RMCJumpsuitCLFWebbingBuckshot ]
+    - [ WeaponShotgunM357, RMCJumpsuitCLFWebbingBuckshot ]
+    - [ RMCWeaponShotgunM12, RMCJumpsuitCLFWebbingBuckshot ] # TODO RMC14: incendiary shells in webbing
+    - [ RMCWeaponShotgunM12, RMCJumpsuitCLFWebbingBuckshot ] # TODO RMC14: incendiary shells in webbing
+    - [ WeaponShotgunM357Sawn, RMCJumpsuitCLFWebbingBuckshot ] # TODO RMC14: incendiary shells in webbing
+    - [ WeaponShotgunM357Sawn, RMCJumpsuitCLFWebbingBuckshot ] # TODO RMC14: flechette shells in webbing
+    - [ RMCWeaponRifleMAR30, RMCJumpsuitCLFWebbing ]
+    - [ RMCWeaponRifleMAR30, RMCJumpsuitCLFWebbing ]
+    - [ WeaponRifleMAR40, RMCJumpsuitCLFWebbing ]
+    - [ WeaponRifleMAR40, RMCJumpsuitCLFWebbing ]
+    - [ RMCWeaponMar50LMG, RMCJumpsuitCLFWebbingMAR50 ]
+    - [ RMCWeaponMar50LMG, RMCJumpsuitCLFWebbingMAR50 ]
+    - [ RMCWeaponRifleM20, RMCJumpsuitCLFWebbingM20 ]
+    - [ WeaponRifleAR10, RMCJumpsuitCLFWebbingAR10 ]
+    - [ RMCWeaponRifleABR40, RMCJumpsuitCLFWebbingABR40 ]
+    - [ RMCWeaponRifleABR40, RMCJumpsuitCLFWebbingABR40 ]
+    - [ RMCWeaponRifleABR40, RMCJumpsuitCLFWebbingABR40 ]
+    - [ RMCWeaponPistolB92FS, RMCJumpsuitCLFWebbingB92FS ]
+    - [ RMCWeaponSMGMP27, RMCJumpsuitCLFWebbingMP27 ]
+    - [ RMCWeaponSMGType64, RMCJumpsuitCLFWebbingType64 ]
+    - [ RMCWeaponSMGPCAC5A4, RMCJumpsuitCLFWebbingPCAC5 ]
+    - [ WeaponSMGMAC15, RMCJumpsuitCLFWebbingMAC15 ]
+    - [ RMCWeaponSMGUZI, RMCJumpsuitCLFWebbingUZI ]
+    primaryWeaponChance: 1
+
+- type: entity
+  parent: RMCEntityPresetCLFBase
+  id: RMCEntityPresetCLFSoldier
+  name: clf soldier preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons: # rebel_smg and rebel_rifle cobbled together here, 50/50 coinflip in CM to either get a rifle from the rifle pool or SMG from the SMG pool but this is close-ish enough for now
+    - [ RMCWeaponRifleMAR30, RMCJumpsuitCLFWebbing ]
+    - [ RMCWeaponRifleMAR30, RMCJumpsuitCLFWebbing ]
+    - [ WeaponRifleMAR40, RMCJumpsuitCLFWebbing ]
+    - [ WeaponRifleMAR40, RMCJumpsuitCLFWebbing ]
+    - [ RMCWeaponMar50LMG, RMCJumpsuitCLFWebbingMAR50 ]
+    - [ RMCWeaponMar50LMG, RMCJumpsuitCLFWebbingMAR50 ]
+    - [ RMCWeaponRifleM20, RMCJumpsuitCLFWebbingM20 ]
+    - [ WeaponRifleAR10, RMCJumpsuitCLFWebbingAR10 ]
+    - [ RMCWeaponRifleABR40, RMCJumpsuitCLFWebbingABR40 ]
+    - [ RMCWeaponRifleABR40, RMCJumpsuitCLFWebbingABR40 ]
+    - [ RMCWeaponRifleABR40, RMCJumpsuitCLFWebbingABR40 ]
+    - [ RMCWeaponPistolB92FS, RMCJumpsuitCLFWebbingB92FS ]
+    - [ RMCWeaponSMGMP27, RMCJumpsuitCLFWebbingMP27 ]
+    - [ RMCWeaponSMGType64, RMCJumpsuitCLFWebbingType64 ]
+    - [ RMCWeaponSMGPCAC5A4, RMCJumpsuitCLFWebbingPCAC5 ]
+    - [ RMCWeaponSMGFP9000, RMCJumpsuitCLFWebbingFP9000 ]
+    - [ WeaponSMGMAC15, RMCJumpsuitCLFWebbingMAC15 ]
+    - [ RMCWeaponSMGUZI, RMCJumpsuitCLFWebbingUZI ]
+    primaryWeaponChance: 1
+
+- type: entity # TODO RMC14: Random sidearm
+  id: RMCEntityPresetCLFEngineer
+  name: clf engineer preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomStartingGear:
+      outerClothing: # rebel_suit
+      - RMCCoatMilitiaBrace
+      - RMCCoatMilitia
+      - RMCCoatMilitiaVest
+      - RMCCoatMilitiaHauberk
+      - RMCArmorVest
+      - RMCArmorBulletproof
+      shoes: # rebel_shoes // TODO RMC14: SWAT shoes
+      - RMCShoesBlack
+      - RMCShoesBrown
+      - RMCShoesLeather
+      - RMCShoesCombat
+    primaryWeapons: # rebel_weapon
+    - [ WeaponShotgunM357, RMCJumpsuitCLFWebbingBuckshot ]
+    - [ WeaponShotgunM357, RMCJumpsuitCLFWebbingBuckshot ]
+    - [ RMCWeaponShotgunM12, RMCJumpsuitCLFWebbingBuckshot ] # TODO RMC14: incendiary shells in webbing
+    - [ RMCWeaponShotgunM12, RMCJumpsuitCLFWebbingBuckshot ] # TODO RMC14: incendiary shells in webbing
+    - [ WeaponShotgunM357Sawn, RMCJumpsuitCLFWebbingBuckshot ] # TODO RMC14: incendiary shells in webbing
+    - [ WeaponShotgunM357Sawn, RMCJumpsuitCLFWebbingBuckshot ] # TODO RMC14: flechette shells in webbing
+    - [ RMCWeaponRifleMAR30, RMCJumpsuitCLFWebbing ]
+    - [ RMCWeaponRifleMAR30, RMCJumpsuitCLFWebbing ]
+    - [ WeaponRifleMAR40, RMCJumpsuitCLFWebbing ]
+    - [ WeaponRifleMAR40, RMCJumpsuitCLFWebbing ]
+    - [ RMCWeaponMar50LMG, RMCJumpsuitCLFWebbingMAR50 ]
+    - [ RMCWeaponMar50LMG, RMCJumpsuitCLFWebbingMAR50 ]
+    - [ RMCWeaponRifleM20, RMCJumpsuitCLFWebbingM20 ]
+    - [ WeaponRifleAR10, RMCJumpsuitCLFWebbingAR10 ]
+    - [ RMCWeaponRifleABR40, RMCJumpsuitCLFWebbingABR40 ]
+    - [ RMCWeaponRifleABR40, RMCJumpsuitCLFWebbingABR40 ]
+    - [ RMCWeaponRifleABR40, RMCJumpsuitCLFWebbingABR40 ]
+    - [ RMCWeaponPistolB92FS, RMCJumpsuitCLFWebbingB92FS ]
+    - [ RMCWeaponSMGMP27, RMCJumpsuitCLFWebbingMP27 ]
+    - [ RMCWeaponSMGType64, RMCJumpsuitCLFWebbingType64 ]
+    - [ RMCWeaponSMGPCAC5A4, RMCJumpsuitCLFWebbingPCAC5 ]
+    - [ WeaponSMGMAC15, RMCJumpsuitCLFWebbingMAC15 ]
+    - [ RMCWeaponSMGUZI, RMCJumpsuitCLFWebbingUZI ]
+    primaryWeaponChance: 1
+
+- type: entity
+  id: RMCEntityPresetCLFMedic
+  name: clf medic equipment preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomStartingGear:
+      outerClothing: # rebel_suit
+      - RMCCoatMilitiaBrace
+      - RMCCoatMilitia
+      - RMCCoatMilitiaVest
+      - RMCCoatMilitiaHauberk
+      - RMCArmorVest
+      - RMCArmorBulletproof
+      head: # rebel_helmet // TODO RMC14: Swat helmet, rambo headband
+      - RMCHeadMilitiaHood
+      - RMCHeadMilitiaBucket
+      - RMCArmorHelmetSkullcap
+      - RMCArmorHelmetSecurity
+      - RMCHelmetWelding
+      - RMCHardHat
+      - RMCHeadBandana
+      - CMHeadBandRebel
+      - CMHeadBandRed
+      shoes: # rebel_shoes // TODO RMC14: SWAT shoes
+      - RMCShoesBlack
+      - RMCShoesBrown
+      - RMCShoesLeather
+      - RMCShoesCombat
+      gloves: # rebel_gloves // TODO RMC14: SWAT gloves, non-upstream botany gloves
+      - RMCHandsBlack
+      - ClothingHandsGlovesLeather
+      - RMCHandsCombat
+    primaryWeapons: # rebel_smg
+      - [ RMCWeaponSMGMP27, RMCPouchMagazineLargeMP27 ]
+      - [ RMCWeaponSMGType64, RMCPouchMagazineType64 ]
+      - [ RMCWeaponSMGPCAC5A4, RMCPouchMagazineLargePCAC5 ]
+      - [ RMCWeaponSMGFP9000, RMCPouchMagazineFP9000 ]
+      - [ WeaponSMGMAC15, RMCPouchMagazineLargeMAC15 ]
+      - [ RMCWeaponSMGUZI, RMCPouchMagazineLargeUZI ]
+    primaryWeaponChance: 1
+
+- type: entity # 30% smartgunner 70% clf spec weapon loadouts on CM. this is 25%/75% respectively, close enough.
+  id: RMCEntityPresetCLFSpecialist
+  name: clf specialist preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons: # rebel_weapon
+    - [ RMCSmartGunCLF, RMCCoatMilitiaHarnessFilled, RMCJumpsuitCLFWebbingSpecialist, RMCBeltSmartGunOperatorPistolFilledCLFSpecialist, RMCArmorHelmetMercenaryMiner, RMCPouchGeneralLargeFilledCLFSpecialist ] # TODO RMC14: Random sidearm in belt, rusty SG drums, TV1 night vision goggles
+    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatMilitia, RMCJumpsuitCLFWebbingMAR50, RMCWeaponMar50LMG, RMCM77BeltPMCFilled, RMCHeadMilitiaHood ] # TODO RMC14: SWAT helmet
+    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatMilitia, RMCJumpsuitCLFWebbingQYJ72, RMCWeaponLMGQYJ72, RMCM77BeltPMCFilled, RMCHeadMilitiaHood ] # TODO RMC14: SWAT helmet
+    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatMilitia, RMCJumpsuitCLFWebbingM60, RMCWeaponLMGM60, RMCM77BeltPMCFilled, RMCHeadMilitiaHood ] # TODO RMC14: SWAT helmet
+    primaryWeaponChance: 1
