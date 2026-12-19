@@ -11,6 +11,8 @@ public sealed partial class TacticalMapSystem
 
     private void StartUpdate()
     {
+        _dirtyTracked.UnionWith(_redirectedTracked);
+
         // job keeps this set, anything marked dirty from here on waits for the next one
         _updateJob = new UpdateJob(this, _dirtyTracked, _jobCancel.Token);
         _dirtyTracked = new HashSet<EntityUid>();
