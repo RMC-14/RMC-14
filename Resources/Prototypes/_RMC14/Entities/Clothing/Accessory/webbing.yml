@@ -948,33 +948,82 @@
     - type: StoreAfterFailedInteract
 
 - type: entity
-  parent: CMWebbing
+  parent: CMWebbingBrown
   id: RMCWebbingQYJ72
   suffix: Filled, QYJ-72
   components:
   - type: StorageFill
     contents:
     - id: RMCMagazineLMGQYJ72
-      amount: 3
+      amount: 5
   - type: IgnoreContentsSize
     items:
       tags:
       - RMCMagazineLMGQYJ72
+  - type: Webbing
+    components:
+    - type: Storage
+      maxItemSize: Small
+      grid:
+      - 0,0,9,1 # 5 slots
+      blacklist:
+        tags:
+        - CMMagazineSmg
+    - type: IgnoreContentsSize
+      items:
+        tags:
+        - MRE
+        - PillPacket
+        - PillCanister
+        - CMSurgicalCase
+        - RMCSyringeCase
+        - RMCMagazineLMGQYJ72
+    - type: FixedItemSizeStorage
+    - type: RMCStorageEjectHand
+      state: Open
+    - type: ExplosionResistance
+      damageCoefficient: 0
+      worn: false
+    - type: StoreAfterFailedInteract
 
 - type: entity
-  parent: CMWebbing
+  parent: CMWebbingBrown
   id: RMCWebbingM60
   suffix: Filled, M60
   components:
   - type: StorageFill
     contents:
     - id: RMCMagazineLMGM60
-      amount: 3
+      amount: 5
   - type: IgnoreContentsSize
     items:
       tags:
       - RMCMagazineLMGM60
-
+  - type: Webbing
+    components:
+    - type: Storage
+      maxItemSize: Small
+      grid:
+      - 0,0,9,1 # 5 slots
+      blacklist:
+        tags:
+        - CMMagazineSmg
+    - type: IgnoreContentsSize
+      items:
+        tags:
+        - MRE
+        - PillPacket
+        - PillCanister
+        - CMSurgicalCase
+        - RMCSyringeCase
+        - RMCMagazineLMGM60
+    - type: FixedItemSizeStorage
+    - type: RMCStorageEjectHand
+      state: Open
+    - type: ExplosionResistance
+      damageCoefficient: 0
+      worn: false
+    - type: StoreAfterFailedInteract
 
 - type: entity
   parent: CMWebbing

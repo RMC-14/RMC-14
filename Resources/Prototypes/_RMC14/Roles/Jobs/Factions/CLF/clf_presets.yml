@@ -200,5 +200,5 @@
     - [ RMCSmartGunCLF, RMCCoatMilitiaHarnessFilled, RMCJumpsuitCLFWebbingSpecialist, RMCBeltSmartGunOperatorPistolFilledCLFSpecialist, RMCArmorHelmetMercenaryMiner, RMCPouchGeneralLargeFilledCLFSpecialist ] # TODO RMC14: Random sidearm in belt, rusty SG drums, TV1 night vision goggles
     - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatMilitia, RMCJumpsuitCLFWebbingMAR50, RMCWeaponMar50LMG, RMCM77BeltPMCFilled, RMCHeadMilitiaHood ] # TODO RMC14: SWAT helmet
     - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatMilitia, RMCJumpsuitCLFWebbingQYJ72, RMCWeaponLMGQYJ72, RMCM77BeltPMCFilled, RMCHeadMilitiaHood ] # TODO RMC14: SWAT helmet
-    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatMilitia, RMCWebbingM60, RMCWeaponLMGM60, RMCM77BeltPMCFilled, RMCHeadMilitiaHood ] # TODO RMC14: SWAT helmet
+    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatMilitia, RMCJumpsuitCLFWebbingM60, RMCWeaponLMGM60, RMCM77BeltPMCFilled, RMCHeadMilitiaHood ] # TODO RMC14: SWAT helmet
     primaryWeaponChance: 1
