@@ -34,7 +34,7 @@ public sealed partial class AdminNotesSystem : EntitySystem
             return;
         }
 
-        if (!_notes.CanView(user))
+        if (!_notes.CanView(user) && !_notes.CanCreate(user)) // RMC14
         {
             return;
         }
