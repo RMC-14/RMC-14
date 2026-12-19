@@ -209,6 +209,11 @@ public sealed partial class RMCExplosionSystem : SharedRMCExplosionSystem
         _explosion.TriggerExplosive(uid, null, delete, totalIntensity, radius, user, throwDirection);
     }
 
+    public override void StartTimerTrigger(EntityUid uid, EntityUid? user)
+    {
+        _trigger.StartTimer(uid, user);
+    }
+
     private ProtoId<DecalPrototype>[] GetDecals(string decalTag)
     {
         if (_scorchDecalsByTag.TryGetValue(decalTag, out var cached))
