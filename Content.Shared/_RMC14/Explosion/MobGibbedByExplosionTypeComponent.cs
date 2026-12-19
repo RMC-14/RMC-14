@@ -1,4 +1,4 @@
-﻿using Content.Shared.Explosion;
+using Content.Shared.Explosion;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -13,5 +13,5 @@ public sealed partial class MobGibbedByExplosionTypeComponent : Component
     public ProtoId<ExplosionPrototype>[] Explosions = ["RMCOB", "RMCOBXenoTunnel"];
 
     [DataField, AutoNetworkedField]
-    public FixedPoint2 Threshold = 600;
+    public FixedPoint2 Threshold = 200;
 }
