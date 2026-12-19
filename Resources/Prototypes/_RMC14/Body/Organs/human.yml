@@ -1,0 +1,43 @@
+# the upstream human organs that can be hurt, the stomach stays as it is since nothing hurts it
+
+- type: entity
+  parent: OrganHumanBrain
+  id: RMCOrganHumanBrain
+  components:
+  - type: RMCOrgan
+  - type: RMCBrain
+
+- type: entity
+  parent: OrganHumanEyes
+  id: RMCOrganHumanEyes
+  components:
+  - type: RMCOrgan
+  - type: RMCEyes
+
+- type: entity
+  parent: OrganHumanHeart
+  id: RMCOrganHumanHeart
+  components:
+  - type: RMCOrgan
+  - type: RMCHeart
+
+- type: entity
+  parent: OrganHumanLungs
+  id: RMCOrganHumanLungs
+  components:
+  - type: RMCOrgan
+  - type: RMCLungs
+
+- type: entity
+  parent: OrganHumanLiver
+  id: RMCOrganHumanLiver
+  components:
+  - type: RMCOrgan
+  - type: RMCLiver
+
+- type: entity
+  parent: OrganHumanKidneys
+  id: RMCOrganHumanKidneys
+  components:
+  - type: RMCOrgan
+  - type: RMCKidneys

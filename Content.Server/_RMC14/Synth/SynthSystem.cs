@@ -64,6 +64,15 @@ public sealed partial class SynthSystem : SharedSynthSystem
             var newBrain = SpawnNextToOrDrop(ent.Comp.NewBrain, ent);
             _body.AddOrganToFirstValidSlot(part.Id, newBrain);
         }
+
+        var torsos = _body.GetBodyChildrenOfType(ent, BodyPartType.Torso);
+
+        foreach (var part in torsos)
+        {
+            var newHeart = SpawnNextToOrDrop(ent.Comp.NewHeart, ent);
+            if (!_body.InsertOrgan(part.Id, newHeart, ent.Comp.NewHeartSlot, part.Component))
+                Del(newHeart);
+        }
     }
 
     private void OnTaggedUseInHand(Entity<TagComponent> ent, ref UseInHandEvent args)

@@ -74,6 +74,18 @@ public sealed partial class SynthComponent : Component
     public EntProtoId<OrganComponent> NewBrain = "RMCOrganSynthBrain";
 
     /// <summary>
+    ///     the robotic heart put in when the synth is made
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public EntProtoId<OrganComponent> NewHeart = "RMCOrganSynthHeart";
+
+    /// <summary>
+    ///     the torso organ slot the robotic heart goes in
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string NewHeartSlot = "heart";
+
+    /// <summary>
     /// The time it takes to repair the synth.
     /// </summary>
     [DataField, AutoNetworkedField]
