@@ -34,7 +34,6 @@
     scatterWielded: 6
     scatterUnwielded: 11
     baseFireRate: 2.9
-    burstFireRateMultiplier: 1.38 # rounded
     burstScatterMult: 3
     modifiers:
       Burst:
