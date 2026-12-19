@@ -15,21 +15,13 @@
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillFirearms: 2
-        RMCSkillSpecialistWeapons: 1
-        RMCSkillMedical: 1
-        RMCSkillCqc: 1
-        RMCSkillEngineer: 1
-        RMCSkillLeadership: 1
-        RMCSkillEndurance: 2
-        RMCSkillMeleeWeapons: 1
-        RMCSkillJtac: 2
+      preset: RMCSkillPresetCLFSpecialist
     - type: DemoSpecWhitelist
     - type: GrenadeSpecWhitelist
     - type: ScoutWhitelist
     - type: SniperWhitelist
     - type: PyroWhitelist
+    - type: SPPSpecWhitelist
     - type: MarineOrders
     - type: NpcFactionMember
       factions:
@@ -45,6 +37,8 @@
       defaultLanguage: Japanese
     - type: JobPrefix
       prefix: rmc-job-prefix-clf-specialist
+    - type: EquipEntityPreset
+      preset: RMCEntityPresetCLFSpecialist
   hidden: true
 
 - type: entity
@@ -80,39 +74,13 @@
 - type: startingGear
   id: RMCGearCLFSpecialist
   equipment:
-    head: RMCHeadMilitiaBucket
     mask: RMCCombatUtilityKnifeA
-    ears: RMCHeadsetDistressCLF
+    ears: RMCHeadsetDistressCLF # TODO RMC14: CLF CCT headset
     eyes: RMCGlassesM4SPRBattleSight
-    jumpsuit: RMCJumpsuitCLFWebbingMAR50
-    outerClothing: RMCCoatMilitia
-    gloves: CMHandsBlackMarine
-    shoes: RMCShoesBrown
+    gloves: RMCHandsCombat
+    shoes: CMBootsJungleFilled
     id: RMCIDCardCLFSpecialist
-    belt: RMCM77BeltFilled
-    back: RMCSatchelLightpack
-    suitstorage: RMCWeaponMar50LMG
-    pocket1: RMCPouchExplosiveFilledC4SPP
     pocket2: RMCPouchFirstAidERTFill
-  inhand:
-  - RMCEarmuffs
-  storage:
-    back:
-    - RMCFlashlight
-    - CMFirstAidKitFilled
-    - CMCrowbar
-    - RMCMRECLF
-    - RMCRangefinder
-    - RMCGrenadeIED
-    - RMCGrenadeIED
-    - RMCWeaponLauncherDisposableFolded
-    - RMCMagazineMar50LMG
-    outerClothing:
-    - RMCMagazineMar50LMG
-    - RMCMagazineMar50LMG
-    pocket1:
-    - RMCExplosivePlastic
-    - RMCExplosivePlastic
 
 - type: playTimeTracker
   id: RMCJobCLFSpecialist

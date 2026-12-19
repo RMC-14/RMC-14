@@ -107,6 +107,54 @@
 
 - type: entity
   parent: RMCWeaponRifleKP71
+  id: RMCWeaponRifleKP71Rifleman
+  suffix: Rifleman
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentExtendedCompensator
+          - RMCAttachmentSuppressor
+          - RMCM5Bayonet
+          - RMCAttachmentBarrelCharger
+        startingAttachable: RMCCombatUtilityKnifeA
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentS84xTelescopicScope
+          - RMCAttachmentS42xTelescopicMiniscope
+        random:
+        - RMCAttachmentS6ReflexSight
+        - RMCAttachmentRailFlashlight
+      rmc-aslot-stock:
+        locked: true
+        startingAttachable: RMCAttachmentKP71Stock
+        whitelist:
+          tags:
+          - RMCAttachmentKP71Stock
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentLaserSight
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentUnderbarrelExtinguisher
+          - RMCAttachmentMiniFlamethrower
+          - RMCAttachmentBurstFireAssembly
+        random:
+        - RMCAttachmentVerticalGrip
+        - RMCAttachmentLaserSight
+
+- type: entity
+  parent: RMCWeaponRifleKP71
   id: RMCWeaponRifleKP71PVE
   suffix: PVE
   components:

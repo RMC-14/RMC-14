@@ -19,6 +19,7 @@ public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedXenoHiveSystem _xenoHive = default!;
     [Dependency] private XenoSpitSystem _xenoSpit = default!;
+    [Dependency] private XenoSystem _xeno = default!;
 
     private EntityQuery<XenoComponent> _xenoQuery;
     private EntityQuery<XenoDespoilerHypertensionComponent> _hyperQuery;
@@ -44,13 +45,13 @@ public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
         _hyper.AddPoints(ent, (float) delta.GetTotal());
     }
 
-    private bool TryGetHyperBurn(Entity<XenoDespoilerHypertensionComponent, XenoDespoilerHypertensionComponent?> ent, [NotNullWhen(true)] out DamageSpecifier? burn)
+    private bool TryGetHyperBurn(Entity<XenoDespoilerHypertensionComponent?> ent, [NotNullWhen(true)] out DamageSpecifier? burn)
     {
         burn = null!;
-        if (!_hyperQuery.Resolve(ent, ref ent.Comp2, false) || ent.Comp2.Stacks <= 0)
+        if (!_hyperQuery.Resolve(ent, ref ent.Comp, false) || ent.Comp.Stacks <= 0)
             return false;
 
-        var bonus = ent.Comp2.Stacks * ent.Comp2.BonusBurnPerStack;
+        var bonus = ent.Comp.Stacks * ent.Comp.BonusBurnPerStack;
         if (bonus <= 0)
             return false;
 
@@ -58,9 +59,17 @@ public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
         {
             DamageDict =
             {
-                [ent.Comp1.DamageType] = FixedPoint2.New(bonus),
+                [ent.Comp.DamageType] = FixedPoint2.New(bonus),
             },
         };
+
+        if (TryComp(ent, out XenoFrenzyPheromonesComponent? frenzy))
+        {
+            burn += new DamageSpecifier
+            {
+                DamageDict = { [ent.Comp.DamageType] = frenzy.AttackDamageAddPerMult * frenzy.Multiplier },
+            };
+        }
 
         return true;
     }
@@ -76,13 +85,14 @@ public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
             return;
         }
 
+        var didHit = false;
+
         foreach (var hit in args.HitEntities)
         {
-            if (hit == ent.Owner || _xenoHive.FromSameHiveOrAlly(ent.Owner, hit))
+            if (!_xeno.CanAbilityAttackTarget(ent, hit))
                 continue;
 
-            if (_mobState.IsDead(hit))
-                return;
+            didHit = true;
 
             if (hyper != null && hyper.Stacks >= ent.Comp.EnhanceStacksThreshold)
             {
@@ -95,19 +105,13 @@ public sealed partial class XenoDespoilerHypertensionSystem : EntitySystem
 
             if (hyper != null && _marineQuery.HasComp(hit))
                 _hyper.AddSlashPoints((ent, hyper));
+
+            break;
         }
 
         // Extra damage is calculated after the hypertension increase
-        if (!TryGetHyperBurn(ent, out var burn))
+        if (!didHit || !TryGetHyperBurn(ent.Owner, out var burn))
             return;
-
-        if (TryComp(ent, out XenoFrenzyPheromonesComponent? frenzy))
-        {
-            burn += new DamageSpecifier
-            {
-                DamageDict = { [ent.Comp.DamageType] = frenzy.AttackDamageAddPerMult * frenzy.Multiplier },
-            };
-        }
 
         args.BonusDamage += burn;
     }

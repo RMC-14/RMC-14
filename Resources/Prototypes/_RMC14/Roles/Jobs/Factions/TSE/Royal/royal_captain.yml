@@ -9,7 +9,7 @@
   startingGear: RMCGearRoyalCaptain
   icon: "RMCJobIconRoyalCaptain"
   joinNotifyCrew: false
-  spawnMenuRoleName: RCM Captain
+  spawnMenuRoleName: Royal Crown Marines Captain
   special:
   - !type:AddComponentSpecial
     components:

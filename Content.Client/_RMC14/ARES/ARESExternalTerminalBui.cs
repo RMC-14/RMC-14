@@ -55,6 +55,14 @@ public sealed partial class ARESExternalTerminalBui : BoundUserInterface, IRefre
         _window.LogsContainer.RemoveAllChildren();
         foreach (var log in component.Logs)
         {
+            if (_window.LogSearchTextBox.Text != "")
+            {
+                if (!log.Contains(_window.LogSearchTextBox.Text, StringComparison.InvariantCultureIgnoreCase))
+                {
+                    continue;
+                }
+            }
+
             var logLabel = new RichTextLabel();
             logLabel.Text = $"[font size= 12]{FormattedMessage.EscapeText(log)}[/font]";
             logLabel.Margin =  new Thickness(0, 0, 0,  (float)2.5);
@@ -130,6 +138,7 @@ public sealed partial class ARESExternalTerminalBui : BoundUserInterface, IRefre
                     _menu = Menu.LogMenu;
                     _window.LogsName.Text = $"[font size=16]Logs: {logName}[/font]";
                     _window.LogsDescription.Text = $"[font size=12]Description: {proto.Description}[/font]";
+                    _window.LogSearchTextBox.Text = "";
                     Refresh();
                 };
 
@@ -209,6 +218,11 @@ public sealed partial class ARESExternalTerminalBui : BoundUserInterface, IRefre
             _window.LogCategory.ButtonContainer.RemoveAllChildren();
             _logIndex++;
             SendPredictedMessage(new RMCARESExternalShowLogs(_logType, _logIndex));
+            Refresh();
+        };
+
+        _window.LogSearchButton.OnPressed += _ =>
+        {
             Refresh();
         };
 

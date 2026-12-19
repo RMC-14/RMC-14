@@ -761,7 +761,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         var originalCoords = coordinates;
         var targetCoords = coordinates;
         if (spread != 0)
-            targetCoords = targetCoords.Offset(_random.NextVector2(-spread, spread + 1));
+            targetCoords = targetCoords.Offset(_random.NextVector2(-spread, spread));
 
         if (ev.Explosion != null && HasNonDeletableWallOnTile(targetCoords))
             targetCoords = FindAlternateLandingTile(targetCoords, originalCoords, (int)spread);
@@ -1521,8 +1521,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 Dirty(uid, flight);
 
                 var spread = Vector2.Zero;
-                if (flight.BulletSpread > 0)
-                    spread = _random.NextVector2(-flight.BulletSpread, flight.BulletSpread + 1);
+                if (flight.BulletSpread is > 0)
+                    spread = _random.NextVector2((float)-flight.BulletSpread, (float)flight.BulletSpread);
 
                 var landing = flight.Target.Offset(spread);
 
@@ -1894,7 +1894,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 [ByRefEvent]
 public record struct DropshipWeaponShotEvent(
     float Spread,
-    int BulletSpread,
+    int? BulletSpread,
     TimeSpan TravelTime,
     int RoundsPerShot,
     int ShotsPerVolley,

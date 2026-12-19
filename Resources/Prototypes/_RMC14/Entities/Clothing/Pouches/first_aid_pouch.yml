@@ -123,6 +123,7 @@
     - id: CMKelotaneAutoInjector
     #- id: CMTramadolAutoInjector
     - id: CMEmergencyAutoInjector
+    - id: CMGauze10
 
 - type: entity
   parent: RMCPouchFirstAidPMC
