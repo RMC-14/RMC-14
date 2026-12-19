@@ -191,7 +191,7 @@
       - id: RMCTankFlamerBGel
         points: 3
         name: incinerator tank (B-Gel)
-    - name: Restricted Firearms
+    - name: Limited Firearms
       entries:
       - id: RMCCaseFlamer
         points: 18

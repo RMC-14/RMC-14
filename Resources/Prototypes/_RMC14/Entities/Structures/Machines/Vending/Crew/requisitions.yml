@@ -55,7 +55,7 @@
         amount: 50
       - id: RMCWeaponPistolM82FEmpty
         amount: 20
-    - name: Restricted Firearms
+    - name: Limited Firearms
       entries:
       - id: RMCGunCasePistolMK80
         amount: 4
@@ -448,7 +448,7 @@
         amount: 2
       - id: RMCBox458SOCOM
         amount: 4
-    - name: Restricted firearm ammunition
+    - name: Limited firearm ammunition
       entries:
       - id: CMMagazinePistolMK80
         amount: 11

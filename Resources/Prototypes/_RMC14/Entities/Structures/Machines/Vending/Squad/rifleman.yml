@@ -100,7 +100,7 @@
 #        points: 5
       - id: CMWelderSmall
         points: 5
-    - name: Restricted Firearms
+    - name: Limited Firearms
       entries:
       - id: RMCGunCasePistolMK80
         points: 15
