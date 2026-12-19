@@ -56,6 +56,8 @@ public sealed partial class RMCInjectorSystem : EntitySystem
 
     private void OnSyringeCombat(Entity<RMCSyringeComponent> syringe, ref MeleeHitEvent args)
     {
+        var user = args.User;
+        var xoshiro = _pseudoRNG.GetXoroshiro64S(user);
         foreach (var hit in args.HitEntities)
         {
             args.Handled = true;
@@ -64,17 +66,17 @@ public sealed partial class RMCInjectorSystem : EntitySystem
                 continue;
 
             // CQC cancel
-            if (hit != args.User && _combatSystem.IsInCombatMode(hit) &&
+            if (hit != user && _combatSystem.IsInCombatMode(hit) &&
                 _mob.IsAlive(hit) && !HasComp<StunnedComponent>(hit) &&
                 !HasComp<RMCUnconsciousComponent>(hit) &&
                 _skills.HasSkill(hit, syringe.Comp.CQCSkill, syringe.Comp.CQCMinFailLevel))
             {
-                _stun.TryParalyze(args.User, syringe.Comp.CQCKnockdown, true);
-                _audio.PlayPredicted(syringe.Comp.CQCSuccessSound, hit, args.User);
+                _stun.TryParalyze(user, syringe.Comp.CQCKnockdown, true);
+                _audio.PlayPredicted(syringe.Comp.CQCSuccessSound, hit, user);
 
-                _popup.PopupClient(Loc.GetString("rmc-syringe-combat-cqcd-self", ("target", Identity.Name(hit, EntityManager, args.User).Value), ("injector", syringe)), args.User, PopupType.SmallCaution);
+                _popup.PopupClient(Loc.GetString("rmc-syringe-combat-cqcd-self", ("target", Identity.Name(hit, EntityManager, user).Value), ("injector", syringe)), user, PopupType.SmallCaution);
 
-                foreach (var session in Filter.PvsExcept(args.User, entityManager: EntityManager).Recipients)
+                foreach (var session in Filter.PvsExcept(user, entityManager: EntityManager).Recipients)
                 {
                     if (session.AttachedEntity is not { } viewer)
                         continue;
@@ -84,7 +86,7 @@ public sealed partial class RMCInjectorSystem : EntitySystem
                         message = "rmc-syringe-combat-cqcd-target";
 
                     var targetname = Identity.Name(hit, EntityManager, viewer);
-                    var userName = Identity.Name(args.User, EntityManager, viewer);
+                    var userName = Identity.Name(user, EntityManager, viewer);
 
                     var othersMsg = Loc.GetString(message, ("user", userName), ("target", targetname), ("injector", syringe));
                     _popup.PopupEntity(othersMsg, hit, session, PopupType.MediumCaution);
@@ -92,10 +94,8 @@ public sealed partial class RMCInjectorSystem : EntitySystem
                 return;
             }
 
-            var xoshiro = _pseudoRNG.GetXoroshiro64S(args.User);
-
             // Humanoids only
-            if (HasComp<MarineComponent>(hit) && hit != args.User)
+            if (HasComp<MarineComponent>(hit) && hit != user)
             {
                 // TODO RMC14 check targeted limb
                 var ev = new CMGetArmorEvent(SlotFlags.OUTERCLOTHING | SlotFlags.INNERCLOTHING);
@@ -105,18 +105,18 @@ public sealed partial class RMCInjectorSystem : EntitySystem
 
                 if (ev.Melee > syringe.Comp.MinArmorBlock && _pseudoRNG.Prob(ref xoshiro, syringe.Comp.ArmorFailChance))
                 {
-                    _audio.PlayPredicted(syringe.Comp.ArmorSound, hit, args.User);
-                    _popup.PopupClient(Loc.GetString("rmc-syringe-combat-armor", ("target", Identity.Name(hit, EntityManager, args.User).Value), ("injector", syringe)), args.User, PopupType.SmallCaution);
-                    BreakSyringe(syringe, args.User);
+                    _audio.PlayPredicted(syringe.Comp.ArmorSound, hit, user);
+                    _popup.PopupClient(Loc.GetString("rmc-syringe-combat-armor", ("target", Identity.Name(hit, EntityManager, user).Value), ("injector", syringe)), user, PopupType.SmallCaution);
+                    BreakSyringe(syringe, user);
                     return;
                 }
             }
 
-            var damage = _damage.TryChangeDamage(hit, syringe.Comp.InjectDamage, true, origin: args.User, tool: syringe);
+            var damage = _damage.TryChangeDamage(hit, syringe.Comp.InjectDamage, true, origin: user, tool: syringe);
 
             if (damage?.GetTotal() > FixedPoint2.Zero)
             {
-                var filter = Filter.Pvs(hit, entityManager: EntityManager);
+                var filter = Filter.Pvs(hit, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == user);
                 _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { hit }, filter);
             }
 
@@ -125,20 +125,20 @@ public sealed partial class RMCInjectorSystem : EntitySystem
                 _solution.TryGetSolution(syringe.Owner, inject.SolutionName, out _, out var solu))
             {
                 inject.TransferAmount = _pseudoRNG.Next(ref xoshiro, 0, Math.Max(0, (solu.Volume.Int() + 1) - syringe.Comp.CombatInjectPenalty));
-                _injector.TryForceInject((syringe, inject), hit, args.User);
+                _injector.TryForceInject((syringe, inject), hit, user);
 
-                _popup.PopupClient(Loc.GetString("rmc-syringe-combat-success", ("target", Identity.Name(hit, EntityManager, args.User).Value), ("injector", syringe)), args.User, PopupType.SmallCaution);
-                _popup.PopupEntity(Loc.GetString("rmc-syringe-combat-success-target", ("user", Identity.Name(args.User, EntityManager, hit).Value), ("injector", syringe)), hit, hit, PopupType.MediumCaution);
+                _popup.PopupClient(Loc.GetString("rmc-syringe-combat-success", ("target", Identity.Name(hit, EntityManager, user).Value), ("injector", syringe)), user, PopupType.SmallCaution);
+                _popup.PopupEntity(Loc.GetString("rmc-syringe-combat-success-target", ("user", Identity.Name(user, EntityManager, hit).Value), ("injector", syringe)), hit, hit, PopupType.MediumCaution);
             }
 
-            BreakSyringe(syringe, args.User);
+            BreakSyringe(syringe, user);
         }
     }
 
     private void BreakSyringe(Entity<RMCSyringeComponent> syringe, EntityUid user)
     {
         var broken = PredictedSpawnAtPosition(syringe.Comp.BrokenSyringe, syringe.Owner.ToCoordinates());
-        _audio.PlayEntity(syringe.Comp.BreakSound, user, broken);
+        _audio.PlayPredicted(syringe.Comp.BreakSound, broken, user);
 
         foreach (var hand in _hands.EnumerateHands(user))
         {
