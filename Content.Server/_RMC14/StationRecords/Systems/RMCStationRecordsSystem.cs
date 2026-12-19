@@ -22,6 +22,8 @@ public sealed partial class RMCStationRecordsSystem : EntitySystem
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawn, after: [typeof(StationRecordsSystem)]);
         SubscribeLocalEvent<SquadMemberAddedEvent>(OnSquadMemberAdded);
         SubscribeLocalEvent<SquadMemberRemovedEvent>(OnSquadMemberRemoved);
+        SubscribeLocalEvent<AfterGeneralRecordCreatedEvent>(OnRecordCreated);
+        SubscribeLocalEvent<RecordRemovedEvent>(OnRecordRemoved);
     }
 
     private void OnPlayerSpawn(PlayerSpawnCompleteEvent args)
