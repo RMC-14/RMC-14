@@ -4,11 +4,13 @@ using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
+using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Input.Binding;
@@ -28,6 +30,7 @@ public sealed partial class RMCDualTubeSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedPumpActionSystem _pumpAction = default!;
     [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
     public override void Initialize()
     {
@@ -38,6 +41,7 @@ public sealed partial class RMCDualTubeSystem : EntitySystem
         SubscribeLocalEvent<RMCDualTubeComponent, GetItemActionsEvent>(OnGetItemActions);
         SubscribeLocalEvent<RMCDualTubeComponent, RMCToggleChamberSwapActionEvent>(OnToggleChamberSwapAction);
         SubscribeLocalEvent<RMCDualTubeComponent, GunShotEvent>(OnGunShot, after: [typeof(SharedPumpActionSystem)]);
+        SubscribeLocalEvent<RMCDualTubeComponent, InteractUsingEvent>(OnInteractUsing, before: [typeof(SharedGunSystem)]);
 
         CommandBinds.Builder
             .Bind(CMKeyFunctions.RMCToggleShotgunTube,
@@ -174,6 +178,26 @@ public sealed partial class RMCDualTubeSystem : EntitySystem
         {
             return;
         }
+
+        SwapTube(ent, (ent, ballistic), args.User);
+    }
+
+    private void OnInteractUsing(Entity<RMCDualTubeComponent> ent, ref InteractUsingEvent args)
+    {
+        if (args.Handled ||
+            !TryComp(ent, out BallisticAmmoProviderComponent? ballistic) ||
+            ballistic.Count < ballistic.Capacity ||
+            !_whitelist.IsWhitelistPass(ballistic.Whitelist, args.Used))
+        {
+            return;
+        }
+
+        var otherCount = ent.Comp.Entities.Count + ent.Comp.UnspawnedCount;
+        if (!ent.Comp.ChamberSwap && TryComp(ent, out PumpActionComponent? pump) && pump.Pumped)
+            otherCount++;
+
+        if (otherCount >= ballistic.Capacity)
+            return;
 
         SwapTube(ent, (ent, ballistic), args.User);
     }
