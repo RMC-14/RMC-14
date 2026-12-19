@@ -645,3 +645,47 @@
   - type: Tag
     tags:
     - Meat
+
+- type: entity
+  parent: RMCFoodMeatRawBase
+  id: RMCFoodRabbit
+  name: rabbit meat
+  description: Raw and tender rabbit meat. Ew!
+  components:
+  - type: Sprite
+    state: rmcrawrabbit
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 8
+        - ReagentId: Fat
+          Quantity: 2
+
+- type: entity
+  parent: RMCFoodMeatBase
+  id: RMCFoodRabbitCooked
+  name: cooked rabbit meat
+  description: Could have stewed this..
+  components:
+  - type: Tag
+    tags:
+    - Cooked
+    - Meat
+  - type: Sprite
+    state: rmccookedrabbit
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+        - ReagentId: Protein
+          Quantity: 10
+  - type: FoodSequenceElement
+    entries:
+      Burger: RMCRabbitBurger
+      Taco: RMCFoodRabbitCooked

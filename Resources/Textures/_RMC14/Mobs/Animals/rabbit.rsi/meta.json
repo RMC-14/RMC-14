@@ -1,0 +1,51 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Sprites by Nakesone",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "rmcdead4"
+        },
+        {
+            "name": "rmcgreyrabbit",
+            "directions": 4
+        },
+        {
+            "name": "rmcdead1"
+        },
+        {
+            "name": "rmcdead2"
+        },
+        {
+            "name": "rmcdead3"
+        },
+        {
+            "name": "rmcbrownrabbit",
+            "directions": 4
+        },
+        {
+            "name": "rmcwhiterabbit",
+            "directions": 4
+        },
+        {
+            "name": "rmcyeobun",
+            "directions": 4
+        },
+        {
+            "name": "iconbrown"
+        },
+        {
+            "name": "icongrey"
+        },
+        {
+            "name": "iconhopkins"
+        },
+        {
+            "name": "iconwhite"
+        }
+    ]
+}
