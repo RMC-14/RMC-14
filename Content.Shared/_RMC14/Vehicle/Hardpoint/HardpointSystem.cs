@@ -34,6 +34,8 @@ using Content.Shared._RMC14.Explosion;
 using Content.Shared.Explosion.EntitySystems;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.Armor;
+using Content.Shared.Projectiles;
 
 namespace Content.Shared._RMC14.Vehicle;
 
@@ -567,9 +569,17 @@ public sealed partial class HardpointSystem : EntitySystem
         if (args.Origin != null && HasComp<VehicleDamageMultiplierComponent>(args.Origin.Value))
             args.Damage = NormalizeBruteToSlash(args.Damage);
 
-        var incomingMultiplier = GetVehicleIncomingDamageMultiplier(args.Origin, args.Tool);
+        var isProjectile = args.Tool != null && HasComp<ProjectileComponent>(args.Tool.Value);
+
+        // shooter multipliers are for melee, projectiles only use their own
+        var incomingMultiplier = isProjectile
+            ? GetVehicleIncomingDamageMultiplier(null, args.Tool)
+            : GetVehicleIncomingDamageMultiplier(args.Origin, args.Tool);
         if (incomingMultiplier > 1f)
             args.Damage = ScaleDamage(args.Damage, incomingMultiplier);
+
+        if (isProjectile)
+            args.Damage = ScaleProjectileDamage(args.Damage, args.Tool!.Value);
 
         var totalDamage = args.Damage.GetTotal().Float();
         if (totalDamage <= 0f)
@@ -651,6 +661,21 @@ public sealed partial class HardpointSystem : EntitySystem
             multiplier = MathF.Max(multiplier, toolMultiplier);
 
         return multiplier;
+    }
+
+    // cm13 bullet_act, damage * (0.33 + penetration / 100) then floored
+    private DamageSpecifier ScaleProjectileDamage(DamageSpecifier damage, EntityUid projectile)
+    {
+        var penetration = CompOrNull<CMArmorPiercingComponent>(projectile)?.Amount ?? 0;
+        var fraction = 0.33f + penetration / 100f;
+
+        var scaled = new DamageSpecifier();
+        foreach (var (type, value) in damage.DamageDict)
+        {
+            scaled.DamageDict[type] = MathF.Floor(value.Float() * fraction);
+        }
+
+        return scaled;
     }
 
     private bool TryGetVehicleDamageMultiplier(EntityUid? source, out float multiplier)
