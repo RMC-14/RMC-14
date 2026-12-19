@@ -1273,7 +1273,7 @@
 - type: entity
   parent: RMCAreaDesertDamBuildingSecurity
   id: RMCAreaDesertDamBuildingSecurityMarshalsOffice
-  name: Security Marshal's Office
+  name: Inspector's Office
   components:
   - type: Sprite
     state: sec_hos
