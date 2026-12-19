@@ -1,7 +1,9 @@
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared.DoAfter;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
+using Robust.Shared.Player;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._RMC14.MotionDetector;
@@ -47,11 +49,19 @@ public sealed partial class MotionDetectorSystem
         if (!_doAfter.TryStartDoAfter(doAfter))
             return;
 
-        _popup.PopupPredicted(
-            $"You start recalibrating the {Name(ent)} to scan the {Name(vehicle)}'s interior for signatures.",
-            $"{Name(user)} fumbles with the {Name(ent)} aimed at the {Name(vehicle)}.",
-            user,
-            user);
+        _popup.PopupClient($"You start recalibrating the {Name(ent)} to scan the {Name(vehicle)}'s interior for signatures.", user, user);
+
+        if (_net.IsClient)
+            return;
+
+        foreach (var session in Filter.PvsExcept(user).Recipients)
+        {
+            if (session.AttachedEntity is not { } recipient)
+                continue;
+
+            var userName = Identity.Name(user, EntityManager, recipient);
+            _popup.PopupEntity($"{userName} fumbles with the {Name(ent)} aimed at the {Name(vehicle)}.", user, recipient);
+        }
     }
 
     private void OnMotionDetectorVehicleScanDoAfter(Entity<MotionDetectorComponent> ent, ref MotionDetectorVehicleScanDoAfterEvent args)
