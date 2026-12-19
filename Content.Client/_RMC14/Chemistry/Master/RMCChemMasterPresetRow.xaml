@@ -25,7 +25,7 @@
             <Button Name="EditButton" Access="Public" StyleClasses="OpenBoth"
                     Margin="2 0 0 0" MinWidth="28" MinHeight="28" />
             <!-- Delete Button -->
-            <Button Name="DeleteButton" Access="Public" StyleClasses="OpenBoth Caution"
+            <Button Name="DeleteButton" Access="Public" StyleClasses="OpenBoth negative"
                     Margin="2 0 0 0" MinWidth="28" MinHeight="28" />
         </BoxContainer>
         <!-- Quick Access Dropdown (inline, hidden by default) -->

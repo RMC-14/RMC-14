@@ -1,3 +1,4 @@
+using Content.Client.Stylesheets;
 using Content.Client.UserInterface.ControlExtensions;
 using Content.Shared._RMC14.Telephone;
 using Robust.Client.UserInterface;
@@ -124,7 +125,7 @@ public sealed class RMCTelephoneBui(EntityUid owner, Enum uiKey) : BoundUserInte
             var disableDndButton = new Button
             {
                 Text = Loc.GetString("phone-dnd-button"),
-                StyleClasses = { "OpenBoth", "Caution" },
+                StyleClasses = { StyleClass.ButtonOpenBoth, StyleClass.Negative },
                 ToolTip = Loc.GetString("phone-dnd-tooltip-enabled"),
             };
             disableDndButton.OnPressed += _ => SendPredictedMessage(new RMCTelephoneDndBuiMsg(false));
