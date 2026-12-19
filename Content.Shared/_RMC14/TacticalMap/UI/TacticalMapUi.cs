@@ -18,11 +18,13 @@ public enum TacticalMapComputerUi
 public sealed class TacticalMapSubmitCanvasMsg(
     NetEntity channel,
     List<TacticalMapStroke> strokes,
-    Dictionary<Vector2i, TacticalMapLabelData> labels) : BoundUserInterfaceMessage
+    Dictionary<Vector2i, TacticalMapLabelData> labels,
+    TacticalMapCoordinateGrid? coordinateGrid = null) : BoundUserInterfaceMessage
 {
     public readonly NetEntity Channel = channel;
     public readonly List<TacticalMapStroke> Strokes = strokes;
     public readonly Dictionary<Vector2i, TacticalMapLabelData> Labels = labels;
+    public readonly TacticalMapCoordinateGrid? CoordinateGrid = coordinateGrid;
 }
 
 [Serializable, NetSerializable]
