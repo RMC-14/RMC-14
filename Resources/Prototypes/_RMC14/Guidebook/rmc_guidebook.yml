@@ -116,6 +116,15 @@
   priority: 7
   name: "Maintenance Technician"
   text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideRoleMaintenanceTechnician.xml"
+  children:
+  - RMCGuideOB
+
+- type: guideEntry
+  parent: RMC
+  id: RMCGuideOB
+  priority: 1
+  name: "Orbital Bombardment System"
+  text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideOB.xml"
 
 - type: guideEntry # made by GoodShowOldChap
   parent: RMC
@@ -216,6 +225,7 @@
   priority: 3
   children:
   - RMCGuideCommunicationsTowers
+  - RMCGuideNuke
   - RMCGuideRoleMortar
 
 - type: guideEntry
@@ -227,8 +237,15 @@
 
 - type: guideEntry
   parent: RMC
-  id: RMCGuideRoleMortar
+  id: RMCGuideNuke
   priority: 2
+  name: "Nuclear Device"
+  text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideNuke.xml"
+
+- type: guideEntry
+  parent: RMC
+  id: RMCGuideRoleMortar
+  priority: 3
   name: "Mortar"
   text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideRoleMortar.xml"
 

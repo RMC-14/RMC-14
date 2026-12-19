@@ -284,6 +284,9 @@
       RMCSkillIntel: 2
     addComps:
     - type: ViewIntelObjectives
+  - type: GuideHelp
+    guides:
+    - RMCIntel
 
 # M2C Kit
 - type: entity

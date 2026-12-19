@@ -222,6 +222,11 @@
       - id: CMVendorBundleCombatTechnicianApparel
       - id: CMMRE
       #- id: CMMap # TODO: Make a map
+    - name: Guide
+      entries:
+      - id: RMCGuidebookConstruction
+        amount: 3
+        recommended: true
     - name: Gloves
       choices: { CMHands: 1 }
       entries:

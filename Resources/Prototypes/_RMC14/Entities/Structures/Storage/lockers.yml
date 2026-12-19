@@ -372,6 +372,9 @@
     sprite: _RMC14/Structures/Storage/Lockers/cargo.rsi
   - type: AccessReader
     access: [["CMAccessRequisitions"]]
+  - type: GuideHelp
+    guides:
+    - RMCRequisitions
 
 - type: entity
   parent: CMLockerBase

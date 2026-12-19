@@ -419,6 +419,9 @@
       - RMCDataDisk
   - type: FixedItemSizeStorage
   - type: Dumpable
+  - type: GuideHelp
+    guides:
+    - RMCInte
 
 # Small Documents Pouch
 - type: entity

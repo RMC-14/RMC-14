@@ -31,3 +31,6 @@
     blacklist:
       components:
       - Xeno
+  - type: GuideHelp
+    guides:
+    - RMCIntel

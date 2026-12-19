@@ -81,8 +81,8 @@
           - FitsInDispenser
   - type: GuideHelp
     guides:
-    - Chemicals
-    - Chemist
+    - RMCChemicals # TODO RMC14 add introductory chemical guidebook
+    - RMCMedical
   - type: RequiresSkill
     skills:
       RMCSkillMedical: 3

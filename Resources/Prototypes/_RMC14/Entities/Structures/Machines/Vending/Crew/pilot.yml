@@ -41,6 +41,11 @@
       - id: RMCHeadCapPatrol
       - id: CMMRE
     # Dropship Crew Chief Section End
+    - name: Job Guides
+      entries:
+      - id: RMCGuidebookJTAC
+        amount: 4
+        recommended: true
     - name: Gloves
       choices: { CMHands: 1 }
       entries:

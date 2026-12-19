@@ -90,6 +90,10 @@
     board: CMAutolatheMachineCircuitboard
   - type: Corrodible
     isCorrodible: false
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
 
 - type: entity
   parent: CMAutolathe

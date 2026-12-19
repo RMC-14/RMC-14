@@ -3,4 +3,18 @@
   parent: [CMBaseStructure, StructureWheeled]
   id: RMCNuke
   name: Nuclear Fission Explosive (PlaceHolder)
+  components:
+  - type: Sprite
+    sprite: Objects/Devices/nuke.rsi
+    noRot: true
+    layers:
+    - state: nuclearbomb_base
+      map: ["enum.NukeVisualLayers.Base"]
+    - state: nuclearbomb_deployed_unlit
+      map: ["enum.NukeVisualLayers.Unlit"]
+      shader: unshaded
+      visible: false
+  - type: GuideHelp
+    guides:
+    - RMCGuideNuke
 #RMC14 Placeholder
