@@ -220,6 +220,16 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
 
         var note = await GetAdminRemark(noteId, type);
 
+        // RMC14
+        if (note != null &&
+            type is NoteType.ServerBan or NoteType.RoleBan &&
+            note.ExpiryTime != expiryTime &&
+            !_admins.HasAdminFlag(editedBy, AdminFlags.Unban))
+        {
+            expiryTime = note.ExpiryTime;
+        }
+        // RMC14
+
         // If the note doesn't exist or is the same, we skip updating it
         if (note == null ||
             note.Message == message &&
