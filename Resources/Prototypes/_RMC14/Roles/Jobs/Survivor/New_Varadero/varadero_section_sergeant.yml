@@ -1,25 +1,35 @@
-# RMC14: MP surv on CM
 - type: job
   parent: CMSurvivorSecurity
-  id: RMCSurvivorUNMCVeteranRifleman
-  name: cm-job-name-rifleman
+  id: RMCSurvivorUNMCSectionSergeant
+  name: cm-job-name-section-sergeant
   playTimeTracker: CMJobSurvivorSecurity
-  startingGear: RMCGearSurvivorUNMCVeteranRifleman
+  startingGear: RMCGearSurvivorUNMCSectionSergeant
   greeting: rmc-job-greeting-varadero
   ranks:
-    RMCRankLanceCorporal: []
-  spawnMenuRoleName: UNMC Veteran Rifleman (NV Survivor)
-  icon: "RMCJobIconForeconRifleman"
+    RMCRankGunnerySergeant:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 252000 # 70 hours
+    RMCRankStaffSergeant: []
+  spawnMenuRoleName: UNMC Section Sergeant (NV Survivor)
+  icon: "RMCJobIconSurvivorSectionSergeantNewVaradero"
   hasIcon: true
   special:
   - !type:AddComponentSpecial
     components:
     - type: AssignSquad
       squad: SquadMarineVaradero
+    - type: SquadLeader
+      icon:
+        sprite: _RMC14/Interface/job_icons/UNMC/other.rsi
+        state: hudsquad_nv_sctsgt
     - type: Skills
-      preset: RMCSkillPresetSurvivorUNMCVeteranRifleman
+      preset: RMCSkillPresetSurvivorUNMCSectionSergeant
     - type: RMCSurvivor
+    - type: MarineOrders
+    - type: RMCPointing
     - type: MotionDetectorTracked
+    - type: RMCTrackable
     - type: NpcFactionMember
       factions:
       - UNMC
@@ -27,13 +37,13 @@
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
     - type: EquipSurvivorPreset
-      preset: RMCSurvivorPresetUNMCVeteranRifleman
+      preset: RMCSurvivorPresetUNMCSectionSergeant
     - type: JobPrefix
-      prefix: rmc-job-prefix-survivor-varadero-rifleman
+      prefix: rmc-job-prefix-survivor-varadero-section-sergeant
     - type: TacticalMapIcon
       icon:
         sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
-        state: private
+        state: leader
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_unmc
@@ -58,11 +68,11 @@
     Prismatic: RMCMedalPrismaticService
 
 - type: startingGear
-  id: RMCGearSurvivorUNMCVeteranRifleman
+  id: RMCGearSurvivorUNMCSectionSergeant
   equipment:
     jumpsuit: RMCJumpsuitMarineNV
     outerClothing: RMCOuterClothingExternalWebbingNV
-    ears: RMCHeadsetMarineNV
+    ears: RMCHeadsetMarineNVLeader
     belt: RMCBeltNV
     gloves: CMHandsBrown
     id: RMCDogtagNV
@@ -75,8 +85,8 @@
 
 - type: entity
   parent: RMCGearSurvivorPresetUNMC
-  id: RMCSurvivorPresetUNMCVeteranRifleman
-  name: varadero veteran rifleman preset
+  id: RMCSurvivorPresetUNMCSectionSergeant
+  name: varadero section sergeant preset
   categories: [ HideSpawnMenu ]
   components:
     - type: EntityPreset
@@ -84,3 +94,11 @@
         - [ RMCArmorHelmetCF5 ]
         - [ RMCHeadCapPatrolNV ]
         - [ RMCBoonieNV ]
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSectionSergeantNewVaradero
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/other.rsi
+    state: hudsquad_nv_sctsgt
+
