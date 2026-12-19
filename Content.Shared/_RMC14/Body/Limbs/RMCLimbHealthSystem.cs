@@ -652,6 +652,9 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
             _visited.Add(zone);
             var overflow = brute > FixedPoint2.Zero || burn > FixedPoint2.Zero;
+
+            // TODO what spills over gets cut again by however much more armour the next limb has than this one
+            // needs armour read per limb and the split decided before the damage lands
             if (overflow && TryPickSpillover(ent, zone, out var next))
             {
                 SetLimb(ent, zone, limb with { Brute = limb.Brute + fitBrute, Burn = limb.Burn + fitBurn });
@@ -662,6 +665,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             }
 
             // nowhere left to go so the rest stays here since the body already took it
+            // TODO the rest should be lost instead which needs the split decided before the damage lands
             SetLimb(ent, zone, limb with { Brute = limb.Brute + fitBrute + brute, Burn = limb.Burn + fitBurn + burn });
             RecordChange(zone, false, spillover, fitBrute + brute, fitBurn + burn, incomingBrute);
             return;

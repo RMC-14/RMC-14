@@ -380,6 +380,8 @@ public sealed partial class RMCBonesSystem : EntitySystem
 
             DropFromBrokenHands((uid, bones), (uid, limbHealth));
             TryFallOnBrokenLegs((uid, bones), (uid, limbHealth));
+
+            // TODO RMC14 walking about on a break without a splint has a 15 percent chance to hurt an organ in that limb and a 2 percent chance of internal bleeding or plain bleeding on a hand or foot
         }
     }
 }
