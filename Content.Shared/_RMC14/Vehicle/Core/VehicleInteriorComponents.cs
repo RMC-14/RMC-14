@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Content.Shared.DoAfter;
 using Robust.Shared.GameObjects;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
@@ -14,7 +15,7 @@ public sealed partial class VehicleInteriorComponent : Component
     public EntityCoordinates Entry;
     public EntityUid EntryParent = EntityUid.Invalid;
     public EntityUid Grid = EntityUid.Invalid;
-    public HashSet<int> EntryLocks = new();
+    public Dictionary<int, DoAfterId> EntryLocks = new();
     public HashSet<EntityUid> Passengers = new();
     public HashSet<EntityUid> Xenos = new();
 }
