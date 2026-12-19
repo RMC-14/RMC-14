@@ -216,7 +216,7 @@ rmc-job-name-survivor-pizza-galaxy = Pizza Galaxy Delivery Driver
 rmc-job-name-survivor-fire-protection-specialist-hybrisa = Fire Protection Specialist
 rmc-job-prefix-fire-protection-specialist-hybrisa = FPS
 
-rmc-job-name-survivor-medical-doctor = Doctor
+rmc-job-name-survivor-medical-doctor = Nova Medica Doctor
 rmc-job-name-survivor-emt-paramedic = Paramedic
 
 rmc-job-name-survivor-xenoarchaeologist = Xenoarchaeologist
