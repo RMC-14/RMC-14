@@ -6,10 +6,8 @@ using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Vehicle.Supply;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Client.Utility;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Graphics.RSI;
 using Robust.Shared.IoC;
 using Robust.Shared.Maths;
 using Robust.Shared.Utility;
@@ -23,6 +21,7 @@ public sealed class VehicleSupplyWindowController : IDisposable
     private static readonly Color ActivityRaiseColor = Color.FromHex("#6BC7FF");
     private static readonly Color ActivityLowerColor = Color.FromHex("#E1786A");
     private const float PixelsPerMeter = 32f;
+    private const Direction PreviewDirection = Direction.East;
 
     private readonly IEntityManager _entManager = IoCManager.Resolve<IEntityManager>();
     private readonly SpriteSystem _spriteSystem;
@@ -51,6 +50,7 @@ public sealed class VehicleSupplyWindowController : IDisposable
     {
         _spriteSystem = _entManager.System<SpriteSystem>();
         _window = window;
+        _window.VehiclePreview.OverrideDirection = PreviewDirection;
         _window.FrameUpdated += OnFrameUpdated;
         _window.OnClose += Dispose;
     }
@@ -86,7 +86,6 @@ public sealed class VehicleSupplyWindowController : IDisposable
 
         _window.PreviewTitle.Text = string.IsNullOrWhiteSpace(previewName) ? preview.VehicleId : previewName;
         _window.VehiclePreview.SetPrototype(preview.VehicleId);
-        _window.VehiclePreview.OverrideDirection = Direction.South;
 
         _previewLayers.Clear();
         _previewLayers.AddRange(preview.Layers);
@@ -134,13 +133,6 @@ public sealed class VehicleSupplyWindowController : IDisposable
     {
         TryApplyPreviewLayers();
         TryApplyPreviewOverlays();
-
-        if (_previewOverlayViews.Count > 0)
-        {
-            var direction = _window.VehiclePreview.OverrideDirection ?? Direction.South;
-            UpdatePreviewOverlayOffsets(direction);
-        }
-
         UpdateLiftActivity(frameTime);
     }
 
@@ -178,7 +170,6 @@ public sealed class VehicleSupplyWindowController : IDisposable
         if (_window.PreviewContainer == null || _window.VehiclePreview.Entity == null)
             return;
 
-        var direction = _window.VehiclePreview.OverrideDirection ?? Direction.South;
         var ordered = _previewOverlays
             .OrderBy(overlay => overlay.Order)
             .ToList();
@@ -203,7 +194,7 @@ public sealed class VehicleSupplyWindowController : IDisposable
                 VerticalAlignment = _window.VehiclePreview.VerticalAlignment,
                 HorizontalAlignment = _window.VehiclePreview.HorizontalAlignment,
                 Margin = _window.VehiclePreview.Margin,
-                OverrideDirection = direction,
+                OverrideDirection = PreviewDirection,
                 SpriteOffset = true
             };
 
@@ -219,18 +210,18 @@ public sealed class VehicleSupplyWindowController : IDisposable
             });
         }
 
-        UpdatePreviewOverlayOffsets(direction);
+        UpdatePreviewOverlayOffsets();
         _previewOverlaysDirty = false;
     }
 
-    private void UpdatePreviewOverlayOffsets(Direction direction)
+    private void UpdatePreviewOverlayOffsets()
     {
         if (_previewOverlayViews.Count == 0)
             return;
 
         foreach (var overlay in _previewOverlayViews)
         {
-            var effectiveDirection = GetEffectiveDirection(direction, overlay.DirectionCount);
+            var effectiveDirection = overlay.DirectionCount <= 1 ? Direction.South : PreviewDirection;
             overlay.View.OverrideDirection = effectiveDirection;
             var offsetPixels = GetOffsetPixels(overlay.Data, effectiveDirection);
             var offsetMeters = offsetPixels / PixelsPerMeter;
@@ -289,40 +280,12 @@ public sealed class VehicleSupplyWindowController : IDisposable
         if (!overlay.UseDirectional)
             return overlay.BaseOffset;
 
-        var angle = direction.ToAngle();
-        var normalized = angle.Theta % MathF.Tau;
-        if (normalized < 0f)
-            normalized += MathF.Tau;
-
-        var segment = MathHelper.PiOver2;
-        var index = (int)Math.Floor(normalized / segment) & 3;
-        var t = (float)((normalized - index * segment) / segment);
-
-        var current = overlay.BaseOffset + GetDirectionalOffset(overlay, index);
-        var next = overlay.BaseOffset + GetDirectionalOffset(overlay, (index + 1) & 3);
-        return Vector2.Lerp(current, next, t);
-    }
-
-    private static Direction GetEffectiveDirection(Direction direction, int directionCount)
-    {
-        if (directionCount <= 1)
-            return Direction.South;
-
-        if (directionCount <= 4)
-            return direction.Convert(RsiDirectionType.Dir4).Convert();
-
-        return direction;
-    }
-
-    private static Vector2 GetDirectionalOffset(VehicleSupplyPreviewOverlay overlay, int index)
-    {
-        return index switch
+        return overlay.BaseOffset + direction switch
         {
-            0 => overlay.South,
-            1 => overlay.East,
-            2 => overlay.North,
-            3 => overlay.West,
-            _ => Vector2.Zero
+            Direction.North => overlay.North,
+            Direction.East => overlay.East,
+            Direction.West => overlay.West,
+            _ => overlay.South,
         };
     }
 

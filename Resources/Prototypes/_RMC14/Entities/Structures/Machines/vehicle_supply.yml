@@ -146,7 +146,7 @@
       - VehicleHumveeTurret
       - VehicleHumveeARCCannon
       - VehicleHumveeLauncher
-      - VehicleHumveeSnowplow
+      # - VehicleHumveeSnowplow
       - VehicleHumveeOverlight
       - VehicleHumveeHatch
       - VehicleHumveeWheel

@@ -38,7 +38,7 @@
     hardpointType: HardpointTypeTurret
     vehicleFamily: HardpointVehicleFamilyHumvee
     slotType: HardpointSlotTypeTurret
-    damageMultiplier: 0.15
+    damageMultiplier: 0.1
     repairRate: 0.008
   - type: HardpointIntegrity
     maxIntegrity: 100
