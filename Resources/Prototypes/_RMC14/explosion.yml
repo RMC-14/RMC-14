@@ -1,5 +1,7 @@
 ﻿- type: explosion
   id: RMC
+  powerPerIntensity: 10
+  particles: RMCExplosionParticlesDefault
   damagePerIntensity:
     types:
       Blunt: 5
@@ -8,10 +10,18 @@
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/Effects/fire.rsi
-  fireColor: Transparent
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
+  sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
+  sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
+  bigSound:
+    collection: RMCExplosionBig
+    params:
+      volume: -3
+  fireStates: 1
   sound:
-    collection: CMExplosion # TODO RMC14 bigboom
+    collection: CMExplosion
     params:
       volume: -3
   smallSound:
@@ -22,6 +32,8 @@
 
 - type: explosion
   id: RMCLTBCannon
+  powerPerIntensity: 40
+  particles: RMCExplosionParticlesDefault
   damagePerIntensity:
     types:
       Blunt: 20
@@ -31,10 +43,18 @@
   tileBreakIntensity: [0, 8, 20]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/Effects/fire.rsi
-  fireColor: Transparent
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
+  sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
+  sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
+  bigSound:
+    collection: RMCExplosionBig
+    params:
+      volume: -3
+  fireStates: 1
   sound:
-    collection: CMExplosion # TODO RMC14 bigboom
+    collection: CMExplosion
     params:
       volume: 0
   smallSound:
@@ -52,6 +72,8 @@
 
 - type: explosion
   id: RMCMortar
+  powerPerIntensity: 12.5
+  particles: RMCExplosionParticlesDefault
   damagePerIntensity:
     types:
       Blunt: 6.25
@@ -61,10 +83,18 @@
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/Effects/fire.rsi
-  fireColor: Transparent
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
+  sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
+  sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
+  bigSound:
+    collection: RMCExplosionBig
+    params:
+      volume: -3
+  fireStates: 1
   sound:
-    collection: CMExplosion # TODO RMC14 bigboom
+    collection: CMExplosion
     params:
       volume: -3
   smallSound:
@@ -74,6 +104,8 @@
 
 - type: explosion
   id: RMCMortarFrag
+  powerPerIntensity: 12.5
+  particles: RMCExplosionParticlesDefault
   damagePerIntensity:
     types:
       Blunt: 6.25
@@ -82,8 +114,16 @@
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/Effects/fire.rsi
-  fireColor: Transparent
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
+  sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
+  sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
+  bigSound:
+    collection: RMCExplosionBig
+    params:
+      volume: -3
+  fireStates: 1
   sound:
     collection: CMExplosion
     params:
@@ -95,6 +135,8 @@
 
 - type: explosion
   id: RMCOB
+  powerPerIntensity: 10
+  particles: RMCExplosionParticlesDefault
   damagePerIntensity:
     types:
       Blunt: 5
@@ -104,8 +146,12 @@
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/Effects/fire.rsi
-  fireColor: Transparent
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
+  sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
+  sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
+  fireStates: 1
   sound:
     collection: RMCExplosionBig
     params:
@@ -117,6 +163,8 @@
 
 - type: explosion
   id: RMCOBXenoTunnel # This one also destroys xeno tunnels.
+  powerPerIntensity: 10
+  particles: RMCExplosionParticlesDefault
   damagePerIntensity:
     types:
       Blunt: 5
@@ -126,8 +174,12 @@
   tileBreakIntensity: [0, 10, 30]
   tileBreakRerollReduction: 20
   lightColor: Orange
-  texturePath: /Textures/Effects/fire.rsi
-  fireColor: Transparent
+  texturePath: /Textures/_RMC14/Particles/smoke_96.rsi
+  smokeStates: [ smoke5, smoke4 ]
+  fireColor: "#D8D4CC"
+  sparkTexturePath: /Textures/_RMC14/Objects/Weapons/shrapnel.rsi
+  sparkStates: [ shrapnel_bright1, shrapnel_bright2 ]
+  fireStates: 1
   sound:
     collection: RMCExplosionBig
     params:

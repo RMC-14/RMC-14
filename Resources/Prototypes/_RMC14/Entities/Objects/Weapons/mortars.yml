@@ -148,8 +148,8 @@
     totalIntensity: 1539
     canCreateVacuum: false
   - type: CMExplosionEffect
-  - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: RMCMortarShellFallingHE
 
 - type: entity
   parent: RMCMortarShellBase
@@ -185,8 +185,8 @@
     containers:
       cluster-payload: !type:Container
   - type: CMExplosionEffect
-  - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: RMCMortarShellFallingFrag
 
 - type: entity
   parent: RMCMortarShellBase
@@ -205,8 +205,8 @@
     intensitySlope: 0
     totalIntensity: 0
     canCreateVacuum: false
-  - type: RMCScorchEffect
   - type: MortarShell
+    fallEffect: RMCMortarShellFallingIncendiary
   - type: TileFireOnTrigger
     spawn: RMCTileFireGreen
     range: 5
@@ -230,6 +230,17 @@
   name: illumination flare
   description: It's really bright, and unreachable.
   components:
+  - type: Sprite
+    sprite: _RMC14/Particles/flare.rsi
+    drawdepth: Effects
+    noRot: true
+    color: "#FFFFFFE1"
+    layers:
+    - state: flare
+      shader: unshaded
+  - type: RMCSpriteDescent
+    startOffset: 0, 4.7
+    duration: 180
   - type: ExpendableLight
     startsActivated: true
     glowDuration: 150

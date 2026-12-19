@@ -32,6 +32,9 @@
   name: APC frontal cannon
   description: A fixed forward cannon for an APC hardpoint.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCGunFiringSmoke
   - type: Sprite
     state: front_cannon
   - type: HardpointItem
@@ -77,6 +80,10 @@
   name: APC dual cannon
   description: A dual cannon turret for an APC hardpoint.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCAutocannonMuzzleFlash
+    - RMCAutocannonMuzzleSmoke
   - type: Sprite
     state: dual_cannon
   - type: HardpointItem
