@@ -8,10 +8,9 @@ namespace Content.Server._RMC14.Botany;
 /// </summary>
 public sealed class RMCPlantGrowthSystem : EntitySystem
 {
-    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly RMCPlantTraySystem _plantTray = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
-    public const float HydroponicsSpeedMultiplier = 1f;
 
     public int GetCurrentGrowthStage(Entity<RMCPlantComponent, RMCPlantGrowthComponent> plant)
     {
@@ -30,7 +29,7 @@ public sealed class RMCPlantGrowthSystem : EntitySystem
         else
         {
             if (tray.NutritionLevel > 0 && tray.WaterLevel > 0 && _random.Prob(0.6f))
-                _plantTray.AdjustAge((plant.Owner, comp), (int)(1 * HydroponicsSpeedMultiplier));
+                _plantTray.AdjustAge((plant.Owner, comp), (int)(1 * _plantTray.HydroponicsSpeedMultiplier));
 
             comp.UpdateSpriteAfterUpdate = true;
         }
@@ -46,7 +45,7 @@ public sealed class RMCPlantGrowthSystem : EntitySystem
 
         if (comp.Age > growth.Lifespan)
         {
-            _plantTray.AdjustHealth((plant.Owner, comp, growth), -(_random.Next(3, 6) * HydroponicsSpeedMultiplier));
+            _plantTray.AdjustHealth((plant.Owner, comp, growth), -(_random.Next(3, 6) * _plantTray.HydroponicsSpeedMultiplier));
             comp.UpdateSpriteAfterUpdate = true;
         }
         else if (comp.Age < 0)

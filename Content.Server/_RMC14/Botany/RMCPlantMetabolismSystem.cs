@@ -12,12 +12,10 @@ namespace Content.Server._RMC14.Botany;
 /// </summary>
 public sealed class RMCPlantMetabolismSystem : EntitySystem
 {
+    [Dependency] private readonly RMCPlantTraySystem _plantTray = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly RMCReagentSystem _rmcReagent = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-
-    public const float HydroponicsSpeedMultiplier = 1f;
-    public const float HydroponicsConsumptionMultiplier = 1.5f;
 
     /// <summary>
     /// Consumes nutrients/water
@@ -29,7 +27,7 @@ public sealed class RMCPlantMetabolismSystem : EntitySystem
 
         if (metabolism.NutrientConsumption > 0 && tray.Comp.NutritionLevel > 0 && _random.Prob(0.25f))
         {
-            AdjustNutrient(tray, -MathF.Max(0f, metabolism.NutrientConsumption * HydroponicsSpeedMultiplier));
+            AdjustNutrient(tray, -MathF.Max(0f, metabolism.NutrientConsumption * _plantTray.HydroponicsSpeedMultiplier));
             if (tray.Comp.DrawWarnings)
                 tray.Comp.UpdateSpriteAfterUpdate = true;
         }
@@ -37,7 +35,7 @@ public sealed class RMCPlantMetabolismSystem : EntitySystem
         if (metabolism.WaterConsumption > 0 && tray.Comp.WaterLevel > 0 && _random.Prob(0.25f))
         {
             AdjustWater(tray, -MathF.Max(0f,
-                metabolism.WaterConsumption * HydroponicsConsumptionMultiplier * HydroponicsSpeedMultiplier));
+                metabolism.WaterConsumption * _plantTray.HydroponicsConsumptionMultiplier * _plantTray.HydroponicsSpeedMultiplier));
             if (tray.Comp.DrawWarnings)
                 tray.Comp.UpdateSpriteAfterUpdate = true;
         }

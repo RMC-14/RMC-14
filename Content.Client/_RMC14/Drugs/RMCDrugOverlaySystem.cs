@@ -12,8 +12,8 @@ namespace Content.Client._RMC14.Drugs;
 public sealed class RMCDrugOverlaySystem : EntitySystem
 {
     [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IOverlayManager _overlayMan = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedStatusEffectsSystem _statusEffects = default!;
 

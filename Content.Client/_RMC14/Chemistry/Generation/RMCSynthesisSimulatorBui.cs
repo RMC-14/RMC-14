@@ -225,7 +225,10 @@ public sealed class RMCSynthesisSimulatorBui : BoundUserInterface, IRefreshableB
                 };
             }
 
-            var conflicting = opposingSelectedId != null && ChemPropertyRelations.AreConflicting(p.PropertyId, opposingSelectedId);
+            var conflicting = proto != null &&
+                              opposingSelectedId != null &&
+                              _prototype.TryIndex<ChemGeneratorPropertyPrototype>(opposingSelectedId, out var opposing) &&
+                              proto.ConflictsWith(opposing);
 
             PropertyButton button;
             if (index < box.ChildCount && box.GetChild(index) is PropertyButton existing)

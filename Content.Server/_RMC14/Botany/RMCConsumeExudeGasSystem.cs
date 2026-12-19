@@ -11,7 +11,6 @@ public sealed class RMCConsumeExudeGasSystem : EntitySystem
 {
     [Dependency] private readonly RMCPlantTraySystem _plantTray = default!;
 
-    public const float HydroponicsSpeedMultiplier = 1f;
 
     public override void Initialize()
     {
@@ -57,7 +56,7 @@ public sealed class RMCConsumeExudeGasSystem : EntitySystem
         {
             // no atmos
             // var growth = Comp<RMCPlantGrowthComponent>(plant.Owner);
-            // _plantTray.AdjustHealth((plant.Owner, plant.Comp, growth), -missingGas * HydroponicsSpeedMultiplier);
+            // _plantTray.AdjustHealth((plant.Owner, plant.Comp, growth), -missingGas * _plantTray.HydroponicsSpeedMultiplier);
             if (tray.Comp.DrawWarnings)
                 tray.Comp.UpdateSpriteAfterUpdate = true;
         }

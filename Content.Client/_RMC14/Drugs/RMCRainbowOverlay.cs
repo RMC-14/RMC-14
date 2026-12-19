@@ -16,8 +16,8 @@ public sealed class RMCRainbowOverlay : Overlay
 
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly IEntityManager _entityManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IPlayerManager _playerManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     [Dependency] private readonly IEntitySystemManager _sysMan = default!;
     private readonly SharedStatusEffectsSystem _statusEffects = default!;
 

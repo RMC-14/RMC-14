@@ -10,11 +10,11 @@ namespace Content.Server._RMC14.Botany;
 public sealed class RMCPlantHarvestSystem : EntitySystem
 {
     [Dependency] private readonly HandsSystem _hands = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly RMCPlantSeedSystem _plantSeed = default!;
     [Dependency] private readonly RMCPlantProduceSystem _plantProduce = default!;
     [Dependency] private readonly RMCPlantScreamSystem _plantScream = default!;
+    [Dependency] private readonly RMCPlantSeedSystem _plantSeed = default!;
     [Dependency] private readonly RMCPlantTraySystem _plantTray = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
 
     public bool DoHarvest(EntityUid trayUid, EntityUid user, RMCPlantTrayComponent tray)
     {
