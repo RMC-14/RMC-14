@@ -114,12 +114,12 @@
     bullet: 20
     bio: 20
     explosionArmor: 10
+    internalDamage: 20
     coverage:
     - Head
     # armor_laser = 15
     # armor_energy = 10
     # armor_rad = 10
-    # armor_internaldamage = 20
   - type: RMCBulkyArmor
   - type: OverwatchCamera
   - type: SquadArmor

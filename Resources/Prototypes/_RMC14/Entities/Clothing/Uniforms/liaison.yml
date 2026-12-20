@@ -248,6 +248,14 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/expensive_suit.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/expensive_suit.rsi
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCJumpsuitLiaisonExpensiveSuit
@@ -339,6 +347,14 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/pilot.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/pilot.rsi
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    internalDamage 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCJumpsuitLiaisonGreenWorkwear

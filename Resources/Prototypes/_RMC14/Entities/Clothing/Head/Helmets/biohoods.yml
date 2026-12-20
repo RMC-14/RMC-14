@@ -17,10 +17,10 @@
     - HeadSide
   - type: CMArmor
     bio: 100 # CLOTHING_ARMOR_HARDCORE
+    internalDamage: 10
     coverage:
     - Head
     # armor_rad = 30
-    # armor_internaldamage = 10
 
 - type: entity
   parent: RMCHoodBioGeneral

@@ -13,7 +13,7 @@
     melee: 30
     bullet: 30
     explosionArmor: 20
-    # armor_internaldamage = 30
+    internalDamage: 30
   - type: Insulated
 
 # SPP
@@ -53,7 +53,7 @@
 # PMC Commando
 - type: entity
   parent: RMCHandsVeteranPMC
-  id: RMCHandsVeteranPMCCommandoSurvivor # RMC14 TODO make unacidable
+  id: RMCHandsVeteranPMCCommandoSurvivor
   name: We-Ya Commando gloves
   description: Standard issue kevlon fiber gloves manufactured for and by Weston-Yamada Commandos. They are insulated against electrical shock.
   components:
@@ -65,10 +65,11 @@
     bullet: 40
     bio: 30
     explosionArmor: 30
+    internalDamage: 30
 
 - type: entity
   parent: RMCHandsVeteranPMC
-  id: RMCHandsVeteranPMCCommando # RMC14 TODO make unacidable
+  id: RMCHandsVeteranPMCCommando #DEATHSQUAD, RMC14 TODO make unacidable
   name: M5X gauntlets
   description: A pair of heavily armored gloves made to complete the M5X exoskeleton armor.
   components:
@@ -78,9 +79,9 @@
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/gauntlets.rsi
   - type: CMArmor
     melee: 40
-    bullet: 15
-    bio: 40
-    explosionArmor: 15
+    bullet: 50
+    explosionArmor: 50
+    internalDamage: 50
 
 # PPO
 - type: entity
@@ -122,7 +123,7 @@
 
 - type: entity
   parent: RMCHandsVeteranCBRN
-  id: RMCHandsVeteranCBRNLessArmored # In parity these aren't insuls either
+  id: RMCHandsVeteranCBRNLessArmored # In parity these aren't insuls
   suffix: Less Armored
   components:
   - type: CMArmor
@@ -130,4 +131,4 @@
     bullet: 20
     bio: 20
     explosionArmor: 15
-    # armor_internaldamage = 15
+    internalDamage: 15

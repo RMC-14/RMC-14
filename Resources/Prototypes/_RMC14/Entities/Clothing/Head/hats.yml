@@ -926,12 +926,9 @@
     - HeadSide
     - Snout
   - type: CMArmor
-    melee: 20
-    bullet: 20
     bio: 30
-    explosionArmor: 10
     # armor_rad = 50
-    # armor_internaldamage = 10
+    internalDamage: 10
     coverage:
     - Head
 
@@ -950,6 +947,7 @@
     melee: 25
     bullet: 15
     explosionArmor: 10
+    internalDamage: 15
     coverage:
     - Head
     #rad: 50
@@ -969,6 +967,7 @@
     bullet: 15
     bio: 10
     explosionArmor: 15
+    internalDamage: 15
     coverage:
     - Head
 
@@ -1166,9 +1165,9 @@
     bullet: 15
     bio: 15
     explosionArmor: 10
+    internalDamage: 15
     coverage:
     - Head
-    # TODO 15 internal damage armor
     # TODO give cold protection
 
 # Chaplain

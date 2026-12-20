@@ -188,7 +188,7 @@
   - type: CMArmor
     melee: 15
     explosionArmor: 25
-    # armor_internaldamage = 15
+    internalDamage: 15
 
 - type: entity
   parent: ArmorHelmetM10
@@ -321,7 +321,7 @@
   - type: CMArmor
     melee: 15
     explosionArmor: 15
-    # armor_internaldamage = 15
+    internalDamage: 15
   - type: CycleableVisor
     containers:
     - rmc_visor_one
@@ -426,8 +426,8 @@
     bullet: 25
     bio: 25
     explosionArmor: 50
+    internalDamage: 30
     # armor_rad = 30
-    # armor_internaldamage = 30
   - type: ParasiteResistance
     maxCount: 6
   - type: ItemCamouflage
@@ -496,7 +496,7 @@
   - type: CMArmor
     bio: 10
     explosionArmor: 20
-    # armor_internaldamage = 15
+    internalDamage: 15
   - type: SquadArmor
     layer: Helmet
     slot: HEAD

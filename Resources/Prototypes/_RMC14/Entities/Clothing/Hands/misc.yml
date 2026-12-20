@@ -51,6 +51,7 @@
     melee: 25
     bullet: 15
     explosionArmor: 10
+    internalDamage: 15
     #rad: 50
     coverage:
     - Hands

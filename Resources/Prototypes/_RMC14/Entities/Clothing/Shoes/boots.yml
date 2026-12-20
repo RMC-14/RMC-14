@@ -10,7 +10,7 @@
     bullet: 20
     bio: 20
     explosionArmor: 15
-    # armor_internaldamage = 15
+    internalDamage: 15
     coverage:
     - Feet
 
@@ -92,7 +92,7 @@
     bullet: 20
     bio: 20
     explosionArmor: 15
-    # armor_internaldamage = 15
+    internalDamage: 15
     coverage:
     - Feet
 
@@ -128,6 +128,12 @@
     sprite: _RMC14/Objects/Clothing/Shoes/Boots/swat.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Shoes/Boots/swat.rsi
+  - type: CMArmor
+    melee: 25
+    bullet: 25
+    bio: 30
+    explosionArmor: 15
+    internalDamage: 10
 
 # Brown Boots
 - type: entity
@@ -214,7 +220,7 @@
     melee: 15
     bullet: 35
     explosionArmor: 20
-    # armor_internaldamage = 25
+    internalDamage: 25
 
 - type: entity
   parent: [RMCItemSlotM5Bayonet, RMCBootsSPP]
@@ -247,7 +253,7 @@
     melee: 15
     bullet: 35
     explosionArmor: 20
-    # armor_internaldamage = 25
+    internalDamage: 25
 
 - type: entity
   parent: [RMCItemSlotM5Bayonet, RMCBootsSPPBlack]
@@ -286,8 +292,6 @@
     melee: 25
     bullet: 25
     bio: 25
-    explosionArmor: 15
-    # armor_internaldamage = 15
 
 - type: entity
   parent: [RMCItemSlotM5Bayonet, RMCBootsPMC]
@@ -345,6 +349,7 @@
     melee: 25
     bullet: 15
     explosionArmor: 10
+    internalDamage: 15
     #rad: 50
     coverage:
     - Feet
@@ -365,8 +370,6 @@
     melee: 25
     bullet: 25
     bio: 25
-    explosionArmor: 15
-    # armor_internaldamage = 15
 
 - type: entity
   parent: [RMCItemSlotM5Bayonet, RMCBootsRoyal]

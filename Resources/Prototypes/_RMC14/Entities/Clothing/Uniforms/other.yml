@@ -11,13 +11,13 @@
   - type: CMArmor
     bullet: 0
     melee: 0
-    #armor_internaldamage: 0
+    internalDamage: 0
     
 # Correspondent
 - type: entity
   parent: RMCMarineUniformBase
   id: RMCJumpsuitCorrespondent
-  name: correspodent uniform
+  name: correspondent uniform
   description: Standard-issue correspodents's uniform.
   components:
   - type: Sprite
@@ -81,11 +81,7 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Dutch/bandolier.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Dutch/bandolier.rsi
-  - type: CMArmor
-    coverage:
-    - Torso
-    - Legs
-    - Arms
+
 # Mercenaries
 - type: entity
   parent: RMCMarineUniformBase
@@ -307,7 +303,7 @@
   - type: CMArmor
     bullet: 0
     melee: 0
-    #armor_internaldamage: 0
+    internalDamage: 0
     coverage:
     - Abdomen
     
@@ -324,7 +320,7 @@
   - type: CMArmor
     bullet: 0
     melee: 0
-    #armor_internaldamage: 0
+    internalDamage: 0
 
 - type: entity
   parent: RMCJumpsuitCivilian
@@ -337,9 +333,8 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/virologists_jumpsuit.rsi
   - type: CMArmor
-    bullet: 0
-    melee: 0
     bio: 15
+    internalDamage: 10
 
 - type: entity
   parent: RMCJumpsuitCivilian
@@ -352,9 +347,8 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/scientist_jumpsuit.rsi
   - type: CMArmor
-    bullet: 0
-    melee: 0
     bio: 15
+    internalDamage: 10
 
 - type: entity
   parent: RMCJumpsuitCivilian
@@ -402,7 +396,7 @@
   - type: CMArmor
     bullet: 10
     melee: 10
-    #armor_internaldamage: 10
+    internalDamage: 10
     coverage:
     - Torso
     - Arms
@@ -422,7 +416,7 @@
     bullet: 10
     melee: 10
     bio: 10
-    #armor_internaldamage: 10
+    internalDamage: 10
     coverage:
     - Torso
     - Arms
@@ -441,7 +435,7 @@
   - type: CMArmor
     bullet: 10
     melee: 10
-    #armor_internaldamage: 10
+    internalDamage: 10
     coverage:
     - Torso
     - Arms
@@ -460,7 +454,7 @@
   - type: CMArmor
     bullet: 10
     melee: 10
-    #armor_internaldamage: 10
+    internalDamage: 10
     coverage:
     - Torso
     - Arms
@@ -480,7 +474,7 @@
     bullet: 10
     melee: 10
     bio: 10
-    #armor_internaldamage: 10
+    internalDamage: 10
     coverage:
     - Torso
     - Arms
@@ -498,7 +492,7 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/doctor.rsi
   - type: CMArmor
     bio: 15
-    #armor_internaldamage: 10
+    internalDamage: 10
     coverage:
     - Torso
     - Arms
@@ -517,7 +511,7 @@
   - type: CMArmor
     bullet: 10
     melee: 10
-    #armor_internaldamage: 10
+    internalDamage: 10
     coverage:
     - Torso
     - Arms
@@ -610,7 +604,7 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/janitor.rsi
   - type: CMArmor
-    #armor_internaldamage: 10
+    internalDamage: 10
     coverage:
     - Torso
     - Arms
@@ -630,7 +624,7 @@
     bullet: 10
     melee: 10
     bio: 10
-    #armor_internaldamage: 10
+    internalDamage: 10
     coverage:
     - Torso
     - Arms
@@ -665,7 +659,7 @@
   - type: CMArmor
     bullet: 0
     melee: 0
-    #armor_internaldamage: 0
+    internalDamage: 0
 
 # TODO RMC14 - Should be surgical webbing instead
 - type: entity

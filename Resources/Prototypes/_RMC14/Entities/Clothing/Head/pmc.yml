@@ -15,7 +15,7 @@
     bio: 10
     explosionArmor: 20
     # armor_energy = 15
-    # armor_internaldamage = 10
+    internalDamage: 10
 
 - type: entity
   parent: ArmorHelmetPMC
@@ -49,7 +49,7 @@
   - type: CMArmor
     bullet: 25
     bio: 15
-    # armor_internaldamage = 15
+    internalDamage: 15
   - type: HideLayerClothing
     slots:
     - Hair
@@ -84,7 +84,7 @@
   - type: CMArmor
     bullet: 25
     bio: 15
-    # armor_internaldamage = 15
+    internalDamage: 15
 
 - type: entity
   parent: RMCArmorHelmetPMCTactical
@@ -115,7 +115,7 @@
     explosionArmor: 40
     melee: 30
     bio: 30
-    # armor_internaldamage = 40
+    internalDamage: 40
   - type: RMCEarProtection
   - type: ParasiteResistance
     maxCount: 6
@@ -136,7 +136,7 @@
   - type: CMArmor
     melee: 20
     bio: 20
-    # armor_internaldamage = 20
+    internalDamage: 20
   - type: ParasiteResistance
     maxCount: 0
 
@@ -151,13 +151,13 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/PMC/commando.rsi
   - type: CMArmor
-    melee: 45
-    bullet: 15
-    bio: 45
-    explosionArmor: 15
+    melee: 40
+    bullet: 50
+    bio: 30
+    explosionArmor: 50
     # armor_laser = 15
     # armor_energy = 15
-    # armor_internaldamage = 30
+    internalDamage: 30
   - type: Corrodible
     isCorrodible: false
   - type: ParasiteResistance
@@ -218,6 +218,12 @@
     sprite: _RMC14/Objects/Clothing/Head/PMC/riot.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/PMC/riot.rsi
+  - type: CMArmor
+    melee: 20
+    bullet: 20
+    bio: 20
+    explosionArmor: 10
+    internalDamage: 20
 
 - type: entity
   parent: ArmorHelmetPMCRiot
@@ -238,6 +244,12 @@
     sprite: _RMC14/Objects/Clothing/Head/PMC/kutjevo.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/PMC/kutjevo.rsi
+  - type: CMArmor
+    melee: 20
+    bullet: 20
+    bio: 20
+    explosionArmor: 10
+    internalDamage: 20
 
 - type: entity
   parent: ArmorHelmetPMC
@@ -278,7 +290,7 @@
     color: "#c51ce4"
   - type: CMArmor
     bullet: 15
-    # armor_internaldamage = 20
+    internalDamage: 20
 
 - type: entity
   parent: CMHeadCap
@@ -300,7 +312,7 @@
     # armor_laser = 10
     # armor_energy = 10
     # armor_rad = 10
-    # armor_internaldamage = 20
+    internalDamage: 20
 
 - type: entity
   parent: ArmorHelmetPMCDirector
@@ -333,7 +345,7 @@
     bullet: 15
     bio: 10
     explosionArmor: 15
-    # armor_internaldamage = 15
+    internalDamage: 15
     coverage:
     - Head
 

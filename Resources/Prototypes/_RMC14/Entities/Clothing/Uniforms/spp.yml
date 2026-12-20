@@ -196,6 +196,14 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/SPP/civ1.rsi
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: CMJumpsuitSPPCiv1

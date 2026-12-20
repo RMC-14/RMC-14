@@ -19,10 +19,10 @@
     bullet: 10
     bio: 10
     explosionArmor: 15
+    internalDamage: 25
     # armor_laser = 15
     # armor_energy = 20
     # armor_rad = 10
-    # armor_internaldamage = 25
     coverage:
     - Head
 
@@ -41,10 +41,10 @@
     bullet: 10
     bio: 10
     explosionArmor: 10
+    internalDamage: 25
     # armor_laser = 10
     # armor_energy = 20
     # armor_rad = 0
-    # armor_internaldamage = 25
 
 - type: entity
   parent: RMCArmorHelmetFirefighter
@@ -61,7 +61,7 @@
     bullet: 10
     bio: 20
     explosionArmor: 0
+    internalDamage: 30
     # armor_laser = 10
     # armor_energy = 10
     # armor_rad = 0
-    # armor_internaldamage = 30
