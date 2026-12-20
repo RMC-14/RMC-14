@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Atmos;
+using Content.Shared._RMC14.Body.Organs;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Gibbing;
 using Content.Shared._RMC14.Hands;
@@ -88,6 +89,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     [Dependency] private RMCUnrevivableSystem _unrevivable = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private RMCTemporaryInvincibilitySystem _invincibility = default!;
+    [Dependency] private RMCOrganSystem _rmcOrgans = default!;
 
     private const CollisionGroup LeapCollisionGroup = CollisionGroup.InteractImpassable;
     private const CollisionGroup ThrownCollisionGroup = CollisionGroup.InteractImpassable | CollisionGroup.BarricadeImpassable;
@@ -1002,6 +1004,9 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
 
         EnsureComp<VictimBurstComponent>(ent.Owner);
         _appearance.SetData(ent.Owner, BurstVisuals.Visuals, VictimBurstState.Burst);
+
+        _rmcOrgans.DeleteOrgans<RMCHeartComponent>(ent.Owner);
+        _rmcOrgans.DeleteOrgans<RMCLungsComponent>(ent.Owner);
 
         if (TryComp(ent.Owner, out MobStateComponent? mobState))
             _mobState.UpdateMobState(ent.Owner, mobState);

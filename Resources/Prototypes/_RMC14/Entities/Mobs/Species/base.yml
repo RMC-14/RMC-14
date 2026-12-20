@@ -123,6 +123,7 @@
   - type: RMCTargetZone
   - type: RMCLimbHealth
   - type: RMCBones
+  - type: RMCLiverToxins
   - type: RMCZoneAccuracy
   - type: RMCRevivable
   - type: RMCMedicalExamine

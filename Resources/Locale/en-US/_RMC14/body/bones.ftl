@@ -23,6 +23,8 @@ rmc-bones-drop-others = {CAPITALIZE(THE($target))} {$cry ->
 
 rmc-bones-fall = You can't stand on broken legs!
 
+rmc-bones-walking-organ = You feel broken bones moving in your {$limb}!
+
 rmc-splint-examine = [color=#d10a0a]{CAPITALIZE(SUBJECT($target))} {CONJUGATE-HAVE($target)} a {$nano ->
     [true] nanosplint
    *[false] splint

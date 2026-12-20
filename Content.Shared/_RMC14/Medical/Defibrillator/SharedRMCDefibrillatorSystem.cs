@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.BlurredVision;
 using Content.Shared._RMC14.Body;
+using Content.Shared._RMC14.Body.Organs;
 using Content.Shared._RMC14.Chemistry.Effects;
 using Content.Shared._RMC14.Chemistry.Effects.Positive;
 using Content.Shared._RMC14.Chemistry.Reagent;
@@ -15,6 +16,7 @@ using Content.Shared.Medical;
 using Content.Shared.StatusEffect;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 
@@ -24,9 +26,11 @@ public abstract partial class SharedRMCDefibrillatorSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
     [Dependency] private SharedRMCEmoteSystem _rmcEmote = default!;
+    [Dependency] private RMCOrganSystem _rmcOrgans = default!;
     [Dependency] private RMCReagentSystem _rmcReagent = default!;
     [Dependency] private RMCSizeStunSystem _sizeStun = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
@@ -97,6 +101,15 @@ public abstract partial class SharedRMCDefibrillatorSystem : EntitySystem
         {
             _statusEffects.TryAddStatusEffect<RMCBlindedComponent>(target, BlurredKey, ReviveBlur, true);
         }
+    }
+
+    public void DamageHeart(Entity<DefibrillatorComponent> defib, EntityUid target, bool revived)
+    {
+        if (!revived && !_random.Prob(defib.Comp.FailedHeartDamageChance))
+            return;
+
+        var damage = _random.Next(defib.Comp.HeartDamageMin, defib.Comp.HeartDamageMax + 1);
+        _rmcOrgans.TryDamageOrgan<RMCHeartComponent>(target, damage);
     }
 
     private void OnNoDefibExamine(Entity<RMCDefibrillatorBlockedComponent> ent, ref ExaminedEvent args)

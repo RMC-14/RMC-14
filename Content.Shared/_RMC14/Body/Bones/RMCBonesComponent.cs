@@ -76,6 +76,24 @@ public sealed partial class RMCBonesComponent : Component
     public TimeSpan FallKnockdown = TimeSpan.FromSeconds(10);
 
     /// <summary>
+    ///     a mob that moved this recently counts as walking on its breaks
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan WalkingWindow = TimeSpan.FromSeconds(1.5);
+
+    /// <summary>
+    ///     the chance each time for each broken limb with organs inside
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float WalkingOrganDamageChance = 0.15f;
+
+    [DataField, AutoNetworkedField]
+    public int WalkingOrganDamageMin = 3;
+
+    [DataField, AutoNetworkedField]
+    public int WalkingOrganDamageMax = 5;
+
+    /// <summary>
     ///     a hit on a splinted limb needs more brute than this landing on it to have a chance of pulling the splint apart
     /// </summary>
     [DataField, AutoNetworkedField]

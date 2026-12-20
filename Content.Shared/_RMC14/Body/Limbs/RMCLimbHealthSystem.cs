@@ -1286,6 +1286,11 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return ent.Comp.Definitions.ContainsKey(zone) && !IsPresent(ent.Comp.PresentLimbs, zone);
     }
 
+    public bool HasOrgans(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone)
+    {
+        return Resolve(ent, ref ent.Comp, false) && IsPresent(ent.Comp.OrganLimbs, zone.ToDamageZone());
+    }
+
     /// <summary>
     ///     every limb the mob still has in zone order
     /// </summary>

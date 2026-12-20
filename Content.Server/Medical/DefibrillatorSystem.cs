@@ -271,6 +271,9 @@ public sealed partial class DefibrillatorSystem : EntitySystem
                 _rmcDefibrillator.ApplyReviveEffects(target);
             }
 
+            // RMC14
+            _rmcDefibrillator.DamageHeart((uid, component), target, !dead);
+
             if (_mind.TryGetMind(target, out _, out var mind) &&
                 _player.TryGetSessionById(mind.UserId, out var playerSession))
             {

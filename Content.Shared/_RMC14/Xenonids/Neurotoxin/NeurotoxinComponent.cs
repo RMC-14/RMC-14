@@ -1,6 +1,7 @@
 using Content.Shared._RMC14.OrbitalCannon;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
+using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -73,6 +74,9 @@ public sealed partial class NeurotoxinComponent : Component
 
     [DataField, AutoNetworkedField]
     public DamageSpecifier OxygenDamage = new();
+
+    [DataField, AutoNetworkedField]
+    public FixedPoint2 LiverDamage = 10;
 
     [DataField, AutoNetworkedField]
     public DamageSpecifier CoughDamage = new();

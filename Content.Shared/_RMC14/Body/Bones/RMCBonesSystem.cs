@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Body.Limbs;
+using Content.Shared._RMC14.Body.Organs;
 using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Emote;
@@ -44,6 +45,7 @@ public sealed partial class RMCBonesSystem : EntitySystem
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly RMCOrganSystem _organs = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SkillsSystem _skills = default!;
@@ -73,6 +75,7 @@ public sealed partial class RMCBonesSystem : EntitySystem
 
     private readonly List<RMCTargetZone> _broken = new();
     private readonly List<RMCTargetZone> _splinted = new();
+    private readonly List<RMCTargetZone> _walkedOn = new();
 
     private bool _bonesCanBreak;
 
@@ -82,6 +85,7 @@ public sealed partial class RMCBonesSystem : EntitySystem
         SubscribeLocalEvent<RMCBonesComponent, RMCLimbFlagsChangedEvent>(OnLimbFlagsChanged);
         SubscribeLocalEvent<RMCBonesComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovementSpeed);
         SubscribeLocalEvent<RMCBonesComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<RMCBrokenBonesComponent, MoveEvent>(OnBrokenBonesMove);
 
         InitializeSplints();
 
@@ -191,6 +195,15 @@ public sealed partial class RMCBonesSystem : EntitySystem
                     ("nano", nano)));
             }
         }
+    }
+
+    private void OnBrokenBonesMove(Entity<RMCBrokenBonesComponent> ent, ref MoveEvent args)
+    {
+        // the event also fires when the mob only turns
+        if (args.NewPosition.Equals(args.OldPosition))
+            return;
+
+        ent.Comp.LastMoved = _timing.CurTime;
     }
 
     // a limb needs enough brute on it from before the hit to break, and the more of the hit that gets past the internal armour the likelier it is
@@ -354,6 +367,30 @@ public sealed partial class RMCBonesSystem : EntitySystem
                _limbHealth.IsMissing(limbs, foot);
     }
 
+    private void HurtOrgansByWalking(Entity<RMCBonesComponent> ent, Entity<RMCLimbHealthComponent?> limbs, RMCBrokenBonesComponent broken)
+    {
+        if (_timing.CurTime - broken.LastMoved >= ent.Comp.WalkingWindow || _standing.IsDown(ent))
+            return;
+
+        _limbHealth.GetLimbsWithFlags(limbs, RMCLimbFlags.Broken, _walkedOn);
+        foreach (var zone in _walkedOn)
+        {
+            if (!IsUnsplintedBreak(limbs, zone) ||
+                !_limbHealth.HasOrgans(limbs, zone) ||
+                !_random.Prob(ent.Comp.WalkingOrganDamageChance))
+            {
+                continue;
+            }
+
+            var damage = _random.Next(ent.Comp.WalkingOrganDamageMin, ent.Comp.WalkingOrganDamageMax + 1);
+            if (!_organs.TryDamageRandomOrgan(ent.Owner, zone, damage))
+                continue;
+
+            // TODO RMC14 pain from it and strong painkillers hide this
+            _popup.PopupEntity(Loc.GetString("rmc-bones-walking-organ", ("limb", LimbName(zone))), ent, ent, PopupType.MediumCaution);
+        }
+    }
+
     private string LimbName(RMCTargetZone zone)
     {
         return Loc.GetString($"rmc-target-zone-{zone}");
@@ -379,8 +416,9 @@ public sealed partial class RMCBonesSystem : EntitySystem
 
             DropFromBrokenHands((uid, bones), (uid, limbHealth));
             TryFallOnBrokenLegs((uid, bones), (uid, limbHealth));
+            HurtOrgansByWalking((uid, bones), (uid, limbHealth), broken);
 
-            // TODO RMC14 walking about on a break without a splint has a 15 percent chance to hurt an organ in that limb and a 2 percent chance of internal bleeding or plain bleeding on a hand or foot
+            // TODO RMC14 walking about on a break without a splint also has a 2 percent chance of internal bleeding or plain bleeding on a hand or foot
         }
     }
 }

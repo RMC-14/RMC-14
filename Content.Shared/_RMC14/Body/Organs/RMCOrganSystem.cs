@@ -2,10 +2,13 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.Body.Limbs;
 using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Systems;
+using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
@@ -22,11 +25,14 @@ public sealed partial class RMCOrganSystem : EntitySystem
 {
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     private readonly List<Entity<RMCOrganComponent>> _limbOrgans = new();
+    private readonly List<Entity<RMCOrganComponent>> _bodyOrgans = new();
 
     private EntityQuery<RMCOrganComponent> _organQuery;
     private bool _organsCanBeDamaged;
@@ -37,6 +43,7 @@ public sealed partial class RMCOrganSystem : EntitySystem
 
         SubscribeLocalEvent<BodyComponent, RejuvenateEvent>(OnRejuvenate);
         SubscribeLocalEvent<BodyComponent, RMCLimbDamagedEvent>(OnLimbDamaged);
+        SubscribeLocalEvent<RMCLiverToxinsComponent, DamageChangedEvent>(OnLiverToxinsDamageChanged);
 
         Subs.CVar(_config, RMCCVars.RMCOrgansCanBeDamaged, v => _organsCanBeDamaged = v, true);
     }
@@ -50,16 +57,30 @@ public sealed partial class RMCOrganSystem : EntitySystem
         }
     }
 
-    // the brute a hit sent to an organ lands on one picked at random from inside the limb it hit
     private void OnLimbDamaged(Entity<BodyComponent> ent, ref RMCLimbDamagedEvent args)
     {
-        if (args.OrganBrute <= FixedPoint2.Zero || !TryPickOrgan(ent, args.Zone, out var organ))
-            return;
-
-        TryDamageOrgan(organ.Value.AsNullable(), args.OrganBrute);
+        if (args.OrganBrute > FixedPoint2.Zero)
+            TryDamageRandomOrgan(ent.AsNullable(), args.Zone, args.OrganBrute);
     }
 
-    // a random organ that can be hurt inside the body part for this limb
+    private void OnLiverToxinsDamageChanged(Entity<RMCLiverToxinsComponent> ent, ref DamageChangedEvent args)
+    {
+        if (_net.IsClient)
+            return;
+
+        if (args.Damageable.DamagePerGroup.GetValueOrDefault(ent.Comp.ToxinGroup) < ent.Comp.Threshold)
+        {
+            RemComp<RMCPoisonedLiverComponent>(ent);
+            return;
+        }
+
+        if (EnsureComp<RMCPoisonedLiverComponent>(ent, out var poisoned))
+            return;
+
+        // random so the first hit isnt always a full interval away
+        poisoned.NextDamage = _timing.CurTime + _random.Next(ent.Comp.DamageEvery);
+    }
+
     private bool TryPickOrgan(Entity<BodyComponent> body, RMCTargetZone zone, [NotNullWhen(true)] out Entity<RMCOrganComponent>? organ)
     {
         organ = null;
@@ -83,10 +104,6 @@ public sealed partial class RMCOrganSystem : EntitySystem
         return true;
     }
 
-    /// <summary>
-    ///     hurts the organ by this much less whatever it shrugs off,
-    ///     gives false when organs cant be hurt or nothing changed
-    /// </summary>
     public bool TryDamageOrgan(Entity<RMCOrganComponent?> organ, FixedPoint2 amount)
     {
         if (!_organsCanBeDamaged || amount <= FixedPoint2.Zero || !Resolve(organ, ref organ.Comp, false))
@@ -96,10 +113,31 @@ public sealed partial class RMCOrganSystem : EntitySystem
         return SetDamage((organ, organ.Comp), organ.Comp.Damage + amount * organ.Comp.DamageMultiplier);
     }
 
-    /// <summary>
-    ///     heals the organ by this much down to no damage at all,
-    ///     gives false when there was nothing to heal
-    /// </summary>
+    public bool TryDamageOrgan<T>(Entity<BodyComponent?> body, FixedPoint2 amount) where T : IComponent
+    {
+        return TryGetOrgan<T>(body, out var organ) && TryDamageOrgan((organ.Value.Owner, organ.Value.Comp2), amount);
+    }
+
+    public bool TryDamageRandomOrgan(Entity<BodyComponent?> body, RMCTargetZone zone, FixedPoint2 amount)
+    {
+        if (!Resolve(body, ref body.Comp, false) || !TryPickOrgan((body.Owner, body.Comp), zone, out var organ))
+            return false;
+
+        return TryDamageOrgan(organ.Value.AsNullable(), amount);
+    }
+
+    public void DeleteOrgans<T>(Entity<BodyComponent?> body) where T : IComponent
+    {
+        if (!Resolve(body, ref body.Comp, false))
+            return;
+
+        foreach (var (id, _) in _body.GetBodyOrgans(body, body.Comp))
+        {
+            if (HasComp<T>(id))
+                QueueDel(id);
+        }
+    }
+
     public bool HealOrgan(Entity<RMCOrganComponent?> organ, FixedPoint2 amount)
     {
         if (amount <= FixedPoint2.Zero || !Resolve(organ, ref organ.Comp, false))
@@ -108,9 +146,6 @@ public sealed partial class RMCOrganSystem : EntitySystem
         return SetDamage((organ, organ.Comp), FixedPoint2.Max(organ.Comp.Damage - amount, FixedPoint2.Zero));
     }
 
-    /// <summary>
-    ///     the first organ in the body with this component, like the heart
-    /// </summary>
     public bool TryGetOrgan<T>(Entity<BodyComponent?> body, [NotNullWhen(true)] out Entity<T, RMCOrganComponent>? organ)
         where T : IComponent
     {
@@ -130,9 +165,6 @@ public sealed partial class RMCOrganSystem : EntitySystem
         return false;
     }
 
-    /// <summary>
-    ///     fills the list with every organ in the body that can be hurt
-    /// </summary>
     public void GetOrgans(Entity<BodyComponent?> body, List<Entity<RMCOrganComponent>> organs)
     {
         organs.Clear();
@@ -146,10 +178,6 @@ public sealed partial class RMCOrganSystem : EntitySystem
         }
     }
 
-    /// <summary>
-    ///     keeps the mobs hurt organs from acting up for this long,
-    ///     whatever keeps it going calls this again every tick
-    /// </summary>
     public void ApplyOrganStasis(EntityUid body, TimeSpan duration)
     {
         var stasis = EnsureComp<RMCOrganStasisComponent>(body);
@@ -161,9 +189,6 @@ public sealed partial class RMCOrganSystem : EntitySystem
         Dirty(body, stasis);
     }
 
-    /// <summary>
-    ///     whether the mobs hurt organs are being kept from acting up
-    /// </summary>
     public bool IsInOrganStasis(Entity<RMCOrganStasisComponent?> body)
     {
         return Resolve(body, ref body.Comp, false) && body.Comp.EndsAt > _timing.CurTime;
@@ -202,18 +227,55 @@ public sealed partial class RMCOrganSystem : EntitySystem
         return RMCOrganStatus.Healthy;
     }
 
+    private void HurtLiverWithToxins(Entity<RMCLiverToxinsComponent> ent)
+    {
+        if (!TryGetOrgan<RMCLiverComponent>(ent.Owner, out var liver))
+            return;
+
+        var (liverId, _, liverOrgan) = liver.Value;
+        if (liverOrgan.Damage < liverOrgan.BrokenDamage)
+        {
+            TryDamageOrgan((liverId, liverOrgan), ent.Comp.Damage);
+            return;
+        }
+
+        GetOrgans(ent.Owner, _bodyOrgans);
+        if (_bodyOrgans.Count > 0)
+            TryDamageOrgan(_random.Pick(_bodyOrgans).AsNullable(), ent.Comp.Damage);
+    }
+
     public override void Update(float frameTime)
     {
         if (_net.IsClient)
             return;
 
-        // stasis that stopped getting topped up runs out
         var time = _timing.CurTime;
         var stasis = EntityQueryEnumerator<RMCOrganStasisComponent>();
         while (stasis.MoveNext(out var uid, out var comp))
         {
             if (comp.EndsAt <= time)
                 RemCompDeferred<RMCOrganStasisComponent>(uid);
+        }
+
+        var poisoned = EntityQueryEnumerator<RMCPoisonedLiverComponent, RMCLiverToxinsComponent>();
+        while (poisoned.MoveNext(out var uid, out var liver, out var toxins))
+        {
+            if (time < liver.NextDamage)
+                continue;
+
+            liver.NextDamage += toxins.DamageEvery;
+
+            if (_mobState.IsDead(uid) || HasComp<CMInStasisComponent>(uid))
+                continue;
+
+            // TODO RMC14 the antitoxin also heals a liver thats only a little hurt every so often whatever the toxin damage
+            if (_rmcBloodstream.TryGetChemicalSolution(uid, out _, out var chemicals) &&
+                chemicals.ContainsPrototype(toxins.AntiToxin))
+            {
+                continue;
+            }
+
+            HurtLiverWithToxins((uid, toxins));
         }
     }
 }
