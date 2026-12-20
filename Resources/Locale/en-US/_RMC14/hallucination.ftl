@@ -1,7 +1,3 @@
-rmc-hallucination-flails = {CAPITALIZE(THE($user))} flails around wildly.
-rmc-hallucination-stumbles = {CAPITALIZE(THE($user))} stumbles around.
-rmc-hallucination-attacker-attacked = {$attacker} has been attacked by {THE($user)}
-
 rmc-hallucination-radio-1 = {$victim}, where are you?
 rmc-hallucination-radio-2 = {$victim}! Behind you!
 rmc-hallucination-radio-3 = Fall back! Fall back!
@@ -21,15 +17,6 @@ rmc-hallucination-overwatch-4 = Queen inbound to your position!
 rmc-hallucination-overwatch-5 = Push forward, now!
 rmc-hallucination-overwatch-6 = Fall back immidiately!
 
-rmc-hallucination-body-beg-1 = Help... me...
-rmc-hallucination-body-beg-2 = {$victim}... please... help me...
-rmc-hallucination-body-beg-3 = Medic... someone... please...
-rmc-hallucination-body-beg-4 = Don't... leave me here...
-rmc-hallucination-body-beg-5 = I can't... feel my legs...
-rmc-hallucination-body-beg-6 = Please... I dont want to die...
-rmc-hallucination-body-beg-7 = {$victim}... why wont you help me...
-rmc-hallucination-body-beg-8 = It hurts... it hurts so much...
-
 rmc-hallucination-attacker-say-1 = Your one of them, {$victim}!
 rmc-hallucination-attacker-say-2 = I know what you did!
 rmc-hallucination-attacker-say-3 = Stay still!
@@ -40,9 +27,6 @@ rmc-hallucination-attacker-say-7 = Come here!
 rmc-hallucination-attacker-say-8 = This is for the squad!
 rmc-hallucination-attacker-say-9 = I see you, {$victim}...
 rmc-hallucination-attacker-say-10 = Nobody's coming to save you.
-
-rmc-hallucination-parasite-latch = The parasite leaps onto your face!
-rmc-hallucination-parasite-collapse = {CAPITALIZE(THE($user))} collapses, clawing at {POSS-ADJ($user)} face!
 
 rmc-hallucination-body-1 = You feel a sharp pain in your chest.
 rmc-hallucination-body-2 = Something is crawling on you.

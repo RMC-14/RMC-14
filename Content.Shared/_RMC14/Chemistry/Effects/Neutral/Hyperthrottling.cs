@@ -58,7 +58,7 @@ public sealed partial class Hyperthrottling : RMCChemicalEffect
             args.EntityManager.System<RMCUniversalUnderstandingSystem>().GrantFor(args.TargetEntity, flagEnd - timing.CurTime);
 
         if (newlySet)
-            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-hyperthrottling-dream"), args.TargetEntity, args.TargetEntity);
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity("You feel like you're in a dream. It is as if the world is standing still.", args.TargetEntity, args.TargetEntity);
     }
 
     // TODO RMC14: brain damage on overdose - 1.5 * potency * delta_time (3 * potency per 2s tick)

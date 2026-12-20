@@ -31,15 +31,10 @@ public sealed class RMCVisionDisabilitySystem : EntitySystem
     [Dependency] private readonly TagSystem _tag = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
-    private const string BlurKey = "Blinded";
+    private static readonly ProtoId<StatusEffectPrototype> BlurKey = "Blinded";
 
     private static readonly ProtoId<TagPrototype> PrescriptionTag = "RMCPrescriptionGlasses";
     private static readonly string[] PrescriptionSlots = ["eyes", "mask", "head"];
-
-    private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan NearsightedBlur = TimeSpan.FromSeconds(4);
-    private static readonly TimeSpan CarrotJuiceInterval = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan CarrotJuiceResetGap = TimeSpan.FromSeconds(3);
 
     public override void Initialize()
     {
@@ -93,7 +88,7 @@ public sealed class RMCVisionDisabilitySystem : EntitySystem
 
         var time = _timing.CurTime;
         var elapsed = time - nearsighted.LastCarrotJuice;
-        if (elapsed > CarrotJuiceResetGap)
+        if (elapsed > nearsighted.CarrotJuiceResetGap)
         {
             nearsighted.CarrotJuiceStart = time;
             elapsed = TimeSpan.Zero;
@@ -101,12 +96,12 @@ public sealed class RMCVisionDisabilitySystem : EntitySystem
 
         nearsighted.LastCarrotJuice = time;
 
-        var data = 1 + (time - nearsighted.CarrotJuiceStart) / CarrotJuiceInterval;
+        var data = 1 + (time - nearsighted.CarrotJuiceStart) / nearsighted.CarrotJuiceInterval;
         if (data < 21)
             return;
 
         var chance = Math.Clamp((data - 10) / 100, 0, 1);
-        var tickChance = 1 - Math.Pow(1 - chance, elapsed / CarrotJuiceInterval);
+        var tickChance = 1 - Math.Pow(1 - chance, elapsed / nearsighted.CarrotJuiceInterval);
         if (_random.Prob((float) tickChance))
             RemCompDeferred<RMCNearsightedComponent>(uid);
     }
@@ -157,7 +152,7 @@ public sealed class RMCVisionDisabilitySystem : EntitySystem
             if (time < comp.NextCheck)
                 continue;
 
-            comp.NextCheck = time + CheckInterval;
+            comp.NextCheck = time + comp.CheckEvery;
 
             // TODO RMC14: cm13 skips this at 80+ pain or when the eyes arent healthy
             if (HasPrescription(uid))
@@ -166,10 +161,10 @@ public sealed class RMCVisionDisabilitySystem : EntitySystem
                 continue;
             }
 
-            if (_statusEffects.TryGetTime(uid, BlurKey, out var blur) && blur.Value.Item2 - time >= NearsightedBlur)
+            if (_statusEffects.TryGetTime(uid, BlurKey, out var blur) && blur.Value.Item2 - time >= comp.BlurDuration)
                 continue;
 
-            _statusEffects.TryAddStatusEffect<RMCBlindedComponent>(uid, BlurKey, NearsightedBlur, true);
+            _statusEffects.TryAddStatusEffect<RMCBlindedComponent>(uid, BlurKey, comp.BlurDuration, true);
         }
     }
 }

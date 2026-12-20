@@ -15,15 +15,6 @@ public sealed class RMCSpeedBuildupSystem : EntitySystem
     [Dependency] private readonly TemporarySpeedModifiersSystem _temporarySpeed = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
-    private const float SlowFactor = 0.075f;
-    private const float BoostFactor = 0.1f;
-
-    // cm13 HUMAN_STAMINA_MULTIPLIER
-    private const float StaminaMultiplier = 5f;
-
-    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(1);
-    private TimeSpan _nextUpdate;
-
     public override void Initialize()
     {
         base.Initialize();
@@ -35,7 +26,7 @@ public sealed class RMCSpeedBuildupSystem : EntitySystem
         if (!HasComp<XenoComponent>(ent))
             return;
 
-        var raw = ent.Comp.IncreaseSpeed ? -ent.Comp.Magnitude * BoostFactor : ent.Comp.Magnitude * SlowFactor;
+        var raw = ent.Comp.IncreaseSpeed ? -ent.Comp.Magnitude * ent.Comp.BoostFactor : ent.Comp.Magnitude * ent.Comp.SlowFactor;
         if (_temporarySpeed.CalculateLateSpeedModifier(ent, args.Modifiers.SprintSpeedModifier, raw) is not { } multiplier)
             return;
 
@@ -58,6 +49,7 @@ public sealed class RMCSpeedBuildupSystem : EntitySystem
             comp.DissipationRate = dissipationRate;
             comp.MaxBuildup = maxBuildup;
             comp.IncreaseSpeed = increaseSpeed;
+            comp.NextUpdate = _timing.CurTime + comp.UpdateEvery;
         }
 
         Dirty(uid, comp);
@@ -72,20 +64,19 @@ public sealed class RMCSpeedBuildupSystem : EntitySystem
             return;
 
         var time = _timing.CurTime;
-        if (time < _nextUpdate)
-            return;
-
-        _nextUpdate = time + UpdateInterval;
-        var delta = (float) UpdateInterval.TotalSeconds;
-
         var query = EntityQueryEnumerator<RMCSpeedBuildupComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
+            if (time < comp.NextUpdate)
+                continue;
+
+            comp.NextUpdate = time + comp.UpdateEvery;
+            var delta = (float) comp.UpdateEvery.TotalSeconds;
             comp.Magnitude = MathF.Max(comp.Magnitude - comp.DissipationRate * delta, 0f);
 
             if (TryComp<RMCStaminaComponent>(uid, out var stamina))
             {
-                var amount = StaminaMultiplier * comp.DissipationRate * delta;
+                var amount = comp.StaminaMultiplier * comp.DissipationRate * delta;
                 _stamina.DoStaminaDamage((uid, stamina), comp.IncreaseSpeed ? -amount : amount, false);
             }
 

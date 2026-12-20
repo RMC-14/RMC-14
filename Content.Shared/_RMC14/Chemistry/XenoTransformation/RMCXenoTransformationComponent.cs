@@ -4,6 +4,7 @@ using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 namespace Content.Shared._RMC14.Chemistry.XenoTransformation;
 
 [RegisterComponent, AutoGenerateComponentPause]
+[Access(typeof(RMCXenoTransformationSystem), typeof(SharedRMCXenoTransformationProgressSystem))]
 public sealed partial class RMCXenoTransformationComponent : Component
 {
     [DataField]

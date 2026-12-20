@@ -55,14 +55,15 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ClimbSystem _climb = default!;
-    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private EntityLookupSystem _entityLookup = default!;
     [Dependency] private FollowerSystem _follower = default!;
     [Dependency] private SharedGameTicker _gameTicker = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private RMCXenoIffTagSystem _iffTag = default!;
     [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -76,7 +77,6 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
     [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
     [Dependency] private SharedXenoHiveSystem _xenoHive = default!;
     [Dependency] private SharedXenoWeedsSystem _xenoWeeds = default!;
-    [Dependency] private RMCXenoIffTagSystem _iffTag = default!;
 
     private TimeSpan _evolutionPointsRequireOvipositorAfter;
     private TimeSpan _evolutionAccumulatePointsBefore;
@@ -435,9 +435,9 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             return true;
 
         if (predicted)
-            _popup.PopupClient(Loc.GetString("rmc-hivemind-interference-evolve"), xeno, xeno, PopupType.MediumCaution);
+            _popup.PopupClient("Our link to the hive is being suppressed...we should wait a bit.", xeno, xeno, PopupType.MediumCaution);
         else
-            _popup.PopupEntity(Loc.GetString("rmc-hivemind-interference-evolve"), xeno, xeno, PopupType.MediumCaution);
+            _popup.PopupEntity("Our link to the hive is being suppressed...we should wait a bit.", xeno, xeno, PopupType.MediumCaution);
 
         return false;
     }
@@ -468,7 +468,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
             !(TryComp(xeno, out XenoComponent? xenoComp) && xenoComp.Tier == 0))
         {
             if (doPopup)
-                _popup.PopupEntity(Loc.GetString("rmc-xeno-evolution-failed-locked"), xeno, xeno, PopupType.MediumCaution);
+                _popup.PopupEntity("Our form is fixed. We will never change.", xeno, xeno, PopupType.MediumCaution);
 
             return false;
         }
@@ -1916,7 +1916,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
         if (HasComp<XenoEvolutionLockedComponent>(xeno) ||
             _xenoHive.GetHive(xeno.Owner) is { Comp.EvolutionLocked: true })
         {
-            _popup.PopupClient(Loc.GetString("rmc-xeno-evolution-failed-locked"), xeno, xeno, PopupType.MediumCaution);
+            _popup.PopupClient("Our form is fixed. We will never change.", xeno, xeno, PopupType.MediumCaution);
             return;
         }
 

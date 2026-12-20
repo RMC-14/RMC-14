@@ -282,9 +282,7 @@ public sealed partial class HealthScannerUiData
                 name = name.Substring(0, 1).ToUpperInvariant() + name.Substring(1);
 
             var details = new RichTextLabel { HorizontalExpand = true, MaxWidth = 480 };
-            details.SetMarkupPermissive(Loc.GetString("rmc-health-analyzer-disease-details",
-                ("type", FormattedMessage.EscapeText(disease.Type)),
-                ("cure", FormattedMessage.EscapeText(disease.Cure))));
+            details.SetMarkupPermissive($"[bold]Type : {FormattedMessage.EscapeText(disease.Type)}, possible cure : {FormattedMessage.EscapeText(disease.Cure)}[/bold]");
 
             var stage = new ProgressBar
             {
@@ -297,7 +295,7 @@ public sealed partial class HealthScannerUiData
             };
             stage.AddChild(new Label
             {
-                Text = Loc.GetString("rmc-health-analyzer-disease-stage", ("stage", disease.Stage), ("max", disease.MaxStage)),
+                Text = $"Stage:{disease.Stage}/{disease.MaxStage}",
                 Align = Label.AlignMode.Center,
             });
 

@@ -46,7 +46,7 @@ public sealed partial class XenoEggPlasmaEmbryo : EntityEffect
         entities.System<SharedXenoParasiteSystem>().Infect(target, hive);
 
         entities.System<SharedPopupSystem>().PopupEntity(
-            Loc.GetString("chem-egg-plasma-infected"),
+            "Your stomach cramps and you suddenly feel very sick!",
             target,
             target,
             PopupType.MediumCaution);

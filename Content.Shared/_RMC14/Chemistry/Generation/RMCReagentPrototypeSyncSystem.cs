@@ -15,8 +15,8 @@ public sealed class RMCReagentPrototypeSyncSystem : EntitySystem
 {
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly ISharedPlayerManager _player = default!;
-    [Dependency] private readonly RMCReagentSystem _reagent = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly RMCReagentSystem _reagent = default!;
 
     private static readonly ProtoId<ChemGeneratorPropertyPrototype> OptimizedProperty = "Optimized";
 

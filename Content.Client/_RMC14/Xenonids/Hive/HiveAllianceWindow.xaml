@@ -1,16 +1,16 @@
 <controls:HiveAllianceWindow
     xmlns="https://spacestation14.io"
     xmlns:controls="clr-namespace:Content.Client._RMC14.Xenonids.Hive"
-    Title="{Loc rmc-hivealliance-title}"
+    Title="Hive Alliances"
     MinSize="350 400">
     <ScrollContainer VerticalExpand="True" HorizontalExpand="True">
         <BoxContainer Orientation="Horizontal" Margin="6" SeparationOverride="24">
             <BoxContainer Orientation="Vertical" SeparationOverride="6">
-                <Label Text="{Loc rmc-hivealliance-factions}" StyleClasses="LabelSubText" />
+                <Label Text="Factions" StyleClasses="LabelSubText" />
                 <GridContainer Name="FactionsContainer" Access="Public" Columns="1" HSeparationOverride="6" VSeparationOverride="2" />
             </BoxContainer>
             <BoxContainer Orientation="Vertical" SeparationOverride="6">
-                <Label Text="{Loc rmc-hivealliance-hives}" StyleClasses="LabelSubText" />
+                <Label Text="Other Hives" StyleClasses="LabelSubText" />
                 <GridContainer Name="HivesContainer" Access="Public" Columns="1" HSeparationOverride="6" VSeparationOverride="2" />
             </BoxContainer>
         </BoxContainer>

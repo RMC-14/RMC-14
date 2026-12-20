@@ -14,11 +14,6 @@ public sealed class RMCChemEffectFlagsSystem : EntitySystem
 
     public static readonly EntProtoId NoBleedingFlag = "RMCStatusEffectNoBleeding";
 
-    private static readonly TimeSpan ResetInterval = TimeSpan.FromSeconds(16);
-    private static readonly TimeSpan MetabolismGrace = TimeSpan.FromSeconds(1);
-
-    private const float NoBleedingBloodlossReductionPerSecond = 0.67f;
-
     public override void Initialize()
     {
         SubscribeLocalEvent<WoundedComponent, CMBleedAttemptEvent>(OnWoundedBleedAttempt);
@@ -26,12 +21,15 @@ public sealed class RMCChemEffectFlagsSystem : EntitySystem
 
     private void OnWoundedBleedAttempt(Entity<WoundedComponent> ent, ref CMBleedAttemptEvent args)
     {
-        if (!_status.HasEffectComp<RMCNoBleedingStatusEffectComponent>(ent))
+        if (!_status.TryGetStatusEffect(ent, NoBleedingFlag, out var effect) ||
+            !TryComp(effect, out RMCNoBleedingStatusEffectComponent? noBleeding))
+        {
             return;
+        }
 
         args.Cancelled = true;
         if (!_mobState.IsDead(ent))
-            args.BloodlossReductionPerSecond += NoBleedingBloodlossReductionPerSecond;
+            args.BloodlossReductionPerSecond += noBleeding.BloodlossReductionPerSecond;
     }
 
     public bool TrySetFlag(EntityUid target, EntProtoId flag)
@@ -40,13 +38,13 @@ public sealed class RMCChemEffectFlagsSystem : EntitySystem
         var flags = EnsureComp<RMCChemEffectFlagsComponent>(target);
         if (now >= flags.ResetAt)
         {
-            flags.ResetAt = now + ResetInterval;
+            flags.ResetAt = now + flags.ResetInterval;
             Dirty(target, flags);
         }
 
         if (_status.TryGetTime(target, flag, out var time) && time.EndEffectTime >= flags.ResetAt)
             return false;
 
-        return _status.TrySetStatusEffectDuration(target, flag, flags.ResetAt - now + MetabolismGrace);
+        return _status.TrySetStatusEffectDuration(target, flag, flags.ResetAt - now + flags.MetabolismGrace);
     }
 }

@@ -240,7 +240,7 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
         {
             _window.ChemicalsContainer.AddChild(new RichTextLabel
             {
-                Text = Loc.GetString("rmc-intel-chemicals-pending-empty"),
+                Text = "No chemicals currently need analysis.",
             });
             return;
         }

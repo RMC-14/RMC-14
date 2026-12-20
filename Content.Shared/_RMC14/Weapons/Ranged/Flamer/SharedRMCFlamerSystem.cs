@@ -3,6 +3,7 @@ using System.Numerics;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Attachable.Components;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Chemistry.Effects;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Fluids;
@@ -27,6 +28,7 @@ using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
@@ -41,29 +43,32 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
     [Dependency] private SharedActionsSystem _action = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private SharedOnCollideSystem _onCollide = default!;
     [Dependency] private LineSystem _line = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedOnCollideSystem _onCollide = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCProjectileSystem _projectile = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private RMCReagentSystem _reagent = default!;
     [Dependency] private SharedRMCFlammableSystem _rmcFlammable = default!;
-    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private SharedRMCSpraySystem _rmcSpray = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
     [Dependency] private SolutionTransferSystem _solutionTransfer = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private RMCMapSystem _rmcMap = default!;
-    [Dependency] private RMCReagentSystem _reagent = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private RMCProjectileSystem _projectile = default!;
 
     private static readonly EntProtoId SmokeChemical = "RMCSmokeChemical";
 
     public override void Initialize()
     {
+        Subs.CVar(_config, RMCCVars.RMCChemFirePenetrationThreshold, v => _firePenetrationThreshold = v, true);
+
         SubscribeLocalEvent<RMCFlamerAmmoProviderComponent, MapInitEvent>(OnMapInit, after: [typeof(SharedSolutionContainerSystem)]);
         SubscribeLocalEvent<RMCFlamerAmmoProviderComponent, TakeAmmoEvent>(OnTakeAmmo);
         SubscribeLocalEvent<RMCFlamerAmmoProviderComponent, GetAmmoCountEvent>(OnGetAmmoCount);
@@ -218,7 +223,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         var user = args.User;
         args.Verbs.Add(new AlternativeVerb
         {
-            Text = Loc.GetString("rmc-flamer-tank-pressure-verb"),
+            Text = "Change Fuel Pressure",
             Act = () => CycleFuelPressure(tank, user),
         });
     }
@@ -231,7 +236,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
 
         tank.Comp.FuelPressure = next;
         Dirty(tank);
-        _popup.PopupClient(Loc.GetString("rmc-flamer-tank-pressure-set", ("pressure", next)), tank, user);
+        _popup.PopupClient($"You set the pressure regulator to {next} U/t.", tank, user);
     }
 
     private void OnFlamerTankVerbExamine(Entity<RMCFlamerTankComponent> tank, ref GetVerbsEvent<ExamineVerb> args)
@@ -254,7 +259,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         if (tank.Comp.AdjustablePressure)
         {
             msg.PushNewline();
-            msg.AddMarkupPermissive(Loc.GetString("rmc-flamer-tank-examine-pressure", ("value", tank.Comp.FuelPressure)));
+            msg.AddMarkupPermissive($"[color=yellow]Fuel Pressure[/color]: [color=lightblue]{tank.Comp.FuelPressure}[/color] U/t");
         }
 
         _examine.AddDetailedExamineVerb(args,
@@ -333,7 +338,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         if (!TryGetTankSolution(ent, out _, out var tank) || !tank.Value.Comp.AdjustablePressure)
             return;
 
-        args.PushMarkup(Loc.GetString("rmc-flamer-loaded-pressure", ("value", tank.Value.Comp.FuelPressure)));
+        args.PushMarkup($"The loaded tank's pressure regulator is set to [color=lightblue]{tank.Value.Comp.FuelPressure}[/color] U/t.");
     }
 
     private void UpdateAppearance(Entity<RMCFlamerAmmoProviderComponent> ent)
@@ -406,7 +411,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
         {
             var maxIntensity = tank.Value.Comp.MaxIntensity;
             var maxDuration = tank.Value.Comp.MaxDuration;
-            ReagentPrototype fireReagent = reagent;
+            var fireReagent = reagent;
             if (TryComp(flamer, out RMCFlamerReagentOverrideComponent? overComp))
             {
                 if (overComp.Intensity != null)
@@ -497,7 +502,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
             stats.HasFireProperty);
     }
 
-    private const int FirePenetrationThreshold = 10;
+    private int _firePenetrationThreshold;
 
     public RMCAggregateFireStats GetAggregateFireStats(Solution solution)
     {
@@ -525,7 +530,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
             intensity += stats.IntensityMod * volume;
             duration += stats.DurationMod * volume;
             radius += stats.RadiusMod * volume;
-            firePenetrating |= stats.FirePenetrating && quantity.Quantity >= FirePenetrationThreshold;
+            firePenetrating |= stats.FirePenetrating && quantity.Quantity >= _firePenetrationThreshold;
 
             var burnColor = _rmcFlammable.GetBurnColor(reagent, stats);
             var weight = MathF.Max(volume, 1f) * reagent.BurnColorMod;
@@ -722,7 +727,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
 
             if (!target.Comp.Custom && _reagent.IsGenerated(content.Reagent.Prototype))
             {
-                _popup.PopupClient(Loc.GetString("rmc-flamer-tank-no-custom-fuel", ("tank", target)), source, user);
+                _popup.PopupClient($"The {Name(target)} cannot accept custom fuels!", source, user);
                 return;
             }
 
@@ -730,7 +735,7 @@ public abstract partial class SharedRMCFlamerSystem : EntitySystem
             {
                 if (!target.Comp.Specialist && reagent.Specialist)
                 {
-                    _popup.PopupClient(Loc.GetString("rmc-flamer-tank-no-specialist-fuel", ("tank", target)), source, user);
+                    _popup.PopupClient($"The {Name(target)} cannot accept specialist fuels!", source, user);
                     return;
                 }
 

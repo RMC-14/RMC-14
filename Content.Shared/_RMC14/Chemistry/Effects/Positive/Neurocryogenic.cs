@@ -39,7 +39,7 @@ public sealed partial class Neurocryogenic : RMCChemicalEffect
 
         var random = IoCManager.Resolve<IRobustRandom>();
         if (random.Prob(0.1f))
-            entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-neurocryogenic-brain-freeze"), target, target);
+            entities.System<SharedPopupSystem>().PopupEntity("You feel like you have the worst brain freeze ever!", target, target);
 
         var stun = entities.System<SharedStunSystem>();
         stun.TryKnockdown(target, TimeSpan.FromSeconds(40), true);

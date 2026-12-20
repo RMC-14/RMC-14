@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Line;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 
@@ -40,6 +41,15 @@ public sealed partial class RMCFlamerChainComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool Smoke;
+
+    [DataField]
+    public FixedPoint2 SmokeUnitsPerTile = 35;
+
+    [DataField]
+    public float SmokeDuration = 30f;
+
+    [DataField]
+    public int SmokeSpread = 1;
 
     [DataField, AutoNetworkedField]
     public int TilesPlaced;

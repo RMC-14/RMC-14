@@ -43,14 +43,14 @@ public sealed partial class Hyperdensificating : RMCChemicalEffect
 
         var random = IoCManager.Resolve<IRobustRandom>();
         if (random.Prob(0.1f))
-            entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-hyperdensificating-tense"), args.TargetEntity, args.TargetEntity);
+            entities.System<SharedPopupSystem>().PopupEntity("Your body feels incredibly tense.", args.TargetEntity, args.TargetEntity);
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
         var random = IoCManager.Resolve<IRobustRandom>();
         if (random.Prob(0.05f))
-            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-hyperdensificating-hard-to-move"), args.TargetEntity, args.TargetEntity);
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity("It is really hard to move your body.", args.TargetEntity, args.TargetEntity);
 
         var speedModifier = args.EntityManager.System<RMCReagentSpeedModifierSystem>();
         speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Hyperdensificating)}", 2f * Potency);

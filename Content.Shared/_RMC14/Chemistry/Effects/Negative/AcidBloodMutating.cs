@@ -53,6 +53,8 @@ public sealed partial class AcidBloodMutating : RMCChemicalEffect
         var popup = args.EntityManager.System<SharedPopupSystem>();
         var reagents = args.EntityManager.System<RMCReagentSystem>();
         var plantName = Loc.GetString(plant.Comp.DisplayName);
+        if (plantName.Length > 0)
+            plantName = plantName.Substring(0, 1).ToUpperInvariant() + plantName.Substring(1);
 
         if (Royal)
         {
@@ -79,7 +81,7 @@ public sealed partial class AcidBloodMutating : RMCChemicalEffect
             var pick = random.Pick(hydro);
             chemicals.Chemicals.TryAdd(pick, new SeedChemQuantity { Min = 1, PotencyDivisor = random.Next(2, 4), Inherent = false });
             plantTray.DirtyChemicals((plant.Owner, chemicals));
-            popup.PopupEntity(Loc.GetString("plant-acid-blood-royal-new-chem", ("name", plantName), ("chem", reagents.Index(pick).LocalizedName)), args.TargetEntity);
+            popup.PopupEntity($"{plantName} flashes an eerie green, you smell {reagents.Index(pick).LocalizedName}!", args.TargetEntity);
             return;
         }
 
@@ -91,7 +93,7 @@ public sealed partial class AcidBloodMutating : RMCChemicalEffect
             var removed = random.Pick(chemicals.Chemicals.Keys.ToList());
             chemicals.Chemicals.Remove(removed);
             plantTray.DirtyChemicals((plant.Owner, chemicals));
-            popup.PopupEntity(Loc.GetString("plant-acid-blood-sizzle", ("name", plantName)), args.TargetEntity, PopupType.SmallCaution);
+            popup.PopupEntity($"{plantName} sizzles and pops!", args.TargetEntity, PopupType.SmallCaution);
         }
 
         if (chemicals.Chemicals.Count > 1 || chemicals.Chemicals.ContainsKey(SelfChem))
@@ -100,6 +102,6 @@ public sealed partial class AcidBloodMutating : RMCChemicalEffect
         chemicals.Chemicals.TryAdd(SelfChem, new SeedChemQuantity { Min = 1, PotencyDivisor = 2, Inherent = false });
         plantTray.DirtyChemicals((plant.Owner, chemicals));
         var selfName = reagents.Index(SelfChem).LocalizedName;
-        popup.PopupEntity(Loc.GetString("plant-acid-blood-sputter", ("name", plantName), ("chem", selfName)), args.TargetEntity);
+        popup.PopupEntity($"{plantName}'s sizzling sputters out, you smell {selfName}!", args.TargetEntity);
     }
 }

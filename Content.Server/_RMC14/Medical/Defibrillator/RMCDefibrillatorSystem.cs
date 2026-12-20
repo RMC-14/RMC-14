@@ -47,12 +47,12 @@ public sealed partial class RMCDefibrillatorSystem : SharedRMCDefibrillatorSyste
 
         if (mind.CurrentEntity == ent.Owner)
         {
-            _popup.PopupEntity(Loc.GetString("chem-defibrillating-heart-struggling"), ent, ent);
+            _popup.PopupEntity("You feel your heart struggling as you suddenly feel a spark, making it desperately try to continue pumping.", ent, ent);
             _audio.PlayGlobal(defibrillating.HeartbeatSound, session);
             return;
         }
 
-        var message = Loc.GetString("chem-defibrillating-ghost-heart-struggling");
+        var message = "Your heart is struggling to pump! There is a chance you might get up!";
         _chat.ChatMessageToOne(ChatChannel.Server, message, $"[bold]{message}[/bold]", default, false, session.Channel, audioPath: defibrillating.GhostNotifySound);
         _eui.OpenEui(new ReturnToBodyEui(mind, _mind, _player), session);
     }

@@ -29,7 +29,7 @@ public sealed partial class PlantMutationController : EventEntityEffect<PlantMut
     {
         var slotsStr = string.Join(", ", Slots);
         return Enable
-            ? Loc.GetString("reagent-effect-guidebook-plant-mutation-enable", ("slots", slotsStr))
-            : Loc.GetString("reagent-effect-guidebook-plant-mutation-suppress", ("slots", slotsStr));
+            ? $"{(Probability == 1f ? "Enables" : "enable")} the following mutation slots: {slotsStr}"
+            : $"{(Probability == 1f ? "Suppresses" : "suppress")} the following mutation slots: {slotsStr}";
     }
 }

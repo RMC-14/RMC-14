@@ -23,13 +23,13 @@ public sealed class XenoPlasmaBloodSystem : EntitySystem
             return true;
 
         var bloodSolution = target.Comp.BloodSolution.Value;
-        var drawAmount = FixedPoint2.Min(amount, bloodSolution.Comp.Solution.Volume);
-        if (drawAmount <= FixedPoint2.Zero)
+        var removed = bloodSolution.Comp.Solution.SplitSolutionWithOnly(amount, target.Comp.BloodReagent.Id).Volume;
+        if (removed <= FixedPoint2.Zero)
             return true;
 
-        var perShare = drawAmount / (plasmaBlood.PlasmaTypes.Count + 1);
-        _solution.RemoveReagent(bloodSolution, target.Comp.BloodReagent, drawAmount);
+        _solution.UpdateChemicals(bloodSolution);
 
+        var perShare = removed / (plasmaBlood.PlasmaTypes.Count + 1);
         drawn.AddReagent(target.Comp.BloodReagent, perShare);
         foreach (var plasma in plasmaBlood.PlasmaTypes)
         {

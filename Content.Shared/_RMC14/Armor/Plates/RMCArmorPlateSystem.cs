@@ -243,7 +243,7 @@ public sealed class RMCArmorPlateSystem : EntitySystem
             Dirty(ent);
 
             if (ent.Comp.Plate is { } deathPlate)
-                _popup.PopupEntity(Loc.GetString("rmc-armor-plate-anti-decay-death", ("plate", deathPlate)), ent, ent);
+                _popup.PopupEntity($"The {Name(deathPlate)} detects your death and starts injecting various chemicals to slow down your final demise!", ent, ent);
 
             return;
         }
@@ -255,7 +255,7 @@ public sealed class RMCArmorPlateSystem : EntitySystem
         Dirty(ent);
 
         if (ent.Comp.Plate is { } revivePlate)
-            _popup.PopupEntity(Loc.GetString("rmc-armor-plate-anti-decay-revive", ("plate", revivePlate)), ent, ent);
+            _popup.PopupEntity($"The {Name(revivePlate)} beeps: Registering user life signs, halting preservation efforts.", ent, ent);
     }
 
     private void OnEmergencyInjectorInject(Entity<RMCEmergencyInjectorPlateActiveComponent> ent, ref RMCEmergencyInjectorInjectActionEvent args)
@@ -269,7 +269,7 @@ public sealed class RMCArmorPlateSystem : EntitySystem
 
         if (plate.Used)
         {
-            _popup.PopupEntity(Loc.GetString("rmc-armor-plate-injector-empty", ("plate", plateUid)), wearer, wearer, PopupType.SmallCaution);
+            _popup.PopupEntity($"The {Name(plateUid)}'s inner reserve is empty, replace the plate!", wearer, wearer, PopupType.SmallCaution);
             return;
         }
 
@@ -283,7 +283,7 @@ public sealed class RMCArmorPlateSystem : EntitySystem
                 if (_rmcReagent.TryIndex(reagent, out var proto) && proto.Overdose is { } od &&
                     solution.GetTotalPrototypeQuantity(reagent) + amount > od)
                 {
-                    _popup.PopupEntity(Loc.GetString("rmc-armor-plate-injector-refuse"), wearer, wearer, PopupType.MediumCaution);
+                    _popup.PopupEntity("You hold the two buttons, but the plate buzzes and refuses to inject, indicating the potential overdose!", wearer, wearer, PopupType.MediumCaution);
                     return;
                 }
             }
@@ -326,9 +326,9 @@ public sealed class RMCArmorPlateSystem : EntitySystem
         }
 
         if (overdosed)
-            _popup.PopupEntity(Loc.GetString("rmc-armor-plate-injector-overdose"), wearer, wearer, PopupType.MediumCaution);
+            _popup.PopupEntity("You hold the two buttons, and the plate injects the chemicals, but makes a worrying beep, indicating overdose!", wearer, wearer, PopupType.MediumCaution);
         else if (adjusted)
-            _popup.PopupEntity(Loc.GetString("rmc-armor-plate-injector-adjusted"), wearer, wearer, PopupType.MediumCaution);
+            _popup.PopupEntity("You hold the two buttons, and the plate injects the chemicals, but makes a relieving beep, indicating it adjusted amounts it injected to prevent overdose!", wearer, wearer, PopupType.MediumCaution);
 
         _audio.PlayPvs(plate.InjectSound, wearer);
         args.Handled = true;
@@ -352,11 +352,11 @@ public sealed class RMCArmorPlateSystem : EntitySystem
 
         var text = plate.OverdoseProtection switch
         {
-            RMCEmergencyInjectorOverdose.Dynamic => "rmc-armor-plate-injector-mode-dynamic",
-            RMCEmergencyInjectorOverdose.Strict => "rmc-armor-plate-injector-mode-strict",
-            _ => "rmc-armor-plate-injector-mode-off",
+            RMCEmergencyInjectorOverdose.Dynamic => "You toggle overdose protection to DYNAMIC. Overdose subsystems will inject chemicals but will not go above overdose levels.",
+            RMCEmergencyInjectorOverdose.Strict => "You toggle overdose protection to STRICT. Overdose subsystems will refuse to inject if any of chemicals will overdose.",
+            _ => "You toggle overdose protection to OVERRIDE. Overdose protection is now offline.",
         };
-        _popup.PopupEntity(Loc.GetString(text), ent.Owner, ent.Owner);
+        _popup.PopupEntity(text, ent.Owner, ent.Owner);
 
         args.Handled = true;
     }
@@ -388,7 +388,7 @@ public sealed class RMCArmorPlateSystem : EntitySystem
         {
             plate.Health = 0;
             plate.Broken = true;
-            _popup.PopupEntity(Loc.GetString("rmc-armor-plate-break", ("plate", plateUid)), ent.Owner, ent.Owner, PopupType.MediumCaution);
+            _popup.PopupEntity($"You feel the {Name(plateUid)} break apart.", ent.Owner, ent.Owner, PopupType.MediumCaution);
             _audio.PlayPvs(plate.BreakSound, ent.Owner);
         }
 

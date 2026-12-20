@@ -16,9 +16,6 @@ public sealed class RMCHealingReductionSystem : EntitySystem
 
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
 
-    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(1);
-    private TimeSpan _nextUpdate;
-
     public override void Initialize()
     {
         base.Initialize();
@@ -29,7 +26,9 @@ public sealed class RMCHealingReductionSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        var comp = EnsureComp<RMCHealingReductionComponent>(uid);
+        if (!EnsureComp<RMCHealingReductionComponent>(uid, out var comp))
+            comp.NextUpdate = _timing.CurTime + comp.UpdateEvery;
+
         comp.Magnitude = Math.Min(comp.Magnitude + magnitude, maxBuildup);
         comp.DissipationRate = dissipationRate;
         comp.MaxBuildup = maxBuildup;
@@ -49,15 +48,14 @@ public sealed class RMCHealingReductionSystem : EntitySystem
             return;
 
         var time = _timing.CurTime;
-        if (time < _nextUpdate)
-            return;
-
-        _nextUpdate = time + UpdateInterval;
-        var delta = (float) UpdateInterval.TotalSeconds;
-
         var query = EntityQueryEnumerator<RMCHealingReductionComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
+            if (time < comp.NextUpdate)
+                continue;
+
+            comp.NextUpdate = time + comp.UpdateEvery;
+            var delta = (float) comp.UpdateEvery.TotalSeconds;
             comp.Magnitude = MathF.Max(comp.Magnitude - comp.DissipationRate * delta, 0f);
 
             if (comp.Magnitude <= 0f)

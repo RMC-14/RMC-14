@@ -6,6 +6,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._RMC14.Chemistry.Generation;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+[Access(typeof(SharedRMCChemicalGeneratorSystem), typeof(SharedRMCChemistryResearchSystem), typeof(SharedRMCSynthesisSimulatorSystem))]
 public sealed partial class RMCChemResearchReportComponent : Component
 {
     [DataField, AutoNetworkedField]

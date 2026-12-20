@@ -41,21 +41,21 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
     [Dependency] private SharedBroadphaseSystem _broadphase = default!;
     [Dependency] private IComponentFactory _compFactory = default!;
     [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private RMCTemporaryInvincibilitySystem _invincibility = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedNightVisionSystem _nightVision = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private SharedRMCSpriteSystem _rmcSprite = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private RMCTemporaryInvincibilitySystem _invincibility = default!;
-    [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
     [Dependency] private XenoSystem _xeno = default!;
-    [Dependency] private NpcFactionSystem _npcFaction = default!;
-    [Dependency] private SharedRMCSpriteSystem _rmcSprite = default!;
+    [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
 
     private EntityQuery<HiveComponent> _query;
     private EntityQuery<HiveMemberComponent> _memberQuery;
@@ -391,7 +391,8 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
             hive.Comp.AnnouncedNoQueenCooldownOver = false;
             hive.Comp.NewQueenAt = _timing.CurTime + hive.Comp.NewQueenCooldown;
 
-            if (hive.Comp.AlliedFactions.Count > 0 || hive.Comp.AlliedHives.Count > 0)
+            if (!hive.Comp.AllowNoQueenActions &&
+                (hive.Comp.AlliedFactions.Count > 0 || hive.Comp.AlliedHives.Count > 0))
             {
                 var factions = hive.Comp.AlliedFactions.ToList();
                 var hives = hive.Comp.AlliedHives.ToList();
@@ -406,7 +407,7 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
                     SetHiveAlly(hive, otherHive, false);
                 }
 
-                _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, hive.Owner, Loc.GetString("rmc-xeno-hive-alliances-broken"));
+                _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, hive.Owner, "With the death of the Queen, all alliances have been broken.");
             }
         }
 
@@ -735,8 +736,13 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
 
         Dirty(hive);
 
-        var selfMsg = allied ? "rmc-xeno-faction-alliance-formed-self" : "rmc-xeno-faction-alliance-broken-self";
-        _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, hive.Owner, Loc.GetString(selfMsg, ("faction", faction.Id)));
+        if (hive.Comp.CurrentQueen != null)
+        {
+            var selfMsg = allied
+                ? $"Our Queen set up an alliance with {faction.Id}!"
+                : $"Our Queen broke the alliance with {faction.Id}!";
+            _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, hive.Owner, selfMsg);
+        }
 
         var ev = new HiveFactionAllyChangedEvent(hive.Owner, faction, allied);
         RaiseLocalEvent(ref ev);
@@ -757,19 +763,28 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
 
         Dirty(hive);
 
-        var selfMsg = allied ? "rmc-xeno-hive-alliance-formed-self" : "rmc-xeno-hive-alliance-broken-self";
-        _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, hive.Owner, Loc.GetString(selfMsg, ("hive", Name(otherHive))));
-
-        if (!_query.TryComp(otherHive, out var otherHiveComp))
-            return;
-
-        if (allied)
+        var hasQueen = hive.Comp.CurrentQueen != null;
+        if (hasQueen)
         {
-            _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, otherHive, Loc.GetString("rmc-xeno-hive-alliance-formed-by", ("hive", Name(hive.Owner))));
+            var selfMsg = allied
+                ? $"Our Queen set up an alliance with {Name(otherHive)}!"
+                : $"Our Queen broke the alliance with {Name(otherHive)}!";
+            _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, hive.Owner, selfMsg);
+        }
+
+        if (!_query.TryComp(otherHive, out var otherHiveComp) ||
+            otherHiveComp.CurrentQueen == null && !otherHiveComp.AllowNoQueenActions)
+        {
             return;
         }
 
-        _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, otherHive, Loc.GetString("rmc-xeno-hive-alliance-broken-by", ("hive", Name(hive.Owner))));
+        if (allied)
+        {
+            _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, otherHive, $"We sense that {Name(hive.Owner)}{(hasQueen ? " Queen" : "")} set up an alliance with us!");
+            return;
+        }
+
+        _xenoAnnounce.AnnounceToHive(EntityUid.Invalid, otherHive, $"We sense that {Name(hive.Owner)}{(hasQueen ? " Queen" : "")} broke the alliance with us!");
 
         if (otherHiveComp.AlliedHives.Contains(hive.Owner))
             SetHiveAlly((otherHive, otherHiveComp), hive.Owner, false);
@@ -787,7 +802,7 @@ public abstract partial class SharedXenoHiveSystem : EntitySystem
 }
 
 [ByRefEvent]
-public record struct HiveFactionAllyChangedEvent(EntityUid Hive, ProtoId<NpcFactionPrototype> Faction, bool Allied);
+public readonly record struct HiveFactionAllyChangedEvent(EntityUid Hive, ProtoId<NpcFactionPrototype> Faction, bool Allied);
 
 /// <summary>
 /// Raised on an entity after its hive is changed.

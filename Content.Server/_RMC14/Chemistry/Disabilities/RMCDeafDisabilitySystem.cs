@@ -31,7 +31,7 @@ public sealed class RMCDeafDisabilitySystem : EntitySystem
         args.Cancelled = true;
 
         if (_random.Prob(0.2f))
-            _rmcChat.ChatMessageToOne(Loc.GetString("rmc-deaf-radio-vibrate"), user, ChatChannel.Radio);
+            _rmcChat.ChatMessageToOne("[color=red]You feel your headset vibrate but can hear nothing from it![/color]", user, ChatChannel.Radio);
     }
 
     private void OnOverrideInVoiceRange(Entity<RMCDeafDisabilityComponent> ent, ref ChatMessageOverrideInVoiceRangeEvent args)

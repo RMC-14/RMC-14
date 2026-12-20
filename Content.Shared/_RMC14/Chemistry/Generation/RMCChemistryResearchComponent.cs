@@ -54,6 +54,9 @@ public sealed partial class RMCChemistryResearchComponent : Component
     [DataField, AutoNetworkedField]
     public TimeSpan NextReroll;
 
+    [DataField]
+    public TimeSpan ViewerUpdateEvery = TimeSpan.FromSeconds(1);
+
     [DataField, AutoNetworkedField]
     public bool PickedThisCycle;
 

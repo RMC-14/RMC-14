@@ -57,6 +57,6 @@ public sealed partial class Igniting : RMCChemicalEffect
         flammableSystem.ChangeBurnColor(target, args.Reagent?.SubstanceColor ?? UTNapthalBurnColor);
 
         var popup = args.EntityManager.System<SharedPopupSystem>();
-        popup.PopupEntity(Loc.GetString("chem-igniting-burns"), target, target, PopupType.LargeCaution);
+        popup.PopupEntity("It burns! It burns worse than you could ever have imagined!", target, target, PopupType.LargeCaution);
     }
 }

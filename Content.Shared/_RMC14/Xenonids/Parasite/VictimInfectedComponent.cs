@@ -125,6 +125,12 @@ public sealed partial class VictimInfectedComponent : Component
     public float NestedStabilizerMaxProgress = 0.8f;
 
     [DataField]
+    public TimeSpan NestedUpdateEvery = TimeSpan.FromSeconds(2);
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField, Access(typeof(XenoNestedHostSystem))]
+    public TimeSpan NextNestedUpdate;
+
+    [DataField]
     public int InitialSymptomsStart = 2;
 
     [DataField]

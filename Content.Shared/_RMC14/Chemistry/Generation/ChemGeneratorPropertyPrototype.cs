@@ -56,4 +56,15 @@ public sealed partial class ChemGeneratorPropertyPrototype : IPrototype
 
     [DataField]
     public ChemPropertyType Flags = ChemPropertyType.None;
+
+    [DataField]
+    public List<ProtoId<ChemGeneratorPropertyPrototype>> Conflicts = new();
+
+    [DataField]
+    public List<ProtoId<ChemGeneratorPropertyPrototype>> CombinedFrom = new();
+
+    public bool ConflictsWith(ChemGeneratorPropertyPrototype other)
+    {
+        return Conflicts.Contains(other.ID) || other.Conflicts.Contains(ID);
+    }
 }

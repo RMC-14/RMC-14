@@ -25,9 +25,6 @@ public sealed class RMCXenoIffTagSystem : EntitySystem
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
 
-    private static readonly TimeSpan ImplantDelay = TimeSpan.FromSeconds(5);
-    private static readonly TimeSpan RemoveDelay = TimeSpan.FromSeconds(5);
-    private static readonly TimeSpan ReprogramDelay = TimeSpan.FromSeconds(5);
 
     private readonly HashSet<EntProtoId<IFFFactionComponent>> _targetFactionBuffer = new();
 
@@ -70,7 +67,7 @@ public sealed class RMCXenoIffTagSystem : EntitySystem
         _popup.PopupClient($"You start forcing {Name(tag)} into {Name(target)}'s carapace...", args.User, args.User);
 
         var ev = new RMCXenoIffTagDoAfterEvent();
-        var doAfter = new DoAfterArgs(EntityManager, args.User, ImplantDelay, ev, tag, target, tag)
+        var doAfter = new DoAfterArgs(EntityManager, args.User, tag.Comp.ImplantDelay, ev, tag, target, tag)
         {
             BreakOnMove = true,
             NeedHand = true,
@@ -159,7 +156,7 @@ public sealed class RMCXenoIffTagSystem : EntitySystem
                 _popup.PopupClient($"You start removing the IFF tag from {Name(xeno)}'s carapace...", user, user);
 
                 var ev = new RMCXenoIffTagRemoveDoAfterEvent();
-                var doAfter = new DoAfterArgs(EntityManager, user, RemoveDelay, ev, xeno, xeno)
+                var doAfter = new DoAfterArgs(EntityManager, user, xeno.Comp.RemoveDelay, ev, xeno, xeno)
                 {
                     BreakOnMove = true,
                     NeedHand = true,
@@ -231,7 +228,7 @@ public sealed class RMCXenoIffTagSystem : EntitySystem
         _popup.PopupClient($"You start reprogramming {Name(xeno)}'s IFF tag...", args.User, args.User);
 
         var ev = new RMCXenoIffTagReprogramDoAfterEvent();
-        var doAfter = new DoAfterArgs(EntityManager, args.User, ReprogramDelay, ev, xeno, xeno, args.Used)
+        var doAfter = new DoAfterArgs(EntityManager, args.User, xeno.Comp.ReprogramDelay, ev, xeno, xeno, args.Used)
         {
             BreakOnMove = true,
             NeedHand = true,

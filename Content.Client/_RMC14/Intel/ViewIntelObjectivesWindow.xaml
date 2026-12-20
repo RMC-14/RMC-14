@@ -131,7 +131,7 @@
                                 BorderThickness="1" />
                         </PanelContainer.PanelOverride>
                         <BoxContainer Orientation="Vertical" Margin="8">
-                            <RichTextLabel Text="{Loc rmc-intel-chemicals-pending}" />
+                            <RichTextLabel Text="Analyze Chemicals" />
                             <ui:BlueHorizontalSeparator />
                             <ScrollContainer HorizontalExpand="True" VerticalExpand="True"
                                              HScrollEnabled="False" VScrollEnabled="True">

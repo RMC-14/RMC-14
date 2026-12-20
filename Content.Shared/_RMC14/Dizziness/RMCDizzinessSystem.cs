@@ -130,7 +130,7 @@ public sealed class RMCDizzinessSystem : EntitySystem
         {
             ent.Comp.Dizzy = false;
             Dirty(ent);
-            _popup.PopupEntity(Loc.GetString("rmc-dizziness-passed"), ent, ent);
+            _popup.PopupEntity("The dizziness has passed, you're starting to feel better.", ent, ent);
         }
 
         if (ent.Comp.Dizziness <= 0f)
@@ -163,7 +163,7 @@ public sealed class RMCDizzinessSystem : EntitySystem
             {
                 comp.NextUnbearable = time + comp.UnbearableEvery;
                 if (!IsSteadied(uid) && _random.Prob(comp.UnbearableChance))
-                    _popup.PopupEntity(Loc.GetString("rmc-dizziness-unbearable"), uid, uid, PopupType.SmallCaution);
+                    _popup.PopupEntity("The dizziness is becoming unbearable! It should pass faster if you lie down.", uid, uid, PopupType.SmallCaution);
             }
 
             if (time < comp.NextDecay)

@@ -18,10 +18,7 @@ public sealed class XenoNestedHostSystem : EntitySystem
     [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
-    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(2);
-
     private readonly List<ReagentId> _drain = new();
-    private TimeSpan _nextUpdate;
 
     public override void Update(float frameTime)
     {
@@ -29,14 +26,13 @@ public sealed class XenoNestedHostSystem : EntitySystem
             return;
 
         var time = _timing.CurTime;
-        if (time < _nextUpdate)
-            return;
-
-        _nextUpdate = time + UpdateInterval;
-
         var query = EntityQueryEnumerator<VictimInfectedComponent, XenoNestedComponent>();
         while (query.MoveNext(out var uid, out var infected, out _))
         {
+            if (time < infected.NextNestedUpdate)
+                continue;
+
+            infected.NextNestedUpdate = time + infected.NestedUpdateEvery;
             if (infected.SpawnedLarva != null || _mobState.IsDead(uid) || infected.BurstDelay <= TimeSpan.Zero)
                 continue;
 

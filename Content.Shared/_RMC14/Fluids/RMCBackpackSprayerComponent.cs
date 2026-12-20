@@ -4,6 +4,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._RMC14.Fluids;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(SharedRMCBackpackSprayerSystem))]
 public sealed partial class RMCBackpackSprayerComponent : Component
 {
     [DataField, AutoNetworkedField]

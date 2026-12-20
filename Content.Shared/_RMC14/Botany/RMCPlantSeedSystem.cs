@@ -209,7 +209,7 @@ public sealed class RMCPlantSeedSystem : EntitySystem
         var seedName = Loc.GetString(name);
         var modified = GetOrCreateSeedSnapshot(packet).OfType<RMCPlantMutationComponent>().FirstOrDefault()?.Modified ?? false;
         if (modified)
-            seedName = Loc.GetString("rmc-botany-seed-modified-name", ("seedName", seedName));
+            seedName = $"modified {seedName}";
 
         var val = Loc.GetString("botany-seed-packet-name", ("seedName", seedName), ("seedNoun", Loc.GetString(noun)));
         _metaData.SetEntityName(packet, val);

@@ -35,7 +35,7 @@ public sealed partial class Disrupting : RMCChemicalEffect
         if (random.Prob(0.5f))
         {
             var popup = args.EntityManager.System<SharedPopupSystem>();
-            popup.PopupEntity(Loc.GetString("chem-disrupting-quiet"), args.TargetEntity, args.TargetEntity);
+            popup.PopupEntity("Your mind feels oddly... quiet.", args.TargetEntity, args.TargetEntity);
         }
     }
 

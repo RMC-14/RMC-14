@@ -16,8 +16,6 @@ public sealed class EncephalophrasiveSystem : EntitySystem
 
     private static readonly EntProtoId WhisperAction = "ActionXenoPsychic";
 
-    private static readonly TimeSpan GracePeriod = TimeSpan.FromSeconds(3);
-
     public void Refresh(EntityUid uid)
     {
         if (_net.IsClient)
@@ -30,10 +28,10 @@ public sealed class EncephalophrasiveSystem : EntitySystem
             EnsureComp<XenoPsychicCommunicationComponent>(uid);
             comp.Action = _actions.AddAction(uid, WhisperAction);
 
-            _popup.PopupEntity(Loc.GetString("chem-encephalophrasive-headache"), uid, uid);
+            _popup.PopupEntity("A terrible headache manifests, and suddenly it feels as though your mind is outside of your skull.", uid, uid);
         }
 
-        comp.ExpiresAt = _timing.CurTime + GracePeriod;
+        comp.ExpiresAt = _timing.CurTime + comp.GracePeriod;
         Dirty(uid, comp);
     }
 
@@ -59,7 +57,7 @@ public sealed class EncephalophrasiveSystem : EntitySystem
 
             RemCompDeferred<EncephalophrasiveComponent>(uid);
 
-            _popup.PopupEntity(Loc.GetString("chem-encephalophrasive-alone"), uid, uid);
+            _popup.PopupEntity("The pain in your head subsides, and you are left feeling strangely alone.", uid, uid);
         }
     }
 }

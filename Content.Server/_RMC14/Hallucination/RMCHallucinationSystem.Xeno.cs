@@ -8,10 +8,13 @@ using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Doors.Components;
 using Content.Shared.Humanoid;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Speech.Components;
 using Content.Shared.Tag;
+using Robust.Shared.Enums;
+using Robust.Shared.GameObjects.Components.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
@@ -527,8 +530,15 @@ public sealed partial class RMCHallucinationSystem
 
         _stun.TryStun(ent, ent.Comp.ParasiteKnockdown, true);
         _stun.TryKnockdown(ent, ent.Comp.ParasiteKnockdown, true);
-        _popup.PopupEntity(Loc.GetString("rmc-hallucination-parasite-latch"), ent, ent, PopupType.LargeCaution);
-        _popup.PopupEntity(Loc.GetString("rmc-hallucination-parasite-collapse", ("user", ent.Owner)), ent, Filter.PvsExcept(ent), true, PopupType.MediumCaution);
+        _popup.PopupEntity("The parasite leaps onto your face!", ent, ent, PopupType.LargeCaution);
+        var possessive = CompOrNull<GrammarComponent>(ent)?.Gender switch
+        {
+            Gender.Male => "his",
+            Gender.Female => "her",
+            Gender.Neuter => "its",
+            _ => "their",
+        };
+        _popup.PopupEntity($"{Identity.Name(ent, EntityManager)} collapses, clawing at {possessive} face!", ent, Filter.PvsExcept(ent), true, PopupType.MediumCaution);
 
         if (TryComp(ent, out InfectableComponent? infectable) &&
             TryComp(ent, out HumanoidAppearanceComponent? appearance) &&

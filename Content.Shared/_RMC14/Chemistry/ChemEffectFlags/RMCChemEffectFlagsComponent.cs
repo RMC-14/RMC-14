@@ -9,4 +9,10 @@ public sealed partial class RMCChemEffectFlagsComponent : Component
 {
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan ResetAt;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan ResetInterval = TimeSpan.FromSeconds(16);
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan MetabolismGrace = TimeSpan.FromSeconds(1);
 }

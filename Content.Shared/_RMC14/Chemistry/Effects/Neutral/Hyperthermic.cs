@@ -35,7 +35,7 @@ public sealed partial class Hyperthermic : RMCChemicalEffect
         {
             var emote = args.EntityManager.System<SharedRMCEmoteSystem>();
             emote.TryEmoteWithChat(args.TargetEntity, GaspEmote, hideLog: true, forceEmote: true);
-            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-hyperthermic-hot"), args.TargetEntity, args.TargetEntity, PopupType.MediumCaution);
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity("Your insides feel uncomfortably hot!", args.TargetEntity, args.TargetEntity, PopupType.MediumCaution);
         }
 
         var temperature = args.EntityManager.System<SharedRMCTemperatureSystem>();

@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Body;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared._RMC14.Medical.Wounds;
@@ -16,8 +17,6 @@ using Content.Shared.Fluids;
 using Content.Shared.Forensics.Components;
 using Content.Shared.HealthExaminable;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Nutrition.Components;
-using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Popups;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Rejuvenate;
@@ -46,8 +45,8 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
 
     // RMC14
     [Dependency] private CMStasisBagSystem _cmStasisBag = default!;
+    [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
-    [Dependency] private HungerSystem _hunger = default!;
 
     public override void Initialize()
     {
@@ -85,7 +84,7 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
                 continue;
 
             // Adds blood to their blood level if it is below the maximum; Blood regeneration. Must be alive.
-            if (bloodSolution.Volume < bloodstream.BloodMaxVolume && !_mobStateSystem.IsDead(uid) && TryPayBloodRegenHunger((uid, bloodstream))) // RMC14
+            if (bloodSolution.Volume < bloodstream.BloodMaxVolume && !_mobStateSystem.IsDead(uid) && _rmcBloodstream.TryPayBloodRegenHunger((uid, bloodstream))) // RMC14
             {
                 TryModifyBloodLevel((uid, bloodstream), bloodstream.BloodRefreshAmount);
             }
@@ -93,7 +92,7 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
             else if (bloodSolution.Volume > bloodstream.BloodMaxVolume && !_mobStateSystem.IsDead(uid))
             {
                 var excess = bloodSolution.Volume - bloodstream.BloodMaxVolume;
-                TryModifyBloodLevelQuiet((uid, bloodstream), -FixedPoint2.Min(bloodstream.BloodRefreshAmount, excess));
+                _rmcBloodstream.TryModifyBloodLevelQuiet((uid, bloodstream), -FixedPoint2.Min(bloodstream.BloodRefreshAmount, excess));
             }
 
             // Removes blood from the bloodstream based on bleed amount (bleed rate)
@@ -445,34 +444,6 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
 
         SolutionContainer.UpdateChemicals(ent.Comp.TemporarySolution.Value);
 
-        return true;
-    }
-
-    // RMC14 cm13 BLOOD_NUTRITION_COST - entities without hunger (synths) regenerate for free
-    private bool TryPayBloodRegenHunger(Entity<BloodstreamComponent> ent)
-    {
-        if (ent.Comp.BloodRegenHungerCost <= 0f || !TryComp(ent, out HungerComponent? hunger))
-            return true;
-
-        var cost = ent.Comp.BloodRegenHungerCost * ent.Comp.BloodRefreshAmount.Float();
-        if (_hunger.GetHunger(hunger) < cost)
-            return false;
-
-        _hunger.ModifyHunger(ent, -cost, hunger);
-        return true;
-    }
-
-    // RMC14
-    public bool TryModifyBloodLevelQuiet(Entity<BloodstreamComponent?> ent, FixedPoint2 amount)
-    {
-        if (!Resolve(ent, ref ent.Comp, logMissing: false)
-            || !SolutionContainer.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution))
-            return false;
-
-        if (amount >= 0)
-            return SolutionContainer.TryAddReagent(ent.Comp.BloodSolution.Value, ent.Comp.BloodReagent, amount, null, GetEntityBloodData(ent));
-
-        SolutionContainer.SplitSolution(ent.Comp.BloodSolution.Value, -amount);
         return true;
     }
 

@@ -20,17 +20,17 @@ namespace Content.Shared._RMC14.Chemistry.Addiction;
 
 public sealed class RMCAddictionSystem : EntitySystem
 {
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedRMCBloodstreamSystem _bloodstream = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedRMCEmoteSystem _rmcEmote = default!;
     [Dependency] private readonly RMCReagentSystem _rmcReagent = default!;
     [Dependency] private readonly RMCStaminaSystem _stamina = default!;
     [Dependency] private readonly SharedStatusEffectsSystem _status = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     private static readonly EntProtoId<StatusEffectComponent> Hallucination = "RMCStatusEffectHallucination";
 
@@ -75,13 +75,6 @@ public sealed class RMCAddictionSystem : EntitySystem
         "TAKE MORE {1}.",
     ];
 
-    private const int MaxStage = 4;
-    private const float ProgressionThreshold = 300f;
-    private const float DecayPerTick = 0.383f;
-
-    private static readonly TimeSpan UpdateInterval = TimeSpan.FromSeconds(2);
-    private TimeSpan _nextUpdate;
-
     public override void Initialize()
     {
         SubscribeLocalEvent<RMCAddictedComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshMovementSpeed);
@@ -111,14 +104,14 @@ public sealed class RMCAddictionSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (_timing.CurTime < _nextUpdate)
-            return;
-
-        _nextUpdate = _timing.CurTime + UpdateInterval;
-
+        var time = _timing.CurTime;
         var query = EntityQueryEnumerator<RMCAddictedComponent>();
         while (query.MoveNext(out var uid, out var addicted))
         {
+            if (time < addicted.NextUpdate)
+                continue;
+
+            addicted.NextUpdate = time + addicted.UpdateEvery;
             if (_mobState.IsDead(uid))
                 continue;
 
@@ -140,7 +133,7 @@ public sealed class RMCAddictionSystem : EntitySystem
                 continue;
             }
 
-            record.AddictionProgression -= DecayPerTick;
+            record.AddictionProgression -= ent.Comp.DecayPerTick;
             if (record.AddictionProgression < 0)
             {
                 if (record.Stage == 1)
@@ -150,12 +143,12 @@ public sealed class RMCAddictionSystem : EntitySystem
                 else
                 {
                     record.Stage--;
-                    record.AddictionProgression = ProgressionThreshold;
+                    record.AddictionProgression = ent.Comp.ProgressionThreshold;
                 }
             }
 
             record.WithdrawalProgression += record.Multiplier;
-            speedMultiplier = MathF.Min(speedMultiplier, ApplyWithdrawalSymptoms(ent, record));
+            speedMultiplier = MathF.Min(speedMultiplier, ApplyWithdrawalSymptoms(ent, record, ent.Comp.UpdateEvery));
         }
 
         ent.Comp.SpeedMultiplier = speedMultiplier;
@@ -163,12 +156,13 @@ public sealed class RMCAddictionSystem : EntitySystem
         _movementSpeed.RefreshMovementSpeedModifiers(ent);
     }
 
-    private void HandleChem(EntityUid uid, RMCAddictionRecord record)
+    private void HandleChem(Entity<RMCAddictedComponent> ent, RMCAddictionRecord record)
     {
-        if (record.Stage < MaxStage)
+        var uid = ent.Owner;
+        if (record.Stage < ent.Comp.MaxStage)
         {
             record.AddictionProgression += record.Multiplier;
-            if (record.AddictionProgression > ProgressionThreshold)
+            if (record.AddictionProgression > ent.Comp.ProgressionThreshold)
             {
                 record.AddictionProgression = 0;
                 record.Stage++;
@@ -176,7 +170,7 @@ public sealed class RMCAddictionSystem : EntitySystem
         }
         else
         {
-            record.AddictionProgression = MathF.Min(record.AddictionProgression + 1, ProgressionThreshold);
+            record.AddictionProgression = MathF.Min(record.AddictionProgression + 1, ent.Comp.ProgressionThreshold);
         }
 
         switch (record.Stage)
@@ -201,7 +195,7 @@ public sealed class RMCAddictionSystem : EntitySystem
             Emote(uid, HighEmotes);
     }
 
-    private float ApplyWithdrawalSymptoms(EntityUid uid, RMCAddictionRecord record)
+    private float ApplyWithdrawalSymptoms(EntityUid uid, RMCAddictionRecord record, TimeSpan interval)
     {
         switch (record.Stage)
         {
@@ -221,7 +215,7 @@ public sealed class RMCAddictionSystem : EntitySystem
                         Craving(uid, record, StageOneCravings);
                 }
 
-                return SlowdownToMultiplier(TimeSpan.FromSeconds(0.5));
+                return SlowdownToMultiplier(interval, TimeSpan.FromSeconds(0.5));
             case 2:
                 if (_random.Prob(0.2f))
                 {
@@ -233,7 +227,7 @@ public sealed class RMCAddictionSystem : EntitySystem
                         Emote(uid, StageTwoEmotes);
                 }
 
-                return SlowdownToMultiplier(TimeSpan.FromSeconds(0.7));
+                return SlowdownToMultiplier(interval, TimeSpan.FromSeconds(0.7));
             case 3:
                 if (_random.Prob(0.03f))
                     HallucinationFloor(uid, 50);
@@ -248,7 +242,7 @@ public sealed class RMCAddictionSystem : EntitySystem
                         Emote(uid, StageThreeEmotes);
                 }
 
-                return SlowdownToMultiplier(TimeSpan.FromSeconds(1));
+                return SlowdownToMultiplier(interval, TimeSpan.FromSeconds(1));
             default:
                 if (_random.Prob(0.05f))
                     HallucinationFloor(uid, 75);
@@ -262,13 +256,13 @@ public sealed class RMCAddictionSystem : EntitySystem
                         Emote(uid, StageFourEmotes);
                 }
 
-                return SlowdownToMultiplier(TimeSpan.FromSeconds(1));
+                return SlowdownToMultiplier(interval, TimeSpan.FromSeconds(1));
         }
     }
 
-    private static float SlowdownToMultiplier(TimeSpan slowdown)
+    private static float SlowdownToMultiplier(TimeSpan interval, TimeSpan slowdown)
     {
-        return (float) ((UpdateInterval - slowdown) / UpdateInterval);
+        return (float) ((interval - slowdown) / interval);
     }
 
     private void StaminaFloor(EntityUid uid, float loss)

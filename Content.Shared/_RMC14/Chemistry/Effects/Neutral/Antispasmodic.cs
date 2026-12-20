@@ -42,7 +42,7 @@ public sealed partial class Antispasmodic : RMCChemicalEffect
         speedModifier.SetSpeedModifier(args.TargetEntity, $"{args.Reagent?.ID}:{nameof(Antispasmodic)}Overdose", 2f * Potency);
 
         if (IoCManager.Resolve<IRobustRandom>().Prob(0.05f))
-            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-antispasmodic-weak"), args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity("You feel incredibly weak!", args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
     }
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
@@ -59,7 +59,7 @@ public sealed partial class Antispasmodic : RMCChemicalEffect
         damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
 
         if (random.Prob(0.025f))
-            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-antispasmodic-breathe"), args.TargetEntity, args.TargetEntity, PopupType.MediumCaution);
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity("You can hardly breathe!", args.TargetEntity, args.TargetEntity, PopupType.MediumCaution);
 
         // TODO RMC14: heart organ damage - 0.5 * potency heart damage per 2s tick
     }

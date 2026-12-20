@@ -201,7 +201,7 @@ public sealed partial class XenoEggRoleSystem : EntitySystem
 
         if (_hive.GetHive(ent) is { } hive && !hive.Comp.AllowPlayerParasites)
         {
-            _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-ghost-hive-cannot-support", ("hive", hive.Owner)), user, user, PopupType.MediumCaution);
+            _popup.PopupEntity($"The {Name(hive.Owner)} cannot support parasites.", user, user, PopupType.MediumCaution);
             return false;
         }
 

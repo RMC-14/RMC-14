@@ -1,7 +1,7 @@
+using Content.Shared._RMC14.Body;
 using Content.Shared._RMC14.Chemistry.Disabilities;
 using Content.Shared._RMC14.Synth;
 using Content.Shared.Body.Components;
-using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
@@ -34,8 +34,8 @@ public sealed partial class Hemositic : RMCChemicalEffect
         var wellFed = args.EntityManager.TryGetComponent<HungerComponent>(args.TargetEntity, out var hunger) &&
                       args.EntityManager.System<HungerSystem>().GetHunger(hunger) >= hunger.Thresholds[HungerThreshold.Peckish];
 
-        var bloodstreamSystem = args.EntityManager.System<SharedBloodstreamSystem>();
-        bloodstreamSystem.TryModifyBloodLevelQuiet((args.TargetEntity, bloodstream), wellFed ? -potency * 3f : -potency * 0.5f);
+        var rmcBloodstream = args.EntityManager.System<SharedRMCBloodstreamSystem>();
+        rmcBloodstream.TryModifyBloodLevelQuiet((args.TargetEntity, bloodstream), wellFed ? -potency * 3f : -potency * 0.5f);
 
         if (wellFed && args.Source != null && args.Reagent != null)
             args.Source.AddReagent(args.Reagent.ID, FixedPoint2.New(0.5));
@@ -46,8 +46,8 @@ public sealed partial class Hemositic : RMCChemicalEffect
         if (!args.EntityManager.TryGetComponent<BloodstreamComponent>(args.TargetEntity, out var bloodstream))
             return;
 
-        var bloodstreamSystem = args.EntityManager.System<SharedBloodstreamSystem>();
-        bloodstreamSystem.TryModifyBloodLevelQuiet((args.TargetEntity, bloodstream), -potency * 10f);
+        var rmcBloodstream = args.EntityManager.System<SharedRMCBloodstreamSystem>();
+        rmcBloodstream.TryModifyBloodLevelQuiet((args.TargetEntity, bloodstream), -potency * 10f);
 
         if (args.Source != null && args.Reagent != null)
             args.Source.AddReagent(args.Reagent.ID, potency * 2f);

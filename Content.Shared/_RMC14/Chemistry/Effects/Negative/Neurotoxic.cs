@@ -11,6 +11,7 @@ using Content.Shared.Damage;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Humanoid;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffect;
@@ -78,7 +79,7 @@ public sealed partial class Neurotoxic : RMCChemicalEffect
         if (isHuman)
         {
             dazed.TryDaze(target, TimeSpan.FromSeconds(potency * volume * 0.5f), true);
-            entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-neurotoxic-numb"), target, target, PopupType.SmallCaution);
+            entities.System<SharedPopupSystem>().PopupEntity("You start to go numb.", target, target, PopupType.SmallCaution);
         }
 
         if (isXeno)
@@ -141,21 +142,21 @@ public sealed partial class Neurotoxic : RMCChemicalEffect
 
         if (entities.System<SkillsSystem>().HasSkill(target, EnduranceSkill, 5))
         {
-            popup.PopupEntity(Loc.GetString("chem-neurotoxic-withstands", ("target", target)), target, PopupType.MediumCaution);
+            popup.PopupEntity($"{Identity.Name(target, entities)} withstands the neurotoxin!", target, PopupType.MediumCaution);
             return;
         }
 
         var status = entities.System<SharedStatusEffectsSystem>();
         if (status.HasStatusEffect(target, ResistNeuroStatus))
         {
-            popup.PopupEntity(Loc.GetString("chem-neurotoxic-shrugs-off", ("target", target)), target, PopupType.MediumCaution);
+            popup.PopupEntity($"{Identity.Name(target, entities)} shrugs off the neurotoxin!", target, PopupType.MediumCaution);
             return;
         }
 
         var slow = entities.System<RMCSlowSystem>();
 
         slow.TrySuperSlowdown(target, TimeSpan.FromSeconds(8f));
-        popup.PopupEntity(Loc.GetString("chem-neurotoxic-slowed", ("target", target)), target, PopupType.MediumCaution);
+        popup.PopupEntity($"{Identity.Name(target, entities)}'s movements are slowed.", target, PopupType.MediumCaution);
 
         var duration = TimeSpan.FromSeconds(Potency * 4f);
 
@@ -177,6 +178,6 @@ public sealed partial class Neurotoxic : RMCChemicalEffect
         var stun = entities.System<SharedStunSystem>();
         stun.TryKnockdown(target, duration, true);
         stun.TryStun(target, duration, true);
-        popup.PopupEntity(Loc.GetString("chem-neurotoxic-falls-prone", ("target", target)), target, PopupType.MediumCaution);
+        popup.PopupEntity($"{Identity.Name(target, entities)} falls prone.", target, PopupType.MediumCaution);
     }
 }

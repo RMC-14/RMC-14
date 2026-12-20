@@ -137,12 +137,3 @@ seeds-rmcgrape-display-name = grapevines
 seeds-rmccherry-name = cherry
 seeds-rmccherry-display-name = cherry trees
 
-plant-hemogenic-healed = The plant's cuts seal themselves shut.
-plant-excreting-potency-boost = The plant secretes excess growth hormones, becoming more potent.
-plant-repeat-harvest-shimmer = { $name } begins to shimmer with a color out of space!
-plant-acid-blood-sizzle = { CAPITALIZE($name) } sizzles and pops!
-plant-acid-blood-sputter = { CAPITALIZE($name) }'s sizzling sputters out, you smell { $chem }!
-plant-acid-blood-royal-new-chem = { CAPITALIZE($name) } flashes an eerie green, you smell { $chem }!
-plant-blighting-sway = { CAPITALIZE($name) } bristles and sways towards you!
-
-rmc-botany-seed-modified-name = modified {$seedName}

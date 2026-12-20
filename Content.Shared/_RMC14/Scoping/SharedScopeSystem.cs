@@ -30,6 +30,7 @@ public abstract partial class SharedScopeSystem : EntitySystem
     [Dependency] private SharedActionsSystem _actionsSystem = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedContentEyeSystem _contentEye = default!;
+    [Dependency] private RMCDizzinessSystem _dizziness = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -37,7 +38,6 @@ public abstract partial class SharedScopeSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private RMCDizzinessSystem _dizziness = default!;
 
     public override void Initialize()
     {
@@ -219,7 +219,7 @@ public abstract partial class SharedScopeSystem : EntitySystem
 
         if (_dizziness.IsTooDizzyToFocus(user))
         {
-            var msgError = Loc.GetString("rmc-dizziness-cannot-focus", ("scope", ent));
+            var msgError = $"You are unable to focus through the {Name(ent)}.";
             _popup.PopupClient(msgError, user, user);
             return false;
         }

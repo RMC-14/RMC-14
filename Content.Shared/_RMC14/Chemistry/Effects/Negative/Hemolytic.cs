@@ -1,7 +1,7 @@
+using Content.Shared._RMC14.Body;
 using Content.Shared._RMC14.Chemistry.SpeedModifier;
 using Content.Shared._RMC14.Emote;
 using Content.Shared.Body.Components;
-using Content.Shared.Body.Systems;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
@@ -35,8 +35,8 @@ public sealed partial class Hemolytic : RMCChemicalEffect
     {
         if (args.EntityManager.TryGetComponent<BloodstreamComponent>(args.TargetEntity, out var bloodstream))
         {
-            var bloodstreamSystem = args.EntityManager.System<SharedBloodstreamSystem>();
-            bloodstreamSystem.TryModifyBloodLevelQuiet((args.TargetEntity, bloodstream), -potency * 5f);
+            var rmcBloodstream = args.EntityManager.System<SharedRMCBloodstreamSystem>();
+            rmcBloodstream.TryModifyBloodLevelQuiet((args.TargetEntity, bloodstream), -potency * 5f);
         }
     }
 
@@ -44,8 +44,8 @@ public sealed partial class Hemolytic : RMCChemicalEffect
     {
         if (args.EntityManager.TryGetComponent<BloodstreamComponent>(args.TargetEntity, out var bloodstream))
         {
-            var bloodstreamSystem = args.EntityManager.System<SharedBloodstreamSystem>();
-            bloodstreamSystem.TryModifyBloodLevelQuiet((args.TargetEntity, bloodstream), -potency * 8f);
+            var rmcBloodstream = args.EntityManager.System<SharedRMCBloodstreamSystem>();
+            rmcBloodstream.TryModifyBloodLevelQuiet((args.TargetEntity, bloodstream), -potency * 8f);
         }
 
         var status = args.EntityManager.System<SharedStatusEffectsSystem>();

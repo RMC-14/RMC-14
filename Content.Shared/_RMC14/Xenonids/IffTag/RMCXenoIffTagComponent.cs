@@ -10,4 +10,10 @@ public sealed partial class RMCXenoIffTagComponent : Component
 {
     [DataField, AutoNetworkedField]
     public HashSet<EntProtoId<IFFFactionComponent>> Factions = new();
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan RemoveDelay = TimeSpan.FromSeconds(5);
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan ReprogramDelay = TimeSpan.FromSeconds(5);
 }

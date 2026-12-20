@@ -61,7 +61,7 @@ public sealed partial class Trichogenic : RMCChemicalEffect
             return;
 
         var popup = args.EntityManager.System<SharedPopupSystem>();
-        popup.PopupEntity(Loc.GetString("chem-trichogenic-hair-change"), args.TargetEntity, args.TargetEntity);
+        popup.PopupEntity("Your head feels different...", args.TargetEntity, args.TargetEntity);
     }
 
     private static Color? GetColor(HumanoidAppearanceComponent humanoid, MarkingCategories category)
@@ -97,7 +97,7 @@ public sealed partial class Trichogenic : RMCChemicalEffect
         if (!random.Prob(0.025f * (float) Potency))
             return;
 
-        args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-trichogenic-itchy"), args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
+        args.EntityManager.System<SharedPopupSystem>().PopupEntity("You feel itchy all over!", args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
 
         var damage = new DamageSpecifier();
         damage.DamageDict[BluntType] = Potency;
@@ -107,7 +107,7 @@ public sealed partial class Trichogenic : RMCChemicalEffect
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
         if (IoCManager.Resolve<IRobustRandom>().Prob(0.5f))
-            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-trichogenic-skull"), args.TargetEntity, args.TargetEntity, PopupType.MediumCaution);
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity("You feel like something is penetrating your skull!", args.TargetEntity, args.TargetEntity, PopupType.MediumCaution);
 
         // TODO RMC14: brain damage on critical overdose, "hair growing into brain" - 0.5 * potency * delta_time (potency per 2s tick)
     }

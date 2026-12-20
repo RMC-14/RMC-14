@@ -85,7 +85,7 @@ public abstract partial class SharedChatSystem : EntitySystem
             if (!quiet)
             {
                 var seconds = (int) MathF.Ceiling(_hivemindInterference.GetRemainingSeconds(source));
-                _popup.PopupEntity(Loc.GetString("rmc-hivemind-interference-chat", ("seconds", seconds)), source, source, PopupType.LargeCaution);
+                _popup.PopupEntity($"Our psychic connection has been temporarily disabled! ({seconds} seconds remaining)", source, source, PopupType.LargeCaution);
             }
             return true;
         }

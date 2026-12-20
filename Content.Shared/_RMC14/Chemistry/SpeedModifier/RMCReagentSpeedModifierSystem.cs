@@ -14,10 +14,6 @@ public sealed class RMCReagentSpeedModifierSystem : EntitySystem
     [Dependency] private readonly TemporarySpeedModifiersSystem _temporarySpeed = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
-    private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(2);
-
-    private const float ReducibleFloor = 0.1f;
-
     private readonly List<string> _expired = new();
 
     public override void Initialize()
@@ -41,7 +37,7 @@ public sealed class RMCReagentSpeedModifierSystem : EntitySystem
         {
             var baseDelay = 10 / movement.BaseSprintSpeed;
             var slowdown = Math.Max(baseDelay / currentModifier - baseDelay, 0f);
-            delay = Math.Max(delay, -ReducibleFloor - slowdown);
+            delay = Math.Max(delay, -ent.Comp.ReducibleFloor - slowdown);
         }
 
         if (_temporarySpeed.CalculateLateSpeedModifier(ent, currentModifier, delay, movement) is not { } multiplier)
@@ -57,7 +53,7 @@ public sealed class RMCReagentSpeedModifierSystem : EntitySystem
 
         var comp = EnsureComp<RMCReagentSpeedModifierComponent>(uid);
         comp.Delays[key] = delay;
-        comp.ExpiresAt[key] = _timing.CurTime + Lifetime;
+        comp.ExpiresAt[key] = _timing.CurTime + comp.Lifetime;
         Dirty(uid, comp);
         _speed.RefreshMovementSpeedModifiers(uid);
     }

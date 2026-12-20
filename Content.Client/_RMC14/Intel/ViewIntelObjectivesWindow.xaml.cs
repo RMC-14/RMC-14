@@ -12,7 +12,7 @@ public sealed partial class ViewIntelObjectivesWindow : DefaultWindow
     {
         RobustXamlLoader.Load(this);
 
-        TabContainer.SetTabTitle(ObjectivesTab, Loc.GetString("rmc-ui-intel-objectives-tab"));
-        TabContainer.SetTabTitle(ChemicalsTab, Loc.GetString("rmc-intel-chemicals-pending"));
+        TabContainer.SetTabTitle(ObjectivesTab, "Objectives");
+        TabContainer.SetTabTitle(ChemicalsTab, "Analyze Chemicals");
     }
 }

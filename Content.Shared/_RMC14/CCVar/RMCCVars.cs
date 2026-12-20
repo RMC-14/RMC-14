@@ -842,4 +842,16 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<bool> RMCEnableIgnitionSourceSystemUpdate =
         CVarDef.Create("rmc.enable_ignition_source_system_update", false, CVar.SERVER | CVar.REPLICATED);
+
+    public static readonly CVarDef<float> RMCHydroponicsSpeedMultiplier =
+        CVarDef.Create("rmc.hydroponics_speed_multiplier", 1f, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<float> RMCHydroponicsConsumptionMultiplier =
+        CVarDef.Create("rmc.hydroponics_consumption_multiplier", 1.5f, CVar.SERVER | CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> RMCChemFirePenetrationThreshold =
+        CVarDef.Create("rmc.chem_fire_penetration_threshold", 10, CVar.REPLICATED | CVar.SERVER);
+
+    public static readonly CVarDef<int> RMCChemWhiteFireIntensity =
+        CVarDef.Create("rmc.chem_white_fire_intensity", 50, CVar.REPLICATED | CVar.SERVER);
 }

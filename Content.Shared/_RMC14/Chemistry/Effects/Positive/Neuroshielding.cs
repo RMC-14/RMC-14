@@ -33,7 +33,7 @@ public sealed partial class Neuroshielding : RMCChemicalEffect
         if (!entities.System<RMCChemEffectFlagsSystem>().TrySetFlag(args.TargetEntity, ResistNeuroStatus))
             return;
 
-        entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-neuroshielding-thick-skull"), args.TargetEntity, args.TargetEntity);
+        entities.System<SharedPopupSystem>().PopupEntity("Your skull feels incredibly thick.", args.TargetEntity, args.TargetEntity);
         entities.System<SharedStatusEffectsSystem>().TryRemoveStatusEffect(args.TargetEntity, DazedStatus);
     }
 

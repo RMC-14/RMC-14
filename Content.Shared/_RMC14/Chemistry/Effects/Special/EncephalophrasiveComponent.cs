@@ -15,4 +15,7 @@ public sealed partial class EncephalophrasiveComponent : Component
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan ExpiresAt;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan GracePeriod = TimeSpan.FromSeconds(3);
 }

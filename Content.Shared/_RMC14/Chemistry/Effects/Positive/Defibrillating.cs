@@ -13,6 +13,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Traits.Assorted;
+using Robust.Shared.Audio;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -120,7 +121,7 @@ public sealed partial class Defibrillating : RMCChemicalEffect
             return true;
 
         if (IoCManager.Resolve<IRobustRandom>().Prob(0.5f))
-            entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-defibrillating-faint-spark"), target, target);
+            entities.System<SharedPopupSystem>().PopupEntity("You feel a faint spark in your chest.", target, target);
 
         var groupHeal = potency * 0.25f;
         if (Potency > 2)
@@ -158,6 +159,12 @@ public sealed partial class RMCDefibrillatingComponent : Component
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextNotifyAt;
+
+    [DataField]
+    public SoundSpecifier HeartbeatSound = new SoundPathSpecifier("/Audio/_RMC14/Effects/heart_beat_short.ogg", AudioParams.Default.WithVolume(-9f));
+
+    [DataField]
+    public string GhostNotifySound = "/Audio/_RMC14/Effects/Admin/adminhelp.ogg";
 }
 
 [ByRefEvent]

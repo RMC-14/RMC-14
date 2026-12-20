@@ -58,7 +58,7 @@ public sealed partial class Neutralizing : RMCChemicalEffect
                 var plasmaSystem = entities.System<XenoPlasmaSystem>();
                 var drain = FixedPoint2.New(PlasmaDrainMultiplier * (float) args.Quantity * Potency);
                 plasmaSystem.RemovePlasma((target, plasma), drain);
-                entities.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-neutralizing-plasma-drained"), target, target, PopupType.SmallCaution);
+                entities.System<SharedPopupSystem>().PopupEntity("You feel your plasma reserves being drained!", target, target, PopupType.SmallCaution);
             }
 
             return;

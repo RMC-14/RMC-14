@@ -67,7 +67,7 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
             if (TerminatingOrDeleted(watcher) || !TryGetWatcherSession(watcher, out var watcherSession))
                 continue;
 
-            _popup.PopupEntity(Loc.GetString("rmc-hivemind-interference-watch-target"), watcher, watcher, PopupType.MediumCaution);
+            _popup.PopupEntity("Our sister's psychic connection is cut off!", watcher, watcher, PopupType.MediumCaution);
             Unwatch(watcher, watcherSession);
         }
     }
@@ -154,7 +154,7 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
 
         if (HasComp<RMCHivemindInterferenceComponent>(ent))
         {
-            _popup.PopupEntity(Loc.GetString("rmc-hivemind-interference-hive-status"), ent, ent, PopupType.MediumCaution);
+            _popup.PopupEntity("Our psychic connection has been temporarily disabled!", ent, ent, PopupType.MediumCaution);
             return;
         }
 
@@ -189,13 +189,13 @@ public sealed partial class XenoWatchSystem : SharedXenoWatchSystem
 
         if (HasComp<RMCHivemindInterferenceComponent>(watcher))
         {
-            _popup.PopupEntity(Loc.GetString("rmc-hivemind-interference-watch-self"), watcher, watcher, PopupType.MediumCaution);
+            _popup.PopupEntity("Our psychic connection is cut off!", watcher, watcher, PopupType.MediumCaution);
             return;
         }
 
         if (HasComp<RMCHivemindInterferenceComponent>(toWatch))
         {
-            _popup.PopupEntity(Loc.GetString("rmc-hivemind-interference-watch-target"), watcher, watcher, PopupType.MediumCaution);
+            _popup.PopupEntity("Our sister's psychic connection is cut off!", watcher, watcher, PopupType.MediumCaution);
             return;
         }
 

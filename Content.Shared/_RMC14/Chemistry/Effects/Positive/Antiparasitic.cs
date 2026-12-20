@@ -43,7 +43,7 @@ public sealed partial class Antiparasitic : RMCChemicalEffect
         if (random.Prob(MathF.Min(0.05f * (float) potency, 1f)))
         {
             var popup = args.EntityManager.System<SharedPopupSystem>();
-            popup.PopupEntity(Loc.GetString("chem-antiparasitic-squirming"), args.TargetEntity, args.TargetEntity);
+            popup.PopupEntity("You feel something inside you squirming in agitation!", args.TargetEntity, args.TargetEntity);
         }
     }
 

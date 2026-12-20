@@ -8,4 +8,10 @@ public sealed partial class RMCNervousComponent : Component
 {
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan NextCheck;
+
+    [DataField]
+    public TimeSpan CheckEvery = TimeSpan.FromSeconds(2);
+
+    [DataField]
+    public TimeSpan StutterTime = TimeSpan.FromSeconds(20);
 }

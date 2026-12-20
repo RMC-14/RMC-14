@@ -83,7 +83,7 @@ public sealed class RMCBackpackSprayerSystem : SharedRMCBackpackSprayerSystem
         var user = args.User;
         args.Verbs.Add(new AlternativeVerb
         {
-            Text = Loc.GetString("rmc-backpack-sprayer-toggle-nozzle"),
+            Text = "Toggle Nozzle",
             Act = () => ToggleNozzle(backpack, user),
         });
     }
@@ -113,7 +113,7 @@ public sealed class RMCBackpackSprayerSystem : SharedRMCBackpackSprayerSystem
     {
         if (!_inventory.TryGetSlotEntity(user, "back", out var worn) || worn != backpack.Owner)
         {
-            _popup.PopupEntity(Loc.GetString("rmc-backpack-sprayer-must-be-worn"), backpack, user);
+            _popup.PopupEntity("This must be worn properly to use!", backpack, user);
             return;
         }
 
@@ -130,7 +130,7 @@ public sealed class RMCBackpackSprayerSystem : SharedRMCBackpackSprayerSystem
 
         if (!_hands.TryPickupAnyHand(user, nozzle))
         {
-            _popup.PopupEntity(Loc.GetString("rmc-backpack-sprayer-no-free-hand"), backpack, user);
+            _popup.PopupEntity("You need a free hand to hold the nozzle!", backpack, user);
             QueueDel(nozzle);
             return;
         }
@@ -182,7 +182,7 @@ public sealed class RMCBackpackSprayerSystem : SharedRMCBackpackSprayerSystem
         {
             if (tankSolution.Volume <= FixedPoint2.Zero && nozzleSolution.Volume <= FixedPoint2.Zero)
             {
-                _popup.PopupEntity(Loc.GetString("rmc-backpack-sprayer-tank-empty"), backpack, args.User);
+                _popup.PopupEntity("The tank is empty!", backpack, args.User);
                 args.Cancel();
             }
 
@@ -201,7 +201,7 @@ public sealed class RMCBackpackSprayerSystem : SharedRMCBackpackSprayerSystem
         var user = args.User;
         args.Verbs.Add(new AlternativeVerb
         {
-            Text = Loc.GetString("rmc-firefighter-nozzle-cycle-mode"),
+            Text = "Swap Nozzle Mode",
             Act = () => CycleMode(nozzle, user),
         });
     }
@@ -222,12 +222,12 @@ public sealed class RMCBackpackSprayerSystem : SharedRMCBackpackSprayerSystem
 
         var (text, cost) = next switch
         {
-            RMCFirefighterNozzleMode.Extinguisher => ("rmc-firefighter-nozzle-mode-extinguisher", nozzle.Comp.ExtinguisherCost),
-            RMCFirefighterNozzleMode.MetalFoamLauncher => ("rmc-firefighter-nozzle-mode-launcher", nozzle.Comp.LauncherCost),
-            _ => ("rmc-firefighter-nozzle-mode-foamer", nozzle.Comp.FoamerCost),
+            RMCFirefighterNozzleMode.Extinguisher => ("Swapped to water extinguisher. Now using {0} water per blast.", nozzle.Comp.ExtinguisherCost),
+            RMCFirefighterNozzleMode.MetalFoamLauncher => ("Swapped to metal foam launcher. Now using {0} water per foam shot.", nozzle.Comp.LauncherCost),
+            _ => ("Swapped to metal foamer. Now using {0} water per foam shot.", nozzle.Comp.FoamerCost),
         };
 
-        _popup.PopupEntity(Loc.GetString(text, ("cost", cost)), nozzle, user);
+        _popup.PopupEntity(string.Format(text, cost), nozzle, user);
     }
 
     private void OnFirefighterSprayAttempt(Entity<RMCFirefighterNozzleComponent> nozzle, ref SprayAttemptEvent args)
@@ -240,7 +240,7 @@ public sealed class RMCBackpackSprayerSystem : SharedRMCBackpackSprayerSystem
 
         if (!HasComp<SynthComponent>(args.User))
         {
-            _popup.PopupEntity(Loc.GetString("rmc-firefighter-nozzle-synth-only", ("tool", nozzle.Owner)), nozzle, args.User);
+            _popup.PopupEntity($"You have no idea how use the {Name(nozzle)}!", nozzle, args.User);
             args.Cancel();
         }
     }
@@ -254,7 +254,7 @@ public sealed class RMCBackpackSprayerSystem : SharedRMCBackpackSprayerSystem
 
         if (!HasComp<SynthComponent>(args.User))
         {
-            _popup.PopupEntity(Loc.GetString("rmc-firefighter-nozzle-synth-only", ("tool", nozzle.Owner)), nozzle, args.User);
+            _popup.PopupEntity($"You have no idea how use the {Name(nozzle)}!", nozzle, args.User);
             return;
         }
 
@@ -317,7 +317,7 @@ public sealed class RMCBackpackSprayerSystem : SharedRMCBackpackSprayerSystem
         if (!_solutionContainer.TryGetSolution((backpack.Owner, null), backpack.Comp.Solution, out var tankSoln, out var tankSolution) ||
             tankSolution.Volume < cost)
         {
-            _popup.PopupEntity(Loc.GetString("rmc-backpack-sprayer-tank-empty"), backpack, user);
+            _popup.PopupEntity("The tank is empty!", backpack, user);
             return false;
         }
 

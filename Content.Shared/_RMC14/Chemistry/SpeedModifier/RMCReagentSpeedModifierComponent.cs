@@ -11,4 +11,10 @@ public sealed partial class RMCReagentSpeedModifierComponent : Component
 
     [DataField, AutoNetworkedField]
     public Dictionary<string, TimeSpan> ExpiresAt = new();
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan Lifetime = TimeSpan.FromSeconds(2);
+
+    [DataField, AutoNetworkedField]
+    public float ReducibleFloor = 0.1f;
 }

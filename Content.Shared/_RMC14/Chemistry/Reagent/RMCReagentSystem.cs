@@ -33,6 +33,8 @@ public sealed partial class RMCReagentSystem : EntitySystem
     private static readonly ProtoId<ChemGeneratorPropertyPrototype> DefibrillatingProperty = "Defibrillating";
     private static readonly ProtoId<ChemGeneratorPropertyPrototype> NeurocryogenicProperty = "Neurocryogenic";
     private static readonly ProtoId<ChemGeneratorPropertyPrototype> ThanatometabolizingProperty = "Thanatometabolizing";
+    private static readonly ProtoId<ChemGeneratorPropertyPrototype> HypermetabolicProperty = "Hypermetabolic";
+    private static readonly ProtoId<ChemGeneratorPropertyPrototype> HypometabolicProperty = "Hypometabolic";
 
     private FrozenDictionary<string, Reagent> _reagents = FrozenDictionary<string, Reagent>.Empty;
     private FrozenDictionary<string, RMCChemicalEffect[]> _properties = FrozenDictionary<string, RMCChemicalEffect[]>.Empty;
@@ -237,15 +239,10 @@ public sealed partial class RMCReagentSystem : EntitySystem
             if (effect is RMCChemicalEffect { ReactsOnTouch: true })
                 reactionEffects.Add(effect);
 
-            switch (prop.PropertyId)
-            {
-                case "Hypermetabolic":
-                    hyperLevel = prop.Level;
-                    break;
-                case "Hypometabolic":
-                    hypoLevel = prop.Level;
-                    break;
-            }
+            if (prop.PropertyId == HypermetabolicProperty.Id)
+                hyperLevel = prop.Level;
+            else if (prop.PropertyId == HypometabolicProperty.Id)
+                hypoLevel = prop.Level;
         }
 
         if (GeneratedWorksOnTheDead(data))

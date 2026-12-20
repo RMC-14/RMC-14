@@ -16,4 +16,16 @@ public sealed partial class RMCNearsightedComponent : Component
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     public TimeSpan LastCarrotJuice;
+
+    [DataField]
+    public TimeSpan CheckEvery = TimeSpan.FromSeconds(2);
+
+    [DataField]
+    public TimeSpan BlurDuration = TimeSpan.FromSeconds(4);
+
+    [DataField]
+    public TimeSpan CarrotJuiceInterval = TimeSpan.FromSeconds(2);
+
+    [DataField]
+    public TimeSpan CarrotJuiceResetGap = TimeSpan.FromSeconds(3);
 }

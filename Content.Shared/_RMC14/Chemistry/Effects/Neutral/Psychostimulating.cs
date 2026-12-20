@@ -34,18 +34,19 @@ public sealed partial class Psychostimulating : RMCChemicalEffect
         var popup = entities.System<SharedPopupSystem>();
         var throttle = entities.EnsureComponent<PsychostimulatingThrottleComponent>(target);
 
-        var tier = Potency switch
+        var max = Potency is not (1f or 2f or 3f);
+        var (stableMsg, unstableMsg) = Potency switch
         {
-            1f => "1",
-            2f => "2",
-            3f => "3",
-            _ => "max",
+            1f => ("Your mind feels stable... a little stable.", "Your mind feels a little less stable..."),
+            2f => ("Your mind feels focused and undivided.", "You lose focus..."),
+            3f => ("Your mind feels much more stable.", "Your mind feels much less stable..."),
+            _ => ("Your mind feels perfectly focused.", "You lose your perfect focus..."),
         };
 
         if (source.GetTotalPrototypeQuantity(reagent.ID) <= FixedPoint2.New(0.1))
         {
             if (throttle.NextReduction.Remove(reagent.ID))
-                popup.PopupEntity(Loc.GetString($"chem-psychostimulating-unstable-{tier}"), target, target, PopupType.SmallCaution);
+                popup.PopupEntity(unstableMsg, target, target, PopupType.SmallCaution);
 
             return;
         }
@@ -54,10 +55,10 @@ public sealed partial class Psychostimulating : RMCChemicalEffect
             return;
 
         throttle.NextReduction[reagent.ID] = timing.CurTime + ReductionDelay;
-        popup.PopupEntity(Loc.GetString($"chem-psychostimulating-stable-{tier}"), target, target);
+        popup.PopupEntity(stableMsg, target, target);
 
         var status = entities.System<SharedStatusEffectsSystem>();
-        if (tier == "max")
+        if (max)
             status.TryRemoveStatusEffect(target, ConfusedStatus);
         else
             status.TryAddTime(target, ConfusedStatus, TimeSpan.FromSeconds(-2f * Potency));

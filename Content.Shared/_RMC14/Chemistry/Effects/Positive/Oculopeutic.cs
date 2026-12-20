@@ -13,6 +13,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Oculopeutic : RMCChemicalEffect
 {
+    private static readonly ProtoId<StatusEffectPrototype> BlurStatus = "Blinded";
+
     public override string Abbreviation => "OCP";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
@@ -29,7 +31,7 @@ public sealed partial class Oculopeutic : RMCChemicalEffect
 
         var status = args.EntityManager.System<StatusEffectsSystem>();
         var reduction = TimeSpan.FromSeconds((float) potency * 10f);
-        status.TryRemoveTime(args.TargetEntity, "Blinded", reduction);
+        status.TryRemoveTime(args.TargetEntity, BlurStatus, reduction);
 
         if (!args.EntityManager.HasComponent<RMCUnconsciousComponent>(args.TargetEntity))
             status.TryRemoveTime(args.TargetEntity, TemporaryBlindnessSystem.BlindingStatusEffect, reduction);

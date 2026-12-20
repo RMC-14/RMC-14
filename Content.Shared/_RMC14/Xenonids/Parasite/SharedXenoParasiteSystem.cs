@@ -66,31 +66,31 @@ namespace Content.Shared._RMC14.Xenonids.Parasite;
 public abstract partial class SharedXenoParasiteSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _action = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private RMCHandsSystem _rmcHands = default!;
-    [Dependency] private SharedRMCSpriteSystem _rmcSprite = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private RMCTemporaryInvincibilitySystem _invincibility = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private RMCHandsSystem _rmcHands = default!;
+    [Dependency] private SharedRMCSpriteSystem _rmcSprite = default!;
+    [Dependency] private SharedRottingSystem _rotting = default!;
+    [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private TagSystem _tagSystem = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedXenoHiveSystem _hive = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedJitteringSystem _jitter = default!;
-    [Dependency] private DamageableSystem _damage = default!;
-    [Dependency] private StatusEffectsSystem _status = default!;
-    [Dependency] private SharedRottingSystem _rotting = default!;
-    [Dependency] private TagSystem _tagSystem = default!;
-    [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private RMCUnrevivableSystem _unrevivable = default!;
-    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private RMCTemporaryInvincibilitySystem _invincibility = default!;
     [Dependency] private RMCVomitSystem _vomit = default!;
 
     private const CollisionGroup LeapCollisionGroup = CollisionGroup.InteractImpassable;
@@ -1172,8 +1172,8 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         damage.DamageDict[HeatDamageType] = _random.Next(20, 40);
         _damage.TryChangeDamage(victim, damage, true, interruptsDoAfters: false);
 
-        _popup.PopupEntity(Loc.GetString("rmc-xeno-infection-cured-self"), victim, victim, PopupType.Medium);
-        _popup.PopupEntity(Loc.GetString("rmc-xeno-infection-cured", ("victim", victim.Owner)), victim, Filter.PvsExcept(victim), true, PopupType.Medium);
+        _popup.PopupEntity("You throw up several bits of wormlike matter! Whatever was growing inside you is dead.", victim, victim, PopupType.Medium);
+        _popup.PopupEntity($"{Identity.Name(victim, EntityManager)} throws up several bits of wormlike matter!", victim, Filter.PvsExcept(victim), true, PopupType.Medium);
 
         RemCompDeferred<VictimInfectedComponent>(victim);
     }

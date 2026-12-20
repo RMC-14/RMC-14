@@ -10,8 +10,6 @@ public sealed class RMCConfusedSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
-    private const uint RerollTicks = 30;
-
     private static readonly Vector2[] CardinalDirections =
     [
         new(0, 1),
@@ -31,13 +29,13 @@ public sealed class RMCConfusedSystem : EntitySystem
     private void OnConfusedApplied(Entity<RMCConfusedStatusEffectComponent> ent, ref StatusEffectAppliedEvent args)
     {
         EnsureComp<RMCConfusedComponent>(args.Target);
-        _popup.PopupEntity(Loc.GetString("rmc-confused-applied"), args.Target, args.Target);
+        _popup.PopupEntity("Your mind reels - your movements feel completely unpredictable!", args.Target, args.Target);
     }
 
     private void OnConfusedRemoved(Entity<RMCConfusedStatusEffectComponent> ent, ref StatusEffectRemovedEvent args)
     {
         RemComp<RMCConfusedComponent>(args.Target);
-        _popup.PopupEntity(Loc.GetString("rmc-confused-removed"), args.Target, args.Target);
+        _popup.PopupEntity("Your coordination returns to normal.", args.Target, args.Target);
     }
 
     private void OnConfusedMovement(Entity<RMCConfusedComponent> ent, ref ConfusedMovementEvent args)
@@ -45,7 +43,7 @@ public sealed class RMCConfusedSystem : EntitySystem
         if (args.WishDir == Vector2.Zero)
             return;
 
-        var bucket = _timing.CurTick.Value / RerollTicks;
+        var bucket = _timing.CurTick.Value / ent.Comp.RerollTicks;
         var direction = CardinalDirections[PickDirection(GetNetEntity(ent.Owner).Id, bucket)];
 
         args.WishDir = direction * args.WishDir.Length();

@@ -1458,7 +1458,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         if (checkWeeds && !_xenoWeeds.IsOnFriendlyWeeds((gridId, grid), target, xeno.Owner))
         {
             if (popup)
-                _popup.PopupClient(Loc.GetString("cm-xeno-construction-failed-hostile-weeds"), target, xeno);
+                _popup.PopupClient("These weeds do not belong to our hive!", target, xeno);
 
             return false;
         }

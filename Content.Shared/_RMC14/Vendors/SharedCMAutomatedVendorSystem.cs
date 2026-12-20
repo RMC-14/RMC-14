@@ -78,6 +78,7 @@ public abstract partial class SharedCMAutomatedVendorSystem : EntitySystem
     [Dependency] private IComponentFactory _compFactory = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private InventorySystem _inventory = default!;
@@ -89,8 +90,8 @@ public abstract partial class SharedCMAutomatedVendorSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedRankSystem _rank = default!;
     [Dependency] private SharedRMCAnimationSystem _rmcAnimation = default!;
-    [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private SharedRMCHolidaySystem _rmcHoliday = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private RMCPlanetSystem _rmcPlanet = default!;
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
@@ -102,7 +103,6 @@ public abstract partial class SharedCMAutomatedVendorSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedWebbingSystem _webbing = default!;
-    [Dependency] private EntityLookupSystem _entityLookup = default!;
 
     // TODO RMC14 make this a prototype
     public const string SpecialistPoints = "Specialist";

@@ -58,7 +58,11 @@ public sealed partial class Blighting : RMCChemicalEffect
         if (IoCManager.Resolve<IRobustRandom>().Prob(0.5f))
         {
             var popup = args.EntityManager.System<SharedPopupSystem>();
-            popup.PopupEntity(Loc.GetString("plant-blighting-sway", ("name", Loc.GetString(plant.Comp.DisplayName))), args.TargetEntity);
+            var name = Loc.GetString(plant.Comp.DisplayName);
+            if (name.Length > 0)
+                name = name.Substring(0, 1).ToUpperInvariant() + name.Substring(1);
+
+            popup.PopupEntity($"{name} bristles and sways towards you!", args.TargetEntity);
         }
     }
 }

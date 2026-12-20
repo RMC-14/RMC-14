@@ -163,10 +163,12 @@ public sealed partial class Corrosive : RMCChemicalEffect
 
         var coordinates = entities.System<SharedTransformSystem>().GetMoverCoordinates(target);
         var molten = entities.SpawnAtPosition(MoltenItem, coordinates);
-        entities.System<MetaDataSystem>().SetEntityDescription(molten, Loc.GetString("chem-corrosive-molten-item-desc", ("item", target)));
+        var name = entities.GetComponent<MetaDataComponent>(target).EntityName;
+        var article = name.Length > 0 && "aeiouAEIOU".Contains(name[0]) ? "an" : "a";
+        entities.System<MetaDataSystem>().SetEntityDescription(molten, $"Looks like this was {article} {name} some time ago.");
 
         var popup = entities.System<SharedPopupSystem>();
-        popup.PopupCoordinates(Loc.GetString("chem-corrosive-item-melts", ("item", target)), coordinates, PopupType.SmallCaution);
+        popup.PopupCoordinates($"The {name} melts.", coordinates, PopupType.SmallCaution);
         entities.QueueDeleteEntity(target);
     }
 

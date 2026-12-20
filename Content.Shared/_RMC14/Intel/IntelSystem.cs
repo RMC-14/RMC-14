@@ -49,8 +49,8 @@ namespace Content.Shared._RMC14.Intel;
 
 public sealed partial class IntelSystem : EntitySystem
 {
-    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedXenoAcidSystem _acid = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private AreaSystem _area = default!;
     [Dependency] private ARESCoreSystem _aresCore = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -67,16 +67,16 @@ public sealed partial class IntelSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private NameModifierSystem _nameModifier = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private PaperSystem _paper = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRMCPowerSystem _power = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private RMCReagentPrototypeSyncSystem _reagentSync = default!;
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private SharedStorageSystem _storage = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private PaperSystem _paper = default!;
-    [Dependency] private RMCReagentPrototypeSyncSystem _reagentSync = default!;
 
     private static readonly char[] UppercaseLetters =
     {
@@ -1641,7 +1641,7 @@ public sealed partial class IntelSystem : EntitySystem
         ent.Comp.Grant = _random.Next(ent.Comp.MinGrant, ent.Comp.MaxGrant + 1);
         Dirty(ent);
 
-        _paper.SetContent(ent, Loc.GetString("rmc-intel-chem-grant-paper", ("credits", ent.Comp.Grant)));
+        _paper.SetContent(ent, $"Weston-Yamada Research Grant\nDear valued researcher. Weston-Yamada has taken high interest in your recent scientific progress. To further support your work we have sent you this research grant of {ent.Comp.Grant} credits. Please scan at your local Weston-Yamada research data terminal to receive the benefits.\n\n- Weston-Yamada");
     }
 
     private void SetupChemSynthesisPaper(EntityUid paperId)

@@ -13,7 +13,6 @@ public sealed class XenoEggPlasmaSystem : EntitySystem
     [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
 
     public static readonly ProtoId<ReagentPrototype> EggPlasma = "RMCEggPlasma";
-    private const string EggSolution = "egg";
 
     public override void Initialize()
     {
@@ -22,7 +21,7 @@ public sealed class XenoEggPlasmaSystem : EntitySystem
 
     private void OnEggHiveChanged(Entity<XenoEggComponent> ent, ref HiveChangedEvent args)
     {
-        if (!_solution.TryGetSolution(ent.Owner, EggSolution, out var solutionEnt, out var solution))
+        if (!_solution.TryGetSolution(ent.Owner, ent.Comp.Solution, out var solutionEnt, out var solution))
             return;
 
         var quantity = solution.GetTotalPrototypeQuantity(EggPlasma.Id);

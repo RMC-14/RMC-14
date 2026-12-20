@@ -40,7 +40,7 @@ public sealed partial class Hemogenic : RMCChemicalEffect
         {
             args.EntityManager.System<SharedRMCPlantTraySystem>().SetSampled((plant.Owner, plant.Comp), false);
             var popup = args.EntityManager.System<SharedPopupSystem>();
-            popup.PopupEntity(Loc.GetString("plant-hemogenic-healed"), args.TargetEntity);
+            popup.PopupEntity("The plant's cuts seal themselves shut.", args.TargetEntity);
         }
     }
 

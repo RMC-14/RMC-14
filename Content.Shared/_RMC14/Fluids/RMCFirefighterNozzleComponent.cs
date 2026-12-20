@@ -1,3 +1,4 @@
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -16,6 +17,7 @@ public enum RMCFirefighterNozzleMode : byte
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[Access(typeof(SharedRMCBackpackSprayerSystem))]
 public sealed partial class RMCFirefighterNozzleComponent : Component
 {
     [DataField, AutoNetworkedField]
@@ -32,6 +34,15 @@ public sealed partial class RMCFirefighterNozzleComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId FoamPrototype = "RMCAluminiumMetalFoamEffect";
+
+    [DataField, AutoNetworkedField]
+    public ProtoId<ReagentPrototype> FoamReagent = "RMCAluminum";
+
+    [DataField, AutoNetworkedField]
+    public FixedPoint2 FoamReagentAmount = FixedPoint2.New(30);
+
+    [DataField, AutoNetworkedField]
+    public float FoamDuration = 10f;
 
     [DataField, AutoNetworkedField]
     public EntProtoId BallPrototype = "RMCMetalFoamBall";

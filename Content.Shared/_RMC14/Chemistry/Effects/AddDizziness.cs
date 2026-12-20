@@ -11,7 +11,7 @@ public sealed partial class AddDizziness : EntityEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return Loc.GetString("reagent-effect-guidebook-rmc-dizziness", ("chance", Probability));
+        return Probability == 1f ? "Causes dizziness" : "cause dizziness";
     }
 
     public override void Effect(EntityEffectBaseArgs args)

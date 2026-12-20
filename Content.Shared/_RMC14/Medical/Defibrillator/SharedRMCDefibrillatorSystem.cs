@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.BlurredVision;
 using Content.Shared._RMC14.Body;
-using Content.Shared._RMC14.BlurredVision;
 using Content.Shared._RMC14.Chemistry.Effects;
 using Content.Shared._RMC14.Chemistry.Effects.Positive;
 using Content.Shared._RMC14.Chemistry.Reagent;
@@ -17,6 +16,7 @@ using Content.Shared.Medical;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Popups;
 using Content.Shared.StatusEffect;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
@@ -33,6 +33,7 @@ public abstract partial class SharedRMCDefibrillatorSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private MobThresholdSystem _mobThreshold = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
     [Dependency] private SharedRMCEmoteSystem _rmcEmote = default!;
@@ -97,6 +98,13 @@ public abstract partial class SharedRMCDefibrillatorSystem : EntitySystem
 
         if (!_statusEffects.TryGetTime(target, BlindedStatus, out var blur) || blur.Value.Item2 - _timing.CurTime < ReviveBlur)
             _statusEffects.TryAddStatusEffect<RMCBlindedComponent>(target, BlindedStatus, ReviveBlur, true);
+    }
+
+    public void ApplyDefibrillatorReviveEffects(EntityUid target)
+    {
+        ApplyReviveEffects(target);
+        _popup.PopupEntity("You suddenly feel a spark and your consciousness returns, dragging you back to the mortal plane.", target, target);
+        // TODO RMC14: defibs deal rand(3, 5) heart organ damage on every revive (0 for some variants)
     }
 
     public override void Update(float frameTime)

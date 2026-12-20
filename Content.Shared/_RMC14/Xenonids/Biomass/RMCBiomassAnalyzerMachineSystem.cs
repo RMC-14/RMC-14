@@ -70,7 +70,7 @@ public sealed class RMCBiomassAnalyzerMachineSystem : EntitySystem
 
         if (isPlate && (!TryComp(args.Used, out RMCEmergencyInjectorPlateComponent? recyclable) || recyclable.RecyclableValue <= 0))
         {
-            _popup.PopupPredictedCursor(Loc.GetString("rmc-armor-plate-recycle-invalid"), args.User);
+            _popup.PopupPredictedCursor("You cannot recycle this type of plate.", args.User);
             return;
         }
 
@@ -104,7 +104,7 @@ public sealed class RMCBiomassAnalyzerMachineSystem : EntitySystem
 
         if (args.Cancelled)
         {
-            _popup.PopupPredictedCursor(Loc.GetString("rmc-biomass-analyzer-interrupted"), args.User);
+            _popup.PopupPredictedCursor("You were interrupted!", args.User);
             return;
         }
 

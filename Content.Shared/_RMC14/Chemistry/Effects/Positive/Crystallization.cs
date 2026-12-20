@@ -28,7 +28,7 @@ public sealed partial class Crystallization : RMCChemicalEffect
         if (random.Prob(0.5f))
         {
             var popup = args.EntityManager.System<SharedPopupSystem>();
-            popup.PopupEntity(Loc.GetString("chem-crystallization-blades"), args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
+            popup.PopupEntity("You feel like many razor sharp blades cut through your insides!", args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
         }
     }
 
@@ -64,7 +64,7 @@ public sealed partial class Crystallization : RMCChemicalEffect
             plantTray.SetPotencyCounter((plant.Owner, chemicals), 0f);
 
         var popup = args.EntityManager.System<SharedPopupSystem>();
-        popup.PopupEntity(Loc.GetString("plant-repeat-harvest-shimmer", ("name", Loc.GetString(plant.Comp.DisplayName))), args.TargetEntity);
+        popup.PopupEntity($"{Loc.GetString(plant.Comp.DisplayName)} begins to shimmer with a color out of space!", args.TargetEntity);
     }
 
     // TODO RMC14: liver organ damage - potency liver damage per 2s tick

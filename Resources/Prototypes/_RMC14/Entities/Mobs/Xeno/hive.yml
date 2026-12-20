@@ -112,6 +112,7 @@
     tacticalMapAlwaysLive: true
     larvaQueueWaitSecondsOverride: 0
     allowNoQueenEvolution: true
+    allowNoQueenActions: true
     allowQueenEvolution: false
     evolutionLocked: true
     evolutionPointsPerSecond: 1.5

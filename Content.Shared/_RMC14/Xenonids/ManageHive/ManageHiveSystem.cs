@@ -97,7 +97,7 @@ public sealed partial class ManageHiveSystem : EntitySystem
         options.Add(new DialogOption(Loc.GetString("rmc-hivemanagement-exchange-larva"), new ManageHiveSacrificeBurrowedEvent()));
         options.Add(new DialogOption(Loc.GetString("rmc-boon-activate"), new ManageHiveActivateBoonsEvent()));
         options.Add(new DialogOption(Loc.GetString("rmc-hivemanagement-manage-teams"), new ManageHiveTeamsEvent()));
-        options.Add(new DialogOption(Loc.GetString("rmc-hivemanagement-manage-alliances"), new ManageHiveAllianceEvent()));
+        options.Add(new DialogOption("Manage Hive Alliances", new ManageHiveAllianceEvent()));
         options.Add(new DialogOption("Priority Evolution Slots", new ManageHivePrioritySlotsEvent()));
         options.Add(new DialogOption(Loc.GetString("rmc-hivemanagement-banish"), new ManageHiveBanishEvent()));
         options.Add(new DialogOption(Loc.GetString("rmc-hivemanagement-readmit"), new ManageHiveReadmitEvent()));

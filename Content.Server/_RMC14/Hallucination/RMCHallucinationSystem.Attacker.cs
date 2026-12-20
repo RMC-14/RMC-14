@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Stun;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Chat;
 using Content.Shared.Humanoid;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Maps;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -75,9 +76,9 @@ public sealed partial class RMCHallucinationSystem
 
         BackOff(hallucinating, attacker, victimPosition);
 
-        _popup.PopupEntity(Loc.GetString("rmc-hallucination-flails", ("user", victim)), victim, Filter.PvsExcept(victim), true, PopupType.SmallCaution);
+        _popup.PopupEntity($"{Identity.Name(victim, EntityManager)} flails around wildly.", victim, Filter.PvsExcept(victim), true, PopupType.SmallCaution);
         _audio.PlayGlobal(hallucinating.WeaponHitSound, victim);
-        ShowMessage(victim, Loc.GetString("rmc-hallucination-attacker-attacked", ("attacker", attacker.Name), ("user", victim)));
+        ShowMessage(victim, $"{attacker.Name} has been attacked by {Name(victim)}");
     }
 
     private bool FakeAttack(Entity<RMCHallucinatingComponent> ent)
@@ -309,7 +310,7 @@ public sealed partial class RMCHallucinationSystem
 
         var inside = Vector2.Distance(attacker.Position, victim) < ent.Comp.AttackerCrossRange;
         if (inside && !attacker.VictimInside && _random.Prob(0.3f))
-            _popup.PopupEntity(Loc.GetString("rmc-hallucination-stumbles", ("user", ent.Owner)), ent, Filter.PvsExcept(ent), true, PopupType.SmallCaution);
+            _popup.PopupEntity($"{Identity.Name(ent, EntityManager)} stumbles around.", ent, Filter.PvsExcept(ent), true, PopupType.SmallCaution);
 
         attacker.VictimInside = inside;
 

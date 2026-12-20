@@ -15,7 +15,17 @@ public sealed partial class RMCHallucinationSystem
 {
     private static readonly ProtoId<EmotePrototype> GaspEmote = "Gasp";
 
-    private const int BodyBegLines = 8;
+    private static readonly string[] BodyBegLines =
+    {
+        "Help... me...",
+        "{0}... please... help me...",
+        "Medic... someone... please...",
+        "Don't... leave me here...",
+        "I can't... feel my legs...",
+        "Please... I dont want to die...",
+        "{0}... why wont you help me...",
+        "It hurts... it hurts so much...",
+    };
 
     private void InitializeBodies()
     {
@@ -99,7 +109,7 @@ public sealed partial class RMCHallucinationSystem
     private void FakeBodyBeg(Entity<RMCHallucinatingComponent> ent, RMCHallucinationBody body)
     {
         var name = Identity.Name(body.Clone, EntityManager, ent);
-        var message = Loc.GetString($"rmc-hallucination-body-beg-{_random.Next(1, BodyBegLines + 1)}", ("victim", Name(ent)));
+        var message = string.Format(_random.Pick(BodyBegLines), Name(ent));
         var wrapped = Loc.GetString("chat-manager-entity-whisper-wrap-message",
             ("entityName", FormattedMessage.EscapeText(name)),
             ("message", FormattedMessage.EscapeText(message)));

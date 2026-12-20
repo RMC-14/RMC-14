@@ -1,6 +1,9 @@
+using Content.Shared._RMC14.Fluids;
+
 namespace Content.Shared._RMC14.Chemistry;
 
 [RegisterComponent]
+[Access(typeof(RMCPuddleFireSystem))]
 public sealed partial class RMCChemVolatilesComponent : Component
 {
     [DataField]

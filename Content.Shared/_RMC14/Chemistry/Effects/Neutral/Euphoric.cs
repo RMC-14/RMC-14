@@ -68,6 +68,6 @@ public sealed partial class Euphoric : RMCChemicalEffect
         damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
 
         if (IoCManager.Resolve<IRobustRandom>().Prob(0.5f))
-            args.EntityManager.System<SharedPopupSystem>().PopupEntity(Loc.GetString("chem-euphoric-cant-breathe"), args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
+            args.EntityManager.System<SharedPopupSystem>().PopupEntity("You are laughing so much you can't breathe!", args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
     }
 }

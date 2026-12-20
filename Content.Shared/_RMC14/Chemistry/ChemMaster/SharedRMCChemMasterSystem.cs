@@ -456,7 +456,7 @@ public abstract partial class SharedRMCChemMasterSystem : EntitySystem
                 continue;
 
             var contentProto = _reagent.Index(content.Reagent.Prototype);
-            var notIngestibleMsg = Loc.GetString("rmc-chem-master-not-ingestible", ("reagent", contentProto.LocalizedName));
+            var notIngestibleMsg = $"{contentProto.LocalizedName} cannot be safely ingested and must be administered by injection - it cannot be made into a pill.";
             _popup.PopupClient(notIngestibleMsg, args.Actor, PopupType.MediumCaution);
             return;
         }

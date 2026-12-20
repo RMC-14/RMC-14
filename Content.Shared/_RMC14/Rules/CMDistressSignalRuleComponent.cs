@@ -242,6 +242,18 @@ public sealed partial class CMDistressSignalRuleComponent : Component
     public TimeSpan? NextForsakenCheck;
 
     [DataField]
+    public TimeSpan ForsakenCheckEvery = TimeSpan.FromMinutes(1);
+
+    [DataField]
+    public float ForsakenGroundsideMultiplier = 1f;
+
+    [DataField]
+    public int ForsakenSpawnMin = 1;
+
+    [DataField]
+    public int ForsakenSpawnMax = 4;
+
+    [DataField]
     public SoundSpecifier HijackSong = new SoundCollectionSpecifier("RMCHijack", AudioParams.Default.WithVolume(-8));
 
     [DataField]

@@ -7,6 +7,7 @@
   description: "Poisonous substance which causes harm on contact with or through absorption by organic tissue, resulting in bad health, severe illness, or plant death."
   category: Negative
   value: -1
+  conflicts: [ Antitoxic ]
 
 - type: chemGeneratorProperty
   id: Corrosive
@@ -15,6 +16,7 @@
   description: "Damages or destroys other substances on contact through a chemical reaction. Causes chemical burns on contact with living tissue. Reduces pest and weed populations."
   category: Negative
   value: 1
+  conflicts: [ Anticorrosive ]
 
 - type: chemGeneratorProperty
   id: Biocidic
@@ -23,6 +25,7 @@
   description: "Ruptures cell membranes on contact, destroying most types of organic tissue. Reduces pest and weed populations."
   category: Negative
   value: -1
+  conflicts: [ Neogenetic ]
 
 - type: chemGeneratorProperty
   id: Hemorrhaging
@@ -75,6 +78,7 @@
   category: Negative
   rarity: Uncommon
   value: -1
+  conflicts: [ Painkilling ]
 
 - type: chemGeneratorProperty
   id: Intravenous
@@ -83,6 +87,7 @@
   description: "Due to chemical composition, this chemical can only be administered intravenously."
   category: Negative
   value: -2
+  conflicts: [ Hypermetabolic, Hypometabolic ]
 
 - type: chemGeneratorProperty
   id: Addictive
@@ -92,6 +97,8 @@
   category: Negative
   rarity: Rare
   value: -2
+  conflicts: [ Antiaddictive ]
+  combinedFrom: [ Psychostimulating, Neurotoxic ]
 
 - type: chemGeneratorProperty
   id: Hemositic
@@ -101,6 +108,7 @@
   category: Negative
   value: 2
   flags: [ Anomalous, Disabled ]
+  conflicts: [ Nutritious ]
 
 - type: chemGeneratorProperty
   id: Hepatotoxic
@@ -110,6 +118,7 @@
   category: Negative
   rarity: Uncommon
   value: -2
+  conflicts: [ Hepatopeutic ]
 
 - type: chemGeneratorProperty
   id: Nephrotoxic
@@ -119,6 +128,7 @@
   category: Negative
   rarity: Uncommon
   value: -2
+  conflicts: [ Nephropeutic ]
 
 - type: chemGeneratorProperty
   id: Pneumotoxic
@@ -128,6 +138,7 @@
   category: Negative
   rarity: Uncommon
   value: -2
+  conflicts: [ Pneumopeutic ]
 
 - type: chemGeneratorProperty
   id: Oculotoxic
@@ -137,6 +148,7 @@
   category: Negative
   rarity: Uncommon
   value: -2
+  conflicts: [ Oculopeutic ]
 
 - type: chemGeneratorProperty
   id: Cardiotoxic
@@ -145,6 +157,7 @@
   description: "Attacks cardiomyocytes when passing through the heart in the bloodstream. This disrupts the cardiac cycle and can lead to cardiac arrest. Prevents produced chemicals from mutation in plants."
   category: Negative
   value: -2
+  conflicts: [ Cardiopeutic ]
 
 - type: chemGeneratorProperty
   id: Neurotoxic
@@ -153,6 +166,7 @@
   description: "Breaks down neurons causing widespread damage to the central nervous system and brain functions. Exposure may cause disorientation or unconsciousness to affected persons. Prevents species mutation in plants."
   category: Negative
   value: -2
+  conflicts: [ Neuropeutic ]
 
 - type: chemGeneratorProperty
   id: Hypermetabolic
@@ -180,6 +194,7 @@
   description: "The compound can be used as, or be broken into, nutrition for cell metabolism."
   category: Neutral
   value: 0
+  conflicts: [ Hemorrhaging, Hemolytic, Ketogenic, Emetic ]
 
 - type: chemGeneratorProperty
   id: Trichogenic
@@ -198,6 +213,7 @@
   category: Neutral
   rarity: Uncommon
   value: 3
+  conflicts: [ Hypermetabolic ]
 
 - type: chemGeneratorProperty
   id: Antihallucinogenic
@@ -215,6 +231,7 @@
   category: Neutral
   value: 1
   flags: [ Disabled ]
+  conflicts: [ Hyperthermic, Hypothermic ]
 
 - type: chemGeneratorProperty
   id: Focusing
@@ -247,6 +264,7 @@
   description: "Causes perception-like experiences that occur without an external stimulus, which are vivid and clear, with the full force and impact of normal perceptions, though not under voluntary control."
   category: Neutral
   value: -1
+  conflicts: [ Antihallucinogenic ]
 
 - type: chemGeneratorProperty
   id: Antispasmodic
@@ -255,6 +273,7 @@
   description: "Relaxes smooth muscles and treats muscle spasms by blocking the neurotransmitter acetylcholine. High concentrations can cause respiratory failure and cardiac arrest."
   category: Neutral
   value: -1
+  conflicts: [ Musclestimulating ]
 
 - type: chemGeneratorProperty
   id: Hyperthermic
@@ -263,6 +282,7 @@
   description: "Causes an exothermic reaction when metabolized in the body, increasing internal body temperature. Warning: this can ignite chemicals on reaction."
   category: Neutral
   value: -1
+  conflicts: [ Hypothermic ]
 
 - type: chemGeneratorProperty
   id: Hypothermic
@@ -298,6 +318,7 @@
   category: Neutral
   rarity: Rare
   value: 3
+  conflicts: [ Antitoxic ]
 
 - type: chemGeneratorProperty
   id: Unknown
@@ -324,6 +345,7 @@
   category: Neutral
   rarity: Rare
   value: 1
+  combinedFrom: [ Hypoxemic, Cryometabolizing, Neurocryogenic ]
 
 - type: chemGeneratorProperty
   id: Neuroinhibiting
@@ -380,6 +402,8 @@
   category: Neutral
   rarity: Rare
   value: 3
+  conflicts: [ Neuroinhibiting ]
+  combinedFrom: [ Psychostimulating, Hallucinogenic ]
 
 - type: chemGeneratorProperty
   id: Viscous
@@ -421,6 +445,7 @@
   description: "Increases the production of erythrocytes (red blood cells) in the bonemarrow, leading to polycythemia, an elevated volume of erythrocytes in the blood."
   category: Positive
   value: 2
+  conflicts: [ Hemolytic, Hemorrhaging ]
 
 - type: chemGeneratorProperty
   id: Oxygenating
@@ -431,6 +456,7 @@
   value: 1
   maxLevel: 6
   flags: [ Disabled ]
+  conflicts: [ Hypoxemic ]
 
 - type: chemGeneratorProperty
   id: Anticarcinogenic
@@ -440,6 +466,7 @@
   category: Positive
   value: 1
   flags: [ Disabled ]
+  conflicts: [ Carcinogenic ]
 
 - type: chemGeneratorProperty
   id: Photosensitive
@@ -470,6 +497,7 @@
   value: 1
   maxLevel: 1
   flags: [ Disabled ]
+  conflicts: [ Neuroinhibiting ]
 
 - type: chemGeneratorProperty
   id: Neurocryogenic
@@ -603,6 +631,7 @@
   category: Positive
   rarity: Rare
   value: 2
+  conflicts: [ Nervestimulating ]
 
 - type: chemGeneratorProperty
   id: Painkilling
@@ -620,6 +649,7 @@
   category: Positive
   rarity: Rare
   value: 2
+  combinedFrom: [ Crystallization, Nutritious ]
 
 - type: chemGeneratorProperty
   id: Fluxing
@@ -629,6 +659,7 @@
   category: Positive
   rarity: Uncommon
   value: 2
+  conflicts: [ Repairing ]
 
 - type: chemGeneratorProperty
   id: Antiparasitic
@@ -647,6 +678,7 @@
   category: Positive
   rarity: Rare
   value: 2
+  combinedFrom: [ Musclestimulating, Cardiopeutic ]
 
 - type: chemGeneratorProperty
   id: Hyperdensificating
@@ -657,6 +689,7 @@
   rarity: Rare
   value: 3
   maxLevel: 1
+  combinedFrom: [ Musclestimulating, Bonemending, Carcinogenic ]
 
 - type: chemGeneratorProperty
   id: Neuroshielding
@@ -667,6 +700,8 @@
   rarity: Rare
   value: 2
   maxLevel: 1
+  conflicts: [ Neurotoxic ]
+  combinedFrom: [ Alcoholic, Atrichogenic ]
 
 - type: chemGeneratorProperty
   id: Antiaddictive
@@ -676,6 +711,7 @@
   category: Positive
   rarity: Rare
   value: 2
+  combinedFrom: [ Psychostimulating, Antihallucinogenic ]
 
 - type: chemGeneratorProperty
   id: Fueling
@@ -719,6 +755,7 @@
   rarity: Rare
   value: 3
   maxLevel: 1
+  combinedFrom: [ Oxygenating, Explosive ]
 
 - type: chemGeneratorProperty
   id: Hypergenetic
@@ -729,6 +766,7 @@
   rarity: Rare
   value: 2
   flags: [ Disabled ]
+  conflicts: [ Neogenetic, Hepatopeutic, Nephropeutic, Pneumopeutic, Oculopeutic, Cardiopeutic, Neuropeutic ]
 
 - type: chemGeneratorProperty
   id: Boosting
@@ -771,6 +809,9 @@
   value: 16
   maxLevel: 6
   flags: [ Disabled, Anomalous ]
+  # TODO RMC14: remove / change
+  # conflicts: [ CipheringPredator ]
+  # CipheringPredator combinedFrom: [ Ciphering, Crossmetabolizing ]
 
 - type: chemGeneratorProperty
   id: Encrypted

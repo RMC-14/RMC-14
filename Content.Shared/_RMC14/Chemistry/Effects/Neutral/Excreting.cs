@@ -76,6 +76,6 @@ public sealed partial class Excreting : RMCChemicalEffect
 
         plantTray.SetPotencyCounter((plant.Owner, chemicals), 0f);
         var popup = args.EntityManager.System<SharedPopupSystem>();
-        popup.PopupEntity(Loc.GetString("plant-excreting-potency-boost"), args.TargetEntity);
+        popup.PopupEntity("The plant secretes excess growth hormones, becoming more potent.", args.TargetEntity);
     }
 }

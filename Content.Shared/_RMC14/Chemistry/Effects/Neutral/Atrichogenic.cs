@@ -38,7 +38,7 @@ public sealed partial class Atrichogenic : RMCChemicalEffect
         args.EntityManager.Dirty(args.TargetEntity, humanoid);
 
         var popup = args.EntityManager.System<SharedPopupSystem>();
-        popup.PopupEntity(Loc.GetString("chem-atrichogenic-hair-loss"), args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
+        popup.PopupEntity("Your hair falls out!", args.TargetEntity, args.TargetEntity, PopupType.SmallCaution);
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)

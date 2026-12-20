@@ -14,9 +14,6 @@ public sealed class RMCNervousSystem : EntitySystem
     [Dependency] private readonly SharedStutteringSystem _stuttering = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
 
-    private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan StutterTime = TimeSpan.FromSeconds(20);
-
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -31,18 +28,18 @@ public sealed class RMCNervousSystem : EntitySystem
             if (time < comp.NextCheck)
                 continue;
 
-            comp.NextCheck = time + CheckInterval;
+            comp.NextCheck = time + comp.CheckEvery;
 
             if (!_random.Prob(0.1f))
                 continue;
 
             if (_statusEffects.TryGetTime(uid, SharedStutteringSystem.StutterKey, out var stutter) &&
-                stutter.Value.Item2 - time >= StutterTime)
+                stutter.Value.Item2 - time >= comp.StutterTime)
             {
                 continue;
             }
 
-            _stuttering.DoStutter(uid, StutterTime, true);
+            _stuttering.DoStutter(uid, comp.StutterTime, true);
         }
     }
 }

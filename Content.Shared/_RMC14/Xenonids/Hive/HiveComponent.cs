@@ -145,6 +145,9 @@ public sealed partial class HiveComponent : Component
     public bool AllowNoQueenEvolution;
 
     [DataField, AutoNetworkedField]
+    public bool AllowNoQueenActions;
+
+    [DataField, AutoNetworkedField]
     public bool AllowQueenEvolution = true;
 
     [DataField, AutoNetworkedField]

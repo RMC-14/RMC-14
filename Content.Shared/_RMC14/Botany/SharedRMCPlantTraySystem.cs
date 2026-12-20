@@ -20,8 +20,6 @@ public abstract class SharedRMCPlantTraySystem : EntitySystem
     [Dependency] private readonly SharedPointLightSystem _pointLight = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
 
-    public const float HydroponicsSpeedMultiplier = 1f;
-
     public override void Initialize()
     {
         base.Initialize();
