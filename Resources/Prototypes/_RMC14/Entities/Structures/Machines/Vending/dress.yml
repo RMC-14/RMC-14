@@ -485,6 +485,7 @@
       - RMCRankSecondLT
       - RMCRankFirstLT
       - RMCRankCaptain
+      - RMCRankProvostInspector
       - RMCRankMajor
       - RMCRankLieutenantColonel
       - RMCRankColonel
