@@ -373,7 +373,7 @@
   parent: RMCIRPFoodBirdmilk
   id: RMCIRPFoodHematogen
   name: hematogen bar
-  description: A bar of candy, the origin of which can be tracked back to the times of the Soviet Union. The bar is claimed to have blood regenerating and blood circulation improving properties, and the bar itself is made out of: cow blood, condensed milk, honey and ascorbic acid.
+  description: "A bar of candy, the origin of which can be tracked back to the times of the Soviet Union. The bar is claimed to have blood regenerating and blood circulation improving properties, and the bar itself is made out of: cow blood, condensed milk, honey and ascorbic acid."
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Consumable/Food/packaged.rsi

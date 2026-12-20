@@ -138,7 +138,7 @@
     state: canned_boiled_condensed_milk
   - type: SpawnItemsOnUse
     items:
-    - id: RMCIRPFoodCannedCondensedMilk
+    - id: RMCIRPFoodCannedBoiledCondensedMilk
 
 - type: entity
   parent: RMCIRPFoodCannedBeef
