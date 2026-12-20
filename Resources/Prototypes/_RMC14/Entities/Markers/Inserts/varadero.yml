@@ -72,7 +72,7 @@
     replaceAreas: true
     variations:
     - spawn: "/Maps/_RMC14/Inserts/Varadero/barback.yml"
-      probability: 1
+      probability: 0.4
 
 # Survivor Scenario Inserts
 - type: entity
