@@ -15,7 +15,7 @@
   icon: "RMCJobIconSynth"
   joinNotifyCrew: true
   whitelisted: true
-  setLowestRank: true
+  allowLowestRank: true
   supervisors: rmc-job-supervisors-commander
   accessGroups:
   - ShipMasterAccess

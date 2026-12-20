@@ -19,7 +19,7 @@
   icon: "RMCJobIconSurvivorUNMCSynth"
   hasIcon: true
   whitelisted: true
-  setLowestRank: true
+  allowLowestRank: true
   special:
   - !type:AddComponentSpecial
     components:

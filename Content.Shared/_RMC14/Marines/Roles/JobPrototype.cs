@@ -47,7 +47,7 @@ public sealed partial class JobPrototype : IInheritingPrototype, ICMSpecific
     public bool SetRankPreference { get; private set; } = false;
 
     [DataField]
-    public bool SetLowestRank { get; private set; } = false;
+    public bool AllowLowestRank { get; private set; } = false;
 
     [DataField]
     public string? SpawnMenuRoleName;

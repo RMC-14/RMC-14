@@ -1212,7 +1212,7 @@ namespace Content.Client.Lobby.UI
                             }
                         }
 
-                        if (!job.SetLowestRank && !_lowestRankSelectable)
+                        if (!job.AllowLowestRank && !_lowestRankSelectable)
                             rankOptions.SetItemDisabled(rankOptions.ItemCount - 1, true);
 
                         // If the job only has 1 rank there is nothing to choose.
@@ -1738,7 +1738,7 @@ namespace Content.Client.Lobby.UI
                 if (selectedIndex < 0)
                     selectedIndex = 0;
 
-                if (!job.SetLowestRank && !_lowestRankSelectable && preferredRank is { } rank && rank == rankIds.Last())
+                if (!job.AllowLowestRank && !_lowestRankSelectable && preferredRank is { } rank && rank == rankIds.Last())
                 {
                     Profile = Profile?.WithRankPreference(jobID, null);
                     preferenceAdjusted = true;
