@@ -14,7 +14,7 @@
     chance: 1.0
     prototypes:
     - RMCTesla
-    # TODO JIMA planted flag
+    - RMCPlantedFlag
     - RMCSentry
     - RMCSentryFire
 

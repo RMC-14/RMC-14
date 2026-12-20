@@ -1,5 +1,8 @@
 using System.Numerics;
 using Content.Server._RMC14.Dropship;
+using Content.Server.Chat.Systems;
+using Content.Server.Explosion.Components;
+using Content.Server.Explosion.EntitySystems;
 using Content.Server.Popups;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Map;
@@ -12,22 +15,34 @@ using Robust.Shared.Map;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using static Content.Shared.Popups.PopupType;
-using Content.Server.Chat.Systems;
 
 namespace Content.Server._RMC14.Mortar;
 
-public sealed class MortarSystem : SharedMortarSystem
+public sealed partial class MortarSystem : SharedMortarSystem
 {
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly ContainerSystem _container = default!;
-    [Dependency] private readonly DropshipSystem _dropship = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly RMCPlanetSystem _rmcPlanet = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private ContainerSystem _container = default!;
+    [Dependency] private DropshipSystem _dropship = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private RMCPlanetSystem _rmcPlanet = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private TriggerSystem _trigger = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<ProjectileGrenadeComponent, MortarShellLandEvent>(OnProjectileGrenadeLand);
+    }
+
+    private void OnProjectileGrenadeLand(Entity<ProjectileGrenadeComponent> shell, ref MortarShellLandEvent args)
+    {
+        _trigger.Trigger(shell, args.User);
+    }
 
     protected override bool CanLoadPopup(
         Entity<MortarComponent> mortar,

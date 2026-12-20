@@ -24,7 +24,7 @@ rmc-jelly-error-limit-reached = You can't give out any more jellies ({ $given }/
 
 # Hive Management UI
 rmc-hivemanagement-deevolve = De-evolve (500)
-rmc-hivemanagement-reward = Reward Jelly (500)
+rmc-hivemanagement-reward = Reward Jelly
 
 rmc-hivemanagement-exchange-larva = Exchange larva for evolution
 rmc-hivemanagement-exchange-larva-not-enough = We need at least 1 burrowed larva to sacrifice one for evolution points.

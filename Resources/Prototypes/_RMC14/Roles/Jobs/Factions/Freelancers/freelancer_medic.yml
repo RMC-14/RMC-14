@@ -1,0 +1,289 @@
+# Freelancer Medic
+- type: job
+  parent: CMJobBase
+  id: CMFreelancerMedicBase
+  name: rmc-job-name-freelancer-medic
+  description: rmc-ghost-role-information-freelancer-friendly-description
+  playTimeTracker: RMCJobFreelancerMedic
+  ranks:
+    RMCRankFLMedic: []
+  startingGear: RMCGearFreelancerMedicBase
+  icon: RMCJobIconFreelancerMedic
+  joinNotifyCrew: false
+  access: [ CMAccessERT ]
+  accessGroups:
+  - Colony
+  - RMCWeYa
+  spawnMenuRoleName: Freelancer Medic (Base)
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+    - type: Language
+      spokenLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      understoodLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetFreelancerMedic
+    - type: EquipEntityPreset
+      preset: RMCSurvivorPresetFreelancerOutfitsNoJumpsuit
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-freelancer-medic
+  hidden: true
+
+- type: job
+  parent: CMFreelancerMedicBase
+  id: CMFreelancerMedic
+  playTimeTracker: RMCJobFreelancerMedic
+  startingGear: RMCGearFreelancerMedic
+  spawnMenuRoleName: Freelancer Medic
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+    - type: Language
+      spokenLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      understoodLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetFreelancerMedic
+    - type: EquipEntityPreset
+      preset: RMCSurvivorPresetFreelancerMedic
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-freelancer-medic
+  hidden: true
+
+- type: job
+  parent: CMFreelancerMedicBase
+  id: CMFreelancerMedicShotgunner
+  playTimeTracker: RMCJobFreelancerMedic
+  startingGear: RMCGearFreelancerMedicShotgunner
+  spawnMenuRoleName: Freelancer Medic Shotgunner
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+    - type: Language
+      spokenLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      understoodLanguages:
+      - English
+      - Russian
+      - Chinese
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetFreelancerMedic
+    - type: EquipEntityPreset
+      preset: RMCSurvivorPresetFreelancerMedicShotgunner
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-freelancer-medic
+  hidden: true
+
+- type: entity
+  id: RMCRandomHumanoidFreelancerMedicHostile
+  name: freelancer ghost role medic
+  suffix: Spawner, Player, Hostile
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_freelancer.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerMedic
+
+- type: entity
+  parent: RMCRandomHumanoidFreelancerMedicHostile
+  id: RMCRandomHumanoidFreelancerMedicShotgunnerHostile
+  suffix: Spawner, Player, Hostile, Shotgunner
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerMedicShotgunner
+
+- type: entity
+  id: RMCRandomHumanoidFreelancerMedicFriendly
+  name: freelancer ghost role medic
+  suffix: Spawner, Player, Friendly
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_freelancer.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerMedicFriendly
+
+- type: entity
+  parent: RMCRandomHumanoidFreelancerMedicFriendly
+  id: RMCRandomHumanoidFreelancerMedicShotgunnerFriendly
+  name: freelancer ghost role medic
+  suffix: Spawner, Player, Friendly, Shotgunner
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCFreelancerMedicShotgunnerFriendly
+
+- type: randomHumanoidSettings
+  parent: RMCEventHumanoid
+  id: RMCFreelancerMedic
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-freelancer-hostile-medic
+    description: rmc-ghost-role-information-freelancer-hostile-description
+    rules: rmc-ghost-role-information-freelancer-rules
+    reregister: false
+    job: CMFreelancerMedic
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobHospitalCorpsman
+      time: 18000 # 5 Hours
+  - type: GhostRoleApplySpecial
+    squad: SquadFreelancer
+
+- type: randomHumanoidSettings
+  parent: RMCFreelancerMedic
+  id: RMCFreelancerMedicShotgunner
+  components:
+  - type: GhostRole
+    job: CMFreelancerMedicShotgunner
+
+- type: randomHumanoidSettings
+  parent: EventHumanoid
+  id: RMCFreelancerMedicFriendly
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-freelancer-friendly-medic
+    description: rmc-ghost-role-information-freelancer-friendly-description
+    rules: rmc-ghost-role-information-freelancer-rules
+    reregister: false
+    job: CMFreelancerMedic
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobHospitalCorpsman
+      time: 18000 # 5 Hours
+  - type: GhostRoleApplySpecial
+    squad: SquadFreelancer
+
+- type: randomHumanoidSettings
+  parent: RMCFreelancerMedicFriendly
+  id: RMCFreelancerMedicShotgunnerFriendly
+  components:
+  - type: GhostRole
+    job: CMFreelancerMedicShotgunner
+
+- type: startingGear
+  id: RMCGearFreelancerMedicBase
+  equipment:
+    gloves: RMCHandsVeteran
+    shoes: RMCBootsSPPBlackFilled
+    id: RMCIDCardFreelancer
+    ears: RMCHeadsetDistressDukes
+    eyes: RMCGlassesMedicalHUDGlasses
+    back: RMCSatchelLightpackFreelancerMedic
+    jumpsuit: RMCJumpsuitFreelancerMedicFilled
+
+- type: startingGear
+  parent: RMCGearFreelancerMedicBase
+  id: RMCGearFreelancerMedic
+  equipment:
+    belt: RMCBeltMedicBagSPPFilled
+    pocket2: RMCPouchMedkitFillAdvanced
+  storage:
+    back:
+    - CMDefibrillator
+    - CMDefibrillator
+    - CMAdvFirstAidKitFilled
+    - CMRollerBedSpawnFolded
+    - CMPortableSurgicalBedSpawnFolded
+    belt:
+    - CMHealthAnalyzer # fits in belt so why put it in the backpack, CM??
+
+- type: startingGear
+  parent: RMCGearFreelancerMedicBase
+  id: RMCGearFreelancerMedicShotgunner
+  equipment:
+    belt: RMCBeltMedicalDefibAnalyzerFilled
+    pocket1: RMCPouchShotgunLargeFilledBuckshot # todo rmc14 random shells
+    pocket2: RMCPouchMedkitFillAdvanced
+  storage:
+    belt:
+    - CMSurgicalLine
+    - CMSynthGraft
+    - CMRollerBedSpawnFolded
+    back: # no defib & rollerbed in back storage because it's in the belt already
+    - CMGrenadeFragOld # TODO RMC14: stick grenade
+    - CMGrenadeFragOld
+    - RMCPacketGrenadeSmokeFilled
+    - CMMRE # TODO RMC14: FSR ration
+
+- type: entity
+  parent: RMCSurvivorPresetFreelancerOutfitsNoJumpsuit
+  id: RMCSurvivorPresetFreelancerMedicShotgunner
+  name: freelancer medic shotgunner preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons: # merc_shotgun
+    - [ WeaponShotgunCustomBuilt ]
+    - [ WeaponShotgunM890 ]
+    - [ WeaponShotgunM357 ]
+    - [ RMCWeaponShotgunM12 ]
+    primaryWeaponChance: 1
+
+- type: entity
+  parent: RMCSurvivorPresetFreelancerOutfitsNoJumpsuit
+  id: RMCSurvivorPresetFreelancerMedic
+  name: freelancer medic preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons: # merc_rifle
+    - [ WeaponRifleMAR40, RMCPouchMagazineMAR40 ]
+    - [ RMCWeaponRifleMAR30, RMCPouchMagazineMAR40 ]
+    - [ RMCWeaponMar50LMG, RMCPouchMagazineMAR50 ]
+    - [ RMCWeaponRifleM54CMK1, RMCPouchMagazineMK1 ]
+    - [ RMCWeaponSMGFP9000, RMCPouchMagazineFP9000 ]
+    - [ RMCWeaponSMGType64, RMCPouchMagazineType64 ]
+    - [ RMCWeaponRifleM20, RMCPouchMagazineM20 ]
+    primaryWeaponChance: 1
+
+- type: playTimeTracker
+  id: RMCJobFreelancerMedic
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconFreelancerMedic
+  icon:
+    sprite: _RMC14/Interface/job_icons/freelancer.rsi
+    state: free_med

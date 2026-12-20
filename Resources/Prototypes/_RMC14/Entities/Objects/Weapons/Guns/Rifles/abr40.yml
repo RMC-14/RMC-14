@@ -34,6 +34,7 @@
   - type: MagazineAmmoProvider
     autoEject: false
     soundAutoEject: null
+  - type: GunUnskilledUsable
   - type: ItemSlots
     slots:
       gun_magazine:
@@ -45,6 +46,11 @@
         whitelist:
           tags:
           - RMCMagazineRifleABR40
+          - RMCMagazineRifleL42A
+          - RMCMagazineRifleL42AAP
+          - RMCMagazineRifleL42AExtended
+          - RMCMagazineRifleL42AWP
+          - RMCMagazineRifleL42AIncendiary
   - type: GunDamageModifier
     multiplier: 1.3
   - type: RMCWeaponAccuracy
@@ -133,6 +139,11 @@
         whitelist:
           tags:
           - RMCMagazineRifleABR40
+          - RMCMagazineRifleL42A
+          - RMCMagazineRifleL42AAP
+          - RMCMagazineRifleL42AExtended
+          - RMCMagazineRifleL42AWP
+          - RMCMagazineRifleL42AIncendiary
   - type: GunDamageModifier
     multiplier: 1.35
   - type: RMCWeaponAccuracy

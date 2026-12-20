@@ -74,6 +74,7 @@
           RMCSkillMedical: 2
   - type: RMCStorageEjectHand
   - type: StoreAfterFailedInteract
+  - type: RMCStorageShakable
 
 - type: entity
   parent: CMPersonalStorageBase
@@ -178,6 +179,31 @@
 
 # Specific
 - type: entity
+  parent: CMSatchel
+  id: RMCBackpackTyrargo
+  name: T16 MOLLE Backpack
+  description: A tactical backpack manufactured by one of the Weston-Yamada subsidiaries. Very lightweight backpack that utilizes UN standard MOLLE fastening systems, which allows easy access and optimal weight distribution. Can be often found in hands of colonial security and various private military groups.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Back/Backpacks/Marines/molle.rsi
+  - type: ItemCamouflage
+    camouflageVariations: { }
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,20,1
+
+- type: entity
+  parent: RMCBackpackTyrargo
+  id: RMCBackpackNV
+  name: TA6 MOLLE Rucksack
+  suffix: UNMC
+  description: A large tactical rucksack sometimes issued to members of the UNMC. Somewhat unwieldy rucksack variant that utilizes the UN standard MOLLE fastening systems. Designed to lug gear into the battlefield on longer expeditions.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Back/Backpacks/Marines/molle_nv.rsi
+
+- type: entity
   parent: CMBackpack
   id: CMBackpackMortar
   name: UNMC mortar shell backpack
@@ -221,10 +247,10 @@
   - type: SolutionContainerManager
     solutions:
       tank:
-        maxVol: 650 # TODO RMC14 260 when welders are fixed
+        maxVol: 260
         reagents:
         - ReagentId: WeldingFuel
-          Quantity: 650
+          Quantity: 260
   - type: ReagentTank
     tankType: Fuel
   - type: DrainableSolution
@@ -365,8 +391,8 @@
     contents:
     - id: CMAdvFirstAidKitFilled
     - id: RMCDefibrillatorCompact
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCSyringeCase
     - id: RMCPackFlareL96
     - id: RMCMagazineRifleL24
@@ -380,8 +406,8 @@
     contents:
     - id: CMAdvFirstAidKitFilled
     - id: RMCDefibrillatorCompact
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCSyringeCase
     - id: RMCPackFlareL96
 
@@ -392,10 +418,11 @@
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleL24AP
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: RMCMagazineRifleL8303AP
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCPackFlareL96
+    - id: RMCMRETSE
 
 - type: entity
   parent: RMCBackpackRCMSmallPVP
@@ -404,11 +431,12 @@
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleL83A3AP
-    - id: RMCMagazineRifleL83A3
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: RMCMagazineRifleL24AP
+    - id: RMCMagazineRifleL24
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCPackFlareL96
+    - id: RMCMRETSE
 
 - type: entity
   parent: RMCBackpackRCMSmallPVP
@@ -421,8 +449,8 @@
     - id: RMCPowerCellSmartgun
     - id: RMCMagazineSmartGunHT
       amount: 2
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCPackFlareL96
 
 - type: entity
@@ -436,8 +464,8 @@
     - id: RMCDefibrillatorCompact
     - id: RMCSyringeCase
     - id: CMCautery
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCMagazineRifleL24
     - id: RMCPackFlareL96
 
@@ -591,9 +619,9 @@
   - type: StorageFill
     contents:
     - id: CMAdvFirstAidKitFilled
-    - id: RMCDefibrillatorCompact
-    - id: RMCPacketGrenadeIncendiaryFilled # TODO RMC14 R2175
-    - id: CMPacketGrenadeHighExplosiveFilled # TODO RMC14 R2175 // Why the FUCK does the medic get nades?
+    - id: CMDefibrillator
+    - id: CMPacketGrenadeIncendiaryRCMFilled
+    - id: CMPacketGrenadeHighExplosiveRCMFilled
     - id: RMCHeadRoyalBeret
     - id: RMCMaskGasRCM
     - id: RMCSyringeCase
@@ -633,3 +661,23 @@
     isCorrodible: false
   - type: RMCUnstrippable
     policeCanStrip: false
+
+- type: entity
+  parent: RMCSatchelPMC
+  id: RMCBackpackSantasGiftBag
+  name: santa's gift bag
+  description: Space Santa uses this to deliver toys to all the nice children in space in Christmas! Wow, it's pretty big!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Back/Backpacks/Other/santas_gift_bag.rsi
+  - type: Storage
+    grid:
+    - 0,0,13,9 # 30
+    whitelist:
+      tags:
+      - RMCMarinePresent
+  - type: Corrodible
+    isCorrodible: false
+  - type: RMCUnstrippable
+    policeCanStrip: false
+

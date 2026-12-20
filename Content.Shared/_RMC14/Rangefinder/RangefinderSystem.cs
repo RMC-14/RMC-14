@@ -1,4 +1,4 @@
-﻿using Content.Shared._RMC14.Areas;
+using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.Inventory;
 using Content.Shared._RMC14.Marines.Skills;
@@ -20,24 +20,23 @@ using static Content.Shared._RMC14.Rangefinder.RangefinderMode;
 
 namespace Content.Shared._RMC14.Rangefinder;
 
-public sealed class RangefinderSystem : EntitySystem
+public sealed partial class RangefinderSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly AreaSystem _area = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedDropshipWeaponSystem _dropshipWeapon = default!;
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly RMCPlanetSystem _rmcPlanet = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly SquadSystem _squad = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly UseDelaySystem _useDelay = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private AreaSystem _area = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedDropshipWeaponSystem _dropshipWeapon = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCPlanetSystem _rmcPlanet = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private SquadSystem _squad = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private UseDelaySystem _useDelay = default!;
 
     public override void Initialize()
     {
@@ -89,7 +88,7 @@ public sealed class RangefinderSystem : EntitySystem
     private void OnRangefinderAfterInteract(Entity<RangefinderComponent> rangefinder, ref AfterInteractEvent args)
     {
         var user = args.User;
-        var coordinates = args.ClickLocation.SnapToGrid(EntityManager, _mapManager);
+        var coordinates = args.ClickLocation.SnapToGrid(EntityManager);
         if (!coordinates.IsValid(EntityManager))
             return;
 
@@ -177,7 +176,7 @@ public sealed class RangefinderSystem : EntitySystem
             : rangefinder.Comp.RangefinderSpawn;
 
         coords = _transform.GetMoverCoordinates(coords);
-        active.Target = Spawn(modeLaser, coords);
+        active.Target = SpawnAttachedTo(modeLaser, coords);
         active.Origin = _transform.GetMoverCoordinates(rangefinder);
         Dirty(rangefinder, active);
 
@@ -344,6 +343,66 @@ public sealed class RangefinderSystem : EntitySystem
             _audio.PlayPredicted(rangefinder.Comp.TargetSound, rangefinder, user);
 
             rangefinder.Comp.DoAfter = ev.DoAfter;
+        }
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (_net.IsClient)
+            return;
+
+        var rangefinderQuery = EntityQueryEnumerator<RangefinderComponent>();
+        while (rangefinderQuery.MoveNext(out var rangefinderUid, out var rangefinderComp))
+        {
+            if (rangefinderComp.DoAfter is not { } doAfter)
+                continue;
+
+            if (!_doAfter.IsRunning(doAfter.Id))
+                continue;
+
+            if (doAfter.Args.Event is not LaserDesignatorDoAfterEvent laserEvent)
+                continue;
+
+            var coordinates = GetCoordinates(laserEvent.Coordinates);
+            if (!coordinates.IsValid(EntityManager))
+                continue;
+
+            var user = doAfter.Args.User;
+            var userCoords = _transform.GetMapCoordinates(user);
+            var targetCoords = _transform.ToMapCoordinates(coordinates);
+
+            if (userCoords.MapId != targetCoords.MapId ||
+                !_examine.InRangeUnOccluded(userCoords, targetCoords, rangefinderComp.Range, uid => uid == user || uid == rangefinderUid))
+            {
+                _doAfter.Cancel(doAfter.Id);
+            }
+        }
+
+        var query = EntityQueryEnumerator<ActiveLaserDesignatorComponent, RangefinderComponent>();
+        while (query.MoveNext(out var rangefinderUid, out var active, out var rangefinder))
+        {
+            // Skip if no target
+            if (active.Target == null || !Exists(active.Target.Value))
+                continue;
+
+            // Get origin and target coordinates
+            var originCoords = _transform.GetMapCoordinates(rangefinderUid);
+            var targetCoords = _transform.GetMapCoordinates(active.Target.Value);
+
+            // Check if on same map
+            if (originCoords.MapId != targetCoords.MapId)
+            {
+                RemCompDeferred<ActiveLaserDesignatorComponent>(rangefinderUid);
+                continue;
+            }
+
+            // Check line of sight, ignoring the rangefinder and target entities
+            if (!_examine.InRangeUnOccluded(originCoords, targetCoords, rangefinder.Range, uid => uid == rangefinderUid || uid == active.Target.Value))
+            {
+                RemCompDeferred<ActiveLaserDesignatorComponent>(rangefinderUid);
+            }
         }
     }
 }

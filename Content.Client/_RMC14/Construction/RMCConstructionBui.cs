@@ -13,10 +13,10 @@ using Robust.Shared.Prototypes;
 namespace Content.Client._RMC14.Construction;
 
 [UsedImplicitly]
-public sealed class RMCConstructionBui : BoundUserInterface
+public sealed partial class RMCConstructionBui : BoundUserInterface
 {
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     [ViewVariables]
     private RMCConstructionWindow? _window;
@@ -29,8 +29,11 @@ public sealed class RMCConstructionBui : BoundUserInterface
     {
         base.Open();
 
+        if (!EntMan.TryGetComponent(Owner, out MetaDataComponent? metaData))
+            return;
+
         _window = this.CreateWindow<RMCConstructionWindow>();
-        _window.Title = $"Construction using the {EntMan.GetComponent<MetaDataComponent>(Owner).EntityName}";
+        _window.Title = $"Construction using the {metaData.EntityName}";
 
         if (!EntMan.TryGetComponent(Owner, out RMCConstructionItemComponent? constructionItem))
             return;

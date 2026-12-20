@@ -135,27 +135,27 @@
       - id: RMCHeadBeretSquadAlpha
       - id: RMCAlphaArmband
       - id: CMHeadBandAlpha
-      - id: RMCMaskScarfAlpha
+      - id: RMCMaskScarfAlphaDown
       - id: RMCHeadBeretSquadBravo
       - id: RMCBravoArmband
       - id: CMHeadBandBravo
-      - id: RMCMaskScarfBravo
+      - id: RMCMaskScarfBravoDown
       - id: RMCHeadBeretSquadCharlie
       - id: RMCCharlieArmband
       - id: CMHeadBandCharlie
-      - id: RMCMaskScarfCharlie
+      - id: RMCMaskScarfCharlieDown
       - id: RMCHeadBeretSquadDelta
       - id: RMCDeltaArmband
       - id: CMHeadBandDelta
-      - id: RMCMaskScarfDelta
+      - id: RMCMaskScarfDeltaDown
       - id: RMCHeadBeretSquadEcho
       - id: RMCEchoArmband
       - id: CMHeadBandEcho
-      - id: RMCMaskScarfEcho
+      - id: RMCMaskScarfEchoDown
       - id: RMCHeadBeretSquadFoxtrot
       - id: RMCFoxtrotArmband
       - id: CMHeadBandFoxtrot
-      - id: RMCMaskScarfFoxtrot
+      - id: RMCMaskScarfFoxtrotDown
       - id: RMCHeadBeretSquadIntel
       # - id: No RMCIntelArmband
       - id: CMHeadBandIntel
@@ -377,11 +377,11 @@
       - id: CMMaskCoif
       - id: CMMaskGas
       - id: RMCMaskScarfSquad
-      - id: RMCMaskScarfRed
-      - id: RMCMaskScarfBlack
-      - id: RMCMaskScarfGray
-      - id: RMCMaskScarfGreen
-      - id: RMCMaskScarfTan
+      - id: RMCMaskScarfRedDown
+      - id: RMCMaskScarfBlackDown
+      - id: RMCMaskScarfGrayDown
+      - id: RMCMaskScarfGreenDown
+      - id: RMCMaskScarfTanDown
       - id: RMCMaskNeckerchiefSquad
       - id: RMCMaskNeckerchiefTan
       - id: RMCMaskNeckerchiefBlack

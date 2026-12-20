@@ -1,11 +1,14 @@
 using System.Numerics;
+using Content.Server.DoAfter;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Announce;
+using Content.Shared._RMC14.Xenonids.Construction.EggMorpher;
 using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Egg.EggRetriever;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Plasma;
+using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs;
@@ -18,17 +21,18 @@ namespace Content.Server._RMC14.Xenonids.Egg.EggRetriever;
 
 public sealed partial class XenoEggRetrieverSystem : SharedXenoEggRetrieverSystem
 {
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedInteractionSystem _interact = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly EntityManager _entities = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly ThrowingSystem _throw = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedXenoAnnounceSystem _announce = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly XenoPlasmaSystem _plasma = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedInteractionSystem _interact = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private EntityManager _entities = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private ThrowingSystem _throw = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedXenoAnnounceSystem _announce = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private XenoPlasmaSystem _plasma = default!;
+    [Dependency] private DoAfterSystem _doafter = default!;
 
     public override void Initialize()
     {
@@ -55,12 +59,28 @@ public sealed partial class XenoEggRetrieverSystem : SharedXenoEggRetrieverSyste
         // If none of the entities on the selected, in-range tile are eggs, try to pull an egg out of inventory
         if (_interact.InRangeUnobstructed(eggRetriever, target))
         {
-            var clickedEntities = _lookup.GetEntitiesIntersecting(target);
+            var clickedEntities = _lookup.GetEntitiesInRange(target, 0.5f, LookupFlags.Approximate | LookupFlags.Uncontained);
             var tileHasEggs = false;
 
-            foreach (var possibleEgg in clickedEntities)
+            foreach (var possibleEggOrMorpher in clickedEntities)
             {
-                if (!TryComp<XenoEggComponent>(possibleEgg, out var egg) ||
+                if (TryComp<EggMorpherComponent>(possibleEggOrMorpher, out var morpher) && _hive.FromSameHive(eggRetriever.Owner, possibleEggOrMorpher))
+                {
+                    if (eggRetriever.Comp.CurEggs <= 0 || morpher.CurParasites >= morpher.MaxParasites)
+                        continue;
+
+                    var ev = new EggMorpherFillDoafterEvent();
+                    var doAfter = new DoAfterArgs(EntityManager, eggRetriever, eggRetriever.Comp.InsertEggsDoafter, ev, possibleEggOrMorpher)
+                    {
+                        BreakOnMove = true,
+                    };
+
+                    _popup.PopupEntity(Loc.GetString("rmc-xeno-retrieve-egg-fill", ("morpher", possibleEggOrMorpher)), eggRetriever, PopupType.Medium);
+                    _doafter.TryStartDoAfter(doAfter);
+                    return;
+                }
+
+                if (!TryComp<XenoEggComponent>(possibleEggOrMorpher, out var egg) ||
                     egg.State != XenoEggState.Item)
                     continue;
 
@@ -72,7 +92,7 @@ public sealed partial class XenoEggRetrieverSystem : SharedXenoEggRetrieverSyste
                     return;
                 }
 
-                AddEgg(possibleEgg, eggRetriever);
+                AddEgg(possibleEggOrMorpher, eggRetriever);
             }
 
             if (tileHasEggs)

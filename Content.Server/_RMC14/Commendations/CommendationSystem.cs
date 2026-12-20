@@ -16,7 +16,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._RMC14.Commendations;
 
-public sealed class CommendationSystem : SharedCommendationSystem
+public sealed partial class CommendationSystem : SharedCommendationSystem
 {
     [Dependency] private readonly IAdminLogManager _adminLog = default!;
     [Dependency] private readonly IChatManager _chat = default!;

@@ -1,0 +1,216 @@
+- type: job
+  parent: CMJobBase
+  id: RMCSPPSpecialist
+  name: rmc-job-name-spp-specialist
+  description: rmc-job-description-spp-specialist
+  playTimeTracker: CMJobSPPSpecialist
+  ranks:
+    RMCRankSPPSerzhant: []
+  startingGear: RMCGearSPPSpecialist
+  icon: "RMCJobIconSPPSpecialist"
+  joinNotifyCrew: false
+  access: [ CMAccessERT ]
+  accessGroups:
+  - Colonist
+  - HospitalCorpsman
+  spawnMenuRoleName: SPP Specialist (Machinegunner)
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - SPP
+    - type: Language
+      spokenLanguages:
+      - Russian
+      - English
+      - Chinese
+      understoodLanguages:
+      - Russian
+      - English
+      - Chinese
+      currentLanguage: Russian
+      defaultLanguage: Russian
+    - type: Skills
+      preset: RMCSkillPresetSPPSpecialist
+    - type: SquadArmorWearer
+    - type: SPPSpecWhitelist
+    - type: JobPrefix
+      prefix: rmc-job-prefix-spp-specialist
+    - type: EquipEntityPreset
+      preset: RMCSurvivorPresetSPPSpecialistSidearm
+  hidden: true
+
+- type: job
+  parent: RMCSPPSpecialist
+  id: RMCSPPSpecialistShotgun
+  startingGear: RMCGearSPPSpecialistShotgun
+  spawnMenuRoleName: SPP Specialist (Shotgun)
+  hidden: true
+
+- type: entity
+  id: RMCRandomHumanoidSPPSpecialistHostile
+  name: spp ghost role specialist
+  suffix: Spawner, Player, Hostile, Machinegunner
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    state: spp_spawn
+  - type: RandomHumanoidSpawner
+    settings: RMCSPPSpecialist
+
+- type: entity
+  id: RMCRandomHumanoidSPPSpecialistFriendly
+  name: spp ghost role specialist
+  suffix: Spawner, Player, Friendly, Machinegunner
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    state: spp_spawn
+  - type: RandomHumanoidSpawner
+    settings: RMCSPPSpecialistFriendly
+
+- type: entity
+  id: RMCRandomHumanoidSPPSpecialistShotgunHostile
+  name: spp ghost role specialist
+  suffix: Spawner, Player, Hostile, Shotgun
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    state: spp_spawn
+  - type: RandomHumanoidSpawner
+    settings: RMCSPPSpecialistShotgun
+
+- type: entity
+  id: RMCRandomHumanoidSPPSpecialistShotgunFriendly
+  name: spp ghost role specialist
+  suffix: Spawner, Player, Friendly, Shotgun
+  components:
+  - type: Sprite
+    sprite: _RMC14/Markers/landmarks.rsi
+    state: spp_spawn
+  - type: RandomHumanoidSpawner
+    settings: RMCSPPSpecialistShotgunFriendly
+
+- type: randomHumanoidSettings
+  parent: RMCEventHumanoid
+  id: RMCSPPSpecialist
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-spp-hostile-specialist
+    description: rmc-ghost-role-information-spp-hostile-description
+    rules: rmc-ghost-role-information-spp-rules
+    reregister: false
+    job: RMCSPPSpecialist
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobWeaponsSpecialist
+      time: 18000 # 5 Hours
+  - type: GhostRoleApplySpecial
+    squad: SquadSPP
+
+- type: randomHumanoidSettings
+  parent: RMCSPPSpecialist
+  id: RMCSPPSpecialistFriendly
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-spp-friendly-specialist
+    description: rmc-ghost-role-information-spp-friendly-description
+    rules: rmc-ghost-role-information-spp-rules
+    reregister: false
+    job: RMCSPPSpecialist
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+    squad: SquadSPP
+
+- type: randomHumanoidSettings
+  parent: RMCSPPSpecialist
+  id: RMCSPPSpecialistShotgun
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-spp-hostile-specialist
+    description: rmc-ghost-role-information-spp-hostile-description
+    rules: rmc-ghost-role-information-spp-rules
+    reregister: false
+    job: RMCSPPSpecialistShotgun
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobWeaponsSpecialist
+      time: 18000 # 5 Hours
+  - type: GhostRoleApplySpecial
+    squad: SquadSPP
+
+- type: randomHumanoidSettings
+  parent: RMCSPPSpecialistFriendly
+  id: RMCSPPSpecialistShotgunFriendly
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-spp-friendly-specialist
+    description: rmc-ghost-role-information-spp-friendly-description
+    rules: rmc-ghost-role-information-spp-rules
+    reregister: false
+    job: RMCSPPSpecialistShotgun
+    raffle:
+      settings: short
+  - type: GhostRoleApplySpecial
+    squad: SquadSPP
+
+- type: startingGear
+  id: RMCGearSPPSpecialistBase
+  equipment:
+    head: ArmorHelmetSPPHeavy
+    ears: RMCHeadsetSPP
+    jumpsuit: CMJumpsuitSPP
+    gloves: RMCHandsVeteranSPP
+    shoes: RMCBootsSPPFilled
+    id: RMCIDSPP
+    back: RMCSatchelSPPRifleman
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchExplosiveFilledC4SPP
+
+- type: startingGear
+  parent: RMCGearSPPSpecialistBase
+  id: RMCGearSPPSpecialist
+  equipment:
+    outerClothing: RMCArmorSPPHeavySpecialist  # TODO RMC14: Starts with subdermal armor implant
+    suitstorage: RMCWeaponLMGQYJ72
+    belt: RMCBeltHolsterPistolSPPT73
+
+- type: startingGear
+  parent: RMCGearSPPSpecialistBase
+  id: RMCGearSPPSpecialistShotgun
+  equipment:
+    jumpsuit: RMCJumpsuitSPPWebbingSpecialist
+    suitstorage: RMCWeaponShotgunType23Specialist
+    outerClothing: RMCArmorSPPHeavy # TODO RMC14: Starts with subdermal armor implant
+  storage:
+    outerClothing:
+    - RMCShellShotgunIncendiaryHeavyBuckshot
+    - RMCShellShotgunIncendiaryHeavyBuckshot
+    - RMCShellShotgunIncendiaryHeavyBuckshot
+
+- type: entity
+  id: RMCSurvivorPresetSPPSpecialistSidearm
+  name: spp specialist sidearm preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomStartingGear:
+      belt:
+      - RMCBeltHolsterPistolSPPT73
+      - RMCBeltHolsterPistolSPPNP92
+
+- type: playTimeTracker
+  id: CMJobSPPSpecialist
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSPPSpecialist
+  icon:
+    sprite: _RMC14/Interface/job_icons/SPP/standard.rsi
+    state: spp_spec

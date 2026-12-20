@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   save: false
   parent: BaseMobSpecies
   id: RMCBaseMobSpeciesOrganic
@@ -49,6 +49,7 @@
         Bloodloss: -1
     damageBleedModifiers: CMBloodlossHuman
   - type: Woundable
+  - type: RMCBloodSplatterer
   - type: StatusEffects
     allowed:
     - Stun
@@ -119,6 +120,11 @@
     damage:
       types:
         Heat: 1
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          RMCBallisticHit
   - type: RMCRevivable
   - type: RMCMedicalExamine
   - type: FireVisuals
@@ -258,6 +264,9 @@
   - type: StunShakeable
   - type: StunShakeableUser
   - type: MindCheck
+  - type: Appearance
+    appearanceDataInit:
+      enum.UserAcidedVisuals.Acided: !type:String None
   - type: GenericVisualizer
     visuals:
       enum.CreamPiedVisuals.Creamed:
@@ -268,23 +277,26 @@
         acided:
           None:
             visible: false
+          Weak:
+            sprite: _RMC14/Effects/xeno_spray_acid.rsi
+            state: human_acid_weak
+            visible: true
           Normal:
             sprite: _RMC14/Effects/xeno_spray_acid.rsi
             state: human_acid
             visible: true
-          Enhanced:
+          Strong:
             sprite: _RMC14/Effects/xeno_spray_acid.rsi
             state: human_acid_enhanced
             visible: true
   - type: Spottable
   - type: ActiveInputMover
   - type: DropItemsOnRest
+  - type: DropHeldOnDeadAttacked
+    whitelist:
+      components:
+      - Xeno
   - type: UserBlockShootingInsideContainers
-  - type: TacticalMapTracked
-    trackDead: true
-  - type: TacticalMapUser
-    actionId: RMCActionOpenTacticalMapMarine
-    marines: true
   - type: EmoteCooldown
   - type: FiremanCarriable
   - type: CanFiremanCarry
@@ -299,7 +311,6 @@
       components:
       - CanBeSupplyDropped
   - type: NewPlayerLabel
-  - type: MarineMapTracked
   - type: RMCSetPose
   - type: Evasion
   - type: CanBeFirePatted
@@ -337,14 +348,17 @@
   - type: MobCollision
   - type: RMCMobCollision
   - type: RMCRest
+  - type: RMCPushup
   - type: RMCMeleeDamageSkill
   - type: RMCStripTimeSkill
   - type: RMCDisarm
   - type: RMCDisarmable
   - type: StunOnExplosionReceived
+  - type: RMCProneExplosionMult
   - type: DeafenWhileCrit
   - type: RMCStopDropRollVisuals
   - type: XenoToggleChargingDamage
+    stageLoss: 1
     damage:
       types:
         Blunt: 0.25 # TODO RMC14 to the chest only
@@ -356,7 +370,9 @@
     stageMultipliers:
       8: 8
   - type: XenoToggleChargingKnockback
+    stageLoss: 0
   - type: XenoToggleChargingParalyze
+  - type: ParatoxinVisuals
   - type: RMCMobStateDrawDepth
     drawDepths:
       Dead: BelowMobs
@@ -371,6 +387,7 @@
       components:
       - Xeno
   - type: RMCHealthIcons
+  - type: RMCLightsOutOnDeath
   - type: RMCMesonsNonviewable
     xenoVisible: true
   - type: RMCActionOrder
@@ -379,6 +396,13 @@
     whitelist:
       tags:
       - SurvivalPouch
+  - type: RMCApplyOnDamageThreshold
+    thresholds:
+      - damageType: Airloss
+        threshold: 50
+        statusName: Unconscious
+        statusComponent: RMCUnconscious
+        duration: 6
   - type: HumanoidAppearance
     species: Human
     hideLayersOnEquip:
