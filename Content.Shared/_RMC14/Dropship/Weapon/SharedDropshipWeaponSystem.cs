@@ -761,7 +761,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         var originalCoords = coordinates;
         var targetCoords = coordinates;
         if (spread != 0)
-            targetCoords = targetCoords.Offset(_random.NextVector2(-spread, spread + 1));
+            targetCoords = targetCoords.Offset(_random.NextVector2(-spread, spread));
 
         if (ev.Explosion != null && HasNonDeletableWallOnTile(targetCoords))
             targetCoords = FindAlternateLandingTile(targetCoords, originalCoords, (int)spread);

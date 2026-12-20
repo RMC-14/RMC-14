@@ -102,10 +102,6 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
         SubscribeLocalEvent<XenoToggleChargingParalyzeComponent, XenoToggleChargingCollideEvent>(
             OnChargingParalyzeCollide);
 
-        SubscribeLocalEvent<XenoToggleChargingStopComponent, XenoToggleChargingCollideEvent>(OnChargingStopCollide);
-
-        SubscribeLocalEvent<HiveLeaderComponent, XenoToggleChargingCollideEvent>(OnLeaderCollide);
-
         Subs.CVar(_config, CCVars.RelativeMovement, v => _relativeMovement = v, true);
 
         UpdatesAfter.Add(typeof(SharedPhysicsSystem));
@@ -117,7 +113,8 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
         args.Handled = true;
 
         var ent = args.Charger;
-        if (ent.Comp.Stage < damage.Comp.MinimumStage)
+        var stage = args.ImpactStage;
+        if (stage < damage.Comp.MinimumStage)
             return;
 
         if (_net.IsServer)
@@ -150,7 +147,6 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
                 );
             }
 
-            var stage = ent.Comp.Stage;
             if (damage.Comp.StageMultipliers != null &&
                 damage.Comp.StageMultipliers.TryGetValue(stage, out var stageMult))
             {
@@ -223,8 +219,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
             return;
         }
 
-        if (!ent.Comp.Enabled ||
-            args.Charger.Comp.Stage == 0)
+        if (!ent.Comp.Enabled || args.ImpactStage == 0)
         {
             ResetStage(args.Charger);
             return;
@@ -275,7 +270,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
     {
         args.Handled = true;
 
-        var stage = args.Charger.Comp.Stage;
+        var stage = args.ImpactStage;
         if (stage <= 0)
             return;
 
@@ -287,20 +282,6 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
             : ent.Comp.Duration;
         _stun.TryParalyze(ent, duration, false);
     }
-
-    private void OnChargingStopCollide(Entity<XenoToggleChargingStopComponent> ent,
-        ref XenoToggleChargingCollideEvent args)
-    {
-        args.Handled = true;
-        ResetStage(args.Charger);
-    }
-
-    private void OnLeaderCollide(Entity<HiveLeaderComponent> ent, ref XenoToggleChargingCollideEvent args)
-    {
-        args.Handled = true;
-        ResetStage(args.Charger);
-    }
-
 
     private void OnXenoToggleChargingAction(Entity<XenoToggleChargingComponent> ent,
         ref XenoToggleChargingActionEvent args)
@@ -635,7 +616,11 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
                     continue;
                 }
 
-                var ev = new XenoToggleChargingCollideEvent(hit.Crusher);
+                var stopsCharge = HasComp<XenoToggleChargingStopComponent>(hit.Target) || HasComp<HiveLeaderComponent>(hit.Target);
+                if (stopsCharge)
+                    ResetStage(hit.Crusher);
+
+                var ev = new XenoToggleChargingCollideEvent(hit.Crusher, hit.Crusher.Comp.Stage, Handled: stopsCharge);
                 RaiseLocalEvent(hit.Target, ref ev);
 
                 if (!ev.Handled)

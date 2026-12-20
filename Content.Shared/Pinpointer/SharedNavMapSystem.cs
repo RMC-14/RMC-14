@@ -234,9 +234,19 @@ public abstract partial class SharedNavMapSystem : EntitySystem
                 var newData = chunks[index] = new int[ArraySize];
 
                 if (ModifiedChunks.TryGetValue(index, out var updatedData))
-                    Array.Copy(newData, updatedData, ArraySize);
+                    Array.Copy(updatedData, newData, ArraySize);
                 else
-                    Array.Copy(newData, data, ArraySize);
+                    Array.Copy(data, newData, ArraySize);
+            }
+
+            // Chunks that were added since the full state.
+            foreach (var (index, data) in ModifiedChunks)
+            {
+                if (chunks.ContainsKey(index))
+                    continue;
+
+                var newData = chunks[index] = new int[ArraySize];
+                Array.Copy(data, newData, ArraySize);
             }
 
             return new NavMapState(chunks, new(Beacons), new(Regions));

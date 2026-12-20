@@ -633,7 +633,6 @@
     - RMCCLFArmband
     - RMCPatchCLF
 
-# TODO RMC14 - Should be surgical webbing instead
 - type: entity
   parent: RMCJumpsuitCLFSoldier
   id: RMCJumpsuitCLFWebbing
@@ -648,7 +647,23 @@
   suffix: Webbing, MAR50
   components:
   - type: WebbingClothing
-    startingWebbing: RMCWebbingCLFMAR50
+    startingWebbing:  RMCWebbingCLFMAR50
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingQYJ72
+  suffix: Webbing, QYJ-72
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingQYJ72
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingM60
+  suffix: Webbing, M60
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingM60
 
 - type: entity
   parent: RMCJumpsuitCLFSoldier
@@ -660,11 +675,99 @@
 
 - type: entity
   parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingM20
+  suffix: Webbing, M20
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingM20
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingAR10
+  suffix: Webbing, AR10
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingAR10
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingABR40
+  suffix: Webbing, ABR40
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingABR40
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingB92FS
+  suffix: Webbing, B92FS
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingB92FS
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingMP27
+  suffix: Webbing, MP27
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingMP27
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingType64
+  suffix: Webbing, Type 64
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingType64
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingPCAC5
+  suffix: Webbing, PCAC5
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingCMBPCAC5
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingMAC15
+  suffix: Webbing, MAC-15
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingMAC15
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingUZI
+  suffix: Webbing, UZI
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingUZI
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingFP9000
+  suffix: Webbing, FP9000
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingFP9000
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
   id: RMCJumpsuitCLFWebbingSurgical
   suffix: Surgical Webbing
   components:
   - type: WebbingClothing
     startingWebbing: RMCWebbingSurgicalGreen
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingSpecialist
+  suffix: Specialist
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingDropPouchCLFSpecialist
 
 # Frontier
 - type: entity
