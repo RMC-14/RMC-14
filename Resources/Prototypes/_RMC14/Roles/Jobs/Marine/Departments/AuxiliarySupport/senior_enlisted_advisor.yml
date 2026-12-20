@@ -50,6 +50,7 @@
   marineAuthorityLevel: 5
   supervisors: rmc-job-supervisors-commander
   whitelisted: true
+  setLowestRank: true
   accessGroups:
   - MarineMain
   roleWeight: 0.25

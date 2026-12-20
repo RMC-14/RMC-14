@@ -14,6 +14,7 @@
   roleWeight: 0.25
   icon: "RMCJobIconTyrargoSynth"
   whitelisted: true
+  setLowestRank: true
   special:
   - !type:AddComponentSpecial
     components:

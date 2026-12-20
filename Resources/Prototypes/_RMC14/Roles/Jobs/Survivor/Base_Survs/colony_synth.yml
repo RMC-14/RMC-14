@@ -11,6 +11,7 @@
   joinNotifyCrew: true
   whitelisted: true
   whitelistParent: RMCJobSynthetic
+  setLowestRank: true
   supervisors: cm-job-supervisors-colonists
   accessGroups:
   - Colony # Colony All Access

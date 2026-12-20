@@ -54,6 +54,7 @@
   marineAuthorityLevel: 15
   supervisors: cm-job-supervisors-marine-high-command
   whitelisted: true
+  setLowestRank: true
   accessGroups:
   - ShipMasterAccess
   roleWeight: 0.25
