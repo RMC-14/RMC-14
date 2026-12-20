@@ -15,10 +15,10 @@ namespace Content.Shared._RMC14.Botany;
 public sealed class RMCPlantSeedSystem : EntitySystem
 {
     [Dependency] private readonly IComponentFactory _componentFactory = default!;
-    [Dependency] private readonly ISerializationManager _serManager = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly ISerializationManager _serManager = default!;
 
     private static readonly Type[] MutableComponentTypes =
     {

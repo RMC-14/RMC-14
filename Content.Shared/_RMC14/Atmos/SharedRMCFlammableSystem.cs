@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Armor;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Chemistry;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Emote;
@@ -35,6 +36,7 @@ using Content.Shared.Tag;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
@@ -51,28 +53,29 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
 {
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private CMArmorSystem _armor = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedRMCEmoteSystem _emote = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
     [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedOnCollideSystem _onCollide = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private XenoPlasmaSystem _plasma = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _rmcMelee = default!;
+    [Dependency] private RMCReagentSystem _rmcReagent = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private CMArmorSystem _armor = default!;
-    [Dependency] private XenoPlasmaSystem _plasma = default!;
-    [Dependency] private SharedRMCEmoteSystem _emote = default!;
-    [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private EntityLookupSystem _entityLookup = default!;
-    [Dependency] private RMCReagentSystem _rmcReagent = default!;
 
     private const float StandingFireLookupRadius = 0.35f;
 
@@ -81,7 +84,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
     private static readonly ProtoId<DamageTypePrototype> HeatDamage = "Heat";
 
-    private const int WhiteFireIntensity = 50;
+    private int _whiteFireIntensity;
 
     private EntityQuery<BlockTileFireComponent> _blockTileFireQuery;
     private EntityQuery<DamageableComponent> _damageableQuery;
@@ -98,6 +101,8 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
 
     public override void Initialize()
     {
+        Subs.CVar(_config, RMCCVars.RMCChemWhiteFireIntensity, v => _whiteFireIntensity = v, true);
+
         _blockTileFireQuery = GetEntityQuery<BlockTileFireComponent>();
         _damageableQuery = GetEntityQuery<DamageableComponent>();
         _doorQuery = GetEntityQuery<DoorComponent>();
@@ -327,7 +332,7 @@ public abstract partial class SharedRMCFlammableSystem : EntitySystem
         if (!stats.HasFireProperty)
             return reagent.BurnColor;
 
-        if (reagent.Unknown && stats.Intensity >= WhiteFireIntensity)
+        if (reagent.Unknown && stats.Intensity >= _whiteFireIntensity)
             return Color.White;
 
         return reagent.SubstanceColor;
