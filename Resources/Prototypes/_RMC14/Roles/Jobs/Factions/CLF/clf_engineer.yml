@@ -15,16 +15,7 @@
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillFirearms: 1
-        RMCSkillFireman: 1
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillMedical: 1
-        RMCSkillPowerLoader: 1
-        RMCSkillVehicles: 1
-        RMCSkillEndurance: 1
-        RMCSkillJtac: 1
+      preset: RMCSkillPresetCLFEngineer
     - type: NpcFactionMember
       factions:
       - CLF
@@ -39,6 +30,8 @@
       defaultLanguage: Japanese
     - type: JobPrefix
       prefix: rmc-job-prefix-clf-engineer
+    - type: EquipEntityPreset
+      preset: RMCEntityPresetCLFEngineer
   hidden: true
 
 - type: entity
@@ -76,20 +69,14 @@
   equipment:
     head: RMCHelmetWelding
     mask: RMCCombatUtilityKnifeA
-    ears: RMCHeadsetDistressCLF
+    ears: RMCHeadsetDistressCLF # TODO RMC14: CLF CCT headset
   #  eyes: RMCMesonGoggles TODO RMC14
-    jumpsuit: RMCJumpsuitCLFWebbingBuckshot
-    outerClothing: RMCCoatMilitia
     gloves: CMHandsInsulated
-    shoes: RMCShoesBrown
     id: RMCIDCardCLFEngineer
     belt: CMBeltUtilityFilled
     back: RMCSatchelLightpackWelder
     pocket1: RMCPouchConstructionFillLowGrade
     pocket2: RMCPouchFirstAidERTFill
-  inhand:
-  - WeaponShotgunM357Sawn # TODO RMC14 - Make randomized
-  - CMShellShotgunBuckshot # TODO RMC14 - Make randomized
   storage:
     back:
     - RMCExplosiveBreachingCharge
@@ -98,12 +85,7 @@
     - RMCExplosivePlastic
     - RMCGrenadeMolotov
     - RMCMRECLF
-    - RMCFlashlight
-    - CMShellShotgunBuckshot
-    - CMShellShotgunBuckshot
-    outerClothing:
-    - CMShellShotgunBuckshot
-    - CMShellShotgunBuckshot
+    - RMCFlashlightCombat
 
 - type: playTimeTracker
   id: RMCJobCLFEngineer

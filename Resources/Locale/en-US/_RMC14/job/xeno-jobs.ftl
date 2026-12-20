@@ -13,6 +13,9 @@ CMJobXenoCrusher = Crusher
 cm-job-name-xeno-defender = Defender
 CMJobXenoDefender = Defender
 
+rmc-job-name-xeno-despoiler = Despoiler
+RMCJobXenoDespoiler = Despoiler
+
 cm-job-name-xeno-drone = Drone
 CMJobXenoDrone = Drone
 

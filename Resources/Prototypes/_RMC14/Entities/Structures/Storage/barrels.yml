@@ -70,6 +70,11 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+  - type: MeleeReceivedMultiplier
+    xenoDamage:
+      types:
+        Slash: 150
+    otherMultiplier: 1
   - type: CrateOpenable
   - type: RMCMesonsNonviewable
   - type: SpawnOnTerminate

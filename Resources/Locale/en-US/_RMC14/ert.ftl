@@ -298,7 +298,7 @@ rmc-ert-announcement-recruiting = {$team} is accepting volunteers.
 rmc-ert-announcement-launch = {$team} has launched.
 
 rmc-ert-announcement-cbrn-dispatch = High Command has approved a distress response. {$team} is being mustered.
-rmc-ert-announcement-cbrn-arrival = Attention, this is the USS Kurtz, we have dispatched a CBRN squad to your ship per your distress call. Stand by for arrival.
+rmc-ert-announcement-cbrn-arrival = Attention, this is the UNS Kurtz, we have dispatched a CBRN squad to your ship per your distress call. Stand by for arrival.
 rmc-ert-announcement-cbrn-failed = High Command reports that {$team} deployment failed: {$reason}
 rmc-ert-announcement-cbrn-denied = High Command has denied the distress request.
 
