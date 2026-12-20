@@ -70,7 +70,7 @@
   parent: RMCIRPFoodCannedBeef
   id: RMCIRPFoodCannedSpeck
   name: canned fatback
-  description: Canned cooked and salted pig fat, also known as speck. It is often used as a bread spread, or eaten on itself.
+  description: Canned cooked and salted pig fat, also known as speck. It is often used as a bread spread, or eaten by itself.
   components:
   - type: Sprite
     state: canned_speck_open
