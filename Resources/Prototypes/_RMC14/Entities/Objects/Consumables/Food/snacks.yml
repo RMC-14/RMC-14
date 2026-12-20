@@ -307,7 +307,7 @@
   parent: RMCFoodSnackBase
   id: RMCFoodSnackIRPArmyBiscuits
   name: IRP army biscuits
-  description: Also known as army galets. An oven baked, crunchy and salty biscuit, which can be combined with some spread or eaten by themselves.
+  description: Also known as army galettes. An oven baked, crunchy and salty biscuit, which can be combined with some spread or eaten by themselves.
   components:
   - type: FlavorProfile
     flavors:
