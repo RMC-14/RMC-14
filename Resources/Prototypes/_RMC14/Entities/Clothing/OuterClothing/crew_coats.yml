@@ -9,6 +9,9 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Correspondent/brown.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Correspondent/brown.rsi
+  - type: CMArmor
+    melee: 10
+    bullet: 10
 
 - type: entity
   parent: RMCCoatCorrespondent
@@ -194,7 +197,11 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Labcoats/labcoat.rsi
   - type: CMArmor
-    bio: 15
+    melee: 5
+    bullet: 5
+    bio: 50
+    explosionArmor: 5
+    internalDamage: 10
 
 - type: entity
   parent: [RMCBaseJacketButtonableOpened, RMCLabcoat]
@@ -212,8 +219,10 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Labcoats/cmolabcoat.rsi
   - type: CMArmor
-    bio: 20
-
+    melee: 10
+    bullet: 10
+    explosionArmor: 10
+    internalDamage: 10
 - type: entity
   parent: [RMCBaseJacketButtonableOpened, RMCLabcoatCMO]
   id: RMCLabcoatCMOOpened
@@ -302,8 +311,6 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Labcoats/sciencecoat.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Labcoats/sciencecoat.rsi
-  - type: CMArmor
-    bio: 20
 
 - type: entity
   parent: [RMCBaseJacketButtonableOpened, RMCLabcoatScience]
@@ -336,7 +343,7 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Labcoats/medicalapron.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Labcoats/medicalapron.rsi
-  - type: CMArmor
+  - type: CMArmor #yes this does not cover anything in parity
     bio: 5
 
 - type: entity
@@ -349,12 +356,17 @@
     sprite: Clothing/OuterClothing/Misc/apronbotanist.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Misc/apronbotanist.rsi
+  - type: CMArmor
+    bio: 0
 
 - type: entity
   parent: RMCMedicalApron
   id: RMCChefApron
   name: A classic chef's apron
   description: A basic, dull, white chef's apron.
+  components:
+  - type: CMArmor
+    bio: 0
 
 - type: entity
   parent: RMCMedicalApron
@@ -366,6 +378,8 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Labcoats/apron_daily_grind.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Labcoats/apron_daily_grind.rsi
+  - type: CMArmor
+    bio: 0
 
 - type: entity
   parent: [RMCAllowSuitStorageClothingChefApron, ClothingOuterBase]

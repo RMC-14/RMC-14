@@ -11,6 +11,9 @@
   - type: CMArmor
     bio: 30
     #rad: 50
+    internalDamage: 10
+    coverage:
+    - AllButHead
   - type: ClothingSpeedModifier
     walkModifier: .5
     sprintModifier: .5
@@ -34,6 +37,10 @@
     bullet: 15
     explosionArmor: 10
     #rad: 50
+    coverage:
+    - Torso
+    - Arms
+    - Legs
   - type: ClothingSpeedModifier
     walkModifier: .5
     sprintModifier: .5

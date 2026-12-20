@@ -16,6 +16,7 @@
     bullet: 20
     bio: 20
     explosionArmor: 10
+    internalDamage: 15
     coverage:
     - Torso
   - type: CMHardArmor
@@ -55,8 +56,7 @@
     bullet: 20
     bio: 10
     explosionArmor: 10
-    coverage:
-    - Torso
+    internalDamage: 20
 
 - type: entity
   parent: RMCArmorVest
@@ -90,8 +90,9 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Armor/bulletproof/vest.rsi
-  - type: CMArmor # TODO 20 internal damage armor
+  - type: CMArmor
     bullet: 30
+    internalDamage: 20
     coverage:
     - Torso
 
@@ -220,10 +221,10 @@
     bullet: 10
     bio: 10
     explosionArmor: 0
+    internalDamage: 10
     coverage:
     - Torso
 #    rad: 10
-#    internal: 10
 
 - type: entity
   parent: RMCArmorVestSeniorOfficer
@@ -251,8 +252,6 @@
   - type: CMArmor
     melee: 0
     bullet: 10
-    coverage:
-    - Torso
   - type: ItemCamouflage
     camouflageVariations:
       Jungle: _RMC14/Objects/Clothing/OuterClothing/Armor/m3/extra-light/standard/jungle.rsi

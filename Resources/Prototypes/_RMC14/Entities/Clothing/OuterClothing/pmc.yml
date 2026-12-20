@@ -18,6 +18,7 @@
     bullet: 25 # CLOTHING_ARMOR_MEDIUMHIGH
     bio: 20 # CLOTHING_ARMOR_MEDIUM
     explosionArmor: 20 # CLOTHING_ARMOR_MEDIUM
+    internalDamage: 20
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_LIGHT
     walkModifier: 0.725
     sprintModifier: 0.725
@@ -45,6 +46,7 @@
     bullet: 20 # CLOTHING_ARMOR_MEDIUM
     bio: 20 # CLOTHING_ARMOR_MEDIUM
     explosionArmor: 15 # CLOTHING_ARMOR_MEDIUMLOW
+    internalDamage: 15
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_VERY_LIGHT
     walkModifier: 0.897
     sprintModifier: 0.897
@@ -79,6 +81,9 @@
     bullet: 20 # CLOTHING_ARMOR_MEDIUM
     bio: 20 # CLOTHING_ARMOR_MEDIUM
     explosionArmor: 15 # CLOTHING_ARMOR_MEDIUMLOW
+    internalDamage: 15
+    coverage:
+    - Chest
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_LIGHT
     walkModifier: 0.725
     sprintModifier: 0.725
@@ -139,6 +144,7 @@
     bullet: 0
     bio: 0
     explosionArmor: 0
+    internalDamage: 0
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_SUPER_LIGHT
     walkModifier: 0.949
     sprintModifier: 0.949
@@ -185,17 +191,23 @@
 
 - type: entity
   parent: CMArmorM4PMCSmartGunHarness
-  id: CMArmorM4PMCSmartGunHarnessCommando
+  id: CMArmorM4PMCSmartGunHarnessCommando #DEATHSQUAD
   name: M5Xg exoskeleton gun operator armor
   description: A complex system of overlapping plates intended to render the wearer all but impervious to small arms fire. A passive exoskeleton supports the weight of the armor, allowing a human to carry its massive bulk. This variant is designed to support ML66A Smart Gun.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/commando.rsi
   - type: CMArmor
-    melee: 30 # CLOTHING_ARMOR_HIGH (melee)
-    bullet: 50 # CLOTHING_ARMOR_ULTRAHIGH (bullets)
-    bio: 20 # CLOTHING_ARMOR_MEDIUM
+    melee: 35 # CLOTHING_ARMOR_HIGHPLUS (melee);
+    bullet: 50 # CLOTHING_ARMOR_ULTRAHIGH (bullets);
+    bio: 35 # CLOTHING_ARMOR_HIGHPLUS
     explosionArmor: 40 # CLOTHING_ARMOR_VERYHIGH
+    internalDamage: 25
+    coverage:
+    - Torso
+    - Arms
+    - Legs
+    - Feet
   - type: RMCArmorSpeedTier
     speedTier: medium
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_MEDIUM
@@ -222,23 +234,30 @@
     bullet: 40
     bio: 20
     explosionArmor: 35
+    internalDamage: 20
   - type: Storage
     grid:
     - 0,0,5,1 # 3 slots
 
 - type: entity
   parent: RMCArmorM4PMCNoLight
-  id: CMArmorM4PMCCommando
+  id: CMArmorM4PMCCommando #DEATHSQUAD
   name: M5X exoskeleton armor
   description: A complex system of overlapping plates intended to render the wearer all but impervious to small arms fire. A passive exoskeleton supports the weight of the armor, allowing a human to carry its massive bulk.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/PMC/commando.rsi
   - type: CMArmor
-    melee: 40 # CLOTHING_ARMOR_VERYHIGH (melee);
-    bullet: 50 # CLOTHING_ARMOR_ULTRAHIGH (bullets); going with an intermediate value until more damage types get implemented (more likely to be hit by bullets than melee)
-    bio: 20 # CLOTHING_ARMOR_MEDIUM
+    melee: 35 # CLOTHING_ARMOR_HIGHPLUS (melee);
+    bullet: 50 # CLOTHING_ARMOR_ULTRAHIGH (bullets);
+    bio: 35 # CLOTHING_ARMOR_HIGHPLUS
     explosionArmor: 40 # CLOTHING_ARMOR_VERYHIGH
+    internalDamage: 25
+    coverage:
+    - Torso
+    - Arms
+    - Legs
+    - Feet
   - type: RMCArmorSpeedTier
     speedTier: light
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_MEDIUM
@@ -258,7 +277,12 @@
   - type: CMArmor
     bullet: 15 # CLOTHING_ARMOR_MEDIUMLOW
     explosionArmor: 20 # CLOTHING_ARMOR_MEDIUM
-    # TODO 20 internal damage protection
+    internalDamage: 20
+    coverage:
+    - Torso
+    - Arms
+    - Legs
+    - Feet
   - type: TemperatureProtection
     heatingCoefficient: 0.001
     coolingCoefficient: 0.3
@@ -279,6 +303,11 @@
     bullet: 20 # CLOTHING_ARMOR_MEDIUM
     bio: 20 # CLOTHING_ARMOR_MEDIUM
     explosionArmor: 20 # CLOTHING_ARMOR_MEDIUM
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
   - type: Storage
     grid:
     - 0,0,5,1 # 3 slots
@@ -297,6 +326,9 @@
     bullet: 25 # CLOTHING_ARMOR_MEDIUMHIGH
     bio: 10 # CLOTHING_ARMOR_LOW
     explosionArmor: 25 # CLOTHING_ARMOR_MEDIUMHIGH
+    internalDamage: 20
+    coverage:
+    - Chest # this is *porbably* an oversight on CM's part
 
 - type: entity
   parent: CMArmorM4PMCLight
@@ -312,3 +344,6 @@
   - type: Storage
     grid:
     - 0,0,1,1 # 1 slot
+  - type: CMArmor
+    coverage:
+    - Chest

@@ -17,8 +17,7 @@
     speedTier: light
   - type: CMArmor
     explosionArmor: 50
-    coverage:
-    - AllButHead
+    internalDamage: 10
 
 - type: entity
   parent: RMCSuitBombSuit
@@ -29,3 +28,6 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Misc/bombsuit_security.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Misc/bombsuit_security.rsi
+  - type: CMArmor
+    coverage:
+    - AllButHead

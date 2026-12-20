@@ -9,8 +9,12 @@
   - type: CMArmor
     melee: 25 # CLOTHING_ARMOR_MEDIUMHIGH
     bullet: 25
-    bio: 15
+    bio: 20
     explosionArmor: 20
+    internalDamage: 25
+    coverage:
+    - Torso
+    - Legs
   - type: RMCArmorSpeedTier
     speedTier: light
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_LIGHT
@@ -38,6 +42,10 @@
     bullet: 25
     bio: 15
     explosionArmor: 20
+    internalDamage: 25
+    coverage:
+    - Torso
+    - Legs
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_LIGHT
     walkModifier: 0.725
     sprintModifier: 0.725
@@ -144,6 +152,10 @@
     bullet: 25
     bio: 15
     explosionArmor: 20
+    internalDamage: 25
+    coverage:
+    - Torso
+    - Legs
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_LIGHT
     walkModifier: 0.725
     sprintModifier: 0.725

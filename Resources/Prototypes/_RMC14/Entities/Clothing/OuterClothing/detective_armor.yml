@@ -11,7 +11,10 @@
     sprintModifier: 0.725
   - type: CMArmor
     melee: 15
-    bullet: 20
+    bullet: 15
     bio: 20
     explosionArmor: 10
+    internalDamage: 15
+    coverage:
+    - Torso
   - type: CMHardArmor

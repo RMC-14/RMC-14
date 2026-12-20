@@ -17,11 +17,15 @@
   - type: Tag
     tags:
     - Hardsuit
-  - type: CMArmor
-    bio: 30 # RMC14 TODO: 30 rads aswell
+  - type: CMArmor # All armor values in this .yml were sourced from the cmss13pve repo
     melee: 15
-    bullet: 20
-    explosionArmor: 10
+    bullet: 15
+    bio: 50 
+    #rad: 100
+    explosionArmor: 15
+    internalDamage: 15
+    coverage:
+    - AllButHead
   - type: ClothingSpeedModifier
     walkModifier: .5
     sprintModifier: .5
@@ -52,10 +56,12 @@
     - HeadTop
     - HeadSide
   - type: CMArmor
-    bio: 30
     melee: 15
-    bullet: 20
-    explosionArmor: 10
+    bullet: 15
+    bio: 50
+    #rad: 100
+    explosionArmor: 15
+    internalDamage: 15
   - type: BreathMask
   - type: IdentityBlocker
   - type: IngestionBlocker
@@ -77,7 +83,7 @@
 - type: entity
   parent: RMCSuitEVABase
   id: RMCSuitEVASGO
-  name: smart gun compatable pressure suit
+  name: smart gun compatible pressure suit
   suffix: Smart Gun harness
   description: A heavy and bulky space suit. For whatever reason, it seems this suit has the fittings for a smart weapon system.
   abstract: true
@@ -100,13 +106,22 @@
     unequipDelay: 2
   - type: ToggleableClothing
     clothingPrototype: RMCHelmetEVAUNMC
+  - type: CMArmor
+    melee: 25
+    bullet: 25
+    internalDamage: 20
 
 - type: entity
   parent: RMCSuitEVASGO
   id: RMCSuitEVAUNMCSGO
-  name: UNMC MK.35 ML66A compatable pressure suit
+  name: UNMC MK.35 ML66A compatible pressure suit
   description: A heavy and bulky military-grade space suit utilized by the United Nations Marine Corps and a few other UN organizations. Seems this suit has the required fittings to be compatable with an ML66A Smart Gun.
-
+  components:
+  - type: CMArmor
+    melee: 25
+    bullet: 25
+    internalDamage: 20
+  
 - type: entity
   parent: RMCHelmetEVABase
   id: RMCHelmetEVAUNMC
@@ -136,6 +151,10 @@
     unequipDelay: 2
   - type: ToggleableClothing
     clothingPrototype: RMCHelmetEVASPP
+  - type: CMArmor
+    melee: 25
+    bullet: 25
+    internalDamage: 20
 
 - type: entity
   parent: RMCHelmetEVABase

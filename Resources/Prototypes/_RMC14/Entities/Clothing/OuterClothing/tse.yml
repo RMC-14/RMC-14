@@ -13,6 +13,9 @@
     bullet: 20
     bio: 20
     explosionArmor: 10
+    internalDamage: 15
+    coverage:
+    - Torso
 
 - type: entity
   id: RMCBaseTSEArmor
@@ -75,10 +78,11 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/TSE/para.rsi
   - type: CMArmor
-    melee: 15
-    bullet: 15
-    bio: 10
-    explosionArmor: 10
+    melee: 10
+    bullet: 10
+    coverage:
+    - Chest
+    - Arms 
     
 - type: entity 
   parent: [RMCAllowSuitStorageClothingJacketMB, RMCBaseJacket]
@@ -92,9 +96,12 @@
     - type: Clothing
       sprite: _RMC14/Objects/Clothing/OuterClothing/TSE/para_co.rsi
     - type: CMArmor
-      melee: 10
-      bullet: 10
-      
+    melee: 10
+    bullet: 10
+    coverage:
+    - Torso
+    - Arms
+
 - type: entity
   parent: RMCJacketParaCOJacket
   id: RMCJacketParaCOJacketAlt
