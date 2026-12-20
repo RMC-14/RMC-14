@@ -50,10 +50,10 @@
         amount: 5
     - name: Armor
       entries:
-      - id: RMCHeadMilitiaHood
+      - id: RMCHeadCLFHood
         name: Militia Hood
         amount: 15
-      - id: RMCCoatMilitia
+      - id: RMCCoatCLF
         name: Militia Armor
         amount: 15
     - name: Backpack

@@ -91,10 +91,10 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/beret_freelancer.rsi
 
-# Rebel hood
+# CLF Helmets
 - type: entity
   parent: CMHeadBeret
-  id: RMCHeadMilitiaHood
+  id: RMCHeadCLFHood
   name: armored colony liberation front cowl
   components:
   - type: Sprite
@@ -102,10 +102,9 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/hood_rebel.rsi
 
-# Bucket
 - type: entity
-  parent: RMCHeadMilitiaHood
-  id: RMCHeadMilitiaBucket
+  parent: RMCHeadCLFHood
+  id: RMCHeadCLFBucket
   name: colony liberation front bucket helmet
   components:
   - type: Sprite

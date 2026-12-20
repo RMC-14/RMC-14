@@ -7,15 +7,15 @@
   - type: EntityPreset
     randomStartingGear:
       outerClothing: # rebel_suit
-      - RMCCoatMilitiaBrace
-      - RMCCoatMilitia
-      - RMCCoatMilitiaVest
-      - RMCCoatMilitiaHauberk
+      - RMCCoatCLFBrace
+      - RMCCoatCLF
+      - RMCCoatCLFVest
+      - RMCCoatCLFHauberk
       - RMCArmorVest
       - RMCArmorBulletproof
       head: # rebel_helmet // TODO RMC14: Swat helmet, rebel headband
-      - RMCHeadMilitiaHood
-      - RMCHeadMilitiaBucket
+      - RMCHeadCLFHood
+      - RMCHeadCLFBucket
       - RMCArmorHelmetSkullcap
       - RMCArmorHelmetSecurity
       - RMCHelmetWelding
@@ -111,10 +111,10 @@
   - type: EntityPreset
     randomStartingGear:
       outerClothing: # rebel_suit
-      - RMCCoatMilitiaBrace
-      - RMCCoatMilitia
-      - RMCCoatMilitiaVest
-      - RMCCoatMilitiaHauberk
+      - RMCCoatCLFBrace
+      - RMCCoatCLF
+      - RMCCoatCLFVest
+      - RMCCoatCLFHauberk
       - RMCArmorVest
       - RMCArmorBulletproof
       shoes: # rebel_shoes // TODO RMC14: SWAT shoes
@@ -156,15 +156,15 @@
   - type: EntityPreset
     randomStartingGear:
       outerClothing: # rebel_suit
-      - RMCCoatMilitiaBrace
-      - RMCCoatMilitia
-      - RMCCoatMilitiaVest
-      - RMCCoatMilitiaHauberk
+      - RMCCoatCLFBrace
+      - RMCCoatCLF
+      - RMCCoatCLFVest
+      - RMCCoatCLFHauberk
       - RMCArmorVest
       - RMCArmorBulletproof
       head: # rebel_helmet // TODO RMC14: Swat helmet, rambo headband
-      - RMCHeadMilitiaHood
-      - RMCHeadMilitiaBucket
+      - RMCHeadCLFHood
+      - RMCHeadCLFBucket
       - RMCArmorHelmetSkullcap
       - RMCArmorHelmetSecurity
       - RMCHelmetWelding
@@ -197,8 +197,8 @@
   components:
   - type: EntityPreset
     primaryWeapons: # rebel_weapon
-    - [ RMCSmartGunCLF, RMCCoatMilitiaHarnessFilled, RMCJumpsuitCLFWebbingSpecialist, RMCBeltSmartGunOperatorPistolFilledCLFSpecialist, RMCArmorHelmetMercenaryMiner, RMCPouchGeneralLargeFilledCLFSpecialist ] # TODO RMC14: Random sidearm in belt, rusty SG drums, TV1 night vision goggles
-    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatMilitia, RMCJumpsuitCLFWebbingMAR50, RMCWeaponMar50LMG, RMCM77BeltPMCFilled, RMCHeadMilitiaHood ] # TODO RMC14: SWAT helmet
-    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatMilitia, RMCJumpsuitCLFWebbingQYJ72, RMCWeaponLMGQYJ72, RMCM77BeltPMCFilled, RMCHeadMilitiaHood ] # TODO RMC14: SWAT helmet
-    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatMilitia, RMCJumpsuitCLFWebbingM60, RMCWeaponLMGM60, RMCM77BeltPMCFilled, RMCHeadMilitiaHood ] # TODO RMC14: SWAT helmet
+    - [ RMCSmartGunCLF, RMCCoatCLFHarnessFilled, RMCJumpsuitCLFWebbingSpecialist, RMCBeltSmartGunOperatorPistolFilledCLFSpecialist, RMCArmorHelmetMercenaryMiner, RMCPouchGeneralLargeFilledCLFSpecialist ] # TODO RMC14: Random sidearm in belt, rusty SG drums, TV1 night vision goggles
+    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatCLF, RMCJumpsuitCLFWebbingMAR50, RMCWeaponMar50LMG, RMCM77BeltPMCFilled, RMCHeadCLFHood ] # TODO RMC14: SWAT helmet
+    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatCLF, RMCJumpsuitCLFWebbingQYJ72, RMCWeaponLMGQYJ72, RMCM77BeltPMCFilled, RMCHeadCLFHood ] # TODO RMC14: SWAT helmet
+    - [ RMCSatchelLightpackFilledCLFSpecialist, RMCPouchExplosiveFilledC4SPP, RMCCoatCLF, RMCJumpsuitCLFWebbingM60, RMCWeaponLMGM60, RMCM77BeltPMCFilled, RMCHeadCLFHood ] # TODO RMC14: SWAT helmet
     primaryWeaponChance: 1

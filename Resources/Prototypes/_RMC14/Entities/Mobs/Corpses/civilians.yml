@@ -546,25 +546,25 @@
     head: CMHeadBandRebel
     belt: RMCBeltMarineMAR
     suitstorage: RMCWeaponRifleMAR30
-    outerClothing: RMCCoatMilitiaHauberk
+    outerClothing: RMCCoatCLFHauberk
 
 - type: startingGear
   parent: RMCGearCorpseCLFBase
   id: RMCGearCorpseCLFM12
   equipment:
-    head: RMCHeadMilitiaHood
+    head: RMCHeadCLFHood
     belt: CMBeltMarineBuckshot
     suitstorage: RMCWeaponShotgunM12
-    outerClothing: RMCCoatMilitia
+    outerClothing: RMCCoatCLF
 
 - type: startingGear
   parent: RMCGearCorpseCLFBase
   id: RMCGearCorpseCLFM16
   equipment:
-    head: RMCHeadMilitiaBucket
+    head: RMCHeadCLFBucket
     belt: RMCBeltMarineCR16
     suitstorage: RMCWeaponRifleCR16
-    outerClothing: RMCCoatMilitiaBrace
+    outerClothing: RMCCoatCLFBrace
 
 - type: startingGear
   parent: RMCGearCorpseCLFBase
@@ -573,7 +573,7 @@
     head: RMCHelmetWelding
     belt: RMCBeltMarinePCAC5
     suitstorage: RMCWeaponSMGPCAC5A4
-    outerClothing: RMCCoatMilitiaBrace
+    outerClothing: RMCCoatCLFBrace
 
 # Russian
 
