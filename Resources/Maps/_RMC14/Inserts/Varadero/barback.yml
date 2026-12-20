@@ -4,8 +4,8 @@ meta:
   engineVersion: 298.0.1
   forkId: ""
   forkVersion: ""
-  time: 12/20/2026 01:49:03
-  entityCount: 1360
+  time: 12/20/2026 02:18:40
+  entityCount: 1397
 maps: []
 grids:
 - 1
@@ -5943,6 +5943,230 @@ entities:
       pos: 28.5,16.5
     - type: Fixtures
       fixtures: {}
+- proto: RMCGasPipeBend
+  entities:
+  - uid: 1368
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 7.5,32.5
+  - uid: 1369
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 7.5,33.5
+  - uid: 1370
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 10.5,33.5
+  - uid: 1371
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 10.5,34.5
+  - uid: 1380
+    components:
+    - type: Transform
+      parent: 1
+      pos: 17.5,34.5
+  - uid: 1381
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 17.5,33.5
+  - uid: 1382
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 19.5,33.5
+  - uid: 1383
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 19.5,34.5
+  - uid: 1392
+    components:
+    - type: Transform
+      parent: 1
+      pos: 27.5,34.5
+  - uid: 1393
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 27.5,32.5
+- proto: RMCGasPipeStraight
+  entities:
+  - uid: 1361
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 0.5,32.5
+  - uid: 1362
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 1.5,32.5
+  - uid: 1363
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 2.5,32.5
+  - uid: 1364
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 3.5,32.5
+  - uid: 1365
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 4.5,32.5
+  - uid: 1366
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 5.5,32.5
+  - uid: 1367
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 6.5,32.5
+  - uid: 1372
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 8.5,33.5
+  - uid: 1373
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 9.5,33.5
+  - uid: 1374
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 11.5,34.5
+  - uid: 1375
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 13.5,34.5
+  - uid: 1376
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 12.5,34.5
+  - uid: 1377
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 15.5,34.5
+  - uid: 1378
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 16.5,34.5
+  - uid: 1379
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,34.5
+  - uid: 1384
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 24.5,34.5
+  - uid: 1385
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 18.5,33.5
+  - uid: 1386
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 20.5,34.5
+  - uid: 1387
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 21.5,34.5
+  - uid: 1388
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 22.5,34.5
+  - uid: 1389
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 23.5,34.5
+  - uid: 1390
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 25.5,34.5
+  - uid: 1391
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 26.5,34.5
+  - uid: 1394
+    components:
+    - type: Transform
+      parent: 1
+      rot: 3.141592653589793 rad
+      pos: 27.5,33.5
+  - uid: 1395
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 28.5,32.5
+  - uid: 1396
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 29.5,32.5
+  - uid: 1397
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 30.5,32.5
 - proto: RMCGrassd1
   entities:
   - uid: 3
