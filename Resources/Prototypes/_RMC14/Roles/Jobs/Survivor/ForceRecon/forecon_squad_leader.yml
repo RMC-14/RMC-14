@@ -5,7 +5,6 @@
   ranks:
     RMCRankSecondLT: []
   icon: "CMJobIconSquadLeader"
-  roleWeight: 1
   requirements:
   - !type:RoleTimeRequirement
     role: CMJobSquadLeader
@@ -26,7 +25,7 @@
     - type: RMCPointing
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
         state: leader
     - type: IntelRescueSurvivorObjective
     - type: AssignSquad

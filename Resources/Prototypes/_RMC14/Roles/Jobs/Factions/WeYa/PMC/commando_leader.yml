@@ -1,0 +1,108 @@
+- type: job
+  parent: RMCPMCLeader
+  id: RMCWeYaCommandoLeader
+  access: [ CMAccessERT ]
+  name: rmc-job-name-weya-commando-leader
+  playTimeTracker: RMCJobWeYaCommandoLeader
+  startingGear: RMCGearWeYaCommandoLeader
+  icon: RMCJobIconPMCCommandoLeader
+  ranks:
+    RMCRankWeYaCommandoLeader: []
+  spawnMenuRoleName: We-Ya Commando Squad Leader
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+    - type: Language
+      spokenLanguages:
+      - English
+      - SignLanguage
+      - Japanese
+      understoodLanguages:
+      - English
+      - SignLanguage
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetWeYaCommandoLeader
+    - type: MarineOrders
+    - type: SquadLeader
+      icon:
+        sprite: _RMC14/Interface/job_icons/We-Ya/pmc.rsi
+        state: pmc_commando_leader
+    - type: RMCPointing
+    - type: JobPrefix
+      prefix: rmc-job-prefix-pmc-commando
+    - type: RMCTrackable
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
+        state: pmc_ld
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+        state: background_wy_com
+
+- type: entity
+  parent: RMCRandomHumanoidPMCLeader
+  id: RMCRandomHumanoidWeYaCommandoLeader
+  name: we-ya commando ghost role leader
+  suffix: Spawner, Player, Low Threat
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCWeYaCommandoLeader
+
+- type: randomHumanoidSettings
+  parent: RMCPMCLeader
+  id: RMCWeYaCommandoLeader
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-weya-commando-leader
+    job: RMCWeYaCommandoLeader
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobSquadLeader
+      time: 18000 # 5 Hours
+
+- type: startingGear
+  parent: RMCGearWeYaCommandoBase
+  id: RMCGearWeYaCommandoLeader
+  equipment:
+    ears: RMCHeadsetDistressPMCLeader
+    pocket1: RMCPouchToolsSocFill
+    belt: RMCMatebaBeltLuxurious
+    suitstorage: RMCWeaponRifleM54C2Commando
+  storage:
+    back:
+    - RMCTelescopicBaton
+    - RMCMotionDetector
+    - RMCAdvFirstAidKitFilledCommando
+    - CMDefibrillator
+    - RMCSynthResetKey
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    outerClothing:
+    - CMMagazineRifleM54CExt
+    - CMMagazineRifleM54CExt
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    belt:
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCWeaponRevolverMateba
+
+- type: playTimeTracker
+  id: RMCJobWeYaCommandoLeader
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconPMCCommandoLeader
+  icon:
+    sprite: _RMC14/Interface/job_icons/We-Ya/pmc.rsi
+    state: pmc_commando_leader

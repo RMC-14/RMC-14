@@ -25,10 +25,10 @@
     - type: RMCAllowSuitStorage
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/goon.rsi
         state: goon_standard
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_goon
 
 - type: startingGear
@@ -41,9 +41,9 @@
     gloves: RMCHandsVeteran
     head: ArmorHelmetPMCCorporate
     shoes: RMCBootsPMCFilled
-    back: RMCSatchelLightpack
+    back: RMCSatchelLightpackWeYa
     belt: RMCM77BeltPMCFilled
-    suitstorage: RMCWeaponRifleM54CWhite
+    suitstorage: RMCWeaponRifleM54CWhiteNoLock
     pocket1: RMCPouchSurvivalBlackFilled
     pocket2: RMCPouchFirstAidPMCFill
   storage:

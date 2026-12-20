@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Shields;
 using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared._RMC14.Xenonids.Plasma;
@@ -19,22 +20,23 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Blitz;
 
-public sealed class XenoBlitzSystem : EntitySystem
+public sealed partial class XenoBlitzSystem : EntitySystem
 {
-    [Dependency] private readonly XenoPlasmaSystem _plasma = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly DamageableSystem _damage = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly MobStateSystem _mob = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly VanguardShieldSystem _vanguard = default!;
-    [Dependency] private readonly SharedInteractionSystem _interact = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private XenoPlasmaSystem _plasma = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private MobStateSystem _mob = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private VanguardShieldSystem _vanguard = default!;
+    [Dependency] private SharedInteractionSystem _interact = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
 
     public override void Initialize()
     {
@@ -97,14 +99,20 @@ public sealed class XenoBlitzSystem : EntitySystem
         if (ev.Cancelled)
             return;
 
-        //Note doesn't seem to work here
         EnsureComp<XenoSweepingComponent>(xeno);
 
         var hits = 0;
 
-        foreach (var hit in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(xeno), xeno.Comp.Range))
+        var session = CompOrNull<ActorComponent>(xeno)?.PlayerSession;
+
+        foreach (var hit in _lookup.GetEntitiesInRange<MobStateComponent>(_transform.GetMapCoordinates(xeno), xeno.Comp.Range + xeno.Comp.LagCompensationLookupMargin, LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate))
         {
             if (!_xeno.CanAbilityAttackTarget(xeno, hit))
+                continue;
+
+            // Range check against the target's lag-compensated position, without margin
+            var hitCoords = _rmcLagCompensation.GetCoordinates(hit, session);
+            if (!_transform.InRange(xeno.Owner.ToCoordinates(), hitCoords, xeno.Comp.Range))
                 continue;
 
             if (!_interact.InRangeUnobstructed(xeno.Owner, hit.Owner, xeno.Comp.Range))

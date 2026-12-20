@@ -23,6 +23,7 @@
   supervisors: cm-job-supervisors-nobody
   accessGroups:
   - Colonist
+  roleWeight: 1
   special:
   - !type:AddComponentSpecial
     components:
@@ -270,3 +271,5 @@
   components:
   - type: RMCJobSpawner
     job: CMSurvivor
+  - type: EquipEntityPreset
+    preset: RMCSurvivorPresetCivilianOutfits

@@ -6,6 +6,7 @@
   playTimeTracker: CMJobPVESquadLeader
   ranks:
     RMCRankSergeant: []
+    RMCRankCorporal: []
   spawnMenuRoleName: Sun Rider Squad Leader (PVE)
   startingGear: RMCGearPVESquadLeader
   dummyStartingGear: CMGearFireteamLeaderEquipped
@@ -34,7 +35,7 @@
       prefix: cm-job-prefix-squad-leader
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
         state: tl
     - type: RMCTrackable
   hidden: true

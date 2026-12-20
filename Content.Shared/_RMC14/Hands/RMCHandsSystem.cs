@@ -1,11 +1,17 @@
 using System.Linq;
+using Content.Shared._RMC14.Intel;
+using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Storage;
+using Content.Shared._RMC14.Survivor;
+using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared.Clothing.Components;
+using Content.Shared.Examine;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -14,25 +20,30 @@ using Content.Shared.Storage;
 using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Hands;
 
-public abstract class RMCHandsSystem : EntitySystem
+public abstract partial class RMCHandsSystem : EntitySystem
 {
     private static readonly SpriteSpecifier.Texture PickupIcon = new(new ResPath("/Textures/Interface/VerbIcons/pickup.svg.192dpi.png"));
 
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly RMCStorageSystem _rmcStorage = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly SharedStorageSystem _storage = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCStorageSystem _rmcStorage = default!;
+    [Dependency] private RMCUnrevivableSystem _rmcUnrevivable = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
@@ -40,11 +51,13 @@ public abstract class RMCHandsSystem : EntitySystem
         SubscribeLocalEvent<WhitelistPickupByComponent, GettingPickedUpAttemptEvent>(OnWhitelistGettingPickedUpAttempt);
         SubscribeLocalEvent<WhitelistPickupComponent, PickupAttemptEvent>(OnWhitelistPickUpAttempt);
         SubscribeLocalEvent<DropHeldOnIncapacitateComponent, MobStateChangedEvent>(OnDropMobStateChanged);
+        SubscribeLocalEvent<DropHeldOnDeadAttackedComponent, RMCMeleeHitOverrideEvent>(OnDropDeadMeleeHitOverride);
         SubscribeLocalEvent<RMCStorageEjectHandComponent, GetVerbsEvent<AlternativeVerb>>(OnStorageEjectHandVerbs);
         SubscribeLocalEvent<DropOnUseInHandComponent, UseInHandEvent>(OnDropOnUseInHand);
         SubscribeLocalEvent<ClothingComponent, GetVerbsEvent<InteractionVerb>>(OnClothingGetInteractionVerbs, after: [typeof(SharedItemSystem)]);
         SubscribeLocalEvent<ClothingComponent, InteractHandEvent>(OnClothingInteractHand, before: [typeof(SharedItemSystem)]);
         SubscribeLocalEvent<ClothingComponent, ContainerGettingInsertedAttemptEvent>(OnClothingGettingInsertedAttempt);
+        SubscribeLocalEvent<DropHeldOnDeadAttackedComponent, ExaminedEvent>(OnDropHeldOnDeadAttackedExamined);
     }
 
     private void OnXenoHandsMapInit(Entity<GiveHandsComponent> ent, ref MapInitEvent args)
@@ -87,13 +100,17 @@ public abstract class RMCHandsSystem : EntitySystem
             return;
         }
 
-        if (!TryComp(ent, out HandsComponent? handsComp))
+        DropAllHeld(ent.Owner);
+    }
+
+    private void OnDropDeadMeleeHitOverride(Entity<DropHeldOnDeadAttackedComponent> ent, ref RMCMeleeHitOverrideEvent args)
+    {
+        if (args.Handled || !CanDropHeldOnDeadAttacked(ent.AsNullable(), args.User))
             return;
 
-        foreach (var hand in handsComp.Hands.Keys)
-        {
-            _hands.TryDrop((ent, handsComp), hand, checkActionBlocker: false);
-        }
+        args.Handled = true;
+        DropAllHeld(ent.Owner);
+        _audio.PlayPredicted(ent.Comp.Sound, ent, args.User);
     }
 
     private void OnStorageEjectHandVerbs(Entity<RMCStorageEjectHandComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
@@ -213,6 +230,17 @@ public abstract class RMCHandsSystem : EntitySystem
         args.Cancel();
     }
 
+    private void OnDropHeldOnDeadAttackedExamined(Entity<DropHeldOnDeadAttackedComponent> ent, ref ExaminedEvent args)
+    {
+        using (args.PushGroup(nameof(DropHeldOnDeadAttackedComponent)))
+        {
+            if (CanDropHeldOnDeadAttacked(args.Examined, args.Examiner, out var canButNotPermaDead))
+                args.PushMarkup("[color=cyan]They will drop their items if attacked![/color]");
+            else if (canButNotPermaDead)
+                args.PushMarkup("[color=cyan]They need to be permanently dead before they will drop their items when attacked![/color]");
+        }
+    }
+
     private bool CanStartDelayedInventoryPickup(Entity<ClothingComponent> ent, EntityUid user, HandsComponent? hands = null)
     {
         return TryGetEmptyActiveHand(user, hands) &&
@@ -251,6 +279,74 @@ public abstract class RMCHandsSystem : EntitySystem
 
         slot = slotDefinition.Name;
         return true;
+    }
+
+    private void DropAllHeld(Entity<HandsComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        foreach (var hand in ent.Comp.Hands.Keys)
+        {
+            _hands.TryDrop(ent, hand, checkActionBlocker: false);
+        }
+    }
+
+    public bool CanDropHeldOnDeadAttacked(Entity<DropHeldOnDeadAttackedComponent?> target, EntityUid attacker)
+    {
+        return CanDropHeldOnDeadAttacked(target, attacker, out _);
+    }
+
+    public bool CanDropHeldOnDeadAttacked(Entity<DropHeldOnDeadAttackedComponent?> target, EntityUid attacker, out bool canButNotPermaDead, bool popup = true)
+    {
+        canButNotPermaDead = false;
+        if (!Resolve(target, ref target.Comp, false) ||
+            !_mobState.IsDead(target) ||
+            !_whitelist.IsWhitelistPassOrNull(target.Comp.Whitelist, attacker) ||
+            !TryComp(target, out HandsComponent? hands))
+        {
+            return false;
+        }
+
+        if (!_hands.EnumerateHeld((target, hands)).Any(i => !HasComp<VirtualItemComponent>(i) && _hands.CanDrop(target.Owner, i, false)))
+            return false;
+
+        // Please lord clean later me clean this up
+        // We want to exclude survs here, at least until they go up to the Almayer or 15/20 mins pass
+        if (!_rmcUnrevivable.IsPermaDead(target) &&
+            !HasComp<IntelRescueSurvivorObjectiveComponent>(target) &&
+            !HasComp<RMCSurvivorComponent>(target) &&
+            !HasComp<EquipSurvivorPresetComponent>(target))
+        {
+            if (popup)
+            {
+                var time = _timing.CurTime;
+                if (time >= target.Comp.LastPopup + target.Comp.PopupCooldown)
+                {
+                    _popup.PopupPredicted("They need to be permanently dead before they will let go of their items!",
+                        target,
+                        attacker,
+                        PopupType.SmallCaution);
+                }
+
+                target.Comp.LastPopup = time;
+            }
+
+            canButNotPermaDead = true;
+            return false;
+        }
+
+        foreach (var hand in hands.Hands.Keys)
+        {
+            if (_hands.TryGetHeldItem((target, hands), hand, out var held) &&
+                !HasComp<VirtualItemComponent>(held) &&
+                _hands.CanDropHeld(target, hand, false))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public bool IsPickupByAllowed(Entity<WhitelistPickupByComponent?> item, Entity<WhitelistPickupComponent?> user)

@@ -24,23 +24,23 @@ using Content.Shared.Tag;
 
 namespace Content.Shared._RMC14.Medical.Refill;
 
-public sealed class CMRefillableSolutionSystem : EntitySystem
+public sealed partial class CMRefillableSolutionSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
-    [Dependency] private readonly SolutionTransferSystem _solutionTransfer = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly RMCPlanetSystem _rmcPlanet = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doafter = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private SolutionTransferSystem _solutionTransfer = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private RMCPlanetSystem _rmcPlanet = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SharedDoAfterSystem _doafter = default!;
 
     public override void Initialize()
     {
@@ -91,12 +91,6 @@ public sealed class CMRefillableSolutionSystem : EntitySystem
     private void OnRefillerInteractUsing(Entity<CMSolutionRefillerComponent> ent, ref InteractUsingEvent args)
     {
         var fillable = args.Used;
-        if (TryComp<RMCHyposprayComponent>(args.Used, out var hypo) &&
-            _container.TryGetContainer(args.Used, hypo.SlotId, out var container) &&
-            container.ContainedEntities.Count != 0)
-        {
-            fillable = container.ContainedEntities[0];
-        }
 
         if (!TryComp(fillable, out CMRefillableSolutionComponent? refillable))
             return;
@@ -173,9 +167,6 @@ public sealed class CMRefillableSolutionSystem : EntitySystem
         {
             return;
         }
-
-        if (sol != null)
-            _appearance.SetData(ent, SolutionContainerStoreVisuals.Color, sol.GetColor(_proto));
 
         if (!TryGetStorageFillableSolution(args.Entity, out var refillable, out _))
         {
@@ -317,6 +308,7 @@ public sealed class CMRefillableSolutionSystem : EntitySystem
         args.Verbs.Add(new AlternativeVerb
         {
             Text = Loc.GetString("rmc-refillsolution-flush"),
+            Priority = -1,
             Act = () =>
             {
                 TryFlushContainer(ent, user);
@@ -345,7 +337,7 @@ public sealed class CMRefillableSolutionSystem : EntitySystem
         {
             BreakOnMove = true,
             DuplicateCondition = DuplicateConditions.SameTarget,
-
+            RootEntity = true,
         });
     }
 

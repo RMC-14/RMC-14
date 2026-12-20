@@ -1,0 +1,93 @@
+- type: job
+  parent: RMCPMCGunner
+  id: RMCWeYaCommandoGunner
+  access: [ CMAccessERT ]
+  name: rmc-job-name-weya-commando-gunner
+  playTimeTracker: RMCJobWeYaCommandoGunner
+  startingGear: RMCGearWeYaCommandoGunner
+  icon: RMCJobIconPMCCommandoGunner
+  ranks:
+    RMCRankWeYaCommandoGunner: []
+  spawnMenuRoleName: We-Ya Commando Gunner
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+    - type: Language
+      spokenLanguages:
+      - English
+      - SignLanguage
+      - Japanese
+      understoodLanguages:
+      - English
+      - SignLanguage
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetWeYaCommandoGunner
+    - type: JobPrefix
+      prefix: rmc-job-prefix-pmc-commando
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
+        state: pmc_sg
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+        state: background_wy_com
+
+- type: entity
+  parent: RMCRandomHumanoidPMCGunner
+  id: RMCRandomHumanoidWeYaCommandoGunner
+  name: we-ya commando ghost role gunner
+  suffix: Spawner, Player, Low Threat
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCWeYaCommandoGunner
+
+- type: randomHumanoidSettings
+  parent: RMCPMCGunner
+  id: RMCWeYaCommandoGunner
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-weya-commando-gunner
+    job: RMCWeYaCommandoGunner
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobSmartGunOperator
+      time: 18000 # 5 Hours
+
+- type: startingGear
+  parent: RMCGearWeYaCommandoBase
+  id: RMCGearWeYaCommandoGunner
+  equipment:
+    eyes: RMCGlassesSmartGunSight
+    belt: RMCBeltSmartGunOperatorPistolPMC
+    outerClothing: RMCArmorM4PMCCommandoGunner
+    suitstorage: RMCSmartGunPMC
+    pocket1: RMCPouchDrumPMCFill
+    back: RMCScabbardMacheteSGFilled
+  storage:
+    belt:
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMagazineSmartGunirradiated
+    - RMCMK80 # TODO RMC14: WO MK80
+    outerClothing:
+    - RMCPowerCellSmartgun
+    - RMCTacticalPrybar
+    - CMMagazinePistolMK80
+    - CMMagazinePistolMK80
+
+- type: playTimeTracker
+  id: RMCJobWeYaCommandoGunner
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconPMCCommandoGunner
+  icon:
+    sprite: _RMC14/Interface/job_icons/We-Ya/pmc.rsi
+    state: pmc_commando_sg

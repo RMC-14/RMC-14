@@ -432,9 +432,9 @@
   components:
   - type: StorageFill
     contents:
+    - id: CMMagazinePistolMK80
+    - id: CMMagazinePistolMK80
     - id: RMCMK80RCM
-    - id: CMMagazinePistolMK80
-    - id: CMMagazinePistolMK80
 
 - type: entity
   parent: RMCWebbingHolsterBlack
@@ -485,6 +485,29 @@
       amount: 2
 
 - type: entity
+  parent: CMWebbingHolster
+  id: RMCWebbingHolsterSpearhead
+  suffix: Filled, Spearhead
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponRevolverSpearhead
+      amount: 1
+    - id: RMCSpeedLoader357
+      amount: 2
+
+- type: entity
+  parent: CMWebbingHolster
+  id: RMCWebbingHolsterSpearheadCustom
+  suffix: Spearhead custom, Filled
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCWeaponRevolverSpearheadCustom
+    - id: RMCSpeedLoader357
+    - id: RMCSpeedLoader357
+
+- type: entity
   parent: CMWebbingBase
   id: RMCWebbingDropPouch
   name: brown drop pouch
@@ -502,7 +525,7 @@
       - Bible
       tags:
       - CMFirstAidKit
-      - RMCBoxStorage
+      - RMCEngineerKit
   - type: Webbing
     components:
     - type: Storage
@@ -514,7 +537,7 @@
         - Bible
         tags:
         - CMFirstAidKit
-        - RMCBoxStorage
+        - RMCEngineerKit
     - type: RMCStorageEjectHand
       state: Open
     - type: ExplosionResistance
@@ -562,7 +585,7 @@
       - Bible
       tags:
       - CMFirstAidKit
-      - RMCBoxStorage
+      - RMCEngineerKit
   - type: Webbing
     playerSprite:
       sprite: _RMC14/Objects/Clothing/Webbing/drop_pouch_black.rsi
@@ -577,7 +600,7 @@
         - Bible
         tags:
         - CMFirstAidKit
-        - RMCBoxStorage
+        - RMCEngineerKit
     - type: RMCStorageEjectHand
       state: Open
     - type: ExplosionResistance
@@ -614,7 +637,7 @@
       - Bible
       tags:
       - CMFirstAidKit
-      - RMCBoxStorage
+      - RMCEngineerKit
   - type: Webbing
     components:
     - type: Storage
@@ -626,7 +649,7 @@
         - Bible
         tags:
         - CMFirstAidKit
-        - RMCBoxStorage
+        - RMCEngineerKit
     - type: RMCStorageEjectHand
       state: Open
     - type: ExplosionResistance
@@ -887,6 +910,51 @@
     contents:
     - id: RMCMagazineMar50LMG
       amount: 5
+  - type: Webbing
+    components:
+    - type: Storage
+      maxItemSize: Small
+      grid:
+      - 0,0,9,1 # 5 slots
+      blacklist:
+        tags:
+        - CMMagazineSmg
+    - type: IgnoreContentsSize
+      items:
+        tags:
+        - MRE
+        - PillPacket
+        - PillCanister
+        - CMSurgicalCase
+        - RMCSyringeCase
+        - RMCMagazineMar50LMG
+    - type: FixedItemSizeStorage
+    - type: RMCStorageEjectHand
+      state: Open
+    - type: ExplosionResistance
+      damageCoefficient: 0
+      worn: false
+    - type: StoreAfterFailedInteract
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingCMBCR16
+  suffix: Filled, CMB, CR16
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleCR16
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingCMBPCAC5
+  suffix: Filled, CMB, PCAC5
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGPCAC5
+      amount: 3
 
 - type: entity
   parent: CMWebbing
@@ -944,6 +1012,76 @@
     contents:
       - id: CMM11Knife
         amount: 5
+
+- type: entity
+  parent: CMWebbingBlack
+  id: RMCWebbingContractorGrenade
+  suffix: Filled, Contractor, Grenades
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMGrenadeHighExplosive
+      amount: 5
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorMAR50
+  suffix: Filled, Contractor, MAR50
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineMar50LMG
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorMAR40
+  suffix: Filled, Contractor, MAR40
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleMAR40Ext
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorL42AAP
+  suffix: Filled, Contractor, L42A AP
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleL42AAP
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorM54Ext
+  suffix: Filled, Contractor, M54 Ext
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM54CExt
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorHAR
+  suffix: Filled, Contractor, HAR
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM54CE2
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingContractorHARAP
+  suffix: Filled, Contractor, HAR AP
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM54CE2AP
+      amount: 3
 
 - type: entity
   parent: CMWebbingBlack
@@ -1191,9 +1329,9 @@
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleType71AP
-    - id: RMCMagazineRifleType71AP
-    - id: RMCMagazineRifleType71AP
+    - id: RMCMagazineRifleKP71AP
+    - id: RMCMagazineRifleKP71AP
+    - id: RMCMagazineRifleKP71AP
 
 - type: entity
   parent: CMWebbingBrown
