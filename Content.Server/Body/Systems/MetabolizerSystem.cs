@@ -195,7 +195,7 @@ namespace Content.Server.Body.Systems
                             rateMultiplier *= rmcGroupEffect.MetabolismRateMultiplier;
                     }
 
-                    var rate = entry.MetabolismRate * group.MetabolismRateModifier * rateMultiplier;
+                    var rate = entry.MetabolismRate * group.MetabolismRateModifier * rateMultiplier; // RMC14
 
                     // Remove $rate, as long as there's enough reagent there to actually remove that much
                     mostToRemove = FixedPoint2.Clamp(rate, 0, quantity);
@@ -205,12 +205,18 @@ namespace Content.Server.Body.Systems
                     // if it's possible for them to be dead, and they are,
                     // then we shouldn't process any effects, but should probably
                     // still remove reagents
-                    // RMC14
+                    // RMC14 dead mobs keep their reagents
+                    // if (TryComp<MobStateComponent>(solutionEntityUid.Value, out var state))
+                    // {
+                    //     if (!proto.WorksOnTheDead && _mobStateSystem.IsDead(solutionEntityUid.Value, state))
+                    //         continue;
+                    // }
                     if (isDead && !proto.WorksOnTheDead)
                     {
                         mostToRemove = FixedPoint2.Zero;
                         continue;
                     }
+                    // RMC14
 
                     var actualEntity = ent.Comp2?.Body ?? solutionEntityUid.Value;
                     var args = new EntityEffectReagentArgs(actualEntity, EntityManager, ent, solution, mostToRemove, proto, null, scale, soln.Value);

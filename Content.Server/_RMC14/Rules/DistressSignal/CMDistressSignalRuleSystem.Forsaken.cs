@@ -8,12 +8,6 @@ namespace Content.Server._RMC14.Rules.DistressSignal;
 
 public sealed partial class CMDistressSignalRuleSystem
 {
-    private const float ForsakenGroundsideMultiplier = 1.0f;
-    private const int ForsakenSpawnMin = 1;
-    private const int ForsakenSpawnMax = 4;
-
-    private static readonly TimeSpan ForsakenCheckEvery = TimeSpan.FromMinutes(1);
-
     private void CheckForsakenXenos(CMDistressSignalRuleComponent distress)
     {
         if (!distress.Hijack)
@@ -23,7 +17,7 @@ public sealed partial class CMDistressSignalRuleSystem
         if (distress.NextForsakenCheck != null && time < distress.NextForsakenCheck)
             return;
 
-        distress.NextForsakenCheck = time + ForsakenCheckEvery;
+        distress.NextForsakenCheck = time + distress.ForsakenCheckEvery;
 
         var groundsideMarines = 0;
         var marines = EntityQueryEnumerator<ActorComponent, MarineComponent, MobStateComponent, TransformComponent>();
@@ -41,10 +35,10 @@ public sealed partial class CMDistressSignalRuleSystem
                 groundsideXenos++;
         }
 
-        if (groundsideMarines <= groundsideXenos * ForsakenGroundsideMultiplier)
+        if (groundsideMarines <= groundsideXenos * distress.ForsakenGroundsideMultiplier)
             return;
 
-        var count = _random.Next(ForsakenSpawnMin, ForsakenSpawnMax + 1);
+        var count = _random.Next(distress.ForsakenSpawnMin, distress.ForsakenSpawnMax + 1);
         _forsakenXeno.SpawnForsakenXenos(count);
     }
 }

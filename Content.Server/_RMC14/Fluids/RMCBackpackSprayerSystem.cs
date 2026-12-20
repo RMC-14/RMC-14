@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Fluids;
 using Content.Shared._RMC14.Synth;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Content.Shared.Fluids;
 using Content.Shared.Hands.EntitySystems;
@@ -22,7 +23,7 @@ using System.Numerics;
 
 namespace Content.Server._RMC14.Fluids;
 
-public sealed class RMCBackpackSprayerSystem : EntitySystem
+public sealed class RMCBackpackSprayerSystem : SharedRMCBackpackSprayerSystem
 {
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
     [Dependency] private readonly SharedAudioSystem _audio = default!;
@@ -31,8 +32,8 @@ public sealed class RMCBackpackSprayerSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SmokeSystem _smoke = default!;
     [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -65,7 +66,7 @@ public sealed class RMCBackpackSprayerSystem : EntitySystem
             if (frac >= 1f)
             {
                 QueueDel(uid);
-                SpawnFoam(ball.FoamPrototype, ball.TargetCoordinates, ball.Spread, ball.LandSound);
+                SpawnFoam(ball.FoamPrototype, ball.TargetCoordinates, ball.FoamReagent, ball.FoamReagentAmount, ball.FoamDuration, ball.Spread, ball.LandSound);
                 continue;
             }
 
@@ -299,13 +300,16 @@ public sealed class RMCBackpackSprayerSystem : EntitySystem
                 StartTime = _timing.CurTime,
                 Duration = comp.LauncherTravelTime,
                 FoamPrototype = comp.FoamPrototype,
+                FoamReagent = comp.FoamReagent,
+                FoamReagentAmount = comp.FoamReagentAmount,
+                FoamDuration = comp.FoamDuration,
                 Spread = comp.LauncherSpread,
                 LandSound = comp.FoamSound,
             });
             return;
         }
 
-        SpawnFoam(comp.FoamPrototype, args.ClickLocation, comp.FoamerSpread, comp.FoamSound);
+        SpawnFoam(comp.FoamPrototype, args.ClickLocation, comp.FoamReagent, comp.FoamReagentAmount, comp.FoamDuration, comp.FoamerSpread, comp.FoamSound);
     }
 
     private bool TryConsumeTank(Entity<RMCBackpackSprayerComponent> backpack, FixedPoint2 cost, EntityUid user)
@@ -321,11 +325,18 @@ public sealed class RMCBackpackSprayerSystem : EntitySystem
         return true;
     }
 
-    private void SpawnFoam(EntProtoId prototype, EntityCoordinates coords, int spreadAmount, SoundSpecifier sound)
+    private void SpawnFoam(
+        EntProtoId prototype,
+        EntityCoordinates coords,
+        ProtoId<ReagentPrototype> reagent,
+        FixedPoint2 amount,
+        float duration,
+        int spreadAmount,
+        SoundSpecifier sound)
     {
         var ent = Spawn(prototype, coords);
-        var solution = new Solution("RMCAluminum", FixedPoint2.New(30));
-        _smoke.StartSmoke(ent, solution, 10f, spreadAmount);
+        var solution = new Solution(reagent, amount);
+        _smoke.StartSmoke(ent, solution, duration, spreadAmount);
 
         _audio.PlayPvs(sound, ent, sound.Params.WithVariation(0.1f));
     }

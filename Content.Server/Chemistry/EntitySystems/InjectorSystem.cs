@@ -22,7 +22,7 @@ public sealed partial class InjectorSystem : SharedInjectorSystem
     [Dependency] private BloodstreamSystem _blood = default!;
     [Dependency] private ReactiveSystem _reactiveSystem = default!;
     [Dependency] private OpenableSystem _openable = default!;
-    [Dependency] private XenoPlasmaBloodSystem _xenoPlasmaBlood = default!; // RMC14
+    [Dependency] private XenoPlasmaBloodSystem _xenoPlasmaBlood = default!;
 
     public override void Initialize()
     {

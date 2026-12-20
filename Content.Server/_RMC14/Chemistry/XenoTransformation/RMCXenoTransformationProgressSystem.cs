@@ -27,10 +27,10 @@ using LanguagePrototype = Content.Shared._RMC14.Language.Prototypes.LanguageProt
 
 namespace Content.Server._RMC14.Chemistry.XenoTransformation;
 
-public sealed class RMCXenoTransformationProgressSystem : EntitySystem
+public sealed class RMCXenoTransformationProgressSystem : SharedRMCXenoTransformationProgressSystem
 {
-    [Dependency] private readonly SharedBodySystem _body = default!;
     [Dependency] private readonly SharedRMCBloodstreamSystem _bloodstream = default!;
+    [Dependency] private readonly SharedBodySystem _body = default!;
     [Dependency] private readonly ChatSystem _chat = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly RMCDazedSystem _dazed = default!;

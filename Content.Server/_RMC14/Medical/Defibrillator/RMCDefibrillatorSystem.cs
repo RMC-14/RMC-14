@@ -12,7 +12,6 @@ using Content.Shared.Popups;
 using Content.Shared.PowerCell;
 using Content.Shared.PowerCell.Components;
 using Content.Shared.Rounding;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Player;
 
@@ -21,18 +20,13 @@ namespace Content.Server._RMC14.Medical.Defibrillator;
 public sealed partial class RMCDefibrillatorSystem : SharedRMCDefibrillatorSystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private PowerCellSystem _powerCell = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private EuiManager _eui = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-
-    private static readonly SoundSpecifier HeartbeatSound =
-        new SoundPathSpecifier("/Audio/_RMC14/Effects/heart_beat_short.ogg", AudioParams.Default.WithVolume(-9f));
-
-    private const string GhostNotifySound = "/Audio/_RMC14/Effects/Admin/adminhelp.ogg";
+    [Dependency] private PowerCellSystem _powerCell = default!;
 
     public override void Initialize()
     {
@@ -45,7 +39,8 @@ public sealed partial class RMCDefibrillatorSystem : SharedRMCDefibrillatorSyste
     private void OnDefibrillatingReviveStarted(Entity<MindContainerComponent> ent, ref RMCDefibrillatingReviveStartedEvent args)
     {
         if (!_mind.TryGetMind(ent, out _, out var mind, ent.Comp) ||
-            !_player.TryGetSessionById(mind.UserId, out var session))
+            !_player.TryGetSessionById(mind.UserId, out var session) ||
+            !TryComp(ent, out RMCDefibrillatingComponent? defibrillating))
         {
             return;
         }
@@ -53,12 +48,12 @@ public sealed partial class RMCDefibrillatorSystem : SharedRMCDefibrillatorSyste
         if (mind.CurrentEntity == ent.Owner)
         {
             _popup.PopupEntity(Loc.GetString("chem-defibrillating-heart-struggling"), ent, ent);
-            _audio.PlayGlobal(HeartbeatSound, session);
+            _audio.PlayGlobal(defibrillating.HeartbeatSound, session);
             return;
         }
 
         var message = Loc.GetString("chem-defibrillating-ghost-heart-struggling");
-        _chat.ChatMessageToOne(ChatChannel.Server, message, $"[bold]{message}[/bold]", default, false, session.Channel, audioPath: GhostNotifySound);
+        _chat.ChatMessageToOne(ChatChannel.Server, message, $"[bold]{message}[/bold]", default, false, session.Channel, audioPath: defibrillating.GhostNotifySound);
         _eui.OpenEui(new ReturnToBodyEui(mind, _mind, _player), session);
     }
 

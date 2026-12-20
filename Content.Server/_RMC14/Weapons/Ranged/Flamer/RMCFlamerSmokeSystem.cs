@@ -2,7 +2,6 @@ using Content.Server.Fluids.EntitySystems;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Weapons.Ranged.Flamer;
 using Content.Shared.Chemistry.Components;
-using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -10,11 +9,6 @@ namespace Content.Server._RMC14.Weapons.Ranged.Flamer;
 
 public sealed class RMCFlamerSmokeSystem : EntitySystem
 {
-    private static readonly FixedPoint2 SmokeUnitsPerTile = FixedPoint2.New(35);
-    private const float SmokeDuration = 30f;
-
-    private const int SmokeSpread = 1;
-
     [Dependency] private readonly RMCReagentSystem _rmcReagent = default!;
     [Dependency] private readonly SmokeSystem _smoke = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
@@ -48,9 +42,9 @@ public sealed class RMCFlamerSmokeSystem : EntitySystem
                 if (index != 0 && _rmcReagent.TryIndex(comp.Reagent, out var reagent))
                 {
                     var cloud = Spawn(comp.Spawn, tile.Coordinates);
-                    var solution = new Solution(reagent.ID, SmokeUnitsPerTile);
-                    var spread = index == 1 ? 0 : SmokeSpread;
-                    _smoke.StartSmoke(cloud, solution, SmokeDuration, spread);
+                    var solution = new Solution(reagent.ID, comp.SmokeUnitsPerTile);
+                    var spread = index == 1 ? 0 : comp.SmokeSpread;
+                    _smoke.StartSmoke(cloud, solution, comp.SmokeDuration, spread);
                 }
 
                 break;
