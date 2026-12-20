@@ -36,7 +36,7 @@ cl-briefing-kutjevo =
     • Geological activity (e.g. earthquakes or land-shift due to the drained aquifers beneath the site)
     • Maintenance failure of the colony's communications equipment
     • Failure to send the weekly "All-Clear" signal, resulting in an automated distress dispatch
-    • Sabotage by the "Colonial Liberation Front"
+    • Sabotage by the "Colony Liberation Front"
     • A solar flare from the Dykuma star causing electrical failures
 
 cl-briefing-solaris =
@@ -71,7 +71,7 @@ cl-briefing-solaris =
 
     • Large-scale sandstorms resulting in equipment failure or signal interference
     • Seismic instability resulting in damage to the colony
-    • Hostile action undertaken by a Colonial Liberation Front cell
+    • Hostile action undertaken by a Colony Liberation Front cell
     • Biohazardous materials leakage, resulting in widespread contamination
 
 cl-briefing-lv624 =
@@ -184,7 +184,7 @@ cl-briefing-hybrisa =
     Recent tensions between colonists and Weston-Yamada have lead to fears of instability. Corporate Safety & Prevention Analysts have revised the following causes of distress signal, from most to least likely:
 
     • Seismic events causing destruction and failure of high-maintenance systems
-    • Societal breakdown leading to public dissent, riots, and revolution, potentially involving the "Colonial Liberation Front"
+    • Societal breakdown leading to public dissent, riots, and revolution, potentially involving the "Colony Liberation Front"
     • Failure to send the weekly "all-clear" signal to prevent automated dispatch of a distress signal
     • Political Instability stemming from the TSE's exit from the region
 
