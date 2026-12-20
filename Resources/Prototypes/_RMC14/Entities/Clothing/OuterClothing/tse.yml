@@ -96,12 +96,11 @@
     - type: Clothing
       sprite: _RMC14/Objects/Clothing/OuterClothing/TSE/para_co.rsi
     - type: CMArmor
-    melee: 10
-    bullet: 10
-    coverage:
-    - Torso
-    - Arms
-
+      melee: 10
+      bullet: 10
+      coverage:
+      - Torso
+      - Arms
 - type: entity
   parent: RMCJacketParaCOJacket
   id: RMCJacketParaCOJacketAlt
