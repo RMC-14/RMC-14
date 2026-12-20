@@ -31,7 +31,7 @@
     damage:
       types:
         Blunt: 1
-  - type: MeleeTargetIFF
+  - type: MeleeTargetNoIFF
   - type: Tag
     tags:
     - Book
@@ -60,7 +60,7 @@
     damage:
       types:
         Blunt: 1
-  - type: MeleeTargetIFF
+  - type: MeleeTargetNoIFF
   - type: Tag
     tags:
     - Book

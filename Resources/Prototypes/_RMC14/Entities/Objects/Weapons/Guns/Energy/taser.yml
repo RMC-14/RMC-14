@@ -52,7 +52,7 @@
     energyPerUse: 50
   - type: RMCStaminaDamageOnHit
     damage: 100
-  - type: MeleeTargetIFF
+  - type: MeleeTargetNoIFF
   - type: MeleeRequiresSkill
     skills:
       RMCSkillPolice: 2

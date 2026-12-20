@@ -8,7 +8,7 @@
     slowTo: 0.25
     meleeStunDuration: 12
     range: 3
-  - type: MeleeTargetIFF
+  - type: MeleeTargetNoIFF
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Melee/flash.rsi
   - type: Item

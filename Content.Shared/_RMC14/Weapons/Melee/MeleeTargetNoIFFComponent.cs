@@ -8,4 +8,4 @@ namespace Content.Shared._RMC14.Weapons.Melee;
 /// Useful for policing tools or other weapons intended to be used against your own faction.
 /// </summary>
 [RegisterComponent, NetworkedComponent]
-public sealed partial class MeleeTargetIFFComponent : Component;
+public sealed partial class MeleeTargetNoIFFComponent : Component;

@@ -100,7 +100,7 @@
     damage:
       types:
         Blunt: 20000
-  - type: MeleeTargetIFF # RMC14 for admins
+  - type: MeleeTargetNoIFF # RMC14 for admins
   - type: Item
     size: Tiny
     sprite: Objects/Weapons/Melee/debug.rsi

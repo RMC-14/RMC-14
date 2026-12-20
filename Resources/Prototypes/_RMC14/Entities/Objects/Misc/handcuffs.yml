@@ -9,7 +9,7 @@
   - type: Handcuff
     cuffedRSI: _RMC14/Objects/Misc/handcuffs.rsi
     breakoutTime: 60 # 1minute, just like in code/game/objects/items/handcuffs.dm on line 5
-  - type: MeleeTargetIFF
+  - type: MeleeTargetNoIFF
   - type: UseDelay
     delay: 4
   - type: Clothing

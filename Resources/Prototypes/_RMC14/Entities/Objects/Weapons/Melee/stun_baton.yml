@@ -36,7 +36,7 @@
   - type: RMCStaminaDamageOnHit
     damage: 100
     jitterDuration: 2
-  - type: MeleeTargetIFF
+  - type: MeleeTargetNoIFF
   - type: MeleeRequiresSkill
     skills:
       RMCSkillPolice: 1
@@ -137,7 +137,7 @@
   - type: Appearance
   - type: RMCStaminaDamageOnHit
     damage: 100
-  - type: MeleeTargetIFF
+  - type: MeleeTargetNoIFF
   - type: MeleeRequiresSkill
     skills:
       RMCSkillPolice: 1
