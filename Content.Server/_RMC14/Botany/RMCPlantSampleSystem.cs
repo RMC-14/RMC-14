@@ -7,11 +7,11 @@ namespace Content.Server._RMC14.Botany;
 
 public sealed class RMCPlantSampleSystem : EntitySystem
 {
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly RMCPlantSeedSystem _plantSeed = default!;
     [Dependency] private readonly RMCPlantScreamSystem _plantScream = default!;
+    [Dependency] private readonly RMCPlantSeedSystem _plantSeed = default!;
     [Dependency] private readonly RMCPlantTraySystem _plantTray = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly RandomHelperSystem _randomHelper = default!;
 
     public bool TrySample(EntityUid trayUid, RMCPlantTrayComponent tray, EntityUid user)

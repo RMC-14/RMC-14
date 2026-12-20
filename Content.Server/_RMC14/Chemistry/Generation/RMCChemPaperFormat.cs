@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text;
+using Content.Shared._RMC14.Chemistry.Effects;
 using Content.Shared._RMC14.Chemistry.Generation;
 
 namespace Content.Server._RMC14.Chemistry.Generation;
@@ -12,11 +13,9 @@ internal static class RMCChemPaperFormat
 
     // only Hyperthermic & Explosive are flagged `volatile = TRUE`. A reagent with
     // either shows one uniform warning
-    private static readonly string[] VolatileProperties = ["Hyperthermic", "Explosive"];
-
     public static bool IsVolatile(IEnumerable<(ChemGeneratorPropertyPrototype Property, int Level)> properties)
     {
-        return properties.Any(p => VolatileProperties.Contains(p.Property.ID));
+        return properties.Any(p => p.Property.Effect is RMCChemicalEffect { IsVolatile: true });
     }
 
     public static void AppendHeader(StringBuilder sb, string title, string? subtitle = null)

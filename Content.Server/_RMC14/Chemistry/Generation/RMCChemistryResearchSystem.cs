@@ -55,8 +55,6 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
     private static readonly EntProtoId ReportProto = "RMCChemResearchReport";
     private static readonly EntProtoId UniqueNotesProto = "RMCChemUniqueSynthesisNotes";
 
-    private static readonly TimeSpan ViewerUpdateInterval = TimeSpan.FromSeconds(1);
-
     private readonly Dictionary<int, ContractStats> _contractStats = new();
 
     private EntityUid? _viewedResearch;
@@ -163,7 +161,7 @@ public sealed class RMCChemistryResearchSystem : SharedRMCChemistryResearchSyste
         var time = _timing.CurTime;
         if (time >= _nextViewerUpdate)
         {
-            _nextViewerUpdate = time + ViewerUpdateInterval;
+            _nextViewerUpdate = time + research.Value.Comp.ViewerUpdateEvery;
             UpdateViewers(research.Value);
         }
 

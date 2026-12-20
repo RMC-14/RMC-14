@@ -1,6 +1,7 @@
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Popups;
 using Content.Shared._RMC14.Botany;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Atmos;
 using Content.Shared.Chemistry.EntitySystems;
@@ -11,6 +12,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Kitchen.Components;
 using Content.Shared.Labels.Components;
 using Content.Shared.Popups;
+using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -20,26 +22,33 @@ namespace Content.Server._RMC14.Botany;
 
 public sealed class RMCPlantTraySystem : SharedRMCPlantTraySystem
 {
-    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
     [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-
+    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private readonly IGameTiming _gameTiming = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
     [Dependency] private readonly RMCPlantGrowthSystem _plantGrowth = default!;
+    [Dependency] private readonly RMCPlantHarvestSystem _plantHarvest = default!;
     [Dependency] private readonly RMCPlantMetabolismSystem _plantMetabolism = default!;
     [Dependency] private readonly RMCPlantMutationSystem _plantMutation = default!;
-    [Dependency] private readonly RMCPlantHarvestSystem _plantHarvest = default!;
     [Dependency] private readonly RMCPlantSampleSystem _plantSample = default!;
     [Dependency] private readonly RMCPlantSeedSystem _plantSeed = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
+
+    public float HydroponicsSpeedMultiplier { get; private set; }
+
+    public float HydroponicsConsumptionMultiplier { get; private set; }
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<RMCPlantTrayComponent, InteractHandEvent>(OnInteractHand);
+
+        Subs.CVar(_config, RMCCVars.RMCHydroponicsSpeedMultiplier, v => HydroponicsSpeedMultiplier = v, true);
+        Subs.CVar(_config, RMCCVars.RMCHydroponicsConsumptionMultiplier, v => HydroponicsConsumptionMultiplier = v, true);
     }
 
     public override void Update(float frameTime)

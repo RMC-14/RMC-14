@@ -8,10 +8,9 @@ namespace Content.Server._RMC14.Botany;
 /// </summary>
 public sealed class RMCPlantPestSystem : EntitySystem
 {
-    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly RMCPlantTraySystem _plantTray = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
-    public const float HydroponicsSpeedMultiplier = 1f;
 
     public override void Initialize()
     {
@@ -38,7 +37,7 @@ public sealed class RMCPlantPestSystem : EntitySystem
         if (!_random.Prob(0.03f))
             return;
 
-        _plantTray.AdjustPestLevel((tray.Owner, tray.Comp), 0.1f * HydroponicsSpeedMultiplier);
+        _plantTray.AdjustPestLevel((tray.Owner, tray.Comp), 0.1f * _plantTray.HydroponicsSpeedMultiplier);
         if (tray.Comp.DrawWarnings)
             tray.Comp.UpdateSpriteAfterUpdate = true;
     }
@@ -52,12 +51,12 @@ public sealed class RMCPlantPestSystem : EntitySystem
 
         if (HasComp<RMCPlantTraitCarnivorousComponent>(plant.Owner))
         {
-            _plantTray.AdjustPestLevel((tray.Owner, tray.Comp), -HydroponicsSpeedMultiplier);
-            _plantTray.AdjustHealth((plant.Owner, plant.Comp, growth), HydroponicsSpeedMultiplier);
+            _plantTray.AdjustPestLevel((tray.Owner, tray.Comp), -_plantTray.HydroponicsSpeedMultiplier);
+            _plantTray.AdjustHealth((plant.Owner, plant.Comp, growth), _plantTray.HydroponicsSpeedMultiplier);
         }
         else if (tray.Comp.PestLevel >= traits.PestTolerance)
         {
-            _plantTray.AdjustHealth((plant.Owner, plant.Comp, growth), -HydroponicsSpeedMultiplier);
+            _plantTray.AdjustHealth((plant.Owner, plant.Comp, growth), -_plantTray.HydroponicsSpeedMultiplier);
         }
 
         if (tray.Comp.DrawWarnings)

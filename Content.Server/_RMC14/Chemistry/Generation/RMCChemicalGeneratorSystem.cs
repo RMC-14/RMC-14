@@ -42,13 +42,13 @@ internal readonly record struct ReportClassification(
     public bool Classified => TierClassified || XClassified;
 }
 
-public sealed class RMCChemicalGeneratorSystem : EntitySystem
+public sealed class RMCChemicalGeneratorSystem : SharedRMCChemicalGeneratorSystem
 {
     [Dependency] private readonly IntelSystem _intel = default!;
     [Dependency] private readonly MetaDataSystem _metaData = default!;
     [Dependency] private readonly PaperSystem _paper = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly RMCReagentPrototypeSyncSystem _protoSync = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly RMCChemistryResearchSystem _research = default!;
     [Dependency] private readonly RMCReagentSystem _rmcReagent = default!;
@@ -63,10 +63,10 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
     private readonly Dictionary<string, ProtoId<ReagentPrototype>> _simulationResults = new();
 
     // legendary/ciphering recipes are rolled fresh once per round
-    private static readonly string[] LegendaryPropertyIds = ["Hypergenetic", "Boosting", "Regulating", "Optimized"];
+    public static readonly ProtoId<ChemGeneratorPropertyPrototype>[] LegendaryPropertyIds = ["Hypergenetic", "Boosting", "Regulating", "Optimized"];
     private static readonly ProtoId<ChemGeneratorPropertyPrototype> CipheringId = "Ciphering";
     private static readonly ProtoId<ChemGeneratorPropertyPrototype> EncryptedId = "Encrypted";
-    private readonly Dictionary<string, List<string>> _legendaryCombines = new();
+    private readonly Dictionary<string, List<ProtoId<ChemGeneratorPropertyPrototype>>> _legendaryCombines = new();
 
     private Dictionary<Type, ChemGeneratorPropertyPrototype>? _propertiesByEffect;
 
@@ -123,17 +123,17 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
 
         foreach (var legendary in LegendaryPropertyIds)
         {
-            _legendaryCombines[legendary] = RollCombinePieces(categories, 3);
+            _legendaryCombines[legendary.Id] = RollCombinePieces(categories, 3);
         }
 
         var cipherPieces = RollCombinePieces(categories, 2);
-        cipherPieces.Add(EncryptedId.Id);
+        cipherPieces.Add(EncryptedId);
         _legendaryCombines[CipheringId.Id] = cipherPieces;
     }
 
-    private List<string> RollCombinePieces(List<List<string>> categories, int count)
+    private List<ProtoId<ChemGeneratorPropertyPrototype>> RollCombinePieces(List<List<string>> categories, int count)
     {
-        var pieces = new List<string>();
+        var pieces = new List<ProtoId<ChemGeneratorPropertyPrototype>>();
         for (var i = 0; i < count; i++)
         {
             pieces.Add(_random.Pick(_random.Pick(categories)));
@@ -142,7 +142,7 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
         return pieces;
     }
 
-    public bool TryGetLegendaryRecipe(string propertyId, [NotNullWhen(true)] out List<string>? pieces) =>
+    public bool TryGetLegendaryRecipe(string propertyId, [NotNullWhen(true)] out List<ProtoId<ChemGeneratorPropertyPrototype>>? pieces) =>
         _legendaryCombines.TryGetValue(propertyId, out pieces);
 
     // tracked for the life of the round so low tier chems dont keep
@@ -621,12 +621,11 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
 
     // cm vial/random: uniform pick from the Special class (cm "C5").
     // 4% to get special RMCXenogeneticCatalyst
-    private const float VialSpecialChance = 0.04f;
     private static readonly ProtoId<ReagentPrototype> XenogeneticCatalyst = "RMCXenogeneticCatalyst";
 
-    public string RollRandomKnownReagent()
+    public string RollRandomKnownReagent(float catalystChance)
     {
-        if (_random.Prob(VialSpecialChance))
+        if (_random.Prob(catalystChance))
             return XenogeneticCatalyst.Id;
 
         var special = GetClassPools()[ChemClass.Special]
@@ -1095,6 +1094,10 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
     public void InsertProperty(List<(ChemGeneratorPropertyPrototype Property, int Level)> properties, ChemGeneratorPropertyPrototype property, int level)
     {
         var pool = _prototype.EnumeratePrototypes<ChemGeneratorPropertyPrototype>().ToDictionary(p => p.ID);
+        var combines = pool.Values
+            .Where(p => p.CombinedFrom.Count > 0)
+            .Select(p => (Id: p.ID, Pieces: p.CombinedFrom))
+            .Concat(_legendaryCombines.Select(c => (Id: c.Key, Pieces: c.Value)));
         var propertyId = property.ID;
         string? initialPropertyId = null;
 
@@ -1108,12 +1111,12 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
             }
             else
             {
-                foreach (var (comboId, pieces) in ChemPropertyRelations.Combines.Concat(_legendaryCombines))
+                foreach (var (comboId, pieces) in combines)
                 {
                     if (!pieces.Contains(propertyId) || !pieces.Contains(existing.ID))
                         continue;
 
-                    var satisfied = pieces.Count(p => p == propertyId || properties.Any(x => x.Property.ID == p));
+                    var satisfied = pieces.Count(p => p.Id == propertyId || properties.Any(x => x.Property.ID == p.Id));
                     if (satisfied < pieces.Count)
                         continue;
 
@@ -1137,16 +1140,11 @@ public sealed class RMCChemicalGeneratorSystem : EntitySystem
                     break;
                 }
 
-                if (match == null)
+                if (match == null &&
+                    pool.TryGetValue(propertyId, out var current) &&
+                    current.ConflictsWith(existing))
                 {
-                    foreach (var (a, b) in ChemPropertyRelations.Conflicts)
-                    {
-                        if ((propertyId == a && existing.ID == b) || (propertyId == b && existing.ID == a))
-                        {
-                            match = existing;
-                            break;
-                        }
-                    }
+                    match = existing;
                 }
             }
 

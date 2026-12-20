@@ -16,11 +16,11 @@ public sealed class RMCPlantMutationSystem : EntitySystem
 {
     private static readonly ProtoId<WeightedRandomFillSolutionPrototype> RandomPickBotanyReagent = "RMCRandomPickBotanyReagent";
 
-    [Dependency] private readonly IRobustRandom _robustRandom = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly ISerializationManager _serialization = default!;
     [Dependency] private readonly RMCPlantSeedSystem _plantSeed = default!;
     [Dependency] private readonly RMCPlantTraySystem _plantTray = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IRobustRandom _robustRandom = default!;
+    [Dependency] private readonly ISerializationManager _serialization = default!;
 
     private static readonly Color[] BioluminescentColors =
     [

@@ -19,10 +19,6 @@ public sealed class RMCIntelVialBoxSystem : EntitySystem
 
     private static readonly EntProtoId VialProto = "RMCVial";
 
-    private const int SlotCount = 6;
-    private const string VialSolution = "beaker";
-    private static readonly FixedPoint2 VialFillAmount = FixedPoint2.New(30);
-
     public override void Initialize()
     {
         SubscribeLocalEvent<IntelVialBoxComponent, MapInitEvent>(OnVialBoxMapInit);
@@ -41,7 +37,7 @@ public sealed class RMCIntelVialBoxSystem : EntitySystem
         // slots are candidates, each with separate 40% chance of holding a real reagent  rest are always empty
         var spawns = _random.Next(1, 5);
 
-        for (var i = 0; i < SlotCount; i++)
+        for (var i = 0; i < box.Comp.SlotCount; i++)
         {
             var vial = Spawn(VialProto, coords);
             _storage.Insert(box.Owner, vial, out _, storageComp: storage, playSound: false);
@@ -52,12 +48,12 @@ public sealed class RMCIntelVialBoxSystem : EntitySystem
             if (!_random.Prob(0.4f))
                 continue;
 
-            var reagentId = _generator.RollRandomKnownReagent();
+            var reagentId = _generator.RollRandomKnownReagent(box.Comp.CatalystChance);
             if (string.IsNullOrEmpty(reagentId))
                 continue;
 
-            if (!_solutionContainer.TryGetSolution(vial, VialSolution, out var solution, out _) ||
-                !_solutionContainer.TryAddReagent(solution.Value, reagentId, VialFillAmount))
+            if (!_solutionContainer.TryGetSolution(vial, box.Comp.VialSolution, out var solution, out _) ||
+                !_solutionContainer.TryAddReagent(solution.Value, reagentId, box.Comp.VialFillAmount))
             {
                 continue;
             }

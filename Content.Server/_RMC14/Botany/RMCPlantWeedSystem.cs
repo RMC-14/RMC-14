@@ -11,11 +11,10 @@ namespace Content.Server._RMC14.Botany;
 /// </summary>
 public sealed class RMCPlantWeedSystem : EntitySystem
 {
-    [Dependency] private readonly IRobustRandom _random = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly RMCPlantTraySystem _plantTray = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
-    public const float HydroponicsSpeedMultiplier = 1f;
 
     /// <summary>
     /// Wild weed type plants a tray can be overtaken by once weeds get out of hand
@@ -61,7 +60,7 @@ public sealed class RMCPlantWeedSystem : EntitySystem
             var chance = plant == null ? 0.05f : 0.01f;
 
             if (_random.Prob(chance))
-                _plantTray.AdjustWeedLevel((trayUid, tray), 1f * HydroponicsSpeedMultiplier * tray.WeedCoefficient);
+                _plantTray.AdjustWeedLevel((trayUid, tray), 1f * _plantTray.HydroponicsSpeedMultiplier * tray.WeedCoefficient);
 
             if (tray.DrawWarnings)
                 tray.UpdateSpriteAfterUpdate = true;
@@ -85,12 +84,12 @@ public sealed class RMCPlantWeedSystem : EntitySystem
 
         if (HasComp<RMCPlantTraitParasiteComponent>(plant.Owner))
         {
-            _plantTray.AdjustWeedLevel((tray.Owner, tray.Comp), -HydroponicsSpeedMultiplier);
-            _plantTray.AdjustHealth((plant.Owner, plant.Comp, growth), HydroponicsSpeedMultiplier);
+            _plantTray.AdjustWeedLevel((tray.Owner, tray.Comp), -_plantTray.HydroponicsSpeedMultiplier);
+            _plantTray.AdjustHealth((plant.Owner, plant.Comp, growth), _plantTray.HydroponicsSpeedMultiplier);
         }
         else if (tray.Comp.WeedLevel >= traits.WeedTolerance)
         {
-            _plantTray.AdjustHealth((plant.Owner, plant.Comp, growth), -HydroponicsSpeedMultiplier);
+            _plantTray.AdjustHealth((plant.Owner, plant.Comp, growth), -_plantTray.HydroponicsSpeedMultiplier);
         }
 
         if (tray.Comp.DrawWarnings)

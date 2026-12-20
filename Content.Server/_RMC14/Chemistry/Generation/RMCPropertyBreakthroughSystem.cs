@@ -17,11 +17,7 @@ public sealed class RMCPropertyBreakthroughSystem : EntitySystem
     [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
 
-    private static readonly string[] LegendaryPropertyIds = ["Hypergenetic", "Boosting", "Regulating", "Optimized"];
     private static readonly ProtoId<ChemGeneratorPropertyPrototype> CipheringId = "Ciphering";
-
-    private const float LegendaryWeight = 5f;
-    private const float CipheringWeight = 3f;
 
     public override void Initialize()
     {
@@ -30,12 +26,13 @@ public sealed class RMCPropertyBreakthroughSystem : EntitySystem
 
     private void OnMapInit(Entity<IntelResearchPaperComponent> paper, ref MapInitEvent args)
     {
-        var propertyId = _random.Prob(LegendaryWeight / (LegendaryWeight + CipheringWeight))
-            ? _random.Pick(LegendaryPropertyIds)
-            : CipheringId.Id;
+        var legendaryWeight = paper.Comp.LegendaryWeight;
+        var propertyId = _random.Prob(legendaryWeight / (legendaryWeight + paper.Comp.CipheringWeight))
+            ? _random.Pick(RMCChemicalGeneratorSystem.LegendaryPropertyIds)
+            : CipheringId;
 
         if (!_generator.TryGetLegendaryRecipe(propertyId, out var pieces) ||
-            !_prototype.TryIndex<ChemGeneratorPropertyPrototype>(propertyId, out var property))
+            !_prototype.TryIndex(propertyId, out var property))
         {
             return;
         }
@@ -51,7 +48,7 @@ public sealed class RMCPropertyBreakthroughSystem : EntitySystem
 
         foreach (var pieceId in pieces)
         {
-            if (_prototype.TryIndex<ChemGeneratorPropertyPrototype>(pieceId, out var piece))
+            if (_prototype.TryIndex(pieceId, out var piece))
                 sb.AppendLine($"- {piece.ID} ({piece.Code})");
             else
                 sb.AppendLine($"- {pieceId}");
