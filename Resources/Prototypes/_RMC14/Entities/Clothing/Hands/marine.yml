@@ -106,6 +106,7 @@
   id: RMCHandsBlackFireResistance # TODO RMC14 fire protection
   name: fire resistant black gloves
   description: "These gloves are fire-resistant."
+  components:
   - type: CMArmor
     melee: 0
     bullet: 0
