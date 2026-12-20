@@ -1,16 +1,20 @@
 using Content.Shared._RMC14.Armor;
+using Content.Shared._RMC14.Body.Organs;
 using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Random;
+using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Events;
 using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
+using Content.Shared.Projectiles;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
@@ -24,6 +28,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 {
     [Dependency] private readonly SharedBodySystem _body = default!;
     [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly GunIFFSystem _gunIFF = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
@@ -32,6 +37,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
     private static readonly ProtoId<DamageGroupPrototype> BruteGroup = "Brute";
     private static readonly ProtoId<DamageGroupPrototype> BurnGroup = "Burn";
+    private static readonly ProtoId<DamageTypePrototype> SlashType = "Slash";
     private static readonly EntProtoId<SkillDefinitionComponent> EnduranceSkill = "RMCSkillEndurance";
 
     // mixed into the seed so the split doesnt roll the same numbers the limb pick did
@@ -58,7 +64,10 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     private EntityUid? _planOwner;
     private GameTick _planTick;
 
+    private EntityQuery<RMCOrganComponent> _organQuery;
+
     private bool _limbsCanBreak;
+    private bool _organsCanBeDamaged;
 
     private enum LimbGroup
     {
@@ -72,10 +81,13 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         bool Spillover,
         FixedPoint2 Brute,
         FixedPoint2 Burn,
-        FixedPoint2 IncomingBrute);
+        FixedPoint2 IncomingBrute,
+        FixedPoint2 OrganBrute);
 
     public override void Initialize()
     {
+        _organQuery = GetEntityQuery<RMCOrganComponent>();
+
         SubscribeLocalEvent<RMCLimbHealthComponent, BeforeDamageChangedEvent>(OnBeforeDamageChanged);
         SubscribeLocalEvent<RMCLimbHealthComponent, DamageModifyAfterResistEvent>(OnDamageModifyAfterResist);
         SubscribeLocalEvent<RMCLimbHealthComponent, DamageChangedEvent>(OnDamageChanged);
@@ -84,7 +96,11 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         SubscribeLocalEvent<RMCLimbHealthComponent, BodyPartRemovedEvent>(OnBodyPartRemoved);
         SubscribeLocalEvent<RMCLimbHealthComponent, RejuvenateEvent>(OnRejuvenate);
 
+        SubscribeLocalEvent<RMCOrganComponent, OrganAddedToBodyEvent>(OnOrganAddedToBody);
+        SubscribeLocalEvent<RMCOrganComponent, OrganRemovedFromBodyEvent>(OnOrganRemovedFromBody);
+
         Subs.CVar(_config, RMCCVars.RMCLimbsCanBreak, v => _limbsCanBreak = v, true);
+        Subs.CVar(_config, RMCCVars.RMCOrgansCanBeDamaged, v => _organsCanBeDamaged = v, true);
     }
 
     // decides where the damage lands before armour runs so armour can read it
@@ -112,7 +128,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
     // works out where all the brute and burn ends up before the body takes it
     // whatever lands on a limb the mob no longer has or runs out of limbs to spill onto gets lost
-    // and the rest of the hit still lands
+    // and so does the half that goes to an organ instead while the rest of the hit still lands
     private void OnDamageModifyAfterResist(Entity<RMCLimbHealthComponent> ent, ref DamageModifyAfterResistEvent args)
     {
         _planOwner = null;
@@ -125,8 +141,9 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
         // seeded so a predicted hit loses the same damage on the client as on the server
         var random = GetRandom(ent, args.Damage, args.Tool, PlanSeedSalt);
+        var organPenetration = GetOrganPenetration(ent, args, hit, brute);
         _plan.Clear();
-        PlanDamage(ent, hit, brute, burn, true, _plan, ref random);
+        PlanDamage(ent, hit, brute, burn, true, organPenetration, _plan, ref random);
         _planOwner = ent;
         _planTick = _timing.CurTick;
 
@@ -196,6 +213,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
                     change.Brute,
                     change.Burn,
                     change.IncomingBrute,
+                    change.OrganBrute,
                     hit,
                     change.Spillover,
                     args.Origin,
@@ -211,18 +229,31 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     // also covers the component being added to a mob that already has its body
     private void OnMapInit(Entity<RMCLimbHealthComponent> ent, ref MapInitEvent args)
     {
-        UpdatePresentLimbs(ent);
+        UpdateBodyLimbs(ent);
     }
 
     private void OnBodyPartAdded(Entity<RMCLimbHealthComponent> ent, ref BodyPartAddedEvent args)
     {
-        UpdatePresentLimbs(ent);
+        UpdateBodyLimbs(ent);
     }
 
     private void OnBodyPartRemoved(Entity<RMCLimbHealthComponent> ent, ref BodyPartRemovedEvent args)
     {
-        UpdatePresentLimbs(ent);
+        UpdateBodyLimbs(ent);
     }
+
+    private void OnOrganAddedToBody(Entity<RMCOrganComponent> ent, ref OrganAddedToBodyEvent args)
+    {
+        if (TryComp(args.Body, out RMCLimbHealthComponent? limbs))
+            UpdateBodyLimbs((args.Body, limbs));
+    }
+
+    private void OnOrganRemovedFromBody(Entity<RMCOrganComponent> ent, ref OrganRemovedFromBodyEvent args)
+    {
+        if (TryComp(args.OldBody, out RMCLimbHealthComponent? limbs))
+            UpdateBodyLimbs((args.OldBody, limbs));
+    }
+
     private void OnRejuvenate(Entity<RMCLimbHealthComponent> ent, ref RejuvenateEvent args)
     {
         foreach (var zone in Zones)
@@ -239,10 +270,14 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         bool spillover,
         FixedPoint2 brute,
         FixedPoint2 burn,
-        FixedPoint2 incomingBrute = default)
+        FixedPoint2 incomingBrute = default,
+        FixedPoint2 organBrute = default)
     {
         if (_changes == null ||
-            (brute == FixedPoint2.Zero && burn == FixedPoint2.Zero && incomingBrute == FixedPoint2.Zero))
+            (brute == FixedPoint2.Zero &&
+             burn == FixedPoint2.Zero &&
+             incomingBrute == FixedPoint2.Zero &&
+             organBrute == FixedPoint2.Zero))
         {
             return;
         }
@@ -258,11 +293,12 @@ public sealed class RMCLimbHealthSystem : EntitySystem
                 Brute = change.Brute + brute,
                 Burn = change.Burn + burn,
                 IncomingBrute = change.IncomingBrute + incomingBrute,
+                OrganBrute = change.OrganBrute + organBrute,
             };
             return;
         }
 
-        _changes.Add(new LimbChange(zone, healed, spillover, brute, burn, incomingBrute));
+        _changes.Add(new LimbChange(zone, healed, spillover, brute, burn, incomingBrute, organBrute));
     }
 
     // the plan only counts for the damage call that made it
@@ -441,27 +477,32 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         }
     }
 
-    // looks through the body for the limbs it still has which only happens when a part is attached or removed
-    private void UpdatePresentLimbs(Entity<RMCLimbHealthComponent> ent)
+    // looks through the body for the limbs it still has and which of them have an organ inside that can be hurt
+    // which only happens when a part or organ is put in or taken out
+    private void UpdateBodyLimbs(Entity<RMCLimbHealthComponent> ent)
     {
         // clients dont always know another mobs body parts so they only ever get it from the server
         if (_net.IsClient || TerminatingOrDeleted(ent) || !TryComp(ent, out BodyComponent? body))
             return;
 
         ushort present = 0;
+        ushort organs = 0;
         foreach (var part in _body.GetBodyChildren(ent, body))
         {
             if (part.Component.PartType.ToZone(part.Component.Symmetry) is not { } zone)
                 continue;
 
             present |= ZoneBit(zone);
+            if (HasOrgan(part))
+                organs |= ZoneBit(zone);
         }
 
-        if (ent.Comp.PresentLimbs == present)
+        if (ent.Comp.PresentLimbs == present && ent.Comp.OrganLimbs == organs)
             return;
 
         var lost = (ushort) (ent.Comp.PresentLimbs & ~present);
         ent.Comp.PresentLimbs = present;
+        ent.Comp.OrganLimbs = organs;
         Dirty(ent);
 
         // a limb that comes off takes its broken bone and splint with it
@@ -470,6 +511,17 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             if (IsPresent(lost, zone))
                 SetFlags(ent, zone, RMCLimbFlags.None);
         }
+    }
+
+    private bool HasOrgan((EntityUid Id, BodyPartComponent Component) part)
+    {
+        foreach (var organ in _body.GetPartOrgans(part.Id, part.Component))
+        {
+            if (_organQuery.HasComp(organ.Id))
+                return true;
+        }
+
+        return false;
     }
 
     private void GetPresentOrAllLimbs(Entity<RMCLimbHealthComponent> ent, List<RMCTargetZone> limbs)
@@ -536,36 +588,38 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         return brute != FixedPoint2.Zero || burn != FixedPoint2.Zero;
     }
 
-    // damage the body already took without a plan for it so none of it can be lost
+    // damage the body already took without a plan for it so none of it can be lost or go to an organ
     private void DamageLimbs(Entity<RMCLimbHealthComponent> ent, RMCLimbHit hit, FixedPoint2 brute, FixedPoint2 burn)
     {
         var random = new SplitMix64(_random.Next());
         _planScratch.Clear();
-        PlanDamage(ent, hit, brute, burn, false, _planScratch, ref random);
+        PlanDamage(ent, hit, brute, burn, false, null, _planScratch, ref random);
         ApplyPlan(ent, _planScratch);
     }
 
     // works out where damage lands on the limbs without touching them yet
     // when it can be lost whatever lands on a missing limb or has nowhere left to spill gets left out
+    // organ penetration is how much internal armour the hit gets past to hurt an organ or null when it cant hurt organs
     private void PlanDamage(
         Entity<RMCLimbHealthComponent> ent,
         RMCLimbHit hit,
         FixedPoint2 brute,
         FixedPoint2 burn,
         bool canLose,
+        int? organPenetration,
         List<LimbChange> plan,
         ref SplitMix64 random)
     {
         switch (hit.Mode)
         {
             case RMCLimbHitMode.Spread:
-                PlanSpread(ent, brute, burn, hit.SpreadChance, canLose, plan, ref random);
+                PlanSpread(ent, brute, burn, hit.SpreadChance, canLose, organPenetration, plan, ref random);
                 break;
             case RMCLimbHitMode.Explosion:
-                PlanExplosion(ent, GetLandingZone(ent, hit, canLose, ref random), brute, burn, canLose, plan, ref random);
+                PlanExplosion(ent, GetLandingZone(ent, hit, canLose, ref random), brute, burn, canLose, organPenetration, plan, ref random);
                 break;
             default:
-                PlanLimb(ent, GetLandingZone(ent, hit, canLose, ref random), brute, burn, canLose, plan, ref random);
+                PlanLimb(ent, GetLandingZone(ent, hit, canLose, ref random), brute, burn, canLose, organPenetration, plan, ref random);
                 break;
         }
     }
@@ -595,6 +649,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         FixedPoint2 burn,
         float chance,
         bool canLose,
+        int? organPenetration,
         List<LimbChange> plan,
         ref SplitMix64 random)
     {
@@ -626,7 +681,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             var last = i == _picked.Count - 1;
             var partBrute = last ? brute - shareBrute * (_picked.Count - 1) : shareBrute;
             var partBurn = last ? burn - shareBurn * (_picked.Count - 1) : shareBurn;
-            PlanLimb(ent, _picked[i], partBrute, partBurn, canLose, plan, ref random);
+            PlanLimb(ent, _picked[i], partBrute, partBurn, canLose, organPenetration, plan, ref random);
         }
     }
 
@@ -638,6 +693,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         FixedPoint2 brute,
         FixedPoint2 burn,
         bool canLose,
+        int? organPenetration,
         List<LimbChange> plan,
         ref SplitMix64 random)
     {
@@ -650,13 +706,13 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
         var focusedBrute = brute / (1 + total);
         var focusedBurn = burn / (1 + total);
-        PlanLimb(ent, focus, focusedBrute, focusedBurn, canLose, plan, ref random);
+        PlanLimb(ent, focus, focusedBrute, focusedBurn, canLose, organPenetration, plan, ref random);
 
         var restBrute = brute - focusedBrute;
         var restBurn = burn - focusedBurn;
         if (total <= 0)
         {
-            PlanLimb(ent, focus, restBrute, restBurn, canLose, plan, ref random);
+            PlanLimb(ent, focus, restBrute, restBurn, canLose, organPenetration, plan, ref random);
             return;
         }
 
@@ -670,7 +726,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             var partBurn = last ? restBurn - givenBurn : restBurn * share;
             givenBrute += partBrute;
             givenBurn += partBurn;
-            PlanLimb(ent, _limbs[i], partBrute, partBurn, canLose, plan, ref random);
+            PlanLimb(ent, _limbs[i], partBrute, partBurn, canLose, organPenetration, plan, ref random);
         }
     }
 
@@ -728,12 +784,14 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     }
 
     // fills the limb up to its max brute first then burn and passes what doesn't fit on to a neighbouring limb
+    // when an organ inside gets hit half the brute goes to it instead and only the other half fills and spills
     private void PlanLimb(
         Entity<RMCLimbHealthComponent> ent,
         RMCTargetZone zone,
         FixedPoint2 brute,
         FixedPoint2 burn,
         bool canLose,
+        int? organPenetration,
         List<LimbChange> plan,
         ref SplitMix64 random)
     {
@@ -745,14 +803,19 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             if (canLose && IsMissing(ent.AsNullable(), zone))
                 return;
 
+            var limb = GetPlannedLimb(ent, zone, plan);
+            var organBrute = organPenetration is { } penetration
+                ? RollOrganHit(ent, zone, brute, limb.Brute, penetration, ref random)
+                : FixedPoint2.Zero;
+            brute -= organBrute;
+
             // with limbs unable to break they just keep taking damage past their max
             if (!_limbsCanBreak || !ent.Comp.Definitions.TryGetValue(zone, out var definition))
             {
-                plan.Add(new LimbChange(zone, false, spillover, brute, burn, brute));
+                plan.Add(new LimbChange(zone, false, spillover, brute, burn, brute, organBrute));
                 return;
             }
 
-            var limb = GetPlannedLimb(ent, zone, plan);
             var incomingBrute = brute;
             var room = FixedPoint2.Max(FixedPoint2.Zero, definition.MaxHealth - limb.Brute - limb.Burn);
             var fitBrute = FixedPoint2.Min(brute, room);
@@ -767,7 +830,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             // needs armour read per limb
             if (overflow && TryPickSpillover(ent, zone, canLose, ref random, out var next))
             {
-                plan.Add(new LimbChange(zone, false, spillover, fitBrute, fitBurn, incomingBrute));
+                plan.Add(new LimbChange(zone, false, spillover, fitBrute, fitBurn, incomingBrute, organBrute));
                 zone = next;
                 spillover = true;
                 continue;
@@ -775,12 +838,69 @@ public sealed class RMCLimbHealthSystem : EntitySystem
 
             // nowhere left to spill so the rest is lost unless the body already took it and then it stays here
             if (canLose)
-                plan.Add(new LimbChange(zone, false, spillover, fitBrute, fitBurn, incomingBrute));
+                plan.Add(new LimbChange(zone, false, spillover, fitBrute, fitBurn, incomingBrute, organBrute));
             else
-                plan.Add(new LimbChange(zone, false, spillover, fitBrute + brute, fitBurn + burn, incomingBrute));
+                plan.Add(new LimbChange(zone, false, spillover, fitBrute + brute, fitBurn + burn, incomingBrute, organBrute));
 
             return;
         }
+    }
+
+    // how much internal armour the hit gets past when it tries to hurt an organ or null when it cant hurt any
+    // shots and explosions from the mobs own side never hurt organs and slashes count as sharp
+    private int? GetOrganPenetration(
+        Entity<RMCLimbHealthComponent> ent,
+        DamageModifyAfterResistEvent args,
+        RMCLimbHit hit,
+        FixedPoint2 brute)
+    {
+        if (!_organsCanBeDamaged ||
+            ent.Comp.OrganLimbs == 0 ||
+            brute <= FixedPoint2.Zero ||
+            IsFriendlyFire(ent, args.Origin, args.Tool, hit))
+        {
+            return null;
+        }
+
+        // TODO RMC14 melee armour can turn a blade aside so it stops counting as sharp
+        var sharp = args.Damage.DamageDict.TryGetValue(SlashType, out var slash) && slash > FixedPoint2.Zero;
+        return sharp ? ent.Comp.SharpOrganPenetration : 0;
+    }
+
+    // only shots and explosions keep track of who they came from so only those count as friendly fire
+    private bool IsFriendlyFire(EntityUid target, EntityUid? origin, EntityUid? tool, RMCLimbHit hit)
+    {
+        if (origin is not { } attacker || TerminatingOrDeleted(attacker))
+            return false;
+
+        if (hit.Mode != RMCLimbHitMode.Explosion && !HasComp<ProjectileComponent>(tool))
+            return false;
+
+        return _gunIFF.HaveCommonFaction(attacker, target);
+    }
+
+    // a hit on a limb with organs inside can hurt one of them
+    // the harder the hit and the more brute the limb already had the likelier it is
+    // gives the half of the brute that goes to the organ instead of the limb
+    private FixedPoint2 RollOrganHit(
+        Entity<RMCLimbHealthComponent> ent,
+        RMCTargetZone zone,
+        FixedPoint2 brute,
+        FixedPoint2 bruteBefore,
+        int penetration,
+        ref SplitMix64 random)
+    {
+        if (brute <= FixedPoint2.Zero || !IsPresent(ent.Comp.OrganLimbs, zone))
+            return FixedPoint2.Zero;
+
+        // armour only ever lowers the chance so a roll that misses even without armour never needs to look it up
+        var roll = NextFloat(ref random);
+        var fromBrute = bruteBefore.Double() * ent.Comp.OrganHitChancePerBrute;
+        if (roll >= brute.Double() * ent.Comp.OrganHitChancePerDamage + fromBrute)
+            return FixedPoint2.Zero;
+
+        var damage = ReduceInternalDamage(ent.AsNullable(), zone, brute.Double(), bruteBefore, penetration);
+        return roll < damage * ent.Comp.OrganHitChancePerDamage + fromBrute ? brute / 2 : FixedPoint2.Zero;
     }
 
     // a random neighbour the damage hasn't passed through yet, either the limb this one hangs off or one hanging off it
@@ -823,7 +943,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
         {
             var limb = ent.Comp.Limbs.GetValueOrDefault(change.Zone);
             SetLimb(ent, change.Zone, limb with { Brute = limb.Brute + change.Brute, Burn = limb.Burn + change.Burn });
-            RecordChange(change.Zone, false, change.Spillover, change.Brute, change.Burn, change.IncomingBrute);
+            RecordChange(change.Zone, false, change.Spillover, change.Brute, change.Burn, change.IncomingBrute, change.OrganBrute);
             changed |= change.Brute != FixedPoint2.Zero || change.Burn != FixedPoint2.Zero;
         }
 
@@ -1069,7 +1189,13 @@ public sealed class RMCLimbHealthSystem : EntitySystem
     /// </summary>
     /// <param name="damage">the hit after whatever scaling the caller wants</param>
     /// <param name="bruteBefore">the brute on the limb before this hit landed</param>
-    public double ReduceInternalDamage(Entity<RMCLimbHealthComponent?> ent, RMCTargetZone zone, double damage, FixedPoint2 bruteBefore)
+    /// <param name="penetration">how much of the internal armour the hit ignores</param>
+    public double ReduceInternalDamage(
+        Entity<RMCLimbHealthComponent?> ent,
+        RMCTargetZone zone,
+        double damage,
+        FixedPoint2 bruteBefore,
+        int penetration = 0)
     {
         if (damage <= 0)
             return 0;
@@ -1078,7 +1204,7 @@ public sealed class RMCLimbHealthSystem : EntitySystem
             return damage;
 
         zone = zone.ToDamageZone();
-        var armor = GetInternalArmor(ent, zone);
+        var armor = GetInternalArmor(ent, zone) - penetration;
         if (armor <= 0)
             return damage;
 

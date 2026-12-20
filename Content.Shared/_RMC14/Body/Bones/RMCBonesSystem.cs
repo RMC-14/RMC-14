@@ -90,7 +90,6 @@ public sealed partial class RMCBonesSystem : EntitySystem
 
     private void OnLimbDamaged(Entity<RMCBonesComponent> ent, ref RMCLimbDamagedEvent args)
     {
-        // TODO RMC14 brute that hurts an organ inside gets halved before it can break the bone or pull a splint apart
         var brute = args.IncomingBrute;
         if (brute <= FixedPoint2.Zero || !TryComp(ent, out RMCLimbHealthComponent? limbHealth))
             return;

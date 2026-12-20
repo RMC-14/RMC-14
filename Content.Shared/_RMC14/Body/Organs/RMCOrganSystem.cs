@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._RMC14.Body.Limbs;
+using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
@@ -7,6 +9,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Rejuvenate;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Body.Organs;
@@ -20,7 +23,10 @@ public sealed partial class RMCOrganSystem : EntitySystem
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
+
+    private readonly List<Entity<RMCOrganComponent>> _limbOrgans = new();
 
     private EntityQuery<RMCOrganComponent> _organQuery;
     private bool _organsCanBeDamaged;
@@ -30,6 +36,7 @@ public sealed partial class RMCOrganSystem : EntitySystem
         _organQuery = GetEntityQuery<RMCOrganComponent>();
 
         SubscribeLocalEvent<BodyComponent, RejuvenateEvent>(OnRejuvenate);
+        SubscribeLocalEvent<BodyComponent, RMCLimbDamagedEvent>(OnLimbDamaged);
 
         Subs.CVar(_config, RMCCVars.RMCOrgansCanBeDamaged, v => _organsCanBeDamaged = v, true);
     }
@@ -41,6 +48,39 @@ public sealed partial class RMCOrganSystem : EntitySystem
             if (_organQuery.TryComp(id, out var organ))
                 SetDamage((id, organ), FixedPoint2.Zero);
         }
+    }
+
+    // the brute a hit sent to an organ lands on one picked at random from inside the limb it hit
+    private void OnLimbDamaged(Entity<BodyComponent> ent, ref RMCLimbDamagedEvent args)
+    {
+        if (args.OrganBrute <= FixedPoint2.Zero || !TryPickOrgan(ent, args.Zone, out var organ))
+            return;
+
+        TryDamageOrgan(organ.Value.AsNullable(), args.OrganBrute);
+    }
+
+    // a random organ that can be hurt inside the body part for this limb
+    private bool TryPickOrgan(Entity<BodyComponent> body, RMCTargetZone zone, [NotNullWhen(true)] out Entity<RMCOrganComponent>? organ)
+    {
+        organ = null;
+        _limbOrgans.Clear();
+        foreach (var part in _body.GetBodyChildren(body, body.Comp))
+        {
+            if (part.Component.PartType.ToZone(part.Component.Symmetry) != zone)
+                continue;
+
+            foreach (var (id, _) in _body.GetPartOrgans(part.Id, part.Component))
+            {
+                if (_organQuery.TryComp(id, out var comp))
+                    _limbOrgans.Add((id, comp));
+            }
+        }
+
+        if (_limbOrgans.Count == 0)
+            return false;
+
+        organ = _random.Pick(_limbOrgans);
+        return true;
     }
 
     /// <summary>

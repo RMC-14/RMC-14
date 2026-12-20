@@ -27,6 +27,13 @@ public sealed partial class RMCLimbHealthComponent : Component
     [DataField, AutoNetworkedField]
     public ushort PresentLimbs;
 
+    /// <summary>
+    ///     one bit per zone for every limb with an organ inside that can be hurt,
+    ///     the server fills it in when body parts or organs are put in or taken out
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public ushort OrganLimbs;
+
     // the human limbs and also where a stray hit lands on mobs that dont track limb health
     public static readonly IReadOnlyDictionary<RMCTargetZone, RMCLimbDefinition> DefaultDefinitions =
         new Dictionary<RMCTargetZone, RMCLimbDefinition>
@@ -77,6 +84,24 @@ public sealed partial class RMCLimbHealthComponent : Component
     /// </summary>
     [DataField]
     public double InternalArmorStepStrength = 0.1;
+
+    /// <summary>
+    ///     the chance a hit on a limb with organs inside hurts one of them for each point of it that gets past the internal armour
+    /// </summary>
+    [DataField]
+    public double OrganHitChancePerDamage = 2.0 / 900;
+
+    /// <summary>
+    ///     the chance added for each point of brute the limb already had before the hit
+    /// </summary>
+    [DataField]
+    public double OrganHitChancePerBrute = 0.0005;
+
+    /// <summary>
+    ///     how much internal armour a sharp hit like a slash gets past when it tries to hurt an organ
+    /// </summary>
+    [DataField]
+    public int SharpOrganPenetration = 10;
 
     // set by SetNextHit right before a damage call and used up by it
     [ViewVariables]
