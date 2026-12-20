@@ -13,7 +13,7 @@
     bullet: 20
     bio: 20
     explosionArmor: 15
-    internalDamage:20
+    internalDamage: 20
   - type: RMCArmorSpeedTier
     speedTier: light
   - type: ClothingSpeedModifier
