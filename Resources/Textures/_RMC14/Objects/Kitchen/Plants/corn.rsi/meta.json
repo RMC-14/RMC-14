@@ -1,0 +1,35 @@
+﻿{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Taken from CM13 at https://github.com/cmss13-devs/cmss13/blob/d96324bc2b3beaa47e622e39014ed8d11b50d1d4/icons/obj/items/seeds.dmi, https://github.com/cmss13-devs/cmss13/blob/d96324bc2b3beaa47e622e39014ed8d11b50d1d4/icons/obj/items/harvest.dmi, and https://github.com/cmss13-devs/cmss13/blob/d96324bc2b3beaa47e622e39014ed8d11b50d1d4/icons/obj/structures/machinery/hydroponics.dmi",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "dead"
+        },
+        {
+            "name": "harvest"
+        },
+        {
+            "name": "corncob"
+        },
+        {
+            "name": "produce"
+        },
+        {
+            "name": "seed"
+        },
+        {
+            "name": "stage-1"
+        },
+        {
+            "name": "stage-2"
+        },
+        {
+            "name": "stage-3"
+        }
+    ]
+}
