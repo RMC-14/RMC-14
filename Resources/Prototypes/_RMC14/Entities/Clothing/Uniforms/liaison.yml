@@ -350,7 +350,7 @@
   - type: CMArmor
     bullet: 10
     melee: 10
-    internalDamage 10
+    internalDamage: 10
     coverage:
     - Torso
     - Arms
