@@ -25,6 +25,7 @@ public sealed class RMCAdminCommendationEui : BaseEui
     private RMCAdminCommendationPreviewWindow? _previewWindow;
     private readonly List<PlayerInfo> _onlinePlayers = new();
     private bool _suppressSuggestions;
+    private bool _closing;
     private CommendationsManager _commendations = default!;
     private IEntityManager _entities = default!;
     private SharedRankSystem _rank = default!;
@@ -46,7 +47,11 @@ public sealed class RMCAdminCommendationEui : BaseEui
         var jellyItems = GetAwards(CommendationType.Jelly);
 
         _window = new RMCAdminCommendationWindow();
-        _window.OnClose += () => SendMessage(new CloseEuiMessage());
+        _window.OnClose += () =>
+        {
+            if (!_closing)
+                SendMessage(new CloseEuiMessage());
+        };
         _window.CitationEdit.Placeholder = new Rope.Leaf(Loc.GetString("rmc-give-commendation-citation-placeholder"));
 
         var highCommand = Loc.GetString("rmc-announcement-author-highcommand");
@@ -90,7 +95,7 @@ public sealed class RMCAdminCommendationEui : BaseEui
             return;
 
         var suggestions = _window.PlayerSuggestions;
-        suggestions.DisposeAllChildren();
+        suggestions.RemoveAllChildren();
 
         var text = args.Text.Trim();
         if (text.Length == 0)
@@ -137,7 +142,7 @@ public sealed class RMCAdminCommendationEui : BaseEui
             _window.ReceiverNameEdit.Text = receiverName;
         _suppressSuggestions = false;
 
-        _window.PlayerSuggestions.DisposeAllChildren();
+        _window.PlayerSuggestions.RemoveAllChildren();
         _window.PlayerSuggestions.Visible = false;
     }
 
@@ -271,6 +276,7 @@ public sealed class RMCAdminCommendationEui : BaseEui
 
     public override void Closed()
     {
+        _closing = true;
         _previewWindow?.Close();
         _window?.Close();
     }
