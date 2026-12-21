@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._RMC14.Commendations;
+using Content.Shared.Database;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -46,10 +47,8 @@ public sealed partial class CommendationsManager : IPostInjectInit
         _commendationsInfo.Clear();
 
         var commendationSystem = _systems.GetEntitySystem<CommendationSystem>();
-        var ids = commendationSystem.GetAwardableMedalIds()
-            .Concat(commendationSystem.GetSpecialMedalIds())
-            .Concat(commendationSystem.GetJellyIds())
-            .Concat(commendationSystem.GetSpecialJellyIds());
+        var ids = commendationSystem.GetAwardIds(CommendationType.Medal)
+            .Concat(commendationSystem.GetAwardIds(CommendationType.Jelly));
 
         foreach (var id in ids)
         {

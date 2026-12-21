@@ -79,17 +79,26 @@ public abstract partial class SharedCommendationSystem : EntitySystem
         return SpecialMedalIds;
     }
 
-    public IReadOnlyList<EntProtoId> GetJellyIds() => JellyIds;
+    public IReadOnlyList<EntProtoId> GetJellyIds()
+    {
+        return JellyIds;
+    }
 
-    public IReadOnlyList<EntProtoId> GetSpecialJellyIds() => SpecialJellyIds;
+    public IReadOnlyList<EntProtoId> GetSpecialJellyIds()
+    {
+        return SpecialJellyIds;
+    }
 
     // Regular awards first, then special awards.
-    public List<EntProtoId> GetAwardIds(CommendationType type) => type switch
+    public List<EntProtoId> GetAwardIds(CommendationType type)
     {
-        CommendationType.Medal => AwardableMedalIds.Concat(SpecialMedalIds).ToList(),
-        CommendationType.Jelly => JellyIds.Concat(SpecialJellyIds).ToList(),
-        _ => new List<EntProtoId>(),
-    };
+        return type switch
+        {
+            CommendationType.Medal => AwardableMedalIds.Concat(SpecialMedalIds).ToList(),
+            CommendationType.Jelly => JellyIds.Concat(SpecialJellyIds).ToList(),
+            _ => new List<EntProtoId>(),
+        };
+    }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
