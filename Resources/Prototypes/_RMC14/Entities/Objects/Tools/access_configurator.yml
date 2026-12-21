@@ -18,6 +18,7 @@
     - CMAccessResearch
     - RMCAccessFieldDoctor
     - CMAccessPress
+    - RMCAccessMortarOperator
     # Resources/Prototypes/_RMC14/Access/colony_access.yml
     - CMAccessColonyPublic
     - CMAccessColonyLogistics

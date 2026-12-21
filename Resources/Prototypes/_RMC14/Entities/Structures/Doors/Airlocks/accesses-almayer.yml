@@ -235,7 +235,6 @@
     access: [ [ "RMCAccessWeYa" ] ]
 
 # high comm
-
 - type: entity
   parent: CMAirlock
   id: CMAirlockHC
@@ -244,3 +243,13 @@
   components:
   - type: AccessReader
     access: [ [ "CMAccessHighCommand" ] ]
+
+# mortar operator
+- type: entity
+  parent: CMAirlock
+  id: RMCAirlockMortarOperatorLocked
+  name: Mortar Operator's Quarters
+  suffix: MO, Locked
+  components:
+  - type: AccessReader
+    access: [ [ "RMCAccessMortarOperator" ] ]

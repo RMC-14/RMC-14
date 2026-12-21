@@ -28,3 +28,8 @@ cm-job-name-vc = Vehicle Crewman
 cm-job-description-vc = Operate and maintain the ship's armored vehicles. Represent the armored presence during the operation, maintain and repair your vehicles.
 cm-job-prefix-vc = CRMN
 CMJobVehicleCrewman = Vehicle Crewman
+
+rmc-job-name-mortar-operator = Mortar Operator
+rmc-job-description-mortar-operator = Support the company with indirect fire. Destroy the enemy from above.
+rmc-job-prefix-mortar-operator = MO
+RMCJobMortarOperator = Mortar Operator

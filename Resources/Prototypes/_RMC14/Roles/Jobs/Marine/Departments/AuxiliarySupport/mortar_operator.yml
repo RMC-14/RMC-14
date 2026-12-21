@@ -1,0 +1,92 @@
+- type: job
+  parent: CMJobBase
+  id: RMCMortarOperator
+  name: rmc-job-name-mortar-operator
+  description: rmc-job-description-mortar-operator
+  playTimeTracker: RMCJobMortarOperator
+  requirements:
+  - !type:DepartmentTimeRequirement
+    department: CMSquad
+    time: 36000 # 10 hours
+  - !type:RoleTimeRequirement
+    role: CMJobFireteamLeader
+    time: 18000 # 5 hours
+  ranks:
+    RMCRankSergeant:
+    - !type:RoleTimeRequirement
+      role: RMCJobMortarOperator
+      time: 252000 # 70 hours
+    RMCRankCorporal:
+    - !type:RoleTimeRequirement
+      role: RMCJobMortarOperator
+      time: 36000 # 10 hours
+    RMCRankLanceCorporal: []
+  startingGear: RMCGearMortarOperator
+  dummyStartingGear: RMCGearMortarOperatorEquipped
+  icon: RMCJobIconMortarOperator
+  joinNotifyCrew: false
+  supervisors: cm-job-supervisors-co
+  accessGroups:
+  - MortarOperator
+  roleWeight: 0.25
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      skills:
+        RMCSkillConstruction: 1
+        RMCSkillEndurance: 1
+        RMCSkillEngineer: 1
+        RMCSkillFirearms: 1
+        RMCSkillFireman: 1
+        RMCSkillJtac: 3
+    - type: CMVendorUser
+      points: 45
+      extraPoints:
+        Mortar: 120
+    - type: JobPrefix
+      prefix: rmc-job-prefix-mortar-operator
+    - type: SquadArmorWearer
+    - type: SquadNameOverride
+      name: rmc-job-name-mortar-operator
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+        state: mortar
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+        state: background_shipside
+    - type: MutinyEligible
+  hidden: true
+
+- type: startingGear
+  id: RMCGearMortarOperator
+  equipment:
+    jumpsuit: RMCJumpsuitMarinePatch
+    shoes: CMBootsBlackFilled
+    id: RMCDogtagMortarOperator
+    ears: RMCHeadsetMortarOperator
+
+- type: startingGear
+  parent: RMCGearMortarOperator
+  id: RMCGearMortarOperatorEquipped
+  equipment:
+    back: CMBackpackMortar
+    head: ArmorHelmetM10
+    outerClothing: RMCArmorM3LightVariants
+    gloves: CMHandsInsulated
+    belt: CMBeltMortar
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointMortarOperator
+  name: mortar operator spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCMortarOperator
+  - type: Sprite
+    state: mo_spawn
+
+- type: playTimeTracker
+  id: RMCJobMortarOperator
+  isHumanoid: true

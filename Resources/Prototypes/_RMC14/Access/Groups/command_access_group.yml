@@ -46,6 +46,7 @@
   - RMCAccessSeniorCommand
   - RMCAccessLogs
   - RMCAccessVehicleCrew
+  - RMCAccessMortarOperator
 
 - type: accessGroup
   id: CO
@@ -95,6 +96,7 @@
   - RMCAccessSeniorCommand
   - RMCAccessLogs
   - RMCAccessVehicleCrew
+  - RMCAccessMortarOperator
 
 # all ship-side access that is not CO
 # SEA uses this.
@@ -143,6 +145,7 @@
   - RMCAccessSeniorCommand
   - RMCAccessLogs
   - RMCAccessVehicleCrew
+  - RMCAccessMortarOperator
 
 - type: accessGroup
   id: SEA
@@ -198,6 +201,7 @@
   - CMAccessMedical
   - RMCAccessDatabase
   - RMCAccessVehicleCrew
+  - RMCAccessMortarOperator
 
 # Corp access, probably not needed
 - type: accessGroup

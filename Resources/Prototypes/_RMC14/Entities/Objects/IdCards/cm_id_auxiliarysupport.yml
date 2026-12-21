@@ -47,6 +47,14 @@
     job: CMVehicleCrewman
 
 - type: entity
+  parent: CMIDCardStandardDogtag
+  id: RMCDogtagMortarOperator
+  name: mortar operaot's dogtags
+  components:
+  - type: PresetIdCard
+    job: RMCMortarOperator
+
+- type: entity
   parent: [ RMCIDCardStandardDogtagHidden, CMDogtagCrewman ]
   id: RMCDogtagCrewmanHidden
   categories: [ HideSpawnMenu ]
