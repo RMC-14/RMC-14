@@ -471,7 +471,6 @@
       takeAll: CMStandard
       entries:
       - id: RMCOuterClothingExternalWebbing
-      - id: CMHeadsetSeniorCommand
       - id: CMMRE
     - name: Commanding Officer Essentials Kit
       takeAll: CMBundle
@@ -797,7 +796,6 @@
       takeAll: CMStandard
       entries:
       - id: RMCOuterClothingExternalWebbing
-      - id: CMHeadsetSeniorCommand
       - id: CMMRE
 # TODO: - id: Trench Whistle
     - name: Uniform # TODO: Port this.
@@ -1560,12 +1558,6 @@
       - id: RMCCoatASOWhite
       - id: RMCCoatASOBlackAlt
       - id: RMCCoatASOWhiteAlt
-    - name: Headset
-      jobs:
-      - CMAuxiliarySupportOfficer
-      takeAll: CMStandard
-      entries:
-      - id: CMHeadsetSeniorCommand
     - name: Gloves
       jobs:
       - CMAuxiliarySupportOfficer
