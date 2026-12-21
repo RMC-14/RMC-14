@@ -116,6 +116,7 @@ rmc-ui-unrest-on-move = Automatically unrest as xeno when you try to move
 rmc-ui-xeno-night-vision-default = Xeno night vision default
 rmc-ui-xeno-night-vision-default-off = Off
 rmc-ui-xeno-night-vision-default-half = Half light
+rmc-ui-xeno-night-vision-default-threequarters = Three-quarters light
 rmc-ui-xeno-night-vision-default-full = Full
 rmc-ui-akimbo-mode = Akimbo firing mode
 rmc-ui-akimbo-mode-both = Fire both
