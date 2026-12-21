@@ -14,6 +14,7 @@ using Content.Shared.Examine;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
@@ -569,6 +570,17 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
     private TimeSpan RandomTime(TimeSpan min, TimeSpan max)
     {
         return RandomTime((float) min.TotalSeconds, (float) max.TotalSeconds);
+    }
+
+    private void PopupOthers(EntityUid victim, Func<string, string> message, PopupType type)
+    {
+        foreach (var session in Filter.PvsExcept(victim).Recipients)
+        {
+            if (session.AttachedEntity is not { } viewer)
+                continue;
+
+            _popup.PopupEntity(message(Identity.Name(victim, EntityManager, viewer)), victim, viewer, type);
+        }
     }
 
     private void ShowMessage(EntityUid victim, string message)

@@ -8,7 +8,6 @@ using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Doors.Components;
 using Content.Shared.Humanoid;
-using Content.Shared.IdentityManagement;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Speech.Components;
@@ -538,7 +537,7 @@ public sealed partial class RMCHallucinationSystem
             Gender.Neuter => "its",
             _ => "their",
         };
-        _popup.PopupEntity($"{Identity.Name(ent, EntityManager)} collapses, clawing at {possessive} face!", ent, Filter.PvsExcept(ent), true, PopupType.MediumCaution);
+        PopupOthers(ent, name => $"{name} collapses, clawing at {possessive} face!", PopupType.MediumCaution);
 
         if (TryComp(ent, out InfectableComponent? infectable) &&
             TryComp(ent, out HumanoidAppearanceComponent? appearance) &&

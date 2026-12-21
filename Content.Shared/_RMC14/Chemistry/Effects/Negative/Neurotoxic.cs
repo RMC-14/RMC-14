@@ -17,6 +17,7 @@ using Content.Shared.Popups;
 using Content.Shared.StatusEffect;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
+using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -142,21 +143,21 @@ public sealed partial class Neurotoxic : RMCChemicalEffect
 
         if (entities.System<SkillsSystem>().HasSkill(target, EnduranceSkill, 5))
         {
-            popup.PopupEntity($"{Identity.Name(target, entities)} withstands the neurotoxin!", target, PopupType.MediumCaution);
+            PopupViewers(entities, popup, target, name => $"{name} withstands the neurotoxin!");
             return;
         }
 
         var status = entities.System<SharedStatusEffectsSystem>();
         if (status.HasStatusEffect(target, ResistNeuroStatus))
         {
-            popup.PopupEntity($"{Identity.Name(target, entities)} shrugs off the neurotoxin!", target, PopupType.MediumCaution);
+            PopupViewers(entities, popup, target, name => $"{name} shrugs off the neurotoxin!");
             return;
         }
 
         var slow = entities.System<RMCSlowSystem>();
 
         slow.TrySuperSlowdown(target, TimeSpan.FromSeconds(8f));
-        popup.PopupEntity($"{Identity.Name(target, entities)}'s movements are slowed.", target, PopupType.MediumCaution);
+        PopupViewers(entities, popup, target, name => $"{name}'s movements are slowed.");
 
         var duration = TimeSpan.FromSeconds(Potency * 4f);
 
@@ -178,6 +179,17 @@ public sealed partial class Neurotoxic : RMCChemicalEffect
         var stun = entities.System<SharedStunSystem>();
         stun.TryKnockdown(target, duration, true);
         stun.TryStun(target, duration, true);
-        popup.PopupEntity($"{Identity.Name(target, entities)} falls prone.", target, PopupType.MediumCaution);
+        PopupViewers(entities, popup, target, name => $"{name} falls prone.");
+    }
+
+    private static void PopupViewers(IEntityManager entities, SharedPopupSystem popup, EntityUid target, Func<string, string> message)
+    {
+        foreach (var session in Filter.Pvs(target, entityManager: entities).Recipients)
+        {
+            if (session.AttachedEntity is not { } viewer)
+                continue;
+
+            popup.PopupEntity(message(Identity.Name(target, entities, viewer)), target, viewer, PopupType.MediumCaution);
+        }
     }
 }

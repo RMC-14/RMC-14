@@ -1173,7 +1173,13 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         _damage.TryChangeDamage(victim, damage, true, interruptsDoAfters: false);
 
         _popup.PopupEntity("You throw up several bits of wormlike matter! Whatever was growing inside you is dead.", victim, victim, PopupType.Medium);
-        _popup.PopupEntity($"{Identity.Name(victim, EntityManager)} throws up several bits of wormlike matter!", victim, Filter.PvsExcept(victim), true, PopupType.Medium);
+        foreach (var session in Filter.PvsExcept(victim).Recipients)
+        {
+            if (session.AttachedEntity is not { } viewer)
+                continue;
+
+            _popup.PopupEntity($"{Identity.Name(victim, EntityManager, viewer)} throws up several bits of wormlike matter!", victim, viewer, PopupType.Medium);
+        }
 
         RemCompDeferred<VictimInfectedComponent>(victim);
     }
