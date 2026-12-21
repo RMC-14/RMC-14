@@ -197,7 +197,16 @@ public sealed partial class CommendationSystem : SharedCommendationSystem
         {
             // Save to database
             await _db.AddCommendation(adminId, receiverId, giverName, receiverCharacterName, awardName, citation, type, actualRound);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Error saving commendation in AdminGiveCommendation: {e}");
+            return new AdminCommendationResult(Loc.GetString("cmd-rmcgivecommendation-database-error"), null);
+        }
 
+        var receiverLogin = located.Username;
+        try
+        {
             var commendation = new Commendation(giverName, receiverCharacterName, awardName, citation, type, actualRound);
             _commendation.CommendationAdded(new NetUserId(adminId), new NetUserId(receiverId), commendation);
 
@@ -215,7 +224,6 @@ public sealed partial class CommendationSystem : SharedCommendationSystem
 
             // Logs It
             var typeName = type == CommendationType.Medal ? "medal" : "jelly";
-            var receiverLogin = located.Username;
 
             _adminLog.Add(LogType.RMCMedal,
                 $"admin {adminName} gave a {typeName} '{awardName}' to {receiverLogin} (character: {receiverCharacterName}) that reads:\n{citation}");
@@ -228,14 +236,13 @@ public sealed partial class CommendationSystem : SharedCommendationSystem
                 ("receiver", receiverLogin),
                 ("character", receiverCharacterName),
                 ("round", actualRound)));
-
-            return new AdminCommendationResult(null, receiverLogin);
         }
         catch (Exception e)
         {
-            Log.Error($"Error in AdminGiveCommendation: {e}");
-            return new AdminCommendationResult(Loc.GetString("cmd-rmcgivecommendation-database-error"), null);
+            Log.Error($"Commendation saved but post-save steps failed in AdminGiveCommendation: {e}");
         }
+
+        return new AdminCommendationResult(null, receiverLogin);
     }
 
     /// <summary>

@@ -24,3 +24,4 @@ rmc-give-commendation-error-no-type = Select Medal or Jelly first.
 rmc-give-commendation-error-no-award = Select an award.
 rmc-give-commendation-error-invalid-award = Invalid award selection.
 rmc-give-commendation-error-invalid-round = Round must be a number, or left blank for the current round.
+rmc-give-commendation-error-unexpected = An unexpected error occurred. Check the server log before trying again.

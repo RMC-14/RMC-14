@@ -78,6 +78,9 @@ public sealed class RMCAdminCommendationEui : BaseEui
         catch (Exception e)
         {
             _log.GetSawmill("rmc_admin_commendation").Error($"Error processing message of type {msg.GetType()}:\n{e}");
+
+            if (!IsShutDown)
+                SendMessage(new RMCAdminGiveCommendationErrorMsg(Loc.GetString("rmc-give-commendation-error-unexpected")));
         }
     }
 }
