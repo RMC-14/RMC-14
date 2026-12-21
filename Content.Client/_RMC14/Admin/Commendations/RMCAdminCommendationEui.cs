@@ -8,7 +8,6 @@ using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared._RMC14.Xenonids.Name;
 using Content.Shared.Administration;
 using Content.Shared.Database;
-using Content.Shared.Dataset;
 using Content.Shared.Eui;
 using JetBrains.Annotations;
 using Robust.Client.UserInterface.Controls;
@@ -39,16 +38,12 @@ public sealed class RMCAdminCommendationEui : BaseEui
         _entities = IoCManager.Resolve<IEntityManager>();
         _rank = systems.GetEntitySystem<SharedRankSystem>();
 
-        var medalItems = cs.GetAwardableMedalIds()
-            .Concat(cs.GetSpecialMedalIds())
-            .Select(id => new AwardEntry(id.Id, prototype.Index<EntityPrototype>(id).Name))
+        List<AwardEntry> GetAwards(CommendationType type) => cs.GetAwardIds(type)
+            .Select(id => new AwardEntry(id.Id, prototype.Index(id).Name))
             .ToList();
 
-        var regularJellies = prototype.Index<LocalizedDatasetPrototype>(SharedCommendationSystem.JellyDatasetId).Values;
-        var specialJellies = prototype.Index<LocalizedDatasetPrototype>(SharedCommendationSystem.JellySpecialDatasetId).Values;
-        var jellyItems = regularJellies.Concat(specialJellies)
-            .Select(locId => new AwardEntry(locId, Loc.GetString(locId)))
-            .ToList();
+        var medalItems = GetAwards(CommendationType.Medal);
+        var jellyItems = GetAwards(CommendationType.Jelly);
 
         _window = new RMCAdminCommendationWindow();
         _window.OnClose += () => SendMessage(new CloseEuiMessage());

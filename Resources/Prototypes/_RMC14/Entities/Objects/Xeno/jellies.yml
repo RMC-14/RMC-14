@@ -1,0 +1,60 @@
+- type: entity
+  abstract: true
+  id: RMCJellyBase
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Xeno/xeno_jelly.rsi
+
+- type: entity
+  parent: RMCJellyBase
+  id: RMCJellySlaughter
+  name: Royal Jelly of Slaughter
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: jelly_slaughter
+
+- type: entity
+  parent: RMCJellyBase
+  id: RMCJellyResilience
+  name: Royal Jelly of Resilience
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: jelly_resilience
+
+- type: entity
+  parent: RMCJellyBase
+  id: RMCJellySabotage
+  name: Royal Jelly of Sabotage
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: jelly_sabotage
+
+- type: entity
+  parent: RMCJellyBase
+  id: RMCJellyProliferation
+  name: Royal Jelly of Proliferation
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: jelly_proliferation
+
+- type: entity
+  parent: RMCJellyBase
+  id: RMCJellyRejuvenation
+  name: Royal Jelly of Rejuvenation
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: jelly_rejuvenation
+
+- type: entity
+  parent: RMCJellyBase
+  id: RMCJellySupremacy
+  name: Queen Mother's Exalted Jelly of Supremacy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: jelly_supremacy
