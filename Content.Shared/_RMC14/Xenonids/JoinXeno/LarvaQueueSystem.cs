@@ -183,7 +183,17 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        if (!TryComp(ent, out ActorComponent? actor) || !TryComp(ent, out GhostComponent? ghost) ||
+        TimeSpan timeOfDeath;
+        if (TryComp<GhostComponent>(ent, out var ghost))
+        {
+            timeOfDeath = ghost.TimeOfDeathInSim;
+        }
+        else
+        {
+            timeOfDeath = _gameTiming.CurTime - (_gameTiming.CurTick.Value - ent.Comp.CreationTick.Value) * _gameTiming.TickPeriod;
+        }
+
+        if (!TryComp(ent, out ActorComponent? actor) ||
             !TryGetEntity(args.Hive, out var hiveUid) || !TryComp(hiveUid, out HiveComponent? hiveComp))
             return;
 
@@ -200,7 +210,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
             return;
         }
 
-        var deathJoinTime = ghost.TimeOfDeathInSim.TotalSeconds + _config.GetCVar(RMCCVars.RMCLarvaQueueWaitSeconds);
+        var deathJoinTime = timeOfDeath.TotalSeconds + _config.GetCVar(RMCCVars.RMCLarvaQueueWaitSeconds);
         var delayJoinTime = _gameTicker.RoundStartTimeSpan.TotalSeconds + _config.GetCVar(RMCCVars.RMCLarvaQueueRoundstartDelaySeconds);
         delayJoinTime += _gameTicker.RoundDuration().TotalSeconds / 1_000_000; // tiny value so players who queue earlier get a better spot
         var deathCausedDelay = deathJoinTime > delayJoinTime;
