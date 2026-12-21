@@ -10,7 +10,7 @@
   icon: "RMCJobIconRoyalBreacher"
   joinNotifyCrew: false
   supervisors: cm-job-supervisors-royal-tl
-  spawnMenuRoleName: RCM Breacher
+  spawnMenuRoleName: Royal Crown Marines Breacher
   access: [ CMAccessERT ]
   special:
   - !type:AddComponentSpecial
@@ -67,6 +67,7 @@
   equipment:
     head: RMCHeadRoyalHelmet
     ears: RMCHeadsetRoyalMarine
+    eyes: RMCWeldingGogglesSuperior
     jumpsuit: RMCJumpsuitMarineRoyalDropPouch
     outerClothing: RMCArmorRoyalPointmanFilled
     gloves: RMCHandsVeteranRoyalMarine
