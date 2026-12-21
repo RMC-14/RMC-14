@@ -10,17 +10,17 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Hallucination;
 
-public sealed class RMCHallucinationShadowEyesOverlay : Overlay
+public sealed partial class RMCHallucinationShadowEyesOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "RMCHallucinationShadowEyes";
     private static readonly Vector2 Far = new(100000, 100000);
 
-    [Dependency] private readonly IEntityManager _entity = default!;
-    [Dependency] private readonly IEyeManager _eye = default!;
-    [Dependency] private readonly IInputManager _input = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private IInputManager _input = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly SharedTransformSystem _transform;
     private readonly ShaderInstance _shader;

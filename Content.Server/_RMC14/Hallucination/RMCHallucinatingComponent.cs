@@ -55,6 +55,12 @@ public sealed partial class RMCHallucinatingComponent : Component
     public RMCHallucinationBlips? Blips;
 
     [DataField]
+    public EntityUid? ShadowHand;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    public TimeSpan? ShadowHandYankUntil;
+
+    [DataField]
     public int NextAttackerId;
 
     [DataField]
@@ -65,6 +71,7 @@ public sealed partial class RMCHallucinatingComponent : Component
         NextTick += by;
         NextEvent += by;
         NextSound += by;
+        ShadowHandYankUntil += by;
 
         foreach (var key in new List<string>(Cooldowns.Keys))
         {

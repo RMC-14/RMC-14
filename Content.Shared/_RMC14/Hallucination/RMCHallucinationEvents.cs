@@ -203,3 +203,15 @@ public sealed class RMCHallucinationParasiteEvent(
 
 [Serializable, NetSerializable]
 public sealed class RMCHallucinationParasiteEndEvent : EntityEventArgs;
+
+[Serializable, NetSerializable]
+public sealed class RMCHallucinationShadowHandEvent(EntProtoId hallucination) : EntityEventArgs
+{
+    public readonly EntProtoId Hallucination = hallucination;
+}
+
+[Serializable, NetSerializable]
+public sealed class RMCHallucinationShadowHandGrabEvent(Vector2 direction) : EntityEventArgs
+{
+    public readonly Vector2 Direction = direction;
+}

@@ -32,6 +32,7 @@ public sealed partial class RMCHallucinationStatusEffectComponent : Component
         new("RMCHallucinationEventFakeChestburst", 3),
         new("RMCHallucinationEventEdgeLurker", 4),
         new("RMCHallucinationEventFakeWeeds", 3),
+        new("RMCHallucinationEventShadowHand", 3),
     };
 
     [DataField]

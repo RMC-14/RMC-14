@@ -55,16 +55,16 @@ public abstract partial class SharedRMCLightOutSystem : EntitySystem
             TurnOffLights(ent);
     }
 
-    private void TurnOffLights(Entity<RMCLightsOutOnDeathComponent> ent)
+    public void TurnOffLights(EntityUid uid)
     {
         var entsToCheck = new HashSet<EntityUid>();
 
-        foreach (var held in _hands.EnumerateHeld(ent.Owner))
+        foreach (var held in _hands.EnumerateHeld(uid))
         {
             entsToCheck.Add(held);
         }
 
-        var slots = _inventory.GetSlotEnumerator(ent.Owner);
+        var slots = _inventory.GetSlotEnumerator(uid);
 
         while (slots.MoveNext(out var slot))
         {

@@ -7,11 +7,11 @@ using Robust.Shared.Random;
 
 namespace Content.Client._RMC14.Hallucination;
 
-public sealed class RMCHallucinationShadowEyesSystem : EntitySystem
+public sealed partial class RMCHallucinationShadowEyesSystem : EntitySystem
 {
-    [Dependency] private readonly IOverlayManager _overlays = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private IOverlayManager _overlays = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private RMCHallucinationShadowEyesOverlay _overlay = default!;
 

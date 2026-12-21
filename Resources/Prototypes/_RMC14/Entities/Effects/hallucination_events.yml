@@ -160,3 +160,9 @@
   id: RMCHallucinationEventFakeWeeds
   components:
   - type: RMCHallucinationFakeWeeds
+
+- type: entity
+  parent: RMCHallucinationEventBase
+  id: RMCHallucinationEventShadowHand
+  components:
+  - type: RMCHallucinationShadowHand

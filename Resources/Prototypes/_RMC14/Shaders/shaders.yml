@@ -109,3 +109,8 @@
   id: RMCHallucinationShadowEyes
   kind: source
   path: "/Textures/_RMC14/Shaders/shadow_eyes.swsl"
+
+- type: shader
+  id: RMCHallucinationShadowHand
+  kind: source
+  path: "/Textures/_RMC14/Shaders/shadow_hand.swsl"

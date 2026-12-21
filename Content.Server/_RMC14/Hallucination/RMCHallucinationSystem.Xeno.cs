@@ -33,6 +33,8 @@ public sealed partial class RMCHallucinationSystem
         SubscribeLocalEvent<RMCHallucinationDoorPryComponent, RMCHallucinateEvent>(OnDoorPry);
         SubscribeLocalEvent<RMCHallucinationFakeChestburstComponent, RMCHallucinateEvent>(OnFakeChestburst);
         SubscribeLocalEvent<RMCHallucinationEdgeLurkerComponent, RMCHallucinateEvent>(OnEdgeLurker);
+        SubscribeLocalEvent<RMCHallucinationShadowHandComponent, RMCHallucinateEvent>(OnShadowHand);
+        SubscribeNetworkEvent<RMCHallucinationShadowHandGrabEvent>(OnShadowHandGrab);
         SubscribeLocalEvent<RMCHallucinationFakeWeedsComponent, RMCHallucinateEvent>(OnFakeWeeds);
 
         SubscribeLocalEvent<RMCHallucinationXenoDisguiseComponent, RMCHallucinateEvent>(OnXenoDisguise);
@@ -146,6 +148,54 @@ public sealed partial class RMCHallucinationSystem
 
         AddStep(ent, RandomTime(settings.BurstMin, settings.BurstMax), new RMCHallucinationStep { Coordinates = coords, Sound = settings.BurstSound });
         return true;
+    }
+
+    private void OnShadowHand(Entity<RMCHallucinationShadowHandComponent> ent, ref RMCHallucinateEvent args)
+    {
+        if (OnCooldown(args) || Prototype(ent) is not { } prototype)
+            return;
+
+        var settings = ent.Comp;
+        StartCooldown(args, settings.Cooldown);
+        args.Victim.Comp.ShadowHand = ent;
+        args.Victim.Comp.ShadowHandYankUntil = _timing.CurTime + settings.StaggerMax + settings.EyesLead + settings.Lifetime + settings.YankGrace;
+        SendToVictim(args.Victim, new RMCHallucinationShadowHandEvent(prototype.ID));
+        args.Handled = true;
+    }
+
+    private void OnShadowHandGrab(RMCHallucinationShadowHandGrabEvent msg, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } victim ||
+            !TryComp(victim, out RMCHallucinatingComponent? hallucinating) ||
+            hallucinating.ShadowHandYankUntil is not { } until ||
+            _timing.CurTime >= until ||
+            !TryComp(hallucinating.ShadowHand, out RMCHallucinationShadowHandComponent? settings))
+        {
+            return;
+        }
+
+        hallucinating.ShadowHand = null;
+        hallucinating.ShadowHandYankUntil = null;
+
+        _lightOut.TurnOffLights(victim);
+
+        if (_hands.GetActiveItem(victim) is not { } item ||
+            !_hands.TryDrop(victim, item, checkActionBlocker: false))
+        {
+            return;
+        }
+
+        var direction = msg.Direction;
+        if (float.IsFinite(direction.X) && float.IsFinite(direction.Y) && direction.LengthSquared() > 0.0001f)
+        {
+            _throwing.TryThrow(item,
+                Vector2.Normalize(direction) * settings.YankDistance,
+                settings.YankSpeed,
+                recoil: false,
+                playSound: false);
+        }
+
+        _popup.PopupEntity(string.Format(settings.YankMessage, Name(item)), victim, victim, PopupType.MediumCaution);
     }
 
     private bool FakeEdgeLurker(RMCHallucinationEdgeLurkerComponent settings, in RMCHallucinateEvent args)
