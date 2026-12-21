@@ -33,7 +33,11 @@
   id: RMCOrganHumanLiver
   components:
   - type: RMCOrgan
+    effectsEvery: 20
   - type: RMCLiver
+  - type: RMCPoisoningOrgan
+    bruisedPoisonPerDamage: 0.05
+    brokenPoisonPerDamage: 0.15
 
 - type: entity
   parent: OrganHumanKidneys
@@ -41,3 +45,4 @@
   components:
   - type: RMCOrgan
   - type: RMCKidneys
+  - type: RMCPoisoningOrgan

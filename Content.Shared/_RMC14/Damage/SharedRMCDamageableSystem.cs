@@ -584,6 +584,13 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
         return true;
     }
 
+    private bool CanTakeNonDeadDamage(EntityUid uid)
+    {
+        var ev = new DamageStateNonDeadAttemptEvent();
+        RaiseLocalEvent(uid, ref ev);
+        return !ev.Cancelled;
+    }
+
     public override void Update(float frameTime)
     {
         var time = _timing.CurTime;
@@ -605,13 +612,15 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
             switch (state.CurrentState)
             {
                 case MobState.Alive:
-                    if (!HasAnyDamage((uid, damageable), comp.NonDeadDamage))
+                    if (!HasAnyDamage((uid, damageable), comp.NonDeadDamage) || !CanTakeNonDeadDamage(uid))
                         break;
 
                     _damageable.TryChangeDamage(uid, comp.NonDeadDamage, true, damageable: damageable);
                     break;
                 case MobState.Critical:
-                    _damageable.TryChangeDamage(uid, comp.NonDeadDamage, true, damageable: damageable);
+                    if (CanTakeNonDeadDamage(uid))
+                        _damageable.TryChangeDamage(uid, comp.NonDeadDamage, true, damageable: damageable);
+
                     var ev = new DamageStateCritBeforeDamageEvent(comp.CritDamage);
                     RaiseLocalEvent(uid, ref ev);
                     _damageable.TryChangeDamage(uid, ev.Damage, true, damageable: damageable);

@@ -1,0 +1,15 @@
+# only hurt organs use these so nobody can pick them
+
+- type: emote
+  id: RMCCoughBlood
+  name: chat-emote-name-cough
+  available: false
+  chatMessages:
+  - rmc-emote-cough-blood
+
+- type: emote
+  id: RMCGaspForAir
+  name: chat-emote-name-gasp
+  available: false
+  chatMessages:
+  - rmc-emote-gasp-for-air

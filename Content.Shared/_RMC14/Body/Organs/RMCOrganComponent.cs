@@ -38,4 +38,7 @@ public sealed partial class RMCOrganComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public float DamageMultiplier = 1;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan EffectsEvery = TimeSpan.FromSeconds(2);
 }

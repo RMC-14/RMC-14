@@ -2,16 +2,28 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.Body.Limbs;
 using Content.Shared._RMC14.Body.Zones;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Damage;
+using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Medical.Stasis;
+using Content.Shared._RMC14.Pulling;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Systems;
+using Content.Shared.Buckle;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Jittering;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
+using Content.Shared.Stunnable;
+using Content.Shared.Throwing;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
+using Robust.Shared.Physics.Systems;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -23,33 +35,55 @@ namespace Content.Shared._RMC14.Body.Organs;
 // TODO RMC14 surgery to mend hurt organs and to take them out and put them back in
 public sealed partial class RMCOrganSystem : EntitySystem
 {
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private SharedBloodstreamSystem _bloodstream = default!;
     [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedRMCEmoteSystem _emote = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
+    [Dependency] private RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     private readonly List<Entity<RMCOrganComponent>> _limbOrgans = new();
     private readonly List<Entity<RMCOrganComponent>> _bodyOrgans = new();
+    private readonly List<EntityUid> _breathCaught = new();
 
+    private EntityQuery<RMCBrainComponent> _brainQuery;
+    private EntityQuery<RMCLungsComponent> _lungsQuery;
     private EntityQuery<RMCOrganComponent> _organQuery;
+    private EntityQuery<RMCPoisoningOrganComponent> _poisoningQuery;
     private bool _organsCanBeDamaged;
 
     public override void Initialize()
     {
+        _brainQuery = GetEntityQuery<RMCBrainComponent>();
+        _lungsQuery = GetEntityQuery<RMCLungsComponent>();
         _organQuery = GetEntityQuery<RMCOrganComponent>();
+        _poisoningQuery = GetEntityQuery<RMCPoisoningOrganComponent>();
 
         SubscribeLocalEvent<BodyComponent, RejuvenateEvent>(OnRejuvenate);
         SubscribeLocalEvent<BodyComponent, RMCLimbDamagedEvent>(OnLimbDamaged);
         SubscribeLocalEvent<RMCLiverToxinsComponent, DamageChangedEvent>(OnLiverToxinsDamageChanged);
+        SubscribeLocalEvent<RMCLostBreathComponent, DamageStateNonDeadAttemptEvent>(OnLostBreathNonDeadAttempt);
 
         Subs.CVar(_config, RMCCVars.RMCOrgansCanBeDamaged, v => _organsCanBeDamaged = v, true);
     }
 
     private void OnRejuvenate(Entity<BodyComponent> ent, ref RejuvenateEvent args)
     {
+        RemComp<RMCLostBreathComponent>(ent);
         foreach (var (id, _) in _body.GetBodyOrgans(ent, ent.Comp))
         {
             if (_organQuery.TryComp(id, out var organ))
@@ -204,7 +238,11 @@ public sealed partial class RMCOrganSystem : EntitySystem
         organ.Comp.Status = GetStatus(organ.Comp, damage);
         Dirty(organ);
 
-        if (old != organ.Comp.Status && TryComp(organ, out OrganComponent? inBody) && inBody.Body is { } body)
+        if (old == organ.Comp.Status)
+            return true;
+
+        UpdateBruised(organ);
+        if (TryComp(organ, out OrganComponent? inBody) && inBody.Body is { } body)
         {
             var ev = new RMCOrganStatusChangedEvent(organ, old, organ.Comp.Status);
             RaiseLocalEvent(body, ref ev);
@@ -277,5 +315,8 @@ public sealed partial class RMCOrganSystem : EntitySystem
 
             HurtLiverWithToxins((uid, toxins));
         }
+
+        UpdateLostBreaths(time);
+        UpdateBruisedOrgans(time);
     }
 }
