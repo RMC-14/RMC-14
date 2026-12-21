@@ -359,7 +359,6 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/aso/jungle.rsi
   - type: CMArmor
-  - type: CMArmor
     melee: 10
     bullet: 10
     coverage:
@@ -372,10 +371,6 @@
       Snow: _RMC14/Objects/Clothing/OuterClothing/Coats/aso/snow.rsi
       Classic: _RMC14/Objects/Clothing/OuterClothing/Coats/aso/classic.rsi
       Urban: _RMC14/Objects/Clothing/OuterClothing/Coats/aso/urban.rsi
-    melee: 10
-    bullet: 10
-    coverage:
-    - Chest
 
 - type: entity
   parent: RMCBaseJacket
