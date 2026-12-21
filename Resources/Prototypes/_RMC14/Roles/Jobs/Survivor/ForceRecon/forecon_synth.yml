@@ -18,7 +18,6 @@
   spawnMenuRoleName: FORECON Synthetic (Survivor)
   icon: "RMCJobIconReconSynthetic"
   whitelisted: true
-  allowLowestRank: true
   special:
   - !type:AddComponentSpecial
     components:

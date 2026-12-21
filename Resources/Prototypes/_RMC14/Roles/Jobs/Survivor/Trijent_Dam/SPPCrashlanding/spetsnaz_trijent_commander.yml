@@ -10,7 +10,6 @@
   spawnMenuRoleName: SPP Spetsnaz D/SRU Commander (Trijent Special Survivor)
   whitelisted: true
   whitelistParent: CMCommandingOfficer
-  allowLowestRank: true
   special:
   - !type:AddComponentSpecial
     components:
