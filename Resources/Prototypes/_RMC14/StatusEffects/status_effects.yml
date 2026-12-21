@@ -21,6 +21,14 @@
   name: hallucinations
   components:
   - type: RMCHallucinationStatusEffect
+    eventDelayMin: 16
+    eventDelayMax: 40
+    eventDelayFloor: 8
+    eventDelayCeiling: 60
+    soundDelayMin: 40
+    soundDelayMax: 100
+    fakeAttackChance: 0.015
+  - type: RMCHallucinationShadowEyes
 
 - type: entity
   parent: MobStatusEffectBase
