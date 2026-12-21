@@ -3,34 +3,13 @@ using Content.Shared._RMC14.Hallucination;
 using Content.Shared._RMC14.Hallucination.Events;
 using Content.Shared.Alert;
 using Content.Shared.Mobs.Events;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._RMC14.Hallucination;
 
 public sealed partial class RMCHallucinationSystem
 {
-    private static readonly EntProtoId[] FakeItems =
-    [
-        "RMCHallucinationItemRevolver",
-        "RMCHallucinationItemC4",
-        "RMCHallucinationItemSword",
-        "RMCHallucinationItemStunBaton",
-        "RMCHallucinationItemEmag",
-        "RMCHallucinationItemFlashbang",
-    ];
-
-    private static readonly RMCFakeHud[] FakeHuds =
-    [
-        RMCFakeHud.Critical,
-        RMCFakeHud.Dead,
-        RMCFakeHud.Oxygen,
-        RMCFakeHud.Oxygen,
-        RMCFakeHud.Toxin,
-        RMCFakeHud.Toxin,
-    ];
-
-    private static readonly string[] FakeItemSlots = ["belt", "pocket1", "pocket2"];
+    private readonly List<(string Slot, string? Group)> _itemSlots = new();
 
     private void InitializeHud()
     {
@@ -42,105 +21,126 @@ public sealed partial class RMCHallucinationSystem
 
     private void OnFakeHud(Entity<RMCHallucinationFakeHudComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = ShowFakeHud(args.Victim);
+        args.Handled = ShowFakeHud(args.Victim, ent.Comp);
     }
 
     private void OnFakeItem(Entity<RMCHallucinationFakeItemComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = ShowFakeItem(args.Victim);
+        args.Handled = ShowFakeItem(ent.Comp, args);
     }
 
     private void OnAlertSeverityCheck(Entity<RMCHallucinatingComponent> ent, ref BeforeAlertSeverityCheckEvent args)
     {
-        switch (ent.Comp.FakeHud)
-        {
-            case RMCFakeHud.Critical:
-                args.CurrentAlert = ent.Comp.CriticalAlert;
-                break;
-            case RMCFakeHud.Dead:
-                args.CurrentAlert = ent.Comp.DeadAlert;
-                break;
-            default:
-                return;
-        }
+        if (ent.Comp.FakeHud?.Threshold is not { } threshold)
+            return;
 
+        args.CurrentAlert = threshold;
         args.CancelUpdate = true;
     }
 
-    private bool ShowFakeHud(Entity<RMCHallucinatingComponent> ent)
+    private bool ShowFakeHud(Entity<RMCHallucinatingComponent> ent, RMCHallucinationFakeHudComponent settings)
     {
-        ent.Comp.FakeHud = _random.Pick(FakeHuds);
-        ent.Comp.FakeHudEnd = _timing.CurTime + RandomTime(10, 25);
-        RefreshFakeHud(ent);
+        if (PickFakeHud(settings) is not { } entry)
+            return false;
+
+        if (ent.Comp.FakeHud != null)
+            EndFakeHud(ent);
+
+        ent.Comp.FakeHud = new RMCHallucinationFakeHud
+        {
+            Threshold = entry.Threshold,
+            Alert = entry.Alert,
+            KeepWhileSuffocating = entry.KeepWhileSuffocating,
+            End = _timing.CurTime + RandomTime(settings.DurationMin, settings.DurationMax),
+        };
+
+        if (entry.Threshold != null)
+            _mobThreshold.VerifyThresholds(ent);
+
+        if (entry.Alert is { } alert)
+            _alerts.ShowAlert(ent, alert);
+
         return true;
     }
 
-    private bool ShowFakeItem(Entity<RMCHallucinatingComponent> ent)
+    private RMCHallucinationFakeHudEntry? PickFakeHud(RMCHallucinationFakeHudComponent settings)
     {
-        var time = _timing.CurTime;
-        if (time < ent.Comp.ItemEnd)
+        var total = 0f;
+        foreach (var entry in settings.Huds)
+        {
+            total += MathF.Max(0, entry.Weight);
+        }
+
+        if (total <= 0)
+            return null;
+
+        var roll = _random.NextFloat(total);
+        foreach (var entry in settings.Huds)
+        {
+            roll -= MathF.Max(0, entry.Weight);
+            if (roll < 0)
+                return entry;
+        }
+
+        return null;
+    }
+
+    private void EndFakeHud(Entity<RMCHallucinatingComponent> ent)
+    {
+        if (ent.Comp.FakeHud is not { } hud)
+            return;
+
+        ent.Comp.FakeHud = null;
+
+        if (hud.Threshold != null)
+            _mobThreshold.VerifyThresholds(ent);
+
+        if (hud.Alert is not { } alert)
+            return;
+
+        if (hud.KeepWhileSuffocating &&
+            TryComp(ent, out RespiratorComponent? respirator) &&
+            respirator.SuffocationCycles >= respirator.SuffocationCycleThreshold)
+        {
+            return;
+        }
+
+        _alerts.ClearAlert(ent, alert);
+    }
+
+    private bool ShowFakeItem(RMCHallucinationFakeItemComponent settings, in RMCHallucinateEvent args)
+    {
+        var ent = args.Victim;
+        if (OnCooldown(args) || settings.Items.Count == 0)
             return false;
 
-        var slots = GetFreeItemSlots(ent);
-        if (slots.Count == 0)
+        GetFreeItemSlots(ent, settings.Slots);
+        if (_itemSlots.Count == 0)
             return false;
 
-        var (slot, group) = _random.Pick(slots);
-        var duration = RandomTime(1, 5);
-        ent.Comp.ItemEnd = time + duration;
-        SendToVictim(ent, new RMCHallucinationItemEvent(_random.Pick(FakeItems), slot, group, duration));
+        var (slot, group) = _random.Pick(_itemSlots);
+        var duration = RandomTime(settings.DurationMin, settings.DurationMax);
+        StartCooldown(args, duration);
+        SendToVictim(ent, new RMCHallucinationItemEvent(_random.Pick(settings.Items), slot, group, duration));
         return true;
     }
 
-    private void RefreshFakeHud(Entity<RMCHallucinatingComponent> ent)
+    private void GetFreeItemSlots(EntityUid uid, List<string> slots)
     {
-        _mobThreshold.VerifyThresholds(ent);
-
-        if (ent.Comp.FakeHud == RMCFakeHud.Oxygen)
-        {
-            _alerts.ShowAlert(ent, ent.Comp.OxygenAlert);
-            ent.Comp.ShowingFakeOxygen = true;
-        }
-        else if (ent.Comp.ShowingFakeOxygen)
-        {
-            ent.Comp.ShowingFakeOxygen = false;
-            if (!TryComp(ent, out RespiratorComponent? respirator) ||
-                respirator.SuffocationCycles < respirator.SuffocationCycleThreshold)
-            {
-                _alerts.ClearAlert(ent, ent.Comp.OxygenAlert);
-            }
-        }
-
-        if (ent.Comp.FakeHud == RMCFakeHud.Toxin)
-        {
-            _alerts.ShowAlert(ent, ent.Comp.ToxinAlert);
-            ent.Comp.ShowingFakeToxin = true;
-        }
-        else if (ent.Comp.ShowingFakeToxin)
-        {
-            ent.Comp.ShowingFakeToxin = false;
-            _alerts.ClearAlert(ent, ent.Comp.ToxinAlert);
-        }
-    }
-
-    private List<(string Slot, string? Group)> GetFreeItemSlots(EntityUid uid)
-    {
-        var slots = new List<(string, string?)>();
+        _itemSlots.Clear();
         foreach (var hand in _hands.EnumerateHands(uid))
         {
             if (_hands.HandIsEmpty(uid, hand))
-                slots.Add((hand, null));
+                _itemSlots.Add((hand, null));
         }
 
-        foreach (var name in FakeItemSlots)
+        foreach (var name in slots)
         {
             if (_inventory.TryGetSlotContainer(uid, name, out var container, out var definition) &&
                 container.ContainedEntity == null)
             {
-                slots.Add((name, definition.SlotGroup));
+                _itemSlots.Add((name, definition.SlotGroup));
             }
         }
-
-        return slots;
     }
 }

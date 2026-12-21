@@ -200,3 +200,6 @@ public sealed class RMCHallucinationParasiteEvent(
     public readonly TimeSpan LeapTime = leapTime;
     public readonly TimeSpan GiveUp = giveUp;
 }
+
+[Serializable, NetSerializable]
+public sealed class RMCHallucinationParasiteEndEvent : EntityEventArgs;

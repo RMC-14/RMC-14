@@ -105,18 +105,24 @@
   parent: RMCHallucinationEventBase
   id: RMCHallucinationEventFakeOrbitalStrike
   components:
+  - type: RMCHallucinationEvent
+    cooldownGroup: Strike
   - type: RMCHallucinationFakeOrbitalStrike
 
 - type: entity
   parent: RMCHallucinationEventBase
   id: RMCHallucinationEventFakeMortar
   components:
+  - type: RMCHallucinationEvent
+    cooldownGroup: Strike
   - type: RMCHallucinationFakeMortar
 
 - type: entity
   parent: RMCHallucinationEventBase
   id: RMCHallucinationEventFakeCas
   components:
+  - type: RMCHallucinationEvent
+    cooldownGroup: Strike
   - type: RMCHallucinationFakeCas
 
 - type: entity

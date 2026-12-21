@@ -1,6 +1,4 @@
-using System.Linq;
 using System.Numerics;
-using System.Runtime.InteropServices;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Hallucination;
@@ -71,12 +69,14 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
     [Dependency] private readonly SharedXenoWeedsSystem _xenoWeeds = default!;
 
     private static readonly EntProtoId HallucinationStatus = "RMCStatusEffectHallucination";
-    private static readonly EntProtoId BloodVisual = "RMCHallucinationBlood";
+    private static readonly TimeSpan IdleTickEvery = TimeSpan.FromSeconds(2);
 
-    private const int MaxEventRolls = 10;
+    private const float ViewRange = 7;
     private const float BlockCheckRadius = 0.3f;
 
     private readonly HashSet<Entity<HumanoidAppearanceComponent>> _humanoids = new();
+    private readonly List<EntityUid> _candidates = new();
+    private readonly List<string> _expiredCooldowns = new();
     private readonly Dictionary<EntProtoId, EntityUid> _singletons = new();
     private readonly List<TileRef> _floorTiles = new();
 
@@ -109,7 +109,20 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
 
     private void OnStrangeSound(Entity<RMCHallucinationStrangeSoundComponent> ent, ref RMCHallucinateEvent args)
     {
-        PlayStrangeSound(args.Victim);
+        if (ent.Comp.Sounds.Count == 0)
+            return;
+
+        var victim = args.Victim;
+        var sound = _random.Pick(ent.Comp.Sounds);
+        var coords = OffsetFromVictim(victim, ent.Comp.DistanceMin, ent.Comp.DistanceMax);
+        PlayToVictim(victim, sound.Sound, coords);
+
+        if (sound.Twice)
+        {
+            var delay = RandomTime(ent.Comp.SecondSoundMin, ent.Comp.SecondSoundMax);
+            AddStep(victim, delay, new RMCHallucinationStep { Sound = sound.Sound, Coordinates = coords });
+        }
+
         args.Handled = true;
     }
 
@@ -119,7 +132,7 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
             return;
 
         var hallucinating = EnsureComp<RMCHallucinatingComponent>(args.Target);
-        hallucinating.NextTick = _timing.CurTime + hallucinating.TickEvery;
+        hallucinating.NextTick = _timing.CurTime + ent.Comp.TickEvery;
     }
 
     private void OnStatusRemoved(Entity<RMCHallucinationStatusEffectComponent> ent, ref StatusEffectRemovedEvent args)
@@ -129,69 +142,30 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
 
         hallucinating.NextEvent = null;
         hallucinating.NextSound = null;
-        if (IsIdle((args.Target, hallucinating)))
+
+        var target = (args.Target, hallucinating);
+        PruneExpired(target);
+        if (IsIdle(target))
             RemCompDeferred<RMCHallucinatingComponent>(args.Target);
     }
 
     private void OnHallucinatingUnpaused(Entity<RMCHallucinatingComponent> ent, ref EntityUnpausedEvent args)
     {
-        var comp = ent.Comp;
-        var paused = args.PausedTime;
-        comp.NextTick += paused;
-        comp.NextEvent += paused;
-        comp.NextSound += paused;
-        comp.FakeHudEnd += paused;
-        comp.ItemEnd += paused;
-        comp.ImageEnd += paused;
-        comp.NextQueenStep += paused;
-        comp.StrikeEnd += paused;
-        comp.LurkerEnd += paused;
-        comp.WeedsEnd += paused;
-        comp.LightsEnd += paused;
-        comp.FakeBlipsEnd += paused;
-        comp.DisguiseEnd += paused;
-        comp.FakeInfectionStart += paused;
-        comp.FakeInfectionEnd += paused;
-        comp.NextFakeSymptom += paused;
-        comp.Parasite?.Offset(paused);
-
-        foreach (var attacker in comp.Attackers)
-        {
-            attacker.End += paused;
-            attacker.NextProcess += paused;
-            attacker.NextSync += paused;
-            attacker.BackOffUntil += paused;
-            attacker.RemoveAt += paused;
-            attacker.NextSpeak += paused;
-        }
-
-        foreach (var body in comp.FakeBodies)
-        {
-            body.End += paused;
-            body.NextSpeak += paused;
-        }
-
-        foreach (var step in comp.Steps)
-        {
-            step.At += paused;
-        }
-
-        foreach (ref var blood in CollectionsMarshal.AsSpan(comp.FakeBlood))
-        {
-            blood.End += paused;
-        }
+        ent.Comp.Offset(args.PausedTime);
     }
 
     private void OnHallucinatingShutdown(Entity<RMCHallucinatingComponent> ent, ref ComponentShutdown args)
     {
-        foreach (var attacker in ent.Comp.Attackers.ToArray())
+        for (var i = ent.Comp.Attackers.Count - 1; i >= 0; i--)
         {
-            RemoveAttacker(ent, attacker);
+            RemoveAttacker(ent, ent.Comp.Attackers[i]);
         }
 
-        ent.Comp.FakeHud = RMCFakeHud.None;
-        if (!TerminatingOrDeleted(ent))
-            RefreshFakeHud(ent);
+        if (ent.Comp.Parasite != null)
+            EndFakeParasite(ent);
+
+        if (ent.Comp.FakeHud != null && !TerminatingOrDeleted(ent))
+            EndFakeHud(ent);
     }
 
     public override void Update(float frameTime)
@@ -212,22 +186,10 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
                 RunStep(ent, step);
             }
 
-            if (comp.FakeHud != RMCFakeHud.None && time >= comp.FakeHudEnd)
-            {
-                comp.FakeHud = RMCFakeHud.None;
-                RefreshFakeHud(ent);
-            }
+            if (comp.FakeHud is { } hud && time >= hud.End)
+                EndFakeHud(ent);
 
-            foreach (var attacker in comp.Attackers.ToArray())
-            {
-                MoveAttacker(ent, attacker, frameTime);
-
-                if (time >= attacker.NextProcess)
-                {
-                    attacker.NextProcess = time + comp.AttackerProcessEvery;
-                    ProcessAttacker(ent, attacker);
-                }
-            }
+            UpdateAttackers(ent, frameTime);
 
             if (comp.NextEvent is { } next && time >= next)
             {
@@ -238,64 +200,94 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
             if (comp.NextSound is { } nextSound && time >= nextSound)
             {
                 comp.NextSound = null;
-                if (HasComp<ActorComponent>(uid))
-                    PlayStrangeSound(ent);
+                if (HasComp<ActorComponent>(uid) && GetStatus(uid) is { } status)
+                    TryHallucinationEvent(ent, status.StrangeSound);
             }
 
             UpdateFakeInfection(ent);
             UpdateFakeBodies(ent);
             UpdateFakeParasite(ent, frameTime);
             UpdateFakeQueen(ent);
+            UpdateFakeBlips(ent);
 
             if (time >= comp.NextTick)
-            {
-                comp.NextTick = time + comp.TickEvery;
                 Tick(ent);
-            }
         }
     }
 
     private void Tick(Entity<RMCHallucinatingComponent> ent)
     {
+        var time = _timing.CurTime;
         var remaining = GetRemaining(ent, out var status);
+        ent.Comp.NextTick = time + (status?.TickEvery ?? IdleTickEvery);
+
+        PruneExpired(ent);
         if (remaining <= 0 && IsIdle(ent))
         {
             RemCompDeferred<RMCHallucinatingComponent>(ent);
             return;
         }
 
-        if (_mobState.IsDead(ent) || status == null || remaining < ent.Comp.EventThreshold)
+        if (_mobState.IsDead(ent) || status == null || remaining <= 0 || remaining < status.EventThreshold)
             return;
 
         if (remaining >= status.FakeAttackMinRemaining && _random.Prob(status.FakeAttackChance))
-            FakeAttack(ent);
+            TryHallucinationEvent(ent, status.FakeAttack);
 
-        ent.Comp.NextEvent ??= _timing.CurTime + GetEventDelay(ent, remaining);
-        ent.Comp.NextSound ??= _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(20, 50) / (remaining / 25));
+        ent.Comp.NextEvent ??= time + GetEventDelay(status, remaining);
+        ent.Comp.NextSound ??= time + RandomTime(status.SoundDelayMin, status.SoundDelayMax) / (remaining / status.SoundDelayScale);
     }
 
-    private TimeSpan GetEventDelay(Entity<RMCHallucinatingComponent> ent, float remaining)
+    private TimeSpan GetEventDelay(RMCHallucinationStatusEffectComponent status, float remaining)
     {
-        var intensity = MathF.Pow(remaining / ent.Comp.EventDelayScale, ent.Comp.EventDelayExponent);
-        var delay = RandomTime(ent.Comp.EventDelayMin, ent.Comp.EventDelayMax) / intensity;
-        if (delay < ent.Comp.EventDelayFloor)
-            return ent.Comp.EventDelayFloor;
+        var intensity = MathF.Pow(remaining / status.EventDelayScale, status.EventDelayExponent);
+        var delay = RandomTime(status.EventDelayMin, status.EventDelayMax) / intensity;
+        if (delay < status.EventDelayFloor)
+            return status.EventDelayFloor;
 
-        return delay > ent.Comp.EventDelayCeiling ? ent.Comp.EventDelayCeiling : delay;
+        return delay > status.EventDelayCeiling ? status.EventDelayCeiling : delay;
     }
 
-    private bool IsIdle(Entity<RMCHallucinatingComponent> ent)
+    private void PruneExpired(Entity<RMCHallucinatingComponent> ent)
+    {
+        var time = _timing.CurTime;
+        _expiredCooldowns.Clear();
+        foreach (var (key, end) in ent.Comp.Cooldowns)
+        {
+            if (time >= end)
+                _expiredCooldowns.Add(key);
+        }
+
+        foreach (var key in _expiredCooldowns)
+        {
+            ent.Comp.Cooldowns.Remove(key);
+        }
+
+        for (var i = ent.Comp.FakeBlood.Count - 1; i >= 0; i--)
+        {
+            if (time >= ent.Comp.FakeBlood[i].End)
+                ent.Comp.FakeBlood.RemoveAt(i);
+        }
+    }
+
+    private static bool IsIdle(Entity<RMCHallucinatingComponent> ent)
     {
         var comp = ent.Comp;
-        var time = _timing.CurTime;
-        return comp.FakeHud == RMCFakeHud.None &&
+        return comp.FakeHud == null &&
                comp.Attackers.Count == 0 &&
                comp.FakeBodies.Count == 0 &&
                comp.Steps.Count == 0 &&
                comp.Parasite == null &&
-               comp.NextQueenStep == null &&
-               comp.NextFakeSymptom == null &&
-               time >= comp.FakeBlipsEnd;
+               comp.Queen == null &&
+               comp.Infection == null &&
+               comp.Blips == null &&
+               comp.Cooldowns.Count == 0;
+    }
+
+    private RMCHallucinationStatusEffectComponent? GetStatus(EntityUid uid)
+    {
+        GetRemaining(uid, out var status);
+        return status;
     }
 
     private float GetRemaining(EntityUid uid, out RMCHallucinationStatusEffectComponent? status)
@@ -309,7 +301,7 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
 
         TryComp(time.EffectEnt, out status);
         if (time.EndEffectTime is not { } end)
-            return float.MaxValue;
+            return status?.InfiniteRemaining ?? 0;
 
         return (float) (end - _timing.CurTime).TotalSeconds;
     }
@@ -323,9 +315,9 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
         if (status == null)
             return;
 
-        for (var i = 0; i < MaxEventRolls; i++)
+        for (var i = 0; i < status.MaxEventRolls; i++)
         {
-            if (PickEvent(ent, status.Events, remaining) is not { } hallucination)
+            if (PickEvent(ent, status, remaining) is not { } hallucination)
                 return;
 
             if (!TryHallucinationEvent(ent, hallucination))
@@ -333,28 +325,28 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
 
             var recent = ent.Comp.RecentEvents;
             recent.Insert(0, hallucination);
-            if (recent.Count > ent.Comp.RecentEventMemory)
-                recent.RemoveRange(ent.Comp.RecentEventMemory, recent.Count - ent.Comp.RecentEventMemory);
+            if (recent.Count > status.RecentEventMemory)
+                recent.RemoveRange(status.RecentEventMemory, recent.Count - status.RecentEventMemory);
 
             return;
         }
     }
 
-    private EntProtoId? PickEvent(Entity<RMCHallucinatingComponent> ent, List<RMCHallucinationEventWeight> events, float remaining)
+    private EntProtoId? PickEvent(Entity<RMCHallucinatingComponent> ent, RMCHallucinationStatusEffectComponent status, float remaining)
     {
         var total = 0f;
-        foreach (var entry in events)
+        foreach (var entry in status.Events)
         {
-            total += GetEventWeight(ent, entry, remaining);
+            total += GetEventWeight(ent, status, entry, remaining);
         }
 
         if (total <= 0)
             return null;
 
         var roll = _random.NextFloat(total);
-        foreach (var entry in events)
+        foreach (var entry in status.Events)
         {
-            var weight = GetEventWeight(ent, entry, remaining);
+            var weight = GetEventWeight(ent, status, entry, remaining);
             if (weight <= 0)
                 continue;
 
@@ -366,7 +358,7 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
         return null;
     }
 
-    private float GetEventWeight(Entity<RMCHallucinatingComponent> ent, RMCHallucinationEventWeight entry, float remaining)
+    private static float GetEventWeight(Entity<RMCHallucinatingComponent> ent, RMCHallucinationStatusEffectComponent status, RMCHallucinationEventWeight entry, float remaining)
     {
         if (remaining < entry.MinRemaining)
             return 0;
@@ -375,7 +367,7 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
         foreach (var recent in ent.Comp.RecentEvents)
         {
             if (recent == entry.Event)
-                weight *= ent.Comp.RepeatWeightMultiplier;
+                weight *= status.RepeatWeightMultiplier;
         }
 
         return weight;
@@ -384,15 +376,7 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
     public bool ForceEvent(EntityUid uid, EntProtoId hallucination)
     {
         var comp = EnsureComp<RMCHallucinatingComponent>(uid);
-        comp.ItemEnd = TimeSpan.Zero;
-        comp.ImageEnd = TimeSpan.Zero;
-        comp.FakeBlipsEnd = TimeSpan.Zero;
-        comp.DisguiseEnd = TimeSpan.Zero;
-        comp.FakeInfectionEnd = TimeSpan.Zero;
-        comp.StrikeEnd = TimeSpan.Zero;
-        comp.LurkerEnd = TimeSpan.Zero;
-        comp.WeedsEnd = TimeSpan.Zero;
-        comp.LightsEnd = TimeSpan.Zero;
+        comp.Cooldowns.Clear();
         return TryHallucinationEvent((uid, comp), hallucination);
     }
 
@@ -401,7 +385,8 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
         if (GetSingleton(hallucination) is not { } singleton)
             return false;
 
-        var ev = new RMCHallucinateEvent(ent);
+        var key = CompOrNull<RMCHallucinationEventComponent>(singleton)?.CooldownGroup ?? hallucination.Id;
+        var ev = new RMCHallucinateEvent(ent, key);
         RaiseLocalEvent(singleton, ref ev);
         return ev.Handled;
     }
@@ -420,17 +405,14 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
         return singleton;
     }
 
-    private void PlayStrangeSound(Entity<RMCHallucinatingComponent> ent)
+    private bool OnCooldown(in RMCHallucinateEvent args)
     {
-        var sound = _random.Pick(ent.Comp.Sounds);
-        var coords = OffsetFromVictim(ent, ent.Comp.SoundDistanceMin, ent.Comp.SoundDistanceMax);
-        PlayToVictim(ent, sound.Sound, coords);
+        return args.Victim.Comp.Cooldowns.TryGetValue(args.CooldownKey, out var end) && _timing.CurTime < end;
+    }
 
-        if (!sound.Twice)
-            return;
-
-        var delay = RandomTime(ent.Comp.SecondSoundMin, ent.Comp.SecondSoundMax);
-        AddStep(ent, delay, new RMCHallucinationStep { Sound = sound.Sound, Coordinates = coords });
+    private void StartCooldown(in RMCHallucinateEvent args, TimeSpan duration)
+    {
+        args.Victim.Comp.Cooldowns[args.CooldownKey] = _timing.CurTime + duration;
     }
 
     private void AddStep(Entity<RMCHallucinatingComponent> ent, TimeSpan delay, RMCHallucinationStep step)
@@ -457,11 +439,14 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
         if (step.Warning is { } warning)
             FakeWarning(ent, at, warning, step.WarningAbove ?? warning, step.WarningChat);
 
-        if (step.Visual is { } visual)
-            SendToVictim(ent, new RMCHallucinationVisualEvent(visual, null, GetNetCoordinates(at), step.VisualDuration));
+        if (step.Visuals is not { } visuals)
+            return;
 
-        if (step.Explosion)
-            FakeExplosion(ent, at);
+        var netCoords = GetNetCoordinates(at);
+        foreach (var visual in visuals)
+        {
+            SendToVictim(ent, new RMCHallucinationVisualEvent(visual.Prototype, null, netCoords, visual.Duration));
+        }
     }
 
     private void FakeWarning(EntityUid victim, EntityCoordinates coordinates, LocId warning, LocId warningAbove, bool chat)
@@ -494,6 +479,12 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
             _audio.PlayGlobal(sound, victim);
     }
 
+    private void SendRandomVisual(EntityUid victim, RMCHallucinationRandomVisual visual, EntityCoordinates coordinates, TimeSpan duration)
+    {
+        var state = visual.States.Count > 0 ? _random.Pick(visual.States) : null;
+        SendToVictim(victim, new RMCHallucinationVisualEvent(visual.Prototype, state, GetNetCoordinates(coordinates), duration));
+    }
+
     private bool TryPickFloorInView(EntityUid uid, out EntityCoordinates coords, float minDistance = 0)
     {
         coords = default;
@@ -505,9 +496,8 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
             return false;
         }
 
-        var range = TryComp(uid, out RMCHallucinatingComponent? comp) ? comp.ViewRange : 7;
         var center = _transform.GetWorldPosition(xform);
-        var box = Box2.CenteredAround(center, new Vector2(range * 2 + 1, range * 2 + 1));
+        var box = Box2.CenteredAround(center, new Vector2(ViewRange * 2 + 1, ViewRange * 2 + 1));
 
         _floorTiles.Clear();
         foreach (var tile in _map.GetTilesIntersecting(grid, gridComp, box))
@@ -528,7 +518,7 @@ public sealed partial class RMCHallucinationSystem : EntitySystem
                 continue;
 
             var tileCoords = _map.GridTileToLocal(grid, gridComp, tile.GridIndices);
-            if (!_examine.InRangeUnOccluded(uid, tileCoords, range + 1))
+            if (!_examine.InRangeUnOccluded(uid, tileCoords, ViewRange + 1))
                 continue;
 
             coords = tileCoords;

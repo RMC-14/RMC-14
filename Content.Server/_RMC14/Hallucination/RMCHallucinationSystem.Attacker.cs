@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Numerics;
 using Content.Shared._RMC14.BlurredVision;
 using Content.Shared._RMC14.Hallucination;
@@ -12,8 +11,6 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Popups;
-using Content.Shared.Random.Helpers;
-using Content.Shared.StatusEffect;
 using Content.Shared.Weapons.Melee;
 using Robust.Shared.Audio;
 using Robust.Shared.Map;
@@ -27,8 +24,6 @@ namespace Content.Server._RMC14.Hallucination;
 
 public sealed partial class RMCHallucinationSystem
 {
-    private static readonly ProtoId<StatusEffectPrototype> BlurStatus = "Blinded";
-
     private readonly List<EntityUid> _attackerClones = new();
     private TimeSpan _attackerClonesRefreshAt;
 
@@ -41,19 +36,21 @@ public sealed partial class RMCHallucinationSystem
 
     private void OnFakeAttacker(Entity<RMCHallucinationFakeAttackerComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = FakeAttack(args.Victim);
+        args.Handled = FakeAttack(args.Victim, ent);
     }
 
     private void OnAttackerHit(RMCHallucinationAttackerHitEvent msg, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is not { } victim ||
-            !TryComp(victim, out RMCHallucinatingComponent? hallucinating))
+            !TryComp(victim, out RMCHallucinatingComponent? hallucinating) ||
+            FindAttacker(hallucinating, msg.Id) is not { RemoveAt: null } attacker ||
+            !TryComp(attacker.Event, out RMCHallucinationFakeAttackerComponent? settings))
         {
             return;
         }
 
-        var attacker = hallucinating.Attackers.FirstOrDefault(a => a.Id == msg.Id);
-        if (attacker == null || attacker.RemoveAt != null)
+        var time = _timing.CurTime;
+        if (time < attacker.NextHitBack)
             return;
 
         if (GetEntity(msg.Weapon) is not { Valid: true } weapon ||
@@ -65,27 +62,42 @@ public sealed partial class RMCHallucinationSystem
         }
 
         if (!TryGetLocalPosition(victim, attacker.Grid, out var victimPosition) ||
-            Vector2.Distance(victimPosition, attacker.Position) > hallucinating.AttackerHitBackRange)
+            Vector2.Distance(victimPosition, attacker.Position) > settings.HitBackRange)
         {
             return;
         }
 
+        var rate = _melee.GetAttackRate(weapon, victim, melee);
+        if (rate > 0)
+            attacker.NextHitBack = time + TimeSpan.FromSeconds(settings.HitBackCooldownMultiplier / rate);
+
         var force = (float) _melee.GetDamage(weapon, victim, melee).GetTotal();
         attacker.Health -= force;
 
-        BackOff(hallucinating, attacker, victimPosition);
+        BackOff(settings, attacker, victimPosition);
 
         PopupOthers(victim, name => $"{name} flails around wildly.", PopupType.SmallCaution);
-        _audio.PlayGlobal(hallucinating.WeaponHitSound, victim);
+        _audio.PlayGlobal(settings.WeaponHitSound, victim);
         ShowMessage(victim, $"{attacker.Name} has been attacked by {Name(victim)}");
     }
 
-    private bool FakeAttack(Entity<RMCHallucinatingComponent> ent)
+    private static RMCHallucinationAttacker? FindAttacker(RMCHallucinatingComponent hallucinating, int id)
+    {
+        foreach (var attacker in hallucinating.Attackers)
+        {
+            if (attacker.Id == id)
+                return attacker;
+        }
+
+        return null;
+    }
+
+    private bool FakeAttack(Entity<RMCHallucinatingComponent> ent, Entity<RMCHallucinationFakeAttackerComponent> settings)
     {
         if (Transform(ent).GridUid is not { } grid || !TryGetLocalPosition(ent, grid, out var position))
             return false;
 
-        if (PickAttackerClone(ent.Comp) is not { } clone)
+        if (PickAttackerClone(settings.Comp) is not { } clone)
             return false;
 
         EntityUid? weapon = null;
@@ -118,6 +130,7 @@ public sealed partial class RMCHallucinationSystem
         var attacker = new RMCHallucinationAttacker
         {
             Id = ent.Comp.NextAttackerId++,
+            Event = settings,
             Clone = clone,
             Name = Name(clone),
             Weapon = weapon == null ? null : Name(weapon.Value),
@@ -126,12 +139,12 @@ public sealed partial class RMCHallucinationSystem
             FootstepSound = footstep,
             HasShoes = hasShoes,
             Grid = grid,
-            Position = position + _random.NextAngle().ToVec() * ent.Comp.AttackerSpawnDistance,
+            Position = position + _random.NextAngle().ToVec() * settings.Comp.SpawnDistance,
             VictimInside = false,
-            End = time + ent.Comp.AttackerLifetime,
-            NextProcess = time + ent.Comp.AttackerProcessEvery,
-            NextSync = time + ent.Comp.AttackerSyncEvery,
-            NextSpeak = time + RandomTime(ent.Comp.AttackerSpeakMin, ent.Comp.AttackerSpeakMax),
+            End = time + settings.Comp.Lifetime,
+            NextProcess = time + settings.Comp.ProcessEvery,
+            NextSync = time + settings.Comp.SyncEvery,
+            NextSpeak = time + RandomTime(settings.Comp.SpeakMin, settings.Comp.SpeakMax),
         };
 
         if (TryComp(clone, out MobMoverComponent? mobMover))
@@ -150,12 +163,12 @@ public sealed partial class RMCHallucinationSystem
         return true;
     }
 
-    private EntityUid? PickAttackerClone(RMCHallucinatingComponent hallucinating)
+    private EntityUid? PickAttackerClone(RMCHallucinationFakeAttackerComponent settings)
     {
         var time = _timing.CurTime;
         if (time >= _attackerClonesRefreshAt)
         {
-            _attackerClonesRefreshAt = time + hallucinating.AttackerClonesRefreshEvery;
+            _attackerClonesRefreshAt = time + settings.ClonesRefreshEvery;
             _attackerClones.Clear();
 
             var query = EntityQueryEnumerator<HumanoidAppearanceComponent, MobStateComponent>();
@@ -196,7 +209,32 @@ public sealed partial class RMCHallucinationSystem
         return null;
     }
 
-    private void MoveAttacker(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker, float frameTime)
+    private void UpdateAttackers(Entity<RMCHallucinatingComponent> ent, float frameTime)
+    {
+        var time = _timing.CurTime;
+        for (var i = ent.Comp.Attackers.Count - 1; i >= 0; i--)
+        {
+            if (i >= ent.Comp.Attackers.Count)
+                continue;
+
+            var attacker = ent.Comp.Attackers[i];
+            if (!TryComp(attacker.Event, out RMCHallucinationFakeAttackerComponent? settings))
+            {
+                RemoveAttacker(ent, attacker);
+                continue;
+            }
+
+            MoveAttacker(ent, attacker, settings, frameTime);
+
+            if (time < attacker.NextProcess)
+                continue;
+
+            attacker.NextProcess = time + settings.ProcessEvery;
+            ProcessAttacker(ent, attacker, settings);
+        }
+    }
+
+    private void MoveAttacker(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker, RMCHallucinationFakeAttackerComponent settings, float frameTime)
     {
         if (attacker.RemoveAt != null ||
             frameTime <= 0 ||
@@ -221,7 +259,7 @@ public sealed partial class RMCHallucinationSystem
                 direction = Vector2.Normalize(victim - attacker.Position);
         }
 
-        var velocity = direction * ent.Comp.AttackerSpeed;
+        var velocity = direction * settings.Speed;
         attacker.Position += velocity * frameTime;
 
         if (velocity != Vector2.Zero)
@@ -230,11 +268,11 @@ public sealed partial class RMCHallucinationSystem
                 ? velocity.X > 0 ? Direction.East : Direction.West
                 : velocity.Y > 0 ? Direction.North : Direction.South;
 
-            attacker.StepProgress += ent.Comp.AttackerSpeed * frameTime;
+            attacker.StepProgress += settings.Speed * frameTime;
             if (attacker.StepProgress >= attacker.StepDistance)
             {
                 attacker.StepProgress -= attacker.StepDistance;
-                AttackerFootstep(ent, attacker);
+                AttackerFootstep(ent, attacker, settings);
             }
         }
 
@@ -243,7 +281,7 @@ public sealed partial class RMCHallucinationSystem
         if (!changed && (velocity == Vector2.Zero || time < attacker.NextSync))
             return;
 
-        attacker.NextSync = time + ent.Comp.AttackerSyncEvery;
+        attacker.NextSync = time + settings.SyncEvery;
         SendToVictim(ent, new RMCHallucinationAttackerMoveEvent(
             attacker.Id,
             GetNetCoordinates(new EntityCoordinates(attacker.Grid, attacker.Position)),
@@ -251,7 +289,7 @@ public sealed partial class RMCHallucinationSystem
             attacker.Direction));
     }
 
-    private void AttackerFootstep(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker)
+    private void AttackerFootstep(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker, RMCHallucinationFakeAttackerComponent settings)
     {
         if (!TryComp(attacker.Grid, out MapGridComponent? grid))
             return;
@@ -272,12 +310,12 @@ public sealed partial class RMCHallucinationSystem
             return;
 
         var audioParams = sound.Params
-            .WithVolume(sound.Params.Volume + ent.Comp.AttackerFootstepVolume)
+            .WithVolume(sound.Params.Volume + settings.FootstepVolume)
             .WithVariation(sound.Params.Variation ?? attacker.FootstepVariation);
         _audio.PlayStatic(sound, ent, coords, audioParams);
     }
 
-    private void ProcessAttacker(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker)
+    private void ProcessAttacker(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker, RMCHallucinationFakeAttackerComponent settings)
     {
         var time = _timing.CurTime;
         if (attacker.RemoveAt is { } removeAt)
@@ -296,24 +334,24 @@ public sealed partial class RMCHallucinationSystem
 
         if (attacker.Health < 0)
         {
-            attacker.RemoveAt = time + ent.Comp.AttackerFade;
-            SendToVictim(ent, new RMCHallucinationAttackerCollapseEvent(attacker.Id, ent.Comp.AttackerFade));
+            attacker.RemoveAt = time + settings.Fade;
+            SendToVictim(ent, new RMCHallucinationAttackerCollapseEvent(attacker.Id, settings.Fade));
             return;
         }
 
-        if (time >= attacker.NextSpeak && Vector2.Distance(attacker.Position, victim) <= ent.Comp.AttackerSpeakRange)
+        if (time >= attacker.NextSpeak && Vector2.Distance(attacker.Position, victim) <= settings.SpeakRange)
         {
-            attacker.NextSpeak = time + RandomTime(ent.Comp.AttackerSpeakMin, ent.Comp.AttackerSpeakMax);
-            AttackerSay(ent, attacker);
+            attacker.NextSpeak = time + RandomTime(settings.SpeakMin, settings.SpeakMax);
+            AttackerSay(ent, attacker, settings);
         }
 
-        var inside = Vector2.Distance(attacker.Position, victim) < ent.Comp.AttackerCrossRange;
-        if (inside && !attacker.VictimInside && _random.Prob(0.3f))
+        var inside = Vector2.Distance(attacker.Position, victim) < settings.CrossRange;
+        if (inside && !attacker.VictimInside && _random.Prob(settings.StumbleChance))
             PopupOthers(ent, name => $"{name} stumbles around.", PopupType.SmallCaution);
 
         attacker.VictimInside = inside;
 
-        if (!attacker.SkippedLastTurn && _random.Prob(0.5f))
+        if (!attacker.SkippedLastTurn && _random.Prob(settings.SkipTurnChance))
         {
             attacker.SkippedLastTurn = true;
             return;
@@ -324,19 +362,19 @@ public sealed partial class RMCHallucinationSystem
         if (ChebyshevDistance(attacker.Position, victim) > 1)
             return;
 
-        if (_random.Prob(0.15f))
-            AttackerHit(ent, attacker);
+        if (_random.Prob(settings.HitChance))
+            AttackerHit(ent, attacker, settings);
 
-        if (_random.Prob(0.15f))
-            BackOff(ent.Comp, attacker, victim);
+        if (_random.Prob(settings.BackOffChance))
+            BackOff(settings, attacker, victim);
     }
 
-    private void AttackerSay(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker)
+    private void AttackerSay(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker, RMCHallucinationFakeAttackerComponent settings)
     {
-        if (Deleted(attacker.Clone))
+        if (Deleted(attacker.Clone) || settings.Lines.Count == 0)
             return;
 
-        var message = Loc.GetString(_random.Pick(_prototypes.Index(ent.Comp.AttackerLines)), ("victim", Name(ent)));
+        var message = string.Format(_random.Pick(settings.Lines), Name(ent));
         var verb = _chat.GetSpeechVerb(attacker.Clone, message);
         var wrapped = Loc.GetString(verb.Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message",
             ("entityName", FormattedMessage.EscapeText(attacker.Name)),
@@ -348,52 +386,50 @@ public sealed partial class RMCHallucinationSystem
         SendToVictim(ent, new RMCHallucinationSpeechEvent(attacker.Id, false, ChatChannel.Local, message, wrapped));
     }
 
-    private void AttackerHit(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker)
+    private void AttackerHit(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker, RMCHallucinationFakeAttackerComponent settings)
     {
         var weapon = attacker.WeaponEntity is { } held && !TerminatingOrDeleted(held) ? GetNetEntity(held) : (NetEntity?) null;
         SendToVictim(ent, new RMCHallucinationAttackerSwingEvent(attacker.Id, weapon, attacker.Animation));
 
         if (attacker.Weapon != null)
         {
-            _audio.PlayGlobal(ent.Comp.WeaponHitSound, ent);
+            _audio.PlayGlobal(settings.WeaponHitSound, ent);
 
-            if (_random.Prob(0.2f))
-                _oldStatus.TryAddStatusEffect<RMCBlindedComponent>(ent, BlurStatus, TimeSpan.FromSeconds(6), false);
+            if (_random.Prob(settings.BlurChance))
+                _oldStatus.TryAddStatusEffect<RMCBlindedComponent>(ent, settings.BlurStatus, settings.BlurDuration, false);
         }
         else
         {
-            _audio.PlayGlobal(ent.Comp.PunchSound, ent);
+            _audio.PlayGlobal(settings.PunchSound, ent);
         }
 
-        if (_random.Prob(0.33f))
-            TryFakeBlood(ent, attacker.Grid);
+        if (_random.Prob(settings.BloodChance))
+            TryFakeBlood(ent, attacker.Grid, settings);
     }
 
-    private void TryFakeBlood(Entity<RMCHallucinatingComponent> ent, EntityUid grid)
+    private void TryFakeBlood(Entity<RMCHallucinatingComponent> ent, EntityUid grid, RMCHallucinationFakeAttackerComponent settings)
     {
         if (!TryComp(grid, out MapGridComponent? gridComp) || Transform(ent).GridUid != grid)
             return;
 
         var tile = _map.TileIndicesFor(grid, gridComp, Transform(ent).Coordinates);
         var time = _timing.CurTime;
-        ent.Comp.FakeBlood.RemoveAll(blood => time >= blood.End);
         foreach (var blood in ent.Comp.FakeBlood)
         {
-            if (blood.Grid == grid && blood.Tile == tile)
+            if (time < blood.End && blood.Grid == grid && blood.Tile == tile)
                 return;
         }
 
-        ent.Comp.FakeBlood.Add(new RMCHallucinationFakeBlood(grid, tile, time + ent.Comp.FakeBloodLifetime));
-        var coords = _map.GridTileToLocal(grid, gridComp, tile);
-        SendToVictim(ent, new RMCHallucinationVisualEvent(BloodVisual, $"mfloor{_random.Next(1, 8)}", GetNetCoordinates(coords), ent.Comp.FakeBloodLifetime));
+        ent.Comp.FakeBlood.Add(new RMCHallucinationFakeBlood { Grid = grid, Tile = tile, End = time + settings.BloodLifetime });
+        SendRandomVisual(ent, settings.Blood, _map.GridTileToLocal(grid, gridComp, tile), settings.BloodLifetime);
     }
 
-    private void BackOff(RMCHallucinatingComponent hallucinating, RMCHallucinationAttacker attacker, Vector2 victim)
+    private void BackOff(RMCHallucinationFakeAttackerComponent settings, RMCHallucinationAttacker attacker, Vector2 victim)
     {
-        if (ChebyshevDistance(attacker.Position, victim) > 2)
+        if (ChebyshevDistance(attacker.Position, victim) > 2 || settings.Speed <= 0)
             return;
 
-        attacker.BackOffUntil = _timing.CurTime + TimeSpan.FromSeconds(1 / hallucinating.AttackerSpeed);
+        attacker.BackOffUntil = _timing.CurTime + TimeSpan.FromSeconds(1 / settings.Speed);
     }
 
     private void RemoveAttacker(Entity<RMCHallucinatingComponent> ent, RMCHallucinationAttacker attacker)
@@ -402,11 +438,22 @@ public sealed partial class RMCHallucinationSystem
 
         if (TryComp(ent, out ActorComponent? actor) &&
             !Deleted(attacker.Clone) &&
-            ent.Comp.Attackers.All(a => a.Clone != attacker.Clone))
+            !IsCloneInUse(ent.Comp, attacker.Clone))
         {
             _pvsOverride.RemoveSessionOverride(attacker.Clone, actor.PlayerSession);
         }
 
         SendToVictim(ent, new RMCHallucinationAttackerRemoveEvent(attacker.Id));
+    }
+
+    private static bool IsCloneInUse(RMCHallucinatingComponent hallucinating, EntityUid clone)
+    {
+        foreach (var other in hallucinating.Attackers)
+        {
+            if (other.Clone == clone)
+                return true;
+        }
+
+        return false;
     }
 }

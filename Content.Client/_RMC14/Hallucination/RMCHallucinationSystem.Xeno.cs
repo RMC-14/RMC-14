@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._RMC14.Graphics;
 using Content.Client._RMC14.IconSmoothing;
 using Content.Client.IconSmoothing;
 using Content.Shared._RMC14.Hallucination;
@@ -7,6 +8,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Sprite;
 using Content.Shared.Stunnable;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -27,18 +29,27 @@ public sealed partial class RMCHallucinationSystem
         (new Vector2i(-1, 0), 8),
     ];
 
+    private static readonly ProtoId<ShaderPrototype> DisguiseShader = "RMCGhostAlpha";
+    private static readonly TimeSpan ParasiteLandedGrace = TimeSpan.FromSeconds(1);
+
     private readonly List<Disguise> _disguises = new();
     private readonly List<FaceVisual> _faces = new();
     private readonly List<Lurker> _lurkers = new();
     private readonly List<(EntityUid Uid, EntityUid Grid, RMCHallucinationParasiteChase Chase)> _parasites = new();
     private readonly List<WeedPatch> _weeds = new();
 
+    private ShaderInstance _disguiseShader = default!;
+
     private void InitializeXeno()
     {
+        _disguiseShader = _prototypes.Index(DisguiseShader).InstanceUnique();
+        _disguiseShader.SetParameter("opacity", 0f);
+
         SubscribeNetworkEvent<RMCHallucinationDisguiseEvent>(OnDisguise);
         SubscribeNetworkEvent<RMCHallucinationFaceEvent>(OnFace);
         SubscribeNetworkEvent<RMCHallucinationLurkerEvent>(OnLurker);
         SubscribeNetworkEvent<RMCHallucinationParasiteEvent>(OnParasite);
+        SubscribeNetworkEvent<RMCHallucinationParasiteEndEvent>(OnParasiteEnd);
         SubscribeNetworkEvent<RMCHallucinationWeedsEvent>(OnWeeds);
     }
 
@@ -55,7 +66,6 @@ public sealed partial class RMCHallucinationSystem
             if (existing.Xeno is { } xeno)
                 QueueDel(xeno);
 
-            disguise.OriginalAlpha = existing.OriginalAlpha;
             _disguises.RemoveAt(i);
         }
 
@@ -98,6 +108,16 @@ public sealed partial class RMCHallucinationSystem
         var uid = Spawn(ev.Prototype, start);
         var chase = new RMCHallucinationParasiteChase(start.Position, ev.RunSpeed, ev.LeapRange, ev.LeapDelay, ev.LeapTime, _timing.CurTime + ev.GiveUp);
         _parasites.Add((uid, start.EntityId, chase));
+    }
+
+    private void OnParasiteEnd(RMCHallucinationParasiteEndEvent ev)
+    {
+        foreach (var (uid, _, _) in _parasites)
+        {
+            QueueDel(uid);
+        }
+
+        _parasites.Clear();
     }
 
     private void OnWeeds(RMCHallucinationWeedsEvent ev)
@@ -170,10 +190,12 @@ public sealed partial class RMCHallucinationSystem
             return;
         }
 
-        if (sprite.Color.A > 0)
+        if (!_sprite.HasPostShader((target.Value, sprite), RMCPostShaderIds.HallucinationDisguise))
         {
-            disguise.OriginalAlpha ??= sprite.Color.A;
-            _sprite.SetColor((target.Value, sprite), sprite.Color.WithAlpha(0));
+            _sprite.SetPostShader((target.Value, sprite), new SpriteComponent.PostShaderArgs(RMCPostShaderIds.HallucinationDisguise, _disguiseShader)
+            {
+                After = RMCPostShaderIds.BeforeOpacity,
+            });
         }
 
         EnsureComp<RMCHallucinationDisguisedComponent>(target.Value);
@@ -226,7 +248,7 @@ public sealed partial class RMCHallucinationSystem
 
         RemComp<RMCHallucinationDisguisedComponent>(target.Value);
         if (TryComp(target, out SpriteComponent? sprite))
-            _sprite.SetColor((target.Value, sprite), sprite.Color.WithAlpha(disguise.OriginalAlpha ?? 1f));
+            _sprite.RemovePostShader((target.Value, sprite), RMCPostShaderIds.HallucinationDisguise);
     }
 
     private void UpdateFaces(TimeSpan time)
@@ -299,7 +321,8 @@ public sealed partial class RMCHallucinationSystem
         for (var i = _parasites.Count - 1; i >= 0; i--)
         {
             var (uid, grid, chase) = _parasites[i];
-            if (time >= chase.GiveUpAt ||
+            var landed = chase.Phase == RMCHallucinationParasitePhase.None;
+            if (time >= chase.GiveUpAt + (landed ? ParasiteLandedGrace : TimeSpan.Zero) ||
                 _player.LocalEntity is not { } local ||
                 Transform(local).GridUid != grid ||
                 !TryComp(uid, out SpriteComponent? sprite))
@@ -310,10 +333,9 @@ public sealed partial class RMCHallucinationSystem
             }
 
             var target = Vector2.Transform(_transform.GetWorldPosition(local), _transform.GetInvWorldMatrix(grid));
-            if (chase.Update(target, time, frameTime) || chase.Phase == RMCHallucinationParasitePhase.None)
+            if (landed || chase.Update(target, time, frameTime))
             {
-                _parasites.RemoveAt(i);
-                QueueDel(uid);
+                _transform.SetLocalPosition(uid, target);
                 continue;
             }
 
@@ -476,7 +498,6 @@ public sealed partial class RMCHallucinationSystem
         public readonly EntProtoId Prototype = prototype;
         public readonly TimeSpan End = end;
         public EntityUid? Xeno;
-        public float? OriginalAlpha;
         public string? State;
     }
 

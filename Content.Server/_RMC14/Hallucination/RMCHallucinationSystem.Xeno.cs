@@ -5,10 +5,8 @@ using Content.Shared._RMC14.Hallucination.Events;
 using Content.Shared._RMC14.MotionDetector;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared._RMC14.Xenonids.Weeds;
-using Content.Shared.Chat.Prototypes;
 using Content.Shared.Doors.Components;
 using Content.Shared.Humanoid;
-using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Speech.Components;
 using Content.Shared.Tag;
@@ -16,7 +14,6 @@ using Robust.Shared.Enums;
 using Robust.Shared.GameObjects.Components.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -24,22 +21,6 @@ namespace Content.Server._RMC14.Hallucination;
 
 public sealed partial class RMCHallucinationSystem
 {
-    private static readonly string[] MinorPainSymptoms = ["stomach", "chest"];
-    private static readonly string[] ThroatSymptoms = ["sore", "mucous"];
-    private static readonly string[] MajorPainSymptoms = ["chest", "breathing", "heart"];
-
-    private static readonly (EntProtoId Prototype, float Speed)[] XenoSightings =
-    [
-        ("RMCHallucinationRunner", 6),
-        ("RMCHallucinationDrone", 4),
-        ("RMCHallucinationLurker", 5),
-    ];
-
-    private static readonly EntProtoId ParasiteVisual = "RMCHallucinationParasite";
-    private static readonly EntProtoId ParasiteFaceVisual = "RMCHallucinationParasiteFace";
-
-    private static readonly EntProtoId LurkerVisual = "RMCHallucinationLurker";
-    private static readonly ProtoId<EmotePrototype> ScreamEmote = "Scream";
     private static readonly Vector2i[] WeedDirections = [new(1, 0), new(-1, 0), new(0, 1), new(0, -1)];
     private static readonly ProtoId<TagPrototype> SpreaderIgnoreTag = "SpreaderIgnore";
 
@@ -64,22 +45,22 @@ public sealed partial class RMCHallucinationSystem
 
     private void OnXenoDisguise(Entity<RMCHallucinationXenoDisguiseComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = FakeXenoDisguise(args.Victim);
+        args.Handled = FakeXenoDisguise(ent.Comp, args);
     }
 
     private void OnFakeInfection(Entity<RMCHallucinationFakeInfectionComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = FakeInfection(args.Victim);
+        args.Handled = FakeInfection(args.Victim, ent);
     }
 
     private void OnFakeQueen(Entity<RMCHallucinationFakeQueenComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = FakeQueen(args.Victim);
+        args.Handled = FakeQueen(args.Victim, ent);
     }
 
     private void OnMotionBlips(Entity<RMCHallucinationMotionBlipsComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = FakeMotionBlips(args.Victim);
+        args.Handled = FakeMotionBlips(args.Victim, ent);
     }
 
     private void OnXenoSighting(Entity<RMCHallucinationXenoSightingComponent> ent, ref RMCHallucinateEvent args)
@@ -89,7 +70,7 @@ public sealed partial class RMCHallucinationSystem
 
     private void OnFakeParasite(Entity<RMCHallucinationFakeParasiteComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = FakeParasite(args.Victim, ent.Comp);
+        args.Handled = FakeParasite(args.Victim, ent);
     }
 
     private void OnDoorPry(Entity<RMCHallucinationDoorPryComponent> ent, ref RMCHallucinateEvent args)
@@ -99,100 +80,100 @@ public sealed partial class RMCHallucinationSystem
 
     private void OnFakeChestburst(Entity<RMCHallucinationFakeChestburstComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = FakeChestburst(args.Victim);
+        args.Handled = FakeChestburst(args.Victim, ent.Comp);
     }
 
     private void OnEdgeLurker(Entity<RMCHallucinationEdgeLurkerComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = FakeEdgeLurker(args.Victim);
+        args.Handled = FakeEdgeLurker(ent.Comp, args);
     }
 
     private void OnFakeWeeds(Entity<RMCHallucinationFakeWeedsComponent> ent, ref RMCHallucinateEvent args)
     {
-        args.Handled = FakeWeeds(args.Victim);
+        args.Handled = FakeWeeds(ent.Comp, args);
     }
 
-    private bool FakeDoorPry(Entity<RMCHallucinatingComponent> ent, RMCHallucinationDoorPryComponent doorPry)
+    private bool FakeDoorPry(Entity<RMCHallucinatingComponent> ent, RMCHallucinationDoorPryComponent settings)
     {
         var victim = _transform.GetMapCoordinates(ent);
-        var doors = new List<EntityUid>();
+        _candidates.Clear();
         _doors.Clear();
-        _lookup.GetEntitiesInRange(Transform(ent).Coordinates, ent.Comp.ViewRange, _doors);
+        _lookup.GetEntitiesInRange(Transform(ent).Coordinates, ViewRange, _doors);
         foreach (var door in _doors)
         {
             if (door.Comp.State != DoorState.Closed ||
-                (_transform.GetMapCoordinates(door).Position - victim.Position).Length() < doorPry.MinDistance)
+                (_transform.GetMapCoordinates(door).Position - victim.Position).Length() < settings.MinDistance)
             {
                 continue;
             }
 
-            doors.Add(door);
+            _candidates.Add(door);
         }
 
-        if (doors.Count == 0)
+        if (_candidates.Count == 0)
             return false;
 
-        var coords = Transform(_random.Pick(doors)).Coordinates;
-        AddStep(ent, TimeSpan.Zero, new RMCHallucinationStep { Coordinates = coords, Sound = ent.Comp.DoorPrySound });
-        AddStep(ent, RandomTime(1, 1.5f), new RMCHallucinationStep { Coordinates = coords, Sound = ent.Comp.DoorPrySound });
-        AddStep(ent, RandomTime(2.5f, 3.5f), new RMCHallucinationStep { Coordinates = coords, Sound = ent.Comp.HissSound });
+        var coords = Transform(_random.Pick(_candidates)).Coordinates;
+        AddStep(ent, TimeSpan.Zero, new RMCHallucinationStep { Coordinates = coords, Sound = settings.PrySound });
+        AddStep(ent, RandomTime(settings.SecondPryMin, settings.SecondPryMax), new RMCHallucinationStep { Coordinates = coords, Sound = settings.PrySound });
+        AddStep(ent, RandomTime(settings.HissMin, settings.HissMax), new RMCHallucinationStep { Coordinates = coords, Sound = settings.HissSound });
         return true;
     }
 
-    private bool FakeChestburst(Entity<RMCHallucinatingComponent> ent)
+    private bool FakeChestburst(Entity<RMCHallucinatingComponent> ent, RMCHallucinationFakeChestburstComponent settings)
     {
         var screamer = ent.Owner;
-        var screamers = new List<EntityUid>();
+        _candidates.Clear();
         _humanoids.Clear();
-        _lookup.GetEntitiesInRange(Transform(ent).Coordinates, ent.Comp.BodyCloneRange, _humanoids);
+        _lookup.GetEntitiesInRange(Transform(ent).Coordinates, settings.ScreamerRange, _humanoids);
         foreach (var humanoid in _humanoids)
         {
             if (humanoid.Owner != ent.Owner && HasComp<VocalComponent>(humanoid))
-                screamers.Add(humanoid);
+                _candidates.Add(humanoid);
         }
 
-        if (screamers.Count > 0)
-            screamer = _random.Pick(screamers);
+        if (_candidates.Count > 0)
+            screamer = _random.Pick(_candidates);
 
-        var coords = OffsetFromVictim(ent, 6, 9);
+        var coords = OffsetFromVictim(ent, settings.DistanceMin, settings.DistanceMax);
         if (TryComp(screamer, out VocalComponent? vocal) &&
             vocal.EmoteSounds is { } soundsId &&
             _prototypes.TryIndex(soundsId, out var sounds) &&
-            (sounds.Sounds.GetValueOrDefault(ScreamEmote) ?? sounds.FallbackSound) is { } scream)
+            (sounds.Sounds.GetValueOrDefault(settings.ScreamEmote) ?? sounds.FallbackSound) is { } scream)
         {
             AddStep(ent, TimeSpan.Zero, new RMCHallucinationStep { Coordinates = coords, Sound = scream });
         }
 
-        AddStep(ent, RandomTime(1.5f, 2.5f), new RMCHallucinationStep { Coordinates = coords, Sound = ent.Comp.ChestburstSound });
+        AddStep(ent, RandomTime(settings.BurstMin, settings.BurstMax), new RMCHallucinationStep { Coordinates = coords, Sound = settings.BurstSound });
         return true;
     }
 
-    private bool FakeEdgeLurker(Entity<RMCHallucinatingComponent> ent)
+    private bool FakeEdgeLurker(RMCHallucinationEdgeLurkerComponent settings, in RMCHallucinateEvent args)
     {
-        var time = _timing.CurTime;
-        if (time < ent.Comp.LurkerEnd || !TryPickFloorInView(ent, out var coords, ent.Comp.ViewRange - 1.5f))
+        var ent = args.Victim;
+        if (OnCooldown(args) || !TryPickFloorInView(ent, out var coords, ViewRange - settings.EdgeMargin))
             return false;
 
-        ent.Comp.LurkerEnd = time + ent.Comp.LurkerDuration;
+        StartCooldown(args, settings.Duration);
         SendToVictim(ent, new RMCHallucinationLurkerEvent(
-            LurkerVisual,
+            settings.Visual,
             GetNetCoordinates(coords),
-            ent.Comp.LurkerDuration,
-            ent.Comp.LurkerVanishRange,
-            ent.Comp.LurkerHoverRange,
-            ent.Comp.LurkerFade));
+            settings.Duration,
+            settings.VanishRange,
+            settings.HoverRange,
+            settings.Fade));
         return true;
     }
 
-    private bool FakeWeeds(Entity<RMCHallucinatingComponent> ent)
+    private bool FakeWeeds(RMCHallucinationFakeWeedsComponent settings, in RMCHallucinateEvent args)
     {
-        var time = _timing.CurTime;
-        if (time < ent.Comp.WeedsEnd ||
-            !_prototypes.TryIndex(ent.Comp.WeedsNodePrototype, out var nodePrototype) ||
+        var ent = args.Victim;
+        if (OnCooldown(args) ||
+            !_prototypes.TryIndex(settings.NodePrototype, out var nodePrototype) ||
             !nodePrototype.TryGetComponent(out XenoWeedsComponent? nodeWeeds, _compFactory) ||
-            !_prototypes.TryIndex(ent.Comp.WeedsPrototype, out var weedsPrototype) ||
+            !_prototypes.TryIndex(settings.WeedsPrototype, out var weedsPrototype) ||
             !weedsPrototype.TryGetComponent(out XenoWeedsSpreadingComponent? spreading, _compFactory) ||
-            !TryPickFloorInView(ent, out var origin, 2) ||
+            !TryPickFloorInView(ent, out var origin, settings.MinDistance) ||
             !TryComp(origin.EntityId, out MapGridComponent? gridComp))
         {
             return false;
@@ -235,11 +216,11 @@ public sealed partial class RMCHallucinationSystem
             }
         }
 
-        var fadeAt = spreading.SpreadDelay * lastStep + ent.Comp.WeedsLinger;
-        ent.Comp.WeedsEnd = time + fadeAt + ent.Comp.WeedsFade;
+        var fadeAt = spreading.SpreadDelay * lastStep + settings.Linger;
+        StartCooldown(args, fadeAt + settings.Fade);
 
-        _audio.PlayStatic(ent.Comp.WeedsPlantSound, ent, origin);
-        SendToVictim(ent, new RMCHallucinationWeedsEvent(ent.Comp.WeedsPrototype, GetNetEntity(grid), node, tiles, tileSteps, spreading.SpreadDelay, fadeAt, ent.Comp.WeedsFade));
+        _audio.PlayStatic(settings.PlantSound, ent, origin);
+        SendToVictim(ent, new RMCHallucinationWeedsEvent(settings.WeedsPrototype, GetNetEntity(grid), node, tiles, tileSteps, spreading.SpreadDelay, fadeAt, settings.Fade));
         return true;
     }
 
@@ -271,139 +252,164 @@ public sealed partial class RMCHallucinationSystem
         return true;
     }
 
-    private bool FakeXenoDisguise(Entity<RMCHallucinatingComponent> ent)
+    private bool FakeXenoDisguise(RMCHallucinationXenoDisguiseComponent settings, in RMCHallucinateEvent args)
     {
-        var time = _timing.CurTime;
-        if (time < ent.Comp.DisguiseEnd)
+        var ent = args.Victim;
+        if (OnCooldown(args) || settings.Xenos.Count == 0)
             return false;
 
-        var targets = new List<EntityUid>();
+        _candidates.Clear();
         _humanoids.Clear();
-        _lookup.GetEntitiesInRange(Transform(ent).Coordinates, ent.Comp.ViewRange, _humanoids);
+        _lookup.GetEntitiesInRange(Transform(ent).Coordinates, ViewRange, _humanoids);
         foreach (var humanoid in _humanoids)
         {
             if (humanoid.Owner == ent.Owner ||
                 !_mobState.IsAlive(humanoid) ||
-                !_examine.InRangeUnOccluded(ent, humanoid, ent.Comp.ViewRange + 1))
+                !_examine.InRangeUnOccluded(ent, humanoid, ViewRange + 1))
             {
                 continue;
             }
 
-            targets.Add(humanoid);
+            _candidates.Add(humanoid);
         }
 
-        if (targets.Count == 0)
+        if (_candidates.Count == 0)
             return false;
 
-        ent.Comp.DisguiseEnd = time + ent.Comp.DisguiseDuration;
-        var (xeno, _) = _random.Pick(XenoSightings);
-        SendToVictim(ent, new RMCHallucinationDisguiseEvent(GetNetEntity(_random.Pick(targets)), xeno, ent.Comp.DisguiseDuration));
+        StartCooldown(args, settings.Duration);
+        SendToVictim(ent, new RMCHallucinationDisguiseEvent(GetNetEntity(_random.Pick(_candidates)), _random.Pick(settings.Xenos), settings.Duration));
         return true;
     }
 
-    private bool FakeInfection(Entity<RMCHallucinatingComponent> ent)
+    private bool FakeInfection(Entity<RMCHallucinatingComponent> ent, Entity<RMCHallucinationFakeInfectionComponent> settings)
     {
-        var time = _timing.CurTime;
-        if (time < ent.Comp.FakeInfectionEnd || HasComp<VictimInfectedComponent>(ent))
+        if (ent.Comp.Infection != null || HasComp<VictimInfectedComponent>(ent))
             return false;
 
-        ent.Comp.FakeInfectionStart = time;
-        ent.Comp.FakeInfectionEnd = time + ent.Comp.FakeInfectionDuration;
-        ent.Comp.NextFakeSymptom = time + RandomTime(2, 5);
+        var time = _timing.CurTime;
+        ent.Comp.Infection = new RMCHallucinationInfection
+        {
+            Event = settings,
+            Start = time,
+            End = time + settings.Comp.Duration,
+            NextSymptom = time + RandomTime(settings.Comp.FirstSymptomMin, settings.Comp.FirstSymptomMax),
+        };
+
         return true;
     }
 
     private void UpdateFakeInfection(Entity<RMCHallucinatingComponent> ent)
     {
         var time = _timing.CurTime;
-        if (ent.Comp.NextFakeSymptom is not { } next || time < next)
+        if (ent.Comp.Infection is not { } infection || time < infection.NextSymptom)
             return;
 
-        if (time >= ent.Comp.FakeInfectionEnd)
+        if (!TryComp(infection.Event, out RMCHallucinationFakeInfectionComponent? settings))
         {
-            ent.Comp.NextFakeSymptom = null;
-            _popup.PopupEntity(Loc.GetString("rmc-xeno-infection-burst-soon-self"), ent, ent, PopupType.MediumCaution);
+            ent.Comp.Infection = null;
             return;
         }
 
-        ent.Comp.NextFakeSymptom = time + RandomTime(8, 15);
-        var progress = (time - ent.Comp.FakeInfectionStart) / ent.Comp.FakeInfectionDuration;
-        var (message, popup) = progress switch
+        if (time >= infection.End)
         {
-            < 0.33 => (Loc.GetString("rmc-xeno-infection-minorpain-" + _random.Pick(MinorPainSymptoms)), PopupType.SmallCaution),
-            < 0.66 => (_random.Prob(0.5f)
-                ? Loc.GetString("rmc-xeno-infection-throat-" + _random.Pick(ThroatSymptoms))
-                : Loc.GetString("rmc-xeno-infection-muscle-ache"), PopupType.SmallCaution),
-            < 0.9 => (Loc.GetString("rmc-xeno-infection-majorpain-" + _random.Pick(MajorPainSymptoms)), PopupType.SmallCaution),
-            _ => (Loc.GetString("rmc-xeno-infection-shakes-self"), PopupType.MediumCaution),
-        };
+            ent.Comp.Infection = null;
+            _popup.PopupEntity(Loc.GetString(settings.BurstMessage), ent, ent, PopupType.MediumCaution);
+            return;
+        }
 
-        _popup.PopupEntity(message, ent, ent, popup);
+        infection.NextSymptom = time + RandomTime(settings.SymptomMin, settings.SymptomMax);
+        if (settings.Stages.Count == 0)
+            return;
+
+        var progress = (float) ((time - infection.Start) / (infection.End - infection.Start));
+        var stage = settings.Stages[^1];
+        foreach (var candidate in settings.Stages)
+        {
+            if (progress < candidate.Until)
+            {
+                stage = candidate;
+                break;
+            }
+        }
+
+        if (stage.Messages.Count == 0)
+            return;
+
+        _popup.PopupEntity(Loc.GetString(_random.Pick(stage.Messages)), ent, ent, stage.Popup);
     }
 
-    private bool FakeQueen(Entity<RMCHallucinatingComponent> ent)
+    private bool FakeQueen(Entity<RMCHallucinatingComponent> ent, Entity<RMCHallucinationFakeQueenComponent> settings)
     {
-        if (ent.Comp.NextQueenStep != null ||
+        if (ent.Comp.Queen != null ||
             Transform(ent).GridUid is not { } grid ||
             !TryGetLocalPosition(ent, grid, out var victim))
         {
             return false;
         }
 
-        ent.Comp.QueenGrid = grid;
-        ent.Comp.QueenPosition = victim + _random.NextAngle().ToVec() * ent.Comp.QueenStartDistance;
-        ent.Comp.QueenStepsLeft = (int) ent.Comp.QueenStartDistance * 2;
-        ent.Comp.NextQueenStep = _timing.CurTime;
+        ent.Comp.Queen = new RMCHallucinationQueen
+        {
+            Event = settings,
+            Grid = grid,
+            Position = victim + _random.NextAngle().ToVec() * settings.Comp.StartDistance,
+            StepsLeft = (int) settings.Comp.StartDistance * 2,
+            NextStep = _timing.CurTime,
+        };
+
         return true;
     }
 
     private void UpdateFakeQueen(Entity<RMCHallucinatingComponent> ent)
     {
-        if (ent.Comp.NextQueenStep is not { } next || _timing.CurTime < next)
+        if (ent.Comp.Queen is not { } queen || _timing.CurTime < queen.NextStep)
             return;
 
-        if (ent.Comp.QueenGrid is not { } grid ||
-            ent.Comp.QueenStepsLeft <= 0 ||
-            !TryGetLocalPosition(ent, grid, out var victim))
+        if (queen.StepsLeft <= 0 ||
+            !TryComp(queen.Event, out RMCHallucinationFakeQueenComponent? settings) ||
+            !TryGetLocalPosition(ent, queen.Grid, out var victim))
         {
-            EndFakeQueen(ent);
+            ent.Comp.Queen = null;
             return;
         }
 
-        if (Vector2.Distance(ent.Comp.QueenPosition, victim) <= 1)
+        if (Vector2.Distance(queen.Position, victim) <= settings.ArriveDistance)
         {
-            _audio.PlayStatic(ent.Comp.QueenGrowlSound, ent, new EntityCoordinates(grid, ent.Comp.QueenPosition));
-            EndFakeQueen(ent);
+            _audio.PlayStatic(settings.GrowlSound, ent, new EntityCoordinates(queen.Grid, queen.Position));
+            ent.Comp.Queen = null;
             return;
         }
 
-        ent.Comp.QueenStepsLeft--;
-        ent.Comp.NextQueenStep = next + ent.Comp.QueenStepEvery;
-        ent.Comp.QueenPosition += Vector2.Normalize(victim - ent.Comp.QueenPosition);
-        _audio.PlayStatic(ent.Comp.QueenStepSound, ent, new EntityCoordinates(grid, ent.Comp.QueenPosition));
+        queen.StepsLeft--;
+        queen.NextStep += settings.StepEvery;
+        queen.Position += Vector2.Normalize(victim - queen.Position);
+        _audio.PlayStatic(settings.StepSound, ent, new EntityCoordinates(queen.Grid, queen.Position));
     }
 
-    private void EndFakeQueen(Entity<RMCHallucinatingComponent> ent)
+    private bool FakeMotionBlips(Entity<RMCHallucinatingComponent> ent, Entity<RMCHallucinationMotionBlipsComponent> settings)
     {
-        ent.Comp.NextQueenStep = null;
-        ent.Comp.QueenGrid = null;
-    }
-
-    private bool FakeMotionBlips(Entity<RMCHallucinatingComponent> ent)
-    {
-        var time = _timing.CurTime;
-        if (time < ent.Comp.FakeBlipsEnd || !IsUsingMotionDetector(ent))
+        if (ent.Comp.Blips != null || !IsUsingMotionDetector(ent))
             return false;
 
-        ent.Comp.FakeBlipsEnd = time + RandomTime(10, 20);
-        ent.Comp.FakeBlips.Clear();
-        var count = _random.Next(1, 5);
+        var blips = new RMCHallucinationBlips
+        {
+            Event = settings,
+            End = _timing.CurTime + RandomTime(settings.Comp.DurationMin, settings.Comp.DurationMax),
+        };
+
+        var count = _random.Next(settings.Comp.CountMin, settings.Comp.CountMax + 1);
         for (var i = 0; i < count; i++)
         {
-            ent.Comp.FakeBlips.Add(_random.NextAngle().ToVec() * _random.NextFloat(4, 7));
+            blips.Offsets.Add(_random.NextAngle().ToVec() * _random.NextFloat(settings.Comp.DistanceMin, settings.Comp.DistanceMax));
         }
 
+        ent.Comp.Blips = blips;
         return true;
+    }
+
+    private void UpdateFakeBlips(Entity<RMCHallucinatingComponent> ent)
+    {
+        if (ent.Comp.Blips is { } blips && _timing.CurTime >= blips.End)
+            ent.Comp.Blips = null;
     }
 
     private bool IsUsingMotionDetector(EntityUid uid)
@@ -420,31 +426,36 @@ public sealed partial class RMCHallucinationSystem
 
     private void OnMotionDetectorScan(Entity<RMCHallucinatingComponent> ent, ref MotionDetectorScanEvent args)
     {
-        if (_timing.CurTime >= ent.Comp.FakeBlipsEnd || ent.Comp.FakeBlips.Count == 0)
+        if (ent.Comp.Blips is not { } blips ||
+            _timing.CurTime >= blips.End ||
+            !TryComp(blips.Event, out RMCHallucinationMotionBlipsComponent? settings))
+        {
             return;
+        }
 
         var center = _transform.GetMapCoordinates(ent);
-        for (var i = 0; i < ent.Comp.FakeBlips.Count; i++)
+        for (var i = 0; i < blips.Offsets.Count; i++)
         {
-            var offset = ent.Comp.FakeBlips[i];
+            var offset = blips.Offsets[i];
             if (offset.Length() > args.Range)
                 offset = Vector2.Normalize(offset) * args.Range;
 
             args.Blips.Add(new Blip(new MapCoordinates(center.Position + offset, center.MapId), false));
 
-            if (offset.Length() > ent.Comp.FakeBlipStep + 1)
-                offset -= Vector2.Normalize(offset) * ent.Comp.FakeBlipStep;
+            if (offset.Length() > settings.Step + 1)
+                offset -= Vector2.Normalize(offset) * settings.Step;
 
-            ent.Comp.FakeBlips[i] = offset;
+            blips.Offsets[i] = offset;
         }
     }
 
-    private bool FakeXenoSighting(Entity<RMCHallucinatingComponent> ent, RMCHallucinationXenoSightingComponent sighting)
+    private bool FakeXenoSighting(Entity<RMCHallucinatingComponent> ent, RMCHallucinationXenoSightingComponent settings)
     {
-        if (Transform(ent).GridUid is not { } grid ||
+        if (settings.Xenos.Count == 0 ||
+            Transform(ent).GridUid is not { } grid ||
             !TryComp(grid, out MapGridComponent? gridComp) ||
             !TryGetLocalPosition(ent, grid, out var victim) ||
-            !TryPickFloorInView(ent, out var start, 4))
+            !TryPickFloorInView(ent, out var start, settings.MinDistance))
         {
             return false;
         }
@@ -457,19 +468,19 @@ public sealed partial class RMCHallucinationSystem
         side = Vector2.Normalize(side);
         var end = start.Position;
         var length = 0;
-        while (length < sighting.MaxTiles && !IsBlocked((grid, gridComp), end, side))
+        while (length < settings.MaxTiles && !IsBlocked((grid, gridComp), end, side))
         {
             end += side;
             length++;
         }
 
-        if (length < 3)
+        var xeno = _random.Pick(settings.Xenos);
+        if (length < settings.MinTiles || xeno.Speed <= 0)
             return false;
 
-        var (prototype, speed) = _random.Pick(XenoSightings);
-        var travel = TimeSpan.FromSeconds(length / speed);
+        var travel = TimeSpan.FromSeconds(length / xeno.Speed);
         SendToVictim(ent, new RMCHallucinationMovingVisualEvent(
-            prototype,
+            xeno.Prototype,
             null,
             GetNetCoordinates(start),
             GetNetCoordinates(new EntityCoordinates(grid, end)),
@@ -480,28 +491,32 @@ public sealed partial class RMCHallucinationSystem
         return true;
     }
 
-    private bool FakeParasite(Entity<RMCHallucinatingComponent> ent, RMCHallucinationFakeParasiteComponent parasite)
+    private bool FakeParasite(Entity<RMCHallucinatingComponent> ent, Entity<RMCHallucinationFakeParasiteComponent> settings)
     {
         if (ent.Comp.Parasite != null ||
             Transform(ent).GridUid is not { } grid ||
-            !TryPickFloorInView(ent, out var start, parasite.LeapRange + 2))
+            !TryPickFloorInView(ent, out var start, settings.Comp.LeapRange + 2))
         {
             return false;
         }
 
-        var giveUpAt = _timing.CurTime + ent.Comp.ParasiteGiveUp;
-        ent.Comp.ParasiteGrid = grid;
-        ent.Comp.Parasite = new RMCHallucinationParasiteChase(start.Position, parasite.RunSpeed, parasite.LeapRange, parasite.LeapDelay, parasite.LeapTime, giveUpAt);
+        var comp = settings.Comp;
+        ent.Comp.Parasite = new RMCHallucinationParasite
+        {
+            Event = settings,
+            Grid = grid,
+            Chase = new RMCHallucinationParasiteChase(start.Position, comp.RunSpeed, comp.LeapRange, comp.LeapDelay, comp.LeapTime, _timing.CurTime + comp.GiveUp),
+        };
 
-        _audio.PlayStatic(ent.Comp.SkitterSound, ent, start);
+        _audio.PlayStatic(comp.SkitterSound, ent, start);
         SendToVictim(ent, new RMCHallucinationParasiteEvent(
-            ParasiteVisual,
+            comp.Visual,
             GetNetCoordinates(start),
-            parasite.RunSpeed,
-            parasite.LeapRange,
-            parasite.LeapDelay,
-            parasite.LeapTime,
-            ent.Comp.ParasiteGiveUp));
+            comp.RunSpeed,
+            comp.LeapRange,
+            comp.LeapDelay,
+            comp.LeapTime,
+            comp.GiveUp));
 
         return true;
     }
@@ -512,23 +527,23 @@ public sealed partial class RMCHallucinationSystem
             return;
 
         var time = _timing.CurTime;
-        if (time >= parasite.GiveUpAt ||
-            ent.Comp.ParasiteGrid is not { } grid ||
-            !TryGetLocalPosition(ent, grid, out var victim))
+        if (time >= parasite.Chase.GiveUpAt ||
+            !TryComp(parasite.Event, out RMCHallucinationFakeParasiteComponent? settings) ||
+            !TryGetLocalPosition(ent, parasite.Grid, out var victim))
         {
-            ent.Comp.Parasite = null;
+            EndFakeParasite(ent);
             return;
         }
 
-        if (!parasite.Update(victim, time, frameTime))
+        if (!parasite.Chase.Update(victim, time, frameTime))
             return;
 
-        ent.Comp.Parasite = null;
+        EndFakeParasite(ent);
         if (_mobState.IsIncapacitated(ent))
             return;
 
-        _stun.TryStun(ent, ent.Comp.ParasiteKnockdown, true);
-        _stun.TryKnockdown(ent, ent.Comp.ParasiteKnockdown, true);
+        _stun.TryStun(ent, settings.Knockdown, true);
+        _stun.TryKnockdown(ent, settings.Knockdown, true);
         _popup.PopupEntity("The parasite leaps onto your face!", ent, ent, PopupType.LargeCaution);
         var possessive = CompOrNull<GrammarComponent>(ent)?.Gender switch
         {
@@ -546,6 +561,12 @@ public sealed partial class RMCHallucinationSystem
             _audio.PlayGlobal(sound, ent);
         }
 
-        SendToVictim(ent, new RMCHallucinationFaceEvent(ParasiteFaceVisual, ent.Comp.ParasiteFaceDuration, ent.Comp.ParasiteFaceFade));
+        SendToVictim(ent, new RMCHallucinationFaceEvent(settings.FaceVisual, settings.FaceDuration, settings.FaceFade));
+    }
+
+    private void EndFakeParasite(Entity<RMCHallucinatingComponent> ent)
+    {
+        ent.Comp.Parasite = null;
+        SendToVictim(ent, new RMCHallucinationParasiteEndEvent());
     }
 }

@@ -35,10 +35,61 @@ public sealed partial class RMCHallucinationStatusEffectComponent : Component
     };
 
     [DataField]
+    public TimeSpan TickEvery = TimeSpan.FromSeconds(2);
+
+    [DataField]
+    public float EventThreshold = 1;
+
+    [DataField]
+    public TimeSpan EventDelayMin = TimeSpan.FromSeconds(8);
+
+    [DataField]
+    public TimeSpan EventDelayMax = TimeSpan.FromSeconds(20);
+
+    [DataField]
+    public TimeSpan EventDelayFloor = TimeSpan.FromSeconds(3);
+
+    [DataField]
+    public TimeSpan EventDelayCeiling = TimeSpan.FromSeconds(30);
+
+    [DataField]
+    public float EventDelayScale = 25;
+
+    [DataField]
+    public float EventDelayExponent = 1.25f;
+
+    [DataField]
+    public int MaxEventRolls = 10;
+
+    [DataField]
+    public int RecentEventMemory = 4;
+
+    [DataField]
+    public float RepeatWeightMultiplier = 0.25f;
+
+    [DataField]
+    public float InfiniteRemaining = 200;
+
+    [DataField]
+    public EntProtoId<RMCHallucinationEventComponent> FakeAttack = "RMCHallucinationEventFakeAttacker";
+
+    [DataField]
     public float FakeAttackChance = 0.03f;
 
     [DataField]
     public float FakeAttackMinRemaining;
+
+    [DataField]
+    public EntProtoId<RMCHallucinationEventComponent> StrangeSound = "RMCHallucinationEventStrangeSound";
+
+    [DataField]
+    public TimeSpan SoundDelayMin = TimeSpan.FromSeconds(20);
+
+    [DataField]
+    public TimeSpan SoundDelayMax = TimeSpan.FromSeconds(50);
+
+    [DataField]
+    public float SoundDelayScale = 25;
 }
 
 [DataDefinition]
