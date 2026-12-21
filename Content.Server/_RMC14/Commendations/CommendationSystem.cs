@@ -9,7 +9,6 @@ using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared._RMC14.Xenonids.Name;
 using Content.Shared.Database;
 using Content.Server.Administration;
-using Content.Shared.Dataset;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -131,51 +130,22 @@ public sealed partial class CommendationSystem : SharedCommendationSystem
 
     public bool TryGetAwardInfo(CommendationType type, int awardIndex, out string awardName, out EntProtoId? protoId)
     {
-        awardName = string.Empty;
-        protoId = null;
-
         var ids = GetAwardIds(type);
-        if (awardIndex < 1 || awardIndex > ids.Count)
-            return false;
-
-        return TryGetAwardInfo(type, ids[awardIndex - 1], out awardName, out protoId);
+        var valid = awardIndex >= 1 && awardIndex <= ids.Count;
+        return ResolveAward(valid ? ids[awardIndex - 1] : (EntProtoId?) null, out awardName, out protoId);
     }
 
     public bool TryGetAwardInfo(CommendationType type, string awardId, out string awardName, out EntProtoId? protoId)
     {
-        awardName = string.Empty;
-        protoId = null;
-
-        if (!GetAwardIds(type).Contains(awardId))
-            return false;
-
-        if (type == CommendationType.Medal)
-        {
-            protoId = awardId;
-            awardName = _prototype.Index<EntityPrototype>(awardId).Name;
-        }
-        else
-        {
-            awardName = Loc.GetString(awardId);
-        }
-
-        return true;
+        var valid = GetAwardIds(type).Contains(awardId);
+        return ResolveAward(valid ? new EntProtoId(awardId) : (EntProtoId?) null, out awardName, out protoId);
     }
 
-    // Medal prototype IDs or jelly loc IDs; regular awards first, then special awards.
-    private List<string> GetAwardIds(CommendationType type)
+    private bool ResolveAward(EntProtoId? id, out string awardName, out EntProtoId? protoId)
     {
-        return type switch
-        {
-            CommendationType.Medal => GetAwardableMedalIds()
-                .Concat(GetSpecialMedalIds())
-                .Select(id => id.Id)
-                .ToList(),
-            CommendationType.Jelly => _prototype.Index<LocalizedDatasetPrototype>(JellyDatasetId).Values
-                .Concat(_prototype.Index<LocalizedDatasetPrototype>(JellySpecialDatasetId).Values)
-                .ToList(),
-            _ => new List<string>(),
-        };
+        protoId = id;
+        awardName = id is { } award ? _prototype.Index(award).Name : string.Empty;
+        return id != null;
     }
 
     // Admin commendation (used by the console command and UI)

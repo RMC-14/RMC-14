@@ -3,9 +3,7 @@ using Content.Server.Administration;
 using Content.Server.GameTicking;
 using Content.Shared.Administration;
 using Content.Shared.Database;
-using Content.Shared.Dataset;
 using Content.Shared.Mind;
-using Content.Shared._RMC14.Commendations;
 using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared._RMC14.Xenonids.Name;
 using Robust.Server.Player;
@@ -18,33 +16,16 @@ namespace Content.Server._RMC14.Admin.Commendations;
 [AdminCommand(AdminFlags.Commendations)]
 public sealed partial class RMCGiveCommendationCommand : LocalizedCommands
 {
-    [Dependency] private IPlayerLocator _locator = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IEntitySystemManager _systems = default!;
-    [Dependency] private IAdminLogManager _adminLog = default!;
-    [Dependency] private IServerDbManager _db = default!;
-    [Dependency] private CommendationManager _commendation = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
-    [Dependency] private IChatManager _chat = default!;
     [Dependency] private IEntityManager _entities = default!;
 
-    private LocalizedDatasetPrototype? _jelliesDataset;
-    private LocalizedDatasetPrototype? _jelliesSpecialDataset;
-    private IReadOnlyList<EntProtoId>? _medalIds;
-    private IReadOnlyList<EntProtoId>? _specialMedalIds;
-
     public override string Command => "rmcgivecommendation";
-
-    private int MedalCount => (_medalIds?.Count ?? 0) + (_specialMedalIds?.Count ?? 0);
-    private int JellyCount => (_jelliesDataset?.Values.Count ?? 0) + (_jelliesSpecialDataset?.Values.Count ?? 0);
 
     public override async void Execute(IConsoleShell shell, string argStr, string[] args)
     {
         var cs = _systems.GetEntitySystem<CommendationSystem>();
-        _medalIds ??= cs.GetAwardableMedalIds();
-        _specialMedalIds ??= cs.GetSpecialMedalIds();
-        _jelliesDataset ??= _prototype.Index<LocalizedDatasetPrototype>(SharedCommendationSystem.JellyDatasetId);
-        _jelliesSpecialDataset ??= _prototype.Index<LocalizedDatasetPrototype>(SharedCommendationSystem.JellySpecialDatasetId);
 
         if (args.Length < 6)
         {
@@ -90,7 +71,7 @@ public sealed partial class RMCGiveCommendationCommand : LocalizedCommands
         if (!int.TryParse(awardTypeStr, out var awardIndex) ||
             !cs.TryGetAwardInfo(commendationType, awardIndex, out var awardName, out var protoId))
         {
-            var max = commendationType == CommendationType.Medal ? MedalCount : JellyCount;
+            var max = cs.GetAwardIds(commendationType).Count;
             shell.WriteError(Loc.GetString("cmd-rmcgivecommendation-invalid-award-type",
                 ("type", commendationTypeStr), ("max", max)));
             shell.WriteLine(Help);
@@ -125,12 +106,6 @@ public sealed partial class RMCGiveCommendationCommand : LocalizedCommands
 
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
-        var commendationSystem = _systems.GetEntitySystem<CommendationSystem>();
-        _medalIds ??= commendationSystem.GetAwardableMedalIds();
-        _specialMedalIds ??= commendationSystem.GetSpecialMedalIds();
-        _jelliesDataset ??= _prototype.Index<LocalizedDatasetPrototype>(SharedCommendationSystem.JellyDatasetId);
-        _jelliesSpecialDataset ??= _prototype.Index<LocalizedDatasetPrototype>(SharedCommendationSystem.JellySpecialDatasetId);
-
         if (args.Length == 1)
         {
             var highCommandName = Loc.GetString("rmc-announcement-author-highcommand");
@@ -188,19 +163,20 @@ public sealed partial class RMCGiveCommendationCommand : LocalizedCommands
         if (args.Length == 5)
         {
             var type = args[3].ToLowerInvariant();
+            var commendationSystem = _systems.GetEntitySystem<CommendationSystem>();
 
             if (type == "medal")
             {
-                var options = GetMedalCompletionOptions();
+                var options = GetAwardCompletionOptions(commendationSystem.GetAwardIds(CommendationType.Medal));
                 return CompletionResult.FromHintOptions(options,
-                    Loc.GetString("cmd-rmcgivecommendation-hint-medal-type", ("count", MedalCount)));
+                    Loc.GetString("cmd-rmcgivecommendation-hint-medal-type", ("count", options.Length)));
             }
 
             if (type == "jelly")
             {
-                var options = GetJellyCompletionOptions();
+                var options = GetAwardCompletionOptions(commendationSystem.GetAwardIds(CommendationType.Jelly));
                 return CompletionResult.FromHintOptions(options,
-                    Loc.GetString("cmd-rmcgivecommendation-hint-jelly-type", ("count", JellyCount)));
+                    Loc.GetString("cmd-rmcgivecommendation-hint-jelly-type", ("count", options.Length)));
             }
 
             return CompletionResult.FromHint(Loc.GetString("cmd-rmcgivecommendation-hint-invalid-type"));
@@ -235,45 +211,10 @@ public sealed partial class RMCGiveCommendationCommand : LocalizedCommands
         return rankSystem.GetSpeakerFullRankName(entity.Value) ?? characterName;
     }
 
-    private CompletionOption[] GetJellyCompletionOptions()
+    private CompletionOption[] GetAwardCompletionOptions(IEnumerable<EntProtoId> ids)
     {
-        var options = new List<CompletionOption>();
-        var regularCount = _jelliesDataset?.Values.Count ?? 0;
-
-        if (_jelliesDataset != null)
-        {
-            for (var i = 1; i <= regularCount; i++)
-                options.Add(new CompletionOption(i.ToString(), Loc.GetString(_jelliesDataset.Values[i - 1])));
-        }
-
-        if (_jelliesSpecialDataset != null)
-        {
-            for (var i = 1; i <= _jelliesSpecialDataset.Values.Count; i++)
-                options.Add(new CompletionOption((regularCount + i).ToString(), Loc.GetString(_jelliesSpecialDataset.Values[i - 1])));
-        }
-
-        return options.ToArray();
-    }
-
-    private CompletionOption[] GetMedalCompletionOptions()
-    {
-        var options = new List<CompletionOption>();
-        var medalIds = _medalIds ?? Array.Empty<EntProtoId>();
-        var specialMedalIds = _specialMedalIds ?? Array.Empty<EntProtoId>();
-
-        for (var i = 0; i < medalIds.Count; i++)
-        {
-            var proto = _prototype.Index<EntityPrototype>(medalIds[i]);
-            options.Add(new CompletionOption((i + 1).ToString(), proto.Name));
-        }
-
-        var offset = medalIds.Count;
-        for (var i = 0; i < specialMedalIds.Count; i++)
-        {
-            var proto = _prototype.Index<EntityPrototype>(specialMedalIds[i]);
-            options.Add(new CompletionOption((offset + i + 1).ToString(), proto.Name));
-        }
-
-        return options.ToArray();
+        return ids
+            .Select((id, i) => new CompletionOption((i + 1).ToString(), _prototype.Index(id).Name))
+            .ToArray();
     }
 }

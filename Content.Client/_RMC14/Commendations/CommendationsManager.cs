@@ -1,5 +1,4 @@
 using System.Linq;
-using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.Commendations;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
@@ -23,9 +22,10 @@ public sealed partial class CommendationsManager : IPostInjectInit
     private readonly List<Commendation> _commendationsReceived = new();
     private readonly List<Commendation> _commendationsGiven = new();
 
-    private sealed record MedalInfo(SpriteSpecifier Icon, string Name, string Description);
-    private readonly Dictionary<string, MedalInfo> _medalsInfo = new();
-    private bool _medalsInfoBuilt = false;
+    private sealed record CommendationInfo(SpriteSpecifier Icon, string Name, string Description);
+    private readonly Dictionary<string, CommendationInfo> _commendationsInfo =
+        new(StringComparer.InvariantCultureIgnoreCase);
+    private bool _commendationsInfoBuilt;
 
     public void PostInject()
     {
@@ -41,54 +41,26 @@ public sealed partial class CommendationsManager : IPostInjectInit
         _commendationsGiven.AddRange(message.CommendationsGiven.OrderByDescending(c => c.Round));
     }
 
-    private void BuildMedalsInfo()
+    private void BuildCommendationsInfo()
     {
-        _medalsInfo.Clear();
+        _commendationsInfo.Clear();
 
         var commendationSystem = _systems.GetEntitySystem<CommendationSystem>();
-        var awardableMedals = commendationSystem.GetAwardableMedalIds();
-        var specialMedals = commendationSystem.GetSpecialMedalIds();
+        var ids = commendationSystem.GetAwardableMedalIds()
+            .Concat(commendationSystem.GetSpecialMedalIds())
+            .Concat(commendationSystem.GetJellyIds())
+            .Concat(commendationSystem.GetSpecialJellyIds());
 
-        foreach (var medalId in awardableMedals.Concat(specialMedals))
+        foreach (var id in ids)
         {
-            if (!_prototype.TryIndex(medalId, out var medalProto))
+            if (!_prototype.TryIndex(id, out var proto) || string.IsNullOrWhiteSpace(proto.Name))
                 continue;
 
-            var medalName = medalProto.Name;
-            if (string.IsNullOrWhiteSpace(medalName))
-                continue;
-
-            var medalDescription = medalProto.Description ?? string.Empty;
-            var medalInfo = new MedalInfo(
-                new SpriteSpecifier.EntityPrototype(medalId),
-                medalName,
-                medalDescription
-            );
-
-            _medalsInfo[medalName] = medalInfo;
+            _commendationsInfo[proto.Name] = new CommendationInfo(
+                new SpriteSpecifier.EntityPrototype(id),
+                proto.Name,
+                proto.Description);
         }
-    }
-
-    private bool TryGetMedalInfo(string name, [NotNullWhen(true)] out MedalInfo? info)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            info = null;
-            return false;
-        }
-
-        // Search case-insensitively
-        var entry = _medalsInfo.FirstOrDefault(kvp =>
-            string.Equals(kvp.Key, name, StringComparison.InvariantCultureIgnoreCase));
-
-        if (entry.Value == null)
-        {
-            info = null;
-            return false;
-        }
-
-        info = entry.Value;
-        return true;
     }
 
     private void OpenWindow(ref CommendationsWindow? window, Action onClose, List<Commendation> commendations)
@@ -111,10 +83,10 @@ public sealed partial class CommendationsManager : IPostInjectInit
 
     public CommendationContainer CreateCommendationContainer(Commendation commendation)
     {
-        if (!_medalsInfoBuilt)
+        if (!_commendationsInfoBuilt)
         {
-            BuildMedalsInfo();
-            _medalsInfoBuilt = true;
+            BuildCommendationsInfo();
+            _commendationsInfoBuilt = true;
         }
 
         var spriteSystem = IoCManager.Resolve<IEntityManager>().System<SpriteSystem>();
@@ -128,12 +100,11 @@ public sealed partial class CommendationsManager : IPostInjectInit
             ("giver", commendation.Giver),
             ("text", commendation.Text));
 
-        if (TryGetMedalInfo(commendation.Name, out var medalInfo))
+        if (_commendationsInfo.TryGetValue(commendation.Name, out var info))
         {
-            var texture = spriteSystem.Frame0(medalInfo.Icon);
-            var tooltipText = $"[bold]{medalInfo.Name}[/bold]\n[font size=10]{medalInfo.Description}[/font]";
+            var tooltipText = $"[bold]{info.Name}[/bold]\n[font size=10]{info.Description}[/font]";
 
-            container.Icon.Texture = texture;
+            container.Icon.Texture = spriteSystem.Frame0(info.Icon);
             container.Icon.Visible = true;
             container.Icon.MouseFilter = Control.MouseFilterMode.Pass;
             container.Icon.TooltipDelay = 0f;
