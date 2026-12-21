@@ -6,6 +6,17 @@
   components:
   - type: RMCOrgan
   - type: RMCBrain
+  - type: RMCBrainSpeech
+    phrases: RMCBrainDamagePhrases
+    letterSwaps:
+      a: b
+      e: i
+      r: w
+    accents:
+    - dwarf
+    - german
+    - italian
+    - russian
 
 - type: entity
   parent: OrganHumanEyes

@@ -1,0 +1,5 @@
+- type: localizedDataset
+  id: RMCBrainDamagePhrases
+  values:
+    prefix: rmc-brain-damage-phrase-
+    count: 6

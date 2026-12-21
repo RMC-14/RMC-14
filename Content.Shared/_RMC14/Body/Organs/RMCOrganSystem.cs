@@ -5,12 +5,9 @@ using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Medical.Stasis;
-using Content.Shared._RMC14.Pulling;
-using Content.Shared.ActionBlocker;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Systems;
-using Content.Shared.Buckle;
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
@@ -19,10 +16,8 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Stunnable;
-using Content.Shared.Throwing;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
-using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -35,10 +30,8 @@ namespace Content.Shared._RMC14.Body.Organs;
 // TODO RMC14 surgery to mend hurt organs and to take them out and put them back in
 public sealed partial class RMCOrganSystem : EntitySystem
 {
-    [Dependency] private ActionBlockerSystem _blocker = default!;
     [Dependency] private SharedBloodstreamSystem _bloodstream = default!;
     [Dependency] private SharedBodySystem _body = default!;
-    [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
@@ -46,14 +39,11 @@ public sealed partial class RMCOrganSystem : EntitySystem
     [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private INetManager _net = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
-    [Dependency] private RMCPullingSystem _rmcPulling = default!;
     [Dependency] private SharedStunSystem _stun = default!;
-    [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     private readonly List<Entity<RMCOrganComponent>> _limbOrgans = new();

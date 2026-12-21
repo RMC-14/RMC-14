@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared.Body.Organ;
@@ -15,6 +14,11 @@ namespace Content.Shared._RMC14.Body.Organs;
 // TODO RMC14 the liver clears alcohol out of the blood and when its hurt it clears less and every drink in there deals toxin damage
 // TODO RMC14 poison wine hurts the heart the longer its in you with a 5 percent chance of 5 damage after 5 minutes then 100 damage every tick after 10 minutes
 // TODO RMC14 show the oxygen alert while missing breaths once rmc mobs have breathing alerts
+// TODO RMC14 using machines and apcs fails one percent of the time per brain damage and always from 60 with a popup
+// TODO RMC14 from 60 brain damage you cant set up airlock electronics
+// TODO RMC14 from 60 brain damage the health analyzer has a 50 percent chance to scan the floor instead
+// TODO RMC14 from 60 brain damage the penlight has a 50 percent chance to just hit them in the head
+// TODO RMC14 from 60 brain damage a mousetrap has a 50 percent chance to go off on your hand when you disarm or pick it up
 public sealed partial class RMCOrganSystem
 {
     private void OnLostBreathNonDeadAttempt(Entity<RMCLostBreathComponent> ent, ref DamageStateNonDeadAttemptEvent args)
@@ -138,28 +142,20 @@ public sealed partial class RMCOrganSystem
     private void BrainActsUp(EntityUid body, RMCOrganComponent organ, RMCBrainComponent brain)
     {
         if (_random.Prob(brain.WanderChance))
-            MindWanders(body, brain);
+            MindWanders(body);
 
         if (organ.Status >= RMCOrganStatus.Broken && _random.Prob(brain.SeizureChance))
             HaveSeizure(body, brain);
     }
 
-    private void MindWanders(EntityUid body, RMCBrainComponent brain)
+    private void MindWanders(EntityUid body)
     {
         foreach (var hand in _hands.EnumerateHands(body))
         {
             _hands.TryDrop(body, hand, checkActionBlocker: false);
         }
 
-        if (!_buckle.IsBuckled(body) && _mobState.IsAlive(body) && _blocker.CanMove(body))
-        {
-            _rmcPulling.TryStopPullsOn(body);
-            _physics.SetLinearVelocity(body, Vector2.Zero);
-            _physics.SetAngularVelocity(body, 0f);
-            var direction = _random.NextAngle().GetCardinalDir().ToVec() * brain.WanderDistance;
-            _throwing.TryThrow(body, direction, brain.WanderSpeed, animated: false, playSound: false, doSpin: false, compensateFriction: true);
-        }
-
+        // TODO RMC14 figure out a better way of implementing movement related issues when brain damaged
         _popup.PopupEntity(Loc.GetString("rmc-organ-brain-wander"), body, body, PopupType.MediumCaution);
     }
 
