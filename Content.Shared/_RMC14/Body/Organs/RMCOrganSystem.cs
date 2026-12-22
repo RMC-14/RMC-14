@@ -24,7 +24,6 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Body.Organs;
 
-// TODO RMC14 admin commands to hurt and heal organs
 // TODO RMC14 emps hurt robotic organs
 // TODO RMC14 the health analyzer lists hurt organs
 // TODO RMC14 surgery to mend hurt organs and to take them out and put them back in
@@ -168,6 +167,15 @@ public sealed partial class RMCOrganSystem : EntitySystem
             return false;
 
         return SetDamage((organ, organ.Comp), FixedPoint2.Max(organ.Comp.Damage - amount, FixedPoint2.Zero));
+    }
+
+    // skips the damage multiplier and the cvar so admins get exactly what they ask for
+    public bool SetOrganDamage(Entity<RMCOrganComponent?> organ, FixedPoint2 damage)
+    {
+        if (!Resolve(organ, ref organ.Comp, false))
+            return false;
+
+        return SetDamage((organ, organ.Comp), FixedPoint2.Max(damage, FixedPoint2.Zero));
     }
 
     public bool TryGetOrgan<T>(Entity<BodyComponent?> body, [NotNullWhen(true)] out Entity<T, RMCOrganComponent>? organ)

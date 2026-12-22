@@ -10,8 +10,19 @@
     phrases: RMCBrainDamagePhrases
     letterSwaps:
       a: b
+      b: d
+      c: k
+      d: b
       e: i
+      l: w
+      m: n
+      n: m
+      o: u
       r: w
+      s: z
+      t: d
+      v: b
+      w: v
     accents:
     - dwarf
     - german
