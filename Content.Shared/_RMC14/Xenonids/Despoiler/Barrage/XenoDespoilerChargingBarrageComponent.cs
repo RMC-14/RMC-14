@@ -23,10 +23,7 @@ public sealed partial class XenoDespoilerChargingBarrageComponent : Component
     public NetCoordinates Target;
 
     [DataField, AutoNetworkedField]
-    public float SpeedMultiplier = 0.5f;
-
-    [DataField, AutoNetworkedField]
-    public int MaxRange = 7;
+    public float SpeedMultiplier = 0.8f;
 
     [DataField, AutoNetworkedField]
     public ProtoId<EmotePrototype> Emote = "XenoRoar";
