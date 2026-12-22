@@ -248,6 +248,12 @@ public sealed partial class DefibrillatorSystem : EntitySystem
             _chatManager.TrySendInGameICMessage(uid, Loc.GetString(unrevivable.ReasonMessage),
                 InGameICChatType.Speak, true);
         }
+        // RMC14
+        else if (_rmcDefibrillator.GetRefusalMessage((uid, component), target) is { } refusal)
+        {
+            _chatManager.TrySendInGameICMessage(uid, Loc.GetString(refusal), InGameICChatType.Speak, true);
+        }
+        // RMC14
         else
         {
             if (_mobState.IsDead(target, mob))
@@ -273,6 +279,7 @@ public sealed partial class DefibrillatorSystem : EntitySystem
 
             // RMC14
             _rmcDefibrillator.DamageHeart((uid, component), target, !dead);
+            // RMC14
 
             if (_mind.TryGetMind(target, out _, out var mind) &&
                 _player.TryGetSessionById(mind.UserId, out var playerSession))

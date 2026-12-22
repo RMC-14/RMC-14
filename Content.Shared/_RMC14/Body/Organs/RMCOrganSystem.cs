@@ -6,7 +6,6 @@ using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared.Body.Components;
-using Content.Shared.Body.Organ;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Eye.Blinding.Components;
@@ -20,6 +19,7 @@ using Content.Shared.Rejuvenate;
 using Content.Shared.StatusEffect;
 using Content.Shared.Stunnable;
 using Robust.Shared.Configuration;
+using Robust.Shared.Containers;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -28,7 +28,7 @@ using Robust.Shared.Timing;
 namespace Content.Shared._RMC14.Body.Organs;
 
 // TODO RMC14 emps hurt robotic organs
-// TODO RMC14 the health analyzer lists hurt organs
+// TODO RMC14 the health analyzer lists hurt organs and doesnt say to defib a broken heart
 // TODO RMC14 surgery to mend hurt organs and to take them out and put them back in
 public sealed partial class RMCOrganSystem : EntitySystem
 {
@@ -36,6 +36,7 @@ public sealed partial class RMCOrganSystem : EntitySystem
     [Dependency] private BlurryVisionSystem _blurryVision = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -157,15 +158,58 @@ public sealed partial class RMCOrganSystem : EntitySystem
         return TryDamageOrgan(organ.Value.AsNullable(), amount);
     }
 
-    public void DeleteOrgans<T>(Entity<BodyComponent?> body) where T : IComponent
+    private bool TryGetOrganSlot(
+        Entity<BodyComponent?> body,
+        string slot,
+        [NotNullWhen(true)] out BaseContainer? container)
     {
+        container = null;
         if (!Resolve(body, ref body.Comp, false))
+            return false;
+
+        var containerId = SharedBodySystem.GetOrganContainerId(slot);
+        foreach (var (id, _) in _body.GetBodyChildren(body, body.Comp))
+        {
+            if (_container.TryGetContainer(id, containerId, out container))
+                return true;
+        }
+
+        return false;
+    }
+
+    // a body that never had the slot isnt missing the organ
+    public bool IsOrganMissing(Entity<BodyComponent?> body, string slot)
+    {
+        return TryGetOrganSlot(body, slot, out var container) && container.Count == 0;
+    }
+
+    public void DeleteOrgan(Entity<BodyComponent?> body, string slot)
+    {
+        if (!TryGetOrganSlot(body, slot, out var container))
             return;
 
-        foreach (var (id, _) in _body.GetBodyOrgans(body, body.Comp))
+        foreach (var organ in container.ContainedEntities)
         {
-            if (HasComp<T>(id))
-                QueueDel(id);
+            QueueDel(organ);
+        }
+    }
+
+    public void RestoreMissingOrgans(Entity<BodyComponent?> body)
+    {
+        if (_net.IsClient ||
+            !Resolve(body, ref body.Comp, false) ||
+            !_prototype.TryIndex(body.Comp.Prototype, out var prototype))
+        {
+            return;
+        }
+
+        foreach (var part in prototype.Slots.Values)
+        {
+            foreach (var (slot, organ) in part.Organs)
+            {
+                if (TryGetOrganSlot(body, slot, out var container) && container.Count == 0)
+                    SpawnInContainerOrDrop(organ, container.Owner, container.ID);
+            }
         }
     }
 
@@ -248,15 +292,8 @@ public sealed partial class RMCOrganSystem : EntitySystem
         Dirty(organ);
         UpdateFog(organ);
 
-        if (old == organ.Comp.Status)
-            return true;
-
-        UpdateBruised(organ);
-        if (TryComp(organ, out OrganComponent? inBody) && inBody.Body is { } body)
-        {
-            var ev = new RMCOrganStatusChangedEvent(organ, old, organ.Comp.Status);
-            RaiseLocalEvent(body, ref ev);
-        }
+        if (old != organ.Comp.Status)
+            UpdateBruised(organ);
 
         return true;
     }

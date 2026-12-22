@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Chemistry.Effects.Positive;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Emote;
+using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Stun;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Chemistry.EntitySystems;
@@ -36,6 +37,7 @@ public abstract partial class SharedRMCDefibrillatorSystem : EntitySystem
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private StatusEffectsSystem _statusEffects = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private RMCUnrevivableSystem _unrevivable = default!;
 
     private static readonly ProtoId<EmotePrototype> GaspEmote = "Gasp";
     private static readonly ProtoId<StatusEffectPrototype> BlurredKey = "Blinded";
@@ -110,6 +112,17 @@ public abstract partial class SharedRMCDefibrillatorSystem : EntitySystem
 
         var damage = _random.Next(defib.Comp.HeartDamageMin, defib.Comp.HeartDamageMax + 1);
         _rmcOrgans.TryDamageOrgan<RMCHeartComponent>(target, damage);
+    }
+
+    public LocId? GetRefusalMessage(Entity<DefibrillatorComponent> defib, EntityUid target)
+    {
+        if (_unrevivable.IsHeartBroken(target))
+            return defib.Comp.BrokenHeartMessage;
+
+        if (_unrevivable.IsUnrevivable(target) && TryComp(target, out RMCRevivableComponent? revivable))
+            return revivable.UnrevivableReasonMessage;
+
+        return null;
     }
 
     private void OnNoDefibExamine(Entity<RMCDefibrillatorBlockedComponent> ent, ref ExaminedEvent args)

@@ -62,6 +62,7 @@ public sealed partial class SynthComponent : Component
         [RMCHealthIconTypes.DeadDefib] = "RMCHealthIconDeadSynth",
         [RMCHealthIconTypes.DeadClose] = "RMCHealthIconDeadSynth",
         [RMCHealthIconTypes.DeadAlmost] = "RMCHealthIconDeadSynth",
+        [RMCHealthIconTypes.DeadHeart] = "RMCHealthIconDeadSynth",
         [RMCHealthIconTypes.DeadDNR] = "RMCHealthIconDeadDNRSynth",
         [RMCHealthIconTypes.Dead] = "RMCHealthIconDeadSynth",
         [RMCHealthIconTypes.HCDead] = "RMCHealthIconDeadSynth",

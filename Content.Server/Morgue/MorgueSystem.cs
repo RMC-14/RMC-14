@@ -1,9 +1,9 @@
 using Content.Server.Storage.Components;
+using Content.Shared._RMC14.Medical.Unrevivable; //RMC14
 using Content.Shared.Body.Components;
 using Content.Shared.Examine;
 using Content.Shared.Morgue;
 using Content.Shared.Morgue.Components;
-using Content.Shared.Traits.Assorted; //RMC14
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Player;
 
@@ -13,6 +13,9 @@ public sealed partial class MorgueSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+
+    // RMC14
+    [Dependency] private RMCUnrevivableSystem _unrevivable = default!;
 
     public override void Initialize()
     {
@@ -64,7 +67,7 @@ public sealed partial class MorgueSystem : EntitySystem
                 hasMob = true;
 
             // RMC14
-            if (HasComp<ActorComponent>(ent) && !HasComp<UnrevivableComponent>(ent))
+            if (HasComp<ActorComponent>(ent) && !_unrevivable.IsUnrevivable(ent))
             // RMC14
             {
                 _appearance.SetData(uid, MorgueVisuals.Contents, MorgueContents.HasSoul, app);

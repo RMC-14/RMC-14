@@ -187,6 +187,7 @@
       path: /Audio/_RMC14/Medical/reset_key_boot_on.ogg
       params:
         volume: -6
+    brokenHeartMessage: rmc-species-synth-reset-key-broken-heart
   - type: UseOnSynthBlocked
     reversed: true
     popup: rmc-species-synth-reset-key-invalid

@@ -1,5 +1,5 @@
-﻿using Content.Shared._RMC14.Medical.Defibrillator;
-using Content.Shared._RMC14.Xenonids.Parasite;
+﻿using Content.Shared._RMC14.Body.Organs;
+using Content.Shared._RMC14.Medical.Defibrillator;
 using Content.Shared.Atmos.Rotting;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
@@ -11,6 +11,7 @@ namespace Content.Shared._RMC14.Medical.Unrevivable;
 public sealed partial class RMCUnrevivableSystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private RMCOrganSystem _rmcOrgans = default!;
     [Dependency] private SharedRottingSystem _rot = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -45,7 +46,16 @@ public sealed partial class RMCUnrevivableSystem : EntitySystem
 
     public bool IsUnrevivable(EntityUid uid)
     {
-        return HasComp<UnrevivableComponent>(uid);
+        return HasComp<UnrevivableComponent>(uid) ||
+               (TryComp(uid, out RMCRevivableComponent? revivable) &&
+                _rmcOrgans.IsOrganMissing(uid, revivable.HeartSlot));
+    }
+
+    // surgery can still fix a broken heart so this isnt part of being unrevivable
+    public bool IsHeartBroken(EntityUid uid)
+    {
+        return _rmcOrgans.TryGetOrgan<RMCHeartComponent>(uid, out var heart) &&
+               heart.Value.Comp2.Status == RMCOrganStatus.Broken;
     }
 
     public void MakeUnrevivable(Entity<RMCRevivableComponent?> ent, bool killLarva = true)
@@ -91,7 +101,6 @@ public sealed partial class RMCUnrevivableSystem : EntitySystem
         // Is blud ever coming back check
         return _mobState.IsDead(ent) &&
                (
-                   HasComp<VictimBurstComponent>(ent) ||
                    _rot.IsRotten(ent) ||
                    IsUnrevivable(ent) ||
                    HasComp<RMCDefibrillatorBlockedComponent>(ent)
@@ -105,7 +114,7 @@ public sealed partial class RMCUnrevivableSystem : EntitySystem
         var revivableQuery = EntityQueryEnumerator<RMCRevivableComponent>();
         while (revivableQuery.MoveNext(out var uid, out var revivable))
         {
-            if (IsUnrevivable(uid))
+            if (HasComp<UnrevivableComponent>(uid))
                 continue;
 
             if (revivable.UnrevivableAt == TimeSpan.Zero)

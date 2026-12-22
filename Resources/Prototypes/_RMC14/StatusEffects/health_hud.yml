@@ -35,6 +35,13 @@
 
 - type: healthIcon
   parent: CMHealthIconBase
+  id: RMCHealthIconDeadHeart
+  icon:
+    sprite: /Textures/_RMC14/Interface/health_hud.rsi
+    state: huddeadheart
+
+- type: healthIcon
+  parent: CMHealthIconBase
   id: CMHealthIconDeadDNR
   icon:
     sprite: /Textures/_RMC14/Interface/health_hud.rsi

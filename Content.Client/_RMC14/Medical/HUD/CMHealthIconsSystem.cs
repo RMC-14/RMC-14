@@ -35,6 +35,8 @@ public sealed partial class CMHealthIconsSystem : EntitySystem
             var stage = _unrevivable.GetUnrevivableStage(damageable.Owner, 4);
             if (_unrevivable.IsUnrevivable(damageable))
                 icon = RMCHealthIconTypes.Dead;
+            else if (_unrevivable.IsHeartBroken(damageable))
+                icon = RMCHealthIconTypes.DeadHeart;
             else if (TryComp<MindCheckComponent>(damageable, out var mind) && !mind.ActiveMindOrGhost)
                 icon = RMCHealthIconTypes.DeadDNR;
             else if (stage <= 1)

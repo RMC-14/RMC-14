@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Xenonids.Pheromones;
 using Content.Shared._RMC14.Xenonids.Projectile.Parasite;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.Actions.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Ghost;
@@ -39,7 +40,7 @@ public abstract partial class SharedXenoParasiteSystem
         SubscribeLocalEvent<XenoParasiteComponent, PlayerDetachedEvent>(OnPlayerRemoved);
         SubscribeLocalEvent<ParasiteAIDelayAddComponent, ComponentStartup>(OnAIDelayAdded);
 
-        SubscribeLocalEvent<ParasiteAIComponent, MapInitEvent>(OnAIAdded);
+        SubscribeLocalEvent<ParasiteAIComponent, MapInitEvent>(OnAIAdded, after: [typeof(SharedBodySystem)]);
         SubscribeLocalEvent<ParasiteAIComponent, ExaminedEvent>(OnAIExamined);
         SubscribeLocalEvent<ParasiteAIComponent, DroppedEvent>(OnAIDropPickup);
         SubscribeLocalEvent<ParasiteAIComponent, EntGotInsertedIntoContainerMessage>(OnAIDropPickup);
@@ -53,7 +54,8 @@ public abstract partial class SharedXenoParasiteSystem
         SubscribeLocalEvent<TrapParasiteComponent, XenoLeapHitEvent>(OnLeapEndTrap);
         SubscribeLocalEvent<TrapParasiteComponent, ComponentShutdown>(OnTrapEnd);
 
-        SubscribeLocalEvent<ParasiteTiredOutComponent, MapInitEvent>(OnParasiteAIMapInit);
+        SubscribeLocalEvent<ParasiteTiredOutComponent, MapInitEvent>(OnParasiteAIMapInit,
+            after: [typeof(SharedBodySystem)]);
         SubscribeLocalEvent<ParasiteTiredOutComponent, UpdateMobStateEvent>(OnParasiteAIUpdateMobState,
             after: [typeof(MobThresholdSystem), typeof(SharedXenoPheromonesSystem)]);
     }

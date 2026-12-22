@@ -18,6 +18,7 @@ public sealed partial class RMCHealthIconsComponent : Component
         [RMCHealthIconTypes.DeadDefib] = "CMHealthIconDeadDefib",
         [RMCHealthIconTypes.DeadClose] = "CMHealthIconDeadClose",
         [RMCHealthIconTypes.DeadAlmost] = "CMHealthIconDeadAlmost",
+        [RMCHealthIconTypes.DeadHeart] = "RMCHealthIconDeadHeart",
         [RMCHealthIconTypes.DeadDNR] = "CMHealthIconDeadDNR",
         [RMCHealthIconTypes.Dead] = "CMHealthIconDead",
         [RMCHealthIconTypes.HCDead] = "CMHealthIconHCDead",
@@ -31,6 +32,7 @@ public enum RMCHealthIconTypes : byte
     DeadDefib,
     DeadClose,
     DeadAlmost,
+    DeadHeart,
     DeadDNR,
     Dead,
     HCDead

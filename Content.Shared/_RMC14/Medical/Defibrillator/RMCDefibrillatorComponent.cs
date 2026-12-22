@@ -12,4 +12,7 @@ public sealed partial class DefibrillatorComponent
 
     [DataField]
     public float FailedHeartDamageChance = 0.25f;
+
+    [DataField]
+    public LocId BrokenHeartMessage = "rmc-defibrillator-heart-damage";
 }
