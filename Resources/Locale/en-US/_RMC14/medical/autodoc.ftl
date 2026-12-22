@@ -41,6 +41,7 @@ rmc-autodoc-orthopedic-header = Orthopedic Surgeries
 rmc-autodoc-internal-bleeding = Internal Bleeding Surgery
 rmc-autodoc-broken-bone = Broken Bone Surgery
 rmc-autodoc-organ-damage = Organ Damage Treatment
+rmc-autodoc-eye-surgery = Corrective Eye Surgery
 rmc-autodoc-larva-extraction = Parasite Extraction
 
 rmc-autodoc-upgrade-installed = You insert the data disk into the console and the drive whirs to life, reading the data.
@@ -49,6 +50,8 @@ rmc-autodoc-upgrade-required = The console requires a research upgrade to unlock
 
 rmc-autodoc-surgery-starting = The autodoc begins to operate, loud audible clicks lock the pod.
 rmc-autodoc-incisions-starting = The autodoc begins closing surgical incisions.
+rmc-autodoc-organs-starting = The autodoc begins organ restoration surgery.
+rmc-autodoc-eyes-starting = The autodoc begins corrective eye surgery.
 rmc-autodoc-larva-starting = The autodoc begins parasite extraction surgery.
 
 rmc-autodoc-no-scan-data = No scan data available to import.

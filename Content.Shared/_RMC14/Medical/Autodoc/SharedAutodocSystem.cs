@@ -260,7 +260,9 @@ public abstract partial class SharedAutodocSystem : EntitySystem
         comp.InternalBleeding = false;
         comp.BrokenBone = false;
         comp.OrganDamage = false;
+        comp.EyeSurgery = false;
         comp.RemoveLarva = false;
+        comp.HurtOrgans.Clear();
     }
 
     private void OnInsideAutodocMoveInput(Entity<InsideAutodocComponent> ent, ref MoveInputEvent args)

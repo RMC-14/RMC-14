@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._RMC14.Body;
+using Content.Shared._RMC14.Body.Organs;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Medical.Autodoc;
 using Content.Shared._RMC14.Medical.Surgery.Steps.Parts;
@@ -20,6 +21,7 @@ using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
+using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -29,9 +31,11 @@ public sealed partial class AutodocSystem : SharedAutodocSystem
 {
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private MobThresholdSystem _mobThreshold = default!;
+    [Dependency] private RMCOrganSystem _organ = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRMCMedicalRecordsSystem _records = default!;
     [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
@@ -63,6 +67,7 @@ public sealed partial class AutodocSystem : SharedAutodocSystem
         SubscribeLocalEvent<AutodocConsoleComponent, AutodocToggleInternalBleedingBuiMsg>(OnConsoleToggleInternalBleeding);
         SubscribeLocalEvent<AutodocConsoleComponent, AutodocToggleBrokenBoneBuiMsg>(OnConsoleToggleBrokenBone);
         SubscribeLocalEvent<AutodocConsoleComponent, AutodocToggleOrganDamageBuiMsg>(OnConsoleToggleOrganDamage);
+        SubscribeLocalEvent<AutodocConsoleComponent, AutodocClearEyeSurgeryBuiMsg>(OnConsoleClearEyeSurgery);
         SubscribeLocalEvent<AutodocConsoleComponent, AutodocToggleLarvaBuiMsg>(OnConsoleToggleLarva);
         SubscribeLocalEvent<AutodocConsoleComponent, AutodocStartSurgeryBuiMsg>(OnConsoleStartSurgery);
         SubscribeLocalEvent<AutodocConsoleComponent, AutodocClearBuiMsg>(OnConsoleClear);
@@ -193,6 +198,19 @@ public sealed partial class AutodocSystem : SharedAutodocSystem
         UpdateUI(console);
     }
 
+    // only importing a scan can turn it on
+    private void OnConsoleClearEyeSurgery(
+        Entity<AutodocConsoleComponent> console,
+        ref AutodocClearEyeSurgeryBuiMsg args)
+    {
+        if (!TryGetLinkedAutodoc(console, out var autodoc, true))
+            return;
+
+        autodoc.Comp.EyeSurgery = false;
+        Dirty(autodoc);
+        UpdateUI(console);
+    }
+
     private void OnConsoleToggleLarva(Entity<AutodocConsoleComponent> console, ref AutodocToggleLarvaBuiMsg args)
     {
         if (!TryGetLinkedAutodoc(console, out var autodoc, true))
@@ -222,7 +240,7 @@ public sealed partial class AutodocSystem : SharedAutodocSystem
             {
                 HealingBrute: false, HealingBurn: false, CloseIncisions: false, RemoveShrapnel: false,
                 BloodTransfusion: false, Filtering: false, HealingToxin: false,
-                InternalBleeding: false, BrokenBone: false, OrganDamage: false, RemoveLarva: false,
+                InternalBleeding: false, BrokenBone: false, OrganDamage: false, EyeSurgery: false, RemoveLarva: false,
             })
         {
             return;
@@ -314,6 +332,9 @@ public sealed partial class AutodocSystem : SharedAutodocSystem
                     if (console.Comp.InstalledUpgrades.Contains(AutodocUpgradeTier.OrganDamage))
                         autodoc.Comp.OrganDamage = true;
                     break;
+                case RMCAutodocProcedures.EyeSurgery:
+                    autodoc.Comp.EyeSurgery = true;
+                    break;
                 case RMCAutodocProcedures.Larva:
                     if (console.Comp.InstalledUpgrades.Contains(AutodocUpgradeTier.LarvaExtraction))
                         autodoc.Comp.RemoveLarva = true;
@@ -390,10 +411,8 @@ public sealed partial class AutodocSystem : SharedAutodocSystem
         {
             if (HasComp<CMIncisionOpenComponent>(part.Id))
             {
-                RemComp<CMIncisionOpenComponent>(part.Id);
-                RemCompDeferred<CMBleedersClampedComponent>(part.Id);
-                RemCompDeferred<CMSkinRetractedComponent>(part.Id);
-                RemCompDeferred<CMRibcageOpenComponent>(part.Id);
+                CloseBones(part.Id);
+                CloseIncision(part.Id);
                 closedAny = true;
             }
         }
@@ -508,6 +527,7 @@ public sealed partial class AutodocSystem : SharedAutodocSystem
             autodoc.Comp.InternalBleeding,
             autodoc.Comp.BrokenBone,
             autodoc.Comp.OrganDamage,
+            autodoc.Comp.EyeSurgery,
             console.Comp.InstalledUpgrades);
 
         _ui.SetUiState(console.Owner, AutodocUIKey.Key, state);
@@ -706,16 +726,17 @@ public sealed partial class AutodocSystem : SharedAutodocSystem
                             Dirty(uid, autodoc);
                             break;
                         case AutodocSurgeryType.OrganDamage:
-                            autodoc.OrganDamage = false;
-                            autodoc.CurrentSurgeryType = AutodocSurgeryType.None;
-                            Dirty(uid, autodoc);
+                            PerformOrganStep((uid, autodoc));
+                            break;
+                        case AutodocSurgeryType.EyeSurgery:
+                            PerformEyeStep((uid, autodoc), occupant);
                             break;
                         // Stub procedures: not yet implemented; clear them so surgery can complete
                         case AutodocSurgeryType.LarvaExtraction:
                             PerformLarvaExtraction(uid, autodoc, occupant);
                             break;
                     }
-                    // Note: The Perform methods reset CurrentSurgeryType to None
+                    // Note: The Perform methods reset CurrentSurgeryType to None once there are no steps left
                 }
             }
             // If no surgery in progress, check if we should start one
@@ -756,10 +777,13 @@ public sealed partial class AutodocSystem : SharedAutodocSystem
             }
             else if (autodoc.OrganDamage)
             {
-                autodoc.CurrentSurgeryType = AutodocSurgeryType.OrganDamage;
-                autodoc.SurgeryCompleteAt = time + autodoc.UnneededDelay;
+                StartOrganSurgery((uid, autodoc), occupant, time);
                 anyTreatmentRemaining = true;
-                Dirty(uid, autodoc);
+            }
+            else if (autodoc.EyeSurgery)
+            {
+                StartEyeSurgery((uid, autodoc), occupant, time);
+                anyTreatmentRemaining = true;
             }
             else if (autodoc.RemoveLarva)
             {

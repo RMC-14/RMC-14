@@ -11,6 +11,13 @@ public sealed partial class RMCEyesComponent : Component
     public TimeSpan BlindTime = TimeSpan.FromSeconds(40);
 
     /// <summary>
+    ///     how far eye surgery got,
+    ///     kept on the eyes so a surgery that got stopped carries on from there
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public RMCEyeSurgeryStep SurgeryStep;
+
+    /// <summary>
     ///     what welding does to the eyes from the least eye protection to the most,
     ///     only the first one that fits happens
     /// </summary>

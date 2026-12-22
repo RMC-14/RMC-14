@@ -30,6 +30,7 @@ public sealed class AutodocBuiState(
     bool internalBleeding,
     bool brokenBone,
     bool organDamage,
+    bool eyeSurgery,
     HashSet<AutodocUpgradeTier> installedUpgrades)
     : BoundUserInterfaceState
 {
@@ -58,6 +59,7 @@ public sealed class AutodocBuiState(
     public readonly bool InternalBleeding = internalBleeding;
     public readonly bool BrokenBone = brokenBone;
     public readonly bool OrganDamage = organDamage;
+    public readonly bool EyeSurgery = eyeSurgery;
     public readonly HashSet<AutodocUpgradeTier> InstalledUpgrades = installedUpgrades;
 }
 
@@ -125,6 +127,9 @@ public sealed class AutodocToggleBrokenBoneBuiMsg : BoundUserInterfaceMessage;
 
 [Serializable, NetSerializable]
 public sealed class AutodocToggleOrganDamageBuiMsg : BoundUserInterfaceMessage;
+
+[Serializable, NetSerializable]
+public sealed class AutodocClearEyeSurgeryBuiMsg : BoundUserInterfaceMessage;
 
 [Serializable, NetSerializable]
 public sealed class AutodocToggleLarvaBuiMsg : BoundUserInterfaceMessage;

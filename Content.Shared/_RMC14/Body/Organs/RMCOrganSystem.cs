@@ -28,10 +28,11 @@ using Robust.Shared.Timing;
 namespace Content.Shared._RMC14.Body.Organs;
 
 // TODO RMC14 emps hurt robotic organs
-// TODO RMC14 the health analyzer lists hurt organs and doesnt say to defib a broken heart
+// TODO RMC14 the body scanner lists hurt organs and the health analyzer doesnt say to defib a broken heart
 // TODO RMC14 surgery to mend hurt organs and to take them out and put them back in
 public sealed partial class RMCOrganSystem : EntitySystem
 {
+    [Dependency] private BlindableSystem _blindable = default!;
     [Dependency] private SharedBloodstreamSystem _bloodstream = default!;
     [Dependency] private BlurryVisionSystem _blurryVision = default!;
     [Dependency] private SharedBodySystem _body = default!;
@@ -260,6 +261,12 @@ public sealed partial class RMCOrganSystem : EntitySystem
             if (_organQuery.TryComp(id, out var organ))
                 organs.Add((id, organ));
         }
+    }
+
+    // robotic organs need their own repairs
+    public bool CanMend(Entity<RMCOrganComponent?> organ)
+    {
+        return Resolve(organ, ref organ.Comp, false) && !organ.Comp.Robotic && organ.Comp.Damage > FixedPoint2.Zero;
     }
 
     public void ApplyOrganStasis(EntityUid body, TimeSpan duration)

@@ -8,4 +8,6 @@ rmc-records-autodoc-toxin = Toxin damage detected
 rmc-records-autodoc-blood = Low blood level
 rmc-records-autodoc-dialysis = Reagent overdose detected
 rmc-records-autodoc-incision = Open surgical incision
+rmc-records-autodoc-organs = Organ damage detected
+rmc-records-autodoc-eyes = Impaired vision detected
 rmc-records-autodoc-larva = Parasitic organism detected

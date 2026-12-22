@@ -1,9 +1,11 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Body.Organ;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffect;
+using Content.Shared.Traits.Assorted;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Body.Organs;
@@ -42,7 +44,9 @@ public sealed partial class RMCOrganSystem
         if (damage < FixedPoint2.Zero)
         {
             HealOrgan((eyesId, organ), -damage);
-            return true;
+
+            // poor vision leaves its damage on the body instead of the eyes so upstream has to heal that part
+            return body.Comp.EyeDamage <= body.Comp.MinDamage;
         }
 
         // upstream damage stops at blind so this stops at broken
@@ -76,6 +80,48 @@ public sealed partial class RMCOrganSystem
             _popup.PopupEntity(Loc.GetString(popup, ("tool", tool)), user, user, PopupType.MediumCaution);
             break;
         }
+
+        return true;
+    }
+
+    // hurt eyes get mended like any other organ so this is only for the ones that never saw right
+    private bool TryGetBadEyes(
+        EntityUid body,
+        [NotNullWhen(true)] out Entity<RMCEyesComponent, RMCOrganComponent>? eyes)
+    {
+        eyes = null;
+        return HasComp<PermanentBlindnessComponent>(body) && TryGetOrgan(body, out eyes);
+    }
+
+    /// <summary>
+    ///     null when the mob has no eyes or no poor vision to fix
+    /// </summary>
+    public RMCEyeSurgeryStep? GetEyeSurgeryStep(EntityUid body)
+    {
+        return TryGetBadEyes(body, out var eyes) ? eyes.Value.Comp1.SurgeryStep : null;
+    }
+
+    public bool TryDoEyeSurgeryStep(EntityUid body)
+    {
+        if (!TryGetBadEyes(body, out var eyes))
+            return false;
+
+        var (eyesId, eyesComp, organ) = eyes.Value;
+        if (eyesComp.SurgeryStep < RMCEyeSurgeryStep.Cauterize)
+        {
+            eyesComp.SurgeryStep++;
+            Dirty(eyesId, eyesComp);
+            return true;
+        }
+
+        eyesComp.SurgeryStep = RMCEyeSurgeryStep.Cut;
+        Dirty(eyesId, eyesComp);
+        HealOrgan((eyesId, organ), organ.Damage);
+
+        // removing it leaves its damage behind
+        RemComp<PermanentBlindnessComponent>(body);
+        if (TryComp(body, out BlindableComponent? blindable))
+            _blindable.AdjustEyeDamage((body, blindable), -blindable.EyeDamage);
 
         return true;
     }

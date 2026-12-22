@@ -16,5 +16,6 @@ public static class RMCAutodocProcedures
     public const string InternalBleeding = "internal_bleeding";
     public const string BrokenBone = "broken_bone";
     public const string OrganDamage = "organ_damage";
+    public const string EyeSurgery = "eyes";
     public const string Larva = "larva";
 }
