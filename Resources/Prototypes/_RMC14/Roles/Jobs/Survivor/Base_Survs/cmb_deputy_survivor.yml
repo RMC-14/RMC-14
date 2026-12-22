@@ -1,5 +1,5 @@
 # Base surv as its used by multiple maps, but some maps have minor differences. + parity.
-# Base marshal, this file, should be used on LV624, Trijent, and Solaris.
+# Base marshal, this file, should be used on LV624, and Solaris.
 
 - type: job
   parent: CMSurvivorSecurity

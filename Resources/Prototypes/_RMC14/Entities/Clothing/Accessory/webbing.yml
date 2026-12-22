@@ -610,6 +610,17 @@
 
 - type: entity
   parent: RMCWebbingDropPouch
+  id: RMCWebbingDropPouchCLFSpecialist
+  suffix: Filled, CLF Specialist
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSmartGun
+    - id: RMCMagazineSmartGun
+    - id: CMCrowbar
+
+- type: entity
+  parent: RMCWebbingDropPouch
   id: RMCWebbingDropPouchRCM
   name: MOLS drop pouch
   suffix: Royal
@@ -865,7 +876,7 @@
 - type: entity
   parent: RMCToolWebbing
   id: RMCToolWebbingFilled
-  suffix: Filled
+  suffix: Filled, Tools
   components:
   - type: StorageFill
     contents:
@@ -880,7 +891,7 @@
 - type: entity
   parent: CMWebbing
   id: RMCWebbingHEFA
-  suffix: Filled
+  suffix: Filled, HEFA
   components:
   - type: StorageFill
     contents:
@@ -890,7 +901,7 @@
 - type: entity
   parent: CMWebbing
   id: RMCWebbingCLFMAR
-  suffix: Filled
+  suffix: Filled, MAR40
   components:
   - type: StorageFill
     contents:
@@ -900,7 +911,7 @@
 - type: entity
   parent: CMWebbingBrown
   id: RMCWebbingCLFMAR50
-  suffix: Filled
+  suffix: Filled, MAR50
   components:
   - type: IgnoreContentsSize
     items:
@@ -937,6 +948,84 @@
     - type: StoreAfterFailedInteract
 
 - type: entity
+  parent: CMWebbingBrown
+  id: RMCWebbingQYJ72
+  suffix: Filled, QYJ-72
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineLMGQYJ72
+      amount: 5
+  - type: IgnoreContentsSize
+    items:
+      tags:
+      - RMCMagazineLMGQYJ72
+  - type: Webbing
+    components:
+    - type: Storage
+      maxItemSize: Small
+      grid:
+      - 0,0,9,1 # 5 slots
+      blacklist:
+        tags:
+        - CMMagazineSmg
+    - type: IgnoreContentsSize
+      items:
+        tags:
+        - MRE
+        - PillPacket
+        - PillCanister
+        - CMSurgicalCase
+        - RMCSyringeCase
+        - RMCMagazineLMGQYJ72
+    - type: FixedItemSizeStorage
+    - type: RMCStorageEjectHand
+      state: Open
+    - type: ExplosionResistance
+      damageCoefficient: 0
+      worn: false
+    - type: StoreAfterFailedInteract
+
+- type: entity
+  parent: CMWebbingBrown
+  id: RMCWebbingM60
+  suffix: Filled, M60
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineLMGM60
+      amount: 5
+  - type: IgnoreContentsSize
+    items:
+      tags:
+      - RMCMagazineLMGM60
+  - type: Webbing
+    components:
+    - type: Storage
+      maxItemSize: Small
+      grid:
+      - 0,0,9,1 # 5 slots
+      blacklist:
+        tags:
+        - CMMagazineSmg
+    - type: IgnoreContentsSize
+      items:
+        tags:
+        - MRE
+        - PillPacket
+        - PillCanister
+        - CMSurgicalCase
+        - RMCSyringeCase
+        - RMCMagazineLMGM60
+    - type: FixedItemSizeStorage
+    - type: RMCStorageEjectHand
+      state: Open
+    - type: ExplosionResistance
+      damageCoefficient: 0
+      worn: false
+    - type: StoreAfterFailedInteract
+
+- type: entity
   parent: CMWebbing
   id: RMCWebbingCMBCR16
   suffix: Filled, CMB, CR16
@@ -959,11 +1048,101 @@
 - type: entity
   parent: CMWebbing
   id: RMCWebbingCLFBuckshot
-  suffix: Filled
+  suffix: Filled, Buckshot
   components:
   - type: StorageFill
     contents:
     - id: CMShellShotgunBuckshot
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingM20
+  suffix: Filled, M20
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMMagazineRifleM20
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingAR10
+  suffix: Filled, AR10
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleAR10
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingABR40
+  suffix: Filled, ABR40
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineRifleABR40
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingB92FS
+  suffix: Filled, B92FS
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazinePistolB92FS
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingMP27
+  suffix: Filled, MP27
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGMP27
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingType64
+  suffix: Filled, Type 64
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGType64
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingMAC15
+  suffix: Filled, MAC-15
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGMAC15
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingUZI
+  suffix: Filled, UZI
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGUZI
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingFP9000
+  suffix: Filled, FP9000
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGFP9000
       amount: 3
 
 - type: entity
