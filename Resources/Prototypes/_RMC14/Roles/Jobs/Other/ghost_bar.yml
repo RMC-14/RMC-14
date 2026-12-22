@@ -18,6 +18,8 @@
     description: rmc-ghost-bar-description
     rules: rmc-ghost-bar-rules
   - type: RMCGhostRole
+    addComponents:
+    - type: RMCJoinGhost
 
 # recruit
 - type: startingGear

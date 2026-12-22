@@ -101,3 +101,16 @@
       state: cancel_view
   - type: InstantAction
     event: !type:ImaginaryFriendStopBeingFriendsActionEvent
+
+- type: entity
+  id: RMCActionJoinGhost
+  name: Ghost Roles
+  description: Opens the ghost role request window.
+  components:
+  - type: Action
+    checkCanInteract: false
+    icon:
+      sprite: Effects/crayondecals.rsi
+      state: ghost
+  - type: InstantAction
+    event: !type:RMCJoinGhostActionEvent
