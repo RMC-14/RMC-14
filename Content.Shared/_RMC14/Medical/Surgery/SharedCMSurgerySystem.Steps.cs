@@ -178,11 +178,7 @@ public abstract partial class SharedCMSurgerySystem
 
     private void OnCutLarvaRootsCheck(Entity<CMSurgeryCutLarvaRootsStepComponent> ent, ref CMSurgeryStepCompleteCheckEvent args)
     {
-        if (!TryComp(args.Body, out VictimInfectedComponent? infected) || !infected.RootsCut)
-            args.Cancelled = true;
-
-        // The larva is bursting
-        if (infected != null && infected.IsBursting)
+        if (TryComp(args.Body, out VictimInfectedComponent? infected) && (!infected.RootsCut || infected.IsBursting))
             args.Cancelled = true;
     }
 
