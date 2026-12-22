@@ -6,11 +6,13 @@
   id: SynthUniformRMC
   equipment:
     jumpsuit: RMCJumpsuitSynthetic
+  groupBy: "synthjumpsuit"
 
 - type: loadout
   id: SynthUniformOutdatedRMC
   equipment:
     jumpsuit: CMJumpsuitSyntheticOutdated
+  groupBy: "synthjumpsuit"
 
 - type: loadout
   id: SynthJumpsuitPristineRMC
@@ -22,56 +24,97 @@
         time: 439200 # 122 hrs
   equipment:
     jumpsuit: CMJumpsuitSyntheticPristine
+  groupBy: "synthjumpsuit"
+
+- type: loadout
+  id: SynthUniformNVRMC
+  equipment:
+    jumpsuit: RMCJumpsuitMarineNVSynth
+  groupBy: "synthjumpsuit"
 
 - type: loadout
   id: SynthUniformMarineRMC
   equipment:
     jumpsuit: JumpsuitMarine
+  groupBy: "marinesjumpsuit"
+
+- type: loadout
+  id: SynthUniformMarineNVRMC
+  equipment:
+    jumpsuit: RMCJumpsuitMarineNV
+  groupBy: "marinesjumpsuit"
 
 - type: loadout
   id: SynthUniformMarineHMRMC
   equipment:
     jumpsuit: CMJumpsuitMarineMedic
+  groupBy: "marinejumpsuitHM"
+
+- type: loadout
+  id: SynthUniformMarineNVHMRMC
+  equipment:
+    jumpsuit: RMCJumpsuitMarineNVMedic
+  groupBy: "marinejumpsuitHM"
 
 - type: loadout
   id: SynthUniformMarineCTRMC
   equipment:
     jumpsuit: CMJumpsuitMarineEngineer
+  groupBy: "marinejumpsuitCT"
+  
+- type: loadout
+  id: SynthUniformMarineNVCTRMC
+  equipment:
+    jumpsuit: RMCJumpsuitMarineNVUtility
+  groupBy: "marinejumpsuitCT"
 
 - type: loadout
   id: SynthUniformServiceRMC
   equipment:
     jumpsuit: CMJumpsuitBO
+  groupBy: "marinesjumpsuit"
 
 - type: loadout
   id: SynthUniformLightBlueScrubsRMC
   equipment:
     jumpsuit: RMCScrubsLightBlue
+  groupBy: "scrubs"
 
 - type: loadout
   id: SynthUniformGreyScrubsRMC
   equipment:
     jumpsuit: RMCScrubsGrey
+  groupBy: "scrubs"
 
 - type: loadout
   id: SynthUniformBlackScrubsRMC
   equipment:
     jumpsuit: RMCScrubsBlack
+  groupBy: "scrubs"
 
 - type: loadout
   id: SynthUniformMTRMC
   equipment:
     jumpsuit: CMJumpsuitMaintTech
+  groupBy: "marinejumpsuitMT"
+
+- type: loadout
+  id: SynthUniformNVMTRMC
+  equipment:
+    jumpsuit: RMCJumpsuitMarineNVEngi
+  groupBy: "marinejumpsuitMT"
 
 - type: loadout
   id: SynthUniformBlackSuitRMC
   equipment:
     jumpsuit: CMJumpsuitLiaisonBlack
+  groupBy: "suits"
 
 - type: loadout
   id: SynthUniformBlueSuitRMC
   equipment:
     jumpsuit: CMJumpsuitLiaisonBlue
+  groupBy: "suits"
 
 # Uniform Accessories
 - type: loadout
@@ -79,18 +122,21 @@
   storage:
     back:
     - RMCScienceArmband
+  groupBy: "armband"
 
 - type: loadout
   id: SynthEngiArmbandRMC
   storage:
     back:
     - RMCEngiArmband
+  groupBy: "armband"
 
 - type: loadout
   id: SynthMedArmbandRMC
   storage:
     back:
     - RMCMedArmband
+  groupBy: "armband"
 
 # Nurse Armband
 
@@ -99,18 +145,21 @@
   storage:
     back:
     - RMCTie
+  groupBy: "tie"
 
 - type: loadout
   id: SynthTieBlackRMC
   storage:
     back:
     - RMCTieBlack
+  groupBy: "tie"
 
 - type: loadout
   id: SynthTieRedRMC
   storage:
     back:
     - RMCTieRed
+  groupBy: "tie"
 
 # Outerwear
 - type: loadout
@@ -122,26 +171,31 @@
   id: SynthServiceJacketRMC
   equipment:
     outerClothing: RMCCoatService
+  groupBy: "jacket"
 
 - type: loadout
   id: SynthCoatBomberRMC
   equipment:
     outerClothing: RMCCoatBomber
+  groupBy: "jacket"
 
 - type: loadout
   id: SynthJacketWindbreakerRMC
   equipment:
     outerClothing: RMCJacketWindbreaker
+  groupBy: "windbreaker"
 
 - type: loadout
   id: SynthJacketWindbreakerBrownRMC
   equipment:
     outerClothing: RMCJacketWindbreakerBrown
+  groupBy: "windbreaker"
 
 - type: loadout
   id: SynthJacketWindbreakerExpeditionRMC
   equipment:
     outerClothing: RMCJacketWindbreakerExpedition
+  groupBy: "windbreaker"
 
 - type: loadout
   id: SynthCoatSnowRMC
@@ -152,21 +206,25 @@
   id: SynthHazardVestRMC
   equipment:
     outerClothing: RMCHazardVest
+  groupBy: "hazardvest"
 
 - type: loadout
   id: SynthHazardVestBlueRMC
   equipment:
     outerClothing: RMCHazardVestBlue
+  groupBy: "hazardvest"
 
 - type: loadout
   id: SynthHazardVestYellowRMC
   equipment:
     outerClothing: RMCHazardVestYellow
+  groupBy: "hazardvest"
 
 - type: loadout
   id: SynthHazardVestBlackRMC
   equipment:
     outerClothing: RMCHazardVestBlack
+  groupBy: "hazardvest"
 
 # Bags 
 - type: loadout
@@ -178,16 +236,19 @@
   id: SynthBrownSatchelRMC
   equipment:
     back: CMSatchel
+  groupBy: "satchel"
 
 - type: loadout
   id: SynthSatchelBlackRMC
   equipment:
     back: RMCSatchelBlack
+  groupBy: "satchel"
 
 - type: loadout
   id: SynthSatchelBlueRMC
   equipment:
     back: RMCSatchelBlue
+  groupBy: "satchel"
 
 # Generations
 - type: loadout
