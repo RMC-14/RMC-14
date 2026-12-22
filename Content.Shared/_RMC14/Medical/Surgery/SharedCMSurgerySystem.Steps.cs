@@ -173,6 +173,7 @@ public abstract partial class SharedCMSurgerySystem
         if (TryComp(args.Body, out VictimInfectedComponent? infected) && !infected.IsBursting)
         {
             infected.RootsCut = true;
+            Dirty(args.Body, infected);
         }
     }
 
