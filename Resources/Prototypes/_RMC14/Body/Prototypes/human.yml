@@ -1,0 +1,55 @@
+# the upstream human body with the abdomen as its own part between the torso and the legs and organs that can be hurt, the kidneys sit in the abdomen
+- type: body
+  id: RMCHuman
+  name: "human"
+  root: torso
+  slots:
+    head:
+      part: HeadHuman
+      connections:
+      - torso
+      organs:
+        brain: RMCOrganHumanBrain
+        eyes: RMCOrganHumanEyes
+    torso:
+      part: TorsoHuman
+      connections:
+      - right_arm
+      - left_arm
+      - abdomen
+      organs:
+        heart: RMCOrganHumanHeart
+        lungs: RMCOrganHumanLungs
+        stomach: OrganHumanStomach
+        liver: RMCOrganHumanLiver
+    abdomen:
+      part: RMCAbdomenHuman
+      connections:
+      - right_leg
+      - left_leg
+      organs:
+        kidneys: RMCOrganHumanKidneys
+    right_arm:
+      part: RightArmHuman
+      connections:
+      - right_hand
+    left_arm:
+      part: LeftArmHuman
+      connections:
+      - left_hand
+    right_hand:
+      part: RightHandHuman
+    left_hand:
+      part: LeftHandHuman
+    right_leg:
+      part: RightLegHuman
+      connections:
+      - right_foot
+    left_leg:
+      part: LeftLegHuman
+      connections:
+      - left_foot
+    right_foot:
+      part: RightFootHuman
+    left_foot:
+      part: LeftFootHuman

@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared._RMC14.Body;
+using Content.Shared._RMC14.Body.Organs;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Medical.HUD.Events;
@@ -26,6 +27,7 @@ public abstract partial class SharedRMCMedicalRecordsSystem : EntitySystem
 {
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private HealthScannerSystem _healthScanner = default!;
+    [Dependency] private RMCOrganSystem _organ = default!;
     [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
     [Dependency] private RMCReagentSystem _rmcReagent = default!;
     [Dependency] private SkillsSystem _skills = default!;
@@ -38,6 +40,8 @@ public abstract partial class SharedRMCMedicalRecordsSystem : EntitySystem
 
     private const int MinimumSkillLvl = 2;
     private static readonly EntProtoId<SkillDefinitionComponent> MedicalSkill = "RMCSkillMedical";
+
+    private readonly List<Entity<RMCOrganComponent>> _organs = new();
 
     public override void Initialize()
     {
@@ -161,7 +165,26 @@ public abstract partial class SharedRMCMedicalRecordsSystem : EntitySystem
             }
         }
 
-        // TODO RMC-14 Internal Bleeding, Broken Bones, Organ Damage
+        // TODO RMC-14 Internal Bleeding, Broken Bones
+
+        _organ.GetOrgans(target, _organs);
+        foreach (var organ in _organs)
+        {
+            if (_organ.CanMend(organ.AsNullable()))
+            {
+                autodocData.Add(new RMCAutodocScanData(
+                    RMCAutodocProcedures.OrganDamage,
+                    Loc.GetString("rmc-records-autodoc-organs")));
+                break;
+            }
+        }
+
+        if (_organ.GetEyeSurgeryStep(target) != null)
+        {
+            autodocData.Add(new RMCAutodocScanData(
+                RMCAutodocProcedures.EyeSurgery,
+                Loc.GetString("rmc-records-autodoc-eyes")));
+        }
 
         if (TryComp<VictimInfectedComponent>(target, out var infected) && !infected.IsBursting)
             autodocData.Add(new RMCAutodocScanData(RMCAutodocProcedures.Larva, Loc.GetString("rmc-records-autodoc-larva")));

@@ -4,6 +4,7 @@ rmc-species-synth-programming-prevents-use = Your programming prevents you from 
 
 rmc-species-synth-defib-attempt = You can't defibrilate {$target}. You need a synthetic reset key for reboot!
 rmc-species-synth-reset-key-invalid = You can't use the reset key on them, they aren't a synth!
+rmc-species-synth-reset-key-broken-heart = Unit's general condition does not allow reactivation.
 
 rmc-species-synth-reset-key-needed = [color=ForestGreen]Use a synthetic reset key to get { OBJECT($victim) } functioning.[/color]
 rmc-species-synth-reset-key-too-damaged = [color=FireBrick]{ CAPITALIZE(SUBJECT($victim)) } { CONJUGATE-BE($victim) } too damaged to use a reset key on.[/color]

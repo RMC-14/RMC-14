@@ -168,6 +168,7 @@ public sealed partial class CMArmorSystem : EntitySystem
             args.Melee += armored.Comp.Melee;
             args.Bullet += armored.Comp.Bullet;
             args.Bio += armored.Comp.Bio;
+            args.InternalDamage += armored.Comp.InternalDamage;
         }
     }
 
@@ -186,6 +187,7 @@ public sealed partial class CMArmorSystem : EntitySystem
             args.Args.Melee += armored.Comp.Melee;
             args.Args.Bullet += armored.Comp.Bullet;
             args.Args.Bio += armored.Comp.Bio;
+            args.Args.InternalDamage += armored.Comp.InternalDamage;
         }
     }
 
@@ -562,6 +564,7 @@ public sealed partial class CMArmorSystem : EntitySystem
             (Loc.GetString("rmc-armor-bullet"), armorComponent.Bullet),
             (Loc.GetString("rmc-armor-bio"), armorComponent.Bio),
             (Loc.GetString("rmc-armor-explosion-armor"), armorComponent.ExplosionArmor),
+            (Loc.GetString("rmc-armor-internal-damage"), armorComponent.InternalDamage),
         };
 
         foreach (var (text, value) in armorRatings)

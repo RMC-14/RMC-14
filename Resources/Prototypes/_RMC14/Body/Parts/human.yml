@@ -1,0 +1,13 @@
+- type: entity
+  parent: PartHuman
+  id: RMCAbdomenHuman
+  categories:
+  - HideSpawnMenu
+  name: human abdomen
+  components:
+  # TODO RMC14 its own sprite instead of the torso
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: torso_m
+  - type: BodyPart
+    partType: Abdomen

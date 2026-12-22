@@ -57,3 +57,5 @@
   - type: IVDripTarget
   - type: RMCSuicide
     damage: { }
+  - type: RMCBones
+  - type: RMCLiverToxins

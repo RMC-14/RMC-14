@@ -116,7 +116,26 @@ public sealed partial class AutodocComponent : Component
     [DataField, AutoNetworkedField]
     public bool OrganDamage;
 
+    [DataField, AutoNetworkedField]
+    public bool EyeSurgery;
+
     #endregion
+
+    /// <summary>
+    ///     the hurt organs still to fix,
+    ///     picked once when the surgery starts so one that keeps getting hurt cant keep it going forever
+    /// </summary>
+    [DataField]
+    public List<EntityUid> HurtOrgans = new();
+
+    [DataField, AutoNetworkedField]
+    public AutodocOrganStep OrganStep;
+
+    /// <summary>
+    ///     a brain hurt more than this has veins to fix as well
+    /// </summary>
+    [DataField]
+    public FixedPoint2 BrainVeinDamage = 20;
 
     #region Surgery Step Durations
 
@@ -147,6 +166,12 @@ public sealed partial class AutodocComponent : Component
     [DataField]
     public TimeSpan RemoveObjectDuration = TimeSpan.FromSeconds(6);
 
+    [DataField]
+    public TimeSpan FixOrganDuration = TimeSpan.FromSeconds(6);
+
+    [DataField]
+    public TimeSpan FixVeinDuration = TimeSpan.FromSeconds(6);
+
     #endregion
 
     [DataField]
@@ -171,4 +196,14 @@ public enum AutodocSurgeryType : byte
     InternalBleeding,
     BrokenBone,
     OrganDamage,
+    EyeSurgery,
+}
+
+public enum AutodocOrganStep : byte
+{
+    OpenIncision = 0,
+    OpenBones,
+    FixOrgan,
+    CloseBones,
+    CloseIncision,
 }

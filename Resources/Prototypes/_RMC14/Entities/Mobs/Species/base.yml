@@ -102,7 +102,7 @@
   - type: Thirst
     baseDecayRate: 0.01666666666
   - type: Body
-    prototype: Human
+    prototype: RMCHuman
     requiredLegs: 2
   - type: Damageable
     damageContainer: Biological
@@ -120,6 +120,11 @@
     damage:
       types:
         Heat: 1
+  - type: RMCTargetZone
+  - type: RMCLimbHealth
+  - type: RMCBones
+  - type: RMCLiverToxins
+  - type: RMCZoneAccuracy
   - type: RMCRevivable
   - type: RMCMedicalExamine
   - type: FireVisuals

@@ -133,6 +133,7 @@
                     <Button Name="OrganDamageToggleButton" Text="{Loc rmc-autodoc-organ-damage}" ToggleMode="True" HorizontalExpand="True" Margin="2" Visible="False" />
                     <Button Name="LarvaToggleButton" Text="{Loc rmc-autodoc-larva-extraction}" ToggleMode="True" HorizontalExpand="True" Margin="2" Visible="False" />
                 </BoxContainer>
+                <Button Name="EyeSurgeryToggleButton" Text="{Loc rmc-autodoc-eye-surgery}" ToggleMode="True" Margin="2" Visible="False" />
             </BoxContainer>
         </BoxContainer>
     </BoxContainer>

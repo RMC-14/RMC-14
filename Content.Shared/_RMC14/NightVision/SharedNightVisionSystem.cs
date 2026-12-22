@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Scoping;
 using Content.Shared._RMC14.Visor;
 using Content.Shared.Actions;
 using Content.Shared.Alert;
+using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.IgnitionSource;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -43,6 +44,8 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
         SubscribeLocalEvent<NightVisionItemComponent, ComponentRemove>(OnNightVisionItemRemove);
         SubscribeLocalEvent<NightVisionItemComponent, EntityTerminatingEvent>(OnNightVisionItemTerminating);
         SubscribeLocalEvent<NightVisionItemComponent, GetVerbsEvent<AlternativeVerb>>(OnNightVisionItemGetAltVerbs);
+        SubscribeLocalEvent<NightVisionItemComponent, InventoryRelayedEvent<GetEyeProtectionEvent>>(
+            OnNightVisionItemGetEyeProtection);
 
         SubscribeLocalEvent<NightVisionVisorComponent, ActivateVisorEvent>(OnNightVisionActivate);
         SubscribeLocalEvent<NightVisionVisorComponent, DeactivateVisorEvent>(OnNightVisionDeactivate);
@@ -154,6 +157,14 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
         };
 
         args.Verbs.Add(verb);
+    }
+
+    private void OnNightVisionItemGetEyeProtection(
+        Entity<NightVisionItemComponent> ent,
+        ref InventoryRelayedEvent<GetEyeProtectionEvent> args)
+    {
+        if (ent.Comp.User != null)
+            args.Args.Protection += ent.Comp.EyeProtection;
     }
 
     private void OnNightVisionActivate(Entity<NightVisionVisorComponent> ent, ref ActivateVisorEvent args)

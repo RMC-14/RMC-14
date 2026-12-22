@@ -1,17 +1,39 @@
+# synths only have a robotic brain and heart which shrug off some of what hurts them
 - type: entity
+  abstract: true
   parent: BaseItem
+  id: RMCBaseOrganSynth
+  components:
+  - type: Organ
+  - type: RMCOrgan
+    damageMultiplier: 0.8
+    robotic: true
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: RMCBaseOrganSynth
   id: RMCOrganSynthBrain
   name: brain
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Misc/prosthetic_brain.rsi
     state: icon
-  - type: Organ
+  - type: RMCBrain
   - type: Input
     context: "ghost"
   - type: Brain
   - type: InputMover
   - type: Examiner
   - type: BlockMovement
-  - type: Item
-    size: Small
+
+- type: entity
+  parent: RMCBaseOrganSynth
+  id: RMCOrganSynthHeart
+  name: circulatory pump
+  components:
+  # TODO RMC14 its own sprite instead of the human heart
+  - type: Sprite
+    sprite: Mobs/Species/Human/organs.rsi
+    state: heart-on
+  - type: RMCHeart

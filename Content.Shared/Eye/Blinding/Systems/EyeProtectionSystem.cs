@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Body.Organs;
 using Content.Shared.StatusEffect;
 using Content.Shared.Inventory;
 using Content.Shared.Eye.Blinding.Components;
@@ -10,6 +11,7 @@ namespace Content.Shared.Eye.Blinding.Systems
     {
         [Dependency] private StatusEffectsSystem _statusEffectsSystem = default!;
         [Dependency] private BlindableSystem _blindingSystem = default!;
+        [Dependency] private RMCOrganSystem _rmcOrgan = default!; // RMC14
 
         public override void Initialize()
         {
@@ -36,6 +38,11 @@ namespace Content.Shared.Eye.Blinding.Systems
         {
             if (!component.Toggled)
                 return;
+
+            // RMC14
+            if (_rmcOrgan.TryWeldGlare(args.User, uid))
+                return;
+            // RMC14
 
             if (!TryComp<BlindableComponent>(args.User, out var blindable) || blindable.IsBlind)
                 return;

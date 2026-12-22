@@ -1,0 +1,103 @@
+# the upstream human organs that can be hurt, the stomach stays as it is since nothing hurts it
+
+- type: entity
+  parent: OrganHumanBrain
+  id: RMCOrganHumanBrain
+  components:
+  - type: RMCOrgan
+  - type: RMCBrain
+  - type: RMCBrainSpeech
+    phrases: RMCBrainDamagePhrases
+    letterSwaps:
+      a: b
+      b: d
+      c: k
+      d: b
+      e: i
+      l: w
+      m: n
+      n: m
+      o: u
+      r: w
+      s: z
+      t: d
+      v: b
+      w: v
+    accents:
+    - dwarf
+    - german
+    - italian
+    - russian
+
+- type: entity
+  parent: OrganHumanEyes
+  id: RMCOrganHumanEyes
+  components:
+  - type: RMCOrgan
+  - type: RMCEyes
+    weldGlares:
+    - under: 0
+      damage:
+        min: 12
+        max: 16
+      popup: rmc-organ-eyes-weld-night-vision
+    - under: 3
+      damage:
+        min: 3
+        max: 4
+      extraOver: 10
+      extraDamage:
+        min: 4
+        max: 10
+      popup: rmc-organ-eyes-weld-burn
+    - under: 6
+      damage:
+        min: 1
+        max: 2
+      extraOver: 8
+      extraDamage:
+        min: 2
+        max: 2
+      popup: rmc-organ-eyes-weld-sting
+    - under: 9
+      damage:
+        min: 0
+        max: 1
+      extraOver: 10
+      extraDamage:
+        min: 3
+        max: 5
+      popup: rmc-organ-eyes-weld-bright
+
+- type: entity
+  parent: OrganHumanHeart
+  id: RMCOrganHumanHeart
+  components:
+  - type: RMCOrgan
+  - type: RMCHeart
+
+- type: entity
+  parent: OrganHumanLungs
+  id: RMCOrganHumanLungs
+  components:
+  - type: RMCOrgan
+  - type: RMCLungs
+
+- type: entity
+  parent: OrganHumanLiver
+  id: RMCOrganHumanLiver
+  components:
+  - type: RMCOrgan
+    effectsEvery: 20
+  - type: RMCLiver
+  - type: RMCPoisoningOrgan
+    bruisedPoisonPerDamage: 0.05
+    brokenPoisonPerDamage: 0.15
+
+- type: entity
+  parent: OrganHumanKidneys
+  id: RMCOrganHumanKidneys
+  components:
+  - type: RMCOrgan
+  - type: RMCKidneys
+  - type: RMCPoisoningOrgan

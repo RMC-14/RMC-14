@@ -43,3 +43,10 @@
   priority: 1000
   bold: true
   fontSize: 16
+
+- type: speechVerb
+  id: RMCStammer
+  name: rmc-chat-speech-verb-name-stammer
+  speechVerbStrings:
+  - rmc-chat-speech-verb-stammer
+  - chat-speech-verb-stutter

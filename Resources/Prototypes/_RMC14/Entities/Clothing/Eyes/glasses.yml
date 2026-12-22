@@ -17,6 +17,8 @@
   - type: ShowMindShieldIcons
   - type: ShowCriminalRecordIcons
   - type: FlashImmunity
+  - type: EyeProtection
+    protectionTime: 6
   - type: OverwatchCamera
   - type: Tag
     tags:
@@ -68,6 +70,7 @@
   - type: NightVisionItem
     mesons: true
     defaultState: half
+    eyeProtection: -3
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -123,6 +126,7 @@
   - type: NightVisionItem
     mesons: true
     defaultState: half
+    eyeProtection: -3
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -156,6 +160,7 @@
     skills:
       RMCSkillSmartGun: 1
     defaultState: half
+    eyeProtection: -3
   - type: ClothingRequireEquipped
     handsValid: true
     whitelist:
@@ -200,6 +205,7 @@
   - type: ComponentToggler
     components:
     - type: NightVisionItem
+      eyeProtection: -3
   - type: Appearance
   - type: RMCItemToggleClothingVisuals
   - type: GenericVisualizer
@@ -403,6 +409,8 @@
     slots:
     - MASK
     - EYES
+  - type: EyeProtection
+    protectionTime: 3
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/Eyes/Glasses/ballistic_goggles.rsi
@@ -675,6 +683,8 @@
     sprite: _RMC14/Objects/Clothing/Eyes/Glasses/squad_ballistic_goggles.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Eyes/Glasses/squad_ballistic_goggles.rsi
+  - type: EyeProtection
+    protectionTime: 3
   - type: SquadArmor
     layer: Goggles
     slot: EYES
@@ -701,6 +711,8 @@
     slots:
     - MASK
     - EYES
+  - type: EyeProtection
+    protectionTime: 3
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/Eyes/Glasses/ballistic_goggles_rcm.rsi
@@ -731,6 +743,8 @@
     slots:
     - MASK
     - EYES
+  - type: EyeProtection
+    protectionTime: 3
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/Eyes/Glasses/ballistic_goggles_rcm_rp.rsi
@@ -761,6 +775,8 @@
     slots:
     - MASK
     - EYES
+  - type: EyeProtection
+    protectionTime: 3
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/Eyes/Glasses/ballistic_goggles_rcm_tint.rsi
@@ -790,6 +806,8 @@
     slots:
     - MASK
     - EYES
+  - type: EyeProtection
+    protectionTime: 3
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/Eyes/Glasses/sunglasses.rsi
@@ -873,6 +891,8 @@
     - MASK
     - EYES
   - type: FlashImmunity
+  - type: EyeProtection
+    protectionTime: 6
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/Eyes/Glasses/bigsunglasses.rsi
@@ -939,6 +959,8 @@
     slots:
     - MASK
     - EYES
+  - type: EyeProtection
+    protectionTime: 0
   - type: RMCLoreExaminable
     content: rmc-lore-examinable-trimex-personal-shades
 
@@ -1036,6 +1058,8 @@
     slots:
     - EYES
     - MASK
+  - type: EyeProtection
+    protectionTime: 3
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/Eyes/Glasses/aviators.rsi
@@ -1103,6 +1127,8 @@
     sprite: _RMC14/Objects/Clothing/Eyes/Glasses/Hippie/hippie_bloodred.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Eyes/Glasses/Hippie/hippie_bloodred.rsi
+  - type: EyeProtection
+    protectionTime: 3
   - type: HelmetAccessory
     rsi:
       sprite: _RMC14/Objects/Clothing/Eyes/Glasses/Hippie/hippie_bloodred.rsi

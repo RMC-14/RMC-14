@@ -18,4 +18,10 @@ public sealed partial class RMCRevivableComponent : Component
 
     [DataField, AutoNetworkedField]
     public LocId UnrevivableReasonMessage = "rmc-defibrillator-unrevivable";
+
+    /// <summary>
+    ///     they cant be revived while this organ slot is empty
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string HeartSlot = "heart";
 }

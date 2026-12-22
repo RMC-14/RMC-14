@@ -85,6 +85,11 @@ public sealed class AutodocConsoleBui(EntityUid owner, Enum uiKey) : BoundUserIn
         SendMessage(new AutodocToggleOrganDamageBuiMsg());
     }
 
+    public void ClearEyeSurgery()
+    {
+        SendMessage(new AutodocClearEyeSurgeryBuiMsg());
+    }
+
     public void StartSurgery()
     {
         SendMessage(new AutodocStartSurgeryBuiMsg());

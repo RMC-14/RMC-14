@@ -2,6 +2,7 @@ rmc-armor-melee = strike resistance
 rmc-armor-bullet = ballistic resistance
 rmc-armor-bio = biohazard protection
 rmc-armor-explosion-armor = blast absorption
+rmc-armor-internal-damage = bone and organ protection
 rmc-examine-armor =  - A [color=yellow]{$text}[/color] rating of [color=lightblue]{$value}[/color].
 rmc-examine-armor-xeno-header = [color=white]{CAPITALIZE(SUBJECT($xeno))} has:[/color]
 rmc-examine-armor-xeno = - [color=lightblue]{$armor}[/color] [color=yellow]armor[/color]

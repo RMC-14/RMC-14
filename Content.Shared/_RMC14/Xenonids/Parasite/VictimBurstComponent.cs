@@ -16,6 +16,9 @@ public sealed partial class VictimBurstComponent : Component
 
     [DataField, AutoNetworkedField]
     public string BurstingState = "burst_stand";
+
+    [DataField, AutoNetworkedField]
+    public List<string> DestroyedOrgans = new() { "heart", "lungs" };
 }
 
 [Serializable, NetSerializable]

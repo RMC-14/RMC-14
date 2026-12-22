@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.BlurredVision;
+using Content.Shared._RMC14.Body.Organs;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Deafness;
 using Content.Shared._RMC14.Marines;
@@ -67,6 +68,7 @@ public abstract partial class SharedNeurotoxinSystem : EntitySystem
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private AreaSystem _area = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private RMCOrganSystem _rmcOrgans = default!;
 
     private readonly HashSet<Entity<MarineComponent>> _marines = new();
     public override void Initialize()
@@ -370,7 +372,7 @@ public abstract partial class SharedNeurotoxinSystem : EntitySystem
 
         if (neurotoxin.NeurotoxinAmount >= 50)
         {
-            // TODO RMC14 also gives liver damage
+            _rmcOrgans.TryDamageOrgan<RMCLiverComponent>(victim, neurotoxin.LiverDamage);
             _damage.TryChangeDamage(victim, neurotoxin.OxygenDamage);
         }
     }

@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Areas;
+using Content.Shared._RMC14.Body.Organs;
 using Content.Shared._RMC14.IdentityManagement;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Medical.Unrevivable;
@@ -67,6 +68,7 @@ public sealed partial class TacticalMapSystem
         SubscribeLocalEvent<RottingComponent, ComponentRemove>(OnAppearanceSourceChanged);
         SubscribeLocalEvent<UnrevivableComponent, MapInitEvent>(OnAppearanceSourceChanged);
         SubscribeLocalEvent<UnrevivableComponent, ComponentRemove>(OnAppearanceSourceChanged);
+        SubscribeLocalEvent<RMCHeartComponent, OrganRemovedFromBodyEvent>(OnHeartRemoved);
 
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
         SubscribeLocalEvent<RoofingEntityChangedEvent>(OnRoofingChanged);
@@ -141,6 +143,12 @@ public sealed partial class TacticalMapSystem
     {
         if (TryComp(ent, out ActiveTacticalMapTrackedComponent? active))
             MarkTrackedDirty(active, ent, false, true);
+    }
+
+    private void OnHeartRemoved(Entity<RMCHeartComponent> ent, ref OrganRemovedFromBodyEvent args)
+    {
+        if (TryComp(args.OldBody, out ActiveTacticalMapTrackedComponent? active))
+            MarkTrackedDirty(active, args.OldBody, false, true);
     }
 
     protected override void OnIconChanged(Entity<TacticalMapIconComponent> ent)
@@ -320,7 +328,7 @@ public sealed partial class TacticalMapSystem
         if (_mobState.IsDead(ent))
         {
             flags |= TacticalMapBlipFlags.Dead;
-            if (HasComp<RottingComponent>(ent) || HasComp<UnrevivableComponent>(ent))
+            if (HasComp<RottingComponent>(ent) || _unrevivable.IsUnrevivable(ent))
                 flags |= TacticalMapBlipFlags.Undefibbable;
 
             if (TryComp(ent, out RMCRevivableComponent? revivable) && revivable.UnrevivableAt > TimeSpan.Zero)

@@ -35,6 +35,7 @@ public sealed partial class AutodocConsoleWindow : DefaultWindow
         InternalBleedingToggleButton.OnPressed += _ => _bui?.ToggleInternalBleeding();
         BrokenBoneToggleButton.OnPressed += _ => _bui?.ToggleBrokenBone();
         OrganDamageToggleButton.OnPressed += _ => _bui?.ToggleOrganDamage();
+        EyeSurgeryToggleButton.OnPressed += _ => _bui?.ClearEyeSurgery();
         LarvaToggleButton.OnPressed += _ => _bui?.ToggleLarva();
     }
 
@@ -140,15 +141,17 @@ public sealed partial class AutodocConsoleWindow : DefaultWindow
 
         // Orthopedic surgery toggles
         var upgrades = state.InstalledUpgrades;
-        OrthopedicSection.Visible = upgrades.Count > 0;
+        OrthopedicSection.Visible = upgrades.Count > 0 || state.EyeSurgery;
         InternalBleedingToggleButton.Visible = upgrades.Contains(AutodocUpgradeTier.InternalBleeding);
         BrokenBoneToggleButton.Visible = upgrades.Contains(AutodocUpgradeTier.BrokenBone);
         OrganDamageToggleButton.Visible = upgrades.Contains(AutodocUpgradeTier.OrganDamage);
+        EyeSurgeryToggleButton.Visible = state.EyeSurgery;
         LarvaToggleButton.Visible = upgrades.Contains(AutodocUpgradeTier.LarvaExtraction);
 
         SetToggleState(InternalBleedingToggleButton, state.InternalBleeding);
         SetToggleState(BrokenBoneToggleButton, state.BrokenBone);
         SetToggleState(OrganDamageToggleButton, state.OrganDamage);
+        SetToggleState(EyeSurgeryToggleButton, state.EyeSurgery);
         SetToggleState(LarvaToggleButton, state.RemoveLarva);
     }
 
@@ -157,7 +160,8 @@ public sealed partial class AutodocConsoleWindow : DefaultWindow
         // Start Surgery button highlighted if any procedure is selected
         var anySelected = state.HealingBrute || state.HealingBurn || state.CloseIncisions || state.RemoveShrapnel ||
                           state.BloodTransfusion || state.Filtering || state.HealingToxin ||
-                          state.InternalBleeding || state.BrokenBone || state.OrganDamage || state.RemoveLarva;
+                          state.InternalBleeding || state.BrokenBone || state.OrganDamage || state.EyeSurgery ||
+                          state.RemoveLarva;
 
         SetButtonStyleClass(StartSurgeryButton, StyleNano.StyleClassButtonColorGreen, anySelected);
         SetButtonStyleClass(EjectButton, StyleNano.StyleClassButtonColorRed, state.SurgeryInProgress);
@@ -176,6 +180,7 @@ public sealed partial class AutodocConsoleWindow : DefaultWindow
         InternalBleedingToggleButton.Disabled = state.SurgeryInProgress;
         BrokenBoneToggleButton.Disabled = state.SurgeryInProgress;
         OrganDamageToggleButton.Disabled = state.SurgeryInProgress;
+        EyeSurgeryToggleButton.Disabled = state.SurgeryInProgress;
         LarvaToggleButton.Disabled = state.SurgeryInProgress;
     }
 
