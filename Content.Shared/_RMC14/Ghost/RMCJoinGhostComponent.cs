@@ -1,5 +1,6 @@
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Ghost;
 
@@ -11,4 +12,7 @@ public sealed partial class RMCJoinGhostComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntityUid? Action;
+
+    [DataField, AutoNetworkedField]
+    public ResPath NumberingResource = new("Effects/crayondecals.rsi");
 }

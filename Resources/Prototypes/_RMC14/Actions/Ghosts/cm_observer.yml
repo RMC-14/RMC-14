@@ -109,8 +109,5 @@
   components:
   - type: Action
     checkCanInteract: false
-    icon:
-      sprite: Effects/crayondecals.rsi
-      state: ghost
   - type: InstantAction
     event: !type:RMCJoinGhostActionEvent

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._RMC14.Ghost;
 using Content.Server._RMC14.Ghost.Roles;
 using Content.Server.Administration.Logs;
 using Content.Server.EUI;
@@ -53,6 +54,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private RMCJoinGhostSystem _joinGhost = default!; // RMC14
 
     private uint _nextRoleIdentifier;
     private bool _needsUpdateGhostRoleCount = true;
@@ -208,6 +210,9 @@ public sealed partial class GhostRoleSystem : EntitySystem
         {
             RaiseNetworkEvent(response, player.Channel);
         }
+
+        // RMC14: Also update it for the action (ghost bar).
+        _joinGhost.UpdateAll(response.AvailableGhostRoles);
     }
 
     /// <summary>
