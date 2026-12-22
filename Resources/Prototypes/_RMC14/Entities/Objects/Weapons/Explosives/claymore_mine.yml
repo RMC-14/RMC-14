@@ -55,6 +55,7 @@
       - !type:TriggerBehavior
   - type: RMCLandmine
   - type: StepTrigger
+    ignoreWeightless: true
     requiredTriggeredSpeed: 0
   - type: ExplodeOnTrigger
   - type: Explosive
