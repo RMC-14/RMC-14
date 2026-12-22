@@ -41,6 +41,12 @@ public sealed partial class NightVisionItemComponent : Component
     [DataField, AutoNetworkedField]
     public NightVisionState DefaultState = NightVisionState.Full;
 
+    /// <summary>
+    ///     eye protection it gives while its on and under zero makes the glare of welding worse
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public TimeSpan EyeProtection;
+
     [DataField, AutoNetworkedField]
     public SoundSpecifier? SoundOn = new SoundPathSpecifier("/Audio/_RMC14/Handling/toggle_nv1.ogg");
 

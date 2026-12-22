@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Body.Organs;
 using Content.Shared.Camera;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Inventory;
@@ -10,6 +11,7 @@ public sealed partial class BlindableSystem : EntitySystem
 {
     [Dependency] private BlurryVisionSystem _blurriness = default!;
     [Dependency] private EyeClosingSystem _eyelids = default!;
+    [Dependency] private RMCOrganSystem _rmcOrgan = default!; // RMC14
 
     public override void Initialize()
     {
@@ -75,6 +77,11 @@ public sealed partial class BlindableSystem : EntitySystem
     {
         if (!Resolve(blindable, ref blindable.Comp, false) || amount == 0)
             return;
+
+        // RMC14
+        if (_rmcOrgan.TryAdjustEyeDamage((blindable, blindable.Comp), amount))
+            return;
+        // RMC14
 
         blindable.Comp.EyeDamage += amount;
         UpdateEyeDamage(blindable, true);

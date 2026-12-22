@@ -9,12 +9,15 @@ using Content.Shared.Body.Components;
 using Content.Shared.Body.Organ;
 using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
+using Content.Shared.Eye.Blinding.Components;
+using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Jittering;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
+using Content.Shared.StatusEffect;
 using Content.Shared.Stunnable;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
@@ -30,6 +33,7 @@ namespace Content.Shared._RMC14.Body.Organs;
 public sealed partial class RMCOrganSystem : EntitySystem
 {
     [Dependency] private SharedBloodstreamSystem _bloodstream = default!;
+    [Dependency] private BlurryVisionSystem _blurryVision = default!;
     [Dependency] private SharedBodySystem _body = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private DamageableSystem _damageable = default!;
@@ -42,6 +46,7 @@ public sealed partial class RMCOrganSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -50,6 +55,7 @@ public sealed partial class RMCOrganSystem : EntitySystem
     private readonly List<EntityUid> _breathCaught = new();
 
     private EntityQuery<RMCBrainComponent> _brainQuery;
+    private EntityQuery<RMCEyesComponent> _eyesQuery;
     private EntityQuery<RMCLungsComponent> _lungsQuery;
     private EntityQuery<RMCOrganComponent> _organQuery;
     private EntityQuery<RMCPoisoningOrganComponent> _poisoningQuery;
@@ -58,10 +64,12 @@ public sealed partial class RMCOrganSystem : EntitySystem
     public override void Initialize()
     {
         _brainQuery = GetEntityQuery<RMCBrainComponent>();
+        _eyesQuery = GetEntityQuery<RMCEyesComponent>();
         _lungsQuery = GetEntityQuery<RMCLungsComponent>();
         _organQuery = GetEntityQuery<RMCOrganComponent>();
         _poisoningQuery = GetEntityQuery<RMCPoisoningOrganComponent>();
 
+        SubscribeLocalEvent<BlindableComponent, GetBlurEvent>(OnGetBlur);
         SubscribeLocalEvent<BodyComponent, RejuvenateEvent>(OnRejuvenate);
         SubscribeLocalEvent<BodyComponent, RMCLimbDamagedEvent>(OnLimbDamaged);
         SubscribeLocalEvent<RMCLiverToxinsComponent, DamageChangedEvent>(OnLiverToxinsDamageChanged);
@@ -217,8 +225,11 @@ public sealed partial class RMCOrganSystem : EntitySystem
         if (stasis.EndsAt >= endsAt)
             return;
 
+        var starting = !IsInOrganStasis((body, stasis));
         stasis.EndsAt = endsAt;
         Dirty(body, stasis);
+        if (starting)
+            _blurryVision.UpdateBlurMagnitude(body);
     }
 
     public bool IsInOrganStasis(Entity<RMCOrganStasisComponent?> body)
@@ -235,6 +246,7 @@ public sealed partial class RMCOrganSystem : EntitySystem
         organ.Comp.Damage = damage;
         organ.Comp.Status = GetStatus(organ.Comp, damage);
         Dirty(organ);
+        UpdateFog(organ);
 
         if (old == organ.Comp.Status)
             return true;
@@ -289,8 +301,11 @@ public sealed partial class RMCOrganSystem : EntitySystem
         var stasis = EntityQueryEnumerator<RMCOrganStasisComponent>();
         while (stasis.MoveNext(out var uid, out var comp))
         {
-            if (comp.EndsAt <= time)
-                RemCompDeferred<RMCOrganStasisComponent>(uid);
+            if (comp.EndsAt > time)
+                continue;
+
+            RemCompDeferred<RMCOrganStasisComponent>(uid);
+            _blurryVision.UpdateBlurMagnitude(uid);
         }
 
         var poisoned = EntityQueryEnumerator<RMCPoisonedLiverComponent, RMCLiverToxinsComponent>();

@@ -113,6 +113,9 @@ public sealed partial class RMCOrganSystem
 
             if (_brainQuery.TryComp(uid, out var brain))
                 BrainActsUp(body, organ, brain);
+
+            if (_eyesQuery.TryComp(uid, out var eyes))
+                EyesActUp(body, organ, eyes);
         }
     }
 

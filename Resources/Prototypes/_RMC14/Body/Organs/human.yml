@@ -35,6 +35,39 @@
   components:
   - type: RMCOrgan
   - type: RMCEyes
+    weldGlares:
+    - under: 0
+      damage:
+        min: 12
+        max: 16
+      popup: rmc-organ-eyes-weld-night-vision
+    - under: 3
+      damage:
+        min: 3
+        max: 4
+      extraOver: 10
+      extraDamage:
+        min: 4
+        max: 10
+      popup: rmc-organ-eyes-weld-burn
+    - under: 6
+      damage:
+        min: 1
+        max: 2
+      extraOver: 8
+      extraDamage:
+        min: 2
+        max: 2
+      popup: rmc-organ-eyes-weld-sting
+    - under: 9
+      damage:
+        min: 0
+        max: 1
+      extraOver: 10
+      extraDamage:
+        min: 3
+        max: 5
+      popup: rmc-organ-eyes-weld-bright
 
 - type: entity
   parent: OrganHumanHeart
