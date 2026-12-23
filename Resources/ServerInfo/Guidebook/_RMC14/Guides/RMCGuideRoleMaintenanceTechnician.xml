@@ -1,72 +1,176 @@
 ﻿<Document>
-  Guide by Kynthos on Discord
+  # The Maintenance Technician
+  <Box Orientation="Vertical">
+    <GuideEntityEmbed Entity="RMCGuidebookRoleMT" Caption="You!"/>
+  </Box>
 
-  [color=#5f698a]█    █ █▄ █[/color] [head=2][bold]UNITED NATIONS MARINE CORPS[/bold][/head]\n
-  [color=#5f698a]▀ ▄▀ █ ▀█ [/color]
+  The Maintenance Technician is a member of the warship's Engineering department. Their primary job is to maintain the integrity of the warship, both the complex engineering tasks of maintaining power, and the menial tasks of keeping the hallways clean. With proper authorization, the Maintenance Technician may be entrusted with various construction projects, on the warship or within the AO.
+  This guide will explain the tools at your disposal and your day to day job.
 
-  ##Maintenance Technician
+  ## Your tools
+  As every energiner that prouds itself you have tools at your disposal. These are:
 
-  The Maintenance Technician is a member of the warship's Engineering department. Their primary job is to maintain the integrity of the warship, both the complex engineering tasks of maintaining power, and the menial tasks of keeping the hallways clean. With proper authorization, the Maintenance Technician may be entrusted with various construction projects, on the warship or within the AO. The following tasks are expected from you:
+  <Box Orientation="Vertical">
+    <GuideEntityEmbed Entity="CMScrewdriver"/>
+    Used for rotating sentries, opening panels on doors and vendors but also repairing APCs.
+  </Box>
 
-  #Maintaining Power
+  <Box Orientation="Vertical">
+    <GuideEntityEmbed Entity="CMCrowbar"/>
+    Used for opening unpowered doors and breaking down crates.
+  </Box>
 
-  Power on the Almayer requires generators.
+  <Box Orientation="Vertical">
+    <GuideEntityEmbed Entity="CMWrench"/>
+    Used for rotating sentries, opening panels on doors and vendors but also repairing APCs.
+  </Box>
+
+  <Box Orientation="Vertical">
+    <GuideEntityEmbed Entity="CMWirecutter"/>
+    Used for cutting or mending wires in doors. Used for repair and disasembly of various structures.
+  </Box>
+
+  <Box Orientation="Vertical">
+    <GuideEntityEmbed Entity="CMWelder"/>
+    Used for cutting through walls and fixing sentries.
+  </Box>
+
+  <Box Orientation="Vertical">
+    <GuideEntityEmbed Entity="CMMultitool"/>
+    Used to disarming mines and dismantaling sentries.
+  </Box>
+
+  <Box Orientation="Vertical">
+    <GuideEntityEmbed Entity="RMCCableCoil"/>
+    Used for fixing synthetics and constructing lathes.
+  </Box>
+
+  <Box Orientation="Vertical">
+    <GuideEntityEmbed Entity="RMCLightReplacer"/>
+    Used to replace lights quickly.
+  </Box>
+
+  <Box Orientation="Vertical">
+    <GuideEntityEmbed Entity="CMHandsInsulated"/>
+    Gloves worn on your hand, preventing any electric shocks, from touching wires, to touching electrified objects or machines.
+  </Box>
+
+  ## Your tasks
+  You might be asking, what does my day to day life look like? These are some of the regular jobs an Maintenance Technician may have on a ship such as this:
+
+  # Maintaining Power
+
+  Power on the ship requires generators.
 
   <Box>
     <GuideEntityEmbed Entity="RMCGeneratorFusion"/>
     <GuideEntityEmbed Entity="RMCGeneratorFusionColony"/>
   </Box>
 
-  Aboard the Almayer, power is supplied by the [bold]S-52 Fusion Reactors[/bold]. These start fully operational and powered at the beginning of each operation, and will be completely fine if left unattended in most cases.
+  Aboard this ship, power is supplied by the [bold]S-52 Fusion Reactors[/bold]. These start fully operational and powered at the beginning of each operation, and will be completely fine if left unattended in most cases.
 
-    #Reloading the Orbital Cannon
+  # Suppling tools to the F.O.B.
 
-    The bow of the Almayer houses the devastating Orbital Cannon, used to rain hellfire upon the enemies of the UNMC. Maintenance Technicians are directly responsible for maintaining this on behalf of the CIC, which is accessible via the nearby Maintenance tunnels. This should be only conducted under direct orders from the Commander of the operation to ensure the correct bomb is chambered.
+  ## The lathe
 
-    The Almayer will start with random warheads found nearby the Cannon, as well as plenty of solid fuel tanks to power the machine. Command will have the means to obtain more warheads should they be required.
+  The construction of the Forward Operating Base will usually entail the use of an autolathe. This nifty machine is capable of transforming useless junk into proper construction materials.
 
-    There are several bombs you may be asked to load, and you can confirm the payload type by inspecting it.
+  <Box>
+    <GuideEntityEmbed Entity="CMAutolathe"/>
+  </Box>
 
-    Once the payload type is confirmed with the Commander, use the Orbital Cannon Console to determine how much fuel launching the payload will take. This will be different between operations.
+  Most landing zones will not come equipped with such an machine thus it is your job as an Maintenance Technician to supply the F.O.B. with such a machine.
 
-    Using a Power Loader, carry the Warhead and the correct number of Solid fuel tanks and insert them into the Orbital Cannon itself. The Cannon Console will display what has been loaded in case you forget. Once the Cannon is loaded, use the Console to load the payload, and then chamber the payload.
+  To construct this machine you will require the following materials:
+  <Box>
+    <GuideEntityEmbed Entity="CMSheetMetal10" Caption="5 metal sheets"/>
+    <GuideEntityEmbed Entity="RMCCableCoil30" Caption="a spool of cable coil"/>
+  </Box>
 
-    [bold]While a loaded payload can be unloaded, once a payload is chambered it can only be unloaded by firing the cannon![/bold]
+  You will also require an [bold]autholathe machine board[/bold]. This board can be obtained from the circuit board vendor located in engineering.
 
-    Upon completion, notify your superiors, as only they are authorized to fire such a brutal weapon. Until the Cannon needs to be reloaded, your job here is complete.
+  <Box>
+    <GuideEntityEmbed Entity="CMVendorCircuits"/>
+    <GuideEntityEmbed Entity="CMAutolatheMachineCircuitboard"/>
+  </Box>
 
-  #Constructing the FOB
+  The steps to constructing this machine are quite simple:
+  - With the metal sheets [color=#ffd200][bold]in hand press [keybind="ActivateItemInHand"][/bold][/color] then navigate the construction menu and select [color=#ffd200][bold]machine frame[/bold][/color]. This will, after an quick do-after, construct an machine frame.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMMachineFrame"/>
+  </Box>
+
+  - Insert the cable coil into the machine
+  - Insert the [bold]autholathe machine board[/bold]
+  - [bold][color=#ff0000]Do not finish the machine[/bold][/color], doing so will result in the machine being unable to be loaded into the [color=#a08b5f]Alamo dropship[/color]. Unwrench the machine frame in it's current state and load it onto the [color=#a08b5f]Alamo dropship.[/color]
+  <Box>
+    <GuideEntityEmbed Entity="CMWrench"/>
+  </Box>
+
+  ## The recharger
+  Another very important tool for the marines is the recharger. This fancy device is capable of recharging a variety of devices such as powercells or night vision visors.
+  <Box>
+    <GuideEntityEmbed Entity="RMCRecharger"/>
+  </Box>
+  You can source this device from multiple places across the ship such as the [color=#ffd200]engineering department[/color] or the squad barracks. [bold]Unwrench it from its current location[/bold] and move it onto the [color=#a08b5f]Alamo dropship[/color].
+
+  ## Loading the Orbital Cannon
+  <Box>
+    <GuideEntityEmbed Entity="RMCMechPowerLoader" Caption="Powerloader"/>
+    <GuideEntityEmbed Entity="RMCOrbitalCannonTray" Caption="Orbital Cannon Tray"/>
+  </Box>
+  This ship is equipped with an Orbital Bombardment System designed for use against surface threats. It is your job as Maintenance Technician to ensure the cannon is functioning and loaded correctly.
+
+  You should inform the Combat Information Center, also known as [color=#4eaaf5]command[/color], about the shells allocated for today's operation.
+
+  [bold][color=#ffd200]Details about the operation of the Orbital Bombardment System can be[/color][/bold] [textlink="found in the system's manual." link="RMCGuideOB"]
+  <Box>
+    <GuideEntityEmbed Entity="RMCGuidebookOB"/>
+  </Box>
+
+  # Collecting materials for requsitions
+
+  The requsitions department will often ask for you to gather them wooden planks. These wooden planks is used in the construction of supply crates for the marine squads.
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCPlankWood" Caption="wooden planks"/>
+    <GuideEntityEmbed Entity="RMCCrateWoodenBuildable"/>
+  </Box>
+
+  The easiest method to gather wooden planks is to break down crates or cases in the maintenance sections of the ship. [bold]This can be done using an crowbar.[/bold]
+  <Box>
+    <GuideEntityEmbed Entity="CMCrowbar"/>
+    <GuideEntityEmbed Entity="RMCCrateLarge"/>
+    <GuideEntityEmbed Entity="RMCSecureCase"/>
+    <GuideEntityEmbed Entity="RMCPlankWood1"/>
+  </Box>
+
+  While collecting the wooden planks it is also usefull to break down barrels. These are made out of metal and can be given to requsitions as additional supplies for the F.O.B. or you can use them for any approved construction projects.
+  <Box>
+    <GuideEntityEmbed Entity="CMCrowbar"/>
+    <GuideEntityEmbed Entity="RMCBarrelYellow"/>
+    <GuideEntityEmbed Entity="CMSheetMetal1"/>
+  </Box>
+
+  <ColorBox Color="#3a3320" OutlineColor="#b08d3c">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      <Box> [head=3][bold][color=#ddb24d]WARNING![/color][/bold][/head] </Box>
+      Do NOT break down any objects other than crates, cases and barrels! Doing so is against the law!
+
+      <GuideEntityEmbed Entity="RMCGuidebookRoleMP"/>
+
+      [color=#ffd200][bold]You are allowed to deconstruct other objects ONLY if shipside deconstruction has been authorized by the commander or if your boss authorizes an construction project![/bold][/color]
+    </Box>
+  </ColorBox>
+
+  # Constructing the FOB
 
   It may be necessary to temporarily send down shipside staff to construct and maintain the Forward Operating Base in the AO. If this happens stay in constant contact with the Chief Engineer who will direct tasks and keep you safe. Dangerous work should be left to the Combat Technicians.
 
-  #Hacking
-
-  In emergencies or when authorized, hacking your way through obstacles to access an inaccessible area may be required. For any hacking job, you will want to be wearing some [bold]insulated gloves[/bold] as well as be equipped with a screwdriver, wire cutters, and security access tuner. To begin hacking:
-
-  <Box>
-    <GuideEntityEmbed Entity="CMHandsInsulated"/>
-    <GuideEntityEmbed Entity="CMScrewdriver"/>
-    <GuideEntityEmbed Entity="CMMultitool"/>
-  </Box>
-
-  - Use a screwdriver to open the maintenance panel.
-  - Access the machine to open the wire panel.
-  - [bold]While wearing insulated gloves[/bold] use a security access tuner or wire cutter to pulse or cut/repair the wires respectively. Each wire will correspond to a function of the machine you are hacking and interacting with each will disable or alter the way that function works. The wires that control each function will vary between operations.
-  - Once finished, use a screwdriver to close the maintenance panel.
-
-  Most hacking exercises will occur on doors and vending machines. The most common applications are:
-
-  - [Bold]Bolting or Unbolting a Door[/bolt]: Bolting a door is as simple as pulsing or cutting the wire that powers the bolt function. To unbolt a door, you will need to repair the power wires, and then pulse the wire that controls the bolt function. Repairing the wire will not unbolt the door.
-  - [bold]Hacking a door open[/bold]: To open a door you do not have access to, cut the two wires that controls the door power. Then use a crowbar to pry the unpowered door open. Pulsing one of the power wires will temporarily disable power to the door.
-  - [bold]Accessing a locked vending machine[/bold]: To access a vending machine you do not have access to, cut the wire that controls the ID access check, which will allow anyone to dispense items. Pulsing this wire instead will only temporarily disable the ID access check.
-
-
-
-  For additional hacking secrets, try asking your fellow Maintenance Technicians or your direct supervisor, the Chief Engineer.
-
   #Jobs no one else wants to do
 
-  Replacing lights, cleaning up trash, and repairing vandalism are among the many menial tasks you will be entrusted with. It all falls under maintenance. If you've had enough of this, you can always seek authorization for something more creative or explore the halls of the Almayer until an opportunity arises.
+  Replacing lights, cleaning up trash, and repairing vandalism are among the many menial tasks you will be entrusted with. It all falls under maintenance. If you've had enough of this, you can always seek authorization for something more creative or explore the halls of the ship until an opportunity arises.
 
   Once you are comfortable with your Engineering skills, try enlisting as a [textlink="Combat Technician" link="RMCGuideRoleCombatTechnician"].
 

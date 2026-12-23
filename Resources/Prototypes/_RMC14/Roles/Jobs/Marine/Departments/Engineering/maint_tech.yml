@@ -72,3 +72,13 @@
 - type: playTimeTracker
   id: CMJobMaintTech
   isHumanoid: true
+
+- type: entity
+  parent: CMGuidebookRole
+  id: RMCGuidebookRoleMT
+  name: The Maintenance Technician
+  description: The Maintenance Technician.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: maintenance_tech

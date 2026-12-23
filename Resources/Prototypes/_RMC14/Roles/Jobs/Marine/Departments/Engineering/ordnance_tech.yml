@@ -73,3 +73,13 @@
 - type: playTimeTracker
   id: CMJobOrdnanceTech
   isHumanoid: true
+
+- type: entity
+  parent: CMGuidebookRole
+  id: RMCGuidebookRoleOT
+  name: The Ordnance Technician
+  description: The Ordnance Technician.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: ordnance_tech

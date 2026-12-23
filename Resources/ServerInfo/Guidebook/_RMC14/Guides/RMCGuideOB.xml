@@ -34,7 +34,7 @@
 
       [bold]Check with one of your superiors before chambering the tray![/bold]
       <Box>
-        <GuideEntityEmbed Entity="RMCGuidebookRoleCE" Caption="The Chief Engineer"/>
+        <GuideEntityEmbed Entity="RMCGuidebookRoleCE"/>
         <GuideEntityEmbed Entity="RMCGuidebookRoleXO"/>
       </Box>
     </Box>
