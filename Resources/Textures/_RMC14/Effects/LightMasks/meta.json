@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "narrow_double_cone made by yagwog (Github), modified from https://github.com/space-wizards/space-station-14/blob/04cd014179d160a779a6908487cca6c39897f404/Resources/Textures/Effects/LightMasks/double_cone.png",
+    "size": {
+        "x": 512,
+        "y": 512
+    },
+    "states": [
+        {
+            "name": "narrow_double_cone"
+        }
+    ]
+}
