@@ -1,0 +1,98 @@
+- type: job
+  parent: CMJobBase
+  id: RMCCLFEngineer
+  name: rmc-clf-engineer
+  description: rmc-ghost-role-information-clf-description
+  playTimeTracker: RMCJobCLFEngineer
+  ranks:
+    RMCRankCLFRebel: [ ]
+  startingGear: RMCGearCLFEngineer
+  icon: RMCJobIconCLFEngineer
+  joinNotifyCrew: false
+  spawnMenuRoleName: CLF Engineer
+  access: [ CMAccessERT ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetCLFEngineer
+    - type: NpcFactionMember
+      factions:
+      - CLF
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: Japanese
+      defaultLanguage: Japanese
+    - type: JobPrefix
+      prefix: rmc-job-prefix-clf-engineer
+    - type: EquipEntityPreset
+      preset: RMCEntityPresetCLFEngineer
+  hidden: true
+
+- type: entity
+  id: RMCRandomHumanoidCLFEngineer
+  name: clf ghost role engineer
+  suffix: Spawner, Player
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/clf_armband.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: RMCCLFEngineer
+
+- type: randomHumanoidSettings
+  parent: RMCEventHumanoid
+  id: RMCCLFEngineer
+  components:
+  - type: GhostRole
+    name: rmc-ghost-role-clf-engineer
+    description: rmc-ghost-role-information-clf-description
+    rules: rmc-ghost-role-information-clf-rules
+    reregister: false
+    job: RMCCLFEngineer
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobCombatTech
+      time: 18000 # 5 Hours
+  - type: GhostRoleApplySpecial
+    squad: SquadCLF
+
+- type: startingGear
+  id: RMCGearCLFEngineer
+  equipment:
+    head: RMCHelmetWelding
+    mask: RMCCombatUtilityKnifeA
+    ears: RMCHeadsetDistressCLF # TODO RMC14: CLF CCT headset
+  #  eyes: RMCMesonGoggles TODO RMC14
+    gloves: CMHandsInsulated
+    id: RMCIDCardCLFEngineer
+    belt: CMBeltUtilityFilled
+    back: RMCSatchelLightpackWelder
+    pocket1: RMCPouchConstructionFillLowGrade
+    pocket2: RMCPouchFirstAidERTFill
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - RMCExplosivePlastic
+    - RMCGrenadeMolotov
+    - RMCMRECLF
+    - RMCFlashlightCombat
+
+- type: playTimeTracker
+  id: RMCJobCLFEngineer
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconCLFEngineer
+  icon:
+    sprite: _RMC14/Interface/job_icons/CLF.rsi
+    state: clf_engi

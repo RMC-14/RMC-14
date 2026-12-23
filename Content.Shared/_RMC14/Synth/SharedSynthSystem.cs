@@ -1,4 +1,6 @@
-﻿using Content.Shared._RMC14.IdentityManagement;
+﻿using Content.Shared._RMC14.Armor;
+using Content.Shared._RMC14.Clothing;
+using Content.Shared._RMC14.IdentityManagement;
 using Content.Shared._RMC14.Medical.HUD.Components;
 using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Repairable;
@@ -12,6 +14,9 @@ using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Inventory;
+using Content.Shared.Inventory.Events;
+using Content.Shared.Medical;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -20,6 +25,7 @@ using Content.Shared.Stacks;
 using Content.Shared.Tools.Components;
 using Content.Shared.Tools.Systems;
 using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Tag;
 using Content.Shared.Whitelist;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -28,22 +34,26 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Synth;
 
-public abstract class SharedSynthSystem : EntitySystem
+public abstract partial class SharedSynthSystem : EntitySystem
 {
     private static readonly TimeSpan UnableUsePopupCooldown = TimeSpan.FromSeconds(1);
+    private static readonly ProtoId<TagPrototype> SynthAllowedArmorTag = "RMCSynthAllowedArmor";
 
-    [Dependency] private readonly RMCRepairableSystem _repairable = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedToolSystem _tool = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedStackSystem _stack = default!;
-    [Dependency] private readonly RMCStatusEffectSystem _rmcStatusEffects = default!;
-    [Dependency] private readonly MobThresholdSystem _mobThreshold = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private RMCRepairableSystem _repairable = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedToolSystem _tool = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private RMCStatusEffectSystem _rmcStatusEffects = default!;
+    [Dependency] private MobThresholdSystem _mobThreshold = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private SharedSynthGenerationSystem _synthGeneration = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
@@ -55,13 +65,16 @@ public abstract class SharedSynthSystem : EntitySystem
         SubscribeLocalEvent<SynthComponent, TryingToSleepEvent>(OnSleepAttempt);
         SubscribeLocalEvent<SynthComponent, InteractUsingEvent>(OnSynthInteractUsing);
         SubscribeLocalEvent<SynthComponent, RMCSynthRepairEvent>(OnSynthRepairDoAfter);
+        SubscribeLocalEvent<SynthComponent, TargetDefibrillatedEvent>(OnSynthResetKey);
 
         SubscribeLocalEvent<UseOnSynthBlockedComponent, BeforeRangedInteractEvent>(OnSynthBlockedBeforeRangedInteract);
+        SubscribeLocalEvent<CMArmorComponent, BeingEquippedAttemptEvent>(OnArmorBeingEquippedAttempt, before: [typeof(RMCClothingSystem)]);
     }
 
     private void OnMapInit(Entity<SynthComponent> ent, ref MapInitEvent args)
     {
         MakeSynth(ent);
+        _synthGeneration.SynthStartup(ent);
     }
 
     protected virtual void MakeSynth(Entity<SynthComponent> ent)
@@ -81,7 +94,10 @@ public abstract class SharedSynthSystem : EntitySystem
             Dirty(ent.Owner, fixedIdentity);
         }
 
-        if (TryComp<MobThresholdsComponent>(ent.Owner, out var thresholds))
+        var hasGeneration = TryComp<SynthGenerationComponent>(ent.Owner, out var generation) &&
+                            generation.Generation != null;
+
+        if (!hasGeneration && TryComp<MobThresholdsComponent>(ent.Owner, out var thresholds))
             _mobThreshold.SetMobStateThreshold(ent.Owner, ent.Comp.CritThreshold, MobState.Critical, thresholds);
 
         if (TryComp<RMCHealthIconsComponent>(ent.Owner, out var healthIcons))
@@ -209,32 +225,51 @@ public abstract class SharedSynthSystem : EntitySystem
         if (args.Cancelled || args.Handled)
             return;
 
-        args.Handled = true;
-
         var used = args.Used;
         var user = args.User;
 
         if (used == null)
             return;
 
-        if (HasComp<BlowtorchComponent>(used) && _repairable.UseFuel(used.Value, user, 5))
+        if (HasComp<BlowtorchComponent>(used) && _repairable.UseFuel(used.Value, user, 1))
         {
             if (synth.Comp.WelderDamageToRepair != null)
                 _damageable.TryChangeDamage(synth, synth.Comp.WelderDamageToRepair, true, false, origin: user);
 
-            var selfMsg = Loc.GetString("rmc-synth-repair-brute-finish-self", ("user", user), ("target", synth), ("tool", used), ("limb", "chest"));
-            var othersMsg = Loc.GetString("rmc-synth-repair-brute-finish", ("user", user), ("target", synth), ("tool", used), ("limb", "chest"));
-            _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+            if (HasDamage(synth, synth.Comp.WelderDamageGroup) &&
+                _repairable.UseFuel(used.Value, user, 1, true))
+            {
+                args.Repeat = true;
+                return;
+            }
         }
-        else if (HasComp<RMCCableCoilComponent>(args.Used) && _stack.Use(args.Used.Value, 1))
+        else if (HasComp<RMCCableCoilComponent>(used) && _stack.Use(used.Value, 1))
         {
             if (synth.Comp.CableCoilDamageToRepair != null)
-                _damageable.TryChangeDamage(synth, synth.Comp.CableCoilDamageToRepair, true, false, origin: args.User);
+                _damageable.TryChangeDamage(synth, synth.Comp.CableCoilDamageToRepair, true, false, origin: user);
 
-            var selfMsg = Loc.GetString("rmc-synth-repair-burn-finish-self", ("user", user), ("target", synth), ("tool", used), ("limb", "chest"));
-            var othersMsg = Loc.GetString("rmc-synth-repair-burn-finish", ("user", user), ("target", synth), ("tool", used), ("limb", "chest"));
-            _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+            if (HasDamage(synth, synth.Comp.CableCoilDamageGroup) &&
+                HasComp<RMCCableCoilComponent>(used))
+            {
+                args.Repeat = true;
+                return;
+            }
         }
+
+        args.Handled = true;
+    }
+
+    private void OnSynthResetKey(Entity<SynthComponent> synth, ref TargetDefibrillatedEvent args)
+    {
+        // Only refresh if the reset key actually brought the synth out of the dead state.
+        if (_mobState.IsDead(synth))
+            return;
+
+        if (!TryComp<MobThresholdsComponent>(synth, out var thresholds))
+            return;
+
+        _mobThreshold.SetAllowRevives(synth.Owner, true, thresholds);
+        _mobThreshold.SetAllowRevives(synth.Owner, false, thresholds);
     }
 
     private void OnSynthBlockedBeforeRangedInteract(Entity<UseOnSynthBlockedComponent> ent, ref BeforeRangedInteractEvent args)
@@ -263,6 +298,11 @@ public abstract class SharedSynthSystem : EntitySystem
         }
     }
 
+    // public bool HasAnyDamage(Entity<SynthComponent> synth)
+    // {
+    //     return HasDamage(synth, synth.Comp.CableCoilDamageGroup) || HasDamage(synth, synth.Comp.WelderDamageGroup);
+    // }
+
     public bool HasDamage(EntityUid synth, ProtoId<DamageGroupPrototype> group)
     {
         if (!TryComp<DamageableComponent>(synth, out var damageable))
@@ -278,6 +318,54 @@ public abstract class SharedSynthSystem : EntitySystem
             return false;
 
         return true;
+    }
+
+    public bool TryGetDeadExamineText(Entity<SynthComponent?> synth, out LocId text)
+    {
+        text = default;
+        if (!Resolve(synth, ref synth.Comp, false))
+            return false;
+
+        text = WillResetKeyRevive((synth, synth.Comp))
+            ? synth.Comp.SynthRebootText
+            : synth.Comp.SynthTooDamagedText;
+        return true;
+    }
+
+    public bool WillResetKeyRevive(Entity<SynthComponent> synth)
+    {
+        if (!TryComp<DamageableComponent>(synth, out var damageable))
+            return false;
+
+        if (!_mobThreshold.TryGetThresholdForState(synth, MobState.Dead, out var deadThreshold))
+            return false;
+
+        var heal = FixedPoint2.Zero;
+        foreach (var group in synth.Comp.ResetKeyHealGroups)
+        {
+            if (damageable.DamagePerGroup.TryGetValue(group, out var groupDamage))
+                heal += FixedPoint2.Min(synth.Comp.ResetKeyHealPerGroup, groupDamage);
+        }
+
+        return damageable.TotalDamage - heal < deadThreshold.Value;
+    }
+
+    private void OnArmorBeingEquippedAttempt(Entity<CMArmorComponent> ent, ref BeingEquippedAttemptEvent args)
+    {
+        if(args.Cancelled)
+            return;
+
+        if ((args.SlotFlags & SlotFlags.OUTERCLOTHING) == 0)
+            return;
+
+        if (!TryComp<SynthComponent>(args.EquipTarget, out var synth) || synth.CanWearArmor)
+            return;
+
+        if (_tags.HasTag(ent.Owner, SynthAllowedArmorTag))
+            return;
+
+        DoSynthUnableToUsePopup(args.EquipTarget, ent.Owner);
+        args.Cancel();
     }
 
     public void DoSynthUnableToUsePopup(EntityUid synth, EntityUid tool)

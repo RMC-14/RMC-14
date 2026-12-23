@@ -1,0 +1,60 @@
+<ui:TacticalMapReplayWindow
+    xmlns="https://spacestation14.io"
+    xmlns:ui="clr-namespace:Content.Client._RMC14.TacticalMap.UI"
+    xmlns:controls="clr-namespace:Content.Client._RMC14.TacticalMap.Controls"
+    SetSize="960 800" MinSize="720 420">
+    <controls:TacticalMapPanel Kind="Window" HorizontalExpand="True" VerticalExpand="True">
+        <BoxContainer Orientation="Vertical">
+            <controls:TacticalMapPanel Kind="Header">
+                <BoxContainer Orientation="Horizontal" Margin="8 0 3 0" MinHeight="26" SeparationOverride="6">
+                    <controls:TacticalMapLabel Name="HeaderTitle" TextStyle="Title" VAlign="Center" />
+                    <controls:TacticalMapOptionButton Name="MapSelect" MinWidth="150" MinHeight="20"
+                                                      VerticalAlignment="Center" Visible="False" />
+                    <Control HorizontalExpand="True" />
+                    <controls:TacticalMapButton Name="HeaderCloseButton" Kind="Danger" Text="{Loc ui-tactical-map-close-button}"
+                                                MinWidth="24" MinHeight="20" VerticalAlignment="Center" />
+                </BoxContainer>
+            </controls:TacticalMapPanel>
+
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True">
+                <Control HorizontalExpand="True" VerticalExpand="True" Margin="4">
+                    <controls:TacticalMapLabel Name="EmptyLabel" Text="No tactical map recordings for this round."
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" Visible="False" />
+                    <controls:TacticalMapControl Name="Map" HorizontalExpand="True" VerticalExpand="True" />
+                </Control>
+                <ScrollContainer HScrollEnabled="False" SetWidth="200" Margin="0 4 4 4">
+                    <BoxContainer Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True">
+                        <controls:TacticalMapSection Name="FollowSection" Title="Following" Visible="False">
+                            <BoxContainer Orientation="Vertical" SeparationOverride="3">
+                                <controls:TacticalMapLabel Name="FollowName" TextStyle="Title" ClipText="True" />
+                                <controls:TacticalMapLabel Name="FollowRole" TextStyle="Muted" ClipText="True" />
+                                <controls:TacticalMapLabel Name="FollowStatus" TextStyle="Small" ClipText="True" />
+                                <controls:TacticalMapButton Name="FollowCenterButton" Text="Centre" MinHeight="22" />
+                                <controls:TacticalMapButton Name="FollowStopButton" Text="Stop following" MinHeight="22" />
+                            </BoxContainer>
+                        </controls:TacticalMapSection>
+                        <controls:TacticalMapSection Name="ChannelSection" Title="{Loc ui-tactical-map-section-channels}">
+                            <BoxContainer Name="ChannelList" Orientation="Vertical" SeparationOverride="3" />
+                        </controls:TacticalMapSection>
+                    </BoxContainer>
+                </ScrollContainer>
+            </BoxContainer>
+
+            <controls:TacticalMapPanel Kind="Footer">
+                <BoxContainer Orientation="Horizontal" Margin="6 4" SeparationOverride="4">
+                    <controls:TacticalMapButton Name="PlayButton" Kind="Primary" MinWidth="64" MinHeight="22" VerticalAlignment="Center" />
+                    <Slider Name="SpeedSlider" MinValue="1" MaxValue="100" Value="1" Rounded="True" MinWidth="90" MinHeight="14"
+                            VerticalAlignment="Center" />
+                    <controls:TacticalMapLabel Name="SpeedLabel" TextStyle="Small" MinWidth="36" VAlign="Center" />
+                    <controls:TacticalMapButton Name="LinesButton" MinWidth="80" MinHeight="22" VerticalAlignment="Center" />
+                    <controls:TacticalMapButton Name="DeathsButton" MinWidth="140" MinHeight="22" VerticalAlignment="Center" />
+                    <Control HorizontalExpand="True" MinHeight="44" Margin="6 0">
+                        <controls:TacticalMapReplayGraph Name="Graph" />
+                        <Slider Name="Timeline" MinValue="0" MaxValue="1" />
+                    </Control>
+                    <controls:TacticalMapLabel Name="TimeLabel" TextStyle="Small" MinWidth="130" VAlign="Center" />
+                </BoxContainer>
+            </controls:TacticalMapPanel>
+        </BoxContainer>
+    </controls:TacticalMapPanel>
+</ui:TacticalMapReplayWindow>

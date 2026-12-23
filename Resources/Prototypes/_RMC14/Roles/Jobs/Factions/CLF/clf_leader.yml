@@ -1,0 +1,111 @@
+- type: job
+  parent: CMJobBase
+  id: RMCCLFCellLeader
+  name: rmc-clf-cell-leader
+  description: rmc-ghost-role-information-clf-description
+  playTimeTracker: CMJobCLFCellLeader
+  ranks:
+    RMCRankCLFRebelLeader: [ ]
+  startingGear: RMCGearCLFCellLeader
+  icon: RMCJobIconCLFCellLeader
+  joinNotifyCrew: false
+  spawnMenuRoleName: CLF Cell Leader
+  access: [ CMAccessERT ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetCLFLeader
+    - type: NpcFactionMember
+      factions:
+      - CLF
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: Japanese
+      defaultLanguage: Japanese
+    - type: JobPrefix
+      prefix: rmc-job-prefix-clf-cell-leader
+    - type: SquadLeader
+      icon:
+        sprite: _RMC14/Interface/job_icons/CLF.rsi
+        state: clf_sl
+    - type: RMCPointing
+    - type: MarineOrders
+  hidden: true
+
+- type: entity
+  id: RMCRandomHumanoidCLFCellLeader
+  name: clf ghost role cell leader
+  suffix: Spawner, Player
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/clf_armband.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: RMCCLFCellLeader
+
+- type: randomHumanoidSettings
+  parent: RMCEventHumanoid
+  id: RMCCLFCellLeader
+  components:
+  - type: GhostRole
+    name: rmc-ghost-role-clf-cell-leader
+    description: rmc-ghost-role-information-clf-description
+    rules: rmc-ghost-role-information-clf-rules
+    reregister: false
+    job: RMCCLFCellLeader
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobSquadLeader
+      time: 18000 # 5 Hours
+  - type: GhostRoleApplySpecial
+    squad: SquadCLF
+
+- type: startingGear
+  id: RMCGearCLFCellLeader
+  equipment:
+    head: RMCHeadBeretOfficerHos
+    mask: RMCCombatUtilityKnifeA
+    ears: RMCHeadsetDistressCLF # TODO RMC14: CLF command headset
+    eyes: RMCGlassesMedicalHUDGlassesOld
+    jumpsuit: RMCJumpsuitCLFSoldier
+    outerClothing: RMCCoatMilitia
+    gloves: RMCHandsBlack
+    shoes: RMCShoesCombat
+    suitstorage: WeaponRifleMAR40
+    id: RMCIDCardCLFCellLeader # TODO RMC14
+    belt: RMCMAR40BeltFilled
+    back: RMCSatchelLightpack
+    pocket1: RMCFlashlightCombat
+    pocket2: RMCPouchFirstAidERTFill
+  storage:
+      back:
+      - RMCGrenadeIED # TODO RMC14: Incendiary IED
+      - RMCGrenadeIED # TODO RMC14: Incendiary IED
+      - RMCExplosivePlastic
+      - CMCrowbar
+      - CMScrewdriver
+      - CMMultitool
+      - CMWeaponPistolM1911
+      - CMMagazinePistolM1911
+      - CMMagazinePistolM1911
+      outerClothing:
+      - RMCMagazineRifleMAR40
+      - RMCMagazineRifleMAR40
+
+- type: playTimeTracker
+  id: CMJobCLFCellLeader
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconCLFCellLeader
+  icon:
+    sprite: _RMC14/Interface/job_icons/CLF.rsi
+    state: clf_sl

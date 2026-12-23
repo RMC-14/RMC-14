@@ -114,6 +114,52 @@
       state: all
   - type: RMCGunChamber
     enabled: false
+  - type: FixedIdentity
+    name: cm-chatsan-word-replacement-xm51
+    whitelist:
+      components:
+      - Xeno
+
+- type: entity # TODO RMC14: Unique belt and magazine sprites
+  parent: RMCWeaponShotgunXM51
+  id: RMCWeaponShotgunXM51CMB
+  name: Model 2077 Pointman Tactical
+  description: Designed on the M51 platform by AEGIS Armaments for the Colony Marshal Bureau as a breaching and crowd control weapon, the Model 2077 is a mag-fed, pump-action shotgun. It utilizes special 16-gauge breaching rounds which are effective at breaching walls and doors, additionally designed to shoot rubber buckshot.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Guns/Shotguns/xm51_cmb.rsi
+    layers:
+    - state: bolt-open
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: _RMC14/Objects/Weapons/Guns/Shotguns/xm51_cmb.rsi
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCM5Bayonet
+      rmc-aslot-rail:
+        startingAttachable: RMCAttachmentS6ReflexSight
+        whitelist:
+          tags:
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+      rmc-aslot-underbarrel:
+        startingAttachable: RMCAttachmentFlashlightGrip
+        whitelist:
+          tags:
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentAngledGrip
+          - RMCAttachmentGyroscopicStabilizer
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentUnderbarrelExtinguisher
+  - type: ItemCamouflage
+    camouflageVariations: {}
 
 - type: Tag
   id: RMCWeaponShotgunXM51

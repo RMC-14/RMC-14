@@ -25,3 +25,11 @@
   icons: [ /Textures/Interface/Alerts/Abilities/silenced.png ]
   name: alerts-muted-name
   description: alerts-muted-desc
+
+- type: statusEffect
+  id: XenoFruitHaste
+  alert: RMCFruitHaste
+
+- type: statusEffect
+  id: XenoFruitSpeed
+  alert: RMCFruitSpeed

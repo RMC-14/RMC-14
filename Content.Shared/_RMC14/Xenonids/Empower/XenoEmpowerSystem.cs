@@ -14,6 +14,7 @@ using Content.Shared.Damage;
 using Content.Shared.Effects;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
@@ -25,27 +26,27 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Empower;
 
-public sealed class XenoEmpowerSystem : EntitySystem
+public sealed partial class XenoEmpowerSystem : EntitySystem
 {
-    [Dependency] private readonly XenoPlasmaSystem _plasma = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly XenoShieldSystem _shield = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
-    [Dependency] private readonly SharedRMCEmoteSystem _emote = default!;
-    [Dependency] private readonly SharedAuraSystem _aura = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
-    [Dependency] private readonly DamageableSystem _damagable = default!;
-    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly RMCSizeStunSystem _sizeStun = default!;
+    [Dependency] private XenoPlasmaSystem _plasma = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private XenoShieldSystem _shield = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private SharedRMCEmoteSystem _emote = default!;
+    [Dependency] private SharedAuraSystem _aura = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private DamageableSystem _damagable = default!;
+    [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private RMCSizeStunSystem _sizeStun = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _mobs = new();
     public override void Initialize()
@@ -101,8 +102,18 @@ public sealed class XenoEmpowerSystem : EntitySystem
                 _actions.SetToggled(action.AsNullable(), true);
             }
 
-            _popup.PopupPredicted(Loc.GetString("rmc-xeno-empower-start-self"), Loc.GetString("rmc-xeno-empower-start-others", ("user", xeno)),
-                xeno, xeno, PopupType.MediumCaution);
+            var selfMessage = Loc.GetString("rmc-xeno-empower-start-self");
+            _popup.PopupClient(selfMessage, xeno, xeno, PopupType.MediumCaution);
+
+            var others = Filter.PvsExcept(xeno).Recipients;
+            foreach (var other in others)
+            {
+                if (other.AttachedEntity is not { } otherEnt)
+                continue;
+
+                var otherMessage = Loc.GetString("rmc-xeno-empower-start-others", ("user", Identity.Name(xeno, EntityManager, otherEnt)));
+                _popup.PopupEntity(otherMessage, xeno, otherEnt, PopupType.MediumCaution);
+            }
         }
         else
             FullEmpower(xeno);
@@ -162,7 +173,6 @@ public sealed class XenoEmpowerSystem : EntitySystem
             super.PartialExpireAt = _timing.CurTime + xeno.Comp.SuperEmpowerPartialDuration;
             super.EmpoweredTargets = hits;
             super.DamageIncreasePer = xeno.Comp.DamageIncreasePer;
-            super.DamageTailIncreasePer = xeno.Comp.DamageTailIncreasePer;
             super.LeapDamage = xeno.Comp.LeapDamage;
         }
         else
@@ -180,7 +190,7 @@ public sealed class XenoEmpowerSystem : EntitySystem
 
     private void OnXenoSuperEmpoweredGetTailDamage(Entity<XenoSuperEmpoweredComponent> xeno, ref RMCGetTailStabBonusDamageEvent args)
     {
-        args.Damage += xeno.Comp.DamageTailIncreasePer * xeno.Comp.EmpoweredTargets;
+        args.Damage += xeno.Comp.DamageIncreasePer * args.DamageMult * xeno.Comp.EmpoweredTargets;
     }
 
     private void OnXenoSuperEmpoweredLeapHit(Entity<XenoSuperEmpoweredComponent> xeno, ref XenoLeapHitEvent args)

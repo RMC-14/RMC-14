@@ -36,7 +36,7 @@
     soundGunshot:
       path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_m60.ogg
       params:
-        volume: -4
+        volume: -2
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/lmg_empty.ogg
   - type: RMCSelectiveFire
@@ -46,10 +46,10 @@
     recoilWielded: 1
     scatterWielded: 1
     baseFireRate: 3.33
+    burstFireRateMultiplier: 0.86
     burstScatterMult: 3
     modifiers:
       Burst:
-        fireDelay: 0.233
         maxScatterModifier: 10
         useBurstScatterMult: true
       FullAuto:
@@ -101,7 +101,7 @@
   - type: GunUserWhitelist
     whitelist:
       components:
-      - QYJWhitelist
+      - SPPSpecWhitelist
 
 - type: entity
   parent: RMCMagazineLMGBase

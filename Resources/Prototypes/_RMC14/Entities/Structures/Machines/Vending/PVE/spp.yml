@@ -1,8 +1,8 @@
 - type: entity
   parent: ColMarTechSurplus
   id: RMCSPPSurplusPVE
-  name: H-Tech Surplus Uniform Vendor
-  description: An automated supply rack hooked up to a small storage of standard UPP uniforms.
+  name: H-Tech surplus uniform vendor
+  description: An automated supply rack hooked up to a small storage of standard SPP uniforms.
   suffix: PVE, SPP
   components:
   - type: Sprite
@@ -23,7 +23,7 @@
       - id: CMHandsBlackMarine
         name: SPP Combat Gloves
         amount: 15
-      - id: RMCHeadsetSPP
+      - id: RMCHeadsetSPPPVE
         name: SPP Radio Headset
         amount: 15
       - id: RMCM5CameraGear #todo, spp cam headsets
@@ -121,7 +121,7 @@
       entries:
       - id: RMCMaskGasSPP
         amount: 15
-      - id: RMCMaskScarfGray
+      - id: RMCMaskScarfGrayDown
         amount: 10
       - id: CMMaskCoif
         amount: 10
@@ -145,7 +145,7 @@
   parent: ColMarTechUtilities
   id: RMCSPPUtilitiesPVE
   suffix: PVE, SPP
-  name: H-Tech Automated Utilities Squad Vendor
+  name: H-Tech automated squad utilities vendor
   description: An automated supply rack hooked up to a small storage of various utilities and tools.
   components:
   - type: Sprite

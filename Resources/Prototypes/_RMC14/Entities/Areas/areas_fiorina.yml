@@ -38,6 +38,7 @@
     paradropping: false
     OB: false
     supplyDrop: false
+    excludeFromTacticalMap: true
     resinAllowed: false
     avoidBioscan: false
     noTunnel: true

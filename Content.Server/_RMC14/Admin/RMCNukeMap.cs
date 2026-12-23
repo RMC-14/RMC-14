@@ -8,23 +8,28 @@ using Robust.Shared.Map;
 namespace Content.Server._RMC14.Admin;
 
 [AdminCommand(AdminFlags.Fun)]
-public sealed class RMCNukeMap : LocalizedEntityCommands
+public sealed partial class RMCNukeMap : LocalizedEntityCommands
 {
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly RMCNukeSystem _nuke = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private RMCNukeSystem _nuke = default!;
 
     public override string Command => "nukemap";
 
     public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        if (args.Length != 1)
+        if (args.Length != 1 && args.Length != 2)
         {
             shell.WriteError("Wrong number of args.");
             return;
         }
 
-        var arg = args[0];
-        var mapId = new MapId(int.Parse(arg, CultureInfo.InvariantCulture));
+        var mapId = new MapId(int.Parse(args[0], CultureInfo.InvariantCulture));
+
+        var spareShelters = true;
+        if (args.Length == 2)
+        {
+            spareShelters = bool.Parse(args[1]);
+        }
 
         if (!_mapSystem.MapExists(mapId))
         {
@@ -32,6 +37,6 @@ public sealed class RMCNukeMap : LocalizedEntityCommands
             return;
         }
 
-        _nuke.NukeMap(mapId);
+        _nuke.NukeMap(mapId, spareShelters);
     }
 }

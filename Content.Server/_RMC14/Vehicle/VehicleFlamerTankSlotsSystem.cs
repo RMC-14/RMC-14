@@ -1,14 +1,15 @@
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Weapons.Ranged.Flamer;
 using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Whitelist;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 
 namespace Content.Server._RMC14.Vehicle;
 
-public sealed class VehicleFlamerTankSlotsSystem : EntitySystem
+public sealed partial class VehicleFlamerTankSlotsSystem : EntitySystem
 {
-    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private ItemSlotsSystem _itemSlots = default!;
 
     public override void Initialize()
     {
@@ -25,12 +26,16 @@ public sealed class VehicleFlamerTankSlotsSystem : EntitySystem
         for (var i = 0; i < ent.Comp.MaxTanks; i++)
         {
             var slotId = GetSlotId(activeSlotId, i);
-            var slot = new ItemSlot { Name = i == 0 ? "Tank" : "Spare Tank" };
+            var slot = new ItemSlot
+            {
+                Name = i == 0 ? "Tank" : "Spare Tank",
+                Whitelist = ent.Comp.Whitelist
+            };
             _itemSlots.AddItemSlot(ent, slotId, slot);
 
             if (ent.Comp.StartingItem is { } startingItem)
             {
-                var spawned = Spawn(startingItem, new EntityCoordinates(ent, default));
+                var spawned = SpawnAttachedTo(startingItem, new EntityCoordinates(ent, default));
                 _itemSlots.TryInsert(ent, slotId, spawned, null);
             }
         }

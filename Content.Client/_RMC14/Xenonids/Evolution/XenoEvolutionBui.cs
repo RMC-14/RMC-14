@@ -1,6 +1,7 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Client._RMC14.Xenonids.UI;
 using Content.Client.Message;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Strain;
@@ -9,15 +10,16 @@ using Content.Shared.Mobs.Systems;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._RMC14.Xenonids.Evolution;
 
 [UsedImplicitly]
-public sealed class XenoEvolutionBui : BoundUserInterface
+public sealed partial class XenoEvolutionBui : BoundUserInterface
 {
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     private readonly SpriteSystem _sprite;
     private readonly MobStateSystem _mobState;
@@ -27,6 +29,7 @@ public sealed class XenoEvolutionBui : BoundUserInterface
 
     private readonly Dictionary<EntProtoId, XenoChoiceControl> _evolutionControls = new();
     private readonly Dictionary<EntProtoId, XenoChoiceControl> _strainControls = new();
+    private readonly HashSet<(BoxContainer Container, int Tier)> _raffleHeaders = new();
 
     public XenoEvolutionBui(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
@@ -66,7 +69,6 @@ public sealed class XenoEvolutionBui : BoundUserInterface
         {
             control = new XenoChoiceControl();
             control.Set(evolution.Name, _sprite.Frame0(evolution));
-            control.Button.Disabled = false;
 
             control.Button.OnPressed += _ =>
             {
@@ -80,6 +82,84 @@ public sealed class XenoEvolutionBui : BoundUserInterface
 
         control.Visible = true;
         control.Button.Disabled = false;
+    }
+
+    private void AddRaffleChoice(EntProtoId targetId, XenoEvolveBuiState? state, bool queued)
+    {
+        if (_window is not { IsOpen: true })
+            return;
+
+        if (!_prototype.TryIndex(targetId, out var target))
+            return;
+
+        var control = new XenoChoiceControl();
+
+        var name = $"{target.Name} ({GetCandidateCount(state, targetId)})";
+        if (GetPrioritySlots(targetId) is > 0 and var priority)
+            name = $"{name} · {priority} priority";
+
+        EntMan.TryGetComponent(Owner, out XenoRaffleCandidateComponent? candidate);
+        if (queued &&
+            candidate != null &&
+            candidate.Leapfrog &&
+            candidate.RaffleCost > FixedPoint2.Zero)
+        {
+            var progress = candidate.RaffleProgress;
+            var cost = candidate.RaffleCost;
+            name = Loc.GetString("rmc-xeno-evolution-raffle-progress",
+                ("name", name),
+                ("progress", (int) Math.Floor(progress.Double())),
+                ("cost", (int) Math.Floor(cost.Double())));
+        }
+
+        control.Set(name, _sprite.Frame0(target));
+
+        if (queued)
+        {
+            control.Button.Pressed = true;
+            control.Button.OnPressed += _ => SendPredictedMessage(new XenoLeaveRaffleBuiMsg());
+        }
+        else
+        {
+            control.Button.OnPressed += _ => SendPredictedMessage(new XenoJoinRaffleBuiMsg(targetId));
+        }
+
+        control.Visible = true;
+        control.Button.Disabled = false;
+        _evolutionControls[targetId] = control;
+
+        int? tier = target.TryComp(out XenoComponent? targetXeno, _compFactory) ? targetXeno.Tier : null;
+        var inRaffleTab = state != null &&
+                          tier != null &&
+                          state.OpenRaffleTiers.Contains(tier.Value);
+        var container = inRaffleTab ? _window.RaffleContainer : _window.EvolutionsContainer;
+        if (tier != null)
+            AddRaffleHeader(container, tier.Value, state);
+
+        container.AddChild(control);
+    }
+
+    private void AddRaffleHeader(BoxContainer container, int tier, XenoEvolveBuiState? state)
+    {
+        if (state == null ||
+            !state.RaffleTiers.TryGetValue(tier, out var info) ||
+            !_raffleHeaders.Add((container, tier)))
+        {
+            return;
+        }
+
+        var tierText = info.Max >= 0
+            ? $"Tier {tier}: {info.Used}/{info.Max} slots · {info.Waiting} waiting"
+            : $"Tier {tier}: {info.Waiting} waiting";
+
+        var tierLabel = new Label
+        {
+            Text = tierText,
+            HorizontalAlignment = Control.HAlignment.Center,
+            Margin = new Thickness(0, 4, 0, 0),
+        };
+        tierLabel.StyleClasses.Add("LabelBold");
+        container.AddChild(tierLabel);
     }
 
     private void AddStrain(EntProtoId strainId)
@@ -139,38 +219,67 @@ public sealed class XenoEvolutionBui : BoundUserInterface
 
         _window.PointsLabel.Visible = xeno.Max > FixedPoint2.Zero;
 
-        foreach (var control in _evolutionControls.Values)
-            control.Visible = false;
+        _window.EvolutionsContainer.RemoveAllChildren();
+        _window.RaffleContainer.RemoveAllChildren();
+        _evolutionControls.Clear();
+        _raffleHeaders.Clear();
+
+        var state = State as XenoEvolveBuiState;
+        EntMan.TryGetComponent(Owner, out XenoRaffleCandidateComponent? myCandidate);
 
         var hasQueenAlive = HiveHasLivingQueen();
         foreach (var evolutionId in xeno.EvolvesToWithoutPoints)
         {
             if (hasQueenAlive &&
                 _prototype.TryIndex(evolutionId, out var proto) &&
-                proto.TryGetComponent(out XenoEvolutionGranterComponent? _, _compFactory))
+                proto.TryComp(out XenoEvolutionGranterComponent? _, _compFactory))
             {
                 continue;
             }
 
-            AddEvolution(evolutionId);
+            AddEvolutionOrRaffle(evolutionId, state, myCandidate);
         }
 
         if (xeno.Points >= xeno.Max)
         {
             foreach (var evolutionId in xeno.EvolvesTo)
-                AddEvolution(evolutionId);
+                AddEvolutionOrRaffle(evolutionId, state, myCandidate);
 
             if (!xeno.MarinesLanded)
             {
                 foreach (var evolutionId in xeno.EarlyEvolvesTo)
-                    AddEvolution(evolutionId);
+                    AddEvolutionOrRaffle(evolutionId, state, myCandidate);
             }
         }
+
+        if (state != null)
+        {
+            foreach (var targetId in state.LeapfrogTargets)
+            {
+                if (_evolutionControls.ContainsKey(targetId))
+                    continue;
+
+                var queued = myCandidate != null && myCandidate.Target == targetId;
+                AddRaffleChoice(targetId, state, queued);
+            }
+        }
+
+        if (myCandidate != null &&
+            !string.IsNullOrEmpty(myCandidate.Target.Id) &&
+            !_evolutionControls.ContainsKey(myCandidate.Target))
+        {
+            AddRaffleChoice(myCandidate.Target, state, true);
+        }
+
+        var raffleTabVisible = _window.RaffleContainer.ChildCount > 0;
+        _window.TabContainer.SetTabVisible(1, raffleTabVisible);
+        if (!raffleTabVisible && _window.TabContainer.CurrentTab == 1)
+            _window.TabContainer.CurrentTab = 0;
 
         _window.Separator.Visible = _window.EvolutionsContainer.Children.Any(child => child.Visible) &&
                                     _window.StrainsContainer.Children.Any(child => child.Visible);
 
-        var lackingOvipositor = State is XenoEvolveBuiState { LackingOvipositor: true };
+        var lackingOvipositor = state is { LackingOvipositor: true };
         var points = xeno.Points;
 
         _window.PointsLabel.Text = Loc.GetString("rmc-xeno-ui-evolution-points",
@@ -189,6 +298,44 @@ public sealed class XenoEvolutionBui : BoundUserInterface
         {
             _window.OvipositorNeededLabel.Visible = false;
         }
+    }
+
+    private void AddEvolutionOrRaffle(EntProtoId evolutionId, XenoEvolveBuiState? state, XenoRaffleCandidateComponent? myCandidate)
+    {
+        var queued = myCandidate != null && myCandidate.Target == evolutionId;
+        if (queued)
+        {
+            AddRaffleChoice(evolutionId, state, true);
+            return;
+        }
+
+        if (state != null && state.RaffleGatedTargets.Contains(evolutionId.Id))
+        {
+            AddRaffleChoice(evolutionId, state, false);
+            return;
+        }
+
+        AddEvolution(evolutionId);
+    }
+
+    private static int GetCandidateCount(XenoEvolveBuiState? state, EntProtoId targetId)
+    {
+        if (state == null || string.IsNullOrEmpty(targetId.Id))
+            return 0;
+
+        return state.RaffleCandidates.GetValueOrDefault(targetId.Id);
+    }
+
+    private int GetPrioritySlots(EntProtoId caste)
+    {
+        if (!EntMan.TryGetComponent(Owner, out HiveMemberComponent? member) ||
+            member.Hive is not { } hive ||
+            !EntMan.TryGetComponent(hive, out XenoHiveRaffleComponent? raffle))
+        {
+            return 0;
+        }
+
+        return raffle.PrioritySlots.GetValueOrDefault(caste);
     }
 
     private bool HiveHasLivingQueen()

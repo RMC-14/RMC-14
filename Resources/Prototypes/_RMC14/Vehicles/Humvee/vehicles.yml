@@ -1,26 +1,33 @@
 - type: entity
+  parent: RMCVehicleBase
   id: VehicleHumveeBase
   abstract: true
   name: humvee
   description: A fast armored utility vehicle outfitted for patrols and support.
   components:
-  - type: Vehicle
-    movementKind: Grid
-  - type: LagCompensation
-  - type: Clickable
+  - type: VehicleSafety
+    icon:
+      sprite: _RMC14/Interface/map_blips_large.rsi
+      state: humvee
+  - type: VehicleLock
+    access:
+    - CMAccessCrewman
+    - RMCAccessCommand
+    - CMAccessBrig
   - type: WarpPoint
     follow: true
     location: Humvee
-  - type: RMCIgnoreGhostInteractionLimits
-  - type: RequireProjectileTarget
   - type: GridVehicleMover
     maxSpeed: 6
     acceleration: 5
     deceleration: 12
     turnDelay: 0.25
     pushCooldown: 2
+    weightClass: Light
     xenoBlockMinimumSize: Immobile
     xenoPushMinimumSize: Immobile
+  - type: VehicleRam
+    blockedCooldown: 0.4
   - type: VehicleOvercharge
     speedMultiplier: 1.5
     duration: 3
@@ -29,17 +36,14 @@
   - type: VehicleSound
     runningSound: /Audio/Effects/Vehicle/vehicleengineidle.ogg
     runningSoundCooldown: 2
-    hornSound: /Audio/_RMC14/Vehicle/sound_vehicles_humvee_horn.ogg
+    hornSound: /Audio/_RMC14/Vehicle/sound_vehicles_humvee_horn.ogg # This uses a unique horn
     hornCooldown: 1
 #    collisionSound: /Audio/_RMC14/Structures/metalhit.ogg
-#    collisionSoundCooldown: 0.4
     mobCollisionSound: /Audio/_RMC14/Xeno/alien_claw_block.ogg
   - type: VehicleSpotlight
     radius: 6
     energy: 2.5
     softness: 2
-  - type: Physics
-    bodyType: Dynamic
   - type: Fixtures
     fixtures:
       world:
@@ -67,7 +71,6 @@
         - LargeMobLayer
         layer:
         - LargeMobLayer
-  - type: InteractionOutline
   - type: Sprite
     drawdepth: Mobs
     sprite: _RMC14/Structures/Vehicles/humvee.rsi
@@ -91,13 +94,6 @@
       visible: false
     - map: [ rmc-wheels ]
       state: wheels_1
-  - type: SpriteMovement
-    movementLayers:
-      rmc-wheels:
-        state: wheels_0
-    noMovementLayers:
-      rmc-wheels:
-        state: wheels_1
   - type: PointLight
     enabled: false
     radius: 12
@@ -105,18 +101,7 @@
     softness: 2
     autoRot: true
     offset: "0,0.9"
-  - type: Corrodible
-    isCorrodible: false
-  - type: DoAfter
-  - type: UserInterface
-    interfaces:
-      enum.HardpointUiKey.Key:
-        type: HardpointBoundUserInterface
-      enum.VehicleWeaponsUiKey.Key:
-        type: VehicleWeaponsBoundUserInterface
-  - type: VehicleWeapons
   - type: VehicleHardpointVisuals
-  - type: InputMover
   - type: ItemSlots
     slots:
       wheel-1:
@@ -149,9 +134,6 @@
       hardpointType: HardpointTypeWheel
       slotType: HardpointSlotTypeWheel
       insertDelay: 1.5
-  - type: VehicleWheelSlots
-    slotCount: 1
-  - type: Appearance
   - type: VehicleEnter
     interiorPath: /Maps/_RMC14/Vehicles/humvee_interior.yml
     enterDoAfter: 1.0
@@ -171,8 +153,8 @@
     - offset: 1,-0.1
       radius: 0.45
       interiorCoords: 2.41,-1.35
-  - type: MarineMapTracked
   - type: TacticalMapTracked
+    factions: [UNMC]
   - type: TacticalMapIcon
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips_large.rsi
@@ -181,6 +163,7 @@
 - type: entity
   parent: VehicleHumveeBase
   id: VehicleHumvee
+  suffix: Drivable, Humvee, Base, Tracked
   components:
   - type: ItemSlots
     slots:
@@ -189,25 +172,14 @@
         whitelist:
           components:
           - HardpointItem
-  - type: Damageable
-    damageContainer: StructuralMarine
-    damageModifierSet: StructuralMarine
-  - type: HardpointIntegrity
-    maxIntegrity: 1000
-    bypassEntryOnZero: true
 
 - type: entity
   parent: VehicleHumveeBase
   id: VehicleHumveeMedical
   name: humvee (medical)
   description: A medical-configured humvee outfitted for field triage.
+  suffix: Drivable, Humvee, Base, Medical, Tracked
   components:
-  - type: Damageable
-    damageContainer: StructuralMarine
-    damageModifierSet: StructuralMarine
-  - type: HardpointIntegrity
-    maxIntegrity: 1000
-    bypassEntryOnZero: true
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/humvee_medical.rsi
     layers:
@@ -268,13 +240,8 @@
   id: VehicleHumveeTransport
   name: humvee (transport)
   description: A transport humvee configured for passenger movement.
+  suffix: Drivable, Humvee, Base, Transport, Tracked
   components:
-  - type: Damageable
-    damageContainer: StructuralMarine
-    damageModifierSet: StructuralMarine
-  - type: HardpointIntegrity
-    maxIntegrity: 1000
-    bypassEntryOnZero: true
   - type: Sprite
     sprite: _RMC14/Structures/Vehicles/humvee_transport.rsi
     layers:
@@ -335,7 +302,10 @@
   id: VehicleHumveeARC
   name: humvee (arc)
   description: A humvee configured for ARC interior layout.
+  suffix: Drivable, Humvee, Base, ARC, Tracked
   components:
+  - type: GridVehicleMover
+    weightClass: Light
   - type: ItemSlots
     slots:
       turret:
@@ -344,7 +314,7 @@
           - HardpointItem
   - type: Damageable
     damageContainer: StructuralMarine
-    damageModifierSet: VehicleFrameARC
+    damageModifierSet: VehicleFrameARC # ARC damage modifier
   - type: HardpointIntegrity
     maxIntegrity: 800
     bypassEntryOnZero: true
@@ -354,6 +324,9 @@
     autoTargetRange: 7
     autoTargetCooldown: 0.2
     autoTurretEnabled: true
+  - type: SentryTargeting
+    friendlyFactions:
+    - UNMC
   - type: VehicleSensor
     range: 40
     requiresDeployed: true
@@ -362,7 +335,7 @@
     - HardpointTypeCannon
   - type: VehicleEnter
     interiorPath: /Maps/_RMC14/Vehicles/humvee_arc_interior.yml
-    enterDoAfter: 1.0
+    enterDoAfter: 0.5
     exitDoAfter: 1.0
     maxPassengers: 5
     maxXenos: 2
@@ -384,4 +357,9 @@
     - offset: 1,-0.1
       radius: 0.5
       interiorCoords: 3.56, -0.42
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-arc
+    whitelist:
+      components:
+      - Xeno
 

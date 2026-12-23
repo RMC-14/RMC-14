@@ -3,11 +3,6 @@
   parent: BaseItem
   id: RMCFlashlightBase
   components:
-  - type: MeleeWeapon
-    wideAnimationRotation: 90
-    damage:
-      types:
-        Blunt: 0
   - type: HandheldLight
     blinkingBehaviourId: blinking
     radiatingBehaviourId: radiating
@@ -121,6 +116,15 @@
     node: Flashlight
 
 - type: entity
+  parent: RMCFlashlight
+  id: RMCFlashlightCombat # TODO RMC14: Sprites
+  name: combat flashlight
+  description: A flashlight designed to be held in the hand, or attached to a rifle, has better bulb compared to a normal flashlight.
+  components:
+  - type: PointLight
+    radius: 6
+
+- type: entity
   parent: RMCFlashlightBase
   id: RMCFlashlightPen
   name: penlight
@@ -169,8 +173,18 @@
       - state: lamp-on
         visible: false
         map: [ "light" ]
+  - type: RemoveComponents
+    components:
+    - type: Clothing
+      quickEquip: false
+      slots:
+      - belt
+      - suitstorage
+    - type: Tag
+      tags:
+      - Flashlight
   - type: Item
-    size: Large
+    size: Normal
 
 - type: entity
   parent: RMCLamp
@@ -228,6 +242,8 @@
         map: [ "light" ]
   - type: PointLight
     radius: 6
+  - type: Item
+    size: Large
 
 - type: entity
   parent: RMCLampTripod

@@ -16,13 +16,13 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._RMC14.Marines.Mutiny;
 
-public sealed class MutinySystem : SharedMutinySystem
+public sealed partial class MutinySystem : SharedMutinySystem
 {
-    [Dependency] private readonly IAdminManager _adminManager = default!;
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly ActionsSystem _actions = default!;
-    [Dependency] private readonly EuiManager _euis = default!;
-    [Dependency] private readonly JobSystem _jobs = default!;
+    [Dependency] private IAdminManager _adminManager = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private ActionsSystem _actions = default!;
+    [Dependency] private EuiManager _euis = default!;
+    [Dependency] private JobSystem _jobs = default!;
 
     public override void Initialize()
     {
@@ -61,7 +61,7 @@ public sealed class MutinySystem : SharedMutinySystem
             {
                 Text = "Make mutineer",
                 Category = VerbCategory.Antag,
-                Icon = new SpriteSpecifier.Rsi(new ResPath("/Textures/_RMC14/Interface/cm_job_icons.rsi"),
+                Icon = new SpriteSpecifier.Rsi(new ResPath("/Textures/_RMC14/Interface/job_icons/Misc/mutiny.rsi"),
                     "hudmutineer"),
                 Act = () => { EnsureComp<MutineerComponent>(args.Target); },
                 Impact = LogImpact.High,
@@ -77,7 +77,7 @@ public sealed class MutinySystem : SharedMutinySystem
                 Text = "Make mutineer leader",
                 Category = VerbCategory.Antag,
                 // Use the regular mutineer icon for the admin verb until a unique leader icon exists
-                Icon = new SpriteSpecifier.Rsi(new ResPath("/Textures/_RMC14/Interface/cm_job_icons.rsi"),
+                Icon = new SpriteSpecifier.Rsi(new ResPath("/Textures/_RMC14/Interface/job_icons/Misc/mutiny.rsi"),
                     "hudmutineerleader"),
                 Act = () => { EnsureComp<MutineerLeaderComponent>(args.Target); },
                 Impact = LogImpact.High,

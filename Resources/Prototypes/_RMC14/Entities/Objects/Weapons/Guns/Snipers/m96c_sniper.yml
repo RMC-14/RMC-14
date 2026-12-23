@@ -85,7 +85,7 @@
 - type: entity
   parent: BaseItem
   id: CMMagazineSniperM96C
-  name: M42C marksman magazine (10x99mm)
+  name: M96C marksman magazine (10x99mm)
   description: A magazine of specialized supersonic 10x99mm anti-tank rounds.
   components:
   - type: Tag
@@ -172,6 +172,8 @@
       buildup: true
   - type: AimedShotEffect
     extraHits: 2
+  - type: ProjectileCoverInteraction
+    ignoreCover: true
 
 - type: Tag
   id: CMM96CSniperRifle

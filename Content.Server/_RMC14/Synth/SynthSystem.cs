@@ -10,17 +10,18 @@ using Content.Shared.Damage;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Tag;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._RMC14.Synth;
 
-public sealed class SynthSystem : SharedSynthSystem
+public sealed partial class SynthSystem : SharedSynthSystem
 {
     private const string GrenadeTag = "Grenade";
 
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly BloodstreamSystem _bloodstream = default!;
-    [Dependency] private readonly SharedBodySystem _body = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private BloodstreamSystem _bloodstream = default!;
+    [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private TagSystem _tags = default!;
 
     public override void Initialize()
     {
@@ -44,7 +45,6 @@ public sealed class SynthSystem : SharedSynthSystem
 
         var repOverrideComp = EnsureComp<RMCHumanoidRepresentationOverrideComponent>(ent);
         repOverrideComp.Species = ent.Comp.SpeciesName;
-        repOverrideComp.Age = ent.Comp.Generation;
         Dirty(ent, repOverrideComp);
 
         if (!HasComp<BodyComponent>(ent.Owner))
@@ -71,7 +71,7 @@ public sealed class SynthSystem : SharedSynthSystem
         if (args.Handled)
             return;
 
-        if (!HasComp<SynthComponent>(args.User))
+        if (!TryComp<SynthComponent>(args.User, out var synth) || synth.CanUseGuns)
             return;
 
         if (!_tags.HasTag(ent.Owner, GrenadeTag))

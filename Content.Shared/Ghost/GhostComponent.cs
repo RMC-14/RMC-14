@@ -9,7 +9,7 @@ namespace Content.Shared.Ghost;
 /// Handles limiting interactions, using ghost abilities, ghost visibility, and ghost warping.
 /// </summary>
 [RegisterComponent, NetworkedComponent, Access(typeof(SharedGhostSystem))]
-[AutoGenerateComponentState(true), AutoGenerateComponentPause]
+[AutoGenerateComponentState(true)]
 public sealed partial class GhostComponent : Component
 {
     // Actions
@@ -53,8 +53,13 @@ public sealed partial class GhostComponent : Component
     /// May not reflect actual time of death if this entity has been paused,
     /// but will give an accurate length of time <i>since</i> death.
     /// </remarks>
-    [DataField, AutoPausedField]
+    [DataField]
     public TimeSpan TimeOfDeath = TimeSpan.Zero;
+
+    // RMC14 start
+    [DataField]
+    public TimeSpan TimeOfDeathInSim = TimeSpan.Zero;
+    // RMC14 end
 
     /// <summary>
     /// Range of the Boo action.

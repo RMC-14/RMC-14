@@ -1,0 +1,197 @@
+- type: job
+  parent: RMCContractorStandard
+  id: RMCContractorCovertStandard
+  access: [ CMAccessERT ]
+  name: rmc-job-name-contractor-covert-standard
+  playTimeTracker: RMCJobContractorCovertStandard
+  ranks:
+    RMCRankAEGISMercenaryCovert: []
+  startingGear: RMCGearContractorCovertBase
+  spawnMenuRoleName: AEGIS Covert Contractor
+
+- type: entity
+  parent: RMCRandomHumanoidContractorStandard
+  id: RMCRandomHumanoidContractorCovertStandard
+  name: covert contractor ghost role standard
+  suffix: Spawner, Player, Friendly, Covert
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertStandard
+
+- type: entity
+  parent: RMCRandomHumanoidContractorCovertStandard
+  id: RMCRandomHumanoidContractorCovertStandardMAR40
+  suffix: Spawner, Player, Friendly, Covert, MAR40
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertStandard
+
+- type: entity
+  parent: RMCRandomHumanoidContractorCovertStandard
+  id: RMCRandomHumanoidContractorCovertStandardL42A
+  suffix: Spawner, Player, Friendly, Covert, L42A
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertStandardL42A
+
+- type: entity
+  parent: RMCRandomHumanoidContractorCovertStandard
+  id: RMCRandomHumanoidContractorCovertStandardM54C
+  suffix: Spawner, Player, Friendly, Covert, M54C
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertStandardM54C
+
+- type: entity
+  parent: RMCRandomHumanoidContractorCovertStandard
+  id: RMCRandomHumanoidContractorCovertStandardShotgun
+  suffix: Spawner, Player, Friendly, Covert, Shotgun
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertStandardShotgun
+
+- type: entity
+  parent: RMCRandomHumanoidContractorCovertStandard
+  id: RMCRandomHumanoidContractorCovertStandardM54CMK1
+  suffix: Spawner, Player, Friendly, Covert, M54C MK1
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorCovertStandardM54CMK1
+
+- type: randomHumanoidSettings
+  parent: RMCContractorStandard
+  id: RMCContractorCovertStandard
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-covert-standard
+    job: RMCContractorCovertStandard
+
+- type: randomHumanoidSettings
+  parent: RMCContractorCovertStandard
+  id: RMCContractorCovertStandardL42A
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-covert-standard
+    job: RMCContractorCovertStandardL42A
+
+- type: randomHumanoidSettings
+  parent: RMCContractorCovertStandard
+  id: RMCContractorCovertStandardM54C
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-covert-standard
+    job: RMCContractorCovertStandardM54C
+
+- type: randomHumanoidSettings
+  parent: RMCContractorCovertStandard
+  id: RMCContractorCovertStandardShotgun
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-covert-standard
+    job: RMCContractorCovertStandardShotgun
+
+- type: randomHumanoidSettings
+  parent: RMCContractorCovertStandard
+  id: RMCContractorCovertStandardM54CMK1
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-covert-standard
+    job: RMCContractorCovertStandardM54CMK1
+
+- type: job
+  parent: RMCContractorCovertStandard
+  id: RMCContractorCovertStandardL42A
+  playTimeTracker: RMCJobContractorCovertStandard
+  startingGear: RMCGearContractorCovertStandardL42A
+  spawnMenuRoleName: AEGIS Covert Contractor (L42A)
+
+- type: job
+  parent: RMCContractorCovertStandard
+  id: RMCContractorCovertStandardM54C
+  playTimeTracker: RMCJobContractorCovertStandard
+  startingGear: RMCGearContractorCovertStandardM54C
+  spawnMenuRoleName: AEGIS Covert Contractor (M54C)
+
+- type: job
+  parent: RMCContractorCovertStandard
+  id: RMCContractorCovertStandardShotgun
+  playTimeTracker: RMCJobContractorCovertStandard
+  startingGear: RMCGearContractorCovertStandardShotgun
+  spawnMenuRoleName: AEGIS Covert Contractor (Shotgun)
+
+- type: job
+  parent: RMCContractorCovertStandard
+  id: RMCContractorCovertStandardM54CMK1
+  playTimeTracker: RMCJobContractorCovertStandard
+  startingGear: RMCGearContractorCovertStandardM54CMK1
+  spawnMenuRoleName: AEGIS Covert Contractor (M54C MK1)
+
+- type: startingGear
+  parent: RMCGearContractorCovertBase
+  id: RMCGearContractorCovertStandardL42A
+  equipment:
+    jumpsuit: RMCJumpsuitContractorL42Covert # todo rmc14: webbing with 3 abr40 HT mags
+  storage:
+    pocket2:
+    - RMCMagazineRifleL42AExtended
+    - RMCMagazineRifleL42AExtended
+    - RMCMagazineRifleL42AAP
+    - RMCMagazineRifleL42AAP
+    back:
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    - RMCMagazineRifleL42AAP
+  inhand:
+  - RMCWeaponRifleABR40Tactical
+
+- type: startingGear
+  parent: RMCGearContractorCovertBase
+  id: RMCGearContractorCovertStandardM54C
+  equipment:
+    jumpsuit: RMCJumpsuitContractorM54CCovert
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    - CMMagazineRifleM54CExt
+    pocket2:
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+    - CMMagazineRifleM54CAP
+  inhand:
+  - RMCWeaponRifleM54CTactical
+
+- type: startingGear
+  parent: RMCGearContractorCovertBase
+  id: RMCGearContractorCovertStandardShotgun
+  equipment:
+    jumpsuit: RMCJumpsuitContractorWebbingGrenadeCovert
+    pocket2: RMCPouchShotgunLargeFilledBuckshot
+  inhand:
+  - WeaponShotgunM890Covert
+
+- type: startingGear
+  parent: RMCGearContractorCovertBase
+  id: RMCGearContractorCovertStandardM54CMK1
+  equipment:
+    jumpsuit: RMCJumpsuitContractorWebbingGrenadeCovert
+  storage:
+    back:
+    - CMMagazineRifleM54CMK1AP
+    pocket2:
+    - CMMagazineRifleM54CMK1
+    - CMMagazineRifleM54CMK1
+    - CMMagazineRifleM54CMK1AP
+    - CMMagazineRifleM54CMK1AP
+  inhand:
+  - RMCWeaponRifleM54CMK1Tactical
+
+- type: playTimeTracker
+  id: RMCJobContractorCovertStandard

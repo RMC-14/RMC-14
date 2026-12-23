@@ -1,0 +1,86 @@
+- type: job
+  parent: CMJobBase
+  id: RMCCLFSoldier
+  name: rmc-clf-soldier
+  description: rmc-ghost-role-information-clf-description
+  playTimeTracker: CMJobCLFSoldier
+  ranks:
+    RMCRankCLFRebel: [ ]
+  startingGear: RMCGearCLFSoldier
+  icon: RMCJobIconCLFSoldier
+  joinNotifyCrew: false
+  spawnMenuRoleName: CLF Soldier
+  access: [ CMAccessERT ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - CLF
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: Japanese
+      defaultLanguage: Japanese
+    - type: Skills
+      preset: RMCSkillPresetCLFStandard
+    - type: JobPrefix
+      prefix: rmc-job-prefix-clf-soldier
+    - type: EquipEntityPreset
+      preset: RMCEntityPresetCLFWeapon
+  hidden: true
+
+- type: entity
+  id: RMCRandomHumanoidCLFSoldier
+  name: clf ghost role soldier
+  suffix: Spawner, Player
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/clf_armband.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: RMCCLFSoldier
+
+- type: randomHumanoidSettings
+  parent: RMCEventHumanoid
+  id: RMCCLFSoldier
+  components:
+  - type: GhostRole
+    name: rmc-ghost-role-clf-soldier
+    description: rmc-ghost-role-information-clf-description
+    rules: rmc-ghost-role-information-clf-rules
+    reregister: false
+    job: RMCCLFSoldier
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobRifleman
+      time: 36000 # 10 Hours
+  - type: GhostRoleApplySpecial
+    squad: SquadCLF
+
+- type: startingGear
+  id: RMCGearCLFSoldier # RMC14: no crowbar in jacket storage because they can spawn with vest options that don't have storage space, no real way to deal with this i think?
+  equipment:
+    mask: RMCCombatUtilityKnifeA
+    ears: RMCHeadsetDistressCLF
+    id: RMCIDCardCLFSoldier
+    belt: RMCM276ShotgunShellLoadingRigFill # TODO RMC14 'Random' fill?
+    back: RMCWeaponShotgunM12
+    pocket1: RMCFlashlightCombat
+    pocket2: RMCPouchFirstAidERTFill
+
+- type: playTimeTracker
+  id: CMJobCLFSoldier
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconCLFSoldier
+  icon:
+    sprite: _RMC14/Interface/job_icons/CLF.rsi
+    state: clf_mil
