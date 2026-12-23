@@ -20,6 +20,60 @@
     cm-chatsan-word-pb: cm-chatsan-word-pb
     cm-chatsan-word-clanker: cm-chatsan-replacement-clanker
     cm-chatsan-word-rwall: cm-chatsan-replacement-rwall
+    rmc-chatsan-word-lwk: rmc-chatsan-replacement-lwk
+    rmc-chatsan-word-twn: rmc-chatsan-replacement-twn
+    rmc-chatsan-word-ts: rmc-chatsan-replacement-ts
+    rmc-chatsan-word-pmo: rmc-chatsan-replacement-pmo
+    rmc-chatsan-word-go-kys: rmc-chatsan-replacement-go-kys
+    rmc-chatsan-word-kys: rmc-chatsan-replacement-kys
+    rmc-chatsan-word-sybau: rmc-chatsan-replacement-sybau
+    rmc-chatsan-word-jks: rmc-chatsan-replacement-jks
+    rmc-chatsan-word-nw: rmc-chatsan-replacement-nw
+    rmc-chatsan-word-ne: rmc-chatsan-replacement-ne
+    rmc-chatsan-word-sw: rmc-chatsan-replacement-sw
+    rmc-chatsan-word-se: rmc-chatsan-replacement-se
+    rmc-chatsan-word-q: rmc-chatsan-replacement-q
+    cm-chatsan-word-capped: cm-chatsan-word-replacement-capped
+    rmc-chatsan-word-capping: rmc-chatsan-replacement-capping
+    rmc-chatsan-word-im: rmc-chatsan-replacement-im
+    rmc-chatsan-word-ive: rmc-chatsan-replacement-ive
+    rmc-chatsan-word-youre: rmc-chatsan-replacement-youre
+    rmc-chatsan-word-youve: rmc-chatsan-replacement-youve
+    rmc-chatsan-word-youll: rmc-chatsan-replacement-youll
+    rmc-chatsan-word-youd: rmc-chatsan-replacement-youd
+    rmc-chatsan-word-theyre: rmc-chatsan-replacement-theyre
+    rmc-chatsan-word-theyve: rmc-chatsan-replacement-theyve
+    rmc-chatsan-word-theyll: rmc-chatsan-replacement-theyll
+    rmc-chatsan-word-theyd: rmc-chatsan-replacement-theyd
+    rmc-chatsan-word-weve: rmc-chatsan-replacement-weve
+    rmc-chatsan-word-hes: rmc-chatsan-replacement-hes
+    rmc-chatsan-word-shes: rmc-chatsan-replacement-shes
+    rmc-chatsan-word-thats: rmc-chatsan-replacement-thats
+    rmc-chatsan-word-whats: rmc-chatsan-replacement-whats
+    rmc-chatsan-word-heres: rmc-chatsan-replacement-heres
+    rmc-chatsan-word-theres: rmc-chatsan-replacement-theres
+    rmc-chatsan-word-itll: rmc-chatsan-replacement-itll
+    rmc-chatsan-word-thatll: rmc-chatsan-replacement-thatll
+    rmc-chatsan-word-dont: rmc-chatsan-replacement-dont
+    rmc-chatsan-word-doesnt: rmc-chatsan-replacement-doesnt
+    rmc-chatsan-word-didnt: rmc-chatsan-replacement-didnt
+    rmc-chatsan-word-isnt: rmc-chatsan-replacement-isnt
+    rmc-chatsan-word-arent: rmc-chatsan-replacement-arent
+    rmc-chatsan-word-wasnt: rmc-chatsan-replacement-wasnt
+    rmc-chatsan-word-werent: rmc-chatsan-replacement-werent
+    rmc-chatsan-word-hasnt: rmc-chatsan-replacement-hasnt
+    rmc-chatsan-word-havent: rmc-chatsan-replacement-havent
+    rmc-chatsan-word-hadnt: rmc-chatsan-replacement-hadnt
+    rmc-chatsan-word-wouldnt: rmc-chatsan-replacement-wouldnt
+    rmc-chatsan-word-couldnt: rmc-chatsan-replacement-couldnt
+    rmc-chatsan-word-shouldnt: rmc-chatsan-replacement-shouldnt
+    rmc-chatsan-word-cant: rmc-chatsan-replacement-cant
+    rmc-chatsan-word-wont: rmc-chatsan-replacement-wont
+    rmc-chatsan-word-wouldve: rmc-chatsan-replacement-wouldve
+    rmc-chatsan-word-couldve: rmc-chatsan-replacement-couldve
+    rmc-chatsan-word-shouldve: rmc-chatsan-replacement-shouldve
+    rmc-chatsan-word-aint: rmc-chatsan-replacement-aint
+    rmc-chatsan-word-yall: rmc-chatsan-replacement-yall
 
 - type: accent
   id: CMChatSanitizeMarine
@@ -228,10 +282,10 @@
     cm-chatsan-word-spam: cm-chatsan-replacement-spam
     cm-chatsan-word-god: cm-chatsan-replacement-god
     cm-chatsan-word-xod: cm-chatsan-replacement-xod
+    cm-chatsan-word-jesus-christ: cm-chatsan-replacement-jesus-christ
     cm-chatsan-word-jesus: cm-chatsan-replacement-jesus
     cm-chatsan-word-xesus: cm-chatsan-replacement-xesus
     cm-chatsan-word-christ: cm-chatsan-replacement-christ
-    cm-chatsan-word-jesus-christ: cm-chatsan-replacement-christ
     cm-chatsan-word-froot: cm-chatsan-replacement-froot
     cm-chatsan-word-yung: cm-chatsan-replacement-yung
     cm-chatsan-word-croosh: cm-chatsan-replacement-croosh
@@ -314,7 +368,6 @@
     cm-chatsan-word-hiveys: cm-chatsan-word-replacement-hiveys
     cm-chatsan-word-cap: cm-chatsan-word-replacement-cap
     cm-chatsan-word-caps: cm-chatsan-word-replacement-caps
-    cm-chatsan-word-capped: cm-chatsan-word-replacement-capped
     cm-chatsan-word-phero: cm-chatsan-word-replacement-phero
     cm-chatsan-word-batong: cm-chatsan-word-replacement-batong
     cm-chatsan-word-batongs: cm-chatsan-word-replacement-batongs
@@ -342,8 +395,18 @@
     cm-chatsan-word-t2: cm-chatsan-replacement-t2
     cm-chatsan-word-t3: cm-chatsan-replacement-t3
     cm-chatsan-word-t4: cm-chatsan-replacement-t4
+    rmc-chatsan-word-to-evo: rmc-chatsan-replacement-to-evo
+    rmc-chatsan-word-evoing-to: rmc-chatsan-replacement-evoing-to
+    rmc-chatsan-word-evo-into: rmc-chatsan-replacement-evo-into
+    rmc-chatsan-word-evo-to: rmc-chatsan-replacement-evo-to
+    rmc-chatsan-word-evos-into: rmc-chatsan-replacement-evos-into
+    rmc-chatsan-word-evos-to: rmc-chatsan-replacement-evos-to
+    rmc-chatsan-word-evos-from: rmc-chatsan-replacement-evos-from
     cm-chatsan-word-evo: cm-chatsan-replacement-evo
     cm-chatsan-word-evos: cm-chatsan-replacement-evos
+    rmc-chatsan-word-evod: rmc-chatsan-replacement-evod
+    rmc-chatsan-word-devo: rmc-chatsan-replacement-devo
+    rmc-chatsan-word-devod: rmc-chatsan-replacement-devod
     cm-chatsan-word-tax: cm-chatsan-replacement-tax
     cm-chatsan-word-taxx: cm-chatsan-replacement-tax
     cm-chatsan-word-taxxx: cm-chatsan-replacement-tax
@@ -371,3 +434,4 @@
     cm-chatsan-word-gamba: cm-chatsan-word-replacement-gamba
     cm-chatsan-word-pheros: cm-chatsan-word-replacement-pheros
     cm-chatsan-word-gens: cm-chatsan-word-replacement-gens
+    rmc-chatsan-word-twin: rmc-chatsan-replacement-twin

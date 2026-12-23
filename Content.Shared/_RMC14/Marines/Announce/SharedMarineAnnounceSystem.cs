@@ -1,6 +1,7 @@
 ﻿using Content.Shared._RMC14.ARES;
 using Content.Shared._RMC14.ARES.Logs;
 using Content.Shared._RMC14.Announce;
+using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Dialog;
 using Content.Shared._RMC14.Marines.ControlComputer;
 using Content.Shared._RMC14.Marines.GroundsideOperations;
@@ -53,6 +54,7 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
     [Dependency] private SharedRankSystem _rankSystem = default!;
+    [Dependency] private SharedRMCChatSystem _rmcChat = default!;
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private SquadSystem _squad = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -200,6 +202,7 @@ public abstract partial class SharedMarineAnnounceSystem : EntitySystem
         if (closeCommunicationsUi)
             _ui.CloseUi(ent.Owner, MarineCommunicationsComputerUI.Key);
 
+        message = _rmcChat.SanitizeMessage(actor, message);
         var filter = GetAnnouncementFilter(ent.Comp.AnnounceFactions);
         var author = ent.Comp.AnnounceAuthor is { } authorId ? Loc.GetString(authorId) : null;
         AnnounceSigned(actor, message, author: author, name: ent.Comp.AnnounceName, filter: filter, overlay: ent.Comp.AnnouncementOverlay);
