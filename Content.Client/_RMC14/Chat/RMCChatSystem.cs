@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using Content.Client.UserInterface.Systems.Chat.Widgets;
+﻿using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Chat;
 using Content.Shared.Chat;
@@ -9,16 +8,18 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._RMC14.Chat;
 
-public sealed class RMCChatSystem : SharedRMCChatSystem
+public sealed partial class RMCChatSystem : SharedRMCChatSystem
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private IConfigurationManager _config = default!;
 
+    private bool _repeatEnabled;
     private int _repeatHistory;
 
     public override void Initialize()
     {
         base.Initialize();
 
+        Subs.CVar(_config, RMCCVars.RMCChatRepeatEnabled, v => _repeatEnabled = v, true);
         Subs.CVar(_config, RMCCVars.RMCChatRepeatHistory, v => _repeatHistory = v, true);
     }
 
@@ -32,6 +33,12 @@ public sealed class RMCChatSystem : SharedRMCChatSystem
         bool repeatCheckSender,
         string? languageIcon)
     {
+        if (!_repeatEnabled)
+        {
+            chat.RepeatQueue.Clear();
+            return false;
+        }
+
         var repeated = false;
         foreach (var old in chat.RepeatQueue)
         {
@@ -51,10 +58,8 @@ public sealed class RMCChatSystem : SharedRMCChatSystem
             old.Count++;
             var copy = new FormattedMessage(old.FormattedMessage);
             copy.AddMarkupPermissive($" [color=red]x{old.Count}[/color]");
-            old.IconControl?.Orphan();
-            contents.SetMessage(old.Index, copy);
-            if (old.LanguageIcon != null)
-                old.IconControl = contents.Children.OfType<LanguageIconTag.LanguageIconControl>().LastOrDefault();
+
+            contents.SetMessage(old.Index, copy, tagsAllowed: null);
             repeated = true;
             break;
         }

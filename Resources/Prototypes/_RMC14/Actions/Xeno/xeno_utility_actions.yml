@@ -369,7 +369,7 @@
   parent: ActionXenoBase
   id: ActionXenoTailFountain
   name: Tail Fountain
-  description: Extinguishes fire from a nearby ally or foe. Uses up your melee attack.
+  description: Extinguishes fire on an ally or foe from up to 2.5 tiles away. Uses up your melee attack.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -378,7 +378,7 @@
       state: prae_tail_fountain
     useDelay: 10
   - type: TargetAction
-    range: 2
+    range: 2.5
   - type: EntityTargetAction
     event: !type:XenoTailFountainActionEvent
     priorityWhitelist:

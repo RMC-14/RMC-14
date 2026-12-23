@@ -81,7 +81,9 @@
     edges:
     - to: gateBrokenSPP
       steps:
-      - tool: Cutting
+      - tools:
+        - Cutting
+        - FenceCutting
         doAfter: 1.0
 
   - node: gateBrokenSPP
@@ -94,7 +96,9 @@
         amount: 10
       - !type:DeleteEntity
       steps:
-      - tool: Cutting
+      - tools:
+        - Cutting
+        - FenceCutting
         doAfter: 5.0
     - to: gateSPP
       steps:
@@ -107,7 +111,9 @@
     edges:
     - to: gateBrokenDark
       steps:
-      - tool: Cutting
+      - tools:
+        - Cutting
+        - FenceCutting
         doAfter: 1.0
 
   - node: gateBrokenDark
@@ -120,7 +126,9 @@
         amount: 10
       - !type:DeleteEntity
       steps:
-      - tool: Cutting
+      - tools:
+        - Cutting
+        - FenceCutting
         doAfter: 5.0
     - to: gateDark
       steps:

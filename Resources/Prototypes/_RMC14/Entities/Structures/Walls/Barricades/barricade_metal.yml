@@ -284,6 +284,8 @@
     - type: XenoCrusherChargable
       instantDestroy: true
       passOnDestroy: true
+    - type: ProjectileCover
+      coverage: 10
 
 - type: entity
   parent: RMCBarricadeHandrail
@@ -306,6 +308,8 @@
     layers:
     - state: handrail_stone_b
     - map: [ "acided" ]
+  - type: ProjectileCover
+    coverage: 35
   - type: Construction
     graph: BarricadeHandrailGraph
     node: nodeHandrail

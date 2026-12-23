@@ -1,7 +1,7 @@
-﻿rmc-lobby-join-xeno = Join Xeno
-rmc-lobby-no-burrowed-larva = No burrowed larva are available.
+rmc-lobby-join-xeno = Join Xeno
+rmc-lobby-no-burrowed-larva = [color=orange]No burrowed larva are available.[/color]
 rmc-lobby-burrowed-larva-available = The hive has burrowed larva available.
-rmc-lobby-join-as-larva = Join as Larva
+rmc-lobby-enter-larva-queue = Join Larva Queue
 
 rmc-lobby-join-fax-responder = Fax Responder
 rmc-lobby-fax-responder-available = Select a role to join as a fax responder.

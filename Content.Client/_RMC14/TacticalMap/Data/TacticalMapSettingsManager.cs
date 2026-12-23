@@ -6,9 +6,9 @@ using Robust.Shared.Configuration;
 
 namespace Content.Client._RMC14.TacticalMap;
 
-public sealed class TacticalMapSettingsManager
+public sealed partial class TacticalMapSettingsManager
 {
-    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private IConfigurationManager _config = default!;
 
     private const int MaxEntries = 32;
 
@@ -150,10 +150,12 @@ public sealed class TacticalMapSettingsManager
         var entries = new List<string>(_views.Count);
         foreach (var view in _views)
         {
-            var values = string.Join(",",
+            var values = string.Join(",", new[]
+            {
                 view.Zoom.ToString("R", CultureInfo.InvariantCulture),
                 view.Pan.X.ToString("R", CultureInfo.InvariantCulture),
-                view.Pan.Y.ToString("R", CultureInfo.InvariantCulture));
+                view.Pan.Y.ToString("R", CultureInfo.InvariantCulture),
+            });
             entries.Add($"{view.Key}={values}");
         }
 

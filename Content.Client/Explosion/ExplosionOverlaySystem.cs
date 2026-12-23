@@ -12,21 +12,24 @@ namespace Content.Client.Explosion;
 ///     This system is responsible for showing the client-side explosion effects (light source & fire-overlay). The
 ///     fire overlay code is just a bastardized version of the atmos plasma fire overlay and uses the same texture.
 /// </summary>
-public sealed class ExplosionOverlaySystem : EntitySystem
+public sealed partial class ExplosionOverlaySystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _protoMan = default!;
-    [Dependency] private readonly IResourceCache _resCache = default!;
-    [Dependency] private readonly IOverlayManager _overlayMan = default!;
-    [Dependency] private readonly SharedPointLightSystem _lights = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+    [Dependency] private IPrototypeManager _protoMan = default!;
+    [Dependency] private IResourceCache _resCache = default!;
+    [Dependency] private IOverlayManager _overlayMan = default!;
+    [Dependency] private SharedPointLightSystem _lights = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentInit>(OnExplosionInit);
-        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentRemove>(OnCompRemove);
+        // RMC14
+        SubscribeLocalEvent<ExplosionVisualsComponent, ComponentRemove>(OnExplosionRemove);
+        SubscribeLocalEvent<ExplosionVisualsTexturesComponent, ComponentRemove>(OnTexturesRemove);
+        // RMC14
         SubscribeLocalEvent<ExplosionVisualsComponent, ComponentHandleState>(OnExplosionHandleState);
         _overlayMan.AddOverlay(new ExplosionOverlay(_appearance));
     }
@@ -51,11 +54,19 @@ public sealed class ExplosionOverlaySystem : EntitySystem
         component.SpaceTileSize = state.SpaceTileSize;
     }
 
-    private void OnCompRemove(EntityUid uid, ExplosionVisualsComponent component, ComponentRemove args)
+    // TODO RMC14 upstream might've done this differently.
+    private void OnExplosionRemove(Entity<ExplosionVisualsComponent> ent, ref ComponentRemove args)
     {
-        if (TryComp(uid, out ExplosionVisualsTexturesComponent? textures) && !Deleted(textures.LightEntity))
-            QueueDel(textures.LightEntity);
+        if (!TerminatingOrDeleted(ent))
+            RemComp<ExplosionVisualsTexturesComponent>(ent);
     }
+
+    private void OnTexturesRemove(Entity<ExplosionVisualsTexturesComponent> ent, ref ComponentRemove args)
+    {
+        if (!Deleted(ent.Comp.LightEntity))
+            QueueDel(ent.Comp.LightEntity);
+    }
+    // RMC14
 
     private void OnExplosionInit(EntityUid uid, ExplosionVisualsComponent component, ComponentInit args)
     {

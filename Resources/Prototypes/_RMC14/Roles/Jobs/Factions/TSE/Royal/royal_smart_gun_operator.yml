@@ -10,7 +10,7 @@
   icon: RMCJobIconRoyalSmartGunOperator
   joinNotifyCrew: false
   supervisors: cm-job-supervisors-royal-tl
-  spawnMenuRoleName: RCM Smart Gun Operator
+  spawnMenuRoleName: Royal Crown Marines Smart Gun Operator
   special:
   - !type:AddComponentSpecial
     components:

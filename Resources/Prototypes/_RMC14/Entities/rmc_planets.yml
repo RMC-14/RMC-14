@@ -306,7 +306,7 @@
       - CMSurvivorTrijentTrucker: 2
       CMSurvivorSecurity:
       - RMCSurvivorTrijentGoon: 1
-      - CMSurvivorCMBDeputy: 1
+      - RMCSurvivorTSEPAConstable: 1
       CMSurvivorScientist:
       - CMSurvivorTrijentResearcher: 2
     survivorJobScenarios:
@@ -418,7 +418,7 @@
       CMSurvivor:
       - CMSurvivorBeachBum: -1
       - RMCSurvivorHybrisaTMCCMiner: -1
-      - RMCSurvivorNewVaraderoChaplain: -1
+      - RMCSurvivorNewVaraderoRadioOperator: -1
       CMSurvivorCorporate:
       - RMCSurvivorNewVaraderoResearchDirector: 1
       - RMCSurvivorNewVaraderoUNRepresentative: 1

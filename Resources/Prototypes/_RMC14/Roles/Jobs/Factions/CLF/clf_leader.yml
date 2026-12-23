@@ -5,7 +5,7 @@
   description: rmc-ghost-role-information-clf-description
   playTimeTracker: CMJobCLFCellLeader
   ranks:
-    RMCRankCLFRebelCommander: [ ]
+    RMCRankCLFRebelLeader: [ ]
   startingGear: RMCGearCLFCellLeader
   icon: RMCJobIconCLFCellLeader
   joinNotifyCrew: false
@@ -15,20 +15,7 @@
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillFirearms: 1
-        RMCSkillEngineer: 2
-        RMCSkillCqc: 2
-        RMCSkillLeadership: 3
-        RMCSkillOverwatch: 1
-        RMCSkillMeleeWeapons: 1
-        RMCSkillPolice: 1
-        RMCSkillFireman: 3
-        RMCSkillPowerLoader: 1
-        RMCSkillVehicles: 1
-        RMCSkillEndurance: 5
-        RMCSkillJtac: 3
-        RMCSkillConstruction: 2
+      preset: RMCSkillPresetCLFLeader
     - type: NpcFactionMember
       factions:
       - CLF
@@ -84,31 +71,31 @@
 - type: startingGear
   id: RMCGearCLFCellLeader
   equipment:
-    head: CMHeadBeret # TODO RMC14 Officer beret
-    mask: RMCCombatUtilityKnifeB # TODO RMC14 Type 80 bayonet
-    ears: RMCHeadsetDistressCLF
+    head: RMCHeadBeretOfficerHos
+    mask: RMCCombatUtilityKnifeA
+    ears: RMCHeadsetDistressCLF # TODO RMC14: CLF command headset
+    eyes: RMCGlassesMedicalHUDGlassesOld
     jumpsuit: RMCJumpsuitCLFSoldier
     outerClothing: RMCCoatMilitia
-    gloves: CMHandsBlackMarine
+    gloves: RMCHandsBlack
     shoes: RMCShoesCombat
     suitstorage: WeaponRifleMAR40
     id: RMCIDCardCLFCellLeader # TODO RMC14
     belt: RMCMAR40BeltFilled
     back: RMCSatchelLightpack
-    pocket1: RMCFlashlight
-    pocket2: RMCPouchFirstAidInjectors
+    pocket1: RMCFlashlightCombat
+    pocket2: RMCPouchFirstAidERTFill
   storage:
       back:
-      - RMCGrenadeIED
-      - RMCGrenadeIED
+      - RMCGrenadeIED # TODO RMC14: Incendiary IED
+      - RMCGrenadeIED # TODO RMC14: Incendiary IED
       - RMCExplosivePlastic
       - CMCrowbar
       - CMScrewdriver
       - CMMultitool
-      - CMWeaponPistolM1984
-      - CMMagazinePistolM1984
-      - CMMagazinePistolM1984
-      - RMCMagazineRifleMAR40
+      - CMWeaponPistolM1911
+      - CMMagazinePistolM1911
+      - CMMagazinePistolM1911
       outerClothing:
       - RMCMagazineRifleMAR40
       - RMCMagazineRifleMAR40

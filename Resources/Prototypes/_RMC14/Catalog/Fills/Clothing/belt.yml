@@ -242,6 +242,19 @@
       amount: 2
 
 - type: entity
+  parent: RMCBeltSmartGunOperatorPistol
+  id: RMCBeltSmartGunOperatorPistolFilledCLFSpecialist
+  suffix: Filled, CLF Specialist
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSmartGun
+      amount: 2
+    - id: RMCMagazinePistolHandcannon
+      amount: 2
+    - id: RMCWeaponPistolHandcannon
+
+- type: entity
   parent: RMCBeltSmartPistol
   id: RMCBeltSmartPistolFilled
   suffix: Filled
@@ -1123,12 +1136,12 @@
 
 - type: entity
   parent: RMCBeltSPPBrown
-  id: RMCType71BeltFilled
-  suffix: Filled, Type 71
+  id: RMCKP71BeltFilled
+  suffix: Filled, KP-71
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineRifleType71
+    - id: RMCMagazineRifleKP71
       amount: 5
 
 - type: entity

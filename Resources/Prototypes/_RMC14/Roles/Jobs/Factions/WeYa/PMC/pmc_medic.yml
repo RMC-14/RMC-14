@@ -31,16 +31,7 @@
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillCqc: 1
-        RMCSkillFirearms: 2
-        RMCSkillPolice: 2
-        RMCSkillFireman: 2
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillMedical: 2
-        RMCSkillSurgery: 1
-        RMCSkillEndurance: 3
+      preset: RMCSkillPresetWeYaPMCMedic
     - type: JobPrefix
       prefix: rmc-job-prefix-pmc-medic
   hidden: true
