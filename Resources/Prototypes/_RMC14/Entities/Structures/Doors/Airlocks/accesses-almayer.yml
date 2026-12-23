@@ -253,3 +253,12 @@
   components:
   - type: AccessReader
     access: [ [ "RMCAccessMortarOperator" ] ]
+
+- type: entity
+  parent: CMAirlockSecure
+  id: RMCAirlockSecureMortarOperatorLocked
+  name: Mortar Operator's Quarters
+  suffix: MO, Locked
+  components:
+  - type: AccessReader
+    access: [ [ "RMCAccessMortarOperator" ] ]
