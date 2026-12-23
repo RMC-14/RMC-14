@@ -410,4 +410,8 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
         Vector2? throwDirection = null)
     {
     }
+
+    public virtual void StartTimerTrigger(EntityUid uid, EntityUid? user)
+    {
+    }
 }

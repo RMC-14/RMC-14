@@ -21,6 +21,7 @@ using Content.Shared.Tools.Systems;
 using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -32,6 +33,7 @@ public sealed partial class RMCRepairableSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -366,9 +368,9 @@ public sealed partial class RMCRepairableSystem : EntitySystem
         var getAmmoCountEv = new GetAmmoCountEvent();
         RaiseLocalEvent(used, ref getAmmoCountEv);
 
-        if (getAmmoCountEv.Count < 4)
+        if (getAmmoCountEv.Count < nailgunComp.NailsPerRepair)
         {
-            _popup.PopupClient(Loc.GetString("rmc-nailgun-no-nails-message"), user, PopupType.SmallCaution);
+            _popup.PopupClient(Loc.GetString("rmc-nailgun-no-nails-message", ("amount", nailgunComp.NailsPerRepair)), user, PopupType.SmallCaution);
             return;
         }
 
@@ -396,32 +398,39 @@ public sealed partial class RMCRepairableSystem : EntitySystem
             var selfMsg = Loc.GetString("rmc-repairable-start-self", ("target", repairable));
             var othersMsg = Loc.GetString("rmc-repairable-start-others", ("user", user), ("target", repairable));
             _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+            StartNailgunRepairSound((used, nailgunComp), repairable, user);
         }
     }
 
     private void OnNailgunRepairableDoAfter(Entity<NailgunRepairableComponent> repairable,
         ref RMCNailgunRepairableDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled)
-            return;
-
-        args.Handled = true;
-
         //Check conditions again
         if (args.Used is not {} used)
             return;
 
-        var user = args.User;
-
         if (!TryComp(used, out NailgunComponent? nailgunComponent))
             return;
+
+        if (args.Cancelled)
+        {
+            StopNailgunRepairSound((used, nailgunComponent));
+            return;
+        }
+
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+
+        var user = args.User;
 
         var getAmmoCountEv = new GetAmmoCountEvent();
         RaiseLocalEvent(used, ref getAmmoCountEv);
 
-        if (getAmmoCountEv.Count < 4)
+        if (getAmmoCountEv.Count < nailgunComponent.NailsPerRepair)
         {
-            _popup.PopupClient(Loc.GetString("rmc-nailgun-no-nails-message"), user, PopupType.SmallCaution);
+            _popup.PopupClient(Loc.GetString("rmc-nailgun-no-nails-message", ("amount", nailgunComponent.NailsPerRepair)), user, PopupType.SmallCaution);
             return;
         }
 
@@ -445,7 +454,7 @@ public sealed partial class RMCRepairableSystem : EntitySystem
         }
 
         var ammo = new List<(EntityUid? Entity, IShootable Shootable)>();
-        var ev = new TakeAmmoEvent(4, ammo, Transform(user).Coordinates, user);
+        var ev = new TakeAmmoEvent(nailgunComponent.NailsPerRepair, ammo, Transform(user).Coordinates, user);
         RaiseLocalEvent(used, ev);
 
         foreach (var (bullet, _) in ev.Ammo)
@@ -453,10 +462,22 @@ public sealed partial class RMCRepairableSystem : EntitySystem
             QueueDel(bullet);
         }
 
+        _gun.UpdateAmmoCount(used);
+
         var selfMsg = Loc.GetString("rmc-nailgun-finish-self", ("material", held), ("target", repairable));
         var othersMsg = Loc.GetString("rmc-repairable-finish-others", ("user", user), ("material", held), ("target", repairable));
         _popup.PopupPredicted(selfMsg, othersMsg, user, user);
-        _audio.PlayPredicted(nailgunComponent.RepairSound, repairable, user);
+    }
+
+    public void StartNailgunRepairSound(Entity<NailgunComponent> nailgun, EntityUid target, EntityUid user)
+    {
+        if (_audio.PlayPredicted(nailgun.Comp.RepairSound, target, user) is { } sound)
+            nailgun.Comp.RepairSoundEntity = sound.Entity;
+    }
+
+    public void StopNailgunRepairSound(Entity<NailgunComponent> nailgun)
+    {
+        nailgun.Comp.RepairSoundEntity = _audio.Stop(nailgun.Comp.RepairSoundEntity);
     }
 
     private float GetRepairValue(Entity<NailgunRepairableComponent> repairable,
