@@ -95,6 +95,9 @@ public abstract partial class SharedXenoForTheHiveSystem : EntitySystem
         hive.Duration = xeno.Comp.Duration;
         hive.TimeLeft = xeno.Comp.Duration;
         hive.BaseDamage = xeno.Comp.BaseDamage;
+        hive.AcidRangeRatio = xeno.Comp.AcidRangeRatio;
+        hive.BurnRangeRatio = xeno.Comp.BurnRangeRatio;
+        Dirty(xeno, hive);
 
         ForTheHiveShout(xeno);
 
@@ -132,7 +135,10 @@ public abstract partial class SharedXenoForTheHiveSystem : EntitySystem
         args.ModifySpeed(multiplier, multiplier);
     }
 
-
+    public float GetForTheHiveRange(XenoEnergyComponent acid, float ratio)
+    {
+        return (float)Math.Sqrt(Math.Pow((acid.Current / ratio) * 2 + 1, 2) / Math.PI);
+    }
     public override void Update(float frameTime)
     {
         if (_net.IsClient)
@@ -175,8 +181,8 @@ public abstract partial class SharedXenoForTheHiveSystem : EntitySystem
                     if (!TryComp<XenoEnergyComponent>(xeno, out var acid))
                         return;
 
-                    var acidRange = (float)Math.Sqrt(Math.Pow((acid.Current / active.AcidRangeRatio) * 2 + 1, 2) / Math.PI);
-                    var burnRange = (float)Math.Sqrt(Math.Pow((acid.Current / active.BurnRangeRatio) * 2 + 1, 2) / Math.PI);
+                    var acidRange = GetForTheHiveRange(acid, active.AcidRangeRatio);
+                    var burnRange = GetForTheHiveRange(acid, active.BurnRangeRatio);
 
                     var maxBurnDamage = acid.Current / active.BurnDamageRatio;
 
