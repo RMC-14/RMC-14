@@ -136,6 +136,9 @@ public sealed partial class CMDistressSignalRuleSystem
             _maturing.Mature((queen, maturing));
         }
 
+        if (mainHiveId == null)
+            return;
+
         //Surge
         var shipQuery = EntityQueryEnumerator<MarineComponent, MobStateComponent, InfectableComponent, TransformComponent>();
 
@@ -164,14 +167,11 @@ public sealed partial class CMDistressSignalRuleSystem
         }
 
         var surgeAmount = Math.Max((int)Math.Ceiling(totalHostWeights * _hijackShipWeight) - xenoAmount, _hijackMinBurrowed);
-        var rule = TryGetActiveRule();
-        if (rule == null)
-            return;
 
-        var hiveComp = EnsureComp<HiveComponent>(rule.Hive);
-        _hive.ChangeBurrowedLarva((rule.Hive, hiveComp), larva);
-        _hive.ResetHiveCoreCooldown((rule.Hive, hiveComp));
-        var surge = EnsureComp<HijackBurrowedSurgeComponent>(rule.Hive);
+        var hiveComp = EnsureComp<HiveComponent>(mainHiveId.Value);
+        _hive.ChangeBurrowedLarva((mainHiveId.Value, hiveComp), larva);
+        _hive.ResetHiveCoreCooldown((mainHiveId.Value, hiveComp));
+        var surge = EnsureComp<HijackBurrowedSurgeComponent>(mainHiveId.Value);
         surge.PooledLarva = surgeAmount;
     }
 
