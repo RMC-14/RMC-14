@@ -91,7 +91,7 @@ public sealed partial class CMDistressSignalRuleSystem
                 if (mainHiveId != null && !_hive.IsMember(xeno, mainHiveId))
                     continue;
 
-                if (comp.ContributesToVictory)
+                if (comp.CountedInSlots)
                     larva++;
 
                 RemComp<CanBeLarvaQueuedComponent>(xeno);
