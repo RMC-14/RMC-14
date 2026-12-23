@@ -36,9 +36,11 @@
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/CMB/cmb_heavy_armor.rsi # TODO RMC14: Sprites
   - type: CMArmor
-    melee: 20
+    melee: 25
     bullet: 30
     bio: 20
+    explosionArmor: 25
+    internalDamage: 30
 
 - type: entity
   parent: [RMCBaseCMBArmor, RMCBaseMarineArmorLight]

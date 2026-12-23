@@ -244,6 +244,7 @@
     bullet: 40
     bio: 25
     explosionArmor: 35
+    internalDamage: 35
   - type: Storage
     grid:
     - 0,0,7,1 # 4 slots
@@ -261,6 +262,7 @@
     bullet: 40
     bio: 25
     explosionArmor: 35
+    internalDamage: 35
   - type: Storage
     grid:
     - 0,0,7,1 # 4 slots
