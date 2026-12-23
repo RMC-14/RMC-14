@@ -225,7 +225,6 @@
     - name: Guide
       entries:
       - id: RMCGuidebookConstruction
-        amount: 3
         recommended: true
     - name: Gloves
       choices: { CMHands: 1 }

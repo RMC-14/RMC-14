@@ -28,10 +28,8 @@
     - name: Job Guides
       entries:
       - id: RMCGuidebookEngineering
-        amount: 3
         recommended: true
       - id: RMCGuidebookOB
-        amount: 3
         recommended: true
     - name: Gloves
       choices: { CMHands: 1 }

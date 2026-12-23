@@ -228,10 +228,9 @@
         name: combat sterile gloves
       - id: CMMRE
       #- id: CMMap # TODO: Make a map
-    - name: JobGuide
+    - name: Job Guide
       entries:
       - id: RMCGuidebookMedical
-        amount: 3
         recommended: true
     - name: Armor
       choices: { CMArmor: 1 }
