@@ -123,7 +123,7 @@
         amount: 15
       - id: RMCPouchPistol
         amount: 15
-    - name: Restricted Pouches
+    - name: Limited Pouches
       entries:
       - id: RMCPouchConstruction
         amount: 1
