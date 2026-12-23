@@ -1,0 +1,4 @@
+- files: ["perlin_noise.png"]
+  license: "MIT"
+  copyright: "Computer generated noise texture, script at source"
+  source: "https://github.com/space-wizards/space-station-14/blob/8b2971ceac24515bd83cc5db7af1d45c6c59349d/Tools/generate_heat_distortion_textures.py"
