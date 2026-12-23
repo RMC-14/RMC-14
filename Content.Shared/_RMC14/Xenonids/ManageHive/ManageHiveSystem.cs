@@ -12,7 +12,6 @@ using Content.Shared._RMC14.Xenonids.Watch;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Chat;
 using Content.Shared.Database;
-using Content.Shared.Dataset;
 using Content.Shared.GameTicking;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Players.PlayTimeTracking;
@@ -21,6 +20,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Xenonids.ManageHive;
 
@@ -42,8 +42,6 @@ public sealed partial class ManageHiveSystem : EntitySystem
     [Dependency] private SharedXenoWatchSystem _xenoWatch = default!;
     [Dependency] private XenoEvolutionSystem _xenoEvolution = default!;
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
-
-    private LocalizedDatasetPrototype _jelliesDataset = default!;
 
     private int _jelliesPerQueen;
     private TimeSpan _burrowedLarvaSacrificeTime;
@@ -75,8 +73,6 @@ public sealed partial class ManageHiveSystem : EntitySystem
         Subs.CVar(_config, RMCCVars.RMCJelliesPerQueen, v => _jelliesPerQueen = v, true);
         Subs.CVar(_config, RMCCVars.RMCBurrowedLarvaSacrificeTimeMinutes, v => _burrowedLarvaSacrificeTime = TimeSpan.FromMinutes(v), true);
         Subs.CVar(_config, RMCCVars.RMCBurrowedLarvaEvolutionPointsPer, v => _burrowedLarvaEvolutionPointsPer = v, true);
-
-        _jelliesDataset = _prototype.Index<LocalizedDatasetPrototype>(SharedCommendationSystem.JellyDatasetId);
     }
 
     private void OnManageHiveAction(Entity<ManageHiveComponent> manage, ref ManageHiveActionEvent args)
@@ -293,9 +289,13 @@ public sealed partial class ManageHiveSystem : EntitySystem
             return;
 
         var options = new List<DialogOption>();
-        foreach (var name in _jelliesDataset.Values)
+        foreach (var jellyId in _commendation.GetJellyIds())
         {
-            options.Add(new DialogOption(Loc.GetString(name), new ManageHiveJellyNameEvent(args.Xeno, args.Gibbed, Loc.GetString(name))));
+            if (!_prototype.TryIndex(jellyId, out var jelly))
+                continue;
+
+            var icon = new SpriteSpecifier.EntityPrototype(jellyId);
+            options.Add(new DialogOption(jelly.Name, new ManageHiveJellyNameEvent(args.Xeno, args.Gibbed, jellyId), icon));
         }
 
         _dialog.OpenOptions(ent, Loc.GetString("rmc-jelly-type"), options, Loc.GetString("rmc-jelly-type-prompt"));
@@ -306,7 +306,7 @@ public sealed partial class ManageHiveSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        var ev = new ManageHiveJellyMessageEvent(args.Xeno, args.Gibbed, args.Name);
+        var ev = new ManageHiveJellyMessageEvent(args.Xeno, args.Gibbed, args.Jelly);
         _dialog.OpenInput(ent, Loc.GetString("rmc-jelly-citation-prompt"), ev, true, _commendation.CharacterLimit, _commendation.MinCharacterLimit, true);
     }
 
@@ -314,6 +314,12 @@ public sealed partial class ManageHiveSystem : EntitySystem
     {
         if (_net.IsClient)
             return;
+
+        if (!_commendation.GetJellyIds().Contains(args.Jelly) ||
+            !_prototype.TryIndex(args.Jelly, out var jelly))
+        {
+            return;
+        }
 
         if (args.Xeno != null)
         {
@@ -326,14 +332,14 @@ public sealed partial class ManageHiveSystem : EntitySystem
             if (!_commendation.ValidCommendation(ent.Owner, xeno.Value, args.Message))
                 return;
 
-            _commendation.GiveCommendation(ent.Owner, xeno.Value, Loc.GetString(args.Name), args.Message, CommendationType.Jelly);
+            _commendation.GiveCommendation(ent.Owner, xeno.Value, jelly.Name, args.Message, CommendationType.Jelly, args.Jelly);
         }
         else if (args.Gibbed != null)
         {
             if (!CanAwardJellyPopup(ent.Owner, args.Gibbed))
                 return;
 
-            _commendation.GiveCommendationByLastPlayerId(ent.Owner, args.Gibbed.LastPlayerId, args.Gibbed.Name, Loc.GetString(args.Name), args.Message, CommendationType.Jelly);
+            _commendation.GiveCommendationByLastPlayerId(ent.Owner, args.Gibbed.LastPlayerId, args.Gibbed.Name, jelly.Name, args.Message, CommendationType.Jelly, args.Jelly);
         }
         else
             return;

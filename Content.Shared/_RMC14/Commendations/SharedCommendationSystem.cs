@@ -38,11 +38,19 @@ public abstract partial class SharedCommendationSystem : EntitySystem
         new EntProtoId("RMCMedalHighCommandHonor")
     };
 
-    /// <summary>
-    /// Dataset IDs for commendation jellies.
-    /// </summary>
-    public const string JellyDatasetId = "RMCXenoJellies";
-    public const string JellySpecialDatasetId = "RMCXenoJelliesSpecial";
+    protected static readonly IReadOnlyList<EntProtoId> JellyIds = new[]
+    {
+        new EntProtoId("RMCJellySlaughter"),
+        new EntProtoId("RMCJellyResilience"),
+        new EntProtoId("RMCJellySabotage"),
+        new EntProtoId("RMCJellyProliferation"),
+        new EntProtoId("RMCJellyRejuvenation")
+    };
+
+    protected static readonly IReadOnlyList<EntProtoId> SpecialJellyIds = new[]
+    {
+        new EntProtoId("RMCJellySupremacy")
+    };
 
     public override void Initialize()
     {
@@ -69,6 +77,27 @@ public abstract partial class SharedCommendationSystem : EntitySystem
     public IReadOnlyList<EntProtoId> GetSpecialMedalIds()
     {
         return SpecialMedalIds;
+    }
+
+    public IReadOnlyList<EntProtoId> GetJellyIds()
+    {
+        return JellyIds;
+    }
+
+    public IReadOnlyList<EntProtoId> GetSpecialJellyIds()
+    {
+        return SpecialJellyIds;
+    }
+
+    // Regular awards first, then special awards.
+    public List<EntProtoId> GetAwardIds(CommendationType type)
+    {
+        return type switch
+        {
+            CommendationType.Medal => AwardableMedalIds.Concat(SpecialMedalIds).ToList(),
+            CommendationType.Jelly => JellyIds.Concat(SpecialJellyIds).ToList(),
+            _ => new List<EntProtoId>(),
+        };
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)

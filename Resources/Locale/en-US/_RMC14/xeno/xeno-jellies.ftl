@@ -1,12 +1,3 @@
-# Jelly Types
-rmc-jelly-1 = Royal jelly of slaughter
-rmc-jelly-2 = Royal jelly of resilience
-rmc-jelly-3 = Royal jelly of sabotage
-rmc-jelly-4 = Royal jelly of proliferation
-rmc-jelly-5 = Royal jelly of rejuvenation
-
-rmc-jelly-special-1 = Queen Mother Royal jelly of supremacy
-
 # Jelly UI
 rmc-jelly-recipient = Jelly Recipient
 rmc-jelly-recipient-prompt = Who do you want to award a jelly to?

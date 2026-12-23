@@ -1,0 +1,29 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Sprites by thefairykings (Discord)",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "jelly_proliferation"
+        },
+        {
+            "name": "jelly_rejuvenation"
+        },
+        {
+            "name": "jelly_resilience"
+        },
+        {
+            "name": "jelly_sabotage"
+        },
+        {
+            "name": "jelly_slaughter"
+        },
+        {
+            "name": "jelly_supremacy"
+        }
+    ]
+}
