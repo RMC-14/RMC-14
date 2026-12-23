@@ -842,3 +842,12 @@
   components:
   - type: Sprite
     state: firestation
+
+- type: entity
+  parent: CMSemioticBase
+  id: RMCSemioticBusStop
+  name: bus stop semiotic
+  description: "Semiotic Standard denoting the presence of a nearby bus stop."
+  components:
+  - type: Sprite
+    state: busstop
