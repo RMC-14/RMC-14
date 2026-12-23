@@ -290,7 +290,7 @@ public sealed partial class RMCCrtActionButton : ContainerButton, IRMCCrtThemedC
         }
 
         RemoveStyleClass(ContainerButton.StyleClassButton);
-        RemoveStyleClass(StyleBase.ButtonCaution);
+        RemoveStyleClass(StyleClass.Negative);
         ModulateSelfOverride = null;
         StyleBoxOverride = _transparentStyle;
         var palette = _context.Palette;
@@ -374,9 +374,9 @@ public sealed partial class RMCCrtActionButton : ContainerButton, IRMCCrtThemedC
         var isDanger = Tone == RMCCrtTone.Danger ||
                        Variant is RMCCrtButtonVariant.Danger or RMCCrtButtonVariant.DangerOutline;
         if (isDanger)
-            AddStyleClass(StyleBase.ButtonCaution);
+            AddStyleClass(StyleClass.Negative);
         else
-            RemoveStyleClass(StyleBase.ButtonCaution);
+            RemoveStyleClass(StyleClass.Negative);
 
         ModulateSelfOverride = !isDanger &&
                                (Selected || Variant == RMCCrtButtonVariant.Filled) &&
