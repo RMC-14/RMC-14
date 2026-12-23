@@ -2,6 +2,7 @@ using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Banish;
 using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.JoinXeno;
@@ -61,7 +62,7 @@ public sealed partial class CMDistressSignalRuleSystem
                 _destruction.DestroyEntity(id);
         }
 
-        //TODO RMC14 only do main hive
+        var mainHiveId = TryGetActiveRule()?.Hive;
         var xenos = EntityQueryEnumerator<XenoComponent, MobStateComponent, TransformComponent>();
         var xenoAmount = 0;
         var larva = 0;
@@ -78,7 +79,19 @@ public sealed partial class CMDistressSignalRuleSystem
                     continue;
                 }
 
-                if (comp.CountedInSlots)
+                if (TryComp(xeno, out XenoBanishComponent? banished)
+                    && (banished.OriginalHive == mainHiveId || mainHiveId == null))
+                {
+                    // xenos banished from the main hive just die. their death gives the hive a larva,
+                    // and they do not get a respawn.
+                    _mobState.ChangeMobState(xeno, Shared.Mobs.MobState.Dead);
+                    continue;
+                }
+
+                if (mainHiveId != null && !_hive.IsMember(xeno, mainHiveId))
+                    continue;
+
+                if (comp.ContributesToVictory)
                     larva++;
 
                 RemComp<CanBeLarvaQueuedComponent>(xeno);
@@ -111,11 +124,13 @@ public sealed partial class CMDistressSignalRuleSystem
                 xenoAmount++;
         }
 
-        //Queen Maturing - TODO only main hive
         var queens = EntityQueryEnumerator<XenoMaturingComponent, MobStateComponent>();
         while (queens.MoveNext(out var queen, out var maturing, out _))
         {
             if (_mobState.IsDead(queen))
+                continue;
+
+            if (mainHiveId != null && !_hive.IsMember(queen, mainHiveId))
                 continue;
 
             _maturing.Mature((queen, maturing));
