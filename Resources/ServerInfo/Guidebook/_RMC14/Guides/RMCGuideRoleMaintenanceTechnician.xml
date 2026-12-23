@@ -164,11 +164,37 @@
     </Box>
   </ColorBox>
 
+  # Shipside Deconstruction
+  In the case the marine force is stuck in an prolonged engamenet or Bravo cannot deconstruct enough materials The Commander may permit the deconstruction of the ship.
+
+  If this happens you should coordinate with your fellow Maintenance Technicians and the Chief Engineer regarding what areas should be deconstructed first. [bold]Do not deconstruct any areas where you do not have access to without approval.[/bold]
+
+  It is also recommeneded to construct an autolathe near the area you are desconstructing to easily convert objects into materials.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMAutolathe"/>
+  </Box>
+
+  Example of objects which can be deconstructed include:
+
+  <Box>
+      <GuideEntityEmbed Entity="CMWallMetalAlmayer" Caption="walls"/>
+      <GuideEntityEmbed Entity="CMWindowReinforcedAlmayer" Caption="windows"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="RMCTablePartAlmayer" Caption="tables"/>
+    <GuideEntityEmbed Entity="CMTileItemSteel" Caption="floor tiles"/>
+  </Box>
+
   # Constructing the FOB
 
   It may be necessary to temporarily send down shipside staff to construct and maintain the Forward Operating Base in the AO. If this happens stay in constant contact with the Chief Engineer who will direct tasks and keep you safe. Dangerous work should be left to the Combat Technicians.
 
-  #Jobs no one else wants to do
+  <Box>
+    <GuideEntityEmbed Entity="RMCGuidebookRoleCE"/>
+  </Box>
+
+  # Jobs no one else wants to do
 
   Replacing lights, cleaning up trash, and repairing vandalism are among the many menial tasks you will be entrusted with. It all falls under maintenance. If you've had enough of this, you can always seek authorization for something more creative or explore the halls of the ship until an opportunity arises.
 
