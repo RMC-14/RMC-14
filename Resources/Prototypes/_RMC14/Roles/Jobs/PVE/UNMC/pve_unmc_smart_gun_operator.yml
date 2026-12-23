@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobSquadBase
   id: CMPVESmartGunOperator
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-unmc
   name: cm-job-name-smart-gun-operator
   description: cm-job-description-smart-gun-operator
   playTimeTracker: CMJobPVESmartGunOperator

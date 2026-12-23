@@ -1,6 +1,7 @@
 - type: job
   parent: CMRifleman
   id: CMPVERifleman
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-unmc
   playTimeTracker: CMJobPVERifleman
   ranks:
     RMCRankLanceCorporal: []

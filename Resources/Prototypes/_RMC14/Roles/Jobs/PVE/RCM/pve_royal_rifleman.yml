@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: CMRoyalMarinesRiflemanPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-rcm
   name: rmc-job-name-rcm-commando
   description: rmc-ghost-role-information-rcm-description
   playTimeTracker: RMCJobRoyalRiflemanPVE

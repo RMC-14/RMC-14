@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCFORECONPVERifleman
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-forecon
   name: rmc-job-name-pve-forecon-rifleman
   description: cm-job-description-rifleman
   playTimeTracker: CMJobFORECONPVERifleman

@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobSquadBase
   id: CMPVESectionSergeant
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-unmc
   name: cm-job-name-section-sergeant
   description: cm-job-description-section-sergeant
   playTimeTracker: CMJobPVESectionSergeant
