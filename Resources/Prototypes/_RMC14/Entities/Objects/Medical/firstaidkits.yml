@@ -259,17 +259,111 @@
 #    - id: CMMedicalSplints5
 
 - type: entity
-  parent: CMAdvFirstAidKit
-  id: RMCAdvFirstAidKitFilledCommando
-  suffix: Filled, Commando, ERT
+  parent: CMFirstAidKit
+  id: RMCEliteRepairAidKit
+  name: elite repair kit
+  description: An expensive looking, carbon finish kit box, has a big We-Ya logo on front. Contains advanced equipment for repairing a damaged synthetic, including a reset key.
+  components:
+  - type: Sprite
+    layers:
+    - state: eliterepairkit
+    - state: elitekit_empty
+      map: [ "openLayer" ]
+      visible: false
+  - type: Item
+    heldPrefix: elitefirstaid
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,13,1 # 7 slots
+    whitelist:
+      tags:
+      - CMMedicalUpgradeKit
+      - DiscreteHealthAnalyzer
+      - Dropper
+      - Pill
+      - PillPacket
+      - Bottle
+      - Syringe
+      - PillCanister
+      - CMTraumaKit
+      - CMBurnKit
+      - Ointment
+      - CMOintment
+      - Brutepack
+      - Bloodpack
+      #      - TODO RMC14 splint
+      - RMCPenlight
+      - CMAutoInjector
+      - RMCSyringeCase
+      - CMSurgicalLine
+      - CMSynthGraft
+      - CMRollerItem
+      - BodyBag
+      - Hypospray
+      - CMBloodPack
+      - CMSurgicalCase
+      #      - TODO RMC14 Nanopaste
+      - CableCoil
+      - RMCSynthResetKey
+      components:
+      - Hypospray
+      - Welder
+
+- type: entity
+  parent: RMCEliteRepairAidKit
+  id: RMCEliteRepairAidKitWhiteoutFilled
+  suffix: Filled, Whiteout
+  components:
+  - type: StorageFill # TODO RMC14: nanopaste, amount 4
+    contents:
+    - id: RMCCableCoil
+    - id: RMCSynthResetKeySMART
+    - id: RMCWelderIndustrial
+
+
+- type: entity
+  parent: CMFirstAidKit
+  id: RMCEliteFirstAidKit
+  name: elite field revival kit
+  description: An expensive looking, carbon finish kit box, has a big We-Ya logo on front. Contains advanced medical tools for providing medical aid to high priority figures.
+  components:
+  - type: Sprite
+    layers:
+    - state: elitefirstaid
+    - state: elitekit_empty
+      map: [ "openLayer" ]
+      visible: false
+  - type: Item
+    heldPrefix: elitefirstaid
+
+- type: entity
+  parent: RMCEliteFirstAidKit
+  id: RMCEliteFirstAidKitWhiteoutFilled
+  suffix: Filled, Whiteout
   components:
   - type: StorageFill # TODO RMC14: nano splint
     contents:
     - id: CMMedicalUpgradeKitFilledCommando
       amount: 2
+    - id: RMCEliteSurgicalCaseWhiteout
+    - id: RMCSyringeCaseFilledWhiteout
+    - id: RMCDefibrillatorCompact
     - id: CMPortableSurgicalBedSpawnFolded
-    - id: RMCSurgicalCaseFilledCommandoElite
-    - id: RMCSyringeCaseFilledCommandoERT
+
+- type: entity
+  parent: RMCEliteFirstAidKit
+  id: RMCEliteFirstAidKitCommandoFilled
+  suffix: Filled, Commando
+  components:
+  - type: StorageFill # TODO RMC14: nano splint
+    contents:
+    - id: CMMedicalUpgradeKitFilledCommando
+      amount: 2
+    - id: CMBloodPackFull
+    - id: RMCSyringeCaseFilledCommando
+    - id: RMCEliteSurgicalCaseCommando
+    - id: CMPortableSurgicalBedSpawnFolded
 
 - type: entity
   parent: CMFirstAidKit

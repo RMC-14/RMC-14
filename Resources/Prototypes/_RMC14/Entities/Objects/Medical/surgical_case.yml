@@ -85,3 +85,48 @@
     - id: CMRetractor
     - id: CMSurgicalLine
     - id: CMSynthGraft
+
+- type: entity
+  parent: CMSurgicalCase
+  id: RMCEliteSurgicalCase
+  name: elite surgical case
+  description: It's an expensive looking medical case for storing compactly placed field surgical tools. The design is accented with stripes in the signature colors of We-Ya. #TODO RMC14 extended description with instructions for treating internal bleeds once those are added
+  suffix: Empty
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Storage/surgical_case.rsi
+    layers:
+    - state: elite_surgical_case_base
+    - state: elite_surgical_case_open
+      map: [ "openLayer" ]
+      visible: false
+    - state: elite_surgical_case_closed
+      map: [ "closedLayer" ]
+      visible: false
+  - type: Storage
+    grid:
+    - 0,0,9,1 # 5 slots
+
+- type: entity
+  parent: RMCEliteSurgicalCase
+  id: RMCEliteSurgicalCaseCommando
+  suffix: Filled, Commando
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMScalpel
+    - id: CMHemostat
+    - id: CMRetractor
+    - id: CMSurgicalLine
+    - id: CMSynthGraft
+
+- type: entity
+  parent: RMCEliteSurgicalCase
+  id: RMCEliteSurgicalCaseWhiteout
+  suffix: Filled, Whiteout
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMScalpelManager
+    - id: CMSurgicalLine
+    - id: CMSynthGraft
