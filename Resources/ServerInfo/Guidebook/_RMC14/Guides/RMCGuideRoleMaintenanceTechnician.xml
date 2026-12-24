@@ -4,15 +4,15 @@
     <GuideEntityEmbed Entity="RMCGuidebookRoleMT" Caption="You!"/>
   </Box>
 
-  The Maintenance Technician is a member of the warship's Engineering department. Their primary job is to maintain the integrity of the warship, both the complex engineering tasks of maintaining power, and the menial tasks of keeping the hallways clean. With proper authorization, the Maintenance Technician may be entrusted with various construction projects, on the warship or within the AO.
-  This guide will explain the tools at your disposal and your day to day job.
+  The Maintenance Technician is a member of the warship's Engineering department. Their primary job is to maintain the integrity of the warship, including both the complex engineering tasks of maintaining power and the menial tasks of keeping the hallways clean. With proper authorization, the Maintenance Technician may be entrusted with various construction projects, on the warship or within the AO.
+  This guide will explain the tools at your disposal and your day-to-day job.
 
   ## Your tools
-  As every energiner that prouds itself you have tools at your disposal. These are:
+  Like every engineer who takes pride in their work, you have tools at your disposal. These are:
 
   <Box Orientation="Vertical">
     <GuideEntityEmbed Entity="CMScrewdriver"/>
-    Used for rotating sentries, opening panels on doors and vendors but also repairing APCs.
+    Used for rotating sentries, opening panels on doors and vendors and also repairing APCs.
   </Box>
 
   <Box Orientation="Vertical">
@@ -22,12 +22,12 @@
 
   <Box Orientation="Vertical">
     <GuideEntityEmbed Entity="CMWrench"/>
-    Used for rotating sentries, opening panels on doors and vendors but also repairing APCs.
+    Used for rotating sentries, opening panels on doors and vendors, and also repairing APCs.
   </Box>
 
   <Box Orientation="Vertical">
     <GuideEntityEmbed Entity="CMWirecutter"/>
-    Used for cutting or mending wires in doors. Used for repair and disasembly of various structures.
+    Used for cutting or mending wires in doors. Used for the repair and disassembly of various structures.
   </Box>
 
   <Box Orientation="Vertical">
@@ -37,7 +37,7 @@
 
   <Box Orientation="Vertical">
     <GuideEntityEmbed Entity="CMMultitool"/>
-    Used to disarming mines and dismantaling sentries.
+    Used for disarming mines and dismantling sentries.
   </Box>
 
   <Box Orientation="Vertical">
@@ -52,11 +52,11 @@
 
   <Box Orientation="Vertical">
     <GuideEntityEmbed Entity="CMHandsInsulated"/>
-    Gloves worn on your hand, preventing any electric shocks, from touching wires, to touching electrified objects or machines.
+    Gloves worn on your hands, preventing any electric shocks, from touching wires to touching electrified objects or machines.
   </Box>
 
   ## Your tasks
-  You might be asking, what does my day to day life look like? These are some of the regular jobs an Maintenance Technician may have on a ship such as this:
+  You might be asking, what does my day-to-day life look like? These are some of the regular jobs a Maintenance Technician may have on a ship such as this:
 
   # Maintaining Power
 
@@ -69,7 +69,7 @@
 
   Aboard this ship, power is supplied by the [bold]S-52 Fusion Reactors[/bold]. These start fully operational and powered at the beginning of each operation, and will be completely fine if left unattended in most cases.
 
-  # Suppling tools to the F.O.B.
+  # Supplying tools to the F.O.B.
 
   ## The lathe
 
@@ -79,15 +79,15 @@
     <GuideEntityEmbed Entity="CMAutolathe"/>
   </Box>
 
-  Most landing zones will not come equipped with such an machine thus it is your job as an Maintenance Technician to supply the F.O.B. with such a machine.
+  Most landing zones will not come equipped with such a machine, thus, it is your job as a Maintenance Technician to supply the F.O.B. with one.
 
-  To construct this machine you will require the following materials:
+  To construct this machine, you will require the following materials:
   <Box>
     <GuideEntityEmbed Entity="CMSheetMetal10" Caption="5 metal sheets"/>
     <GuideEntityEmbed Entity="RMCCableCoil30" Caption="a spool of cable coil"/>
   </Box>
 
-  You will also require an [bold]autholathe machine board[/bold]. This board can be obtained from the circuit board vendor located in engineering.
+  You will also require an [bold]autolathe machine board[/bold]. This board can be obtained from the circuit board vendor located in engineering.
 
   <Box>
     <GuideEntityEmbed Entity="CMVendorCircuits"/>
@@ -95,15 +95,15 @@
   </Box>
 
   The steps to constructing this machine are quite simple:
-  - With the metal sheets [color=#ffd200][bold]in hand press [keybind="ActivateItemInHand"][/bold][/color] then navigate the construction menu and select [color=#ffd200][bold]machine frame[/bold][/color]. This will, after an quick do-after, construct an machine frame.
+  - With the metal sheets [color=#ffd200][bold]in hand, press [keybind="ActivateItemInHand"][/bold][/color], then navigate the construction menu and select [color=#ffd200][bold]machine frame[/bold][/color]. This will, after a quick do-after, construct a machine frame.
 
   <Box>
     <GuideEntityEmbed Entity="CMMachineFrame"/>
   </Box>
 
   - Insert the cable coil into the machine
-  - Insert the [bold]autholathe machine board[/bold]
-  - [bold][color=#ff0000]Do not finish the machine[/bold][/color], doing so will result in the machine being unable to be loaded into the [color=#a08b5f]Alamo dropship[/color]. Unwrench the machine frame in it's current state and load it onto the [color=#a08b5f]Alamo dropship.[/color]
+  - Insert the [bold]autolathe machine board[/bold]
+  - [bold][color=#ff0000]Do not finish the machine[/bold][/color], as doing so will result in the machine being unable to be loaded into the [color=#a08b5f]Alamo dropship[/color]. Unwrench the machine frame in its current state and load it onto the [color=#a08b5f]Alamo dropship.[/color]
   <Box>
     <GuideEntityEmbed Entity="CMWrench"/>
   </Box>
@@ -113,14 +113,14 @@
   <Box>
     <GuideEntityEmbed Entity="RMCRecharger"/>
   </Box>
-  You can source this device from multiple places across the ship such as the [color=#ffd200]engineering department[/color] or the squad barracks. [bold]Unwrench it from its current location[/bold] and move it onto the [color=#a08b5f]Alamo dropship[/color].
+  You can source this device from multiple places across the ship, such as the [color=#ffd200]engineering department[/color] or the squad barracks. [bold]Unwrench it from its current location[/bold] and move it onto the [color=#a08b5f]Alamo dropship[/color].
 
   ## Loading the Orbital Cannon
   <Box>
     <GuideEntityEmbed Entity="RMCMechPowerLoader" Caption="Powerloader"/>
     <GuideEntityEmbed Entity="RMCOrbitalCannonTray" Caption="Orbital Cannon Tray"/>
   </Box>
-  This ship is equipped with an Orbital Bombardment System designed for use against surface threats. It is your job as Maintenance Technician to ensure the cannon is functioning and loaded correctly.
+  This ship is equipped with an Orbital Bombardment System designed for use against surface threats. It is your job as a Maintenance Technician to ensure the cannon is functioning and loaded correctly.
 
   You should inform the Combat Information Center, also known as [color=#4eaaf5]command[/color], about the shells allocated for today's operation.
 
@@ -129,16 +129,16 @@
     <GuideEntityEmbed Entity="RMCGuidebookOB"/>
   </Box>
 
-  # Collecting materials for requsitions
+  # Collecting materials for requisitions
 
-  The requsitions department will often ask for you to gather them wooden planks. These wooden planks is used in the construction of supply crates for the marine squads.
+  The requisitions department will often ask you to gather wooden planks for them. These wooden planks are used in the construction of supply crates for the marine squads.
 
   <Box>
     <GuideEntityEmbed Entity="RMCPlankWood" Caption="wooden planks"/>
     <GuideEntityEmbed Entity="RMCCrateWoodenBuildable"/>
   </Box>
 
-  The easiest method to gather wooden planks is to break down crates or cases in the maintenance sections of the ship. [bold]This can be done using an crowbar.[/bold]
+  The easiest method to gather wooden planks is to break down crates or cases in the maintenance sections of the ship. [bold]This can be done using a crowbar.[/bold]
   <Box>
     <GuideEntityEmbed Entity="CMCrowbar"/>
     <GuideEntityEmbed Entity="RMCCrateLarge"/>
@@ -146,7 +146,7 @@
     <GuideEntityEmbed Entity="RMCPlankWood1"/>
   </Box>
 
-  While collecting the wooden planks it is also usefull to break down barrels. These are made out of metal and can be given to requsitions as additional supplies for the F.O.B. or you can use them for any approved construction projects.
+  While collecting the wooden planks, it is also useful to break down barrels. These are made out of metal and can be given to requisitions as additional supplies for the F.O.B., or you can use them for any approved construction projects.
   <Box>
     <GuideEntityEmbed Entity="CMCrowbar"/>
     <GuideEntityEmbed Entity="RMCBarrelYellow"/>
@@ -160,22 +160,22 @@
 
       <GuideEntityEmbed Entity="RMCGuidebookRoleMP"/>
 
-      [color=#ffd200][bold]You are allowed to deconstruct other objects ONLY if shipside deconstruction has been authorized by the commander or if your boss authorizes an construction project![/bold][/color]
+      [color=#ffd200][bold]You are allowed to deconstruct other objects ONLY if shipside deconstruction has been authorized by the commander or if your boss authorizes a construction project![/bold][/color]
     </Box>
   </ColorBox>
 
   # Shipside Deconstruction
-  In the case the marine force is stuck in an prolonged engamenet or Bravo cannot deconstruct enough materials The Commander may permit the deconstruction of the ship.
+  In case the marine force is stuck in a prolonged engagement or Bravo cannot deconstruct enough materials, the Commander may permit the deconstruction of the ship.
 
-  If this happens you should coordinate with your fellow Maintenance Technicians and the Chief Engineer regarding what areas should be deconstructed first. [bold]Do not deconstruct any areas where you do not have access to without approval.[/bold]
+  If this happens, you should coordinate with your fellow Maintenance Technicians and the Chief Engineer regarding what areas should be deconstructed first. [bold]Do not deconstruct any areas that you do not have access to without approval.[/bold]
 
-  It is also recommeneded to construct an autolathe near the area you are desconstructing to easily convert objects into materials.
+  It is also recommended to construct an autolathe near the area you are deconstructing to easily convert objects into materials.
 
   <Box>
     <GuideEntityEmbed Entity="CMAutolathe"/>
   </Box>
 
-  Example of objects which can be deconstructed include:
+  Examples of objects which can be deconstructed include:
 
   <Box>
       <GuideEntityEmbed Entity="CMWallMetalAlmayer" Caption="walls"/>
@@ -186,7 +186,7 @@
     <GuideEntityEmbed Entity="CMTileItemSteel" Caption="floor tiles"/>
   </Box>
 
-  After gathering the materials you should deliver them to requsitions so they can distrubute them as needed.
+  After gathering the materials, you should deliver them to requisitions so they can distribute them as needed.
 
   <Box>
     <GuideEntityEmbed Entity="RMCGuidebookRoleRT"/>
@@ -194,7 +194,7 @@
 
   # Constructing the FOB
 
-  It may be necessary to temporarily send down shipside staff to construct and maintain the Forward Operating Base in the AO. If this happens stay in constant contact with the Chief Engineer who will direct tasks and keep you safe. Dangerous work should be left to the Combat Technicians.
+  It may be necessary to temporarily send down shipside staff to construct and maintain the Forward Operating Base in the AO. If this happens, stay in constant contact with the Chief Engineer, who will direct tasks and keep you safe. Dangerous work should be left to the Combat Technicians.
 
   <Box>
     <GuideEntityEmbed Entity="RMCGuidebookRoleCE"/>
