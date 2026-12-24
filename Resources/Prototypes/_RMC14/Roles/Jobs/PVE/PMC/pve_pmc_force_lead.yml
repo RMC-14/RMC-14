@@ -4,6 +4,10 @@
   name: rmc-job-name-pmc-pve-force-leader
   description: rmc-job-description-pmc-pve-force-leader
   playTimeTracker: CMJobPMCForceLeadPVE
+  requirements:
+  - !type:RoleTimeRequirement
+    role: CMJobSquadLeader
+    time: 10800 # 3 hours
   ranks:
     RMCRankWeYaForceLeader: []
   startingGear: RMCJobPMCForceLeadPVE

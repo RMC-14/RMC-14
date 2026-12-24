@@ -4,6 +4,10 @@
   name: rmc-job-name-pve-forecon-squad-lead
   description: cm-job-description-squad-leader
   playTimeTracker: CMJobFORECONPVESquadLead
+  requirements:
+  - !type:RoleTimeRequirement
+    role: CMJobSquadLeader
+    time: 10800 # 3 hours
   ranks:
    RMCRankMasterSergeant: []
   startingGear: RMCJobFORECONPVESquadLead
