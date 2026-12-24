@@ -105,7 +105,7 @@
   parent: RMCGuidebookBase
   id: RMCGuidebookSurgery
   name: "Surgical Reference Manual"
-  description: A detailed reference manual for surgical procedures. To be read mid-surgery when you forget a simple surgical step. Written by the United Nations Medical Service.
+  description: A detailed reference manual for surgical procedures. To be read mid-surgery when you forget a simple surgical step.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Misc/Books/Other/medical.rsi
@@ -129,8 +129,7 @@
   parent: RMCGuidebookBase
   id: RMCGuidebookChemistry
   name: "Welcome to the Chemistry Lab"
-  description: A detailed manual containing everything you need to know about chemistry. Recipes and methodology included. Written by the United Nations Medical Service.
-  components:
+  description: A detailed manual containing everything you need to know about chemistry. Recipes and methodology included.
   - type: Sprite
     sprite: _RMC14/Objects/Misc/Books/Other/chemistry.rsi
   - type: GuideHelp
