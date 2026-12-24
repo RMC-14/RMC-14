@@ -344,3 +344,22 @@
   - type: EmitSoundOnCollide
     sound:
       collection: ToyFall
+
+- type: entity
+  parent: RMCPlushieBaseAdmin
+  id: RMCPlushieSheepPink
+  name: pink sheep plushie
+  description: A special limited edition sheep plushie! It even smells like cotton candy!
+  suffix: DO NOT MAP
+  components:
+  - type: Sprite
+    state: sheep_pink
+
+- type: entity
+  parent: CMPlushieBase
+  id: RMCPlushieSheep
+  name: sheep plushie
+  description: The softest friend a marine can have!
+  components:
+  - type: Sprite
+    state: sheep  
