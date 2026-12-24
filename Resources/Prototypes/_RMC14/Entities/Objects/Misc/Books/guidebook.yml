@@ -135,7 +135,7 @@
     sprite: _RMC14/Objects/Misc/Books/Other/chemistry.rsi
   - type: GuideHelp
     guides:
-    - RMCChemicals
+    - RMCGuideChemicals
 
 - type: entity
   parent: RMCGuidebookBase

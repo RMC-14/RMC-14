@@ -61,7 +61,7 @@
   - type: Appearance
   - type: GuideHelp
     guides:
-    - RMCChemicals # TODO RMC14 add introductory chemical guidebook
+    - RMCGuideChemicals
     - RMCMedical
   - type: ActivatableUIBlacklist
     blacklist:

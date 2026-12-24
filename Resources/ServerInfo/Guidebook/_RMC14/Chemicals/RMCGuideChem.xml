@@ -281,38 +281,38 @@
     <GuideEntityEmbed Entity="RMCGuidebookRoleHM"/>
   </Box>
 
-# Presets
+  # Presets
 
-Now that you are familiar with the production of pills and pures, let's go over a useful feature that comes with your ChemMaster 3000 that allows you to speed up the configuration of the machine.
+  Now that you are familiar with the production of pills and pures, let's go over a useful feature that comes with your ChemMaster 3000 that allows you to speed up the configuration of the machine.
 
-<Box>
-    <GuideEntityEmbed Entity="CMChemMaster"/>
-</Box>
+  <Box>
+      <GuideEntityEmbed Entity="CMChemMaster"/>
+  </Box>
 
-Presets allow you to change settings such as pill bottle colour, label and pill colour on the fly, without needing manual input besides pressing a button. So let's set up presets for the 2 types of pills we learned to make.
+  Presets allow you to change settings such as pill bottle colour, label and pill colour on the fly, without needing manual input besides pressing a button. So let's set up presets for the 2 types of pills we learned to make.
 
-- Open the ChemMaster 3000's UI and press the [bold]Presets[/bold] button in the top right.
-- [color=#4eaaf5]Press[/color] on the "Create New Preset" option.
+  - Open the ChemMaster 3000's UI and press the [bold]Presets[/bold] button in the top right.
+  - [color=#4eaaf5]Press[/color] on the "Create New Preset" option.
 
-For [bold][color=#b40000]MeraBic[/color][/bold], configure the following options:
+  For [bold][color=#b40000]MeraBic[/color][/bold], configure the following options:
 
-Preset Name: [bold][color=#b40000]MB / 2 pill OD[/color][/bold]
-Pill Bottle Color: [bold][color=#b40000]Red[/color][/bold]
-[color=#4eaaf5]Tick[/color] the option to use preset name as bottle label
-Pill Color: [bold][color=#b40000]Red[/color][/bold]
+  - Preset Name: [bold][color=#b40000]MB / 2 pill OD[/color][/bold]
+  - Pill Bottle Color: [bold][color=#b40000]Red[/color][/bold]
+  - [color=#4eaaf5]Tick[/color] the option to use preset name as bottle label
+  - Pill Color: [bold][color=#b40000]Red[/color][/bold]
 
-For [bold][color=#e2972e]KeloDerm[/color][/bold], configure the following options:
+  For [bold][color=#e2972e]KeloDerm[/color][/bold], configure the following options:
 
-Preset Name: [bold][color=#e2972e]KD / 2 pill OD[/color][/bold]
-Pill Bottle Color: [bold][color=#e2972e]Yellow[/color][/bold]
-[color=#4eaaf5]Tick[/color] the option to use preset name as bottle label
-Pill Color: [bold][color=#e2972e]Yellow[/color][/bold]
+  - Preset Name: [bold][color=#e2972e]KD / 2 pill OD[/color][/bold]
+  - Pill Bottle Color: [bold][color=#e2972e]Yellow[/color][/bold]
+  - [color=#4eaaf5]Tick[/color] the option to use preset name as bottle label
+  - Pill Color: [bold][color=#e2972e]Yellow[/color][/bold]
 
-- Once you have saved your preset, [color=#4eaaf5]press the lightning bolt button[/color] next to it to add a Quick Access button.
-- Assign any number for the quick access slot.
-- [bold]Before adding a Button Text, [color=#4eaaf5]close and reopen[/color] the Presets menu, otherwise the button will not work.[/bold]
-- Once you have reopened the Presets menu, [color=#4eaaf5]press the lightning bolt button[/color] again and assign a button text, either [bold][color=#b40000]MB[/color][/bold] or [bold][color=#e2972e]KD[/color][/bold], depending on which preset you have made.
+  - Once you have saved your preset, [color=#4eaaf5]press the lightning bolt button[/color] next to it to add a Quick Access button.
+  - Assign any number for the quick access slot.
+  - [bold]Before adding a Button Text, [color=#4eaaf5]close and reopen[/color] the Presets menu, otherwise the button will not work.[/bold]
+  - Once you have reopened the Presets menu, [color=#4eaaf5]press the lightning bolt button[/color] again and assign a button text, either [bold][color=#b40000]MB[/color][/bold] or [bold][color=#e2972e]KD[/color][/bold], depending on which preset you have made.
 
-- [bold]Repeat the process from the start for the other preset.[/bold] In the end, you should have two presets, one for [bold][color=#b40000]MB (MeraBic)[/color][/bold] and the other for [bold][color=#e2972e]KD (KeloDerm)[/color][/bold].
+  - [bold]Repeat the process from the start for the other preset.[/bold] In the end, you should have two presets, one for [bold][color=#b40000]MB (MeraBic)[/color][/bold] and the other for [bold][color=#e2972e]KD (KeloDerm)[/color][/bold].
 
 </Document>
