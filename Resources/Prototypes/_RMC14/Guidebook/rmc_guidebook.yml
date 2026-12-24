@@ -528,8 +528,8 @@
 - type: guideEntry
   parent: RMC
   id: RMCChemicals
-  name: guide-entry-chemicals
-  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCChemicals.xml"
+  name: "Creating new reagents"
+  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCGuideChem.xml"
   priority: 8
   children:
   #  - RMCElements
@@ -547,15 +547,23 @@
 - type: guideEntry
   parent: RMC
   id: RMCMedicine
-  name: guide-entry-medicine
+  name: "Medicinal Reagents"
   priority: 1
-  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/Medicine.xml"
+  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCMedicinalReagents.xml"
+  filterEnabled: True
+
+- type: guideEntry
+  parent: RMC
+  id: RMCMedicine
+  name: "Reagents"
+  priority: 2
+  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCChemicalReagents.xml"
   filterEnabled: True
 
 - type: guideEntry
   parent: RMC
   id: RMCOrdinanceChemicals
-  name: "OT Chemicals"
-  priority: 2
-  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/OT.xml"
+  name: "OT Reagents"
+  priority: 3
+  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCOrdnanceReagents.xml"
   filterEnabled: True
