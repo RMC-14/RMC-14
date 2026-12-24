@@ -1,7 +1,6 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Line;
-using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Shields;
 using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids.ScissorCut;
@@ -10,6 +9,7 @@ using Content.Shared.Damage;
 using Content.Shared.Effects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -33,7 +33,7 @@ public sealed partial class XenoPierceSystem : EntitySystem
     [Dependency] private LineSystem _line = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
 
-    private readonly HashSet<Entity<MarineComponent>> _pierceEnts = new();
+    private readonly HashSet<Entity<MobStateComponent>> _pierceEnts = new();
     private readonly HashSet<EntityUid> _hitAlready = new();
 
     public override void Initialize()
