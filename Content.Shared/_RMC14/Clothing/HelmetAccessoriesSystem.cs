@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using Content.Shared._RMC14.Smoke;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Inventory;
@@ -29,6 +30,7 @@ public sealed partial class HelmetAccessoriesSystem : EntitySystem
         SubscribeLocalEvent<HelmetAccessoryHolderComponent, EntInsertedIntoContainerMessage>(OnEntInserted);
         SubscribeLocalEvent<HelmetAccessoryHolderComponent, EntRemovedFromContainerMessage>(OnEntRemoved);
         SubscribeLocalEvent<HelmetAccessoryHolderComponent, GetEquipmentVisualsEvent>(OnGetEquipmentVisuals, after: [typeof(ClothingSystem)]);
+        SubscribeLocalEvent<HelmetAccessoryHolderComponent, InventoryRelayedEvent<RMCGasProtectionEvent>>(OnHolderRelayed);
 
         SubscribeLocalEvent<HelmetAccessoryComponent, ItemToggledEvent>(OnToggled);
     }
@@ -52,6 +54,19 @@ public sealed partial class HelmetAccessoriesSystem : EntitySystem
         }
 
         _item.VisualsChanged(xform.ParentUid);
+    }
+
+    private void OnHolderRelayed<T>(Entity<HelmetAccessoryHolderComponent> ent, ref InventoryRelayedEvent<T> args)
+        where T : IInventoryRelayEvent
+    {
+        if (!_storageQuery.TryComp(ent, out var storage))
+            return;
+
+        foreach (var contained in storage.Container.ContainedEntities)
+        {
+            if (_accessoryQuery.HasComp(contained))
+                RaiseLocalEvent(contained, args);
+        }
     }
 
     private void OnGetEquipmentVisuals(Entity<HelmetAccessoryHolderComponent> ent, ref GetEquipmentVisualsEvent args)

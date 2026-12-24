@@ -763,7 +763,7 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
                 if (!_entityWhitelist.IsWhitelistPassOrNull(damage.Whitelist, user))
                     continue;
 
-                if (_hive.FromSameHive(contact, user))
+                if (_hive.FromSameHiveOrAlly(contact, user))
                     continue;
 
                 damagingContacts += 1;

@@ -1,6 +1,8 @@
-using Content.Shared.Body.Systems;
+using Content.Shared._RMC14.Body;
 using Content.Shared.Damage;
-using Content.Shared.FixedPoint;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.EntityEffects;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Prototypes;
 
@@ -10,43 +12,49 @@ public sealed partial class Thanatometabolizing : RMCChemicalEffect
 {
     public override string Abbreviation => "TMB";
 
+    private const float BloodVolumeNormal = 560f;
+    private const float BloodVolumeOkay = 336f;
+
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        return $"Requires the user to be dead, have 50 asphyxiation damage or more, or have 60% blood or less in order to metabolize.\n" +
-               $"Modifies the effectiveness of the chemical by the inverse of the user's blood percentage, or their asphyxiation damage divided by 10, whichever one is bigger, multiplied by 0.1 and the potency of this property, clamped between 0.1 and 1.";
+        return "Requires either low oxygen levels or low blood flow to function. Level affects the efficiency of other properties in the mix.";
     }
 
-    public override bool CanMetabolize(EntityUid target)
+    protected override bool ShouldCancel(EntityEffectReagentArgs args)
     {
-        return CanFunction(target, out _, out _);
+        if (IsDead(args))
+            return false;
+
+        return GetOxyLoss(args) < 50f && GetBloodVolume(args) > BloodVolumeOkay;
     }
 
-    public override FixedPoint2 GetEffectiveness(EntityUid target)
+    protected override void ReagentEffectiveness(EntityEffectReagentArgs args, ref float effectiveness)
     {
-        if (!CanFunction(target, out var airlossDamage, out var bloodPercentage))
-            return FixedPoint2.New(1);
+        // cm13 adds this onto the base effectiveness of 1 while alive, but ORs it into 1 in the dead path
+        if (IsDead(args))
+            return;
 
-        var inverseBlood = FixedPoint2.New(1) - FixedPoint2.New(bloodPercentage);
-        return FixedPoint2.Clamp(FixedPoint2.Max(airlossDamage / 10f, inverseBlood) * 0.1 * Level, 0.1, 1);
+        var severity = MathF.Max(GetOxyLoss(args) / 10f, (BloodVolumeNormal - GetBloodVolume(args)) / BloodVolumeNormal);
+        effectiveness += Math.Clamp(severity * 0.1f * Level, 0.1f, 1f);
     }
 
-    private bool CanFunction(EntityUid target, out FixedPoint2 airlossDamage, out float bloodPercentage)
+    private static bool IsDead(EntityEffectReagentArgs args)
     {
-        airlossDamage = FixedPoint2.Zero;
-        bloodPercentage = 0;
+        return args.EntityManager.TryGetComponent<MobStateComponent>(args.TargetEntity, out var mobState) &&
+               args.EntityManager.System<MobStateSystem>().IsDead(args.TargetEntity, mobState);
+    }
 
-        var entities = IoCManager.Resolve<IEntityManager>();
-        var prototypes = IoCManager.Resolve<IPrototypeManager>();
-        var mobStateSys = entities.System<MobStateSystem>();
-        var isDead = mobStateSys.IsDead(target);
-        if (entities.TryGetComponent(target, out DamageableComponent? damageable) &&
-            prototypes.TryIndex(AirlossGroup, out var airlossProto) &&
-            damageable.Damage.TryGetDamageInGroup(airlossProto, out var entAirlossDamage))
-        {
-            airlossDamage = entAirlossDamage;
-        }
+    private static float GetOxyLoss(EntityEffectReagentArgs args)
+    {
+        if (!args.EntityManager.TryGetComponent<DamageableComponent>(args.TargetEntity, out var damageable))
+            return 0f;
 
-        bloodPercentage = entities.System<SharedBloodstreamSystem>().GetBloodLevelPercentage(target);
-        return isDead || airlossDamage >= 50 || bloodPercentage <= 0.6;
+        return damageable.Damage.DamageDict.TryGetValue(AsphyxiationType, out var oxyLoss) ? (float) oxyLoss : 0f;
+    }
+
+    private static float GetBloodVolume(EntityEffectReagentArgs args)
+    {
+        var bloodstream = args.EntityManager.System<SharedRMCBloodstreamSystem>();
+        return bloodstream.TryGetBloodSolution(args.TargetEntity, out var solution) ? (float) solution.Volume : BloodVolumeNormal;
     }
 }

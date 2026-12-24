@@ -77,6 +77,9 @@ public sealed partial class XenoEggComponent : Component
     [DataField, AutoNetworkedField]
     public string CreatureContainerId = "rmc_egg_container";
 
+    [DataField, AutoNetworkedField]
+    public string Solution = "egg";
+
     /// <summary>
     ///     The uid of the creatire that spawned from the egg.
     /// </summary>

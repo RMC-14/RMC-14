@@ -259,6 +259,97 @@
 
 - type: entity
   parent: RMCPaperWeYa
+  id: RMCChemResearchReport
+  name: research report
+  description: A Weston-Yamada chemical research report, automatically printed by an XRF scanner or synthesis simulator.
+  components:
+  - type: RMCChemResearchReport
+
+- type: entity
+  parent: RMCPaperWeYa
+  id: RMCChemContractNotes
+  name: research notes
+  description: A Weston-Yamada document printed by a research data terminal.
+
+- type: entity
+  parent: RMCPaperWeYa
+  id: RMCIntelResearchPaper
+  name: property breakthrough report
+  description: A leaked Weston-Yamada document detailing a breakthrough chemical property combination.
+  components:
+  - type: IntelResearchPaper
+  - type: IntelDetectorTracked
+  - type: Corrodible
+    isCorrodible: false
+
+- type: entity
+  parent: RMCPaperWeYa
+  id: RMCChemGrantNotes
+  name: research grant notice
+  description: A Weston-Yamada research grant notice, redeemable for credits at a research terminal.
+  components:
+  - type: IntelChemGrantPaper
+  - type: IntelDetectorTracked
+  - type: Corrodible
+    isCorrodible: false
+
+- type: entity
+  parent: RMCChemGrantNotes
+  id: RMCChemGrantNotesHigh
+  suffix: High
+  components:
+  - type: IntelChemGrantPaper
+    minGrant: 4
+    maxGrant: 4
+
+- type: entity
+  parent: RMCPaperWeYa
+  id: RMCChemSynthesisNotes
+  name: synthesis notes
+  description: A leaked Weston-Yamada document detailing the synthesis of an experimental compound.
+  components:
+  - type: IntelDetectorTracked
+  - type: Corrodible
+    isCorrodible: false
+
+- type: entity
+  parent: RMCChemSynthesisNotes
+  id: RMCChemUniqueSynthesisNotes
+  name: research notes
+  description: A Weston-Yamada document detailing the synthesis and tested properties of a unique experimental compound.
+  components:
+  - type: RMCChemSynthesisNotes
+    unique: true
+
+- type: entity
+  parent: RMCChemUniqueSynthesisNotes
+  id: RMCChemUniqueSynthesisNotesTierOne
+  suffix: Tier 1
+  components:
+  - type: RMCChemSynthesisNotes
+    unique: true
+    tier: 1
+
+- type: entity
+  parent: RMCChemUniqueSynthesisNotes
+  id: RMCChemUniqueSynthesisNotesTierTwo
+  suffix: Tier 2
+  components:
+  - type: RMCChemSynthesisNotes
+    unique: true
+    tier: 2
+
+- type: entity
+  parent: RMCChemUniqueSynthesisNotes
+  id: RMCChemUniqueSynthesisNotesTierThree
+  suffix: Tier 3
+  components:
+  - type: RMCChemSynthesisNotes
+    unique: true
+    tier: 3
+
+- type: entity
+  parent: RMCPaperWeYa
   id: RMCPaperWeYaLiaison
   name: weston-yamada document
 

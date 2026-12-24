@@ -130,6 +130,9 @@
     name: cm-job-name-xeno-runner
   - type: RMCSurgeryXenoHeart
     item: RMCOrganXenoHeartT1
+  - type: XenoPlasmaBlood
+    plasmaTypes:
+    - RMCCatecholaminePlasma
 
 - type: entity
   parent: CMXenoRunnerBase

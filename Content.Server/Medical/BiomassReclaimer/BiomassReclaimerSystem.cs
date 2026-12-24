@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.Botany.Components;
+using Content.Shared._RMC14.Botany;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.Materials;
 using Content.Server.Power.Components;
@@ -218,7 +219,7 @@ namespace Content.Server.Medical.BiomassReclaimer
             }
 
             var expectedYield = physics.FixturesMass * component.YieldPerUnitMass;
-            if (HasComp<ProduceComponent>(toProcess))
+            if (HasComp<ProduceComponent>(toProcess) || HasComp<RMCProduceComponent>(toProcess)) // RMC14
                 expectedYield *= component.ProduceYieldMultiplier;
             component.CurrentExpectedYield += expectedYield;
 
@@ -238,7 +239,7 @@ namespace Content.Server.Medical.BiomassReclaimer
             if (HasComp<ActiveBiomassReclaimerComponent>(reclaimer))
                 return false;
 
-            bool isPlant = HasComp<ProduceComponent>(dragged);
+            bool isPlant = HasComp<ProduceComponent>(dragged) || HasComp<RMCProduceComponent>(dragged); // RMC14
             if (!isPlant && !HasComp<MobStateComponent>(dragged))
                 return false;
 

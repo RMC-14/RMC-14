@@ -1,6 +1,7 @@
-﻿- type: reagent
+- type: reagent
   parent: [ CMReagentMedicine, Dylovene ]
   id: CMDylovene
+  chemClass: Common
   name: reagent-name-cmdylovene
   desc: reagent-desc-cmdylovene
   color: "#3EA72A"
@@ -18,6 +19,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, Ethylredoxrazine ]
   id: CMEthylredoxrazine
+  chemClass: Uncommon
   name: reagent-name-cmethylredoxrazine
   desc: reagent-desc-cmethylredoxrazine
   color: "#605048"
@@ -29,10 +31,13 @@
       effects:
       - !type:Focusing
         level: 3
+      - !type:Antiaddictive
+        level: 3
 
 - type: reagent
   parent: [ CMReagentMedicine, Arithrazine ]
   id: CMArithrazine
+  chemClass: Uncommon
   name: reagent-name-cmarithrazine
   desc: reagent-desc-cmarithrazine
   color: "#3C8529"
@@ -50,6 +55,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, Bicaridine ]
   id: CMBicaridine
+  chemClass: Common
   name: reagent-name-cmbicaridine
   desc: reagent-desc-cmbicaridine
   color: "#E7554A"
@@ -65,27 +71,122 @@
 - type: reagent
   parent: [ CMReagentMedicine, Stimulants ]
   id: RMCUltrazine
+  chemClass: Rare
+  noGeneration: true
   name: reagent-name-rmcultrazine
   desc: reagent-desc-rmcultrazine
   color: "#FFE043"
   overdose: 30
   criticalOverdose: 50
+  reactiveEffects:
+    RMCGenerated:
+      methods: [ Touch, Injection ]
+      effects:
+      - !type:Musclestimulating
+        level: 40
   metabolisms:
     Narcotic:
       metabolismRate: 0.0167
       effects:
-      - !type:MovespeedModifier
-        walkSpeedModifier: 1.3
-        sprintSpeedModifier: 1.3
-      - !type:GenericStatusEffect
-        key: StaminaModifier
-        component: StaminaModifier
-        time: 3
-        type: Add
+      - !type:Musclestimulating
+        level: 40
+      - !type:Addictive
+        level: 8
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCSpeedStimulant
+  chemClass: None
+  noGeneration: true
+  name: reagent-name-rmcspeedstimulant
+  desc: reagent-desc-rmcspeedstimulant
+  physicalDesc: reagent-physical-desc-energizing
+  color: "#d4d42b"
+  overdose: 15
+  criticalOverdose: 25
+  reactiveEffects:
+    RMCGenerated:
+      methods: [ Touch, Injection ]
+      effects:
+      - !type:Musclestimulating
+        level: 40
+  metabolisms:
+    Narcotic:
+      metabolismRate: 0.0167
+      effects:
+      - !type:Musclestimulating
+        level: 40
+      - !type:Painkilling
+        level: 3
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCBrainStimulant
+  chemClass: None
+  noGeneration: true
+  name: reagent-name-rmcbrainstimulant
+  desc: reagent-desc-rmcbrainstimulant
+  physicalDesc: reagent-physical-desc-neural
+  color: "#7b23a9"
+  overdose: 15
+  criticalOverdose: 25
+  reactiveEffects:
+    RMCGenerated:
+      methods: [ Touch, Injection ]
+      effects:
+      - !type:Nervestimulating
+        level: 30
+  metabolisms:
+    Narcotic:
+      metabolismRate: 0.0167
+      effects:
+      - !type:Nervestimulating
+        level: 30
+      - !type:Painkilling
+        level: 6
+      - !type:Neuroshielding
+        level: 13
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCRedemptionStimulant
+  chemClass: None
+  noGeneration: true
+  name: reagent-name-rmcredemptionstimulant
+  desc: reagent-desc-rmcredemptionstimulant
+  physicalDesc: reagent-physical-desc-vibrant
+  color: "#219f74"
+  overdose: 6
+  criticalOverdose: 10
+  reactiveEffects:
+    RMCGenerated:
+      methods: [ Touch, Injection ]
+      effects:
+      - !type:Musclestimulating
+        level: 2
+  metabolisms:
+    Narcotic:
+      metabolismRate: 0.0167
+      effects:
+      - !type:Nervestimulating
+        level: 2
+      - !type:Musclestimulating
+        level: 2
+      - !type:Painkilling
+        level: 100
+      - !type:Bonemending
+        level: 100
+      - !type:Organhealing
+        level: 100
+      - !type:Hyperdensificating
+        level: 1
+      - !type:Organstabilize
+        level: 1
 
 - type: reagent
   parent: [ CMReagentMedicine, Cryoxadone ]
   id: CMCryoxadone
+  chemClass: Uncommon
   name: reagent-name-cmcryoxadone
   desc: reagent-desc-cmcryoxadone
   color: "#4ACACA"
@@ -117,6 +218,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, Dermaline ]
   id: CMDermaline
+  chemClass: Uncommon
   name: reagent-name-cmdermaline
   desc: reagent-desc-cmdermaline
   color: "#E2972E"
@@ -132,6 +234,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, Dexalin ]
   id: CMDexalin
+  chemClass: Common
   name: reagent-name-cmdexalin
   desc: reagent-desc-cmdexalin
   color: "#1F28A7"
@@ -147,6 +250,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, DexalinPlus ]
   id: CMDexalinPlus
+  chemClass: Uncommon
   name: reagent-name-cmdexalinplus
   desc: reagent-desc-cmdexalinplus
   color: "#4D5CDB"
@@ -159,10 +263,10 @@
       - !type:Oxygenating
         level: 6
 
-# TODO RMC14 PROPERTY_PAINKILLING = 0.75
 - type: reagent
   parent: [ CMReagentMedicine, Epinephrine ]
   id: CMEpinephrine
+  chemClass: Common
   name: reagent-name-cmepinephrine
   desc: reagent-desc-cmepinephrine
   color: "#FFF0B9"
@@ -174,6 +278,8 @@
       effects:
       - !type:Electrogenetic
         level: 2
+      - !type:Painkilling
+        level: 0.75
       - !type:Intravenous
         level: 1
       - !type:HealthChange
@@ -196,11 +302,18 @@
 - type: reagent
   parent: [ CMReagentMedicine, Inaprovaline ]
   id: CMInaprovaline
+  chemClass: Common
   name: reagent-name-cminaprovaline
   desc: reagent-desc-cminaprovaline
   color: "#E688B7"
   overdose: 60
   criticalOverdose: 100
+  reactiveEffects:
+    RMCGenerated:
+      methods: [ Touch, Injection ]
+      effects:
+      - !type:Cardiostabilizing
+        level: 3
   metabolisms:
     Medicine:
       metabolismRate: 0.1
@@ -211,6 +324,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, Kelotane ]
   id: CMKelotane
+  chemClass: Common
   name: reagent-name-cmkelotane
   desc: reagent-desc-cmkelotane
   color: "#D8B343"
@@ -226,6 +340,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, Leporazine ]
   id: CMLeporazine
+  chemClass: Uncommon
   name: reagent-name-cmleporazine
   desc: reagent-desc-cmleporazine
   color: "#a03919"
@@ -241,6 +356,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, Tricordrazine ]
   id: CMTricordrazine
+  chemClass: Uncommon
   name: reagent-name-cmtricordrazine
   desc: reagent-desc-cmtricordrazine
   color: "#D87F2B"
@@ -262,6 +378,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, CMBicaridine ]
   id: CMMeralyne
+  chemClass: Uncommon
   name: reagent-name-cmmeralyne
   desc: reagent-desc-cmmeralyne
   color: "#B40000"
@@ -274,12 +391,12 @@
       - !type:Neogenetic
         level: 3
 
-# TODO RMC14 PROPERTY_OCULOPEUTIC = 2
 # TODO RMC14 progressive eye healing
 # TODO RMC14 brain damage over 50u
 - type: reagent
   parent: [ CMReagentMedicine, CMDylovene ]
   id: CMImidazoline
+  chemClass: Uncommon
   name: reagent-name-cmimidazoline
   desc: reagent-desc-cmimidazoline
   color: "#C8A5DC"
@@ -290,6 +407,8 @@
       metabolismRate: 0.1
       effects:
       - !type:ChemHealEyeDamage
+      - !type:Oculopeutic
+        level: 2
       - !type:HealthChange
         conditions:
         - !type:ReagentThreshold
@@ -310,6 +429,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, CMCryoxadone ]
   id: CMClonexadone
+  chemClass: Uncommon
   name: reagent-name-cmclonexadone
   desc: reagent-desc-cmclonexadone
   color: "#51B4DB"
@@ -322,7 +442,7 @@
       - !type:Neogenetic
         level: 3
       - !type:Anticorrosive
-        level: 3
+        level: 4
       - !type:Antitoxic
         level: 3
       - !type:Anticarcinogenic
@@ -331,6 +451,7 @@
 - type: reagent
   parent: [ CMReagentMedicine, CMArithrazine ]
   id: RMCRussianRed
+  chemClass: None
   name: reagent-name-rmcrussianred
   desc: reagent-desc-rmcrussianred
   color: "#ce2727"
@@ -349,6 +470,7 @@
 - type: reagent
   parent: CMReagentMedicine
   id: RMCMethylphenidate
+  chemClass: Uncommon
   name: reagent-name-rmcmethylphenidate
   desc: reagent-desc-rmcmethylphenidate
   physicalDesc: reagent-physical-desc-crystalline
@@ -358,14 +480,17 @@
     Medicine:
       metabolismRate: 0.01 # 1, 200 seconds is 0.005, but fixed point 2
       effects:
-      - !type:PopupMessage # TODO PROPERTY_PSYCHOSTIMULATING = 4
+      - !type:PopupMessage #TODO -2 confusion stat and message in 5 min intervals
         type: Local
         messages: [ "antidepressant-effect-rmcmethylphenidate" ]
         probability: 0.05
+      - !type:Psychostimulating
+        level: 4
 
 - type: reagent
   parent: RMCMethylphenidate
   id: RMCCitalopram
+  chemClass: Uncommon
   name: reagent-name-rmccitalopram
   desc: reagent-desc-rmccitalopram
   color: "#C8A5DC"
@@ -373,14 +498,17 @@
     Medicine:
       metabolismRate: 0.01 # 1, 200 seconds
       effects:
-      - !type:PopupMessage # TODO PROPERTY_PSYCHOSTIMULATING = 2
+      - !type:PopupMessage #TODO -1 confusion stat and message in 5 min intervals
         type: Local
         messages: [ "antidepressant-effect-rmccitalopram" ]
         probability: 0.05
+      - !type:Psychostimulating
+        level: 2
 
 - type: reagent
   parent: RMCMethylphenidate
   id: RMCParoxetine
+  chemClass: Uncommon
   name: reagent-name-rmcparoxetine
   desc: reagent-desc-rmcparoxetine
   color: "#C8A5DC"
@@ -388,12 +516,18 @@
     Medicine:
       metabolismRate: 0.01 # 1, 200 seconds
       effects:
-      - !type:PopupMessage # TODO PROPERTY_PSYCHOSTIMULATING = 6
+      - !type:PopupMessage #TODO -3 confusion stat and message in 5 min intervals
         type: Local
         messages: [ "antidepressant-effect-rmcparoxetine" ]
         probability: 0.05
+      - !type:Psychostimulating
+        level: 6
       - !type:Hallucinogenic
         level: 6
+      - !type:Emote
+        emote: Laugh #TODO twitches, drools, moans.
+        showInChat: true
+        probability: 0.05
 
 # Zombie Cure
 - type: reagent
@@ -427,3 +561,185 @@
       effects:
       - !type:Ketogenic
         level: 4
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCTramadol
+  chemClass: Common
+  name: reagent-name-rmctramadol
+  desc: reagent-desc-rmctramadol
+  physicalDesc: reagent-physical-desc-oily
+  color: "#d7c7e0"
+  overdose: 30
+  criticalOverdose: 50
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Painkilling
+        level: 2.5
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCOxycodone
+  chemClass: Common
+  name: reagent-name-rmcoxycodone
+  desc: reagent-desc-rmcoxycodone
+  physicalDesc: reagent-physical-desc-oily
+  color: "#1cc282"
+  overdose: 20
+  criticalOverdose: 30
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Painkilling
+        level: 4
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCPeridaxon
+  chemClass: Common
+  name: reagent-name-rmcperidaxon
+  desc: reagent-desc-rmcperidaxon
+  physicalDesc: reagent-physical-desc-oily
+  color: "#403142"
+  overdose: 15
+  criticalOverdose: 25
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Organstabilize
+        level: 4
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCRyetalyn
+  chemClass: Uncommon
+  name: reagent-name-rmcryetalyn
+  desc: reagent-desc-rmcryetalyn
+  physicalDesc: reagent-physical-desc-crystalline
+  color: "#E4D2EE"
+  overdose: 30
+  criticalOverdose: 50
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Aiding
+        level: 2
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCParacetamol
+  chemClass: Uncommon
+  name: reagent-name-rmcparacetamol
+  desc: reagent-desc-rmcparacetamol
+  physicalDesc: reagent-physical-desc-oily
+  color: "#C855DC"
+  overdose: 60
+  criticalOverdose: 100
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Painkilling
+        level: 1
+
+# Just rp thing
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCSterilizine
+  chemClass: Uncommon
+  name: reagent-name-rmcsterilizine
+  desc: reagent-desc-rmcsterilizine
+  physicalDesc: reagent-physical-desc-oily
+  color: "#b8d2f5"
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCAlkysine
+  chemClass: Uncommon
+  name: reagent-name-rmcalkysine
+  desc: reagent-desc-rmcalkysine
+  physicalDesc: reagent-physical-desc-oily
+  color: "#e9d191"
+  overdose: 30
+  criticalOverdose: 50
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Neuropeutic
+        level: 2
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCNeuraline
+  chemClass: Rare
+  noGeneration: true
+  name: reagent-name-rmcneuraline
+  desc: reagent-desc-rmcneuraline
+  physicalDesc: reagent-physical-desc-oily
+  color: "#a244d8"
+  overdose: 2
+  criticalOverdose: 3
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Nervestimulating
+        level: 5
+
+# TODO RMC14: reduce incoming stamina damage by 75% while present
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCStimulant
+  chemClass: Rare
+  noGeneration: true
+  name: reagent-name-rmcstimulant
+  desc: reagent-desc-rmcstimulant
+  physicalDesc: reagent-physical-desc-oily
+  color: "#2bd4d4"
+  overdose: 15
+  criticalOverdose: 25
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Unknown
+        level: 1
+
+- type: reagent
+  parent: CMReagent
+  id: RMCHostStabilizer
+  chemClass: None
+  noGeneration: true
+  name: reagent-name-rmchoststabilizer
+  desc: reagent-desc-rmchoststabilizer
+  physicalDesc: reagent-physical-desc-oily
+  color: "#bed700"
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Criticalstabilize
+        level: 1
+      - !type:Crossmetabolizing
+        level: 2
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCAdminordrazine
+  chemClass: None
+  name: reagent-name-rmcadminordrazine
+  desc: reagent-desc-rmcadminordrazine
+  physicalDesc: reagent-physical-desc-oily
+  color: "#dae63b"
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Omnipotent
+        level: 2

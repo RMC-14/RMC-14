@@ -1,7 +1,7 @@
+using Content.Shared._RMC14.Botany;
+using Content.Shared._RMC14.Chemistry.Disabilities;
 using Content.Shared.Damage;
 using Content.Shared.EntityEffects;
-using Content.Shared.Eye.Blinding.Components;
-using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 
@@ -13,29 +13,22 @@ public sealed partial class Oculotoxic : RMCChemicalEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        // TODO RMC14 organ eye damage
-        return $"Overdoses cause the user to go [color=red]blind[/color].";
+        return "Damages the eyes. Prevents potency and cosmetic mutations from occurring in plants.";
     }
 
-    protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
+    protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        if (!IsHumanoid(args))
-            return;
-
-        // TODO RMC14 organ eye damage
+        var suppress = -Level;
+        SuppressMutationSlot(args.EntityManager, plant, "Level", suppress);
+        SuppressMutationSlot(args.EntityManager, plant, "Bioluminescence", suppress);
+        SuppressMutationSlot(args.EntityManager, plant, "Flowers", suppress);
     }
+
+    // TODO RMC14: damage eyes - 0.5 * potency eye damage per 2s tick
+    // TODO RMC14: brain damage on critical overdose - 0.5 * potency brain damage per 2s tick
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        if (TryComp(args, out BlindableComponent? blindable))
-        {
-            var blindableSys = System<BlindableSystem>(args);
-            blindableSys.AdjustEyeDamage((args.TargetEntity, blindable), blindable.MaxDamage);
-        }
-    }
-
-    protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
-    {
-        // TODO RM14 organ brain damage
+        args.EntityManager.EnsureComponent<RMCBlindDisabilityComponent>(args.TargetEntity);
     }
 }

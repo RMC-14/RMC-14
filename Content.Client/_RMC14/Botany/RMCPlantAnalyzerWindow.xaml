@@ -1,0 +1,133 @@
+<botany:RMCPlantAnalyzerWindow
+    xmlns="https://spacestation14.io"
+    xmlns:botany="clr-namespace:Content.Client._RMC14.Botany"
+    xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:machine="clr-namespace:Content.Client._RMC14.UserInterface.Machine"
+    MinSize="380 120"
+    MaxWidth="720">
+    <PanelContainer>
+        <PanelContainer.PanelOverride>
+            <graphics:StyleBoxFlat BackgroundColor="#16181B" />
+        </PanelContainer.PanelOverride>
+
+        <machine:RMCMachineScrollContainer Margin="4" HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False"
+                         ReturnMeasure="True">
+            <BoxContainer Orientation="Vertical">
+                <!-- summary -->
+                <PanelContainer Margin="0 0 0 4">
+                    <PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BackgroundColor="#1F2327" />
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Orientation="Vertical" Margin="6 5" SeparationOverride="4">
+                        <PanelContainer Name="StatusBanner">
+                            <BoxContainer Orientation="Horizontal" Margin="5 1">
+                                <Label Name="StatusBannerLabel" FontColorOverride="White" Margin="0 0 6 0" />
+                                <Label Name="StatusBannerDetail" FontColorOverride="#F3F6F5"
+                                       HorizontalExpand="True" />
+                            </BoxContainer>
+                        </PanelContainer>
+
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                            <SpriteView Name="TargetSpriteView" Access="Public"
+                                        SetSize="48 48"
+                                        OverrideDirection="South"
+                                        Scale="1.5 1.5"
+                                        Stretch="Fit"
+                                        VerticalAlignment="Center" />
+                            <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4"
+                                          VerticalAlignment="Center">
+                                <BoxContainer Name="HealthRow" Access="Public" Orientation="Horizontal">
+                                    <Label Text="Health:" MinWidth="70" FontColorOverride="#8E9AA6"
+                                           VerticalAlignment="Center" />
+                                    <ProgressBar Name="HealthBar" HorizontalExpand="True" SetHeight="22"
+                                                 VerticalAlignment="Center" MinValue="0" MaxValue="1">
+                                        <Label Name="HealthBarText" Align="Right" Margin="0 0 4 0"
+                                               VerticalAlignment="Center" />
+                                    </ProgressBar>
+                                </BoxContainer>
+                                <BoxContainer Name="GrowthRow" Access="Public" Orientation="Horizontal">
+                                    <Label Text="Growth:" MinWidth="70" FontColorOverride="#8E9AA6"
+                                           VerticalAlignment="Center" />
+                                    <ProgressBar Name="GrowthBar" HorizontalExpand="True" SetHeight="22"
+                                                 VerticalAlignment="Center" MinValue="0" MaxValue="1">
+                                        <Label Name="GrowthBarText" Align="Right" Margin="0 0 4 0"
+                                               VerticalAlignment="Center" />
+                                    </ProgressBar>
+                                </BoxContainer>
+                                <BoxContainer Name="StatsRow" Access="Public" Orientation="Horizontal">
+                                    <BoxContainer Name="StatChips" Orientation="Horizontal" />
+                                </BoxContainer>
+                            </BoxContainer>
+                        </BoxContainer>
+                    </BoxContainer>
+                </PanelContainer>
+
+                <!-- tray -->
+                <PanelContainer Name="TrayCard" Access="Public" Margin="0 0 0 4">
+                    <PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BackgroundColor="#1F2327" />
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Orientation="Vertical" Margin="0 4 0 5">
+                        <Label Text="Tray Status" StyleClasses="LabelKeyText" Margin="6 0" />
+                        <PanelContainer MinHeight="2" Margin="0 3 0 4">
+                            <PanelContainer.PanelOverride>
+                                <graphics:StyleBoxFlat BackgroundColor="#4972A1" />
+                            </PanelContainer.PanelOverride>
+                        </PanelContainer>
+                        <BoxContainer Name="TrayRows" Orientation="Vertical" Margin="8 0" SeparationOverride="2" />
+                    </BoxContainer>
+                </PanelContainer>
+
+                <!-- traits -->
+                <PanelContainer Name="TraitsCard" Access="Public" Margin="0 0 0 4">
+                    <PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BackgroundColor="#1F2327" />
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Orientation="Vertical" Margin="0 4 0 5">
+                        <Label Text="Plant Traits" StyleClasses="LabelKeyText" Margin="6 0" />
+                        <PanelContainer MinHeight="2" Margin="0 3 0 4">
+                            <PanelContainer.PanelOverride>
+                                <graphics:StyleBoxFlat BackgroundColor="#4972A1" />
+                            </PanelContainer.PanelOverride>
+                        </PanelContainer>
+                        <BoxContainer Name="TraitRows" Orientation="Vertical" Margin="8 0" SeparationOverride="2" />
+                    </BoxContainer>
+                </PanelContainer>
+
+                <!-- chemicals -->
+                <PanelContainer Name="ChemicalsCard" Access="Public" Margin="0 0 0 4">
+                    <PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BackgroundColor="#1F2327" />
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Orientation="Vertical" Margin="0 4 0 5">
+                        <Label Text="Chemical Contents" StyleClasses="LabelKeyText" Margin="6 0" />
+                        <PanelContainer MinHeight="2" Margin="0 3 0 4">
+                            <PanelContainer.PanelOverride>
+                                <graphics:StyleBoxFlat BackgroundColor="#4972A1" />
+                            </PanelContainer.PanelOverride>
+                        </PanelContainer>
+                        <BoxContainer Name="ChemicalsContainer" Orientation="Vertical" Margin="8 0"
+                                      SeparationOverride="2" />
+                    </BoxContainer>
+                </PanelContainer>
+
+                <!-- notes -->
+                <PanelContainer Name="NotesCard" Access="Public">
+                    <PanelContainer.PanelOverride>
+                        <graphics:StyleBoxFlat BackgroundColor="#1F2327" />
+                    </PanelContainer.PanelOverride>
+                    <BoxContainer Orientation="Vertical" Margin="0 4 0 5">
+                        <Label Text="Notes" StyleClasses="LabelKeyText" Margin="6 0" />
+                        <PanelContainer MinHeight="2" Margin="0 3 0 4">
+                            <PanelContainer.PanelOverride>
+                                <graphics:StyleBoxFlat BackgroundColor="#4972A1" />
+                            </PanelContainer.PanelOverride>
+                        </PanelContainer>
+                        <BoxContainer Name="NotesContainer" Orientation="Vertical" Margin="8 0"
+                                      SeparationOverride="2" />
+                    </BoxContainer>
+                </PanelContainer>
+            </BoxContainer>
+        </machine:RMCMachineScrollContainer>
+    </PanelContainer>
+</botany:RMCPlantAnalyzerWindow>

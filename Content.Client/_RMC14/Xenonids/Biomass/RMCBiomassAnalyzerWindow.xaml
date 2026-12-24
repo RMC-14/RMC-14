@@ -1,0 +1,105 @@
+<controls:RMCBiomassAnalyzerWindow
+    xmlns="https://spacestation14.io"
+    xmlns:controls="clr-namespace:Content.Client._RMC14.Xenonids.Biomass"
+    xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:machine="clr-namespace:Content.Client._RMC14.UserInterface.Machine"
+    Title="Biomass Analyzer" MinSize="770 680" SetSize="950 740">
+    <PanelContainer>
+        <TextureRect TexturePath="/Textures/_RMC14/Interface/Paper/paper_heading_weya.svg.96dpi.png"
+                     ModulateSelfOverride="#FFFFFF18" Stretch="KeepCentered" MouseFilter="Ignore"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <BoxContainer Orientation="Vertical" Margin="4">
+            <PanelContainer Margin="0 0 0 4">
+                <PanelContainer.PanelOverride>
+                    <graphics:StyleBoxFlat BackgroundColor="#00000054" />
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical">
+                    <Label Text="Biomass Analyzer Controls" StyleClasses="LabelKeyText" FontColorOverride="#FFFFFF" Margin="6 3" />
+                    <PanelContainer MinHeight="2">
+                        <PanelContainer.PanelOverride>
+                            <graphics:StyleBoxFlat BackgroundColor="#000000" />
+                        </PanelContainer.PanelOverride>
+                    </PanelContainer>
+                    <BoxContainer Orientation="Vertical" Margin="6 4 6 5" SeparationOverride="2">
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                            <machine:RMCMachineButton Name="EjectOrganButton" Access="Public" HorizontalExpand="True" />
+                            <machine:RMCMachineButton Name="ProcessOrganButton" Access="Public" HorizontalExpand="True" />
+                            <machine:RMCMachineButton Name="AutoProcessButton" Access="Public" MinWidth="120" />
+                        </BoxContainer>
+                        <PanelContainer Name="PointsPanel" Access="Public">
+                            <Label Name="PointsLabel" Access="Public" Margin="5 1" />
+                        </PanelContainer>
+                    </BoxContainer>
+                </BoxContainer>
+            </PanelContainer>
+
+            <PanelContainer Margin="0 0 0 4">
+                <PanelContainer.PanelOverride>
+                    <graphics:StyleBoxFlat BackgroundColor="#00000054" />
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical">
+                    <Label Text="Biological Material" StyleClasses="LabelKeyText" FontColorOverride="#FFFFFF" Margin="6 3" />
+                    <PanelContainer MinHeight="2">
+                        <PanelContainer.PanelOverride>
+                            <graphics:StyleBoxFlat BackgroundColor="#000000" />
+                        </PanelContainer.PanelOverride>
+                    </PanelContainer>
+                    <Label Name="OrganStatusLabel" Access="Public" Margin="6 4 6 5" />
+                </BoxContainer>
+            </PanelContainer>
+
+            <PanelContainer Margin="0 0 0 4">
+                <PanelContainer.PanelOverride>
+                    <graphics:StyleBoxFlat BackgroundColor="#00000054" />
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical">
+                    <BoxContainer Orientation="Horizontal" Margin="6 3">
+                        <Label Name="QueueTitleLabel" Access="Public" Text="Process Queue" StyleClasses="LabelKeyText"
+                               FontColorOverride="#FFFFFF" VerticalAlignment="Center" HorizontalExpand="True" />
+                        <machine:RMCMachineButton Name="ToggleQueueButton" Access="Public" MinWidth="90" />
+                    </BoxContainer>
+                    <PanelContainer Name="QueueDivider" Access="Public" MinHeight="2">
+                        <PanelContainer.PanelOverride>
+                            <graphics:StyleBoxFlat BackgroundColor="#000000" />
+                        </PanelContainer.PanelOverride>
+                    </PanelContainer>
+                    <BoxContainer Name="QueueContent" Access="Public" Orientation="Vertical" Margin="6 4 6 5">
+                        <machine:RMCMachineScrollContainer MaxHeight="140" HScrollEnabled="False" ReturnMeasure="True">
+                            <BoxContainer Name="QueueBox" Access="Public" Orientation="Vertical" SeparationOverride="1" />
+                        </machine:RMCMachineScrollContainer>
+                    </BoxContainer>
+                </BoxContainer>
+            </PanelContainer>
+
+            <PanelContainer VerticalExpand="True">
+                <PanelContainer.PanelOverride>
+                    <graphics:StyleBoxFlat BackgroundColor="#00000054" />
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical">
+                    <BoxContainer Orientation="Horizontal" Margin="6 3">
+                        <Label Text="Select Technology to print" StyleClasses="LabelKeyText" FontColorOverride="#FFFFFF"
+                               VerticalAlignment="Center" HorizontalExpand="True" />
+                        <controls:RMCBiomassCategoryOptionButton Name="CategoryBox" Access="Public" MinWidth="150" />
+                    </BoxContainer>
+                    <PanelContainer MinHeight="2">
+                        <PanelContainer.PanelOverride>
+                            <graphics:StyleBoxFlat BackgroundColor="#000000" />
+                        </PanelContainer.PanelOverride>
+                    </PanelContainer>
+                    <BoxContainer Orientation="Vertical" Margin="6 4 6 5" VerticalExpand="True">
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="4" Margin="4 0 4 2">
+                            <Label Text="Upgrade" SetWidth="336" FontColorOverride="#7D8EA6" />
+                            <Control MinWidth="1" />
+                            <Label Text="Details" HorizontalExpand="True" FontColorOverride="#7D8EA6" />
+                            <Control MinWidth="1" />
+                            <Label Text="Print" SetWidth="170" FontColorOverride="#7D8EA6" />
+                        </BoxContainer>
+                        <machine:RMCMachineScrollContainer VerticalExpand="True" HScrollEnabled="False">
+                            <BoxContainer Name="UpgradesBox" Access="Public" Orientation="Vertical" />
+                        </machine:RMCMachineScrollContainer>
+                    </BoxContainer>
+                </BoxContainer>
+            </PanelContainer>
+        </BoxContainer>
+    </PanelContainer>
+</controls:RMCBiomassAnalyzerWindow>

@@ -679,19 +679,21 @@
 - type: vendingMachineInventory
   id: CMVendorNutri
   startingInventory:
-    ChemistryBottleEZNutrient: 35
-    ChemistryBottleLeft4Zed: 25
-    ChemistryBottleRobustHarvest: 15
+    RMCChemistryBottleEZNutrient: 35
+    RMCChemistryBottleLeft4Zed: 25
+    RMCChemistryBottleRobustHarvest: 15
     PestSpray: 20
     Syringe: 5
     RMCStoragePlantBag: 5
-    RMCToolSpade: 3
+    RMCChemistryBottleAmmonia: 10
+    RMCChemistryBottleDiethylamine: 5
+    RMCToolMiniHoe: 3
     RMCToolHatchet: 3
-    # AmmoniaBottle: 10 #Premium
-    # DiethylamineBottle: 5 #Premium
-    HydroponicsToolSpade: 3
-    HydroponicsToolHatchet: 3
+    RMCPlantAnalyzer: 2
     HydroponicsToolScythe: 3
+    HydroponicsToolClippers: 3
+    RMCAutoHarvestUpgrade: 3
+    RMCFloraDataDiscBox: 2
 
 
 # Seeds
@@ -710,49 +712,51 @@
 
 - type: vendingMachineInventory
   id: CMVendorSeeds
-  startingInventory: # TODO RMC14
-    BananaSeeds: 3
-    BerrySeeds: 3
-    CarrotSeeds: 3
-    ChanterelleSeeds: 2
-    ChiliSeeds: 3
-    CornSeeds: 3
-    CottonSeeds: 3
-    EggplantSeeds: 3
-    PotatoSeeds: 3
-    SoybeanSeeds: 3
-    SunflowerSeeds: 2
-    TomatoSeeds: 3
-    WheatSeeds: 3
-    OatSeeds: 3
-    AppleSeeds: 3
-    PoppySeeds: 3
-    SugarcaneSeeds: 3
-    PeanutSeeds: 3
-    WhiteBeetSeeds: 3
-    WatermelonSeeds: 3
-    LimeSeeds: 3
-    LemonSeeds: 3
-    OrangeSeeds: 3
-    PineappleSeeds: 3
-    GrassSeeds: 3
-    CocoaSeeds: 3
-    PlumpSeeds: 2
-    CabbageSeeds: 3
-    GrapeSeeds: 3
-    PumpkinSeeds: 3
-    CherrySeeds: 3
-    RiceSeeds: 3
-    # LibertyMycelium: 1 #Contraband
-    # MessaTearSeeds: 1 #Contraband
-    # AmbrosiaVulgarisSeeds: 1 #Contraband
-    NettleSeeds: 1 #Contraband
-    LingzhiSeeds: 1 #ReishiMycelium #Contraband
-    # WaterFlower: 1 #Premium
-    GarlicSeeds: 3
-    OnionSeeds: 3
-    OnionRedSeeds: 3
+  startingInventory:
+    RMCBananaSeeds: 3
+    RMCBerriesSeeds: 3
+    RMCCarrotSeeds: 3
+    RMCChanterelleSeeds: 2
+    RMCChiliSeeds: 3
+    RMCCornSeeds: 3
+    RMCEggplantSeeds: 3
+    RMCPotatoSeeds: 3
+    RMCSoybeansSeeds: 3
+    RMCTomatoSeeds: 3
+    RMCWheatSeeds: 3
+    RMCAppleSeeds: 3
+    RMCPoppySeeds: 3
+    RMCSugarcaneSeeds: 3
+    RMCWatermelonSeeds: 3
+    RMCLimeSeeds: 3
+    RMCLemonSeeds: 3
+    RMCOrangeSeeds: 3
+    RMCCocoaSeeds: 3
+    RMCCabbageSeeds: 3
+    RMCGrapeSeeds: 3
+    RMCPumpkinSeeds: 3
+    RMCCherrySeeds: 3
+    RMCRiceSeeds: 3
+    RMCSunflowerSeeds: 2
+    RMCPeanutSeeds: 3
+    RMCWhiteBeetSeeds: 3
+    RMCGrassSeeds: 3
+    RMCPlumpSeeds: 2
     RMCMangoSeeds: 3
+    RMCReishiSeeds: 3
+    RMCCottonSeeds: 3
+    RMCOatSeeds: 3
+    RMCPineappleSeeds: 3
+    RMCGarlicSeeds: 3
+    RMCOnionSeeds: 3
+    RMCOnionRedSeeds: 3
+
+    # Emagg inventory in cm but I don't see why
+    RMCLibertySeeds: 1
+    RMCMtearSeeds: 1
+    RMCAmbrosiaVulgarisSeeds: 1
+    RMCNettleSeeds: 1
+  emaggedInventory:
 
 
 # Dinnerware

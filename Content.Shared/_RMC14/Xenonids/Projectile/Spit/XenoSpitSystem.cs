@@ -36,6 +36,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
 using Content.Shared.Whitelist;
 using Robust.Shared.Network;
@@ -75,6 +76,9 @@ public sealed partial class XenoSpitSystem : EntitySystem
     [Dependency] private XenoSystem _xeno = default!;
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private SharedRMCBloodstreamSystem _rmcblood = default!;
+    [Dependency] private SharedStatusEffectsSystem _statusEffect = default!;
+
+    private static readonly EntProtoId ResistNeuroStatus = "RMCStatusEffectResistNeuro";
 
     private EntityQuery<ProjectileComponent> _projectileQuery;
 
@@ -300,6 +304,9 @@ public sealed partial class XenoSpitSystem : EntitySystem
                 _popup.PopupEntity(immuneMsg, target, args.Shooter.Value, PopupType.SmallCaution);
             return;
         }
+
+        if (_statusEffect.HasStatusEffect(target, ResistNeuroStatus))
+            return;
 
         var filter = Filter.Pvs(target);
         if (TryComp(spit, out XenoProjectileShotComponent? shot) &&

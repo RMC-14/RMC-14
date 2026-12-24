@@ -4,6 +4,8 @@
   name: water cooler
   description: A machine that dispenses water to drink. It has levers for hot and cold, but it only dispenses room-temperature water.
   components:
+  - type: RMCReactsUnsafely
+    sealed: true
   - type: Sprite
     sprite: _RMC14/Structures/Furniture/water_cooler.rsi
     state: water_cooler

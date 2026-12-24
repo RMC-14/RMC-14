@@ -1,4 +1,8 @@
-﻿using Content.Shared.Damage;
+﻿using Content.Shared._RMC14.Damage;
+using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Heal;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
@@ -8,6 +12,9 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 public sealed partial class Neogenetic : RMCChemicalEffect
 {
     public override string Abbreviation => "NGN";
+
+    public override bool ReactsOnTouch => true;
+
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
@@ -22,21 +29,51 @@ public sealed partial class Neogenetic : RMCChemicalEffect
 
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        TryHealDamageGroup(args, BruteGroup, potency);
+        if (IsReaction(args))
+        {
+            HandleReaction(args);
+            return;
+        }
+
+        var rmcDamageable = args.EntityManager.System<SharedRMCDamageableSystem>();
+        var healing = rmcDamageable.DistributeHealingCached(args.TargetEntity, BruteGroup, potency);
+
+        damageable.TryChangeDamage(args.TargetEntity, healing, true, interruptsDoAfters: false);
         if (Potency > 2)
         {
-            TryHealDamageGroup(args, BruteGroup, potency * 0.5f);
+            healing = rmcDamageable.DistributeHealingCached(args.TargetEntity, BruteGroup, potency * 0.5f);
+            damageable.TryChangeDamage(args.TargetEntity, healing, true, interruptsDoAfters: false);
         }
+    }
+
+    private void HandleReaction(EntityEffectReagentArgs args)
+    {
+        var entities = args.EntityManager;
+        var target = args.TargetEntity;
+
+        if (!entities.HasComponent<XenoComponent>(target))
+            return;
+
+        if (!(Potency > 2))
+            return;
+
+        var volume = (float) args.Quantity;
+        var heal = FixedPoint2.New(Potency * volume * 0.5f);
+        entities.System<SharedXenoHealSystem>().Heal(target, heal);
     }
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        TryChangeDamage(args, HeatType, potency);
+        var damage = new DamageSpecifier();
+        damage.DamageDict[HeatType] = potency;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        TryChangeDamage(args, HeatType, potency * 5);
-        TryChangeDamage(args, PoisonType, potency * 2);
+        var damage = new DamageSpecifier();
+        damage.DamageDict[HeatType] = potency * 5;
+        damage.DamageDict[PoisonType] = potency * 2;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
 }

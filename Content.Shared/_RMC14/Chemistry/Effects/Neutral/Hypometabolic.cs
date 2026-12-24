@@ -1,3 +1,6 @@
+using Content.Shared._RMC14.Botany;
+using Content.Shared.Damage;
+using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
 
@@ -9,14 +12,14 @@ public sealed partial class Hypometabolic : RMCChemicalEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        var multiplier = 1 / (1 + Level * 0.35);
-        return $"The chemical lasts {multiplier} times longer in the bloodstream.";
+        return "Slows plant growth cycle. In mobs, this chemical takes longer to metabolize, spreading its effects out over more time.";
     }
 
-    public override FixedPoint2 GetMetabolismModifier()
+    protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        // Dividing because rate *= GetMetabolismModifier in MetabolizerSystem
-        // Division is the reciprocal of Multiplication
-        return 1 / (1 + Level * 0.35);
+        var delta = Math.Clamp(2f * (float) Potency, 0f, 13f);
+        var adjust = Math.Min(plant.Comp.MetabolismAdjust.TotalSeconds + delta, 13);
+        args.EntityManager.System<SharedRMCPlantTraySystem>()
+            .SetMetabolismAdjust((plant.Owner, plant.Comp), TimeSpan.FromSeconds(adjust));
     }
 }

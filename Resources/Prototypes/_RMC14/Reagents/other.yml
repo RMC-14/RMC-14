@@ -1,6 +1,7 @@
 - type: reagent
   parent: CMReagent
   id: RMCVirusFood
+  chemClass: Rare
   name: reagent-name-rmcvirusfood
   desc: reagent-desc-rmcvirusfood
   physicalDesc: reagent-physical-desc-opaque
@@ -13,3 +14,247 @@
         level: 2
         nutFactor: 2
         nutMetabolism: 0.1
+
+- type: reagent
+  parent: [ CMReagent, Ammonia ]
+  id: RMCAmmonia
+  chemClass: Common
+  name: reagent-name-rmcammonia
+  desc: reagent-desc-rmcammonia
+  physicalDesc: reagent-physical-desc-gaseous
+  color: "#404030"
+  plantMetabolism:
+  - !type:Fertilizing
+    healthMod: 0.5
+    yieldMod: 0.1
+    nutrientMod: 2
+    level: 1
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Toxic
+        level: 3
+      - !type:Nutritious
+        level: 2
+
+- type: reagent
+  parent: [ CMReagent, Nicotine ]
+  id: RMCNicotine
+  chemClass: Rare
+  name: reagent-name-rmcnicotine
+  desc: reagent-desc-rmcnicotine
+  physicalDesc: reagent-physical-desc-oily
+  color: "#181818"
+
+- type: reagent
+  parent: [ CMReagent, Thermite ]
+  id: RMCThermite
+  chemClass: Uncommon
+  explosivePower: 0.5
+  explosiveFalloff: 1
+  name: reagent-name-rmcthermite
+  desc: reagent-desc-rmcthermite
+  physicalDesc: reagent-physical-desc-powdery
+  color: "#673910"
+  reactiveEffects: {}
+  fireProperties:
+  - !type:Fueling
+    level: 7
+  - !type:Oxidizing
+    level: 5
+  - !type:Viscous
+    level: 4
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Corrosive
+        level: 2
+
+- type: reagent
+  parent: [ CMReagent, SpaceCleaner ]
+  id: RMCSpaceCleaner
+  chemClass: Uncommon
+  name: reagent-name-rmcspacecleaner
+  desc: reagent-desc-rmcspacecleaner
+  physicalDesc: reagent-physical-desc-oily
+  color: "#A5F0EE"
+  overdose: 30
+  criticalOverdose: 50
+
+- type: reagent
+  parent: CMReagent
+  id: RMCCryptobiolin
+  chemClass: Uncommon
+  name: reagent-name-rmccryptobiolin
+  desc: reagent-desc-rmccryptobiolin
+  physicalDesc: reagent-physical-desc-oily
+  color: "#C8A5DC"
+  overdose: 30
+  criticalOverdose: 50
+
+- type: reagent
+  parent: CMReagent
+  id: RMCImpedrezene
+  chemClass: Uncommon
+  name: reagent-name-rmcimpedrezene
+  desc: reagent-desc-rmcimpedrezene
+  physicalDesc: reagent-physical-desc-oily
+  color: "#C8A5DC"
+  overdose: 30
+  criticalOverdose: 50
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Neurotoxic
+        level: 2
+      - !type:Antispasmodic
+        level: 1
+
+- type: reagent
+  parent: CMReagent
+  id: RMCFluorosurfactant
+  chemClass: Uncommon
+  name: reagent-name-rmcfluorosurfactant
+  desc: reagent-desc-rmcfluorosurfactant
+  physicalDesc: reagent-physical-desc-oily
+  color: "#9E6B38"
+
+- type: reagent
+  parent: CMReagent
+  id: RMCFoamingAgent
+  chemClass: Uncommon
+  name: reagent-name-rmcfoamingagent
+  desc: reagent-desc-rmcfoamingagent
+  physicalDesc: reagent-physical-desc-powdery
+  color: "#664B63"
+
+- type: reagent
+  parent: RMCFoamingAgent
+  id: RMCStabilizedMetallicFoam
+  chemClass: Uncommon
+  name: reagent-name-rmcstabilizedmetallicfoam
+  desc: reagent-desc-rmcstabilizedmetallicfoam
+  physicalDesc: reagent-physical-desc-oily
+  color: "#d4b8d1"
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Toxic
+        level: 8
+
+- type: reagent
+  parent: [ CMReagent, Diethylamine ]
+  id: RMCDiethylamine
+  chemClass: Uncommon
+  name: reagent-name-rmcdiethylamine
+  desc: reagent-desc-rmcdiethylamine
+  physicalDesc: reagent-physical-desc-oily
+  color: "#604030"
+  plantMetabolism:
+  - !type:Fertilizing
+    level: 1
+
+- type: reagent
+  parent: CMReagent
+  id: RMCGlycerol
+  chemClass: Rare
+  name: reagent-name-rmcglycerol
+  desc: reagent-desc-rmcglycerol
+  physicalDesc: reagent-physical-desc-oily
+  color: "#808080"
+  medical: true
+
+- type: reagent
+  parent: CMReagent
+  id: RMCHexamine
+  chemClass: Rare
+  name: reagent-name-rmchexamine
+  desc: reagent-desc-rmchexamine
+  physicalDesc: reagent-physical-desc-crystalline
+  color: "#F0F0F0"
+
+- type: reagent
+  parent: CMReagent
+  id: RMCOxidizingAgent
+  chemClass: Rare
+  noGeneration: true
+  name: reagent-name-rmcoxidizingagent
+  desc: reagent-desc-rmcoxidizingagent
+  physicalDesc: reagent-physical-desc-gaseous
+  color: "#c4c4c4"
+  burnColorMod: 2
+  intensityMod: 1
+  radiusMod: -0.12
+  fireProperties:
+  - !type:Oxidizing
+    level: 6
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects: []
+
+# TODO RMC14: remove fingerpints idk if this an actual thing in cm
+- type: reagent
+  parent: CMReagent
+  id: RMCForensicSpray
+  chemClass: Rare
+  noGeneration: true
+  name: reagent-name-rmcforensicspray
+  desc: reagent-desc-rmcforensicspray
+  physicalDesc: reagent-physical-desc-oily
+  color: "#79847a"
+
+- type: reagent
+  parent: CMReagent
+  id: RMCSleen
+  chemClass: Uncommon
+  name: reagent-name-rmcsleen
+  desc: reagent-desc-rmcsleen
+  physicalDesc: reagent-physical-desc-oily
+  flavor: sweet
+  color: "#C21D24"
+  overdose: 20
+  criticalOverdose: 30
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Painkilling
+        level: 3
+
+- type: reagent
+  parent: CMReagent
+  id: RMCCornOil
+  chemClass: Rare
+  name: reagent-name-rmccornoil
+  desc: reagent-desc-rmccornoil
+  physicalDesc: reagent-physical-desc-oily
+  flavor: oily
+  color: "#302000"
+  metabolisms:
+    Food:
+      metabolismRate: 0.1
+      effects:
+      - !type:Nutritious
+        level: 2
+        nutFactor: 2
+        nutMetabolism: 0.1
+
+- type: reagent
+  parent: CMReagent
+  id: RMCPlasticide
+  name: reagent-name-rmcplasticide
+  desc: reagent-desc-rmcplasticide
+  physicalDesc: reagent-physical-desc-oily
+  flavor: plastic
+  color: "#CF3600"
+  metabolisms:
+    Poison:
+      metabolismRate: 0.05
+      effects:
+      - !type:Toxic
+        level: 1

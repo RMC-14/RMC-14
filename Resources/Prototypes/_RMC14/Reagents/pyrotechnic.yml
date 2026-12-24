@@ -1,18 +1,21 @@
-# TODO RMC14 other effects
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
   id: RMCPhoron
+  chemClass: Rare
   name: reagent-name-rmcphoron
   desc: reagent-desc-rmcphoron
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#E71B00"
+  burnColor: "#e01e1e"
+  burnColorMod: 3
   toxin: true
   intensityMod: 0.4
   durationMod: -0.8
   radiusMod: 0.05
   tileReactions:
   - !type:FlammableTileReaction {}
+  - !type:SpillTileReaction
   reactiveEffects:
     Flammable:
       methods: [ Touch ]
@@ -38,13 +41,21 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#ffb300"
-  intensity: 27
-  duration: 38
-  radius: 2
-  intensityMod: 0.45
-  durationMod: 0.75
-  radiusMod: 0.06
   fireEntity: RMCTileFireNapalmBase
+  tileReactions:
+  - !type:SpillTileReaction
+  fireProperties:
+  - !type:Oxidizing
+    level: 6
+  - !type:Fueling
+    level: 7
+  - !type:Flowing
+    level: 1
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects: []
+  reactiveEffects: {}
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -54,13 +65,21 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#f8e3b2"
-  intensity: 15
-  duration: 50
-  radius: 5
+  burnColor: "#f8e3b2"
   intensityMod: -1.5
   durationMod: -5
   radiusMod: -0.5
   fireEntity: RMCTileFireStickyNapalm
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 15
+      - !type:Duration
+        level: 50
+      - !type:Radius
+        level: 5
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -70,13 +89,21 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#c51c1c"
-  intensity: 45
-  duration: 10
-  radius: 5
+  burnColor: "#c51c1c"
   intensityMod: -4.5
   durationMod: -1
   radiusMod: -0.5
   fireEntity: RMCTileFireHCNapalm
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 45
+      - !type:Duration
+        level: 10
+      - !type:Radius
+        level: 5
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -86,9 +113,37 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#DD9B00"
-  intensity: 30
-  duration: 20
-  radius: 5
+  burnColor: "#EE6515"
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 30
+      - !type:Duration
+        level: 20
+      - !type:Radius
+        level: 5
+
+- type: reagent
+  parent: [ CMReagent, BasePyrotechnic ]
+  id: RMCNapalmWeak
+  name: reagent-name-rmcnapalm-weak
+  desc: reagent-desc-rmcnapalm-weak
+  physicalDesc: reagent-physical-desc-shiny
+  flavor: bitter
+  color: "#EE6515"
+  burnColor: "#EE6515"
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 15
+      - !type:Duration
+        level: 20
+      - !type:Radius
+        level: 5
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -98,9 +153,16 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#DD9B00"
-  intensity: 30
-  duration: 20
-  radius: 7
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 30
+      - !type:Duration
+        level: 20
+      - !type:Radius
+        level: 7
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -110,10 +172,19 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#00dd00"
-  intensity: 15
-  duration: 50
-  radius: 7
+  burnColor: "#00FF00"
   fireEntity: RMCTileFireGreen
+  fireSpread: true
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 15
+      - !type:Duration
+        level: 50
+      - !type:Radius
+        level: 7
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -123,10 +194,19 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#00b8ff"
-  intensity: 40
-  duration: 40
-  radius: 6
+  burnColor: "#00b8ff"
+  specialist: true
   fireEntity: RMCTileFireBlue
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 40
+      - !type:Duration
+        level: 40
+      - !type:Radius
+        level: 6
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -136,11 +216,20 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#00dd00"
-  intensity: 15
-  duration: 50
-  radius: 6
+  burnColor: "#00FF00"
+  specialist: true
   fireEntity: RMCTileFireGreen
   fireSpread: true
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 15
+      - !type:Duration
+        level: 50
+      - !type:Radius
+        level: 6
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -150,10 +239,19 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#800080"
-  intensity: 15
-  duration: 50
-  radius: 6
+  burnColor: "#800080"
   fireEntity: RMCTileFireNapalmE
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 15
+      - !type:Duration
+        level: 50
+      - !type:Radius
+        level: 6
+      - !type:FirePenetrating {}
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -163,10 +261,19 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#641dd6"
-  intensity: 40
-  duration: 40
-  radius: 6
+  burnColor: "#641dd6"
   fireEntity: RMCTileFireNapalmEX
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 40
+      - !type:Duration
+        level: 40
+      - !type:Radius
+        level: 6
+      - !type:FirePenetrating {}
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
@@ -176,26 +283,32 @@
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#ffe49c"
-  intensity: 50
-  duration: 30
-  radius: 6
+  burnColor: "#ffe49c"
   fireEntity: RMCTileFireR189
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intensity
+        level: 50
+      - !type:Duration
+        level: 30
+      - !type:Radius
+        level: 6
+      - !type:FirePenetrating {}
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
   id: RMCCLF3
+  chemClass: Uncommon
   name: reagent-name-rmcclf3
   desc: reagent-desc-rmcclf3
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#ff9300"
-  intensity: 72
-  duration: -27
-  radius: 0
-  intensityMod: 1.8
-  durationMod: -0.9
-  radiusMod: -0.09
-  # TODO RMC14: IGNITING = 1
+  fireProperties:
+  - !type:Oxidizing
+    level: 9
   metabolisms:
     Poison:
       metabolismRate: 0.1
@@ -204,25 +317,33 @@
         level: 6
       - !type:Toxic
         level: 6
+      - !type:Igniting
+        level: 1
+  reactiveEffects: {}
 
 - type: reagent
   parent: [ CMReagent, BasePyrotechnic ]
   id: RMCMethane
+  chemClass: Common
+  explosivePower: 0.15
   name: reagent-name-rmcmethane
   desc: reagent-desc-rmcmethane
   physicalDesc: reagent-physical-desc-shiny
   flavor: bitter
   color: "#0064C8"
-  toxin: true
-  intensity: -6
-  duration: 16
-  radius: 6
-  intensityMod: -0.35
-  durationMod: 0.25
-  radiusMod: 0.095
+  tileReactions:
+  - !type:SpillTileReaction
+  fireProperties:
+  - !type:Flowing
+    level: 3
+  - !type:Viscous
+    level: 3
+  - !type:Fueling
+    level: 2
   metabolisms:
     Poison:
       metabolismRate: 0.1
       effects:
       - !type:Toxic
         level: 2
+  reactiveEffects: {}

@@ -190,6 +190,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         var hive = new Entity<HiveComponent>(hiveUid.Value, hiveComp);
         var session = actor.PlayerSession.UserId;
         var actorEntity = actor.PlayerSession.AttachedEntity;
+        var larvaWaitTime = hiveComp.LarvaQueueWaitSecondsOverride ?? _config.GetCVar(RMCCVars.RMCLarvaQueueWaitSeconds);
 
         if (actorEntity == null)
             return;
@@ -200,7 +201,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
             return;
         }
 
-        var deathJoinTime = ghost.TimeOfDeathInSim.TotalSeconds + _config.GetCVar(RMCCVars.RMCLarvaQueueWaitSeconds);
+        var deathJoinTime = ghost.TimeOfDeathInSim.TotalSeconds + larvaWaitTime;
         var delayJoinTime = _gameTicker.RoundStartTimeSpan.TotalSeconds + _config.GetCVar(RMCCVars.RMCLarvaQueueRoundstartDelaySeconds);
         delayJoinTime += _gameTicker.RoundDuration().TotalSeconds / 1_000_000; // tiny value so players who queue earlier get a better spot
         var deathCausedDelay = deathJoinTime > delayJoinTime;

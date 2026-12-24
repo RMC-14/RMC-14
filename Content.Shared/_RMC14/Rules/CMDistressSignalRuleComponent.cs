@@ -238,6 +238,21 @@ public sealed partial class CMDistressSignalRuleComponent : Component
     [DataField]
     public TimeSpan AbandonedDelay = TimeSpan.FromMinutes(5);
 
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+    public TimeSpan? NextForsakenCheck;
+
+    [DataField]
+    public TimeSpan ForsakenCheckEvery = TimeSpan.FromMinutes(1);
+
+    [DataField]
+    public float ForsakenGroundsideMultiplier = 1f;
+
+    [DataField]
+    public int ForsakenSpawnMin = 1;
+
+    [DataField]
+    public int ForsakenSpawnMax = 4;
+
     [DataField]
     public SoundSpecifier HijackSong = new SoundCollectionSpecifier("RMCHijack", AudioParams.Default.WithVolume(-8));
 

@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Medical.Wounds;
 using Content.Shared._RMC14.Mobs;
 using Content.Shared._RMC14.Temperature;
+using Content.Shared.Body.Components;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
@@ -169,6 +170,13 @@ public sealed partial class HealthScannerSystem : EntitySystem
         return true;
     }
 
+    public List<HealthScanDisease>? GetDiseases(EntityUid target)
+    {
+        var ev = new HealthScanGetDiseasesEvent(new List<HealthScanDisease>());
+        RaiseLocalEvent(target, ref ev);
+        return ev.Diseases.Count > 0 ? ev.Diseases : null;
+    }
+
     private void UpdateUI(Entity<HealthScannerComponent> scanner)
     {
         if (scanner.Comp.Target is not { } target)
@@ -198,7 +206,7 @@ public sealed partial class HealthScannerSystem : EntitySystem
         if (_rmcBloodstream.TryGetBloodSolution(target, out var bloodstream))
         {
             blood = bloodstream.Volume;
-            maxBlood = bloodstream.MaxVolume;
+            maxBlood = TryComp(target, out BloodstreamComponent? bloodstreamComp) ? bloodstreamComp.BloodMaxVolume : bloodstream.MaxVolume;
         }
 
         _rmcBloodstream.TryGetChemicalSolution(target, out _, out var chemicals);
@@ -224,7 +232,8 @@ public sealed partial class HealthScannerSystem : EntitySystem
             chemicals,
             bleeding,
             detailLevel,
-            _net.IsClient // TODO RMC14 predict temperature
+            _net.IsClient, // TODO RMC14 predict temperature
+            GetDiseases(target)
         );
     }
 

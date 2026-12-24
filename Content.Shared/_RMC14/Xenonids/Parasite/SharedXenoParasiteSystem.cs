@@ -1,10 +1,12 @@
 using System.Linq;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Atmos;
+using Content.Shared._RMC14.Chemistry;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Gibbing;
 using Content.Shared._RMC14.Hands;
 using Content.Shared._RMC14.Medical.Unrevivable;
+using Content.Shared._RMC14.Medical.Vomit;
 using Content.Shared._RMC14.Sprite;
 using Content.Shared._RMC14.Stealth;
 using Content.Shared._RMC14.Stun;
@@ -20,6 +22,7 @@ using Content.Shared.Actions;
 using Content.Shared.Atmos.Rotting;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.Doors.Components;
 using Content.Shared.DragDrop;
@@ -63,34 +66,37 @@ namespace Content.Shared._RMC14.Xenonids.Parasite;
 public abstract partial class SharedXenoParasiteSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _action = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private RMCHandsSystem _rmcHands = default!;
-    [Dependency] private SharedRMCSpriteSystem _rmcSprite = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
     [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private RMCTemporaryInvincibilitySystem _invincibility = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private RMCHandsSystem _rmcHands = default!;
+    [Dependency] private SharedRMCSpriteSystem _rmcSprite = default!;
+    [Dependency] private SharedRottingSystem _rotting = default!;
+    [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private TagSystem _tagSystem = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedXenoHiveSystem _hive = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private SharedJitteringSystem _jitter = default!;
-    [Dependency] private DamageableSystem _damage = default!;
-    [Dependency] private StatusEffectsSystem _status = default!;
-    [Dependency] private SharedRottingSystem _rotting = default!;
-    [Dependency] private TagSystem _tagSystem = default!;
-    [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private RMCUnrevivableSystem _unrevivable = default!;
-    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private RMCTemporaryInvincibilitySystem _invincibility = default!;
+    [Dependency] private RMCVomitSystem _vomit = default!;
 
     private const CollisionGroup LeapCollisionGroup = CollisionGroup.InteractImpassable;
     private const CollisionGroup ThrownCollisionGroup = CollisionGroup.InteractImpassable | CollisionGroup.BarricadeImpassable;
+
+    private static readonly ProtoId<DamageTypePrototype> HeatDamageType = "Heat";
 
     protected readonly ProtoId<TagPrototype> ParasiteIsPreparingLeapProtoID = new ProtoId<TagPrototype>("RMCXenoParasitePreparingLeap");
 
@@ -552,6 +558,14 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             return false;
         }
 
+        if (_hive.FromSameHiveOrAlly(parasite.Owner, victim))
+        {
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-xeno-failed-cant-infect", ("target", victim)), victim, user, PopupType.MediumCaution);
+
+            return false;
+        }
+
         if (!force
             && !HasComp<XenoNestedComponent>(victim)
             && TryComp(victim, out StandingStateComponent? standing)
@@ -791,8 +805,15 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
             }
 
             // Stages
-            // Percentage of how far along we out to burst time times the number of stages, truncated. You can't go back a stage once you've reached one
-            int stage = Math.Max((int)((infected.BurstDelay - (infected.BurstAt - time)) / infected.BurstDelay * infected.FinalStage), infected.CurrentStage);
+            var naturalBurstAt = infected.BurstAt - infected.TreatmentDelay;
+            var naturalRawStage = (infected.BurstDelay - (naturalBurstAt - time)) / infected.BurstDelay * infected.FinalStage;
+            var naturalStage = Math.Clamp((int) naturalRawStage, 0, infected.FinalStage);
+            infected.PeakStage = Math.Max(infected.PeakStage, naturalStage);
+
+            var stageWidth = infected.BurstDelay / infected.FinalStage;
+            var treatmentRegression = stageWidth > TimeSpan.Zero ? (int) (infected.TreatmentDelay / stageWidth) : 0;
+            int stage = Math.Clamp(infected.PeakStage - treatmentRegression, 0, infected.FinalStage);
+
             if (stage != infected.CurrentStage)
             {
                 infected.CurrentStage = stage;
@@ -1109,6 +1130,67 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     {
         burst.Comp.BurstAt = _timing.CurTime + time;
         Dirty(burst);
+    }
+
+    public void DelayBurst(Entity<VictimInfectedComponent> burst, TimeSpan time)
+    {
+        burst.Comp.BurstAt += time;
+        burst.Comp.TreatmentDelay += time;
+        Dirty(burst);
+    }
+
+    public bool TryResistInfection(Entity<VictimInfectedComponent> victim)
+    {
+        var infected = victim.Comp;
+
+        if (infected.IsBursting || infected.SpawnedLarva != null)
+            return false;
+
+        var progress = infected.BurstDelay - (infected.BurstAt - _timing.CurTime);
+        var cureProgress = infected.BurstDelay * infected.AntiparasiticCureFraction;
+        if (progress > cureProgress)
+        {
+            infected.ReachedAntiparasiticCureFraction = true;
+            return false;
+        }
+
+        if (progress > TimeSpan.Zero && !infected.ReachedAntiparasiticCureFraction)
+            return false;
+
+        CureInfection(victim);
+        return true;
+    }
+
+    private void CureInfection(Entity<VictimInfectedComponent> victim)
+    {
+        if (_net.IsClient)
+            return;
+
+        _vomit.DoVomit(victim, hungerLoss: 0f, toxinHeal: 0f);
+
+        var damage = new DamageSpecifier();
+        damage.DamageDict[HeatDamageType] = _random.Next(20, 40);
+        _damage.TryChangeDamage(victim, damage, true, interruptsDoAfters: false);
+
+        _popup.PopupEntity("You throw up several bits of wormlike matter! Whatever was growing inside you is dead.", victim, victim, PopupType.Medium);
+        foreach (var session in Filter.PvsExcept(victim).Recipients)
+        {
+            if (session.AttachedEntity is not { } viewer)
+                continue;
+
+            _popup.PopupEntity($"{Identity.Name(victim, EntityManager, viewer)} throws up several bits of wormlike matter!", victim, viewer, PopupType.Medium);
+        }
+
+        RemCompDeferred<VictimInfectedComponent>(victim);
+    }
+
+    public void Infect(EntityUid victim, EntityUid? hive)
+    {
+        var victimComp = EnsureComp<VictimInfectedComponent>(victim);
+        if (TryComp<ActorComponent>(victim, out var victimActor))
+            victimComp.VictimUserId = victimActor.PlayerSession.UserId;
+
+        SetHive((victim, victimComp), hive);
     }
 
     public void SetHive(Entity<VictimInfectedComponent> burst, EntityUid? hive)

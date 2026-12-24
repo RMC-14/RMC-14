@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Medical.HUD.Events;
 using Content.Shared._RMC14.Medical.Scanner;
 using Content.Shared._RMC14.Medical.Surgery.Steps.Parts;
 using Content.Shared._RMC14.Xenonids.Parasite;
+using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Clock;
 using Content.Shared.Damage;
@@ -143,7 +144,9 @@ public abstract partial class SharedRMCMedicalRecordsSystem : EntitySystem
 
         // TODO RMC14 Remove Shrapnel
 
-        if (_rmcBloodstream.TryGetBloodSolution(target, out var bloodstream) && bloodstream.Volume < bloodstream.MaxVolume)
+        if (_rmcBloodstream.TryGetBloodSolution(target, out var bloodstream) &&
+            TryComp(target, out BloodstreamComponent? bloodstreamComp) &&
+            bloodstream.Volume < bloodstreamComp.BloodMaxVolume)
             autodocData.Add(new RMCAutodocScanData(RMCAutodocProcedures.Blood, Loc.GetString("rmc-records-autodoc-blood")));
 
         if (_rmcBloodstream.TryGetChemicalSolution(target, out _, out var chemSol))

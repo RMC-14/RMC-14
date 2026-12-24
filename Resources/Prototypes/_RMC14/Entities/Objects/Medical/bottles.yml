@@ -2,6 +2,7 @@
   parent: BaseChemistryEmptyBottle
   id: CMBottleEmpty
   components:
+  - type: RMCReactsUnsafely
   - type: Item
     size: Small
     sprite: _RMC14/Objects/Chemistry/bottles.rsi

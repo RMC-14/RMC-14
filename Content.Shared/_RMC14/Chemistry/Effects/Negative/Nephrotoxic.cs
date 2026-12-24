@@ -1,4 +1,6 @@
+using Content.Shared._RMC14.Botany;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
@@ -11,26 +13,30 @@ public sealed partial class Nephrotoxic : RMCChemicalEffect
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
-        // TODO RMC14 organ kidney damage
-        return $"Overdoses cause [color=red]{PotencyPerSecond * 2}[/color] toxin damage.\n" +
-               $"Critical overdoses cause [color=red]{PotencyPerSecond * 5}[/color] toxin damage.";
+        return "Damages the kidneys. Prevents tolerance mutations from occurring in plants.";
     }
 
-    protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
+    protected override void TickHydroTray(Entity<RMCPlantComponent> plant, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        if (!IsHumanoid(args))
-            return;
-
-        // TODO RMC14 organ kidney damage
+        var suppress = -Level;
+        SuppressMutationSlot(args.EntityManager, plant, "Light Tolerance", suppress);
+        SuppressMutationSlot(args.EntityManager, plant, "Weed Tolerance", suppress);
+        SuppressMutationSlot(args.EntityManager, plant, "Toxin Tolerance", suppress);
     }
+
+    // TODO RMC14: damage kidney - 0.5 * potency kidney damage per 2s tick
 
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        TryChangeDamage(args, PoisonType, potency * 2);
+        var damage = new DamageSpecifier();
+        damage.DamageDict[PoisonType] = potency * 2f;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
 
     protected override void TickCriticalOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        TryChangeDamage(args, PoisonType, potency * 5);
+        var damage = new DamageSpecifier();
+        damage.DamageDict[PoisonType] = potency * 5f;
+        damageable.TryChangeDamage(args.TargetEntity, damage, true, interruptsDoAfters: false);
     }
 }

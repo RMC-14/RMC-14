@@ -83,6 +83,16 @@
     - Electrocution
   - type: DeletedByWeedKiller
   - type: XenoChargeDontHit
+  - type: SolutionContainerManager
+    solutions:
+      egg:
+        reagents:
+        - ReagentId: RMCEggPlasma
+          Quantity: 60
+  - type: DrawableSolution
+    solution: egg
+  - type: ExaminableSolution
+    solution: egg
   - type: BlockXenoConstruction
 
 - type: entity

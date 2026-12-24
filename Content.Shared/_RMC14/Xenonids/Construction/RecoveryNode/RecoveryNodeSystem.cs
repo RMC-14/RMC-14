@@ -89,7 +89,7 @@ public sealed partial class RecoveryNodeSystem : EntitySystem
             if (!_xenoQuery.HasComp(nearbyEntity) ||
                 !(_restingQuery.HasComp(nearbyEntity) || _attachedOviQuery.HasComp(nearbyEntity)) ||
                 _mob.IsDead(nearbyEntity) ||
-                !_hive.FromSameHive(recoveryNode.Owner, nearbyEntity))
+                !_hive.FromSameHiveOrAlly(recoveryNode.Owner, nearbyEntity))
             {
                 continue;
             }

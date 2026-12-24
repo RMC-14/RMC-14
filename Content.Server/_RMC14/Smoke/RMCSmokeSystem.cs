@@ -8,6 +8,7 @@ using Content.Shared.Atmos;
 using Content.Shared.Coordinates;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 
 namespace Content.Server._RMC14.Smoke;
@@ -23,6 +24,19 @@ public sealed partial class RMCSmokeSystem : SharedRMCSmokeSystem
 
     private EntityQuery<EvenSmokeComponent> _evenSmokeQuery;
     private EntityQuery<TimedDespawnComponent> _timedDespawnQuery;
+
+    public EntityUid SpawnEvenSmoke(EntProtoId prototype, EntityCoordinates coordinates, int range)
+    {
+        var smoke = EntityManager.CreateEntityUninitialized(prototype, coordinates);
+        if (TryComp(smoke, out EvenSmokeComponent? even))
+        {
+            even.Range = range;
+            even.InitialSpread = range;
+        }
+
+        EntityManager.InitializeAndStartEntity(smoke);
+        return smoke;
+    }
 
     public override void Initialize()
     {

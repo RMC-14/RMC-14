@@ -1,212 +1,3353 @@
-
-- type: entity
+﻿- type: entity
   parent: SeedBase
   name: packet of plump spores
-  id: PlumpSeeds
+  id: RMCPlumpSeeds
   components:
-  - type: Seed
-    seedId: plump
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcplump
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/plump.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: mycelium-plump
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
 
 - type: entity
   parent: SeedBase
   name: packet of grass seeds
-  id: GrassSeeds
+  id: RMCGrassSeeds
   components:
-  - type: Seed
-    seedId: grass
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcgrass
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/grass.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-grass
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
 
 - type: entity
   parent: SeedBase
   name: packet of white beet seeds
-  id: WhiteBeetSeeds
+  id: RMCWhiteBeetSeeds
   components:
-  - type: Seed
-    seedId: whitebeet
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcwhitebeet
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-whitebeet
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
 
 - type: entity
   parent: SeedBase
   name: packet of peanut seeds
-  id: PeanutSeeds
+  id: RMCPeanutSeeds
   components:
-  - type: Seed
-    seedId: peanut
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcpeanut
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/peanut.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-peanut
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
 
 - type: entity
   parent: SeedBase
   name: packet of sunflower seeds
-  id: SunflowerSeeds
+  id: RMCSunflowerSeeds
   components:
-  - type: Seed
-    seedId: sunflower
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcsunflower
   - type: Sprite
-    sprite: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-sunflower
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
 
-- type: seed
-  id: plump
-  name: seeds-plump-name
-  noun: seeds-noun-spores
-  displayName: seeds-plump-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/plump.rsi
-  packetPrototype: PlumpSeeds
-  productPrototypes:
-  - FoodMushroomPlump
-  lifespan: 25
-  maturation: 8
-  production: 7
-  yield: 4
-  potency: 1
-  growthStages: 3
-  lightTolerance: 6
-  waterConsumption: 0.60
-  nutrientConsumption: 0.50
-  idealHeat: 288
-  chemicals:
-    Nutriment:
-      Min: 1
-      Max: 25
-      PotencyDivisor: 25
+- type: entity
+  parent: SeedBase
+  name: packet of S'randar's Hand seeds
+  id: RMCShandSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcshand
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-shand
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
 
-- type: seed
-  id: peanut
-  name: seeds-peanut-name
-  noun: seeds-noun-seeds
-  displayName: seeds-peanut-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/peanut.rsi
-  packetPrototype: PeanutSeeds
-  harvestRepeat: Repeat
-  productPrototypes:
-  - FoodPeanut
-  lifespan: 55
-  maturation: 6
-  production: 6
-  yield: 6
-  potency: 10
-  growthStages: 6
-  lightTolerance: 6
-  waterConsumption: 0.60
-  nutrientConsumption: 0.50
-  idealHeat: 288
-  chemicals:
-    Nutriment:
-      Min: 1
-      Max: 25
-      PotencyDivisor: 25
-
-- type: seed
-  id: sunflower
-  name: seeds-sunflower-name
-  noun: seeds-noun-seeds
-  displayName: seeds-sunflower-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
-  packetPrototype: SunflowerSeeds
-  productPrototypes:
-  - FoodSunflower
-  lifespan: 25
-  maturation: 6
-  production: 7
-  yield: 5
-  potency: 1
-  growthStages: 3
-  lightTolerance: 6
-  waterConsumption: 0.60
-  nutrientConsumption: 0.50
-  idealHeat: 288
-  chemicals:
-    Nutriment:
-      Min: 1
-      Max: 25
-      PotencyDivisor: 25
-
-- type: seed
-  id: whitebeet
-  name: seeds-whitebeet-name
-  noun: seeds-noun-seeds
-  displayName: seeds-whitebeet-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
-  packetPrototype: WhiteBeetSeeds
-  productPrototypes:
-  - FoodWhiteBeet
-  lifespan: 60
-  maturation: 6
-  production: 6
-  yield: 6
-  potency: 10
-  growthStages: 6
-  lightTolerance: 6
-  waterConsumption: 0.60
-  nutrientConsumption: 0.50
-  idealHeat: 288
-  chemicals:
-    Nutriment:
-      Min: 1
-      Max: 25
-      PotencyDivisor: 25
-
-- type: seed
-  id: grass
-  name: seeds-grass-name
-  noun: seeds-noun-seeds
-  displayName: seeds-grass-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/grass.rsi
-  packetPrototype: GrassSeeds
-  productPrototypes:
-  - FoodGrass
-  lifespan: 60
-  maturation: 6
-  production: 6
-  yield: 6
-  potency: 10
-  growthStages: 2
-  lightTolerance: 6
-  waterConsumption: 0.60
-  nutrientConsumption: 0.50
-  idealHeat: 288
-  chemicals:
-    Nutriment:
-      Min: 1
-      Max: 25
-      PotencyDivisor: 25
+- type: entity
+  parent: SeedBase
+  name: packet of Messa's Tear seeds
+  id: RMCMtearSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcmtear
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-mtear
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
 
 - type: entity
   parent: SeedBase
   name: packet of mango seeds
   id: RMCMangoSeeds
   components:
-    - type: Seed
-      seedId: rmcmango
-    - type: Sprite
-      sprite: _RMC14/Objects/Kitchen/Plants/mango.rsi
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcmango
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/mango.rsi
 
-- type: seed
-  id: rmcmango
-  name: seeds-mango-name
-  noun: seeds-noun-seeds
-  displayName: seeds-mango-display-name
-  plantRsi: _RMC14/Objects/Kitchen/Plants/mango.rsi
-  packetPrototype: RMCMangoSeeds
-  productPrototypes:
+- type: entity
+  parent: SeedBase
+  name: packet of ice pepper seeds
+  id: RMCIcePepperSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantChiliice
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-icepepper
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of glowberry seeds
+  id: RMCGlowberrySeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantGlowberry
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-glowberry
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of poisonberry seeds
+  id: RMCPoisonberrySeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantPoisonberry
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-poisonberry
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of deathberry seeds
+  id: RMCDeathberrySeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantDeathberry
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-deathberry
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of bluespace tomato seeds
+  id: RMCBluespacetomaSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantBluespacetomato
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-bluespacetomato
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of mold spores
+  id: RMCMoldSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantMold
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/mold.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of reishi spores
+  id: RMCReishiSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantReishi
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: mycelium-reishi
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of liberty cap spores
+  id: RMCLibertySeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantLiberty
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: mycelium-liberty
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of destroying angel spores
+  id: RMCAngelSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantAngel
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: mycelium-angel
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of glowshroom spores
+  id: RMCGlowshroomSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantGlowshroom
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: mycelium-glowshroom
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of plastellium seeds
+  id: RMCPlastelliumSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantPlastellium
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: mycelium-plast
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of harebell seeds
+  id: RMCHarebellSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantHarebell
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-harebell
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of green grape seeds
+  id: RMCGreengrapeSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantGreengrape
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-greengrapes
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of kudzu seeds
+  id: RMCKudzuSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantKudzu
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-kudzu
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of weed seeds
+  id: RMCWeedsSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantWeeds
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/weeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of nettle seeds
+  description: Handle with gloves.
+  id: RMCNettleSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcnettle
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-nettle
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of death nettle seeds
+  description: Handle with very thick gloves.
+  id: RMCDeathNettleSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcdeathnettle
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-deathnettle
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of ambrosia vulgaris seeds
+  description: A medicinal plant for the common folk.
+  id: RMCAmbrosiaVulgarisSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcambrosiavulgaris
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-ambrosiavulgaris
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of apple seeds
+  id: RMCAppleSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcapple
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-apple
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of poison apple seeds
+  description: Handle with care.
+  id: RMCPoisonAppleSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcpoisonapple
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/apple.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of cabbage seeds
+  id: RMCCabbageSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmccabbage
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-cabbage
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of carrot seeds
+  id: RMCCarrotSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmccarrot
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-carrot
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of poppy seeds
+  id: RMCPoppySeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcpoppy
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-poppy
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of berry seeds
+  id: RMCBerriesSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcberries
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-berry
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of golden apple seeds
+  id: RMCGoldAppleSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcgoldapple
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-goldapple
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of chili seeds
+  id: RMCChiliSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcchili
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-chili
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of tomato seeds
+  id: RMCTomatoSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmctomato
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-tomato
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of eggplant seeds
+  id: RMCEggplantSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmceggplant
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-eggplant
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of chanterelle spores
+  id: RMCChanterelleSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcchanterelle
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: mycelium-chanter
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of banana seeds
+  id: RMCBananaSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcbanana
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-banana
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of corn seeds
+  id: RMCCornSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmccorn
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-corn
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of potato seeds
+  id: RMCPotatoSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcpotato
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-potato
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of soybean seeds
+  id: RMCSoybeansSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcsoybeans
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-soybean
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of wheat seeds
+  id: RMCWheatSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcwheat
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-wheat
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of rice seeds
+  id: RMCRiceSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcrice
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-rice
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of sugarcane seeds
+  id: RMCSugarcaneSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcsugarcane
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-sugarcane
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of watermelon seeds
+  id: RMCWatermelonSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcwatermelon
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-watermelon
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of pumpkin seeds
+  id: RMCPumpkinSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcpumpkin
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-pumpkin
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of lime seeds
+  id: RMCLimeSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmclime
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-lime
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of lemon seeds
+  id: RMCLemonSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmclemon
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-lemon
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of orange seeds
+  id: RMCOrangeSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcorange
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-orange
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of cocoa seeds
+  id: RMCCocoaSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmccocoa
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-cocoapod
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of grape seeds
+  id: RMCGrapeSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcgrape
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-grapes
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of cherry pits
+  id: RMCCherrySeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmccherry
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-cherry
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcplump
+  name: plump helmet mushrooms
+  components:
+  - type: RMCPlant
+    displayName: seeds-plump-display-name
+    name: seeds-plump-name
+    noun: seeds-noun-spores
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 1
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCPlumpSeeds
+    productPrototypes:
+    - FoodMushroomPlump
+    yield: 4
+  - type: RMCPlantChemicals
+    potency: 1
+    chemicals:
+      Nutriment:
+        min: 2
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/plump.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantTowercap
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantTowercap
+  name: tower cap mushrooms
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmctowercap-display-name
+    name: seeds-rmctowercap-name
+    noun: seeds-noun-spores
+  - type: RMCPlantGrowth
+    lifespan: 80
+    maturation: 15
+    production: 1
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCTowercapSeeds
+    productPrototypes:
+    - RMCFoodTowercap
+    yield: 5
+  - type: RMCPlantChemicals
+    potency: 1
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/towercap.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.4
+    waterConsumption: 0.5
+
+- type: entity
+  parent: SeedBase
+  name: packet of tower cap spores
+  id: RMCTowercapSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantTowercap
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: mycelium-tower
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcpeanut
+  name: peanut vines
+  components:
+  - type: RMCPlant
+    displayName: seeds-peanut-display-name
+    name: seeds-peanut-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 55
+    maturation: 6
+    production: 6
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCPeanutSeeds
+    productPrototypes:
+    - FoodPeanut
+    yield: 6
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/peanut.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcsunflower
+  name: sunflowers
+  components:
+  - type: RMCPlant
+    displayName: seeds-sunflower-display-name
+    name: seeds-sunflower-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 6
+    production: 1
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCSunflowerSeeds
+    productPrototypes:
+    - FoodSunflower
+    yield: 2
+  - type: RMCPlantChemicals
+    potency: 1
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/sunflower.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcwhitebeet
+  name: white beets
+  components:
+  - type: RMCPlant
+    displayName: seeds-whitebeet-display-name
+    name: seeds-whitebeet-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 60
+    maturation: 6
+    production: 6
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCWhiteBeetSeeds
+    productPrototypes:
+    - FoodWhiteBeet
+    yield: 6
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 0
+        potencyDivisor: 20
+      RMCSugar:
+        min: 1
+        potencyDivisor: 5
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/whitebeet.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcgrass
+  name: grass
+  components:
+  - type: RMCPlant
+    displayName: seeds-grass-display-name
+    name: seeds-grass-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 60
+    maturation: 2
+    production: 5
+    growthStages: 2
+  - type: RMCPlantHarvest
+    packetPrototype: RMCGrassSeeds
+    productPrototypes: []
+    yield: 5
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 1
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/grass.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcshand
+  name: S'randar's Hand herbs
+  components:
+  - type: RMCPlant
+    displayName: seeds-shand-display-name
+    name: seeds-shand-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 3
+    production: 5
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCShandSeeds
+    productPrototypes:
+    - FoodShand
+    yield: 4
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      CMBicaridine:
+        min: 0
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 285.0
+    maxHeat: 305.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/shand.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcmtear
+  name: Messa's Tear vines
+  components:
+  - type: RMCPlant
+    displayName: seeds-mtear-display-name
+    name: seeds-mtear-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 3
+    production: 5
+    growthStages: 4
+  - type: RMCPlantHarvest
+    packetPrototype: RMCMtearSeeds
+    productPrototypes:
+    - FoodMtear
+    yield: 4
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      RMCHoney:
+        min: 1
+        potencyDivisor: 10
+      CMKelotane:
+        min: 3
+        potencyDivisor: 5
+    specialChemicals:
+    - RMCDigoxin
+  - type: RMCPlantAtmospheric
+    minHeat: 285.0
+    maxHeat: 305.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/mtear.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcmango
+  name: mango trees
+  components:
+  - type: RMCPlant
+    displayName: seeds-mango-display-name
+    name: seeds-mango-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 55
+    maturation: 6
+    production: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCMangoSeeds
+    productPrototypes:
     - RMCFoodMango
-  harvestRepeat: Repeat
-  lifespan: 55
-  maturation: 6
-  production: 6
-  yield: 3
-  potency: 10
-  idealLight: 8
-  chemicals:
-    Nutriment:
-      Min: 1
-      Max: 5
-      PotencyDivisor: 20
-    Vitamin:
-      Min: 1
-      Max: 4
-      PotencyDivisor: 25
+    yield: 3
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+      Vitamin:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/mango.rsi
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantChiliice
+  name: ice pepper plants
+  components:
+  - type: RMCPlant
+    displayName: seeds-chiliice-display-name
+    name: seeds-chiliice-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 20
+    maturation: 4
+    production: 4
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCIcePepperSeeds
+    productPrototypes:
+    - RMCFoodIcePepper
+    yield: 4
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 20
+    chemicals:
+      FrostOil:
+        min: 3
+        potencyDivisor: 5
+      Nutriment:
+        min: 1
+        potencyDivisor: 50
+  - type: RMCPlantAtmospheric
+    minHeat: 268.0
+    maxHeat: 288.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/chilly.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantGlowberry
+  name: glowberry bushes
+  components:
+  - type: RMCPlant
+    displayName: seeds-glowberry-display-name
+    name: seeds-glowberry-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 30
+    maturation: 5
+    production: 5
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCGlowberrySeeds
+    productPrototypes:
+    - RMCFoodGlowberry
+    yield: 2
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      RMCUranium:
+        min: 3
+        potencyDivisor: 5
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/glowberry.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantPoisonberry
+  name: poisonberry bushes
+  components:
+  - type: RMCPlant
+    displayName: seeds-poisonberry-display-name
+    name: seeds-poisonberry-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 20
+    maturation: 5
+    production: 5
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCPoisonberrySeeds
+    productPrototypes:
+    - RMCFoodPoisonberry
+    yield: 2
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+      RMCGenericToxin:
+        min: 3
+        potencyDivisor: 5
+    specialChemicals:
+    - RMCThymol
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/poisonberry.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantDeathberry
+  name: deathberry bushes
+  components:
+  - type: RMCPlant
+    displayName: seeds-deathberry-display-name
+    name: seeds-deathberry-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 20
+    maturation: 5
+    production: 5
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCDeathberrySeeds
+    productPrototypes:
+    - RMCFoodDeathberry
+    yield: 3
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 50
+    chemicals:
+      Nutriment:
+        min: 1
+      RMCLexorin:
+        min: 1
+        potencyDivisor: 3
+    specialChemicals:
+    - RMCThymol
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/deathberry.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantBluespacetomato
+  name: bluespace tomato vines
+  components:
+  - type: RMCPlant
+    displayName: seeds-bluespacetomato-display-name
+    name: seeds-bluespacetomato-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 6
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCBluespacetomaSeeds
+    productPrototypes:
+    - RMCFoodBluespaceTomato
+    yield: 2
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 15
+    chemicals:
+      Singulo:
+        min: 1
+        potencyDivisor: 5
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/blue_tomato.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantMold
+  name: mold colonies
+  components:
+  - type: RMCPlant
+    displayName: seeds-mold-display-name
+    name: seeds-mold-name
+    noun: seeds-noun-spores
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 10
+    production: 1
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCMoldSeeds
+    productPrototypes: []
+    yield: -1
+  - type: RMCPlantChemicals
+    potency: 1
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/mold.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.4
+    waterConsumption: 0.5
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantReishi
+  name: reishi clusters
+  components:
+  - type: RMCPlant
+    displayName: seeds-reishi-display-name
+    name: seeds-reishi-name
+    noun: seeds-noun-spores
+  - type: RMCPlantGrowth
+    lifespan: 35
+    maturation: 10
+    production: 5
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCReishiSeeds
+    productPrototypes:
+    - RMCFoodReishi
+    yield: 4
+  - type: RMCPlantChemicals
+    potency: 15
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 50
+      RMCPsilocybin:
+        min: 3
+        potencyDivisor: 5
+      RMCAmatoxin:
+        min: 3
+        potencyDivisor: 10
+    specialChemicals:
+    - RMCZygacine
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/lingzhi.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantLiberty
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.4
+    waterConsumption: 0.5
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantLiberty
+  name: liberty cap clusters
+  components:
+  - type: RMCPlant
+    displayName: seeds-liberty-display-name
+    name: seeds-liberty-name
+    noun: seeds-noun-spores
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 10
+    production: 1
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCLibertySeeds
+    productPrototypes:
+    - RMCFoodLiberty
+    yield: 4
+  - type: RMCPlantChemicals
+    potency: 15
+    chemicals:
+      Nutriment:
+        min: 1
+      RMCSoporific:
+        min: 3
+        potencyDivisor: 3
+      RMCSpaceDrugs:
+        min: 1
+        potencyDivisor: 25
+    specialChemicals:
+    - RMCZygacine
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/liberty.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.4
+    waterConsumption: 0.5
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantAngel
+  name: destroying angel clusters
+  components:
+  - type: RMCPlant
+    displayName: seeds-angel-display-name
+    name: seeds-angel-name
+    noun: seeds-noun-spores
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 12
+    production: 5
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCAngelSeeds
+    productPrototypes:
+    - RMCFoodAngel
+    yield: 2
+  - type: RMCPlantChemicals
+    potency: 35
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 50
+      RMCAmatoxin:
+        min: 13
+        potencyDivisor: 3
+      RMCPsilocybin:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/angel.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.4
+    waterConsumption: 0.5
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantGlowshroom
+  name: glowshroom clusters
+  components:
+  - type: RMCPlant
+    displayName: seeds-glowshroom-display-name
+    name: seeds-glowshroom-name
+    noun: seeds-noun-spores
+  - type: RMCPlantGrowth
+    lifespan: 120
+    maturation: 15
+    production: 1
+    growthStages: 4
+  - type: RMCPlantHarvest
+    packetPrototype: RMCGlowshroomSeeds
+    productPrototypes:
+    - RMCFoodGlowshroom
+    yield: 3
+  - type: RMCPlantChemicals
+    potency: 30
+    chemicals:
+      RMCRadium:
+        min: 1
+        potencyDivisor: 20
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/glowshroom.rsi
+  - type: RMCPlantTraitBioluminescent
+    color: "#006622"
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.4
+    waterConsumption: 0.5
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantPlastellium
+  name: plastellium plants
+  components:
+  - type: RMCPlant
+    displayName: seeds-plastellium-display-name
+    name: seeds-plastellium-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 15
+    maturation: 5
+    production: 6
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCPlastelliumSeeds
+    productPrototypes:
+    - RMCFoodPlastellium
+    yield: 6
+  - type: RMCPlantChemicals
+    potency: 20
+    chemicals:
+      RMCPlasticide:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/plastellium.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantHarebell
+  name: harebell plants
+  components:
+  - type: RMCPlant
+    displayName: seeds-harebell-display-name
+    name: seeds-harebell-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 100
+    maturation: 7
+    production: 1
+    growthStages: 4
+  - type: RMCPlantHarvest
+    packetPrototype: RMCHarebellSeeds
+    productPrototypes:
+    - RMCFoodHarebell
+    yield: 2
+  - type: RMCPlantChemicals
+    potency: 1
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+  - type: RMCPlantAtmospheric
+    minHeat: 275.0
+    maxHeat: 295.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/harebell.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantGreengrape
+  name: green grape vines
+  components:
+  - type: RMCPlant
+    displayName: seeds-greengrape-display-name
+    name: seeds-greengrape-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 3
+    production: 5
+    growthStages: 2
+  - type: RMCPlantHarvest
+    packetPrototype: RMCGreengrapeSeeds
+    productPrototypes:
+    - RMCFoodGreengrape
+    yield: 4
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      CMKelotane:
+        min: 3
+        potencyDivisor: 5
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/grape.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantKudzu
+  name: kudzu vines
+  components:
+  - type: RMCPlant
+    displayName: seeds-kudzu-display-name
+    name: seeds-kudzu-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 20
+    maturation: 6
+    production: 6
+    growthStages: 4
+  - type: RMCPlantHarvest
+    packetPrototype: RMCKudzuSeeds
+    productPrototypes:
+    - RMCFoodKudzu
+    yield: 4
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 50
+      CMDylovene:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 285.0
+    maxHeat: 305.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/kudzu.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantWeeds
+  name: weed patches
+  components:
+  - type: RMCPlant
+    displayName: seeds-weeds-display-name
+    name: seeds-weeds-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 100
+    maturation: 5
+    production: 1
+    growthStages: 4
+  - type: RMCPlantHarvest
+    packetPrototype: RMCWeedsSeeds
+    productPrototypes: []
+    yield: -1
+  - type: RMCPlantChemicals
+    potency: -1
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: _RMC14/Objects/Kitchen/Plants/weeds.rsi
+  - type: RMCPlantMutation
+    mutationTier: HighlyMutable
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.3
+    waterConsumption: 0.4
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcnettle
+  name: nettles
+  components:
+  - type: RMCPlant
+    displayName: seeds-nettle-display-name
+    name: seeds-nettle-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 30
+    maturation: 6
+    production: 6
+    growthStages: 5
+  - type: RMCPlantHarvest
+    packetPrototype: RMCNettleSeeds
+    productPrototypes:
+    - Nettle
+    yield: 4
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 50
+      RMCSulphuricAcid:
+        min: 0
+        potencyDivisor: 1
+  - type: RMCPlantAtmospheric
+    minHeat: 288.0
+    maxHeat: 308.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/nettle.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantRmcdeathnettle
+  - type: RMCPlantMetabolism
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcdeathnettle
+  name: death nettles
+  components:
+  - type: RMCPlant
+    displayName: seeds-deathnettle-display-name
+    name: seeds-deathnettle-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 30
+    maturation: 8
+    production: 6
+    growthStages: 5
+  - type: RMCPlantHarvest
+    packetPrototype: RMCDeathNettleSeeds
+    productPrototypes:
+    - DeathNettle
+    yield: 2
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 50
+    specialChemicals:
+    - RMCUrishiol
+  - type: RMCPlantAtmospheric
+    minHeat: 288.0
+    maxHeat: 308.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/death_nettle.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.8
+    waterConsumption: 0.7
+  - type: RMCPlantLog
+    plantLogImpact: High
+    harvestLogImpact: High
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcambrosiavulgaris
+  name: ambrosia vulgaris
+  components:
+  - type: RMCPlant
+    displayName: seeds-ambrosiavulgaris-display-name
+    name: seeds-ambrosiavulgaris-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 60
+    maturation: 6
+    production: 6
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCAmbrosiaVulgarisSeeds
+    productPrototypes:
+    - FoodAmbrosiaVulgaris
+    yield: 6
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 5
+    chemicals:
+      Nutriment:
+        min: 1
+      RMCSpaceDrugs:
+        min: 1
+        potencyDivisor: 8
+      CMKelotane:
+        min: 1
+        potencyDivisor: 8
+      CMBicaridine:
+        min: 1
+        potencyDivisor: 10
+      RMCGenericToxin:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 283.0
+    maxHeat: 303.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/ambrosia_vulgaris.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantAmbrosiadeus
+  - type: RMCPlantMetabolism
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantAmbrosiadeus
+  name: ambrosia deus
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcambrosiadeus-display-name
+    name: seeds-rmcambrosiadeus-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 60
+    maturation: 6
+    production: 6
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCAmbrosiadeusSeeds
+    productPrototypes:
+    - RMCFoodAmbrosiaDeus
+    yield: 6
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 5
+    chemicals:
+      Nutriment:
+        min: 1
+      CMBicaridine:
+        min: 1
+        potencyDivisor: 8
+      RMCSpaceDrugs:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 283.0
+    maxHeat: 303.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/ambrosia_deus.rsi
+  - type: RMCPlantMetabolism
+    waterConsumption: 0.6
+
+- type: entity
+  parent: SeedBase
+  name: packet of ambrosia deus seeds
+  id: RMCAmbrosiadeusSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantAmbrosiadeus
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-ambrosiadeus
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcapple
+  name: apple trees
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcapple-display-name
+    name: seeds-rmcapple-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 55
+    maturation: 6
+    production: 6
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCAppleSeeds
+    productPrototypes:
+    - FoodApple
+    yield: 5
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/apple.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantRmcpoisonapple
+    - RMCPlantRmcgoldapple
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcpoisonapple
+  name: poison apple trees
+  components:
+  - type: RMCPlant
+    displayName: seeds-poisonapple-display-name
+    name: seeds-poisonapple-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 55
+    maturation: 6
+    production: 6
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCPoisonAppleSeeds
+    productPrototypes:
+    - RMCFoodPoisonApple
+    yield: 5
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      RMCCyanide:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/apple.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmccabbage
+  name: cabbages
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmccabbage-display-name
+    name: seeds-rmccabbage-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 3
+    production: 5
+    growthStages: 1
+  - type: RMCPlantHarvest
+    packetPrototype: RMCCabbageSeeds
+    productPrototypes:
+    - FoodCabbage
+    yield: 4
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+    specialChemicals:
+    - RMCPsoralen
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/cabbage.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmccarrot
+  name: carrots
+  components:
+  - type: RMCPlant
+    displayName: seeds-carrot-display-name
+    name: seeds-carrot-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 10
+    production: 1
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCCarrotSeeds
+    productPrototypes:
+    - FoodCarrot
+    yield: 5
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+      CMImidazoline:
+        min: 3
+        potencyDivisor: 5
+    specialChemicals:
+    - RMCConiine
+    - RMCPhenol
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/carrot.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcpoppy
+  name: poppies
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcpoppy-display-name
+    name: seeds-rmcpoppy-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 6
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCPoppySeeds
+    productPrototypes:
+    - FoodPoppy
+    yield: 6
+  - type: RMCPlantChemicals
+    potency: 20
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+      CMBicaridine:
+        min: 1
+        potencyDivisor: 10
+    specialChemicals:
+    - RMCAtropine
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/poppy.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcberries
+  name: berry bushes
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcberries-display-name
+    name: seeds-rmcberries-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 20
+    maturation: 5
+    production: 5
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCBerriesSeeds
+    productPrototypes:
+    - FoodBerries
+    yield: 2
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/berries.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantGlowberry
+    - RMCPlantPoisonberry
+    - RMCPlantDeathberry
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcgoldapple
+  name: golden apple trees
+  components:
+  - type: RMCPlant
+    displayName: seeds-goldapple-display-name
+    name: seeds-goldapple-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 55
+    maturation: 10
+    production: 10
+    growthStages: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCGoldAppleSeeds
+    productPrototypes:
+    - FoodGoldenApple
+    yield: 3
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      RMCGold:
+        min: 1
+        potencyDivisor: 5
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/golden_apple.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcchili
+  name: chili plants
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcchili-display-name
+    name: seeds-rmcchili-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 20
+    maturation: 5
+    production: 5
+  - type: RMCPlantHarvest
+    packetPrototype: RMCChiliSeeds
+    productPrototypes:
+    - FoodChiliPepper
+    yield: 4
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 20
+    chemicals:
+      RMCCapsaicin:
+        min: 3
+        potencyDivisor: 5
+      Nutriment:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/chili.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantChiliice
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmctomato
+  name: tomato plants
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmctomato-display-name
+    name: seeds-rmctomato-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCTomatoSeeds
+    productPrototypes:
+    - FoodTomato
+    yield: 2
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      RMCKetchup:
+        min: 1
+        potencyDivisor: 5
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/tomato.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantBluetomato
+    - RMCPlantBloodtomato
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantBluetomato
+  name: blue tomato plants
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcbluetomato-display-name
+    name: seeds-rmcbluetomato-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCBluetomatoSeeds
+    productPrototypes:
+    - RMCFoodBlueTomato
+    yield: 2
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/blue_tomato.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantBloodtomato
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: SeedBase
+  name: packet of blue tomato seeds
+  id: RMCBluetomatoSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantBluetomato
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-bluetomato
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantBloodtomato
+  name: blood tomato plants
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcbloodtomato-display-name
+    name: seeds-rmcbloodtomato-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCBloodtomatoSeeds
+    productPrototypes:
+    - RMCFoodBloodTomato
+    yield: 3
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      Blood:
+        min: 1
+        potencyDivisor: 5
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/blood_tomato.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantBluetomato
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: SeedBase
+  name: packet of blood tomato seeds
+  id: RMCBloodtomatoSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantBloodtomato
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-bloodtomato
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmceggplant
+  name: eggplants
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmceggplant-display-name
+    name: seeds-rmceggplant-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 6
+    production: 6
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCEggplantSeeds
+    productPrototypes:
+    - FoodEggplant
+    yield: 2
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 20
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/eggplant.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantRealeggplant
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRealeggplant
+  name: egg-plants
+  components:
+  - type: RMCPlant
+    displayName: seeds-realeggplant-display-name
+    name: seeds-realeggplant-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 75
+    maturation: 6
+    production: 12
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCRealeggplantSeeds
+    productPrototypes:
+    - FoodEgg
+    yield: 2
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 20
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/eggplant.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: SeedBase
+  name: packet of egg-plant seeds
+  id: RMCRealeggplantSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRealeggplant
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: seed-eggy
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcchanterelle
+  name: chanterelle mushrooms
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcchanterelle-display-name
+    name: seeds-rmcchanterelle-name
+    noun: seeds-noun-spores
+  - type: RMCPlantGrowth
+    lifespan: 35
+    maturation: 7
+    production: 1
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCChanterelleSeeds
+    productPrototypes:
+    - FoodMushroom
+    yield: 5
+  - type: RMCPlantChemicals
+    potency: 1
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/chanterelle.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantReishi
+    - RMCPlantRmcplump
+    - RMCPlantAmanita
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.4
+    waterConsumption: 0.5
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantAmanita
+  name: fly amanita mushrooms
+  components:
+  - type: RMCPlant
+    displayName: seeds-amanita-display-name
+    name: seeds-amanita-name
+    noun: seeds-noun-spores
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 10
+    production: 5
+    growthStages: 2
+  - type: RMCPlantHarvest
+    packetPrototype: RMCAmanitaSeeds
+    productPrototypes:
+    - FoodAmanita
+    yield: 4
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+      RMCAmatoxin:
+        min: 3
+        potencyDivisor: 3
+      RMCPsilocybin:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/fly_amanita.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantAngel
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.4
+    waterConsumption: 0.5
+
+- type: entity
+  parent: SeedBase
+  name: packet of fly amanita spores
+  id: RMCAmanitaSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantAmanita
+  - type: Sprite
+    sprite: _RMC14/Objects/Kitchen/Plants/seeds.rsi
+    layers:
+    - state: mycelium-amanita
+    - state: paper
+      visible: false
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+      sprite: Objects/Specific/Hydroponics/seeds.rsi
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcbanana
+  name: banana trees
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcbanana-display-name
+    name: seeds-rmcbanana-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 6
+    production: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCBananaSeeds
+    productPrototypes:
+    - FoodBanana
+    yield: 3
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      RMCBanana:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/banana.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmccorn
+  name: ears of corn
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmccorn-display-name
+    name: seeds-rmccorn-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 6
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCCornSeeds
+    productPrototypes:
+    - FoodCorn
+    yield: 3
+  - type: RMCPlantChemicals
+    potency: 20
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      RMCCornOil:
+        min: 1
+        potencyDivisor: 5
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/corn.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcpotato
+  name: potatoes
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcpotato-display-name
+    name: seeds-rmcpotato-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 30
+    maturation: 10
+    production: 1
+    growthStages: 4
+  - type: RMCPlantHarvest
+    packetPrototype: RMCPotatoSeeds
+    productPrototypes:
+    - FoodPotato
+    yield: 4
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/potato.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcsoybeans
+  name: soybeans
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcsoybeans-display-name
+    name: seeds-rmcsoybeans-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 4
+    production: 4
+    growthStages: 4
+  - type: RMCPlantHarvest
+    packetPrototype: RMCSoybeansSeeds
+    productPrototypes:
+    - FoodSoybeans
+    yield: 3
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 5
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+      RMCSoyMilk:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/soybeans.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcwheat
+  name: wheat stalks
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcwheat-display-name
+    name: seeds-rmcwheat-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 6
+    production: 1
+  - type: RMCPlantHarvest
+    packetPrototype: RMCWheatSeeds
+    productPrototypes:
+    - WheatBushel
+    yield: 4
+  - type: RMCPlantChemicals
+    potency: 5
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/wheat.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcrice
+  name: rice stalks
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcrice-display-name
+    name: seeds-rmcrice-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 6
+    production: 1
+    growthStages: 4
+  - type: RMCPlantHarvest
+    packetPrototype: RMCRiceSeeds
+    productPrototypes:
+    - RiceBushel
+    yield: 4
+  - type: RMCPlantChemicals
+    potency: 5
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 25
+      RMCRice:
+        min: 1
+        potencyDivisor: 10
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/rice.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcsugarcane
+  name: sugarcanes
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcsugarcane-display-name
+    name: seeds-rmcsugarcane-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 60
+    maturation: 3
+    production: 6
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCSugarcaneSeeds
+    productPrototypes:
+    - Sugarcane
+    yield: 4
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      RMCSugar:
+        min: 4
+        potencyDivisor: 5
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/sugarcane.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcwatermelon
+  name: watermelon vines
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcwatermelon-display-name
+    name: seeds-rmcwatermelon-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 6
+    production: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCWatermelonSeeds
+    productPrototypes:
+    - FoodWatermelon
+    yield: 3
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 1
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 6
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/watermelon.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcpumpkin
+  name: pumpkin vines
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcpumpkin-display-name
+    name: seeds-rmcpumpkin-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 6
+    production: 6
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCPumpkinSeeds
+    productPrototypes:
+    - FoodPumpkin
+    yield: 3
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 6
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/pumpkin.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmclime
+  name: lime trees
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmclime-display-name
+    name: seeds-rmclime-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 55
+    maturation: 6
+    production: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCLimeSeeds
+    productPrototypes:
+    - FoodLime
+    yield: 4
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 15
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/lime.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmclemon
+  name: lemon trees
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmclemon-display-name
+    name: seeds-rmclemon-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 55
+    maturation: 6
+    production: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCLemonSeeds
+    productPrototypes:
+    - FoodLemon
+    yield: 4
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/lemon.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcorange
+  name: orange trees
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcorange-display-name
+    name: seeds-rmcorange-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 60
+    maturation: 6
+    production: 6
+  - type: RMCPlantHarvest
+    packetPrototype: RMCOrangeSeeds
+    productPrototypes:
+    - FoodOrange
+    yield: 5
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 1
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/orange.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmccocoa
+  name: cacao trees
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmccocoa-display-name
+    name: seeds-rmccocoa-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 20
+    maturation: 5
+    production: 5
+    growthStages: 5
+  - type: RMCPlantHarvest
+    packetPrototype: RMCCocoaSeeds
+    productPrototypes:
+    - FoodCocoaPod
+    yield: 2
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      RMCCoco:
+        min: 4
+        potencyDivisor: 5
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/cocoa.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcgrape
+  name: grapevines
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmcgrape-display-name
+    name: seeds-rmcgrape-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 3
+    production: 5
+    growthStages: 2
+  - type: RMCPlantHarvest
+    packetPrototype: RMCGrapeSeeds
+    productPrototypes:
+    - FoodGrape
+    yield: 4
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      RMCSugar:
+        min: 1
+        potencyDivisor: 5
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/grape.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantGreengrape
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmccherry
+  name: cherry trees
+  components:
+  - type: RMCPlant
+    displayName: seeds-rmccherry-display-name
+    name: seeds-rmccherry-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 50
+    maturation: 5
+    production: 5
+    growthStages: 5
+  - type: RMCPlantHarvest
+    packetPrototype: RMCCherrySeeds
+    productPrototypes:
+    - FoodCherry
+    yield: 3
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 15
+      RMCCherryJelly:
+        min: 1
+        potencyDivisor: 15
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/cherry.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+# RMC versions of vanilla seeds sold from CMVendorSeeds that weren't yet ported to the RMCPlant*
+# component system - the old vanilla Seed component isn't recognized by RMCPlantTraySystem, so
+# these packets couldn't actually be planted in an RMC hydroponics tray before this.
+
+- type: entity
+  parent: SeedBase
+  name: packet of oat seeds
+  id: RMCOatSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcoat
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/oat.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of pineapple seeds
+  id: RMCPineappleSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcpineapple
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/pineapple.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of garlic seeds
+  id: RMCGarlicSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmcgarlic
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/garlic.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of onion seeds
+  id: RMCOnionSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmconion
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/onion.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of red onion seeds
+  id: RMCOnionRedSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmconionred
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/onion_red.rsi
+
+- type: entity
+  parent: SeedBase
+  name: packet of cotton seeds
+  id: RMCCottonSeeds
+  components:
+  - type: RMCPlantSeed
+    plantPrototype: RMCPlantRmccotton
+  - type: Sprite
+    sprite: Objects/Specific/Hydroponics/cotton.rsi
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcoat
+  name: oat stalks
+  components:
+  - type: RMCPlant
+    displayName: seeds-oat-display-name
+    name: seeds-oat-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 6
+    production: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCOatSeeds
+    productPrototypes:
+    - OatBushel
+    yield: 3
+  - type: RMCPlantChemicals
+    potency: 5
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+      Oats:
+        min: 5
+        potencyDivisor: 20
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/oat.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.4
+    waterConsumption: 0.5
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcpineapple
+  name: pineapple plants
+  components:
+  - type: RMCPlant
+    displayName: seeds-pineapple-display-name
+    name: seeds-pineapple-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 55
+    maturation: 6
+    production: 6
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCPineappleSeeds
+    productPrototypes:
+    - FoodPineapple
+    yield: 3
+    harvestRepeat: Repeat
+  - type: RMCPlantChemicals
+    potency: 10
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 20
+      Vitamin:
+        min: 1
+        potencyDivisor: 50
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/pineapple.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmcgarlic
+  name: garlic heads
+  components:
+  - type: RMCPlant
+    displayName: seeds-garlic-display-name
+    name: seeds-garlic-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 5
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCGarlicSeeds
+    productPrototypes:
+    - FoodGarlic
+    yield: 3
+  - type: RMCPlantChemicals
+    potency: 25
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      Vitamin:
+        min: 1
+        potencyDivisor: 25
+      Allicin:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/garlic.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.5
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmconion
+  name: onions
+  components:
+  - type: RMCPlant
+    displayName: seeds-onion-display-name
+    name: seeds-onion-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 6
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCOnionSeeds
+    productPrototypes:
+    - FoodOnion
+    yield: 2
+  - type: RMCPlantChemicals
+    potency: 20
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      Vitamin:
+        min: 1
+        potencyDivisor: 25
+      Allicin:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/onion.rsi
+  - type: RMCPlantMutation
+    mutationPrototypes:
+    - RMCPlantRmconionred
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmconionred
+  name: red onions
+  components:
+  - type: RMCPlant
+    displayName: seeds-onionred-display-name
+    name: seeds-onionred-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 6
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCOnionRedSeeds
+    productPrototypes:
+    - FoodOnionRed
+    yield: 2
+  - type: RMCPlantChemicals
+    potency: 20
+    chemicals:
+      Nutriment:
+        min: 1
+        potencyDivisor: 10
+      Vitamin:
+        min: 1
+        potencyDivisor: 25
+      Allicin:
+        min: 1
+        potencyDivisor: 25
+  - type: RMCPlantAtmospheric
+    minHeat: 278.0
+    maxHeat: 298.0
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/onion_red.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6
+
+- type: entity
+  parent: BasePlant
+  id: RMCPlantRmccotton
+  name: cotton plants
+  components:
+  - type: RMCPlant
+    displayName: seeds-cotton-display-name
+    name: seeds-cotton-name
+    noun: seeds-noun-seeds
+  - type: RMCPlantGrowth
+    lifespan: 25
+    maturation: 8
+    production: 3
+    growthStages: 3
+  - type: RMCPlantHarvest
+    packetPrototype: RMCCottonSeeds
+    productPrototypes:
+    - CottonBol
+    yield: 3
+  - type: RMCPlantChemicals
+    potency: 5
+    chemicals:
+      Fiber:
+        min: 5
+        potencyDivisor: 20
+  - type: RMCPlantTraits
+    plantRsi: Objects/Specific/Hydroponics/cotton.rsi
+  - type: RMCPlantMetabolism
+    nutrientConsumption: 0.5
+    waterConsumption: 0.6

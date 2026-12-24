@@ -56,15 +56,18 @@ public sealed partial class PuddleSystem
 
         var hitCount = args.HitEntities.Count;
 
-        var totalSplit = FixedPoint2.Min(solution.MaxVolume * 0.25, solution.Volume);
-        if (TryComp<SolutionTransferComponent>(entity, out var transfer))
-        {
-            totalSplit = FixedPoint2.Min(transfer.TransferAmount, solution.Volume);
-        }
-
-        // a little lame, but reagent quantity is not very balanced and we don't want people
-        // spilling like 100u of reagent on someone at once!
-        totalSplit = FixedPoint2.Min(totalSplit, entity.Comp.MaxMeleeSpillAmount);
+        // RMC14 splashes the whole contents
+        var totalSplit = solution.Volume;
+        // var totalSplit = FixedPoint2.Min(solution.MaxVolume * 0.25, solution.Volume);
+        // if (TryComp<SolutionTransferComponent>(entity, out var transfer))
+        // {
+        //     totalSplit = FixedPoint2.Min(transfer.TransferAmount, solution.Volume);
+        // }
+        //
+        // // a little lame, but reagent quantity is not very balanced and we don't want people
+        // // spilling like 100u of reagent on someone at once!
+        // totalSplit = FixedPoint2.Min(totalSplit, entity.Comp.MaxMeleeSpillAmount);
+        // RMC14
 
         if (totalSplit == 0)
             return;

@@ -16,7 +16,13 @@ public sealed partial class RMCFlamerTankComponent : Component
     public EntityWhitelist? RefillWhitelist;
 
     [DataField, AutoNetworkedField]
+    public int MinIntensity = 1;
+
+    [DataField, AutoNetworkedField]
     public int MaxIntensity = 40;
+
+    [DataField, AutoNetworkedField]
+    public int MinDuration = 1;
 
     [DataField, AutoNetworkedField]
     public int MaxDuration = 30;
@@ -29,4 +35,22 @@ public sealed partial class RMCFlamerTankComponent : Component
 
     [DataField, AutoNetworkedField]
     public List<ProtoId<ReagentPrototype>>? ReagentWhitelist = null;
+
+    [DataField, AutoNetworkedField]
+    public bool Custom;
+
+    [DataField, AutoNetworkedField]
+    public bool Smoke;
+
+    [DataField, AutoNetworkedField]
+    public bool Specialist;
+
+    [DataField, AutoNetworkedField]
+    public bool AdjustablePressure;
+
+    [DataField, AutoNetworkedField]
+    public int FuelPressure = 1;
+
+    [DataField, AutoNetworkedField]
+    public int MaxPressure = 10;
 }
