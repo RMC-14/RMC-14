@@ -336,6 +336,41 @@
       visible: false
   - type: Item
     heldPrefix: elitefirstaid
+  - type: Storage
+    maxItemSize: Small
+    grid:
+    - 0,0,13,1 # 7 slots
+    whitelist:
+      tags:
+      - CMMedicalUpgradeKit
+      - DiscreteHealthAnalyzer
+      - Dropper
+      - Pill
+      - PillPacket
+      - Bottle
+      - Syringe
+      - PillCanister
+      - CMTraumaKit
+      - CMBurnKit
+      - Ointment
+      - CMOintment
+      - Brutepack
+      - Bloodpack
+      #      - TODO RMC14 splint
+      - RMCPenlight
+      - CMAutoInjector
+      - RMCSyringeCase
+      - CMSurgicalLine
+      - CMSynthGraft
+      - CMRollerItem
+      - BodyBag
+      - Hypospray
+      - CMBloodPack
+      - CMSurgicalCase
+      components:
+      - Hypospray
+      - Defibrillator
+      - CMSurgeryTool
 
 - type: entity
   parent: RMCEliteFirstAidKit
