@@ -103,12 +103,15 @@
 
   - Dispense a [bold][color=#e7554a]Bicaridine[/color][/bold] Bottle.
 
+  <Box>
+    <GuideEntityEmbed Entity="CMBottleBicaridine"/>
+  </Box>
+
   [bold][color=#e2972e]Dermaline[/color][/bold]:
 
   - Dispense a [bold][color=#d8b343]Kelotane[/color][/bold] Bottle.
 
   <Box>
-    <GuideEntityEmbed Entity="CMBottleBicaridine"/>
     <GuideEntityEmbed Entity="CMBottleKelotane"/>
   </Box>
 
@@ -234,11 +237,14 @@
   [bold][color=#b40000]MeraBic[/color][/bold]:
   - Dispense a [bold][color=#e7554a]Bicaridine[/color][/bold] Bottle.
 
+  <Box>
+    <GuideEntityEmbed Entity="CMBottleBicaridine"/>
+  </Box>
+
   [bold][color=#e2972e]KeloDerm[/color][/bold]:
   - Dispense a [bold][color=#d8b343]Kelotane[/color][/bold] Bottle.
 
   <Box>
-    <GuideEntityEmbed Entity="CMBottleBicaridine"/>
     <GuideEntityEmbed Entity="CMBottleKelotane"/>
   </Box>
 
