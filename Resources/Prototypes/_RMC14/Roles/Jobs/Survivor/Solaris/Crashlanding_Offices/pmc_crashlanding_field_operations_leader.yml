@@ -67,7 +67,7 @@
     outerClothing: CMArmorM4PMCLeader
     back: RMCBackpackRTOPMCBroken
     belt: RMCHolsterSMGPouchFilledExtended # TODO RMC14: Corporate variant of M63
-    pocket1: RMCPouchSurvivalBlackFilled
+    pocket1: RMCPouchSurvivalBlackFilledWeYa
     pocket2: RMCPouchMedkitPMCFullAdvanced
   storage:
     back:

@@ -91,7 +91,7 @@
     back: # they are supposed to get a pair of zipties BUT they already get handcuffs in their webbing + why would you ever mass arrest as an ERT if you're friendly
     - RMCMotionDetector
     - RMCExplosiveBreachingCharge
-    - RMCAdvFirstAidKitFilledCommando
+    - RMCEliteFirstAidKitCommandoFilled
     - CMDefibrillator
     - RMCSynthResetKey
     outerClothing:

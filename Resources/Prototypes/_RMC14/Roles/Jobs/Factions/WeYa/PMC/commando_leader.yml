@@ -78,7 +78,7 @@
     back:
     - RMCTelescopicBaton
     - RMCMotionDetector
-    - RMCAdvFirstAidKitFilledCommando
+    - RMCEliteFirstAidKitCommandoFilled
     - CMDefibrillator
     - RMCSynthResetKey
     - CMMagazineRifleM54CAP
