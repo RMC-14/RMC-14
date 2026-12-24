@@ -23,7 +23,7 @@ public sealed partial class AttachableToggleableComponent : Component
     public bool NeedHand = false;
 
     /// <summary>
-    /// If set to true, the attachment will not toggle itself when its action is interrupted. Used in cases where the item toggles itself separately, like scopes.
+    /// Whether interruptions should raise Interrupted instead of Deactivated.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool DoInterrupt = false;
@@ -35,16 +35,28 @@ public sealed partial class AttachableToggleableComponent : Component
     public bool BreakOnMove = false;
 
     /// <summary>
-    /// If set to true, the attachment will deactivate upon rotating to any direction other than the one it was activated in.
+    /// Interrupt on a shot if the user's cardinal facing has changed since activation.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool BreakOnRotate = false;
 
     /// <summary>
-    /// If set to true, the attachment will deactivate upon rotating 90 degrees away from the one it was activated in.
+    /// Interrupt on a shot perpendicular to or behind the deployment direction.
     /// </summary>
     [DataField, AutoNetworkedField]
     public bool BreakOnFullRotate = false;
+
+    /// <summary>
+    /// The user whose movement or shots can interrupt this attachment.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public EntityUid? LockedUser;
+
+    /// <summary>
+    /// The user's cardinal facing relative to their parent when this attachment was activated.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public Direction? LockedDirection;
 
     /// <summary>
     /// If set to true, the attachment will deactivate upon being dropped.
