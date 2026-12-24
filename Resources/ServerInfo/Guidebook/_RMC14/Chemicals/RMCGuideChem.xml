@@ -167,16 +167,15 @@
 
   Get yourself situated in either of the two pill stations in Lower Medical, should one be open, and get to work.
 
-  <Box>
-    <GuideEntityEmbed Entity="CMChemMaster"/>
-  </Box>
-
   <ColorBox OutlineColor="#f7f7f7">
     <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
       For each set of 8 pill bottles, follow the guide from step [color=#ff0000][bold]1[/bold][/color] to step [color=#ff0000][bold]4[/bold][/color]. Certain steps change depending on whether you are manufacturing [bold][color=#b40000]MB (MeraBic)[/color][/bold] or [bold][color=#e2972e]KD (KeloDerm)[/color][/bold], which is highlighted in the step. Follow only the steps for your appropriate pill type.
     </Box>
   </ColorBox>
 
+  <Box>
+    <GuideEntityEmbed Entity="CMChemMaster"/>
+  </Box>
 
   1. Preparing our ChemMaster 3000.
 
