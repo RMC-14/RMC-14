@@ -117,7 +117,7 @@
   parent: RMCGuidebookBase
   id: RMCGuidebookMedical
   name: "Principles and Practice of Medicine"
-  description: Firstly and foremost, do no harm. A detailed, thick, and heavy medical practitioner's guide, with the first five full pages only being the book's dedication. Written by Chief Medical Officer Pierre Corbeau, United Nations Medical Service.
+  description: Firstly and foremost, do no harm. A detailed, thick, and heavy medical practitioner's guide, with the first five full pages only being the book's dedication.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Misc/Books/Other/medical.rsi
