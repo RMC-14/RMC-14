@@ -101,7 +101,7 @@
 - type: entity
   parent: CMGuidebookRole
   id: RMCGuidebookRoleCMO
-  name: The CMO
+  name: The Chief Medical Officer
   description: The Chief Medical Officer.
   categories: [ HideSpawnMenu ]
   components:

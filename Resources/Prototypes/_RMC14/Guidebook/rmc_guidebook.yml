@@ -527,8 +527,8 @@
 # Chemistry stuff
 - type: guideEntry
   parent: RMC
-  id: RMCGuideChemicals
-  name: "Creating new reagents"
+  id: RMCGuideChemicals # Authored by: MrFish-100 (GitHub), Tristanfinl (GitHub), Xeratag (SS14)
+  name: "Welcome to the Chemistry Lab"
   text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCGuideChem.xml"
   priority: 8
   children:
@@ -543,7 +543,6 @@
   #  - RMCOthers
   - RMCChemicals
   - RMCOrdinanceChemicals
-  filterEnabled: True
 
 - type: guideEntry
   parent: RMC
@@ -556,7 +555,7 @@
 - type: guideEntry
   parent: RMC
   id: RMCChemicals
-  name: "Reagents"
+  name: "General Reagents"
   priority: 2
   text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCChemicalReagents.xml"
   filterEnabled: True
