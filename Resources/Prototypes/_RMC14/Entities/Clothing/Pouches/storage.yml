@@ -421,7 +421,7 @@
   - type: Dumpable
   - type: GuideHelp
     guides:
-    - RMCInte
+    - RMCIntel
 
 # Small Documents Pouch
 - type: entity

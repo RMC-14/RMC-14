@@ -60,7 +60,7 @@
     sprite: _RMC14/Objects/Misc/Books/Other/book.rsi
   - type: GuideHelp
     guides:
-    - RMCGuideCommandRole
+    - RMCGuideCommandRoles
 
 - type: entity
   parent: RMCGuidebookBase
