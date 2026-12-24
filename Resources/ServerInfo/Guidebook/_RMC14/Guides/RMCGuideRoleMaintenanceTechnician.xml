@@ -9,51 +9,62 @@
 
   ## Your tools
   Like every engineer who takes pride in their work, you have tools at your disposal. These are:
-
-  <Box Orientation="Vertical">
-    <GuideEntityEmbed Entity="CMScrewdriver"/>
-    Used for rotating sentries, opening panels on doors and vendors and also repairing APCs.
-  </Box>
-
-  <Box Orientation="Vertical">
-    <GuideEntityEmbed Entity="CMCrowbar"/>
-    Used for opening unpowered doors and breaking down crates.
-  </Box>
-
-  <Box Orientation="Vertical">
-    <GuideEntityEmbed Entity="CMWrench"/>
-    Used for rotating sentries, opening panels on doors and vendors, and also repairing APCs.
-  </Box>
-
-  <Box Orientation="Vertical">
-    <GuideEntityEmbed Entity="CMWirecutter"/>
-    Used for cutting or mending wires in doors. Used for the repair and disassembly of various structures.
-  </Box>
-
-  <Box Orientation="Vertical">
-    <GuideEntityEmbed Entity="CMWelder"/>
-    Used for cutting through walls and fixing sentries.
-  </Box>
-
-  <Box Orientation="Vertical">
-    <GuideEntityEmbed Entity="CMMultitool"/>
-    Used for disarming mines and dismantling sentries.
-  </Box>
-
-  <Box Orientation="Vertical">
-    <GuideEntityEmbed Entity="RMCCableCoil"/>
-    Used for fixing synthetics and constructing lathes.
-  </Box>
-
-  <Box Orientation="Vertical">
-    <GuideEntityEmbed Entity="RMCLightReplacer"/>
-    Used to replace lights quickly.
-  </Box>
-
-  <Box Orientation="Vertical">
-    <GuideEntityEmbed Entity="CMHandsInsulated"/>
-    Gloves worn on your hands, preventing any electric shocks, from touching wires to touching electrified objects or machines.
-  </Box>
+  <Table Columns="3">
+    <ColorBox Color="#3a3320" OutlineColor="#b08d3c" Margin="3">
+      <Box Orientation="Vertical" Margin="6">
+        <GuideEntityEmbed Entity="CMScrewdriver"/>
+        Used for rotating sentries, opening panels on doors and vendors, and also repairing APCs.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3a3320" OutlineColor="#b08d3c" Margin="3">
+      <Box Orientation="Vertical" Margin="6">
+        <GuideEntityEmbed Entity="CMCrowbar"/>
+        Used for opening unpowered doors and breaking down crates.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3a3320" OutlineColor="#b08d3c" Margin="3">
+      <Box Orientation="Vertical" Margin="6">
+        <GuideEntityEmbed Entity="CMWrench"/>
+        Used for rotating sentries, opening panels on doors and vendors, and also repairing APCs.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3a3320" OutlineColor="#b08d3c" Margin="3">
+      <Box Orientation="Vertical" Margin="6">
+        <GuideEntityEmbed Entity="CMWelder"/>
+        Used for cutting through walls and fixing sentries.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3a3320" OutlineColor="#b08d3c" Margin="3">
+      <Box Orientation="Vertical" Margin="6">
+        <GuideEntityEmbed Entity="CMWirecutter"/>
+        Used for cutting or mending wires in doors. Used for the repair and disassembly of various structures.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3a3320" OutlineColor="#b08d3c" Margin="3">
+      <Box Orientation="Vertical" Margin="6">
+        <GuideEntityEmbed Entity="CMMultitool"/>
+        Used for disarming mines and dismantling sentries.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3a3320" OutlineColor="#b08d3c" Margin="3">
+      <Box Orientation="Vertical" Margin="6">
+        <GuideEntityEmbed Entity="RMCCableCoil"/>
+        Used for fixing synthetics and constructing lathes.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3a3320" OutlineColor="#b08d3c" Margin="3">
+      <Box Orientation="Vertical" Margin="6">
+        <GuideEntityEmbed Entity="RMCLightReplacer"/>
+        Used to replace lights quickly.
+      </Box>
+    </ColorBox>
+    <ColorBox Color="#3a3320" OutlineColor="#b08d3c" Margin="3">
+      <Box Orientation="Vertical" Margin="6">
+        <GuideEntityEmbed Entity="CMHandsInsulated"/>
+        Gloves worn on your hands, preventing any electric shocks, from touching wires to touching electrified objects or machines.
+      </Box>
+    </ColorBox>
+  </Table>
 
   ## Your tasks
   You might be asking, what does my day-to-day life look like? These are some of the regular jobs a Maintenance Technician may have on a ship such as this:
