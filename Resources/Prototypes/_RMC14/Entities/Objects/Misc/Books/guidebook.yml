@@ -128,7 +128,7 @@
 - type: entity
   parent: RMCGuidebookBase
   id: RMCGuidebookChemistry
-  name: "Chemical Reactions and How They Can Ruin Your Day"
+  name: "Welcome to Chemistry Lab"
   description: A detailed manual containing everything you need to know about chemistry. Recipes and methodology included. Written by the United Nations Medical Service.
   components:
   - type: Sprite
