@@ -17,7 +17,7 @@
   - RMCGuideXenonidStructures
   - RMCGuideXenonidMap
   - RMCGuideFood
-  - RMCChemicals
+  - RMCGuideChemicals
 
 # Basic new player guides
 - type: guideEntry
@@ -527,7 +527,7 @@
 # Chemistry stuff
 - type: guideEntry
   parent: RMC
-  id: RMCChemicals
+  id: RMCGuideChemicals
   name: "Creating new reagents"
   text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCGuideChem.xml"
   priority: 8
@@ -541,6 +541,7 @@
   #  - RMCBotanical
   #  - RMCBiological
   #  - RMCOthers
+  - RMCChemicals
   - RMCOrdinanceChemicals
   filterEnabled: True
 
@@ -554,7 +555,7 @@
 
 - type: guideEntry
   parent: RMC
-  id: RMCMedicine
+  id: RMCChemicals
   name: "Reagents"
   priority: 2
   text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCChemicalReagents.xml"
