@@ -84,4 +84,4 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    state: quartermaster
+    state: cargo_tech
