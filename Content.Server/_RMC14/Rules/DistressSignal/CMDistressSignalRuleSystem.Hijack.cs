@@ -2,6 +2,7 @@ using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Banish;
 using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.JoinXeno;
@@ -61,7 +62,7 @@ public sealed partial class CMDistressSignalRuleSystem
                 _destruction.DestroyEntity(id);
         }
 
-        //TODO RMC14 only do main hive
+        var mainHiveId = TryGetActiveRule()?.Hive;
         var xenos = EntityQueryEnumerator<XenoComponent, MobStateComponent, TransformComponent>();
         var xenoAmount = 0;
         var larva = 0;
@@ -77,6 +78,18 @@ public sealed partial class CMDistressSignalRuleSystem
                 {
                     continue;
                 }
+
+                if (TryComp(xeno, out XenoBanishComponent? banished)
+                    && (banished.OriginalHive == mainHiveId || mainHiveId == null))
+                {
+                    // xenos banished from the main hive just die. their death gives the hive a larva,
+                    // and they do not get a respawn.
+                    _mobState.ChangeMobState(xeno, Shared.Mobs.MobState.Dead);
+                    continue;
+                }
+
+                if (mainHiveId != null && !_hive.IsMember(xeno, mainHiveId))
+                    continue;
 
                 if (comp.CountedInSlots)
                     larva++;
@@ -111,15 +124,20 @@ public sealed partial class CMDistressSignalRuleSystem
                 xenoAmount++;
         }
 
-        //Queen Maturing - TODO only main hive
         var queens = EntityQueryEnumerator<XenoMaturingComponent, MobStateComponent>();
         while (queens.MoveNext(out var queen, out var maturing, out _))
         {
             if (_mobState.IsDead(queen))
                 continue;
 
+            if (mainHiveId != null && !_hive.IsMember(queen, mainHiveId))
+                continue;
+
             _maturing.Mature((queen, maturing));
         }
+
+        if (mainHiveId == null)
+            return;
 
         //Surge
         var shipQuery = EntityQueryEnumerator<MarineComponent, MobStateComponent, InfectableComponent, TransformComponent>();
@@ -149,14 +167,11 @@ public sealed partial class CMDistressSignalRuleSystem
         }
 
         var surgeAmount = Math.Max((int)Math.Ceiling(totalHostWeights * _hijackShipWeight) - xenoAmount, _hijackMinBurrowed);
-        var rule = TryGetActiveRule();
-        if (rule == null)
-            return;
 
-        var hiveComp = EnsureComp<HiveComponent>(rule.Hive);
-        _hive.ChangeBurrowedLarva((rule.Hive, hiveComp), larva);
-        _hive.ResetHiveCoreCooldown((rule.Hive, hiveComp));
-        var surge = EnsureComp<HijackBurrowedSurgeComponent>(rule.Hive);
+        var hiveComp = EnsureComp<HiveComponent>(mainHiveId.Value);
+        _hive.ChangeBurrowedLarva((mainHiveId.Value, hiveComp), larva);
+        _hive.ResetHiveCoreCooldown((mainHiveId.Value, hiveComp));
+        var surge = EnsureComp<HijackBurrowedSurgeComponent>(mainHiveId.Value);
         surge.PooledLarva = surgeAmount;
     }
 
