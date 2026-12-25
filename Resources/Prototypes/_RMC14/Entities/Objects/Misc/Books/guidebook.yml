@@ -130,6 +130,7 @@
   id: RMCGuidebookChemistry
   name: "Welcome to the Chemistry Lab"
   description: A detailed manual containing everything you need to know about chemistry. Recipes and methodology included.
+  components:
   - type: Sprite
     sprite: _RMC14/Objects/Misc/Books/Other/chemistry.rsi
   - type: GuideHelp
