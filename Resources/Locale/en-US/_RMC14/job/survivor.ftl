@@ -200,6 +200,9 @@ rmc-job-prefix-survivor-new-varadero-xenoarchaeologist = WY XARC
 rmc-job-name-survivor-new-varadero-xenobiologist = New Varadero Xenobiologist
 rmc-job-prefix-survivor-new-varadero-xenobiologist = WY XBIO
 
+rmc-job-name-survivor-new-varadero-research-supervisor = New Varadero Research Supervisor
+rmc-job-prefix-survivor-new-varadero-research-supervisor = WY SPVSR
+
 rmc-job-name-survivor-new-varadero-rd = New Varadero Research Director
 rmc-job-prefix-survivor-new-varadero-rd = WY RD
 
