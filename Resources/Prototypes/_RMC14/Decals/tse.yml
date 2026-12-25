@@ -168,3 +168,12 @@
     sprite: _RMC14/Decals/tse_logo_4x3.rsi
     state: tsefloorlogo_11
 
+# TSEPA logo
+- type: decal
+  id: RMCDecalTSEPA
+  parent: CMDecalBase
+  tags: ["station"]
+  defaultCustomColor: true
+  sprite:
+    sprite: _RMC14/Decals/tsepa_logo.rsi
+    state: tsepa

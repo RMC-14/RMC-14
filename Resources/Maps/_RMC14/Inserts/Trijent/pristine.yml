@@ -148,7 +148,7 @@ entities:
     - type: Transform
       pos: 11.5,6.5
       parent: 1
-- proto: CMMagazinePistolM1984
+- proto: RMCMagazinePistolL54
   entities:
   - uid: 94
     components:
@@ -257,7 +257,7 @@ entities:
     - type: Transform
       pos: 7.5,3.5
       parent: 1
-- proto: CMWeaponPistolM1984
+- proto: RMCWeaponPistolL54
   entities:
   - uid: 95
     components:
@@ -354,7 +354,7 @@ entities:
     - type: Transform
       pos: 7.5,1.5
       parent: 1
-- proto: RMCExplosiveBreachingChargeRubber
+- proto: RMCExplosiveBreachingChargeRubberTSEPA
   entities:
   - uid: 93
     components:
@@ -467,7 +467,7 @@ entities:
     - type: Transform
       pos: 5.4252615,1.7228603
       parent: 1
-- proto: RMCRC6RiotShield
+- proto: RiotShield
   entities:
   - uid: 74
     components:

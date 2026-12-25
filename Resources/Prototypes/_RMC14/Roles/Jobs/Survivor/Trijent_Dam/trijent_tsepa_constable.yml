@@ -1,0 +1,69 @@
+﻿- type: job
+  parent: CMSurvivorSecurity
+  id: RMCSurvivorTrijentTSEPAConstable
+  name: rmc-job-name-tsepa-constable
+  description: cm-job-description-survivor
+  ranks:
+    RMCRankTSEPASergeant:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 630000 # 175 hours
+    RMCRankTSEPASeniorConstable:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 252000 # 70 hours
+    RMCRankTSEPAConstable: []
+  startingGear: RMCGearSurvivorTrijentTSEPAConstable
+  accessGroups:
+  - ColonistCMBSurvivor
+  - ColonistTSEPA
+  spawnMenuRoleName: TSEPA Constable (Trijent Survivor)
+  icon: "RMCJobIconTSEPAConstable"
+  hasIcon: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorMarshal
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - TSE
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetTrijentTSEPAConstable
+    - type: JobPrefix
+      prefix: rmc-job-prefix-tsepa-constable
+  useLoadoutOfJob: CMSurvivorSecurity # for inheritance
+
+- type: startingGear
+  parent: RMCGearSurvivorBase
+  id: RMCGearSurvivorTrijentTSEPAConstable
+  equipment:
+    id: RMCIDCardTSEPASurvivor
+    ears: RMCHeadsetTSEPA
+    eyes: RMCGlassesSecurityBlue
+    back: RMCSatchelBlackFillSurvivorConstable
+    pocket1: RMCPouchSurvivalBlackFilled
+  storage:
+    back:
+    - RMCHandcuffs
+
+- type: entity
+  parent: RMCSurvivorPresetSecurity
+  id: RMCSurvivorPresetTrijentTSEPAConstable
+  name: constable colonist preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons: [ ]
+    randomOutfits:
+    - [ RMCJumpsuitTSEPA, RMCBeltHolsterPistolTSEFilledL54, RMCShoesLaceup, RMCHeadCapTSEPAPeaked, RMCCoatTSEPA, RMCWeaponSMGPCAC5A5, RMCPouchMagazineFilledPCAC5 ]
+    - [ RMCJumpsuitTSEPA, RMCBeltHolsterPistolTSEFilledL54, RMCShoesLaceup, RMCHeadCapTSEPAPeaked, RMCCoatTSEPAFormal, RMCWeaponSMGPCAC5A5, RMCPouchMagazineFilledPCAC5 ]
+    - [ RMCJumpsuitTSEPAWarm, CMBeltSecurityMPFilled, RMCBootsCorporate, RMCHeadCapTSEPAPeaked, RMCArmorVestTSEPA, RMCHandsCombat, RMCWeaponShotgunM12, RMCPouchShotgunFilledPolicing, RMCExplosiveBreachingChargeRubberTSEPA ]
+    - [ RMCJumpsuitTSEPAWarm, CMBeltSecurityMPFilled, RMCBootsCorporate, RMCHeadCapTSEPAPeaked, RMCCoatTSEPAHighVis, RMCHandsCombat, RMCWeaponSMGPCAC5A5, RMCPouchMagazineFilledPCAC5 ]
+    - [ RMCJumpsuitTSEPAWarm, RMCBeltHolsterPistolTSEFilledL54, RMCBootsCorporate, RMCHeadCapTSEPAPeakedGoldSilver, RMCCoatTSEPAHighVisVest, RMCHandsCombat, RMCWeaponShotgunM12, RMCPouchShotgunFilledPolicing ]
+    - [ RMCJumpsuitTSEPA, RMCBeltHolsterPistolTSEFilledL54, RMCShoesLaceup, RMCHeadCapTSEPAPeakedGold, RMCCoatTSEPAFormal, RMCHandsCombat, RMCWeaponShotgunM12, RMCPouchShotgunFilledPolicing ]
