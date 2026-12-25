@@ -60,6 +60,19 @@
     - spawn: "/Maps/_RMC14/Inserts/Varadero/engi_hold.yml"
       probability: 0.33
 
+- type: entity
+  parent: RMCMapInsertVaraderoBase
+  id: RMCMapInsertVaraderoBarBack
+  name: Bar Back
+  suffix: Insert Varadero
+  components:
+  - type: MapInsert
+    clearEntities: true
+    clearDecals: true
+    replaceAreas: true
+    variations:
+    - spawn: "/Maps/_RMC14/Inserts/Varadero/barback.yml"
+      probability: 0.4
 
 # Survivor Scenario Inserts
 - type: entity

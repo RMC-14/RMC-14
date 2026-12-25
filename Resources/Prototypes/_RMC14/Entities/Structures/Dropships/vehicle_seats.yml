@@ -109,6 +109,15 @@
     state: base
 
 - type: entity
+  parent: RMCSeatDark
+  id: RMCSeatDarkDestroyed
+  suffix: Destroyed
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Furniture/hotseat.rsi
+    state: destroyed
+
+- type: entity
   abstract: true
   parent: CMSeatBase
   id: RMCSeatArmoredBase
