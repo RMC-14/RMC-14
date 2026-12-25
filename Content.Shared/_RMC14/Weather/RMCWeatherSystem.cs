@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Shared._RMC14.Areas;
-using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Announce;
@@ -17,7 +16,6 @@ using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -62,6 +60,12 @@ public sealed partial class RMCWeatherSystem : EntitySystem
     private EntityQuery<BlockWeatherComponent> _blockQuery;
     // RMC weather blockers can protect only part of a tile, so cache the lookup set for point-in-bounds checks.
     private readonly HashSet<Entity<RMCBlockWeatherComponent>> _weatherBlockers = new();
+    private List<Entity<MapGridComponent>> _gridResults = new();
+    private Dictionary<EntityUid, Matrix3x2> _gridInverseMatricies = new();
+
+    private const float WeatherOcclusionCacheCellSize = 0.5f;
+    private readonly Dictionary<WeatherOcclusionKey, bool> _weatherOcclusionCache = new();
+    private GameTick _lastCacheClearTick = GameTick.First;
 
     public override void Initialize()
     {
@@ -82,7 +86,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         EnsureComp<RMCAmbientLightEffectsComponent>(ent);
 
         ent.Comp.State = RMCWeatherCycleState.Idle;
-        ent.Comp.CurrentScreenOverlay = RMCWeatherScreenOverlay.None;
         ent.Comp.CurrentEventIndex = null;
         ent.Comp.ForcedEvent = null;
         ent.Comp.AdminForcedEvent = false;
@@ -96,6 +99,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         ent.Comp.CleanCooldown = WeatherCleanInterval;
         ent.Comp.FirstDropComplete = false;
         ent.Comp.EventStartedAt = TimeSpan.Zero;
+        ent.Comp.CurrentDisplayData = null;
         Dirty(ent);
     }
 
@@ -197,7 +201,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
 
     private string GetWeatherEventCompletionHint(RMCWeatherEvent weatherEvent)
     {
-        return $"{GetEventDisplayName(weatherEvent)} - {weatherEvent.ScreenOverlay}, {FormatWeatherDuration(weatherEvent.Duration)}";
+        return $"{GetEventDisplayName(weatherEvent)} - View tiles: {weatherEvent.DisplayData.TintMaxDistance:F1} - Duration: {FormatWeatherDuration(weatherEvent.Duration)}";
     }
 
     private static string FormatWeatherDuration(TimeSpan duration)
@@ -238,59 +242,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         return true;
     }
 
-    public bool TryGetCurrentScreenOverlay(MapId mapId, out RMCWeatherScreenOverlay overlay)
-    {
-        overlay = RMCWeatherScreenOverlay.None;
-
-        // More than one cycle can exist on a map; the strongest active overlay owns the screen restriction.
-        var weatherQuery = EntityQueryEnumerator<RMCWeatherCycleComponent>();
-        while (weatherQuery.MoveNext(out var uid, out var cycle))
-        {
-            if (Transform(uid).MapID != mapId ||
-                cycle.State != RMCWeatherCycleState.Running ||
-                cycle.CurrentScreenOverlay == RMCWeatherScreenOverlay.None ||
-                (byte) cycle.CurrentScreenOverlay <= (byte) overlay)
-            {
-                continue;
-            }
-
-            overlay = cycle.CurrentScreenOverlay;
-        }
-
-        return overlay != RMCWeatherScreenOverlay.None;
-    }
-
-    public bool TryGetCurrentExamineRange(MapId mapId, out float range)
-    {
-        range = float.MaxValue;
-        var found = false;
-
-        // Examine range uses the clear vertical radius so server checks match what the player can see through.
-        var weatherQuery = EntityQueryEnumerator<RMCWeatherCycleComponent>();
-        while (weatherQuery.MoveNext(out var uid, out var cycle))
-        {
-            if (Transform(uid).MapID != mapId ||
-                cycle.State != RMCWeatherCycleState.Running ||
-                cycle.CurrentScreenOverlay == RMCWeatherScreenOverlay.None)
-            {
-                continue;
-            }
-
-            range = Math.Min(range, RMCWeatherScreenOverlayData.GetClearRange(cycle.CurrentScreenOverlay));
-            found = true;
-        }
-
-        return found;
-    }
-
-    public bool IsWeatherExposed(EntityUid uid)
-    {
-        if (!TryComp(uid, out TransformComponent? xform))
-            return false;
-
-        return IsWeatherExposed(uid, xform.MapID);
-    }
-
     public void HandleWeatherEffects(Entity<RMCWeatherCycleComponent> ent, RMCWeatherEvent weatherEvent)
     {
         if (weatherEvent.LightningChance <= 0 || weatherEvent.LightningEffects.Count <= 0)
@@ -310,6 +261,189 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         _rmcLight.SetColor((ent, lightComp), lightningEffect, weatherEvent.LightningDuration);
 
         _audio.PlayGlobal(_audio.ResolveSound(weatherEvent.LightningSound), Filter.BroadcastMap(Transform(ent).MapID), true);
+    }
+
+    public bool IsRMCWeatherBlocked(MapId mapId, Vector2 position)
+    {
+        // RMC blockers use sprite bounds, allowing small shelters to block weather without changing whole tiles.
+        _weatherBlockers.Clear();
+        var radius = RMCWeatherConstants.BlockerLookupRadius;
+        var bounds = new Box2(
+            position - new Vector2(radius, radius),
+            position + new Vector2(radius, radius));
+        _lookup.GetEntitiesIntersecting(mapId, bounds, _weatherBlockers, LookupFlags.Static);
+
+        foreach (var blocker in _weatherBlockers)
+        {
+            var uid = blocker.Owner;
+            if (!TryComp(uid, out TransformComponent? xform))
+                continue;
+
+            var blockerBounds = _lookup.GetAABBNoContainer(uid,
+                _transform.GetWorldPosition(xform),
+                _transform.GetWorldRotation(xform));
+
+            if (blockerBounds.Contains(position))
+                return true;
+        }
+
+        return false;
+    }
+
+    public RMCWeatherOverylayData? GetMapWeatherOverlayData(EntityUid mapUid)
+    {
+        if (!TryComp(mapUid, out RMCWeatherCycleComponent? cycle))
+            return null;
+
+        return cycle.CurrentDisplayData;
+    }
+
+    public RMCWeatherOverylayData? GetMapWeatherOverlayData(MapId mapId)
+    {
+        if (!_mapSystem.TryGetMap(mapId, out var mapUid))
+            return null;
+
+        return GetMapWeatherOverlayData(mapUid.Value);
+    }
+
+    public float GetWeatherStrength(Entity<WeatherComponent?> map)
+    {
+        if (!Resolve(map, ref map.Comp, false))
+            return 0f;
+
+        var strength = 0f;
+        foreach (var data in map.Comp.Weather.Values)
+        {
+            strength = MathF.Max(strength, _weather.GetPercent(data, map));
+        }
+
+        return Math.Clamp(strength, 0f, 1f);
+    }
+
+    public float GetWeatherStrength(MapId mapId)
+    {
+        if (!_mapSystem.TryGetMap(mapId, out var mapUid))
+            return 0f;
+
+        return GetWeatherStrength(mapUid.Value);
+    }
+
+    /// <summary>
+    ///     Walks the tiles between two points and returns how much rain lies between them,
+    ///     in "tiles of full-density rain".
+    /// </summary>
+    /// <param name="from">Start position</param>
+    /// <param name="to">End position</param>
+    /// <param name="stopAt">Return as soon as the total reaches this, since the caller only needs to know it was exceeded.</param>
+    /// <param name="stepSize">How long each probe step should be. Smaller is more accurate but more expensive</param>
+    public float MeasureWeather(
+        MapCoordinates fromCoords,
+        MapCoordinates toCoords,
+        float stopAt = float.PositiveInfinity,
+        float stepSize = 0.5f)
+    {
+        // Ensure coords on the same map
+        if (fromCoords.MapId != toCoords.MapId)
+            return 0f;
+
+        var weatherStrength = GetWeatherStrength(fromCoords.MapId);
+        if (weatherStrength <= 0.01f)
+            return 0f;
+
+        var from = fromCoords.Position;
+        var to = toCoords.Position;
+        var delta = to - from;
+        var length = delta.Length();
+        if (length <= 0.0001f)
+            return 0f;
+
+        var bounds = new Box2(
+            Vector2.Min(fromCoords.Position, toCoords.Position),
+            Vector2.Max(fromCoords.Position, toCoords.Position)).Enlarged(0.5f);
+
+        _gridResults.Clear();
+        _mapSystem.FindGridsIntersecting(fromCoords.MapId, bounds, ref _gridResults, approx: true);
+
+        // Grids with fewer chunks take priority for figuring out weather on the tile, in cases of overlap
+        _gridResults.Sort((a, b) => a.Comp.ChunkCount.CompareTo(b.Comp.ChunkCount));
+
+        _gridInverseMatricies.Clear();
+        foreach (var grid in _gridResults)
+        {
+            _gridInverseMatricies[grid] = _transform.GetInvWorldMatrix(grid);
+        }
+
+        var steps = Math.Max(1, (int)MathF.Ceiling(length / MathF.Max(stepSize, 0.05f)));
+        var segment = length / steps; // equal segments, so there is no short, badly weighted last one
+        var dir = delta / length;
+
+        var rain = 0f;
+        for (var i = 0; i < steps; i++)
+        {
+            var point = from + dir * ((i + 0.5f) * segment);
+            var density = CanContainWeather(point, _gridResults, _gridInverseMatricies) ? 1f : 0f;
+            rain += density * segment * weatherStrength;
+
+            if (rain >= stopAt)
+                break;
+        }
+
+        return rain;
+    }
+
+    private bool CanContainWeather(Vector2 world, List<Entity<MapGridComponent>> grids, Dictionary<EntityUid, Matrix3x2> gridInverseMatricies)
+    {
+        foreach (var grid in grids)
+        {
+            var local = Vector2.Transform(world, gridInverseMatricies[grid]);
+            var index = new Vector2i((int)MathF.Floor(local.X), (int)MathF.Floor(local.Y));
+
+            if (!_mapSystem.TryGetTileRef(grid, grid, index, out var tileRef) || tileRef.Tile.IsEmpty)
+                continue;
+
+            return CanWeatherAffectArea(grid, grid, tileRef);
+        }
+
+        return false;
+    }
+
+    public bool IsWeatherOccluded(MapCoordinates fromCoords, MapCoordinates toCoords, float margin = 0.2f)
+    {
+        if (fromCoords.MapId != toCoords.MapId
+            || fromCoords.MapId == MapId.Nullspace)
+            return false;
+
+        if (GetMapWeatherOverlayData(fromCoords.MapId) is not { } overlayData
+            || !overlayData.OccludesAtMaxTint)
+            return false;
+
+        // ideally looking up weather data would be faster in the first place,
+        // but this cache is for situations where someone is checking for occlusion on many items at the same time.
+        // for example, a massive pile of items being right clicked won't cause thousands of measurements every tick
+        // on the client
+        if (_timing.CurTick != _lastCacheClearTick)
+        {
+            _weatherOcclusionCache.Clear();
+            _lastCacheClearTick = _timing.CurTick;
+        }
+
+        var fromKey = (Vector2i)(fromCoords.Position / WeatherOcclusionCacheCellSize);
+        var toKey = (Vector2i)(toCoords.Position / WeatherOcclusionCacheCellSize);
+        var key = new WeatherOcclusionKey(fromCoords.MapId, fromKey, toKey);
+
+        if (_weatherOcclusionCache.TryGetValue(key, out var weatherOcclusion))
+            return weatherOcclusion;
+
+        var result = false;
+
+        var weatherOccludeDistance = overlayData.TintMaxDistance + margin;
+        var weatherAmount = MeasureWeather(fromCoords, toCoords, stopAt: weatherOccludeDistance);
+        if (weatherAmount >= weatherOccludeDistance)
+            result = true;
+
+        _weatherOcclusionCache[key] = result;
+
+        return result;
     }
 
     public override void Update(float frameTime)
@@ -447,7 +581,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         if (!TryGetCurrentEvent(ent.Comp, out var weatherEvent))
         {
             ent.Comp.State = RMCWeatherCycleState.Idle;
-            ent.Comp.CurrentScreenOverlay = RMCWeatherScreenOverlay.None;
             ent.Comp.CheckCooldown = GetCheckDelay(ent.Comp);
             Dirty(ent);
             return;
@@ -462,7 +595,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         {
             Log.Error($"Unable to find RMC weather prototype {weatherEvent.WeatherType} for {ToPrettyString(ent)}.");
             ent.Comp.State = RMCWeatherCycleState.Idle;
-            ent.Comp.CurrentScreenOverlay = RMCWeatherScreenOverlay.None;
             ent.Comp.CheckCooldown = GetCheckDelay(ent.Comp);
             Dirty(ent);
             return;
@@ -473,13 +605,13 @@ public sealed partial class RMCWeatherSystem : EntitySystem
             ? _timing.CurTime + weatherEvent.Duration
             : (TimeSpan?) null;
         ent.Comp.State = RMCWeatherCycleState.Running;
-        ent.Comp.CurrentScreenOverlay = weatherEvent.ScreenOverlay;
         ent.Comp.EventRemaining = weatherEvent.Duration;
         ent.Comp.LightningCooldown = TimeSpan.Zero;
         ent.Comp.EffectCooldown = WeatherEffectInterval;
         ent.Comp.CleanCooldown = WeatherCleanInterval;
         ent.Comp.EventStartedAt = _timing.CurTime;
         ent.Comp.AdminForcedEvent = adminForced;
+        ent.Comp.CurrentDisplayData = weatherEvent.DisplayData;
         // One-shot weather interactions, like acid dilution, key off this to avoid shrinking every effect tick.
         ent.Comp.EventSequence++;
         _weather.SetWeather(mapId, weatherProto, endTime);
@@ -505,7 +637,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
 
         _weather.SetWeather(mapId, null, null);
         ent.Comp.State = RMCWeatherCycleState.Cooldown;
-        ent.Comp.CurrentScreenOverlay = RMCWeatherScreenOverlay.None;
         ent.Comp.CurrentEventIndex = null;
         ent.Comp.ForcedEvent = null;
         ent.Comp.AdminForcedEvent = false;
@@ -516,6 +647,7 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         ent.Comp.EffectCooldown = WeatherEffectInterval;
         ent.Comp.CleanCooldown = WeatherCleanInterval;
         ent.Comp.EventStartedAt = TimeSpan.Zero;
+        ent.Comp.CurrentDisplayData = null;
         Dirty(ent);
 
         if (hasEvent)
@@ -773,33 +905,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         return _weather.CanWeatherAffect(grid.Owner, grid.Comp, tile);
     }
 
-    private bool IsRMCWeatherBlocked(MapId mapId, Vector2 position)
-    {
-        // RMC blockers use sprite bounds, allowing small shelters to block weather without changing whole tiles.
-        _weatherBlockers.Clear();
-        var radius = RMCWeatherConstants.BlockerLookupRadius;
-        var bounds = new Box2(
-            position - new Vector2(radius, radius),
-            position + new Vector2(radius, radius));
-        _lookup.GetEntitiesIntersecting(mapId, bounds, _weatherBlockers, LookupFlags.Uncontained);
-
-        foreach (var blocker in _weatherBlockers)
-        {
-            var uid = blocker.Owner;
-            if (!TryComp(uid, out TransformComponent? xform))
-                continue;
-
-            var blockerBounds = _lookup.GetAABBNoContainer(uid,
-                _transform.GetWorldPosition(xform),
-                _transform.GetWorldRotation(xform));
-
-            if (blockerBounds.Contains(position))
-                return true;
-        }
-
-        return false;
-    }
-
     private bool TryGetWeatherTile(EntityUid uid, MapId mapId, out Entity<MapGridComponent> grid, out TileRef tile)
     {
         grid = default;
@@ -817,4 +922,8 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         grid = (gridUid, gridComp);
         return true;
     }
+    private readonly record struct WeatherOcclusionKey(
+        MapId MapId,
+        Vector2i From,
+        Vector2i To);
 }

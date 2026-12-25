@@ -3142,7 +3142,6 @@ entities:
     - type: RMCWeatherCycle
       weatherEvents:
       - weatherType: RMCStrataStormTropical
-        screenOverlay: Low
         name: Tropical Storm
         lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
@@ -3153,12 +3152,28 @@ entities:
         fireSmotheringStrength: 1
         duration: 180
         displayName: rmc-weather-name-tropical-storm
+        displayData:
+          obscurationStartDistance: 2.0
+          obscurationMaxDistance: 7.0
+          blurStrength: 1.0
+          wobbleStrength: 0.5
+          tintStartDistance: 3.0
+          tintMaxDistance: 8.0
+          maxTintFactor: 1.0
+          tintColor: "#3D456B" # bluish gray
+          noiseLayer1:
+            strength: 0.3
+            scale: 16.0
+            velocity: -0.6,-0.8
+          noiseLayer2:
+            strength: 0.2
+            scale: 7.0
+            velocity: -0.2,-1.3
       - weatherType: RMCStrataStormVaradero
         warningSound: !type:SoundPathSpecifier
           path: /Audio/_RMC14/Effects/weather_warning.wav
         warningSirenKind: Weather
         warningMode: SirenOnly
-        screenOverlay: High
         name: Monsoon
         lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
@@ -3169,6 +3184,23 @@ entities:
         fireSmotheringStrength: 4
         duration: 240
         displayName: rmc-weather-name-monsoon-warning
+        displayData:
+          obscurationStartDistance: 0.5
+          obscurationMaxDistance: 4.0
+          blurStrength: 3.0
+          wobbleStrength: 1.5
+          tintStartDistance: 1.0
+          tintMaxDistance: 5.0
+          maxTintFactor: 1.0
+          tintColor: "#131833" # very dark grayish blue
+          noiseLayer1:
+            strength: 0.3
+            scale: 16.0
+            velocity: -0.4,-1.3
+          noiseLayer2:
+            strength: 0.2
+            scale: 7.0
+            velocity: -1.2,-1.9
       - weatherType: RMCStrataStormVeryLightRainAndThunder
         name: Soro Light Rain
         lightningSound: !type:SoundCollectionSpecifier
@@ -3180,6 +3212,24 @@ entities:
         fireSmotheringStrength: 1
         duration: 180
         displayName: rmc-weather-name-light-rain
+        displayData:
+          obscurationStartDistance: 3.0
+          obscurationMaxDistance: 8.0
+          blurStrength: 0.5
+          wobbleStrength: 0
+          tintStartDistance: 3.0
+          tintMaxDistance: 9.0
+          maxTintFactor: 0.8 # no full-obscuration as it's very light rain
+          tintColor: "#3D456B" # bluish gray
+          occludesAtMaxTint: false
+          noiseLayer1:
+            strength: 0.3
+            scale: 16.0
+            velocity: -0.6,-0.8
+          noiseLayer2:
+            strength: 0.2
+            scale: 7.0
+            velocity: -0.2,-1.0
       minTimeBetweenEvents: 1800
       minTimeBetweenChecks: 900
       minCheckVariance: 600

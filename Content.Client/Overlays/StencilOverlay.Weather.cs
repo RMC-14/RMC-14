@@ -63,7 +63,7 @@ public sealed partial class StencilOverlay
                 var playerPos = _transform.GetMapCoordinates(player, playerXform).Position;
 
                 _rmcWeatherBlockers.Clear();
-                _entLookup.GetEntitiesIntersecting(mapId, worldAABB, _rmcWeatherBlockers, LookupFlags.Uncontained);
+                _entLookup.GetEntitiesIntersecting(mapId, worldAABB, _rmcWeatherBlockers, LookupFlags.Static);
                 worldHandle.SetTransform(invMatrix);
 
                 foreach (var blocker in _rmcWeatherBlockers)

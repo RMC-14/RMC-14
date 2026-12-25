@@ -290,7 +290,6 @@ entities:
     - type: RMCWeatherCycle
       weatherEvents:
       - weatherType: RMCSolarisDust
-        screenOverlay: Low
         name: Duststorm
         lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
@@ -302,8 +301,24 @@ entities:
         duration: 600
         displayName: rmc-weather-name-duststorm
         cleansDecals: False
+        displayData:
+          obscurationStartDistance: 2.0
+          obscurationMaxDistance: 7.0
+          blurStrength: 0.0
+          wobbleStrength: 0.0
+          tintStartDistance: 3.0
+          tintMaxDistance: 8.0
+          maxTintFactor: 1.0
+          tintColor: "#B37A42" # greyish orange
+          noiseLayer1:
+            strength: 0.3
+            scale: 16.0
+            velocity: -0.1,-0.1
+          noiseLayer2:
+            strength: 0.2
+            scale: 7.0
+            velocity: -0.2,-0.3
       - weatherType: RMCSolarisSand
-        screenOverlay: Medium
         name: Sandstorm
         lightningSound: !type:SoundCollectionSpecifier
           collection: RMCThunder
@@ -315,6 +330,24 @@ entities:
         duration: 360
         displayName: rmc-weather-name-sandstorm
         cleansDecals: False
+        displayData:
+          obscurationStartDistance: 2.0
+          obscurationMaxDistance: 6.0
+          blurStrength: 0.0
+          wobbleStrength: 0.0
+          tintStartDistance: 3.0
+          tintMaxDistance: 7.0
+          maxTintFactor: 1.0
+          tintColor: "#B37A42" # greyish orange
+          noiseLayer1:
+            strength: 0.35
+            scale: 16.0
+            velocity: -0.1,-0.9
+          noiseLayer2:
+            strength: 0.25
+            scale: 13.0
+            velocity: 3.7,-0.2
+            rotatesWithCamera: false
       startChance: 0.3
       minTimeBetweenEvents: 1200
       minTimeBetweenChecks: 900
