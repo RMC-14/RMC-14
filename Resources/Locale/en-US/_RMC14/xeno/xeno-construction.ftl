@@ -69,6 +69,8 @@ rmc-xeno-construction-tunnel-default-xeno-enter = We begin crawling down into {$
 
 rmc-xeno-construction-tunnel-xeno-immobile-failure = We cannot move at all!
 
+rmc-xeno-construction-tunnel-xeno-wrong-hive-failure = This tunnel does not belong to our hive.
+
 rmc-xeno-construction-no-map-tunnel = The ground isn't solid.
 rmc-xeno-construction-blocked-tunnel = There's something built here already.
 rmc-xeno-construction-bad-area-tunnel = There's no way to burrow here.
