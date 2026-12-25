@@ -10,6 +10,11 @@
     movementKind: Grid
   - type: LagCompensation
   - type: Clickable
+  - type: ParticleOnVehicleDamage
+    damagedEffects:
+    - RMCVehicleDamagedSmoke
+    destroyedEffects:
+    - RMCVehicleWreckSmoke
   - type: WarpPoint
     follow: true
   - type: RMCIgnoreGhostInteractionLimits

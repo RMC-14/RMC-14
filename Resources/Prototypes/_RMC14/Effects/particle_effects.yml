@@ -1,0 +1,25 @@
+- type: particleEffect
+  id: RMCSmoke
+  sprites:
+  - sprite: Effects/chemsmoke.rsi
+    state: chemsmoke
+  startColor: "#CCCCCCCC"
+  endColor: "#CCCCCC00"
+  lifetime: 2.0
+  lifetimeVariance: 0.5
+  speed: 0.5
+  speedVariance: 0.2
+  particleSize: 0.35
+  sizeVariance: 0.3
+  emissionRate: 8
+  maxCount: 32
+  burst: false
+  duration: 3.0
+  gravity: -0.3
+  drag: 0.4
+  noiseStrength: 0.08
+  noiseFrequency: 0.6
+  spreadAngle: 60
+  emitAngle: 0
+  startRotationVariance: 180
+  rotationSpeedVariance: 25

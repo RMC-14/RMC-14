@@ -40,7 +40,9 @@
     damage: {}
   - type: Appearance
   - type: Destructible
-    thresholds: [] # TODO RMC14 destroy on explosion unless inside a container
+    thresholds: []
+  - type: DestroyedByExplosion
+    isExplodable: true
   - type: InteractedBlacklist
     blacklist:
       components:

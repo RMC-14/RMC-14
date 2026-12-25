@@ -30,6 +30,8 @@
     maxIntensity: 6
     maxTileBreak: 1
     canCreateVacuum: false
+  - type: RMCExplosionParticlesOverride
+    particles: RMCExplosionParticlesBreachingCharge
   - type: RMCBreachingCharge
   - type: ProjectileGrenade
     fillPrototype: RMCBreachingChargeShrapnel
@@ -118,6 +120,8 @@
     intensitySlope: 6
     maxIntensity: 20
     maxTileBreak: 2147483647
+  - type: RMCExplosionParticlesOverride
+    particles: RMCExplosionParticlesDefault
   - type: ExplodeOnTrigger
   - type: RemoveComponents
     components:

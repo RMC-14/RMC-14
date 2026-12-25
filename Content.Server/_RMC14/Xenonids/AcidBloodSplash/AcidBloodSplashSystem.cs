@@ -19,12 +19,15 @@ using Content.Server.Spawners.Components;
 using Content.Shared.Body.Events;
 using Content.Shared.Effects;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Particles;
 
 namespace Content.Server._RMC14.Xenonids.AcidBloodSplash;
 
 public sealed partial class AcidBloodSplashSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private ParticleBloodColorSystem _bloodColor = default!;
+    [Dependency] private DamageBloodParticleSystem _bloodParticles = default!;
     [Dependency] private IComponentFactory _compFactory = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
@@ -164,6 +167,9 @@ public sealed partial class AcidBloodSplashSystem : EntitySystem
 
         if (_random.NextFloat() > triggerProbability)
             return;
+
+        if (_bloodColor.TryGetBloodColor(ent, out var blood))
+            _bloodParticles.PlayBlood(ent, args.Origin, args.DamageDelta.GetTotal(), blood, false);
 
         ActivateSplash(ent, ent.Comp.StandardSplashRadius);
     }
