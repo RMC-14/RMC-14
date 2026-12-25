@@ -1,0 +1,8 @@
+- type: emoteSounds
+  parent: [Mouse]
+  id: RMCRabbit
+  sounds:
+    RMCRabbitThump:
+      path: /Audio/Voice/Reptilian/reptilian_tailthump.ogg
+      params:
+        variation: 0.125

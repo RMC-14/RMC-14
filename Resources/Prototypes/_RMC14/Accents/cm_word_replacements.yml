@@ -154,6 +154,13 @@
     cm-chatsan-word-mouse: cm-chatsan-replacement-rat
     cm-chatsan-word-rats: cm-chatsan-replacement-rats
     cm-chatsan-word-mice: cm-chatsan-replacement-rats
+    rmc-chatsan-word-rabbit: rmc-chatsan-replacement-rabbit
+    rmc-chatsan-word-bunny: rmc-chatsan-replacement-rabbit
+    rmc-chatsan-word-bnuy: rmc-chatsan-replacement-rabbit
+    rmc-chatsan-word-rabbits: rmc-chatsan-replacement-rabbits
+    rmc-chatsan-word-bunnies: rmc-chatsan-replacement-rabbits
+    rmc-chatsan-word-bunnys: rmc-chatsan-replacement-rabbits
+    rmc-chatsan-word-bnuys: rmc-chatsan-replacement-rabbits
     cm-chatsan-word-monkey: cm-chatsan-replacement-monkey
     cm-chatsan-word-monke: cm-chatsan-replacement-monkey
     cm-chatsan-word-kobold: cm-chatsan-replacement-monkey
