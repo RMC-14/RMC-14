@@ -25,3 +25,15 @@
   - direction: -90
     innerWidth: 80
     outerWidth: 180
+
+# squeezed the upstream cone more narrow, this is the closest RMC has got to my actual irl work
+- type: lightMask
+  id: RMCNarrowDoubleCone
+  maskPath: /Textures/_RMC14/Effects/LightMasks/narrow_double_cone.png
+  lightCones:
+  - direction: 0
+    innerWidth: 15
+    outerWidth: 30
+  - direction: 180
+    innerWidth: 15
+    outerWidth: 30
