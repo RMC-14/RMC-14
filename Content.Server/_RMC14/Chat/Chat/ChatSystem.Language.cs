@@ -32,17 +32,20 @@ public sealed partial class ChatSystem
 
     public string GetSpeakerNameForListener(EntityUid source, EntityUid? listener, string transformedName)
     {
-        if (listener == null)
-            return transformedName;
+        return GetFixedSpeakerName(source, listener) ?? transformedName;
+    }
 
-        if (TryComp<FixedIdentityComponent>(source, out var fixedIdentity) &&
-            fixedIdentity.Name != null &&
-            _whitelistSystem.IsWhitelistPass(fixedIdentity.Whitelist, listener.Value))
+    private string? GetFixedSpeakerName(EntityUid source, EntityUid? listener)
+    {
+        if (listener is not { } viewer ||
+            !TryComp<FixedIdentityComponent>(source, out var fixedIdentity) ||
+            fixedIdentity.Name == null ||
+            !_whitelistSystem.IsWhitelistPass(fixedIdentity.Whitelist, viewer))
         {
-            return Identity.Name(source, EntityManager, listener.Value).Name;
+            return null;
         }
 
-        return transformedName;
+        return Identity.Name(source, EntityManager, viewer).Name;
     }
 
     private string GetWhisperNameLink(string name, EntityUid source)
@@ -59,6 +62,16 @@ public sealed partial class ChatSystem
     private string GetEmoteNameLink(string name, EntityUid source, ChatChannel channel)
     {
         return GetNameLink(name, source, channel.TextColor(), font: NameLinkItalicFont);
+    }
+
+    private readonly record struct EmoteMessage(EntityUid Identity, string Text);
+
+    private string WrapEmoteMessage(EntityUid source, string name, EmoteMessage emote)
+    {
+        return Loc.GetString("chat-manager-entity-me-wrap-message",
+            ("entityName", GetEmoteNameLink(name, source, ChatChannel.Emotes)),
+            ("entity", emote.Identity),
+            ("message", emote.Text));
     }
 
     private void SendEntitySpeakWithLanguage(
