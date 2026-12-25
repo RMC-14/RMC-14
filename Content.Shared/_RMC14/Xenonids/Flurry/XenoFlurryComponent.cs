@@ -40,7 +40,7 @@ public sealed partial class XenoFlurryComponent : Component
     public EntProtoId AttackEffect = "RMCEffectExtraSlash";
 
     [DataField, AutoNetworkedField]
-    public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphRed";
+    public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphRedRotated";
 
     [DataField, AutoNetworkedField]
     public EntProtoId HealEffect = "RMCEffectHealFlurry";

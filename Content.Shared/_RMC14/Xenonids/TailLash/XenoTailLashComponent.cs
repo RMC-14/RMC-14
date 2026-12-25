@@ -32,10 +32,7 @@ public sealed partial class XenoTailLashComponent : Component
     public TimeSpan SlowTime = TimeSpan.FromSeconds(2.5);
 
     [DataField, AutoNetworkedField]
-    public EntProtoId Effect = "RMCEffectXenoTelegraphLash";
-
-    [DataField, AutoNetworkedField]
-    public EntProtoId EffectEdge = "RMCEffectXenoTelegraphLashAnim";
+    public EntProtoId Effect = "RMCEffectXenoTelegraphLashRotated";
 
     [DataField, AutoNetworkedField]
     public Box2Rotated? Area;

@@ -2,22 +2,20 @@ using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
-using Content.Shared.Maps;
+using Content.Shared._RMC14.Xenonids.Telegraph;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
-using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.HighGallop;
 
 public sealed partial class XenoHighGallopSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private INetManager _net = default!;
-    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private XenoTelegraphSystem _telegraph = default!;
     [Dependency] private XenoSystem _xeno = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private RMCPullingSystem _pulling = default!;
@@ -37,8 +35,7 @@ public sealed partial class XenoHighGallopSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (_transform.GetGrid(args.Target) is not { } gridId ||
-    !TryComp(gridId, out MapGridComponent? grid))
+        if (_transform.GetGrid(args.Target) is not { } gridId || !HasComp<MapGridComponent>(gridId))
             return;
 
         args.Handled = true;
@@ -46,27 +43,17 @@ public sealed partial class XenoHighGallopSystem : EntitySystem
         _emote.TryEmoteWithChat(xeno, xeno.Comp.Emote);
         _audio.PlayPredicted(xeno.Comp.Sound, xeno, xeno);
 
-        var direction = (args.Target.Position - _transform.GetMoverCoordinates(xeno).Position).Normalized().ToAngle() - Angle.FromDegrees(90);
+        var xenoPos = _transform.GetWorldPosition(xeno);
+        var direction = (_transform.ToWorldPosition(args.Target) - xenoPos).Normalized().ToAngle() - Angle.FromDegrees(90);
 
-        var xenoCoord = _transform.GetMoverCoordinates(xeno);
-        var area = Box2.CenteredAround(xenoCoord.Position, new(xeno.Comp.Width, xeno.Comp.Height)).Translated(new(0, (xeno.Comp.Height / 2) + 0.5f));
-        var rot = new Box2Rotated(area, direction, xenoCoord.Position); // Correct the angle
-
-        var bounds = rot.CalcBoundingBox();
+        var area = Box2.CenteredAround(xenoPos, new(xeno.Comp.Width, xeno.Comp.Height)).Translated(new(0, (xeno.Comp.Height / 2) + 0.5f));
+        var rot = new Box2Rotated(area, direction, xenoPos); // Correct the angle
 
         //Tiles should never fail
         if (_net.IsClient)
             return;
 
-        foreach (var tile in _map.GetTilesIntersecting(gridId, grid, rot))
-        {
-            var spawn = xeno.Comp.TelegraphEffect;
-
-            if (!bounds.Encloses(Box2.CenteredAround(_turf.GetTileCenter(tile).Position, Vector2.One)))
-                spawn = xeno.Comp.TelegraphEffectEdge;
-
-            SpawnAtPosition(spawn, _turf.GetTileCenter(tile));
-        }
+        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.TelegraphEffect, rot, Transform(xeno).MapID);
 
         foreach (var ent in _lookup.GetEntitiesIntersecting(Transform(xeno).MapID, rot))
         {

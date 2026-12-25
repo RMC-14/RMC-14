@@ -63,11 +63,11 @@
 
 - type: entity
   parent: RMCEffectXenoTelegraphRed
-  id: RMCEffectXenoTelegraphRedSmall
+  id: RMCEffectXenoTelegraphRedRotated
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    state: xeno_telegraph_base_small
+    noRot: false
 
 - type: entity
   parent: RMCEffectXenoTelegraphRed
@@ -110,11 +110,11 @@
 
 - type: entity
   parent: RMCEffectXenoTelegraphLash
-  id: RMCEffectXenoTelegraphLashAnim
+  id: RMCEffectXenoTelegraphLashRotated
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    state: xeno_telegraph_lash_anim
+    noRot: false
 
 - type: entity
   parent: RMCEffectXenoTelegraphGreen

@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Pulling;
@@ -7,6 +6,7 @@ using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Sweep;
 using Content.Shared._RMC14.Xenonids.TailLash;
+using Content.Shared._RMC14.Xenonids.Telegraph;
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
@@ -41,6 +41,7 @@ public sealed partial class XenoTailLashSystem : EntitySystem
     [Dependency] private RMCSlowSystem _slow = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private RMCPullingSystem _pulling = default!;
+    [Dependency] private XenoTelegraphSystem _telegraph = default!;
 
     private readonly HashSet<FixtureProxy> _fixtures = new();
     private readonly HashSet<Entity<PhysicsComponent>> _targets = new();
@@ -65,15 +66,13 @@ public sealed partial class XenoTailLashSystem : EntitySystem
     !TryComp(gridId, out MapGridComponent? grid))
             return;
 
-        var direction = (args.Target.Position - _transform.GetMoverCoordinates(xeno).Position).Normalized().ToAngle() - Angle.FromDegrees(90);
+        var xenoPos = _transform.GetWorldPosition(xeno);
+        var direction = (_transform.ToWorldPosition(args.Target) - xenoPos).Normalized().ToAngle() - Angle.FromDegrees(90);
 
-        var xenoCoord = _transform.GetMoverCoordinates(xeno);
-        var area = Box2.CenteredAround(xenoCoord.Position, new(xeno.Comp.Width, xeno.Comp.Height)).Translated(new(0, (xeno.Comp.Height / 2) + 0.5f));
-        var rot = new Box2Rotated(area, direction, xenoCoord.Position); // Correct the angle
+        var area = Box2.CenteredAround(xenoPos, new(xeno.Comp.Width, xeno.Comp.Height)).Translated(new(0, (xeno.Comp.Height / 2) + 0.5f));
+        var rot = new Box2Rotated(area, direction, xenoPos); // Correct the angle
 
         bool valid = false;
-
-        var bounds = rot.CalcBoundingBox();
 
         foreach (var tile in _map.GetTilesIntersecting(gridId, grid, rot))
         {
@@ -81,14 +80,7 @@ public sealed partial class XenoTailLashSystem : EntitySystem
                 continue;
 
             valid = true;
-
-            if (_net.IsClient)
-                continue;
-
-            var spawn = xeno.Comp.Effect;
-            if (!bounds.Encloses(Box2.CenteredAround(_turf.GetTileCenter(tile).Position, Vector2.One)))
-                spawn = xeno.Comp.EffectEdge;
-            SpawnAtPosition(spawn, _turf.GetTileCenter(tile));
+            break;
         }
 
         if (!valid)
@@ -96,6 +88,9 @@ public sealed partial class XenoTailLashSystem : EntitySystem
             _popup.PopupClient(Loc.GetString("rmc-xeno-tail-lash-no-room"), xeno, xeno, PopupType.MediumCaution);
             return;
         }
+
+        if (_net.IsServer)
+            _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.Effect, rot, Transform(xeno).MapID, xeno.Comp.Width * xeno.Comp.Height, CollisionGroup.MobMask);
 
         xeno.Comp.Area = rot;
 

@@ -1,16 +1,15 @@
 using System.Linq;
-using System.Numerics;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids.Empower;
+using Content.Shared._RMC14.Xenonids.Telegraph;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Effects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
-using Content.Shared.Maps;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -35,8 +34,7 @@ public sealed partial class XenoScissorCutSystem : EntitySystem
     [Dependency] private RMCSlowSystem _slow = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _rmcMelee = default!;
-    [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private XenoTelegraphSystem _telegraph = default!;
 
     private readonly HashSet<FixtureProxy> _fixtures = new();
     private readonly HashSet<Entity<PhysicsComponent>> _targets = new();
@@ -57,15 +55,14 @@ public sealed partial class XenoScissorCutSystem : EntitySystem
         var slows = HasComp<XenoSuperEmpoweredComponent>(xeno);
         args.Handled = true;
 
-        if (_transform.GetGrid(args.Target) is not { } gridId ||
-    !TryComp(gridId, out MapGridComponent? grid))
+        if (_transform.GetGrid(args.Target) is not { } gridId || !HasComp<MapGridComponent>(gridId))
             return;
 
-        var direction = (args.Target.Position - _transform.GetMoverCoordinates(xeno).Position).Normalized().ToAngle() - Angle.FromDegrees(90);
+        var xenoPos = _transform.GetWorldPosition(xeno);
+        var direction = (_transform.ToWorldPosition(args.Target) - xenoPos).Normalized().ToAngle() - Angle.FromDegrees(90);
 
-        var xenoCoord = _transform.GetMoverCoordinates(xeno);
-        var area = Box2.CenteredAround(xenoCoord.Position, new(1, xeno.Comp.Range)).Translated(new(0, (xeno.Comp.Range / 2) + 0.5f));
-        var rot = new Box2Rotated(area, direction, xenoCoord.Position); // Correct the angle
+        var area = Box2.CenteredAround(xenoPos, new(1, xeno.Comp.Range)).Translated(new(0, (xeno.Comp.Range / 2) + 0.5f));
+        var rot = new Box2Rotated(area, direction, xenoPos); // Correct the angle
 
         List<EntityUid> destructibles = new();
         List<EntityUid> mobs = new();
@@ -167,19 +164,6 @@ public sealed partial class XenoScissorCutSystem : EntitySystem
         if (hitEnt != null)
             _rmcMelee.DoLunge(xeno, hitEnt.Value);
 
-        var bounds = rot.CalcBoundingBox();
-
-        foreach (var tile in _map.GetTilesIntersecting(gridId, grid, rot))
-        {
-            if (!_interaction.InRangeUnobstructed(xeno.Owner, _turf.GetTileCenter(tile), xeno.Comp.Range + 0.5f))
-                continue;
-
-            var spawn = xeno.Comp.TelegraphEffect;
-
-            if (!bounds.Encloses(Box2.CenteredAround(_turf.GetTileCenter(tile).Position, Vector2.One)))
-                spawn = xeno.Comp.TelegraphEffectEdge;
-
-            SpawnAtPosition(spawn, _turf.GetTileCenter(tile));
-        }
+        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.TelegraphEffect, rot, Transform(xeno).MapID, xeno.Comp.Range + 0.5f);
     }
 }

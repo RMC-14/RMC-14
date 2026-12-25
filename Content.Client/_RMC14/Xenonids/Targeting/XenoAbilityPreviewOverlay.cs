@@ -185,7 +185,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             args.Space == OverlaySpace.WorldSpace)
         {
             burrowRange = GetBurrowRange(player.Value, burrow, actionController.SelectingTargetFor);
-            DrawBurrowRange(args, originMap, xform.Coordinates, burrowRange.Value);
+            DrawBurrowRange(args, originMap, burrowRange.Value);
         }
 
         if (actionController.SelectingTargetFor is not { } action)
@@ -230,7 +230,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
                 if (!_bombardQ.TryComp(player.Value, out var bombard))
                     return;
 
-                DrawBombard(args, player.Value, xform, originMap, mousePos, bombard);
+                DrawBombard(args, player.Value, originMap, mousePos, bombard);
                 break;
             case XenoResinSurgeActionEvent:
                 if (!_resinSurgeQ.TryComp(player.Value, out var resinSurge))
@@ -268,37 +268,37 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             case XenoScissorCutActionEvent:
                 if (!_scissorsQ.TryComp(player.Value, out var scissors))
                     return;
-                DrawScissors(args, player.Value, xform, originMap, mousePos, scissors);
+                DrawScissors(args, player.Value, originMap, mousePos, scissors);
                 break;
 
             case XenoHighGallopActionEvent:
                 if (!_highGallopQ.TryComp(player.Value, out var highGallop))
                     return;
-                DrawHighGallop(args, player.Value, xform, originMap, mousePos, highGallop);
+                DrawHighGallop(args, player.Value, originMap, mousePos, highGallop);
                 break;
 
             case XenoTailLashActionEvent:
                 if (!_tailLashQ.TryComp(player.Value, out var tailLash))
                     return;
-                DrawTailLash(args, player.Value, xform, originMap, mousePos, tailLash);
+                DrawTailLash(args, player.Value, originMap, mousePos, tailLash);
                 break;
 
             case XenoFlurryActionEvent:
                 if (!_flurryQ.TryComp(player.Value, out var flurry))
                     return;
-                DrawFlurry(args, player.Value, xform, originMap, mousePos, flurry);
+                DrawFlurry(args, player.Value, originMap, mousePos, flurry);
                 break;
 
             case XenoChargeActionEvent chargeEvent:
                 if (!_chargeQ.TryComp(player.Value, out var charge))
                     return;
-                DrawCharge(args, player.Value, xform, originMap, mousePos, charge);
+                DrawCharge(args, player.Value, originMap, mousePos, charge);
                 break;
 
             case XenoLeapActionEvent leapEvent:
                 if (!_leapQ.TryComp(player.Value, out var leap))
                     return;
-                DrawLeap(args, player.Value, xform, originMap, mousePos, leap);
+                DrawLeap(args, player.Value, originMap, mousePos, leap);
                 break;
 
             case XenoDigTunnelActionEvent tunnelEvent:
@@ -455,7 +455,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private void DrawBombard(
         in OverlayDrawArgs args,
         EntityUid player,
-        TransformComponent xform,
         MapCoordinates originMap,
         MapCoordinates mousePos,
         XenoBombardComponent bombard)
@@ -573,7 +572,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private void DrawBurrowRange(
         in OverlayDrawArgs args,
         MapCoordinates originMap,
-        EntityCoordinates position,
         float range)
     {
         if (range <= 0f)
@@ -582,7 +580,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         var color = BurrowOutlineColor.WithAlpha(OutlineAlpha);
         if (!_mapSystem.TryFindGridAt(originMap, out _, out _))
             return;
-        DrawBorderFromCircleRadius(args, position.Position, range, color);
+        DrawBorderFromCircleRadius(args, originMap.Position, range, color);
     }
 
     private void DrawTileRange(
@@ -678,7 +676,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private void DrawScissors(
         in OverlayDrawArgs args,
         EntityUid player,
-        TransformComponent xform,
         MapCoordinates originMap,
         MapCoordinates mousePos,
         XenoScissorCutComponent scissors)
@@ -686,15 +683,14 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         var direction = (mousePos.Position - originMap.Position).ToAngle() - Angle.FromDegrees(90);
 
         var color = ScissorsOutlineColor.WithAlpha(OutlineAlpha);
-        var box2 = Box2.CenteredAround(xform.Coordinates.Position, new(1, scissors.Range)).Translated(new(0, (scissors.Range / 2) + 0.5f));
-        var rot = new Box2Rotated(box2, direction, xform.Coordinates.Position);
+        var box2 = Box2.CenteredAround(originMap.Position, new(1, scissors.Range)).Translated(new(0, (scissors.Range / 2) + 0.5f));
+        var rot = new Box2Rotated(box2, direction, originMap.Position);
         DrawBorderFromBox2Rotated(args, rot, color);
     }
 
     private void DrawHighGallop(
         in OverlayDrawArgs args,
         EntityUid player,
-        TransformComponent xform,
         MapCoordinates originMap,
         MapCoordinates mousePos,
         XenoHighGallopComponent gallop)
@@ -702,15 +698,14 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         var direction = (mousePos.Position - originMap.Position).ToAngle() - Angle.FromDegrees(90);
 
         var color = HighGallopOutlineColor.WithAlpha(OutlineAlpha);
-        var box2 = Box2.CenteredAround(xform.Coordinates.Position, new(gallop.Width, gallop.Height)).Translated(new(0, (gallop.Height / 2) + 0.5f));
-        var rot = new Box2Rotated(box2, direction, xform.Coordinates.Position);
+        var box2 = Box2.CenteredAround(originMap.Position, new(gallop.Width, gallop.Height)).Translated(new(0, (gallop.Height / 2) + 0.5f));
+        var rot = new Box2Rotated(box2, direction, originMap.Position);
         DrawBorderFromBox2Rotated(args, rot, color);
     }
 
     private void DrawTailLash(
         in OverlayDrawArgs args,
         EntityUid player,
-        TransformComponent xform,
         MapCoordinates originMap,
         MapCoordinates mousePos,
         XenoTailLashComponent lash)
@@ -718,15 +713,14 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         var direction = (mousePos.Position - originMap.Position).ToAngle() - Angle.FromDegrees(90);
 
         var color = TailLashOutlineColor.WithAlpha(OutlineAlpha);
-        var box2 = Box2.CenteredAround(xform.Coordinates.Position, new(lash.Width, lash.Height)).Translated(new(0, (lash.Height / 2) + 0.5f));
-        var rot = new Box2Rotated(box2, direction, xform.Coordinates.Position);
+        var box2 = Box2.CenteredAround(originMap.Position, new(lash.Width, lash.Height)).Translated(new(0, (lash.Height / 2) + 0.5f));
+        var rot = new Box2Rotated(box2, direction, originMap.Position);
         DrawBorderFromBox2Rotated(args, rot, color);
     }
 
     private void DrawFlurry(
         in OverlayDrawArgs args,
         EntityUid player,
-        TransformComponent xform,
         MapCoordinates originMap,
         MapCoordinates mousePos,
         XenoFlurryComponent flurry)
@@ -734,34 +728,32 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         var direction = (mousePos.Position - originMap.Position).ToAngle() - Angle.FromDegrees(90);
 
         var color = FlurryOutlineColor.WithAlpha(OutlineAlpha);
-        var box2 = Box2.CenteredAround(xform.Coordinates.Position, new(flurry.Range, 1)).Translated(new(0, 1f));
-        var rot = new Box2Rotated(box2, direction, xform.Coordinates.Position);
+        var box2 = Box2.CenteredAround(originMap.Position, new(flurry.Range, 1)).Translated(new(0, 1f));
+        var rot = new Box2Rotated(box2, direction, originMap.Position);
         DrawBorderFromBox2Rotated(args, rot, color);
     }
 
     private void DrawLeap(
         in OverlayDrawArgs args,
         EntityUid player,
-        TransformComponent xform,
         MapCoordinates originMap,
         MapCoordinates mousePos,
         XenoLeapComponent leap)
     {
         var color = LeapOutlineColor.WithAlpha(OutlineAlpha);
         var range = leap.Range;
-        DrawBorderFromCircleRadius(args, xform.Coordinates.Position, range.Float(), color);
+        DrawBorderFromCircleRadius(args, originMap.Position, range.Float(), color);
     }
 
     private void DrawCharge(
         in OverlayDrawArgs args,
         EntityUid player,
-        TransformComponent xform,
         MapCoordinates originMap,
         MapCoordinates mousePos,
         XenoChargeComponent charge)
     {
         var color = ChargeOutlineColor.WithAlpha(OutlineAlpha);
-        DrawBorderFromCircleRadius(args, xform.Coordinates.Position, charge.Range, color);
+        DrawBorderFromCircleRadius(args, originMap.Position, charge.Range, color);
     }
 
     private void DrawLinePreview(
