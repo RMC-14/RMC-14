@@ -342,7 +342,7 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
 
         while (elevators.MoveNext(out var uid, out var comp))
         {
-            SetDestinationDoors((uid, comp), comp.CurrentDestination);
+            SetDestinationDoors((uid, comp), HasComp<FTLComponent>(uid) ? null : comp.CurrentDestination);
         }
 
         _linkElevatorPanels.Clear();
