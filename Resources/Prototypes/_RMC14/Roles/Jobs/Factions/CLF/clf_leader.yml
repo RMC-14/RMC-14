@@ -76,7 +76,7 @@
     ears: RMCHeadsetDistressCLF # TODO RMC14: CLF command headset
     eyes: RMCGlassesMedicalHUDGlassesOld
     jumpsuit: RMCJumpsuitCLFSoldier
-    outerClothing: RMCCoatMilitia
+    outerClothing: RMCCoatCLF
     gloves: RMCHandsBlack
     shoes: RMCShoesCombat
     suitstorage: WeaponRifleMAR40

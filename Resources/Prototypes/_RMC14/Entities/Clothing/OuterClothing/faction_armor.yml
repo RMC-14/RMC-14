@@ -99,12 +99,12 @@
     sprintModifier: 0.725
 
 
-# Colonial militia
+# CLF
 - type: entity
   parent: ClothingOuterStorageBase
-  id: RMCCoatMilitia
-  name: colonial militia hauberk
-  description: The hauberk of a colonist militia member, created from boiled leather and some modern armored plates. While not the most powerful form of armor, and primitive compared to most modern suits of armor, it gives the wearer almost perfect mobility, which suits the needs of the local colonists. It is also quick to don, easy to hide, and cheap to produce in large workshops.
+  id: RMCCoatCLF
+  name: colony liberation front hauberk
+  description: The hauberk of a CLF member, created from boiled leather and some modern armored plates. While not the most powerful form of armor, and primitive compared to most modern suits of armor, it gives the wearer almost perfect mobility, which suits the needs of the local colonists. It is also quick to don, easy to hide, and cheap to produce in large workshops.
   components:
   - type: AllowSuitStorage
   - type: Sprite
@@ -136,10 +136,10 @@
       - CMMagazineSniper
 
 - type: entity
-  parent: RMCCoatMilitia
-  id: RMCCoatMilitiaVest
-  name: colonial militia vest
-  description: The hauberk of a colonist militia member, created from boiled leather and some modern armored plates. While not the most powerful form of armor, and primitive compared to most modern suits of armor, it gives the wearer almost perfect mobility, which suits the needs of the local colonists. It is also quick to don, easy to hide, and cheap to produce in large workshops. This extremely light variant protects only the chest and abdomen.
+  parent: RMCCoatCLF
+  id: RMCCoatCLFVest
+  name: colony liberation front vest
+  description: The hauberk of a CLF member, created from boiled leather and some modern armored plates. While not the most powerful form of armor, and primitive compared to most modern suits of armor, it gives the wearer almost perfect mobility, which suits the needs of the local colonists. It is also quick to don, easy to hide, and cheap to produce in large workshops. This extremely light variant protects only the chest and abdomen.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Militia/vest.rsi
@@ -148,10 +148,10 @@
   # TODO BODY_FLAG_CHEST|BODY_FLAG_GROIN for armor protection flags
 
 - type: entity
-  parent: RMCCoatMilitia
-  id: RMCCoatMilitiaBrace
-  name: colonial militia brace
-  description: The hauberk of a colonist militia member, created from boiled leather and some modern armored plates. While not the most powerful form of armor, and primitive compared to most modern suits of armor, it gives the wearer almost perfect mobility, which suits the needs of the local colonists. It is also quick to don, easy to hide, and cheap to produce in large workshops. This extremely light variant has some of the chest pieces removed.
+  parent: RMCCoatCLF
+  id: RMCCoatCLFBrace
+  name: colony liberation front brace
+  description: The hauberk of a CLF member, created from boiled leather and some modern armored plates. While not the most powerful form of armor, and primitive compared to most modern suits of armor, it gives the wearer almost perfect mobility, which suits the needs of the local colonists. It is also quick to don, easy to hide, and cheap to produce in large workshops. This extremely light variant has some of the chest pieces removed.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Militia/brace.rsi
@@ -160,10 +160,10 @@
   # TODO BODY_FLAG_GROIN|BODY_FLAG_ARMS|BODY_FLAG_LEGS for armor protection flags
 
 - type: entity
-  parent: RMCCoatMilitiaBrace
-  id: RMCCoatMilitiaHauberk
-  name: colonial militia partial hauberk
-  description: The hauberk of a colonist militia member, created from boiled leather and some modern armored plates. While not the most powerful form of armor, and primitive compared to most modern suits of armor, it gives the wearer almost perfect mobility, which suits the needs of the local colonists. It is also quick to don, easy to hide, and cheap to produce in large workshops. This even lighter variant has some of the arm pieces removed.
+  parent: RMCCoatCLFBrace
+  id: RMCCoatCLFHauberk
+  name: colony liberation front partial hauberk
+  description: The hauberk of a CLF member, created from boiled leather and some modern armored plates. While not the most powerful form of armor, and primitive compared to most modern suits of armor, it gives the wearer almost perfect mobility, which suits the needs of the local colonists. It is also quick to don, easy to hide, and cheap to produce in large workshops. This even lighter variant has some of the arm pieces removed.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Militia/hauberk.rsi
@@ -171,11 +171,11 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Militia/hauberk.rsi
 
 - type: entity
-  parent: RMCCoatMilitia
-  id: RMCCoatMilitiaHarness
-  name: colonial militia harness
+  parent: RMCCoatCLF
+  id: RMCCoatCLFHarness
+  name: colony liberation front harness
   suffix: smart gun harness
-  description: The hauberk of a colonist militia member, created from boiled leather and some modern armored plates. While not the most powerful form of armor, and primitive compared to most modern suits of armor, it gives the wearer almost perfect mobility, which suits the needs of the local colonists. It is also quick to don, easy to hide, and cheap to produce in large workshops. This one has straps interweaved with the plates, that allow the user to fire a captured smart gun, if a bit uncomfortably.
+  description: The hauberk of a CLF member, created from boiled leather and some modern armored plates. While not the most powerful form of armor, and primitive compared to most modern suits of armor, it gives the wearer almost perfect mobility, which suits the needs of the local colonists. It is also quick to don, easy to hide, and cheap to produce in large workshops. This one has straps interweaved with the plates, that allow the user to fire a captured smart gun, if a bit uncomfortably.
   components:
   - type: SmartGunArmor
   - type: Storage
@@ -183,8 +183,8 @@
     - 0,0,5,1 # 3 slots
 
 - type: entity
-  parent: RMCCoatMilitiaHarness
-  id: RMCCoatMilitiaHarnessFilled
+  parent: RMCCoatCLFHarness
+  id: RMCCoatCLFHarnessFilled
   suffix: Filled, CLF Specialist
   components:
   - type: StorageFill
