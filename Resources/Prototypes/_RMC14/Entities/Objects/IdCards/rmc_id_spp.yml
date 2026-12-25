@@ -86,3 +86,75 @@
     state: halcyon
   - type: Clothing
     sprite: _RMC14/Objects/CMIDs/halcyon.rsi
+
+- type: entity
+  parent: CMIDCardLanyard
+  id: RMCIDSPPCorpse
+  components:
+  - type: ItemIFF
+    factions:
+    - FactionSurvivor
+    - FactionSPP
+
+- type: entity
+  parent: RMCIDSPP
+  id: RMCIDSPPCorpseReservist
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorArmyReservist
+
+- type: entity
+  parent: RMCIDSPPCorpse
+  id: RMCIDSPPCorpsePCG
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorArmedPoliceOfficer
+
+- type: entity
+  parent: RMCIDSPPCorpse
+  id: RMCIDSPPCorpseMiner
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorSoroMiner
+
+- type: entity
+  parent: RMCIDSPPCorpse
+  id: RMCIDSPPCorpseMoHDoctor
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorMoHDoctor
+
+- type: entity
+  parent: RMCIDSPPCorpse
+  id: RMCIDSPPCorpseCivilian
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorSoroCivilian
+
+- type: entity
+  parent: RMCIDSPPCorpse
+  id: RMCIDSPPCorpseMSCResearcher
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorMSCResearcher
+
+- type: entity
+  parent: RMCIDSPPCorpse
+  id: RMCIDSPPCorpseEngineer
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorInfrastructureEngineer
+
+- type: entity
+  parent: RMCIDCardHalcyon
+  id: RMCIDSPPCorpseCorporateLiaison
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorHalcyonDynamicsLiaison
+
+- type: entity
+  parent: RMCIDSPPCorpse
+  id: RMCIDSPPCorpseReactorTechnician
+  components:
+  - type: PresetIdCard
+    job: CMJobSurvivorReactorTechnician
