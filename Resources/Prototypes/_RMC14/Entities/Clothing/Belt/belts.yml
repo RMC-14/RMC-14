@@ -1776,10 +1776,13 @@
     grid:
       - 0,0,14,1 # 15 slots
     whitelist:
-      tags:
+      tags: # TODO RMC14: this really needs a better storage whitelist
         - RMCRevolver
         - RMCMagazineRevolver
         - RMCMatebaCustomizationCase
+        - RMCPackFlareL96
+        - RMCExplosiveBreachingCharge
+        - RMCShellShotgun
   - type: Tag
     tags:
     - RMCG8Pouch

@@ -115,6 +115,10 @@
   - type: GuideHelp
     guides:
     - Cryogenics
+  - type: InsertBlacklist # RMC14
+    blacklist:
+      components:
+      - Xeno
 
 - type: entity
   parent: BaseMachine

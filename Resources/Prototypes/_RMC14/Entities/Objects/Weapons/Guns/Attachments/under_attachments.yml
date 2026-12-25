@@ -165,7 +165,12 @@
         inactiveOnly: true
       accuracyAddMult: -0.25
       scatterFlat: 4
-      recoilFlat: 1
+    - conditions:
+        activeOnly: true
+        blacklist:
+          tags:
+          - CMM96SSniperRifle
+      fireDelayFlat: -0.1
 
 - type: entity
   parent: RMCUnderAttachmentBase
