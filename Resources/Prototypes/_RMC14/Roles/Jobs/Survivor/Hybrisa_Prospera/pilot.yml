@@ -28,6 +28,21 @@
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
     - type: MarineOrders
+      moveCallouts:
+      - move-order-callout-1-corp
+      - move-order-callout-2-corp
+      - move-order-callout-3-corp
+      - move-order-callout-4-corp
+      holdCallouts:
+      - hold-order-callout-1-corp
+      - hold-order-callout-2-corp
+      - hold-order-callout-3-corp
+      - hold-order-callout-4-corp
+      focusCallouts:
+      - focus-order-callout-1-corp
+      - focus-order-callout-2-corp
+      - focus-order-callout-3-corp
+      - focus-order-callout-4-corp
     - type: TacticalMapIcon
       icon:
         sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/other.rsi
