@@ -291,7 +291,7 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
         }
     }
 
-    protected override void ToggleDoor(EntityUid ent, DoorComponent door, DoorBoltComponent bolts, bool doLock)
+    private void ToggleDoor(EntityUid ent, DoorComponent door, DoorBoltComponent bolts, bool doLock)
     {
         //TODO RMC14 fix bolting so they don't get stuck open/closed somehow
         if (doLock)

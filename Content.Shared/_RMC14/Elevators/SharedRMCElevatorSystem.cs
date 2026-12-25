@@ -163,10 +163,6 @@ public abstract partial class SharedRMCElevatorSystem : EntitySystem
         return ent.Comp.LinkedDestination != null;
     }
 
-    protected virtual void ToggleDoor(EntityUid ent, DoorComponent door, DoorBoltComponent bolts, bool doLock)
-    {
-    }
-
     private EntityUid? GetDestination(string elevatorId, string linkCode)
     {
         var dests = EntityQueryEnumerator<RMCElevatorDestinationComponent>();
