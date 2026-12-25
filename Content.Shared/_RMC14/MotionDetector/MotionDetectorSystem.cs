@@ -72,6 +72,8 @@ public sealed partial class MotionDetectorSystem : EntitySystem
         SubscribeLocalEvent<ToggleableMotionDetectorComponent, MotionDetectorUpdatedEvent>(OnMotionDetectorUpdated);
 
         SubscribeLocalEvent<MotionDetectorTrackedComponent, MoveEvent>(OnMotionDetectorTracked);
+
+        InitializeVehicle();
     }
 
     private void OnXenoInfect(XenoParasiteInfectEvent ev)
