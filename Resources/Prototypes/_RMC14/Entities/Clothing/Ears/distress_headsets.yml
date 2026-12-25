@@ -406,6 +406,31 @@
   - type: EncryptionKeyHolder
     defaultChannel: MarineSurvivor
 
+
+# Survivor Sun Riders
+
+- type: entity
+  parent: RMCHeadsetMarine
+  id: RMCHeadsetSunRidersPVP
+  name: UNMC Sun Riders headset
+  description: Issued exclusively to members of the UNMC's Sun Riders battalion.
+  suffix: Survivor
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/headsets.rsi
+    state: echo_headset
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - CMEncryptionKeyColony
+  - type: GrantSquadLeaderTracker
+    defaultMode: SunRidersSectionSergeant
+    trackerModes:
+      - SunRidersSectionSergeant
+      - SunRidersPlatCo
+  - type: EncryptionKeyHolder
+    defaultChannel: MarineSurvivor
+
 # Paramarine Hybrisa survivor insert
 - type: entity
   parent: RMCHeadsetIconsPara
