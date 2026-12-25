@@ -1,0 +1,194 @@
+# MORTAR OPERATOR
+
+- type: entity
+  parent: ColMarTechBase
+  id: RMCVendorMortarOperatorGear
+  name: ASRS mortar operator gear rack
+  description: An automated gear rack for mortar operators.
+  components:
+  - type: AccessReader
+    access:
+    - [ "RMCAccessMortarOperator" ]
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/specialist_gear.rsi
+  - type: CMAutomatedVendor
+    jobs:
+    - RMCMortarOperator
+    pointsType: Mortar
+    sections:
+    - name: Mortar
+      takeOne: RMCMortar
+      entries:
+      - id: RMCMortarKit
+    - name: 80mm Mortar Shells
+      entries:
+      - id: RMCMortarShellHE
+        points: 15
+      - id: RMCMortarShellFrag
+        points: 15
+      - id: RMCMortarShellIncendiary
+        points: 15
+      - id: RMCMortarShellFlare
+        points: 15
+
+- type: entity
+  parent: ColMarTechBase
+  id: RMCVendorMortarOperatorEquipment
+  name: ASRS mortar operator equipment rack
+  description: An automated rack hooked up to a colossal storage of MO standard-issue equipment.
+  components:
+  - type: AccessReader
+    access:
+    - [ "RMCAccessMortarOperator" ]
+  - type: Sprite
+    sprite: _RMC14/Structures/Machines/VendingMachines/ColMarTech/equipment.rsi
+  - type: CMAutomatedVendor
+    jobs:
+    - RMCMortarOperator
+    sections:
+    - name: Standard Equipment
+      takeAll: CMEquipment
+      entries:
+      - id: RMCVendorBundleMortarOperator
+      - id: CMMRE
+      #- id: CMMap # TODO: Make a map
+    - name: Gloves
+      choices: { CMHands: 1 }
+      entries:
+      - id: CMHandsInsulated
+      - id: CMHandsBlackInsulated
+    - name: Armor
+      choices: { CMArmour: 1 }
+      entries:
+      - id: RMCArmorVestSquad
+      - id: RMCArmorM3LightVariants
+      - id: RMCArmorM3MediumVariants
+      - id: RMCArmorM3HeavyVariants
+      - id: CMArmorM4
+        points: 15 # Normally 20, but that would always waste 5 points.
+      - id: CMArmorB12
+        points: 30
+    - name: Personal Firearm
+      choices: { CMPrimary: 1 }
+      entries:
+      - id: WeaponShotgunM42A2
+      - id: WeaponRifleM4SPR
+      - id: RMCWeaponRifleM54C
+      - id: WeaponSMGM63
+    - name: Personal Sidearm
+      choices: { CMSidearm: 1 }
+      entries:
+      - id: RMCWeaponPistolM77Empty
+      - id: RMCWeaponRevolverM44Empty
+      - id: CMWeaponPistolM1984Empty
+      - id: RMCGunCasePistolMK80
+        points: 15
+      - id: RMCGunCasePistolSmart
+        points: 15
+      - id: RMCGunCasePistolM13
+        points: 15
+    - name: Backpack
+      choices: { CMBackpack: 1 }
+      entries:
+      - id: CMBackpackMarine
+      - id: CMSatchelMarine
+      - id: RMCScabbardShotgun
+      - id: RMCBackpackRTO
+        points: 15
+    - name: Belt
+      choices: { CMBelt: 1 }
+      entries:
+      - id: CMBeltMarine
+      - id: CMBeltKnifeFilled
+        name: M276 knife rig (Full)
+      - id: RMCBeltHolsterPistol
+      - id: RMCBeltHolsterRevolver
+      - id: RMCBeltHolsterSMG
+      - id: RMCBeltHolsterSMGPouch
+      - id: RMCM82FHolster
+      - id: RMCM276ShotgunShellLoadingRig
+      - id: CMBeltUtility
+      - id: RMCBeltUtilityGeneral
+      - id: RMCBeltGrenade
+    - name: Pouches
+      choices: { CMPouches: 2 }
+      entries:
+      - id: RMCPouchFirstAidInjectors
+        name: first-aid pouch (refillable injectors)
+      - id: RMCPouchFirstAidSplintsGauzeOintment
+        name: first-aid pouch (gauze, ointment) # TODO RMC14 splints comma
+      - id: RMCPouchFirstAidPills
+        name: first-aid pouch (pills)
+      - id: RMCPouchFlareFilled
+        name: flare pouch (Full)
+      - id: RMCPouchGeneralLarge
+      - id: RMCPouchMagazineLarge
+      - id: RMCPouchMagazinePistolLarge
+      - id: RMCPouchShotgunLarge
+      - id: RMCPouchPistol
+      - id: RMCPouchSling
+      - id: RMCPouchToolsFill
+        name: tools pouch (Full)
+    - name: Accessories
+      choices: { CMAccessories: 1 }
+      entries:
+      - id: CMWebbingBlack
+      - id: CMWebbingBrown
+      - id: RMCWebbingLegPouch
+      - id: RMCWebbingLegPouchBlack
+      - id: CMWebbingHolster
+      - id: RMCWebbingHolsterBlack
+      - id: CMWebbing
+      - id: RMCWebbingBlackSmall
+      - id: RMCWebbingDropPouch
+      - id: RMCWebbingDropPouchBlack
+    - name: Mask
+      choices: { CMMask: 1 }
+      entries:
+      - id: CMMaskGas
+      - id: CMMaskCoif
+      - id: RMCMaskRebreather
+    - name: Utilities
+      entries:
+      - id: RMCVisorMedical
+        points: 15
+      - id: RMCMotionDetector
+        points: 15
+    - name: Ammunition
+      entries:
+      - id: RMCBoxShotgunBuckshot
+        amount: 5
+      - id: RMCBoxShotgunFlechette
+        amount: 5
+      - id: RMCBoxShotgunSlugs
+        amount: 5
+      - id: CMMagazineRifleM4SPR
+        amount: 20
+      - id: CMMagazineRifleM54C
+        amount: 20
+      - id: CMMagazineSMGM63
+        amount: 20
+    - name: Sidearm Ammunition
+      entries:
+      - id: CMMagazinePistolM77AP
+        amount: 20
+      - id: RMCSpeedLoaderM44
+        amount: 20
+      - id: RMCSpeedLoader44Heavy
+        amount: 5
+      - id: RMCSpeedLoader44Marksman
+        amount: 5
+      - id: CMMagazinePistolM1984
+        amount: 20
+      - id: RMCMagazinePistolM1984AP
+        amount: 5
+      - id: RMCMagazinePistolM1984HP
+        amount: 5
+      - id: CMMagazinePistolMK80
+        amount: 10
+      - id: RMCMagazinePistolSU6
+        amount: 10
+      - id: RMCMagazinePistolM13
+        amount: 5
+      - id: RMCMagazinePistolM13Ext
+        amount: 5

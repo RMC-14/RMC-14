@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/20/2026 08:01:40
-  entityCount: 2507
+  entityCount: 2508
 maps:
 - 1
 grids:
@@ -16361,6 +16361,13 @@ entities:
     components:
     - type: Transform
       pos: 3.5,0.5
+      parent: 2
+- proto: RMCSpawnPointMortarOperator
+  entities:
+  - uid: 2508
+    components:
+    - type: Transform
+      pos: 3.5,-0.5
       parent: 2
 - proto: RMCSpawnPointProvostInspector
   entities:

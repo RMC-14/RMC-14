@@ -42,13 +42,6 @@
 
 - type: jobIcon
   parent: CMJobIconBase
-  id: RMCJobIconMortarOperator
-  icon:
-    sprite: _RMC14/Interface/job_icons/UNMC/marine.rsi
-    state: hudsquad_mortar
-
-- type: jobIcon
-  parent: CMJobIconBase
   id: RMCJobIconLoader
   icon:
     sprite: _RMC14/Interface/job_icons/UNMC/marine.rsi

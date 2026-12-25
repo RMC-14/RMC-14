@@ -588,3 +588,29 @@
     trackerModes:
     - CommandingOfficer
     - ExecutiveOfficer
+
+# Mortar Operator headset
+- type: entity
+  parent: RMCHeadsetMarine
+  id: RMCHeadsetMortarOperator
+  name: marine mortar operator radio headset
+  description: Used by UNMC mortar operators.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - CMEncryptionKeyCommon
+      - CMEncryptionKeyJTAC
+  - type: RMCHeadset
+    radioTextIncrease: 2
+  - type: EncryptionKeyHolder
+    defaultChannel: MarineJTAC
+  - type: GrantSquadLeaderTracker
+    defaultMode: CommandingOfficer
+    trackerModes:
+    - CommandingOfficer
+    - ExecutiveOfficer
+    - AuxiliarySupportOfficer
+    - SquadLeader
+    - FireteamLeader
+    - PrimaryLandingZone
