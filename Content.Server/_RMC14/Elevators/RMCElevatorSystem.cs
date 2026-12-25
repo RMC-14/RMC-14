@@ -6,6 +6,7 @@ using Content.Server.Shuttles.Events;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._RMC14.Elevators;
 using Content.Shared._RMC14.Evacuation;
+using Content.Shared._RMC14.Map;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Doors.Components;
@@ -88,10 +89,14 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
     {
         var elevator = EnsureComp<RMCElevatorComponent>(args.grid);
 
+        if (TryComp<RMCElevatorIdSpawnerOverrideComponent>(ent, out var spawnOverride))
+            OverrideElevatorId((ent, spawnOverride), (args.grid, elevator));
+
         elevator.CurrentDestination = ent;
         Dirty(args.grid, elevator);
 
         RefreshUI(ent.Comp.ElevatorId, true);
+        SetDestinationDoors((args.grid, elevator), ent);
     }
 
     protected override bool Fly(Entity<RMCElevatorComponent> ent, EntityUid destination, EntityUid? user)
@@ -286,7 +291,7 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
         }
     }
 
-    private void ToggleDoor(EntityUid ent, DoorComponent door, DoorBoltComponent bolts, bool doLock)
+    protected override void ToggleDoor(EntityUid ent, DoorComponent door, DoorBoltComponent bolts, bool doLock)
     {
         //TODO RMC14 fix bolting so they don't get stuck open/closed somehow
         if (doLock)
@@ -301,6 +306,16 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
         }
     }
 
+    private void OverrideElevatorId(Entity<RMCElevatorIdSpawnerOverrideComponent> spawner, Entity<RMCElevatorComponent> elevator)
+    {
+        var oldId = elevator.Comp.ElevatorId;
+
+        elevator.Comp.ElevatorId = spawner.Comp.NewElevatorId;
+        Dirty(elevator);
+
+        var panels = EntityQueryEnumerator<RMCElevatorPanelComponent, TransformComponent>();
+    }
+
     public override void Update(float frameTime)
     {
         if (_linkElevatorDoors.Count == 0 && _linkElevatorPanels.Count == 0)
@@ -308,12 +323,29 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
 
         foreach (var panel in _linkElevatorPanels)
         {
+            if (panel.Comp.CopyParentGridElevatorId)
+            {
+                var grid = _transform.GetGrid(panel.Owner);
+                if (grid != null && TryComp<RMCElevatorComponent>(grid, out var elevator))
+                {
+                    panel.Comp.ElevatorId = elevator.ElevatorId;
+                    Dirty(panel);
+                }
+            }
             TryLink(panel);
         }
 
         foreach (var door in _linkElevatorDoors)
         {
             TryLink(door);
+        }
+
+        //Reset doors
+        var elevators = EntityQueryEnumerator<RMCElevatorComponent>();
+
+        while (elevators.MoveNext(out var uid, out var comp))
+        {
+            SetDestinationDoors((uid, comp), comp.CurrentDestination);
         }
 
         _linkElevatorPanels.Clear();

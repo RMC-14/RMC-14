@@ -1,3 +1,4 @@
+using Content.Shared.Doors.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
@@ -160,6 +161,10 @@ public abstract partial class SharedRMCElevatorSystem : EntitySystem
         Dirty(ent);
 
         return ent.Comp.LinkedDestination != null;
+    }
+
+    protected virtual void ToggleDoor(EntityUid ent, DoorComponent door, DoorBoltComponent bolts, bool doLock)
+    {
     }
 
     private EntityUid? GetDestination(string elevatorId, string linkCode)
