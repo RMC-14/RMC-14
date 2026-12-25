@@ -6,7 +6,6 @@ using Content.Server.Shuttles.Events;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._RMC14.Elevators;
 using Content.Shared._RMC14.Evacuation;
-using Content.Shared._RMC14.Map;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Doors.Components;
@@ -312,8 +311,6 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
 
         elevator.Comp.ElevatorId = spawner.Comp.NewElevatorId;
         Dirty(elevator);
-
-        var panels = EntityQueryEnumerator<RMCElevatorPanelComponent, TransformComponent>();
     }
 
     public override void Update(float frameTime)
