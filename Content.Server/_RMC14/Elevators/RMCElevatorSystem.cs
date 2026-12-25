@@ -307,8 +307,6 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
 
     private void OverrideElevatorId(Entity<RMCElevatorIdSpawnerOverrideComponent> spawner, Entity<RMCElevatorComponent> elevator)
     {
-        var oldId = elevator.Comp.ElevatorId;
-
         elevator.Comp.ElevatorId = spawner.Comp.NewElevatorId;
         Dirty(elevator);
     }
