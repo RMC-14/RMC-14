@@ -145,10 +145,10 @@
   id: VehicleFrameARC
   coefficients:
     Blunt: 0.8
-    Slash: 1
+    Slash: 1.1
     Piercing: 0.6
     Structural: 0.8
-    Heat: 1
+    Heat: 1.8
 
 - type: damageModifierSet
   id: VehicleFrameCLFVan
