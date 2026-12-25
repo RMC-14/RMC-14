@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Client.UserInterface.ControlExtensions;
 using Content.Client.UserInterface.RichText;
 using Content.Shared.Chat;
@@ -13,7 +12,7 @@ namespace Content.Client.UserInterface.Controls;
 /// Carries link data parsed and resolved from a TextLink <see cref="MarkupNode"/>,
 /// only one LinkType field per link should be populated at a time.
 /// </summary>
-public sealed class TextLinkLabel : Label
+public sealed partial class TextLinkLabel : Label // RMC14 partial
 {
     public string? LinkString { get; init; } // default links
     public NetEntity? LinkEntity { get; init; } // entity links
@@ -23,7 +22,7 @@ public sealed class TextLinkLabel : Label
 
     public TextLinkLabel()
     {
-        ReservesSpace = true; // RMC14
+        InitializeRMC(); // RMC14
         OnKeyBindDown += OnKeybindDown;
         OnMouseEntered += _ => OnHoverChanged(true);
         OnMouseExited += _ => OnHoverChanged(false);
@@ -48,12 +47,6 @@ public sealed class TextLinkLabel : Label
         DefaultCursorShape = _canClickLink ? CursorShape.Hand : CursorShape.Arrow;
 
         OnHoverChanged(false);
-    }
-
-    // RMC14
-    protected override Vector2 MeasureCore(Vector2 availableSize)
-    {
-        return base.MeasureCore(new Vector2(float.PositiveInfinity, availableSize.Y));
     }
 
     private void OnHoverChanged(bool hovering)
