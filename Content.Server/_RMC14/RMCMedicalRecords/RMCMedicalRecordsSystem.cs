@@ -7,6 +7,18 @@ using Content.Shared._RMC14.Medical.Surgery.Steps.Parts;
 using Content.Shared._RMC14.Medical.Wounds;
 using Content.Shared._RMC14.Mobs;
 using Content.Shared._RMC14.RMCMedicalRecords;
+using Content.Shared._RMC14.Temperature;
+using Content.Shared._RMC14.Xenonids.Parasite;
+using Content.Shared.Body.Systems;
+using Content.Shared.Clock;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
+using Content.Shared.FixedPoint;
+using Content.Shared.GameTicking;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Robust.Shared.Prototypes;
+using System.Linq;
 
 namespace Content.Server._RMC14.RMCMedicalRecords;
 
