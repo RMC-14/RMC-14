@@ -140,7 +140,7 @@
   parent: XenoAcidSprayWeak
   id: RMCEffectDespoilerAcidSpray
   name: acid spray
-  description: A hissing burst of acid.
+  description: It burns! It burns like hygiene!
   categories: [ HideSpawnMenu ]
   placement:
     mode: SnapgridCenter
@@ -163,6 +163,8 @@
   - type: XenoDespoilerAcidSpray
   - type: TimedDespawn
     lifetime: 2
+  - type: SprayExtinguishTileFire
+    extinguishAmount: 13
 
 - type: entity
   parent: RMCEffectDespoilerAcidSpray

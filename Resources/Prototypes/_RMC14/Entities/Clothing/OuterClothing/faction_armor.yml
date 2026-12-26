@@ -126,6 +126,7 @@
     grid:
     - 0,0,3,1 # 2 slots
   - type: CMHardArmor
+  - type: MoveOrderArmor
   - type: FixedItemSizeStorage
   - type: IgnoreContentsSize
     items:
@@ -180,6 +181,17 @@
   - type: Storage
     grid:
     - 0,0,5,1 # 3 slots
+
+- type: entity
+  parent: RMCCoatMilitiaHarness
+  id: RMCCoatMilitiaHarnessFilled
+  suffix: Filled, CLF Specialist
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCRangefinder
+    - id: RMCPowerCellSmartgun
+    - id: RMCMRECLF
 
 # Mercenaries
 # TODO: implement storage whitelist for this

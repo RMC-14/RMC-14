@@ -5,7 +5,7 @@
   description: rmc-ghost-role-information-clf-description
   playTimeTracker: RMCJobCLFMedic
   ranks:
-    RMCRankCLFRebel: [ ]
+    RMCRankCivilianDoctor: [ ]
   startingGear: RMCGearCLFMedic
   icon: RMCJobIconCLFMedic
   joinNotifyCrew: false
@@ -15,14 +15,7 @@
   - !type:AddComponentSpecial
     components:
     - type: Skills
-      skills:
-        RMCSkillFirearms: 1
-        RMCSkillFireman: 1
-        RMCSkillMedical: 2
-        RMCSkillSurgery: 2
-        RMCSkillVehicles: 1
-        RMCSkillEndurance: 1
-        RMCSkillJtac: 1
+      preset: RMCSkillPresetCLFMedic
     - type: NpcFactionMember
       factions:
       - CLF
@@ -37,6 +30,8 @@
       defaultLanguage: Japanese
     - type: JobPrefix
       prefix: rmc-job-prefix-clf-medic
+    - type: EquipEntityPreset
+      preset: RMCEntityPresetCLFMedic
   hidden: true
 
 - type: entity
@@ -83,10 +78,7 @@
     id: RMCIDCardCLFMedic
     belt: CMBeltMedicalFilled
     back: RMCSatchelLightpack
-    pocket1: RMCFlashlight
-    pocket2: RMCPouchMagazineLarge
-  inhand:
-  - WeaponSMGMAC15  # TODO RMC14 - Make randomized
+    pocket1: RMCFlashlightCombat
   storage:
     back:
     - RMCGrenadeIED
@@ -96,18 +88,10 @@
     - RMCMRECLF
     - CMSynthGraft
     - CMCrowbar
-    pocket2:
-    - RMCMagazineSMGMAC15
-    - RMCMagazineSMGMAC15
-    - RMCMagazineSMGMAC15
-    - RMCMagazineSMGMAC15
     belt:
     - CMDefibrillator
     - CMHealthAnalyzer
     - CMRollerBedSpawnFolded
-    outerClothing:
-    - RMCMagazineSMGMAC15
-    - RMCMagazineSMGMAC15
 
 - type: playTimeTracker
   id: RMCJobCLFMedic

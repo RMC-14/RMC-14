@@ -67,10 +67,10 @@
   - type: Area
     CAS: true
     fulton: true
-    mortarPlacement: true
+    mortarPlacement: false
+    mortarFire: true
     OB: true
     supplyDrop: true
-    mortar: false
     lasing: false
     medevac: false
     paradropping: false
@@ -84,9 +84,9 @@
   components:
   - type: Area
     CAS: true
-    mortarPlacement: true
+    mortarPlacement: false
+    mortarFire: false
     OB: true
-    mortar: false
     lasing: false
     medevac: false
     paradropping: false
@@ -101,9 +101,9 @@
   suffix: Roof 3
   components:
   - type: Area
-    mortarPlacement: true
+    mortarPlacement: false
+    mortarFire: false
     OB: true
-    mortar: false
     lasing: false
     medevac: false
     paradropping: false
@@ -121,7 +121,7 @@
   - type: Area
     CAS: false
     mortarPlacement: false
-    mortar: false
+    mortarFire: false
     lasing: false
     medevac: false
     paradropping: false
@@ -144,7 +144,8 @@
     CAS: true
     fulton: true
     lasing: true
-    mortar: true
+    mortarPlacement: true
+    mortarFire: true
     medevac: true
     OB: true
     supplyDrop: true
@@ -161,10 +162,10 @@
   - type: Area
     CAS: true
     fulton: true
-    mortarPlacement: true
+    mortarPlacement: false
+    mortarFire: true
     OB: true
     supplyDrop: true
-    mortar: false
     lasing: false
     medevac: false
     paradropping: false
@@ -177,9 +178,9 @@
   components:
   - type: Area
     CAS: true
-    mortarPlacement: true
+    mortarPlacement: false
+    mortarFire: false
     OB: true
-    mortar: false
     lasing: false
     medevac: false
     paradropping: false
@@ -193,9 +194,9 @@
   suffix: Roof 3
   components:
   - type: Area
-    mortarPlacement: true
+    mortarPlacement: false
+    mortarFire: false
     OB: true
-    mortar: false
     lasing: false
     medevac: false
     paradropping: false
@@ -212,8 +213,8 @@
   - type: Area
     CAS: false
     mortarPlacement: false
+    mortarFire: false
     OB: false
-    mortar: false
     lasing: false
     medevac: false
     paradropping: false
