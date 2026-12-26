@@ -37,7 +37,7 @@ public sealed partial class RMCSurgeryToolComponent : Component
 
 [DataRecord]
 [Serializable, NetSerializable]
-public readonly record struct RMCSurgeryStepToolOverride(
+public readonly partial record struct RMCSurgeryStepToolOverride(
     [property: DataField(required: true)] EntProtoId Step,
     EntProtoId<RMCSurgeryToolQualityComponent>? Quality = null,
     float SpeedMultiplier = 1f

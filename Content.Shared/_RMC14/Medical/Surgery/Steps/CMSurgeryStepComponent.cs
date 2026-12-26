@@ -42,7 +42,7 @@ public sealed partial class CMSurgeryStepComponent : Component
 }
 
 [DataRecord]
-public readonly record struct CMSurgeryStepReplacement(
+public readonly partial record struct CMSurgeryStepReplacement(
     [property: DataField(required: true)] EntProtoId<CMSurgeryStepComponent> Replacement,
     [property: DataField(required: true)] ComponentRegistry Tool
 );
