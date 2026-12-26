@@ -13,6 +13,9 @@ public sealed partial class TacticalMapCanvasComponent : Component
     public Dictionary<Vector2i, TacticalMapLabelData> Labels = new();
 
     [DataField, AutoNetworkedField]
+    public TacticalMapCoordinateGrid CoordinateGrid = TacticalMapCoordinateGrid.Default;
+
+    [DataField, AutoNetworkedField]
     public int Version;
 
     [DataField, AutoNetworkedField]

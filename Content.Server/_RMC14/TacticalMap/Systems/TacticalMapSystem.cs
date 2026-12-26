@@ -7,12 +7,15 @@ using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.TacticalMap;
+using Content.Shared.Access.Systems;
 using Content.Shared.Actions;
+using Content.Shared.GameTicking;
+using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Mind;
-using Content.Shared.Roles.Jobs;
-using Content.Shared.GameTicking;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Power.EntitySystems;
+using Content.Shared.Roles.Jobs;
 using Robust.Server.GameObjects;
 using Robust.Server.GameStates;
 using Robust.Server.Player;
@@ -31,12 +34,14 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
 
     private static readonly EntProtoId LiveFeedPrototype = "RMCTacticalMapLiveFeed";
 
+    [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
     [Dependency] private AreaSystem _area = default!;
     [Dependency] private IComponentFactory _compFactory = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private CMDistressSignalRuleSystem _distressSignal = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private SharedMapSystem _map = default!;
@@ -46,6 +51,7 @@ public sealed partial class TacticalMapSystem : SharedTacticalMapSystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private PvsOverrideSystem _pvsOverride = default!;
     [Dependency] private TacticalMapReplaySystem _replay = default!;

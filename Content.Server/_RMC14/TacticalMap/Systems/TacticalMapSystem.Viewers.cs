@@ -429,11 +429,35 @@ public sealed partial class TacticalMapSystem
         if (now < canvas.NextSubmitAt)
             return;
 
+        var coordinateGrid = canvas.CoordinateGrid;
+        if (args.CoordinateGrid is { } grid)
+        {
+            if (!map.HasBounds ||
+                TerminatingOrDeleted(channelId) ||
+                TerminatingOrDeleted(mapId) ||
+                !map.Channels.ContainsValue(channelId.Value) ||
+                !IsCoordinateGridPublisher(actor, viewer, channel))
+            {
+                return;
+            }
+
+            if (channel.Scope == TacticalMapChannelScope.Faction &&
+                (!_powerReceiver.IsPowered(viewer) ||
+                 !_interaction.InRangeAndAccessible(actor, viewer, UI.GetUiRange(viewer, args.UiKey)) ||
+                 !_access.IsAllowed(actor, viewer)))
+            {
+                return;
+            }
+
+            coordinateGrid = grid.Clamped(map.BoundsMax - map.BoundsMin + Vector2i.One);
+        }
+
         var strokes = SanitizeStrokes(map, args.Strokes);
         var labels = SanitizeLabels(map, args.Labels);
 
         canvas.Strokes = strokes;
         canvas.Labels = labels;
+        canvas.CoordinateGrid = coordinateGrid;
         canvas.Version++;
         canvas.LastSubmitAt = now;
         canvas.NextSubmitAt = now + (channel.Cooldown ?? _announceCooldown);
@@ -448,7 +472,7 @@ public sealed partial class TacticalMapSystem
         var ev = new TacticalMapCanvasSubmittedEvent(channelId.Value, mapId, actor, strokes, labels);
         RaiseLocalEvent(channelId.Value, ref ev, true);
 
-        _replay.RecordCanvas(mapId, channelId.Value, strokes, labels);
+        _replay.RecordCanvas(mapId, channelId.Value, strokes, labels, coordinateGrid);
     }
 
     private List<TacticalMapStroke> SanitizeStrokes(TacticalMapComponent map, List<TacticalMapStroke>? input)
