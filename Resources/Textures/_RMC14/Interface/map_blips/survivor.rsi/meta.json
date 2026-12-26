@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from https://github.com/cmss13-devs/cmss13/blob/9fb3473bc301f4af755c5a779177c0592b723208/icons/ui_icons/map_blips.dmi",
+  "size": {
+    "x": 7,
+    "y": 7
+  },
+  "states": [
+    {
+      "name": "surv"
+    }
+  ]
+}

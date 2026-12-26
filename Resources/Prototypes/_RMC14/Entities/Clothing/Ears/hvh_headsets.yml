@@ -9,8 +9,8 @@
   - type: ReceiveAnnouncements
     factions: [ WeYa ]
   - type: GrantTacticalMap
-    grantMap: true
-    factions: []
+    grantMap: false
+    factions: [ UNMC, WeYa ]
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: pmc_headset

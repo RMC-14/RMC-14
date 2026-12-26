@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-3.0",
-  "copyright": "wo_op taken from https://github.com/cmss13-devs/cmss13/blob/e453200c58c7fe247d5fa039da42c3b71c2a4b6e/icons/mob/hud/factions/wy.dmi, WEYA admin by SharkSnake98 on GitHub",
+  "copyright": "wo_op, wy_synth taken from https://github.com/cmss13-devs/cmss13/blob/e453200c58c7fe247d5fa039da42c3b71c2a4b6e/icons/mob/hud/factions/wy.dmi, WEYA admin by SharkSnake98 on GitHub",
   "size": {
     "x": 16,
     "y": 16
@@ -12,6 +12,9 @@
         },
         {
             "name": "weya_admin"
+        },
+        {
+            "name": "weya_synth"
         }
     ]
 }

@@ -19,6 +19,13 @@
     - type: RMCAllowSuitStorage
     - type: EquipSurvivorPreset
       preset: RMCSurvivorPresetSecurity
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: peacekeeper
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: background_un
   useLoadoutOfJob: CMSurvivorSecurity # for inheritance
 
 - type: startingGear

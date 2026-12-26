@@ -6,6 +6,27 @@
   startingGear: RMCGearSurvivorShivasILRCPeacekeeper
   spawnMenuRoleName: ILRC Peacekeeper (Shivas Survivor)
   camouflageStartingGear: null
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorMarshal
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetSecurity
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: peacekeeper
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: background_un
 
 - type: startingGear
   parent: RMCGearSurvivorSecurity

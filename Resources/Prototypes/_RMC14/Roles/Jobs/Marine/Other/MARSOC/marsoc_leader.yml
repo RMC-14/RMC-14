@@ -50,6 +50,13 @@
         sprite: _RMC14/Interface/job_icons/UNMC/marsoc.rsi
         state: hudsquad_soctl_a
     - type: RMCPointing
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marsoc.rsi
+        state: sof_sl
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+        state: background_sof
   hidden: true
 
 - type: entity

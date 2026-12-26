@@ -14,6 +14,10 @@
       - HEFA
     - type: JobPrefix
       prefix: rmc-job-prefix-hefa-shrapnelsworn
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/Other/other.rsi
+        state: hefa
 
 - type: randomHumanoidSettings
   parent: RMCHEFAShrapnelsworn

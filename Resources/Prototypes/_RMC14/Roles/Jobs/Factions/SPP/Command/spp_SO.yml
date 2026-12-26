@@ -58,6 +58,13 @@
     - type: InnateCommandSpeech
     - type: JobPrefix
       prefix: rmc-job-prefix-spp-so
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+        state: spp_lt
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+        state: background_spp
   hidden: true
 
 - type: startingGear

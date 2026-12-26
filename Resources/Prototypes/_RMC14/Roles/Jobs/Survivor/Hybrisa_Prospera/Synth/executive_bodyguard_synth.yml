@@ -3,6 +3,7 @@
   id: RMCSyntheticColonyHybrisaExecBodyguard
   startingGear: RMCGearSyntheticColonistHybrisaExecBodyguard
   spawnMenuRoleName: Executive Bodyguard Synth (Hybrisa Survivor)
+  icon: "RMCJobIconWeYaSynthetic"
   special:
   - !type:AddComponentSpecial
     components:
@@ -12,8 +13,11 @@
       preset: RMCLanguageLearningPresetSynthColonist
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
-        state: synth
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/other.rsi
+        state: weya_syn
+        background:
+          sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+          state: background_goon
     - type: NpcFactionMember
       factions:
       - Civilian
