@@ -719,14 +719,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (!TryGetValidTarget(ent, out var target))
             return;
 
-        var coordinates = _transform.GetMoverCoordinates(target).SnapToGrid(EntityManager);
-        if (!CasDebug && !_area.CanCAS(coordinates))
-        {
-            var msg = Loc.GetString("rmc-laser-designator-not-cas");
-            _popup.PopupCursor(msg, actor);
-            return;
-        }
-
         if (!CasDebug && weaponComp.Skills != null && !_skills.HasSkills(actor, weaponComp.Skills))
         {
             var msg = Loc.GetString("rmc-laser-designator-not-skilled");
@@ -742,6 +734,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
+        var coordinates = _transform.GetMoverCoordinates(target);
         TryFireWeapon(weapon.Value, coordinates, DropshipWeaponStrikeType.Direct, actor, terminalComp: ent.Comp, weaponComp: weaponComp);
     }
 
@@ -2285,10 +2278,20 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (!Resolve(weapon, ref weaponComp, false))
             return false;
 
+        var targetTile = targetCoordinates.SnapToGrid(EntityManager);
+        if (!CasDebug && !_area.CanCAS(targetTile))
+        {
+            if (actor is { } user)
+                _popup.PopupCursor(Loc.GetString("rmc-laser-designator-not-cas"), user);
+
+            return false;
+        }
+
         if (!CanFire(weapon, strikeType, actor, weapon: weaponComp))
             return false;
 
-        FireWeapon(weapon, targetCoordinates, strikeType,dropship, actor, terminalComp, weaponComp);
+        var aim = strikeType == DropshipWeaponStrikeType.Direct ? targetTile : targetCoordinates;
+        FireWeapon(weapon, aim, strikeType, dropship, actor, terminalComp, weaponComp);
         return true;
     }
 
