@@ -1,9 +1,13 @@
 using Content.Shared._RMC14.Body;
+using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Embeds;
 using Content.Shared._RMC14.Hands;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Medical.Wounds;
 using Content.Shared._RMC14.Mobs;
 using Content.Shared._RMC14.Temperature;
+using Content.Shared.Body.Part;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
@@ -16,6 +20,7 @@ using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Timing;
 using Content.Shared.UserInterface;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Timing;
 
@@ -24,6 +29,7 @@ namespace Content.Shared._RMC14.Medical.Scanner;
 public sealed partial class HealthScannerSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
     [Dependency] private INetManager _net = default!;
@@ -211,7 +217,24 @@ public sealed partial class HealthScannerSystem : EntitySystem
         var woundTypes = wound != null ? wound.WoundGroups : new();
         var mobState = TryComp<MobStateComponent>(target, out var mob) ? mob.CurrentState : MobState.Alive;
 
-        return new HealthScanState(
+        var embeddedObjectInBodyParts = new List<ForeignObjectEmbeddedEntry>();
+        if (TryComp<ForeignObjectEmbeddedComponent>(target, out var embeddedComponent))
+            embeddedObjectInBodyParts = ForeignObjectEmbeddedUtility.GetEmbeddedObjectInBodyParts(embeddedComponent);
+
+        var internalBleeds = wound?.InternalBleeds ?? new List<InternalBleedingEntry>();
+
+        var eschars = new List<EscharEntry>();
+        if (_config.GetCVar(RMCCVars.RMCEscharSystem))
+        {
+            var bodySystem = EntityManager.System<SharedBodySystem>();
+            foreach (var (part, partComp) in bodySystem.GetBodyChildren(target))
+            {
+                if (HasComp<EscharComponent>(part))
+                    eschars.Add(new EscharEntry(partComp.PartType, partComp.Symmetry));
+            }
+        }
+
+        var state = new HealthScanState(
             GetNetEntity(target),
             mobState,
             damage,
@@ -224,8 +247,12 @@ public sealed partial class HealthScannerSystem : EntitySystem
             chemicals,
             bleeding,
             detailLevel,
-            _net.IsClient // TODO RMC14 predict temperature
-        );
+            _net.IsClient, // TODO RMC14 predict temperature
+            embeddedObjectInBodyParts,
+            internalBleeds,
+            eschars);
+
+        return state;
     }
 
     public override void Update(float frameTime)

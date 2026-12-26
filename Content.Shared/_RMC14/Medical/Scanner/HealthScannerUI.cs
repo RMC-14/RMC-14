@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Embeds;
 using Content.Shared._RMC14.Medical.Wounds;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Damage;
@@ -27,8 +28,10 @@ public readonly partial record struct HealthScanState(
     Solution? Chemicals,
     bool Bleeding,
     HealthScanDetailLevel DetailLevel,
-    bool UnpredictedTemperature
-);
+    bool UnpredictedTemperature,
+    List<ForeignObjectEmbeddedEntry>? EmbeddedObjectInBodyParts = null,
+    List<InternalBleedingEntry>? InternalBleeds = null,
+    List<EscharEntry>? Eschars = null);
 
 /// <summary>
 ///     Thin BUI wrapper around <see cref="HealthScanState"/> for the health analyzer live-update path.

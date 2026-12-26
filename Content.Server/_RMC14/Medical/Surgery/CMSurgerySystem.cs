@@ -1,37 +1,56 @@
-﻿using Content.Server._RMC14.Medical.Wounds;
+using Content.Server._RMC14.Medical.Wounds;
+using Content.Shared._RMC14.CCVar;
 using Content.Server.Body.Systems;
 using Content.Server.Chat.Systems;
 using Content.Server.Popups;
+using Content.Shared._RMC14.Embeds;
+using Content.Shared.Alert;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Medical.Surgery;
 using Content.Shared._RMC14.Medical.Surgery.Conditions;
 using Content.Shared._RMC14.Medical.Surgery.Effects.Step;
+using Content.Shared._RMC14.Medical.Surgery.Steps.Parts;
 using Content.Shared._RMC14.Medical.Surgery.Tools;
 using Content.Shared._RMC14.Medical.Wounds;
+using Content.Shared._RMC14.Medical.Surgery.Effects;
+using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Organs;
 using Content.Shared._RMC14.Xenonids.Parasite;
+using Content.Shared.Body.Part;
+using Content.Shared.Damage;
 using Content.Shared.Interaction;
 using Content.Shared.Prototypes;
 using Robust.Server.GameObjects;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
 namespace Content.Server._RMC14.Medical.Surgery;
 
 public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
 {
-    [Dependency] private BodySystem _body = default!;
-    [Dependency] private ChatSystem _chat = default!;
-    [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private SkillsSystem _skills = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private WoundsSystem _wounds = default!;
+    private static readonly ProtoId<AlertPrototype> EmbeddedObjectAlert = "ForeignObjectEmbedded";
+
+    [Dependency] private readonly AlertsSystem _alerts = default!;
+    [Dependency] private readonly BodySystem _body = default!;
+    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly SkillsSystem _skills = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private readonly WoundsSystem _wounds = default!;
 
     private readonly List<EntProtoId> _surgeries = new();
 
@@ -39,14 +58,20 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<CMSurgeryToolComponent, AfterInteractEvent>(OnToolAfterInteract);
+        SubscribeLocalEvent<RMCSurgeryToolComponent, AfterInteractEvent>(OnToolAfterInteract);
 
-        SubscribeLocalEvent<CMSurgeryStepBleedEffectComponent, CMSurgeryStepEvent>(OnStepBleedComplete);
+        SubscribeLocalEvent<RMCSurgeryComplicationEffectsComponent, CMSurgeryStepEvent>(OnStepBleedComplete);
+        SubscribeLocalEvent<RMCSurgeryComplicationEffectsComponent, CMSurgeryStepFailedEvent>(OnStepBleedFailed);
+        SubscribeLocalEvent<RMCSurgeryLaserScalpelClampChanceEffectComponent, CMSurgeryStepEvent>(OnLaserScalpelStepComplete);
         SubscribeLocalEvent<CMSurgeryClampBleedEffectComponent, CMSurgeryStepEvent>(OnStepClampBleedComplete);
         SubscribeLocalEvent<CMSurgeryStepEmoteEffectComponent, CMSurgeryStepEvent>(OnStepScreamComplete);
         SubscribeLocalEvent<RMCSurgeryStepSpawnEffectComponent, CMSurgeryStepEvent>(OnStepSpawnComplete);
+        SubscribeLocalEvent<RMCSurgeryStepForeignObjectEffectComponent, CMSurgeryStepEvent>(OnStepForeignObjectComplete);
+        SubscribeLocalEvent<RMCSurgeryStepInternalBleedingEffectComponent, CMSurgeryStepEvent>(OnStepInternalBleedingComplete);
         SubscribeLocalEvent<RMCSurgeryStepLarvaEffectComponent, CMSurgeryStepEvent>(OnStepLarvaComplete);
         SubscribeLocalEvent<RMCSurgeryStepXenoHeartEffectComponent, CMSurgeryStepEvent>(OnStepXenoHeartComplete);
+        SubscribeLocalEvent<RMCSurgeryEscharEffectComponent, CMSurgeryStepEvent>(OnStepEscharComplete);
+        SubscribeLocalEvent<RMCSurgeryEscharGraftEffectComponent, CMSurgeryStepEvent>(OnStepEscharGraftComplete);
 
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
 
@@ -79,7 +104,7 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
         _ui.SetUiState(body, CMSurgeryUIKey.Key, new CMSurgeryBuiState(surgeries));
     }
 
-    private void OnToolAfterInteract(Entity<CMSurgeryToolComponent> ent, ref AfterInteractEvent args)
+    private void OnToolAfterInteract(Entity<RMCSurgeryToolComponent> ent, ref AfterInteractEvent args)
     {
         var user = args.User;
         if (args.Handled ||
@@ -96,6 +121,9 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
             return;
         }
 
+        if (!ent.Comp.OpenSurgeryMenu)
+            return;
+
         if (user == args.Target)
         {
             _popup.PopupEntity("You can't perform surgery on yourself!", user, user);
@@ -108,9 +136,111 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
         RefreshUI(args.Target.Value);
     }
 
-    private void OnStepBleedComplete(Entity<CMSurgeryStepBleedEffectComponent> ent, ref CMSurgeryStepEvent args)
+    private void OnStepBleedComplete(Entity<RMCSurgeryComplicationEffectsComponent> ent, ref CMSurgeryStepEvent args)
     {
-        _wounds.AddWound(args.Body, ent.Comp.Damage, WoundType.Surgery, TimeSpan.MaxValue);
+        ApplyComplicationDamage(
+            args.Body,
+            args.Part,
+            ent.Comp.SuccessBleedDamage,
+            ent.Comp.SuccessDirectDamage);
+
+        ApplyComplicationSplash(args.Body, ent.Comp, failed: false);
+    }
+
+    private void OnStepBleedFailed(Entity<RMCSurgeryComplicationEffectsComponent> ent, ref CMSurgeryStepFailedEvent args)
+    {
+        ApplyComplicationDamage(
+            args.Body,
+            args.Part,
+            ent.Comp.FailureBleedDamage,
+            ent.Comp.FailureDirectDamage);
+
+        ApplyComplicationSplash(args.Body, ent.Comp, failed: true);
+    }
+
+    private void OnLaserScalpelStepComplete(Entity<RMCSurgeryLaserScalpelClampChanceEffectComponent> ent, ref CMSurgeryStepEvent args)
+    {
+        if (!TryGetLaserScalpelClampChance(args.Tools, out var chance) ||
+            chance <= 0f ||
+            !_random.Prob(chance) ||
+            HasComp<CMBleedersClampedComponent>(args.Part))
+        {
+            return;
+        }
+
+        AddComp<CMBleedersClampedComponent>(args.Part);
+    }
+
+    private void ApplyComplicationDamage(EntityUid body, EntityUid part, int? bleedDamage, DamageSpecifier? directDamage)
+    {
+        if (bleedDamage is > 0)
+            _wounds.AddWound(body, bleedDamage.Value, WoundType.Surgery, TimeSpan.MaxValue);
+
+        if (directDamage is not { DamageDict.Count: > 0 })
+            return;
+
+        // Surgery complication damage is internal, so it should not be reduced by worn armor.
+        var delta = _damageable.TryChangeDamage(body, new DamageSpecifier(directDamage), ignoreResistances: true);
+
+        if (delta is null || !delta.AnyPositive())
+            _damageable.TryChangeDamage(part, new DamageSpecifier(directDamage), ignoreResistances: true);
+    }
+
+    private void ApplyComplicationSplash(EntityUid body, RMCSurgeryComplicationEffectsComponent effects, bool failed)
+    {
+        var enabled = failed
+            ? effects.FailureSplashEnabled
+            : effects.SuccessSplashEnabled;
+
+        if (!enabled)
+        {
+            return;
+        }
+
+        if (!TryComp(body, out TransformComponent? xform))
+            return;
+
+        var splashRadius = effects.SplashRadius;
+        var splashDamage = effects.SplashDamage;
+        var splashDecalSpawner = effects.SplashDecalSpawner;
+        var splashAffectsBody = effects.SplashAffectsBody;
+
+        if (splashDecalSpawner is { } spawner)
+            Spawn(spawner, xform.Coordinates);
+
+        _audio.PlayPvs(effects.SplashSound, body);
+
+        if (splashRadius <= 0f ||
+            splashDamage is not { DamageDict.Count: > 0 })
+        {
+            return;
+        }
+
+        foreach (var target in _entityLookup.GetEntitiesInRange(xform.Coordinates, splashRadius))
+        {
+            if (target == body && !splashAffectsBody)
+                continue;
+
+            if (!effects.SplashAffectsXenos && HasComp<XenoComponent>(target))
+                continue;
+
+            _damageable.TryChangeDamage(target, new DamageSpecifier(splashDamage));
+        }
+    }
+
+    private bool TryGetLaserScalpelClampChance(List<EntityUid> tools, out float chance)
+    {
+        foreach (var tool in tools)
+        {
+            if (!TryComp(tool, out RMCSurgeryToolLaserScalpelComponent? laserScalpel))
+                continue;
+
+            chance = laserScalpel.ClampBleedersChance;
+            return true;
+        }
+
+        chance = 0f;
+        return false;
     }
 
     private void OnStepClampBleedComplete(Entity<CMSurgeryClampBleedEffectComponent> ent, ref CMSurgeryStepEvent args)
@@ -130,6 +260,59 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
     {
         if (TryComp(args.Body, out TransformComponent? xform))
             SpawnAtPosition(ent.Comp.Entity, xform.Coordinates);
+    }
+
+    private void OnStepForeignObjectComplete(Entity<RMCSurgeryStepForeignObjectEffectComponent> ent, ref CMSurgeryStepEvent args)
+    {
+        if (!TryComp(args.Body, out ForeignObjectEmbeddedComponent? embedded) ||
+            !TryComp(args.Part, out BodyPartComponent? part))
+        {
+            return;
+        }
+
+        if (embedded.StackCount <= 0)
+            return;
+
+        if (!ForeignObjectEmbeddedUtility.TryRemoveMatchingBodyPart(embedded, part.PartType, part.Symmetry, 1))
+            return;
+
+        if (embedded.StackCount <= 0)
+        {
+            _alerts.ClearAlert(args.Body, EmbeddedObjectAlert);
+            RemCompDeferred<ForeignObjectEmbeddedComponent>(args.Body);
+            RemCompDeferred<EmbeddedMovementDamageComponent>(args.Body);
+        }
+
+        Dirty(args.Body, embedded);
+    }
+
+    private void OnStepInternalBleedingComplete(Entity<RMCSurgeryStepInternalBleedingEffectComponent> ent, ref CMSurgeryStepEvent args)
+    {
+        if (!TryComp(args.Part, out BodyPartComponent? part))
+            return;
+
+        _wounds.TryRepairInternalBleeding(args.Body, part.PartType, part.Symmetry);
+    }
+
+    private void OnStepEscharComplete(Entity<RMCSurgeryEscharEffectComponent> ent, ref CMSurgeryStepEvent args)
+    {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+            return;
+
+        EnsureComp<EscharExposedComponent>(args.Part);
+        // TODO: Future pain work: exposed eschar has not yet relieved pain.
+    }
+
+    private void OnStepEscharGraftComplete(Entity<RMCSurgeryEscharGraftEffectComponent> ent, ref CMSurgeryStepEvent args)
+    {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+            return;
+
+        _wounds.RemoveEschar(args.Body, args.Part);
+        RemComp<EscharExposedComponent>(args.Part);
+        EnsureComp<EscharGraftedComponent>(args.Part);
+        RemComp<EscharExposedComponent>(args.Part);
+        // TODO: Future pain work: removing the grafted eschar should remove 10 pain.
     }
 
     private void OnStepLarvaComplete(Entity<RMCSurgeryStepLarvaEffectComponent> ent, ref CMSurgeryStepEvent args)
