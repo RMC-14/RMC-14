@@ -18,6 +18,10 @@
     description: rmc-ghost-bar-description
     rules: rmc-ghost-bar-rules
   - type: RMCGhostRole
+    addComponents:
+    - type: JoinXeno
+    - type: MindTakeoverBehavior
+      ejectFromLarvaQueues: false
 
 # recruit
 - type: startingGear
