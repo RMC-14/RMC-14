@@ -1,7 +1,7 @@
 cm-ui-rmc14 = RMC14
 
 rmc-ui-options-cassettes-volume = Cassette volume:
-rmc-ui-options-hijack-song-volume = Hijack song volume:
+rmc-ui-options-hijack-song-volume = Hijack/King song volume:
 rmc-ui-options-xeno-ability-previews = Show xeno ability previews
 rmc-ui-options-marine-equipment-previews = Show marine equipment previews
 rmc-ui-options-post-death-chat-mute = Mute chat briefly after death
