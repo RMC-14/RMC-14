@@ -1,13 +1,19 @@
 using System.Runtime.InteropServices;
+using Content.Shared._RMC14.CCVar;
 using Content.Server.Body.Systems;
 using Content.Shared._RMC14.Damage;
+using Content.Shared._RMC14.Medical.Stasis;
+using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Medical.Wounds;
 using Content.Shared.Body.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Configuration;
 
 namespace Content.Server._RMC14.Medical.Wounds;
 
@@ -16,7 +22,9 @@ public sealed partial class WoundsSystem : SharedWoundsSystem
     [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly RMCUnrevivableSystem _unrevivable = default!;
 
     private readonly List<int> _toRemove = new();
     private DamageSpecifier _passiveDamage = new();
@@ -44,6 +52,14 @@ public sealed partial class WoundsSystem : SharedWoundsSystem
                 continue;
 
             comp.UpdateAt = time + comp.UpdateCooldown;
+
+            if (!_config.GetCVar(RMCCVars.RMCInternalBleedSystem) && comp.InternalBleeds.Count > 0)
+            {
+                comp.InternalBleeds.Clear();
+                if (comp.Wounds.Count == 0)
+                    RemCompDeferred<WoundedComponent>(uid);
+            }
+
             Dirty(uid, comp);
 
             _passiveDamage.DamageDict.Clear();
@@ -51,6 +67,13 @@ public sealed partial class WoundsSystem : SharedWoundsSystem
 
             var bleedEv = new CMBleedAttemptEvent();
             RaiseLocalEvent(uid, ref bleedEv);
+
+            if (TryComp<MobStateComponent>(uid, out var mobState) &&
+                mobState.CurrentState == MobState.Dead &&
+                _unrevivable.IsUnrevivable(uid))
+            {
+                comp.InternalBleeds.Clear();
+            }
 
             _damageableQuery.TryComp(uid, out var damageable);
             var damageableEnt = new Entity<DamageableComponent?>(uid, damageable);
@@ -94,6 +117,12 @@ public sealed partial class WoundsSystem : SharedWoundsSystem
                     bloodloss += wound.Bloodloss;
             }
 
+            if (!bleedEv.Cancelled && !HasComp<CMInStasisComponent>(uid))
+            {
+                foreach (var internalBleed in comp.InternalBleeds)
+                    bloodloss += GetInternalBleedingRate(internalBleed);
+            }
+
             if (toHeal > comp.PassiveHealing)
             {
                 _damageable.TryChangeDamage(uid, _passiveDamage, true, false, damageable, uid);
@@ -105,7 +134,7 @@ public sealed partial class WoundsSystem : SharedWoundsSystem
                 comp.Wounds.RemoveAt(remove);
             }
 
-            if (comp.Wounds.Count == 0)
+            if (comp.Wounds.Count == 0 && comp.InternalBleeds.Count == 0)
                 RemCompDeferred<WoundedComponent>(uid);
 
             if (_bloodstreamQuery.TryComp(uid, out var bloodstream))

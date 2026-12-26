@@ -109,6 +109,10 @@
     color: orange
     netsync: false
   - type: ItemTogglePointLight
+  - type: RMCSurgeryTool
+  - type: RMCSurgeryToolCautery
+    quality: RMCSurgeryToolQualityBadSubstitute
+    requiresHot: true
   - type: Appearance
   - type: IgnitionSource
     temperature: 700

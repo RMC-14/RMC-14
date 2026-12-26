@@ -133,6 +133,12 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<bool> RMCLandingZoneMiasmaEnabled =
         CVarDef.Create("rmc.landing_zone_miasma_enabled", false, CVar.REPLICATED | CVar.SERVER);
 
+    public static readonly CVarDef<bool> RMCShrapnelEmbededSystem =
+        CVarDef.Create("rmc.shrapnel_embedded_system", true, CVar.REPLICATED | CVar.SERVER);
+
+    public static readonly CVarDef<bool> RMCInternalBleedSystem =
+        CVarDef.Create("rmc.internal_bleed_system", true, CVar.REPLICATED | CVar.SERVER);
+
     public static readonly CVarDef<int> RMCCorrosiveAcidTickDelaySeconds =
         CVarDef.Create("rmc.corrosive_acid_tick_delay_seconds", 10, CVar.REPLICATED | CVar.SERVER);
 
