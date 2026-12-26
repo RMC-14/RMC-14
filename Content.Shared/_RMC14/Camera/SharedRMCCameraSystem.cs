@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Dropship.Weapon;
+using Content.Shared._RMC14.Power;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.DoAfter;
 using Content.Shared.GameTicking;
@@ -20,6 +21,7 @@ public abstract partial class SharedRMCCameraSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCPowerSystem _power = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     private static readonly SpriteSpecifier AerialIcon = new SpriteSpecifier.Texture(new("/Textures/Interface/VerbIcons/refresh.svg.192dpi.png"));
@@ -155,6 +157,7 @@ public abstract partial class SharedRMCCameraSystem : EntitySystem
 
         var actor = args.Actor;
         ent.Comp.Watchers.Add(actor);
+        _power.SetPowerMode(ent.Owner, RMCPowerMode.Active);
         Dirty(ent);
 
         var watcher = EnsureComp<RMCCameraWatcherComponent>(actor);
@@ -171,6 +174,8 @@ public abstract partial class SharedRMCCameraSystem : EntitySystem
 
         var actor = args.Actor;
         ent.Comp.Watchers.Remove(actor);
+        if (ent.Comp.Watchers.Count == 0 && !ent.Comp.StayConnected)
+            _power.SetPowerMode(ent.Owner, RMCPowerMode.Idle);
         Dirty(ent);
 
         RemCompDeferred<RMCCameraWatcherComponent>(actor);
@@ -246,6 +251,8 @@ public abstract partial class SharedRMCCameraSystem : EntitySystem
         if (TryComp(watcher.Comp.Computer, out RMCCameraComputerComponent? computer))
         {
             computer.Watchers.Remove(watcher);
+            if (computer.Watchers.Count == 0 && !computer.StayConnected)
+                _power.SetPowerMode(watcher.Comp.Computer.Value, RMCPowerMode.Idle);
             Dirty(watcher.Comp.Computer.Value, computer);
         }
     }

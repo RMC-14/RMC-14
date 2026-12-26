@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Chemistry.Reagent;
+using Content.Shared._RMC14.Power;
 using Content.Shared._RMC14.Scaling;
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
@@ -26,6 +27,7 @@ public abstract partial class SharedRMCChemistrySystem : EntitySystem
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCPowerSystem _power = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private RMCReagentSystem _rmcReagent = default!;
     [Dependency] private ScalingSystem _scaling = default!;
@@ -447,6 +449,10 @@ public abstract partial class SharedRMCChemistrySystem : EntitySystem
         var storages = EntityQueryEnumerator<RMCChemicalStorageComponent>();
         while (storages.MoveNext(out var storageId, out var storage))
         {
+            var needsRecharge = !storage.Updated || storage.Energy < storage.MaxEnergy;
+            if (needsRecharge && !_power.IsPowered(storageId))
+                continue;
+
             if (time < storage.RechargeAt)
                 continue;
 
@@ -487,6 +493,7 @@ public abstract partial class SharedRMCChemistrySystem : EntitySystem
             else
             {
                 storage.Energy = FixedPoint2.Min(storage.MaxEnergy, storage.Energy + storage.Recharge);
+                _power.AddOneOffEnergy(storageId, storage.RechargeEnergy);
             }
 
             foreach (var dispenser in _dispensers)
