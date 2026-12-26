@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Embeds;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Medical.Surgery.Conditions;
@@ -23,6 +24,7 @@ using Content.Shared.Standing;
 using Content.Shared.Stacks;
 using Content.Shared.Temperature;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -38,6 +40,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     [Dependency] private readonly IComponentFactory _compFactory = default!;
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
@@ -175,6 +178,12 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
 
     private void OnInternalBleedingValid(Entity<RMCSurgeryInternalBleedingConditionComponent> ent, ref CMSurgeryValidEvent args)
     {
+        if (!_config.GetCVar(RMCCVars.RMCInternalBleedSystem))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
         if (!TryComp(args.Body, out WoundedComponent? wounded) ||
             !TryComp(args.Part, out BodyPartComponent? part) ||
             !wounded.InternalBleeds.Any(entry =>

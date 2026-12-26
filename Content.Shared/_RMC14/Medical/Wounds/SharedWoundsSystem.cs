@@ -128,6 +128,9 @@ public abstract partial class SharedWoundsSystem : EntitySystem
         BodyPartType? bodyPart = null,
         BodyPartSymmetry? symmetry = null)
     {
+        if (!_config.GetCVar(RMCCVars.RMCInternalBleedSystem))
+            return false;
+
         if (!HasComp<BloodstreamComponent>(body))
             return false;
 

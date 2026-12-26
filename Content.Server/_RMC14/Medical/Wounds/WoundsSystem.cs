@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Content.Shared._RMC14.CCVar;
 using Content.Server.Body.Systems;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Medical.Stasis;
@@ -12,6 +13,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Robust.Shared.Configuration;
 
 namespace Content.Server._RMC14.Medical.Wounds;
 
@@ -20,6 +22,7 @@ public sealed partial class WoundsSystem : SharedWoundsSystem
     [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private readonly RMCUnrevivableSystem _unrevivable = default!;
 
@@ -49,6 +52,14 @@ public sealed partial class WoundsSystem : SharedWoundsSystem
                 continue;
 
             comp.UpdateAt = time + comp.UpdateCooldown;
+
+            if (!_config.GetCVar(RMCCVars.RMCInternalBleedSystem) && comp.InternalBleeds.Count > 0)
+            {
+                comp.InternalBleeds.Clear();
+                if (comp.Wounds.Count == 0)
+                    RemCompDeferred<WoundedComponent>(uid);
+            }
+
             Dirty(uid, comp);
 
             _passiveDamage.DamageDict.Clear();

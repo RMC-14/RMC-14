@@ -1,4 +1,5 @@
 ﻿using Content.Shared._RMC14.Embeds;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Medical.Surgery.Conditions;
 using Content.Shared._RMC14.Medical.Surgery.Effects.Step;
 using Content.Shared._RMC14.Medical.Surgery.Steps;
@@ -232,6 +233,12 @@ public abstract partial class SharedCMSurgerySystem
 
     private void OnInternalBleedingStepCheck(Entity<RMCSurgeryStepInternalBleedingEffectComponent> ent, ref CMSurgeryStepCompleteCheckEvent args)
     {
+        if (!_config.GetCVar(RMCCVars.RMCInternalBleedSystem))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
         if (!TryComp(args.Body, out WoundedComponent? wounded) ||
             !TryComp(args.Part, out BodyPartComponent? part))
         {
