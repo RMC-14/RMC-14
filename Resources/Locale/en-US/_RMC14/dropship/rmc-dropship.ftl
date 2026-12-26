@@ -134,6 +134,7 @@ rmc-dropship-firemission-missing-mounts = Planned weapons no longer mounted
 rmc-dropship-firemission-check-offset = Step {$step} offset invalid
 rmc-dropship-firemission-check-delay = Step {$step} too soon
 rmc-dropship-firemission-cooldown = Firemission in progress.
+rmc-dropship-firemission-too-late = At least {$seconds} seconds of travel must remain to start a fire mission.
 rmc-dropship-firemission-edit = Select a weapon.
 rmc-dropship-firemission-length = Length:
 rmc-dropship-firemission-distance = {$count} m

@@ -63,6 +63,12 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     public int NextFireMissionId = 1;
 
     /// <summary>
+    ///     Time that must remain in the travel phase when a fire mission starts.
+    /// </summary>
+    [DataField]
+    public TimeSpan MinFireMissionTravelTime = TimeSpan.FromSeconds(15);
+
+    /// <summary>
     ///     The lowest timing at which a weapon offset can be set.
     /// </summary>
     [DataField, AutoNetworkedField]

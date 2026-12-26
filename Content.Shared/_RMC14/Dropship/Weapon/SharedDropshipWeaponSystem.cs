@@ -2116,7 +2116,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     {
         shots = new List<WeaponOffsetData>(mission.WeaponOffsets.Count);
         if (mission.WeaponOffsets.Count == 0)
-            return CanFireFromDropship(dropship, user, fireInTransport: false);
+            return true;
 
         foreach (var point in dropship.Comp.AttachmentPoints)
         {
@@ -2137,7 +2137,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             if (count == 0)
                 continue;
 
-            if (!TryGetFiringAmmo(dropship, (weapon, weaponComp), DropshipWeaponStrikeType.FireMission, user, out var ammo, count))
+            if (!TryGetFiringAmmo((weapon, weaponComp), DropshipWeaponStrikeType.FireMission, user, out var ammo, count))
                 return false;
 
             for (var i = firstShot; i < shots.Count; i++)
@@ -2185,6 +2185,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             _popup.PopupCursor(cooldownMsg, user, PopupType.SmallCaution);
             return false;
         }
+
+        if (!CanFireFromDropship(dropship, user, fireInTransport: false, minTravelTime: terminal.Comp.MinFireMissionTravelTime))
+            return false;
 
         if (!TryGetFireMissionShots(dropship, terminal.Comp, missionData, user, out var shots))
             return false;
@@ -2244,7 +2247,13 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return false;
         }
 
-        if (!TryGetFiringAmmo(dropship, (weapon, weaponComp), strikeType, actor, out var ammo))
+        if (!CanFireFromDropship(dropship, actor, weaponComp.FireInTransport))
+            return false;
+
+        if (strikeType == DropshipWeaponStrikeType.Direct && _fireMission.HasActiveFireMission(dropship))
+            return false;
+
+        if (!TryGetFiringAmmo((weapon, weaponComp), strikeType, actor, out var ammo))
             return false;
 
         var aim = strikeType == DropshipWeaponStrikeType.Direct ? targetTile : targetCoordinates;
@@ -2258,8 +2267,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     /// <param name="dropship">The dropship to check</param>
     /// <param name="actor">The entity trying to fire the weapon, if any</param>
     /// <param name="fireInTransport">Whether the weapon can fire outside of a flyby</param>
+    /// <param name="minTravelTime">The minimum travel time that must remain before arrival, if required</param>
     /// <returns>True if the flight restrictions allow firing</returns>
-    private bool CanFireFromDropship(EntityUid dropship, EntityUid? actor, bool fireInTransport)
+    private bool CanFireFromDropship(EntityUid dropship, EntityUid? actor, bool fireInTransport, TimeSpan? minTravelTime = null)
     {
         if (CasDebug)
             return true;
@@ -2281,29 +2291,31 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return false;
         }
 
+        if (minTravelTime is { } minimum && (ftl.State != FTLState.Travelling || ftl.StateTime.End - _timing.CurTime < minimum))
+        {
+            if (actor is { } user)
+                _popup.PopupCursor(Loc.GetString("rmc-dropship-firemission-too-late", ("seconds", minimum.TotalSeconds)), user, PopupType.SmallCaution);
+
+            return false;
+        }
+
         return true;
     }
 
     /// <summary>
-    ///     Checks flight restrictions and returns the loaded ammunition if it supports the strike
-    ///     and has enough rounds for all requested shots. Each shot consumes ammo when it fires.
+    ///     Returns the loaded ammunition if it supports the strike and has enough rounds for
+    ///     all requested shots. Each shot consumes ammo when it fires.
     /// </summary>
-    /// <param name="dropship">The dropship the weapon is mounted on</param>
     /// <param name="weapon">The weapon to check.</param>
     /// <param name="strikeType">The method used to fire the weapon</param>
     /// <param name="actor">The entity trying to fire the weapon, if any</param>
     /// <param name="ammo">On success, the ammunition loaded in the weapon</param>
     /// <param name="requiredShots">The amount of times the weapon should be able to shoot</param>
-    /// <returns>True if the weapon is able to shoot</returns>
-    private bool TryGetFiringAmmo(EntityUid dropship, Entity<DropshipWeaponComponent> weapon, DropshipWeaponStrikeType strikeType,
+    /// <returns>True if the weapon has enough compatible ammunition for all requested shots</returns>
+    private bool TryGetFiringAmmo(Entity<DropshipWeaponComponent> weapon, DropshipWeaponStrikeType strikeType,
         EntityUid? actor, out Entity<DropshipAmmoComponent> ammo, int requiredShots = 1)
     {
         ammo = default;
-        if (!CanFireFromDropship(dropship, actor, weapon.Comp.FireInTransport))
-            return false;
-
-        if (strikeType == DropshipWeaponStrikeType.Direct && _fireMission.HasActiveFireMission(dropship))
-            return false;
 
         if (!TryGetWeaponAmmo(weapon.AsNullable(), out ammo) || ammo.Comp.Rounds < ammo.Comp.RoundsPerShot * requiredShots)
         {
