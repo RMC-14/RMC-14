@@ -203,7 +203,6 @@
   - type: AllowSuitStorage
     whitelist:
       components:
-      - CMSurgeryTool
       - RMCLighter
       - Stunbaton
       - Gun
@@ -239,6 +238,7 @@
       - Pen
       - Radio
       - RMCDetector
+      - RMCSurgeryTool
 
 - type: entity
   abstract: true

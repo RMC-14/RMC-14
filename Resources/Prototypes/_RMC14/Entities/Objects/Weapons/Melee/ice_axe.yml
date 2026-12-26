@@ -1,5 +1,5 @@
 - type: entity
-  parent: [ RMCBaseMeleeWeapon, BaseKnife ]
+  parent: [ RMCBaseMeleeWeapon, RMCBaseKnifeScalpel ]
   id: RMCIceAxe
   name: ice axe
   description: For climbing, mostly. Makes for a good improvised weapon.

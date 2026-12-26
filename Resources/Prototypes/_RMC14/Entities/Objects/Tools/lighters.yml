@@ -12,6 +12,10 @@
     - suitstorage
   - type: RMCLighter
   - type: ItemTogglePointLight
+  - type: RMCSurgeryTool
+  - type: RMCSurgeryToolCautery
+    quality: RMCSurgeryToolQualitySubstitute
+    requiresHot: true
 
 - type: entity
   abstract: true
