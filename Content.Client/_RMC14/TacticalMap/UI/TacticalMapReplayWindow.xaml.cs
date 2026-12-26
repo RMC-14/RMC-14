@@ -458,7 +458,8 @@ public sealed partial class TacticalMapReplayWindow : DefaultWindow
                     TimeSpan.Zero,
                     TimeSpan.Zero,
                     Name: entity.Name,
-                    Role: entity.Role);
+                    Role: entity.Role,
+                    DrawPriority: entity.DrawPriority);
 
                 _blips.Add(new TacticalMapBlipView(new NetEntity(blip.Entity), view));
                 if (blip.Entity == _followed)
