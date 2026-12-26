@@ -22,7 +22,7 @@
       whitelist:
         components:
         - RMCFlask
-        - CMScalpel
+        - RMCSurgeryToolScalpel
         - ExpendableLight
         - CassettePlayer
         - CassetteTape
