@@ -61,8 +61,8 @@
   - type: Appearance
   - type: GuideHelp
     guides:
-    - Chemicals
-    - Chemist
+    - RMCGuideChemicals
+    - RMCMedical
   - type: ActivatableUIBlacklist
     blacklist:
       components:

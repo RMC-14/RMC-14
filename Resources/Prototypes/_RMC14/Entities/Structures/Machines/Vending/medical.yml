@@ -168,6 +168,10 @@
         amount: 3
       - id: CMSyringe
         amount: 7
+  - type: GuideHelp
+    guides:
+    - RMCMedical
+    - RMCGuideChemicals
 
 - type: entity
   parent: CMVendorMedicalAllAccess
@@ -577,3 +581,6 @@
       - id: CMBloodPack
         amount: 5
         name: empty blood pack
+  - type: GuideHelp
+    guides:
+    - RMCMedical

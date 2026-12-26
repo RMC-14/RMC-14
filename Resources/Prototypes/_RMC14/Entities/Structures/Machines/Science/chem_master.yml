@@ -81,8 +81,8 @@
           - FitsInDispenser
   - type: GuideHelp
     guides:
-    - Chemicals
-    - Chemist
+    - RMCGuideChemicals
+    - RMCMedical
   - type: RequiresSkill
     skills:
       RMCSkillMedical: 3

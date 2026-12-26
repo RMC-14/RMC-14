@@ -40,6 +40,11 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 75
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideCommunicationsTowers
 
 - type: entity
   parent: Wirecutter
@@ -81,6 +86,11 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 80
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideCommunicationsTowers
 
 - type: entity
   parent: Wrench
@@ -118,6 +128,11 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 150
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideCommunicationsTowers
 
 - type: entity
   parent: Multitool
@@ -158,6 +173,11 @@
     materialComposition:
       CMSteel: 50
       CMGlass: 20
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideCommunicationsTowers
 
 - type: entity
   parent: trayScanner
@@ -210,6 +230,11 @@
     blacklist:
       components:
       - Xeno
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideCommunicationsTowers
 
 - type: entity
   parent: [Crowbar, RMCBaseMeleeWeapon]
@@ -251,6 +276,11 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 50
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideCommunicationsTowers
 
 - type: entity
   parent: CMCrowbar
@@ -333,6 +363,11 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 50
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideCommunicationsTowers
 
 - type: entity
   parent: [BaseItem, RMCBaseMeleeWeapon]
@@ -390,6 +425,11 @@
       components:
       - Synth
     pickupDeniedPopup: rmc-too-heavy-to-pickup
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideCommunicationsTowers
 
 #PVE Tool
 - type: entity

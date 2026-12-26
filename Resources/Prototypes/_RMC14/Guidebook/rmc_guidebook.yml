@@ -17,7 +17,7 @@
   - RMCGuideXenonidStructures
   - RMCGuideXenonidMap
   - RMCGuideFood
-  - RMCChemicals
+  - RMCGuideChemicals
 
 # Basic new player guides
 - type: guideEntry
@@ -110,12 +110,21 @@
   name: "Combat Technician"
   text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideRoleCombatTechnician.xml"
 
-- type: guideEntry # by Kynthos on Discord
+- type: guideEntry
   parent: RMC
   id: RMCGuideRoleMaintenanceTechnician
   priority: 7
   name: "Maintenance Technician"
   text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideRoleMaintenanceTechnician.xml"
+  children:
+  - RMCGuideOB
+
+- type: guideEntry
+  parent: RMC
+  id: RMCGuideOB
+  priority: 1
+  name: "Orbital Bombardment System"
+  text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideOB.xml"
 
 - type: guideEntry # made by GoodShowOldChap
   parent: RMC
@@ -216,6 +225,7 @@
   priority: 3
   children:
   - RMCGuideCommunicationsTowers
+  - RMCGuideNuke
   - RMCGuideRoleMortar
 
 - type: guideEntry
@@ -227,8 +237,15 @@
 
 - type: guideEntry
   parent: RMC
-  id: RMCGuideRoleMortar
+  id: RMCGuideNuke
   priority: 2
+  name: "Nuclear Device"
+  text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideNuke.xml"
+
+- type: guideEntry
+  parent: RMC
+  id: RMCGuideRoleMortar
+  priority: 3
   name: "Mortar"
   text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCGuideRoleMortar.xml"
 
@@ -510,9 +527,9 @@
 # Chemistry stuff
 - type: guideEntry
   parent: RMC
-  id: RMCChemicals
-  name: guide-entry-chemicals
-  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCChemicals.xml"
+  id: RMCGuideChemicals # Authored by: MrFish-100 (GitHub), Tristanfinl (GitHub), Xeratag (SS14)
+  name: "Welcome to the Chemistry Lab"
+  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCGuideChem.xml"
   priority: 8
   children:
   #  - RMCElements
@@ -524,21 +541,29 @@
   #  - RMCBotanical
   #  - RMCBiological
   #  - RMCOthers
+  - RMCChemicals
   - RMCOrdinanceChemicals
-  filterEnabled: True
 
 - type: guideEntry
   parent: RMC
   id: RMCMedicine
-  name: guide-entry-medicine
+  name: "Medicinal Reagents"
   priority: 1
-  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/Medicine.xml"
+  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCMedicinalReagents.xml"
+  filterEnabled: True
+
+- type: guideEntry
+  parent: RMC
+  id: RMCChemicals
+  name: "General Reagents"
+  priority: 2
+  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCChemicalReagents.xml"
   filterEnabled: True
 
 - type: guideEntry
   parent: RMC
   id: RMCOrdinanceChemicals
-  name: "OT Chemicals"
-  priority: 2
-  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/OT.xml"
+  name: "OT Reagents"
+  priority: 3
+  text: "/ServerInfo/Guidebook/_RMC14/Chemicals/RMCOrdnanceReagents.xml"
   filterEnabled: True

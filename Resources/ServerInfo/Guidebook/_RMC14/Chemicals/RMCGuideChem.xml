@@ -1,0 +1,323 @@
+﻿<Document>
+  <Box>Sponsored and published by the [bold][color=#eb7a23]Weston[/color]-[color= #25b266]Yamada[/color] Corporation.[/bold]</Box>
+  <Box>Authored by: MrFish-100, Tristanfinl, Xeratag </Box>
+
+  <ColorBox Color="#3a3320" OutlineColor="#b08d3c">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      <Box> [head=3][bold][color=#ddb24d]WARNING![/color][/bold][/head] </Box>
+      It is [bold]heavily[/bold] recommended to request the help of a senior staff of medical (be it the CMO or an experienced doctor) to teach you chemistry, as they are able to answer any questions you may have and help to guide you through sections that you might struggle with.
+
+      You may still use this guide to refer to any steps or information should you forget it, or if there is no other staff available to teach you.
+      <Box>
+        <GuideEntityEmbed Entity="RMCGuidebookRoleCMO"/>
+      </Box>
+    </Box>
+  </ColorBox>
+
+  # Welcome to the Chemistry Lab
+  Welcome to the Chemistry Lab, aspiring chemist. This room and the duty associated with it is the backbone of Medbay and the entire Hospital Corpsmen force, so you better get to work making sure production goes swimmingly.
+
+  But, what is actually expected of you, and what are these machines for?
+
+  # Tools of the Trade
+  There are various tools and machines a successful chemist must use to complete their work. For example:
+
+  ## Chemical Dispenser
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCChemDispenserMedbay"/>
+  </Box>
+  This machine is going to be your bread-and-butter. Whereas a marine has their firearm, you have your Chemical Dispenser. This marvel of [italic]expensive[/italic] technology can dispense a wide range of chemicals in exact quantities, ranging from something as simple and abundant as water, to Sulphuric Acid and beyond.
+
+  ## ChemMaster 3000
+  <Box>
+    <GuideEntityEmbed Entity="CMChemMaster"/>
+  </Box>
+  If the Chemical Dispenser was your firearm, the ChemMaster 3000 would be your ammunition. Using this machine you are able to condense chemicals into a set of pills, filling up pill bottles for others to use.
+
+  ## We-Ya Chem Plus
+  <Box>
+    <GuideEntityEmbed Entity="CMVendorChemistry"/>
+  </Box>
+  Another piece of technology you need to get accustomed to is the [color=#eb7a23]We[/color]-[color= #25b266]Ya[/color] Chem Plus. From this machine, you are able to get a near-infinite supply of basic chemicals, such as [bold][color=#e7554a]Bicaridine[/color][/bold] or [bold][color=#d8b343]Kelotane[/color][/bold], used for your convenience during pill production. The vendor also comes stocked with some basic chemical equipment, such as beakers and pill boxes, should you ever run out or for handing out to others
+
+  # Main Duties
+  ## Pure chemicals
+  The first thing Hospital Corpsmen will want from the Chemistry Lab are [italic]pure tanks[/italic]. To put it simply, they want one reagent tank full of [bold][color=#b40000]Meralyne[/color][/bold] and another full of [bold][color=#e2972e]Dermaline[/color][/bold].
+
+  Each shift the Chemistry Lab conveniently starts with 2 empty tanks, so your job is to fill both of them and make sure they stay stocked with their appropriate chemicals. There are multiple ways of filling these tanks, and as such there is no one solution.
+
+   <Box>
+    <GuideEntityEmbed Entity="RMCTankReagentEmpty"/>
+    <GuideEntityEmbed Entity="RMCTankReagentEmpty"/>
+  </Box>
+
+  Here is one of them:
+
+  <ColorBox OutlineColor="#f7f7f7">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      Certain steps change depending on whether you are manufacturing [bold][color=#b40000]Meralyne[/color][/bold] or [bold][color=#e2972e]Dermaline[/color][/bold], which is highlighted in the step. Follow only the steps for your appropriate pure.
+    </Box>
+  </ColorBox>
+
+  1. Using the Chemical Dispenser
+  - Get an empty reagent tank.
+  - Find a jug and [color=#4eaaf5]insert[/color] it into the Chemical Dispenser.
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCReagentJug"/>
+    <GuideEntityEmbed Entity="RMCChemDispenserMedbay"/>
+  </Box>
+
+  - [color=#4eaaf5]Pour[/color] the following into a reagent tank, [bold]depending on which pure you are producing:[/bold]
+
+  <ColorBox OutlineColor="#f7f7f7">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      To [color=#4eaaf5]pour[/color] something into a reagent tank, [color=#4eaaf5]click[/color] on it while its mode is set to [color=#ff0000][bold]draw[/bold][/color]. You can see the mode by [color=#4eaaf5]inspecting[/color] the tank. To change the mode, [color=#4eaaf5]alt-click[/color] on the tank.
+    </Box>
+  </ColorBox>
+
+  [bold][color=#b40000]Meralyne[/color][/bold]:
+
+  - Dispense [bold]300 units[/bold] of Carbon into a jug.
+  - [color=#4eaaf5]Pour[/color] all of it into an empty reagent tank.
+  - Dispense [bold]300 units[/bold] of Water into a jug.
+  - [color=#4eaaf5]Pour[/color] all of it into the same reagent tank.
+
+  [bold][color=#e2972e]Dermaline[/color][/bold]:
+
+  - Dispense [bold]300 units[/bold] of Oxygen into a jug.
+  - [color=#4eaaf5]Pour[/color] all of it into an empty reagent tank.
+  - Dispense [bold]300 units[/bold] of Phosphorus into a jug.
+  - [color=#4eaaf5]Pour[/color] all of it into the same reagent tank.
+
+  2. Completing the mix
+
+  - Open the [color=#eb7a23]We[/color]-[color= #25b266]Ya[/color] Chem Plus's UI and dispense a bottle of the basic chemical, [bold]depending on which pure you are producing:[/bold]
+
+  <Box>
+    <GuideEntityEmbed Entity="CMVendorChemistry"/>
+  </Box>
+
+  [bold][color=#b40000]Meralyne[/color][/bold]:
+
+  - Dispense a [bold][color=#e7554a]Bicaridine[/color][/bold] Bottle.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMBottleBicaridine"/>
+  </Box>
+
+  [bold][color=#e2972e]Dermaline[/color][/bold]:
+
+  - Dispense a [bold][color=#d8b343]Kelotane[/color][/bold] Bottle.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMBottleKelotane"/>
+  </Box>
+
+  - Hold the jug in one hand while holding the dispensed bottle in the other. [color=#4eaaf5]Press [keybind="RMCInteractWithOtherHand"][/color] to transfer the basic chemicals from the bottle into the jug.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMBottleBicaridine"/>
+    <GuideEntityEmbed Entity="RMCReagentJug"/>
+  </Box>
+
+  - Refill the bottle by [color=#4eaaf5]clicking[/color] the [color=#eb7a23]We[/color]-[color= #25b266]Ya[/color] Chem Plus.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMBottleBicaridine"/>
+    <GuideEntityEmbed Entity="CMVendorChemistry"/>
+  </Box>
+
+  - Repeat the previous 2 steps (of transferring the chemicals and refilling them at the vendor) until the jug contains 300 units of reagents.
+  - [color=#4eaaf5]Pour[/color] everything from the jug into the reagent tank.
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCReagentJug"/>
+    <GuideEntityEmbed Entity="RMCTankReagentEmpty"/>
+  </Box>
+
+  - Set the reagent tank to [color=#ff0000][bold]dispense[/bold][/color]. (By [color=#4eaaf5]alt-clicking[/color] it.)
+  - Using a labeler (found on the table by the entrance to the Chemistry Lab), label the reagent tank with the appropriate label.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMHandLabeler"/>
+  </Box>
+
+  - Move the reagent tank out of the Chemistry Lab to somewhere the HMs may access it, usually behind the front railing.
+
+  <ColorBox OutlineColor="#f7f7f7">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+    To use a labeler, [color=#4eaaf5]press [keybind="ActivateItemInHand"][/color] and enter the information you wish to include in the label. For our case, the name of the pure (either [bold][color=#b40000]Meralyne[/color][/bold] or [bold][color=#e2972e]Dermaline[/color][/bold]) and the overdose amount [bold](15 units)[/bold]. After entering the information, click on the tank to apply the label.
+
+    For [bold][color=#b40000]Meralyne[/color][/bold], your label should look something like this: [bold][color=#b40000]Meralyne / 15u OD[/color][/bold].
+
+    For [bold][color=#e2972e]Dermaline[/color][/bold], your label should look something like this: [bold][color=#e2972e]Dermaline / 15u OD[/color][/bold].
+    </Box>
+  </ColorBox>
+
+  ## Pills
+
+  <Box>
+    <GuideEntityEmbed Entity="CMPillCanister"/>
+  </Box>
+
+  So, now that you are familiar with the wonders of [color=#eb7a23]We[/color]-[color= #25b266]Ya[/color] technology, let's go over the actual process of pill manufacturing. For the purposes of this guide, we will cover the two most common pill mixes, and the ones HMs will be looking for the most, those being [bold][color=#b40000]MB (MeraBic)[/color][/bold] and [bold][color=#e2972e]KD (KeloDerm)[/color][/bold].
+  Both of these mixes are a [bold]1:1[/bold] ratio, making our job fairly easy.
+
+  Get yourself situated in either of the two pill stations in Lower Medical, should one be open, and get to work.
+
+  <ColorBox OutlineColor="#f7f7f7">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      For each set of 8 pill bottles, follow the guide from step [color=#ff0000][bold]1[/bold][/color] to step [color=#ff0000][bold]4[/bold][/color]. Certain steps change depending on whether you are manufacturing [bold][color=#b40000]MB (MeraBic)[/color][/bold] or [bold][color=#e2972e]KD (KeloDerm)[/color][/bold], which is highlighted in the step. Follow only the steps for your appropriate pill type.
+    </Box>
+  </ColorBox>
+
+  <Box>
+    <GuideEntityEmbed Entity="CMChemMaster"/>
+  </Box>
+
+  1. Preparing our ChemMaster 3000.
+
+- Start by taking a box of pill bottles, either from the adjacent table, or should those run out, from the [color=#eb7a23]We[/color]-[color= #25b266]Ya[/color] Chem Plus.
+-  Empty the box into the ChemMaster 3000 by [color=#4eaaf5]pressing on it.[/color]
+- Open the ChemMaster 3000's UI and turn on the following options:
+
+  On the top, [color=#4eaaf5]press "Select All"[/color] and, additionally, turn on the "Auto-Select" setting for future pill batches.
+
+  In the bottom most section labelled "Pills", replace the number of pills to be created from 16 to 4.
+
+- Configure the machine for the type of pill you wish to manufacture.
+
+  <ColorBox OutlineColor="#f7f7f7">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      If you have already set up presets (that are covered later in the guide), you can skip the configuration steps and instead use the preset you have made.
+    </Box>
+  </ColorBox>
+
+  [bold]Configuration:[/bold]
+
+  [bold][color=#b40000]MeraBic[/color][/bold]:
+  - In the text box (found on the first row) label the pills. In our case: [bold][color=#b40000]MB / 2 pill OD[/color][/bold] (or any applicable label, as long as overdose information is included.)
+  - Next to the text box, [color=#4eaaf5]press the pill bottle icon[/color] and change its color to [bold][color=#b40000]red[/color][/bold].
+  - On the bottom of the UI, change the pill color to [bold][color=#b40000]red[/color][/bold].
+
+  [bold][color=#e2972e]KeloDerm[/color][/bold]:
+  - In the text box (found on the first row) label the pills. In our case: [bold][color=#e2972e]KD / 2 pill OD[/color][/bold] (or any applicable label, as long as overdose information is included.)
+  - Next to the text box, [color=#4eaaf5]press the pill bottle icon[/color] and change its color to [bold][color=#e2972e]yellow[/color][/bold].
+  - On the bottom of the UI, change the pill color to [bold][color=#e2972e]yellow[/color][/bold].
+
+  2. Using the Chemical Dispenser
+
+  - Find a jug and [color=#4eaaf5]insert it[/color] into the Chemical Dispenser.
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCReagentJug"/>
+    <GuideEntityEmbed Entity="RMCChemDispenserMedbay"/>
+  </Box>
+
+  - Set the dispense amount (found below the Energy bar) to +40.
+  - Dispense the following into the jug, [bold]depending on the type of pill you are producing:[/bold]
+
+  [bold][color=#b40000]MeraBic[/color][/bold]:
+  - [bold]80 units[/bold] of Carbon
+  - [bold]80 units[/bold] of Water
+
+  [bold][color=#e2972e]KeloDerm[/color][/bold]:
+  - [bold]80 units[/bold] of Oxygen
+  - [bold]80 units[/bold] of Phosphorus
+
+  [color=#4eaaf5]Press Eject[/color] once you have dispensed your reagents. In total, you should have 160 units of reagents.
+
+  3. Completing the mix
+
+  - Open the [color=#eb7a23]We[/color]-[color= #25b266]Ya[/color] Chem Plus's UI and dispense a bottle of the basic chemical, [bold]depending on the type of pill you are producing:[/bold]
+
+  [bold][color=#b40000]MeraBic[/color][/bold]:
+  - Dispense a [bold][color=#e7554a]Bicaridine[/color][/bold] Bottle.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMBottleBicaridine"/>
+  </Box>
+
+  [bold][color=#e2972e]KeloDerm[/color][/bold]:
+  - Dispense a [bold][color=#d8b343]Kelotane[/color][/bold] Bottle.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMBottleKelotane"/>
+  </Box>
+
+  - Hold the jug in one hand while holding the dispensed bottle in the other. [color=#4eaaf5]Press [keybind="RMCInteractWithOtherHand"][/color] to transfer the basic chemicals from the bottle into the jug.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMBottleBicaridine"/>
+    <GuideEntityEmbed Entity="RMCReagentJug"/>
+  </Box>
+
+  - Refill the bottle by [color=#4eaaf5]clicking onto[/color] the [color=#eb7a23]We[/color]-[color= #25b266]Ya[/color] Chem Plus.
+
+  <Box>
+    <GuideEntityEmbed Entity="CMBottleBicaridine"/>
+    <GuideEntityEmbed Entity="CMVendorChemistry"/>
+  </Box>
+
+  - [bold]Repeat the previous 2 steps[/bold] (of transferring the chemicals and refilling them at the vendor) until the jug is full and contains [bold]500 units of reagents.[/bold]
+
+  4. Creating the pills
+
+  - [color=#4eaaf5]Insert the jug[/color] into the ChemMaster 3000 and open its UI.
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCReagentJug"/>
+    <GuideEntityEmbed Entity="CMChemMaster"/>
+  </Box>
+
+  - [color=#4eaaf5]Press the "All reagents" button[/color] in the "Beaker" section to move the reagents into the buffer.
+  - [color=#4eaaf5]Press the "To Beaker" button[/color] on the "Buffer" bar to switch it to disposal mode.
+  - [color=#4eaaf5]Press the "10" button[/color] next to the [bold][color=#e7554a]Bicaridine[/color][/bold] or [bold][color=#d8b343]Kelotane[/color][/bold] (depending on your pill type) twice. [bold]Now your "Buffer" section should have 240 units of both reagents needed in the pill.[/bold]
+  - [color=#4eaaf5]Press "Create Pills".[/color]
+
+  - [bold]Repeat Steps [color=#ff0000]2[/color] to [color=#ff0000]4[/color], until each pill bottle has 16/16 pills.[/bold]
+
+  - Finally, [color=#4eaaf5]press the "Transfer" button[/color] next to each pill bottle to move it into the Smart Chemical Storage, from where HMs can access it.
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCSmartFridge"/>
+    <GuideEntityEmbed Entity="RMCGuidebookRoleHM"/>
+  </Box>
+
+  # Presets
+
+  Now that you are familiar with the production of pills and pures, let's go over a useful feature that comes with your ChemMaster 3000 that allows you to speed up the configuration of the machine.
+
+  <Box>
+      <GuideEntityEmbed Entity="CMChemMaster"/>
+  </Box>
+
+  Presets allow you to change settings such as pill bottle colour, label and pill colour on the fly, without needing manual input besides pressing a button. So let's set up presets for the 2 types of pills we learned to make.
+
+  - Open the ChemMaster 3000's UI and press the [bold]Presets[/bold] button in the top right.
+  - [color=#4eaaf5]Press[/color] on the "Create New Preset" option.
+
+  For [bold][color=#b40000]MeraBic[/color][/bold], configure the following options:
+
+  - Preset Name: [bold][color=#b40000]MB / 2 pill OD[/color][/bold]
+  - Pill Bottle Color: [bold][color=#b40000]Red[/color][/bold]
+  - [color=#4eaaf5]Tick[/color] the option to use preset name as bottle label
+  - Pill Color: [bold][color=#b40000]Red[/color][/bold]
+
+  For [bold][color=#e2972e]KeloDerm[/color][/bold], configure the following options:
+
+  - Preset Name: [bold][color=#e2972e]KD / 2 pill OD[/color][/bold]
+  - Pill Bottle Color: [bold][color=#e2972e]Yellow[/color][/bold]
+  - [color=#4eaaf5]Tick[/color] the option to use preset name as bottle label
+  - Pill Color: [bold][color=#e2972e]Yellow[/color][/bold]
+
+  Once you have saved your preset, [color=#4eaaf5]press the lightning bolt button[/color] next to it to add a Quick Access button.
+  - Assign any number for the quick access slot.
+  - [bold]Before adding a Button Text, [color=#4eaaf5]close and reopen[/color] the Presets menu, otherwise the button will not work.[/bold]
+  - Once you have reopened the Presets menu, [color=#4eaaf5]press the lightning bolt button[/color] again and assign a button text, either [bold][color=#b40000]MB[/color][/bold] or [bold][color=#e2972e]KD[/color][/bold], depending on which preset you have made.
+
+  - [bold]Repeat the process from the start for the other preset.[/bold] In the end, you should have two presets, one for [bold][color=#b40000]MB (MeraBic)[/color][/bold] and the other for [bold][color=#e2972e]KD (KeloDerm)[/color][/bold].
+
+</Document>

@@ -24,7 +24,13 @@
       - id: CMHeadsetEngineer
       - id: CMMRE
         name: MRE
-      # map
+      # TODO RMC14 map
+    - name: Job Guides
+      entries:
+      - id: RMCGuidebookEngineering
+        recommended: true
+      - id: RMCGuidebookOB
+        recommended: true
     - name: Gloves
       choices: { CMHands: 1 }
       entries:

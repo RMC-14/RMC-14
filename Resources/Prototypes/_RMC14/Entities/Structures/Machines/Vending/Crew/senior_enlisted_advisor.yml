@@ -89,11 +89,40 @@
       - id: RMCWebbingDropPouch
       - id: RMCWebbingDropPouchBlack
     - name: Books
-      takeAll: RMCBook
       entries:
       - id: RMCGuidebookLawMarine
         amount: 10
+        recommended: true
       - id: RMCGuidebookSOP
+        name: Standard Operating Procedure
+        amount: 10
+        recommended: true
+      - id: RMCGuidebookMedical
+        amount: 10
+      #- id: RMCGuidebookSurgery TODO RMC14 surgery guidebook section pending newmed
+      #  amount: 10
+      #  recommended: true
+      - id: RMCGuidebookChemistry
+        amount: 10
+      - id: RMCGuidebookEngineering
+        amount: 10
+      - id: RMCGuidebookConstruction
+        amount: 10
+      - id: RMCGuidebookOB
+        amount: 10
+      - id: RMCGuidebookNuke
+        amount: 10
+      - id: RMCGuidebookRequsitions
+        amount: 10
+      - id: RMCGuidebookJTAC
+        amount: 10
+      - id: RMCGuidebookIntel
+        amount: 10
+      - id: RMCGuidebookSL
+        amount: 10
+      - id: RMCGuidebookWS
+        amount: 10
+      - id: RMCGuidebookSGO
         amount: 10
     - name: Patches
       takeAll: RMCPatch
