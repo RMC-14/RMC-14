@@ -66,4 +66,20 @@
     activeLoad: 10
     channel: Equipment
 
+- type: entity
+  parent: RMCElevatorPanel
+  id: RMCElevatorPanelIdCopy
+  suffix: In Elevator
+  components:
+  - type: RMCElevatorPanel
+    copyParentGridElevatorId: true
+
+- type: entity
+  parent: RMCElevatorPanelPower
+  id: RMCElevatorPanelPowerIdCopy
+  suffix: In Elevator, Needs Power
+  components:
+  - type: RMCElevatorPanel
+    copyParentGridElevatorId: true
+
 # TODO button to just call an elevator without any fancy stuff

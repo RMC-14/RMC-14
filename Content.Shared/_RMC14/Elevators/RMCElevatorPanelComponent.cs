@@ -28,6 +28,9 @@ public sealed partial class RMCElevatorPanelComponent : Component
 
     [DataField, AutoNetworkedField]
     public string LinkCode = String.Empty;
+
+    [DataField, AutoNetworkedField]
+    public bool CopyParentGridElevatorId = false;
 }
 
 [Serializable, NetSerializable]
