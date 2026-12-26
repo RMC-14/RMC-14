@@ -28,10 +28,14 @@ public sealed partial class JoinXenoSystem : EntitySystem
     [Dependency] private SharedGameTicker _gameTicker = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
-    public int ClientBurrowedLarva { get; private set; }
+    public int ClientQueueLength { get; private set; }
+    public int ClientAvailableXenos { get; private set; }
 
     private TimeSpan _burrowedLarvaDeathTime;
     private TimeSpan _burrowedLarvaDeathIgnoreTime;
+
+    private TimeSpan _nextStatusUpdate = TimeSpan.Zero;
+    private TimeSpan _timeBetweenUpdates = TimeSpan.FromSeconds(0.5);
 
     public override void Initialize()
     {
@@ -43,13 +47,12 @@ public sealed partial class JoinXenoSystem : EntitySystem
 
         if (_net.IsClient)
         {
-            SubscribeNetworkEvent<BurrowedLarvaStatusEvent>(OnBurrowedLarvaStatus);
+            SubscribeNetworkEvent<LarvaQueueStatusEvent>(OnLarvaQueueStatus);
         }
         else
         {
             SubscribeLocalEvent<RMCPlayerJoinedLobbyEvent>(OnPlayerJoinedLobby);
-            SubscribeLocalEvent<BurrowedLarvaChangedEvent>(OnBurrowedLarvaChanged);
-            SubscribeNetworkEvent<BurrowedLarvaStatusRequest>(OnBurrowedLarvaStatusRequest);
+            SubscribeNetworkEvent<LarvaQueueStatusRequest>(OnLarvaQueueStatusRequest);
         }
 
         Subs.CVar(_config, RMCCVars.RMCLateJoinsBurrowedLarvaDeathTime, v => _burrowedLarvaDeathTime = TimeSpan.FromMinutes(v), true);
@@ -58,8 +61,9 @@ public sealed partial class JoinXenoSystem : EntitySystem
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
-        ClientBurrowedLarva = 0;
-        SendLarvaStatus(null);
+        ClientAvailableXenos = 0;
+        ClientQueueLength = 0;
+        SendLarvaQueueStatus(null);
     }
 
     private void OnJoinXenoMapInit(Entity<JoinXenoComponent> ent, ref MapInitEvent args)
@@ -142,55 +146,38 @@ public sealed partial class JoinXenoSystem : EntitySystem
         _hive.JoinBurrowedLarva((hive.Value, hiveComp), actor.PlayerSession);
     }
 
-    private void OnBurrowedLarvaStatus(BurrowedLarvaStatusEvent ev)
+    private void OnLarvaQueueStatus(LarvaQueueStatusEvent ev)
     {
-        ClientBurrowedLarva = ev.Larva;
-
-        if (_net.IsServer)
-            return;
-
-        var changedEv = new BurrowedLarvaChangedEvent(ev.Larva);
-        RaiseLocalEvent(ref changedEv);
+        ClientAvailableXenos = ev.AvailableXenos;
+        ClientQueueLength = ev.QueueLength;
     }
 
     private void OnPlayerJoinedLobby(ref RMCPlayerJoinedLobbyEvent ev)
     {
-        SendLarvaStatus(ev.Player);
+        SendLarvaQueueStatus(ev.Player);
     }
 
-    private void OnBurrowedLarvaChanged(ref BurrowedLarvaChangedEvent ev)
+    private void OnLarvaQueueStatusRequest(LarvaQueueStatusRequest msg, EntitySessionEventArgs args)
     {
-        SendLarvaStatus(null);
+        SendLarvaQueueStatus(args.SenderSession);
     }
 
-    private void OnBurrowedLarvaStatusRequest(BurrowedLarvaStatusRequest msg, EntitySessionEventArgs args)
-    {
-        SendLarvaStatus(args.SenderSession);
-    }
-
-    private void SendLarvaStatus(ICommonSession? to)
+    private void SendLarvaQueueStatus(ICommonSession? to)
     {
         if (_net.IsClient)
             return;
 
-        var query = EntityQueryEnumerator<ActiveGameRuleComponent, CMDistressSignalRuleComponent, GameRuleComponent>();
-        while (query.MoveNext(out _, out var comp, out _))
+        var statusEv = new LarvaQueueStatusEvent(ClientQueueLength, ClientAvailableXenos);
+        if (to != null)
         {
-            if (!TryComp(comp.Hive, out HiveComponent? hive))
-                continue;
-
-            var statusEv = new BurrowedLarvaStatusEvent(hive.BurrowedLarva);
-            if (to != null)
-            {
-                RaiseNetworkEvent(statusEv, to);
-                return;
-            }
-
-            var filter = Filter.Empty()
-                .AddWhere(s =>
-                    _rmcGameTicker.PlayerGameStatuses.GetValueOrDefault(s.UserId) != PlayerGameStatus.JoinedGame);
-            RaiseNetworkEvent(statusEv, filter);
+            RaiseNetworkEvent(statusEv, to);
+            return;
         }
+
+        var filter = Filter.Empty()
+            .AddWhere(s =>
+                _rmcGameTicker.PlayerGameStatuses.GetValueOrDefault(s.UserId) != PlayerGameStatus.JoinedGame);
+        RaiseNetworkEvent(statusEv, filter);
     }
 
     public void RequestBurrowedLarvaStatus()
@@ -198,7 +185,7 @@ public sealed partial class JoinXenoSystem : EntitySystem
         if (_net.IsServer)
             return;
 
-        var ev = new BurrowedLarvaStatusRequest();
+        var ev = new LarvaQueueStatusRequest();
         RaiseNetworkEvent(ev);
     }
 
@@ -209,5 +196,38 @@ public sealed partial class JoinXenoSystem : EntitySystem
 
         var ev = new JoinLarvaQueueRequest();
         RaiseNetworkEvent(ev);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (_net.IsClient)
+            return;
+
+        if (_timing.CurTime < _nextStatusUpdate)
+            return;
+
+        _nextStatusUpdate = _timing.CurTime + _timeBetweenUpdates;
+        var query = EntityQueryEnumerator<ActiveGameRuleComponent, CMDistressSignalRuleComponent, GameRuleComponent>();
+        while (query.MoveNext(out _, out var comp, out _))
+        {
+            if (!TryComp(comp.Hive, out HiveComponent? hive))
+                continue;
+
+            var queueLength = _larvaQueue.GetQueueLength((comp.Hive, hive));
+            var available = _larvaQueue.GetAvailableBodiesCount((comp.Hive, hive)) + hive.BurrowedLarva;
+
+            if (queueLength == ClientQueueLength
+                && available == ClientAvailableXenos)
+                break;
+
+            ClientQueueLength = queueLength;
+            ClientAvailableXenos = available;
+
+            SendLarvaQueueStatus(null);
+
+            break;
+        }
     }
 }

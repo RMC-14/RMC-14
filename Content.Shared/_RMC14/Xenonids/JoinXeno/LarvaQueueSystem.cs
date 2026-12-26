@@ -679,6 +679,43 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         return false;
     }
 
+    /// <summary>
+    /// Returns how many mindless xenos that belong to the given hive are currently being offered to the queue.
+    /// </summary>
+    /// <param name="hive"></param>
+    /// <returns></returns>
+    public int GetAvailableBodiesCount(Entity<HiveComponent> hive)
+    {
+        var count = 0;
+        var larva = EntityQueryEnumerator<LarvaQueuedComponent>();
+        while (larva.MoveNext(out var ent, out _))
+        {
+            if (TerminatingOrDeleted(ent) || _mobState.IsDead(ent))
+                continue; // queue handler will remove this xeno later
+
+            if (!_hive.IsMember(ent, hive))
+                continue;
+
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// Returns how many players are currently in the larva queue for a given hive.
+    /// Does not include PreQueue.
+    /// </summary>
+    /// <param name="hive"></param>
+    /// <returns></returns>
+    public int GetQueueLength(Entity<HiveComponent> hive)
+    {
+        if (Queue.TryGetValue(hive, out var queue))
+            return queue.Count;
+
+        return 0;
+    }
+
     public override void Update(float frameTime)
     {
         if (_net.IsClient)
