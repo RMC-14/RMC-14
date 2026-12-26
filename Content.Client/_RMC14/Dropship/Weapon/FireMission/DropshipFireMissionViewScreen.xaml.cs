@@ -41,8 +41,7 @@ public sealed partial class DropshipFireMissionViewScreen : PanelContainer
                     if (offset.Step != timing)
                         continue;
 
-                    if (offset.Offset.HasValue)
-                        text = offset.Offset.Value.ToString();
+                    text = offset.Offset.ToString();
 
                     break;
                 }

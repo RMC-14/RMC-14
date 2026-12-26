@@ -120,10 +120,10 @@ public sealed class FireMissionSystem : EntitySystem
 
                 foreach (var weaponOffset in fireMission.FireMissionData.Value.WeaponOffsets)
                 {
-                    if (weaponOffset.Step != fireMission.CurrentStep || weaponOffset.Offset == null)
+                    if (weaponOffset.Step != fireMission.CurrentStep)
                         continue;
 
-                    var weaponOffsetRotated = new Vector2(strikeVector.Y, -strikeVector.X) * weaponOffset.Offset.Value;
+                    var weaponOffsetRotated = new Vector2(strikeVector.Y, -strikeVector.X) * weaponOffset.Offset;
 
                     var totalOffset = travelOffset + weaponOffsetRotated;
                     var adjustedCoordinates = fireMission.TargetCoordinates.Offset(totalOffset);

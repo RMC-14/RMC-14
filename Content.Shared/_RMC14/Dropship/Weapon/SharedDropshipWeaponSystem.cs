@@ -1167,40 +1167,11 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnCreateFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsCreateFireMissionMsg args)
     {
-        if (string.IsNullOrWhiteSpace(args.Name))
+        var name = args.Name[..Math.Min(ent.Comp.MaxFireMissionNameLength, args.Name.Length)].Trim();
+        if (name.Length == 0 || ent.Comp.FireMissions.Any(m => m.Name == name) || !_dropship.TryGetGridDropship(ent, out _))
             return;
 
-        if (!_dropship.TryGetGridDropship(ent, out var dropship))
-            return;
-
-        foreach (var mission in ent.Comp.FireMissions)
-        {
-            if (mission.Name == args.Name)
-                return;
-        }
-
-        var weaponOffsets = new List<WeaponOffsetData>();
-        var weapons = new List<EntityUid>();
-        foreach (var attachmentPoint in dropship.Comp.AttachmentPoints)
-        {
-            if (!TryComp(attachmentPoint, out DropshipWeaponPointComponent? weaponPoint) ||
-                !_container.TryGetContainer(attachmentPoint, weaponPoint.WeaponContainerSlotId, out var weaponContainer) ||
-                weaponContainer.ContainedEntities.Count == 0)
-                continue;
-
-            weapons.Add(weaponContainer.ContainedEntities[0]);
-        }
-
-        foreach (var weapon in weapons)
-        {
-            for (var timing = ent.Comp.MinTiming; timing <= ent.Comp.MaxTiming; timing++)
-            {
-                weaponOffsets.Add(new WeaponOffsetData(GetNetEntity(weapon), timing, null));
-            }
-        }
-
-        var cutName = args.Name[..Math.Min(ent.Comp.MaxFireMissionNameLength, args.Name.Length)];
-        var newFireMission = new FireMissionData(ent.Comp.NextFireMissionId++, cutName, weaponOffsets);
+        var newFireMission = new FireMissionData(ent.Comp.NextFireMissionId++, name, []);
         ent.Comp.FireMissions.Add(newFireMission);
         Dirty(ent);
 
@@ -1225,42 +1196,49 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     private void OnEditFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsEditFireMissionMsg args)
     {
         var screen = args.First ? ent.Comp.ScreenOne : ent.Comp.ScreenTwo;
-        if (screen.State != FireMissionEdit || screen.ViewingMissionId != args.MissionId || screen.EditorWeapon is not { } weapon)
+        if (screen.State != FireMissionEdit || screen.ViewingMissionId != args.MissionId || screen.EditorWeapon != args.Weapon)
             return;
 
         var missionId = args.MissionId;
-        var mission = ent.Comp.FireMissions.FirstOrDefault(fm => fm.Id == missionId);
-        var offsets = mission.WeaponOffsets;
+        var missions = ent.Comp.FireMissions;
+        var index = missions.FindIndex(m => m.Id == missionId);
+        if (index < 0)
+            return;
 
-        // Look for an existing offset for this weapon and step
-        var existingIndex = -1;
-        for (var i = 0; i < offsets.Count; i++)
-        {
-            if (offsets[i].WeaponId != weapon || offsets[i].Step != args.Step)
-                continue;
+        var mission = missions[index];
+        var weapon = args.Weapon;
+        var step = args.Step;
+        var existing = mission.WeaponOffsets.FindIndex(o => o.WeaponId == weapon && o.Step == step);
+        int? previous = existing < 0 ? null : mission.WeaponOffsets[existing].Offset;
+        if (previous == args.Offset)
+            return;
 
-            existingIndex = i;
-            break;
-        }
-
-        if (!IsOffsetEditValid(ent, missionId, weapon, args.Step, args.Offset, args.Actor, out var suspicious))
+        if (!IsOffsetEditValid(ent, mission, args, out var suspicious))
         {
             if (suspicious && _player.TryGetSessionByEntity(args.Actor, out var player))
                 _chat.SendAdminAlert(Loc.GetString("rmc-dropship-firemission-invalid-value-admin-announcement", ("player", player)));
             return;
         }
 
-        var newOffset = new WeaponOffsetData(
-            weapon,
-            args.Step,
-            args.Offset
-        );
-
-        if (existingIndex != -1)
-            offsets[existingIndex] = newOffset;
+        // Copy the offsets so predicted edits don't modify the last server state.
+        var offsets = new List<WeaponOffsetData>(mission.WeaponOffsets.Count + 1);
+        offsets.AddRange(mission.WeaponOffsets);
+        if (args.Offset is { } offset)
+        {
+            var shot = new WeaponOffsetData(weapon, step, offset);
+            if (existing >= 0)
+                offsets[existing] = shot;
+            else
+            {
+                // Keep the shots in step order so we can check the weapon's fire delay.
+                var next = offsets.FindIndex(o => o.Step > step);
+                offsets.Insert(next < 0 ? offsets.Count : next, shot);
+            }
+        }
         else
-            offsets.Add(newOffset);
+            offsets.RemoveAt(existing);
 
+        missions[index] = mission with { WeaponOffsets = offsets };
         Dirty(ent);
         RefreshWeaponsUI(ent);
     }
@@ -1379,83 +1357,42 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         return true;
     }
 
-    private bool IsOffsetEditValid(Entity<DropshipTerminalWeaponsComponent> ent, int fireMissionId, NetEntity weapon, int step, int? offset, EntityUid user, out bool suspicious)
+    private bool IsOffsetEditValid(Entity<DropshipTerminalWeaponsComponent> ent, FireMissionData mission, DropshipTerminalWeaponsEditFireMissionMsg args, out bool suspicious)
     {
         suspicious = false;
-        var weaponEntity = GetEntity(weapon);
-
-        // Validate fire mission exists.
-        FireMissionData? fireMission = null;
-        foreach (var mission in ent.Comp.FireMissions)
-        {
-            if (mission.Id != fireMissionId)
-                continue;
-
-            fireMission = mission;
-            break;
-        }
-
-        if (fireMission == null)
+        if (!TryGetEntity(args.Weapon, out var weapon) ||
+            !_dropship.TryGetGridDropship(ent, out var dropship) ||
+            !_dropship.TryGetGridDropship(weapon.Value, out var weaponShip) || weaponShip.Owner != dropship.Owner ||
+            !TryGetWeaponLocation(weapon.Value, out var location))
             return false;
 
-        var weaponOffsetsForWeapon = new List<WeaponOffsetData>();
-        foreach (var wo in fireMission.Value.WeaponOffsets)
-        {
-            if (wo.WeaponId == weapon)
-                weaponOffsetsForWeapon.Add(wo);
-        }
-
-        // Check if the timing is allowed.
-        if (step < ent.Comp.MinTiming || step > ent.Comp.MaxTiming)
+        if (!IsShotAllowed(ent.Comp, location, args.Step, args.Offset))
         {
             suspicious = true;
             return false;
         }
 
-        // Check if the weapon point has a location set.
-        if (!TryGetWeaponLocation(weaponEntity, out var location))
+        // An existing shot can still be cleared after unloading or changing ammunition.
+        if (args.Offset == null)
+            return true;
+
+        if (!TryGetWeaponAmmo(weapon.Value, out var ammo))
             return false;
 
-        // Check if the terminal has allowed offsets defined for this location.
-        if (!ent.Comp.AllowedOffsets.TryGetValue(location, out var validOffsets))
-            return false;
-
-        // Check if the offset is allowed
-        if (!validOffsets.Contains(offset))
+        if (ammo.Comp.FireMissionDelay is not { } delay)
         {
-            // This means the client sent an offset value that should be impossible to be set through normal gameplay.
-            suspicious = true;
+            var msg = Loc.GetString("rmc-dropship-firemission-invalid-ammo", ("ammo", ammo));
+            _popup.PopupCursor(msg, args.Actor, PopupType.SmallCaution);
             return false;
         }
 
-        if (!TryComp(weaponEntity, out DropshipWeaponComponent? weaponComp))
-            return false;
+        return !mission.WeaponOffsets.Any(o => o.WeaponId == args.Weapon && o.Step != args.Step && Math.Abs(o.Step - args.Step) <= delay);
+    }
 
-        if (!TryGetWeaponAmmo((weaponEntity, weaponComp), out var ammo))
-            return false;
-
-        // Check if a weapons has ammo loaded that can't be used during a fire mission.
-        if(ammo.Comp.FireMissionDelay == null)
-        {
-            var msg = Loc.GetString("rmc-dropship-firemission-invalid-ammo");
-            _popup.PopupCursor(msg, user, PopupType.SmallCaution);
-            return false;
-        }
-
-        // Check if the step is blocked by an already set offset in a nearby step.
-        foreach (var existing in weaponOffsetsForWeapon)
-        {
-            if (!existing.Offset.HasValue)
-                continue;
-
-            if (existing.Step == step)
-                continue;
-
-            if (Math.Abs(existing.Step - step) <= ammo.Comp.FireMissionDelay)
-                return false;
-        }
-
-        return true;
+    private static bool IsShotAllowed(DropshipTerminalWeaponsComponent terminal, DropshipWeaponPointLocation location, int step, int? offset)
+    {
+        return step >= terminal.MinTiming && step <= terminal.MaxTiming &&
+               terminal.AllowedOffsets.TryGetValue(location, out var offsets) && offsets.Contains(offset);
     }
 
     protected virtual void RefreshWeaponsUI(Entity<DropshipTerminalWeaponsComponent> terminal)
@@ -2144,39 +2081,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Makes sure an offset exists for the given weapon in the given fire mission.
-    /// </summary>
-    /// <param name="uid">The weapons control entity</param>
-    /// <param name="fireMission">The fire mission data</param>
-    /// <param name="weaponEntity">The weapon entity</param>
-    /// <param name="terminal">The <see cref="DropshipTerminalWeaponsComponent"/> of given uid entity</param>
-    public void EnsureWeaponOffsets(EntityUid uid, FireMissionData fireMission, EntityUid weaponEntity, DropshipTerminalWeaponsComponent? terminal = null)
-    {
-        if (!Resolve(uid, ref terminal, false))
-            return;
-
-        var existingOffsets = fireMission.WeaponOffsets
-            .Where(o => o.WeaponId == GetNetEntity(weaponEntity))
-            .ToList();
-
-        if (existingOffsets.Count == terminal.MaxTiming)
-            return;
-
-        var missingSteps = Enumerable.Range(terminal.MinTiming, terminal.MaxTiming)
-            .Where(step => existingOffsets.All(o => o.Step != step))
-            .ToList();
-
-        foreach (var step in missingSteps)
-        {
-            var newOffset = new WeaponOffsetData(GetNetEntity(weaponEntity), step, null);
-            fireMission.WeaponOffsets.Add(newOffset);
-        }
-
-        Dirty(uid, terminal);
-        RefreshWeaponsUI((uid, terminal));
-    }
-
-    /// <summary>
     ///     Attempt to start a fire mission at the target's location.
     /// </summary>
     /// <param name="dropship">The dropship entity performing the fire mission</param>
@@ -2200,9 +2104,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         var shotsPerWeapon = new Dictionary<EntityUid, int>();
         foreach (var weaponOffset in missionData.WeaponOffsets)
         {
-            if (weaponOffset.Offset == null)
-                continue;
-
             var weapon = GetEntity(weaponOffset.WeaponId);
 
             // Ignore weapons not mounted on the dropship that is performing the mission.

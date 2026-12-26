@@ -10,8 +10,6 @@ public sealed partial class DropshipFireMissionOffsetButton : Button
 {
     public int? Offset { get; set; }
 
-    private Action<ButtonEventArgs>? _onPressed;
-
     public DropshipFireMissionOffsetButton()
     {
         RobustXamlLoader.Load(this);
@@ -35,23 +33,8 @@ public sealed partial class DropshipFireMissionOffsetButton : Button
 
     public void Refresh()
     {
-        var box = ActiveStyleBox();
-        if (Pressed)
-        {
-            var text = Offset.HasValue ? Offset.Value.ToString() : "-";
-            Text = $"[ {text} ]";
-            Label.ModulateSelfOverride = Color.FromHex("#00FF36");
-        }
-        StyleBoxOverride = box;
-    }
-
-    public void SetOnPressed(Action<ButtonEventArgs>? action)
-    {
-        OnPressed -= _onPressed;
-        if (action == null)
-            return;
-
-        _onPressed = action;
-        OnPressed += action;
+        var text = Offset?.ToString() ?? "-";
+        Text = Pressed ? $"[ {text} ]" : text;
+        StyleBoxOverride = ActiveStyleBox();
     }
 }

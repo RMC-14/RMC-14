@@ -128,7 +128,7 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
 public readonly record struct WeaponOffsetData(
     NetEntity WeaponId,
     int Step,
-    int? Offset
+    int Offset
 );
 
 [Serializable, NetSerializable]
@@ -144,7 +144,7 @@ public sealed class WeaponDisplayInfo
     public int Ammo { get; set; }
     public int MaxAmmo { get; set; }
     public int AmmoConsumption { get; set; }
-    public int FireDelay { get; set; }
+    public int? FireDelay { get; set; }
     public List<WeaponOffsetData> Offsets { get; set; } = [];
 }
 
