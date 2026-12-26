@@ -11,7 +11,16 @@ namespace Content.Shared._RMC14.Dropship.FireMission;
 public sealed partial class ActiveFireMissionComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public FireMissionData? FireMissionData;
+    public string MissionName = string.Empty;
+
+    [DataField, AutoNetworkedField]
+    public int LengthTiles;
+
+    /// <summary>
+    ///     Shots for the weapons mounted at launch. An empty list still runs the flyby.
+    /// </summary>
+    [DataField]
+    public List<WeaponOffsetData>? Shots;
 
     /// <summary>
     ///     The start time of the firemission, this is the moment the pilot presses the "fire" button.
@@ -22,19 +31,19 @@ public sealed partial class ActiveFireMissionComponent : Component
     /// <summary>
     ///     How long it takes before the warnings appear to entities near the target.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public TimeSpan StartDelay = TimeSpan.FromSeconds(5);
 
     /// <summary>
     ///     The duration of the "warning" phase.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public TimeSpan WarningDuration = TimeSpan.FromSeconds(5);
 
     /// <summary>
     ///     The time between each step of the fire mission.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public TimeSpan StepDelay = TimeSpan.FromSeconds(0.25);
 
     /// <summary>
@@ -52,7 +61,7 @@ public sealed partial class ActiveFireMissionComponent : Component
     /// <summary>
     ///     The coordinates of the initial target.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public EntityCoordinates TargetCoordinates;
 
     /// <summary>
@@ -70,7 +79,7 @@ public sealed partial class ActiveFireMissionComponent : Component
     /// <summary>
     ///     The warnings to display during the "warning phase".
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public List<FireMissionWarning> Warnings = new()
     {
         new FireMissionWarning(TimeSpan.FromSeconds(1), "rmc-dropship-firemission-warning-early", 15),
@@ -87,7 +96,7 @@ public sealed partial class ActiveFireMissionComponent : Component
     /// <summary>
     ///     The sound to play at the start location of the fire mission.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField]
     public SoundSpecifier StartSound = new SoundPathSpecifier("/Audio/_RMC14/Weapons/dropship_sonic_boom.ogg", AudioParams.Default.WithVolume(2).WithReferenceDistance(8).WithMaxDistance(50).WithVariation(0.1f).WithRolloffFactor(1.5f));
 
     /// <summary>
@@ -109,7 +118,6 @@ public sealed partial class ActiveFireMissionComponent : Component
     public EntityUid? WatchingTerminal;
 }
 
-[Serializable, NetSerializable]
 public sealed class FireMissionWarning(TimeSpan offset, string message, int messageRange, bool messageSent = false)
 {
     public TimeSpan Offset = offset;

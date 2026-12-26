@@ -147,9 +147,9 @@ public readonly record struct FireMissionData(
     /// <summary>
     ///     Returns the tile number for this step. Tile 1 is the target position with the camera offset applied.
     /// </summary>
-    public int GetTileForStep(int step, int totalSteps)
+    public static int GetTileForStep(int step, int totalSteps, int lengthTiles)
     {
-        return (int) Math.Ceiling((double) step * LengthTiles / totalSteps);
+        return (int) Math.Ceiling((double) step * lengthTiles / totalSteps);
     }
 }
 

@@ -2204,7 +2204,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         activeFireMission.Offset = offset;
         activeFireMission.MissionEye = missionEye;
         activeFireMission.WatchingTerminal = terminal.Owner;
-        activeFireMission.FireMissionData = missionData with { WeaponOffsets = shots };
+        activeFireMission.MissionName = missionData.Name;
+        activeFireMission.LengthTiles = missionData.LengthTiles;
+        activeFireMission.Shots = shots;
         Dirty(dropship, activeFireMission);
 
         var msg = shots.Count < missionData.WeaponOffsets.Count
