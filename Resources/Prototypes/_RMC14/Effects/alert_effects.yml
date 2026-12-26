@@ -17,8 +17,6 @@
   id: RMCHijackPipeExplosionWarning
   name: explosive warning
   components:
-  - type: TimedDespawn
-    lifetime: 6
   - type: Sprite
     state: alert_greyscale
     color: "#ff0000"
