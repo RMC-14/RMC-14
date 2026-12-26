@@ -9,9 +9,11 @@ using Content.Shared._RMC14.Medical.Surgery;
 using Content.Shared._RMC14.Medical.Surgery.Tools;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Emote;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
+using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Physics.Events;
@@ -35,6 +37,7 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
@@ -152,7 +155,9 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
 
     public bool CanBeEmbedded(EntityUid uid)
     {
-        return HasComp<ForeignObjectEmbeddableComponent>(uid) && !HasComp<XenoComponent>(uid);
+        return _config.GetCVar(RMCCVars.RMCShrapnelEmbededSystem) &&
+            HasComp<ForeignObjectEmbeddableComponent>(uid) &&
+            !HasComp<XenoComponent>(uid);
     }
 
     public bool TryEmbed(EntityUid target, string sourceId, int count = 1, BodyPartType? bodyPart = null, BodyPartSymmetry symmetry = BodyPartSymmetry.None)

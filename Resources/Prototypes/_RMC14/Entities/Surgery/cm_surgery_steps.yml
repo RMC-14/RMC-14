@@ -300,7 +300,7 @@
   - type: CMSurgeryStep
     skill: 1
     tool:
-    - Hemostat
+    - type: RMCSurgeryToolHemostat
     endSound:
       path: /Audio/_RMC14/Medical/Surgery/hemostat1.ogg
   - type: Sprite
@@ -319,7 +319,7 @@
   components:
   - type: CMSurgeryStep
     tool:
-    - Scalpel
+    - type: RMCSurgeryToolScalpel
     endSound:
       path: /Audio/_RMC14/Medical/Surgery/scalpel2.ogg
   - type: Sprite
