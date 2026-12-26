@@ -88,8 +88,8 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
     {
         var elevator = EnsureComp<RMCElevatorComponent>(args.grid);
 
-        if (TryComp<RMCElevatorIdSpawnerOverrideComponent>(ent, out var spawnOverride))
-            OverrideElevatorId((ent, spawnOverride), (args.grid, elevator));
+        if (HasComp<RMCElevatorIdSpawnerOverrideComponent>(ent))
+            OverrideElevatorId(ent.Comp.ElevatorId, (args.grid, elevator));
 
         elevator.CurrentDestination = ent;
         Dirty(args.grid, elevator);
@@ -305,9 +305,9 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
         }
     }
 
-    private void OverrideElevatorId(Entity<RMCElevatorIdSpawnerOverrideComponent> spawner, Entity<RMCElevatorComponent> elevator)
+    private void OverrideElevatorId(string newId, Entity<RMCElevatorComponent> elevator)
     {
-        elevator.Comp.ElevatorId = spawner.Comp.NewElevatorId;
+        elevator.Comp.ElevatorId = newId;
         Dirty(elevator);
     }
 

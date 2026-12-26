@@ -3,11 +3,7 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._RMC14.Elevators;
 
 /// <summary>
-/// Overrides a spawned grid's elevator id
+/// Overrides a spawned grid's elevator id with the current destination's id
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class RMCElevatorIdSpawnerOverrideComponent : Component
-{
-    [DataField, AutoNetworkedField]
-    public string NewElevatorId = string.Empty;
-}
+[RegisterComponent, NetworkedComponent]
+public sealed partial class RMCElevatorIdSpawnerOverrideComponent : Component;
