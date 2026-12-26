@@ -52,8 +52,11 @@ public sealed partial class GunIFFSystem : EntitySystem
         if (args.Target == ent.Owner)
             return;
 
-        // IFF users prefer not to melee entities they share an IFF faction with
-        if (!args.Disarm && HaveCommonFaction(args.Target, ent.AsNullable()))
+        // IFF users prefer not to melee entities they share an IFF faction with,
+        // UNLESS the weapon is meant to be used against your own faction, such as policing tools or folding chairs.
+        if (!args.Disarm
+            && !HasComp<MeleeTargetNoIFFComponent>(args.Weapon)
+            && HaveCommonFaction(args.Target, ent.AsNullable()))
         {
             args.Defer = true;
         }
