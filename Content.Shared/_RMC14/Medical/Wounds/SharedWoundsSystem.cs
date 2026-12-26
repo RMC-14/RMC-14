@@ -666,6 +666,9 @@ public abstract partial class SharedWoundsSystem : EntitySystem
     /// </summary>
     public bool TryAddEschar(EntityUid body, EntityUid? targetPart, float burnDamage)
     {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+            return false;
+
         if (burnDamage < 30f)
             return false;
 
@@ -719,6 +722,17 @@ public abstract partial class SharedWoundsSystem : EntitySystem
 
     public bool RemoveEschar(EntityUid body)
     {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+        {
+            var existingRemoved = false;
+            foreach (var (part, _) in _body.GetBodyChildren(body))
+            {
+                if (RemComp<EscharComponent>(part))
+                    existingRemoved = true;
+            }
+            return existingRemoved;
+        }
+
         var removed = false;
         foreach (var (part, _) in _body.GetBodyChildren(body))
         {
@@ -751,6 +765,9 @@ public abstract partial class SharedWoundsSystem : EntitySystem
 
     public void ClampEscharBurnHealing(EntityUid body, DamageableComponent damageable, DamageSpecifier healing)
     {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+            return;
+
         var threshold = GetEscharHealingThreshold(body);
         if (threshold <= FixedPoint2.Zero)
             return;
@@ -785,6 +802,9 @@ public abstract partial class SharedWoundsSystem : EntitySystem
 
     public FixedPoint2 GetEscharHealingThreshold(EntityUid body)
     {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+            return FixedPoint2.Zero;
+
         var escharCount = _body.GetBodyChildren(body).Count(child => HasComp<EscharComponent>(child.Id));
         return FixedPoint2.New(escharCount * 5);
     }

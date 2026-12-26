@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared._RMC14.Medical.Unrevivable;
 using Content.Shared._RMC14.Medical.Wounds;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.FixedPoint;
@@ -20,6 +21,7 @@ namespace Content.Server._RMC14.Medical.Wounds;
 public sealed partial class WoundsSystem : SharedWoundsSystem
 {
     [Dependency] private BloodstreamSystem _bloodstream = default!;
+    [Dependency] private SharedBodySystem _bodySystem = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private IConfigurationManager _config = default!;
@@ -52,6 +54,12 @@ public sealed partial class WoundsSystem : SharedWoundsSystem
                 continue;
 
             comp.UpdateAt = time + comp.UpdateCooldown;
+
+            if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+            {
+                foreach (var (part, _) in _bodySystem.GetBodyChildren(uid))
+                    RemComp<EscharComponent>(part);
+            }
 
             if (!_config.GetCVar(RMCCVars.RMCInternalBleedSystem) && comp.InternalBleeds.Count > 0)
             {

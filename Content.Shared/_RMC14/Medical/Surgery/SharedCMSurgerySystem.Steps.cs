@@ -32,6 +32,7 @@ public abstract partial class SharedCMSurgerySystem
         [typeof(RMCSurgeryToolScalpelManagerComponent)] = "CMScalpelManager",
         [typeof(RMCSurgeryToolLaserScalpelComponent)] = "CMScalpelLaserAdvanced",
         [typeof(RMCSurgeryToolPictSystemComponent)] = "CMScalpelPICT",
+        [typeof(RMCSurgeryToolGraftComponent)] = "CMSynthGraft",
     };
 
     private void InitializeSteps()
@@ -220,12 +221,24 @@ public abstract partial class SharedCMSurgerySystem
 
     private void OnEscharExposedStepCheck(Entity<EscharExposedComponent> ent, ref CMSurgeryStepCompleteCheckEvent args)
     {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
         if (!HasComp<EscharExposedComponent>(args.Part))
             args.Cancelled = true;
     }
 
     private void OnEscharGraftedStepCheck(Entity<EscharGraftedComponent> ent, ref CMSurgeryStepCompleteCheckEvent args)
     {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
         if (!HasComp<EscharGraftedComponent>(args.Part))
             args.Cancelled = true;
     }

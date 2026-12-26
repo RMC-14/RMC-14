@@ -136,3 +136,14 @@ public sealed partial class RMCSurgeryToolPictSystemComponent : RMCSurgeryToolCa
     [DataField, AutoNetworkedField]
     public override List<RMCSurgeryStepToolOverride> StepOverrides { get; set; } = new();
 }
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[Access(typeof(SharedCMSurgerySystem))]
+public sealed partial class RMCSurgeryToolGraftComponent : RMCSurgeryToolCapabilityComponent
+{
+    [DataField, AutoNetworkedField]
+    public override EntProtoId<RMCSurgeryToolQualityComponent> Quality { get; set; } = "RMCSurgeryToolQualityIdeal";
+
+    [DataField, AutoNetworkedField]
+    public override List<RMCSurgeryStepToolOverride> StepOverrides { get; set; } = new();
+}

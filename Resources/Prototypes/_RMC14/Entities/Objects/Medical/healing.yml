@@ -34,9 +34,10 @@
   - type: Sprite
     state: ointment
   - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Graft
-      quality: Awful
+    consumable: true
+    consumableAmount: 1
+  - type: RMCSurgeryToolGraft
+    quality: RMCSurgeryToolQualityAwful
   - type: Item
     heldPrefix: ointment
   - type: WoundTreater
@@ -217,9 +218,8 @@
     tags:
     - CMSynthGraft
   - type: RMCSurgeryTool
-    toolTypes:
-    - kind: Graft
-      quality: Ideal
+  - type: RMCSurgeryToolGraft
+    quality: RMCSurgeryToolQualityIdeal
   - type: Sprite
     state: line_burn
   - type: Item

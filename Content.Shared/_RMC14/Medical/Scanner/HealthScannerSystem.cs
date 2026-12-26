@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Body;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Embeds;
 using Content.Shared._RMC14.Hands;
 using Content.Shared._RMC14.Marines.Skills;
@@ -19,6 +20,7 @@ using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Timing;
 using Content.Shared.UserInterface;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Timing;
 
@@ -27,6 +29,7 @@ namespace Content.Shared._RMC14.Medical.Scanner;
 public sealed partial class HealthScannerSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
     [Dependency] private INetManager _net = default!;
@@ -221,11 +224,14 @@ public sealed partial class HealthScannerSystem : EntitySystem
         var internalBleeds = wound?.InternalBleeds ?? new List<InternalBleedingEntry>();
 
         var eschars = new List<EscharEntry>();
-        var bodySystem = EntityManager.System<SharedBodySystem>();
-        foreach (var (part, partComp) in bodySystem.GetBodyChildren(target))
+        if (_config.GetCVar(RMCCVars.RMCEscharSystem))
         {
-            if (HasComp<EscharComponent>(part))
-                eschars.Add(new EscharEntry(partComp.PartType, partComp.Symmetry));
+            var bodySystem = EntityManager.System<SharedBodySystem>();
+            foreach (var (part, partComp) in bodySystem.GetBodyChildren(target))
+            {
+                if (HasComp<EscharComponent>(part))
+                    eschars.Add(new EscharEntry(partComp.PartType, partComp.Symmetry));
+            }
         }
 
         var state = new HealthScanState(
@@ -246,7 +252,7 @@ public sealed partial class HealthScannerSystem : EntitySystem
             internalBleeds,
             eschars);
 
-        _ui.SetUiState(scanner.Owner, HealthScannerUIKey.Key, new HealthScannerBuiState(state));
+        return state;
     }
 
     public override void Update(float frameTime)

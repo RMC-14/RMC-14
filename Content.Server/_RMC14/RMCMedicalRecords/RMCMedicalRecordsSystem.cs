@@ -1,4 +1,5 @@
 using Content.Server.StationRecords.Systems;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Body;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Embeds;
@@ -18,6 +19,7 @@ using Content.Shared.GameTicking;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Configuration;
 using System.Linq;
 
 namespace Content.Server._RMC14.RMCMedicalRecords;
@@ -29,6 +31,7 @@ namespace Content.Server._RMC14.RMCMedicalRecords;
 public sealed partial class RMCMedicalRecordsSystem : SharedRMCMedicalRecordsSystem
 {
     [Dependency] private readonly SharedBodySystem _body = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly SharedRMCBloodstreamSystem _rmcBloodstream = default!;
     [Dependency] private readonly RMCPulseSystem _rmcPulse = default!;
     [Dependency] private readonly RMCReagentSystem _rmcReagent = default!;
@@ -94,10 +97,13 @@ public sealed partial class RMCMedicalRecordsSystem : SharedRMCMedicalRecordsSys
             internalBleeds.AddRange(wounded.InternalBleeds);
 
         var eschars = new List<EscharEntry>();
-        foreach (var (part, partComp) in _body.GetBodyChildren(target))
+        if (_config.GetCVar(RMCCVars.RMCEscharSystem))
         {
-            if (HasComp<EscharComponent>(part))
-                eschars.Add(new EscharEntry(partComp.PartType, partComp.Symmetry));
+            foreach (var (part, partComp) in _body.GetBodyChildren(target))
+            {
+                if (HasComp<EscharComponent>(part))
+                    eschars.Add(new EscharEntry(partComp.PartType, partComp.Symmetry));
+            }
         }
 
         return new HealthScanState(

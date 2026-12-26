@@ -272,7 +272,7 @@
   components:
   - type: CMSurgeryStep
     tool:
-    - Scalpel
+    - type: RMCSurgeryToolScalpel
     startSound:
       path: /Audio/_RMC14/Medical/Surgery/scalpel1.ogg
     endSound:
@@ -294,7 +294,7 @@
   components:
   - type: CMSurgeryStep
     tool:
-    - Graft
+    - type: RMCSurgeryToolGraft
     endSound:
       path: /Audio/_RMC14/Medical/Surgery/hemostat1.ogg
     remove:

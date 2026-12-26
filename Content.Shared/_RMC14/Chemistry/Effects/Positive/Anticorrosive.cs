@@ -35,7 +35,7 @@ public sealed partial class Anticorrosive : RMCChemicalEffect
         }
 
         damageable.TryChangeDamage(args.TargetEntity, healing, true, interruptsDoAfters: false);
-        if (ActualPotency > 2)
+        if (Potency > 2)
         {
             healing = rmcDamageable.DistributeHealingCached(args.TargetEntity, BurnGroup, potency * 0.5f);
             if (args.EntityManager.TryGetComponent(args.TargetEntity, out DamageableComponent? boostedDamageable) &&

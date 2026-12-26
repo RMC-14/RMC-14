@@ -166,6 +166,12 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
 
     private void OnEscharValid(Entity<RMCSurgeryEscharConditionComponent> ent, ref CMSurgeryValidEvent args)
     {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
         if (!HasComp<EscharComponent>(args.Part))
             args.Cancelled = true;
     }

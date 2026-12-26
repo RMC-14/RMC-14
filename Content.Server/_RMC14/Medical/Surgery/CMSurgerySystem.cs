@@ -1,4 +1,5 @@
 using Content.Server._RMC14.Medical.Wounds;
+using Content.Shared._RMC14.CCVar;
 using Content.Server.Body.Systems;
 using Content.Server.Chat.Systems;
 using Content.Server.Popups;
@@ -23,6 +24,7 @@ using Content.Shared.Prototypes;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -41,6 +43,7 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
     [Dependency] private readonly SharedContainerSystem _container = default!;
     [Dependency] private readonly DamageableSystem _damageable = default!;
     [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
+    [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
@@ -293,12 +296,18 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
 
     private void OnStepEscharComplete(Entity<RMCSurgeryEscharEffectComponent> ent, ref CMSurgeryStepEvent args)
     {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+            return;
+
         EnsureComp<EscharExposedComponent>(args.Part);
         // TODO: Future pain work: exposed eschar has not yet relieved pain.
     }
 
     private void OnStepEscharGraftComplete(Entity<RMCSurgeryEscharGraftEffectComponent> ent, ref CMSurgeryStepEvent args)
     {
+        if (!_config.GetCVar(RMCCVars.RMCEscharSystem))
+            return;
+
         _wounds.RemoveEschar(args.Body, args.Part);
         RemComp<EscharExposedComponent>(args.Part);
         EnsureComp<EscharGraftedComponent>(args.Part);
