@@ -631,13 +631,18 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         }
 
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
-        screen.Weapon = args.Weapon;
-        screen.FireMissionId = null;
+        if (screen.State == FireMissionEdit)
+            screen.EditorWeapon = args.Weapon;
+        else
+        {
+            screen.Weapon = args.Weapon;
+            screen.FireMissionId = null;
 
-        if (screen.State == Equip)
-            screen.State = SelectingWeapon;
-        else if (screen.State == StrikeWeapon)
-            screen.State = Target;
+            if (screen.State == Equip)
+                screen.State = SelectingWeapon;
+            else if (screen.State == StrikeWeapon)
+                screen.State = Target;
+        }
 
         Dirty(ent);
         RefreshWeaponsUI(ent);
@@ -1174,11 +1179,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 return;
         }
 
-        // Generate a new unique FireMission Id
-        var newId = ent.Comp.FireMissions.Count > 0
-            ? ent.Comp.FireMissions.Max(fm => fm.Id) + 1
-            : 1;
-
         var weaponOffsets = new List<WeaponOffsetData>();
         var weapons = new List<EntityUid>();
         foreach (var attachmentPoint in dropship.Comp.AttachmentPoints)
@@ -1200,7 +1200,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         }
 
         var cutName = args.Name[..Math.Min(ent.Comp.MaxFireMissionNameLength, args.Name.Length)];
-        var newFireMission = new FireMissionData(newId, cutName, weaponOffsets);
+        var newFireMission = new FireMissionData(ent.Comp.NextFireMissionId++, cutName, weaponOffsets);
         ent.Comp.FireMissions.Add(newFireMission);
         Dirty(ent);
 
@@ -1213,12 +1213,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (ent.Comp.FireMissions.All(fm => fm.Id != idToSelect))
             return;
 
-        if (args.First)
-            ent.Comp.ScreenOneViewingFireMissionId = idToSelect;
-        else
-            ent.Comp.ScreenTwoViewingFireMissionId = idToSelect;
-
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        screen.ViewingMissionId = idToSelect;
+        screen.EditorWeapon = null;
         screen.State = FireMissionView;
 
         Dirty(ent);
@@ -1227,28 +1224,26 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnEditFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsEditFireMissionMsg args)
     {
-
-        var idToSelect = args.MissionId;
-        var mission = ent.Comp.FireMissions.FirstOrDefault(fm => fm.Id == idToSelect);
-        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
-
-        if (screen.Weapon == null)
+        var screen = args.First ? ent.Comp.ScreenOne : ent.Comp.ScreenTwo;
+        if (screen.State != FireMissionEdit || screen.ViewingMissionId != args.MissionId || screen.EditorWeapon is not { } weapon)
             return;
 
+        var missionId = args.MissionId;
+        var mission = ent.Comp.FireMissions.FirstOrDefault(fm => fm.Id == missionId);
         var offsets = mission.WeaponOffsets;
 
         // Look for an existing offset for this weapon and step
         var existingIndex = -1;
         for (var i = 0; i < offsets.Count; i++)
         {
-            if (offsets[i].WeaponId != screen.Weapon || offsets[i].Step != args.Step)
+            if (offsets[i].WeaponId != weapon || offsets[i].Step != args.Step)
                 continue;
 
             existingIndex = i;
             break;
         }
 
-        if (!IsOffsetEditValid(ent, idToSelect, screen.Weapon.Value, args.Step, args.Offset, args.Actor, out var suspicious))
+        if (!IsOffsetEditValid(ent, missionId, weapon, args.Step, args.Offset, args.Actor, out var suspicious))
         {
             if (suspicious && _player.TryGetSessionByEntity(args.Actor, out var player))
                 _chat.SendAdminAlert(Loc.GetString("rmc-dropship-firemission-invalid-value-admin-announcement", ("player", player)));
@@ -1256,7 +1251,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         }
 
         var newOffset = new WeaponOffsetData(
-            screen.Weapon.Value,
+            weapon,
             args.Step,
             args.Offset
         );
@@ -1272,50 +1267,39 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnDeleteFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsDeleteFireMissionMsg args)
     {
-        ref var currentScreen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
-        ref var otherScreen = ref args.First ? ref ent.Comp.ScreenTwo : ref ent.Comp.ScreenOne;
-
-        var idToDelete = args.First
-            ? ent.Comp.ScreenOneViewingFireMissionId
-            : ent.Comp.ScreenTwoViewingFireMissionId;
-
-        if (idToDelete == null)
+        var screen = args.First ? ent.Comp.ScreenOne : ent.Comp.ScreenTwo;
+        var missionId = args.MissionId;
+        if (screen.State is not (FireMissionEdit or FireMissionView) || screen.ViewingMissionId != missionId ||
+            ent.Comp.FireMissions.RemoveAll(m => m.Id == missionId) == 0)
             return;
 
-        var missionId = idToDelete.Value;
-        ent.Comp.FireMissions.RemoveAll(fm => fm.Id == missionId);
-
-        // Reset the current screen
-        currentScreen.State = FireMissionCreate;
-        if (args.First)
-            ent.Comp.ScreenOneViewingFireMissionId = null;
-        else
-            ent.Comp.ScreenTwoViewingFireMissionId = null;
-
-        // Reset the other screen if it was viewing or editing the deleted mission
-        if (otherScreen.State is FireMissionEdit or FireMissionView)
-        {
-            var otherSelectedId = args.First
-                ? ent.Comp.ScreenTwoViewingFireMissionId
-                : ent.Comp.ScreenOneViewingFireMissionId;
-
-            if (otherSelectedId == missionId)
-            {
-                otherScreen.State = FireMissionCreate;
-                if (args.First)
-                    ent.Comp.ScreenTwoViewingFireMissionId = null;
-                else
-                    ent.Comp.ScreenOneViewingFireMissionId = null;
-            }
-        }
-
+        ClearMission(ref ent.Comp.ScreenOne, missionId);
+        ClearMission(ref ent.Comp.ScreenTwo, missionId);
         Dirty(ent);
         RefreshWeaponsUI(ent);
+    }
+
+    private static void ClearMission(ref Screen screen, int missionId)
+    {
+        if (screen.FireMissionId == missionId)
+            screen.FireMissionId = null;
+
+        if (screen.ViewingMissionId != missionId)
+            return;
+
+        screen.ViewingMissionId = null;
+        screen.EditorWeapon = null;
+        if (screen.State is FireMissionEdit or FireMissionView)
+            screen.State = FireMissionCreate;
     }
 
     private void OnSelectFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsSelectFireMissionMsg args)
     {
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        var missionId = args.Id;
+        if (!ent.Comp.FireMissions.Any(m => m.Id == missionId))
+            return;
+
         screen.FireMissionId = args.Id;
         screen.Weapon = null;
         screen.State = Target;

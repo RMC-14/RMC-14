@@ -313,8 +313,9 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         var firemissionCreate = Button("fire-mission", FireMissionCreate);
         var firemissionView = Button("view", FireMissionView);
         var firemissionEdit = Button("edit", FireMissionEdit);
-        var firemissionDelete = ButtonAction("delete",
-            _ => SendPredictedMessage(new DropshipTerminalWeaponsDeleteFireMissionMsg(first)));
+        DropshipWeaponsButtonData? firemissionDelete = compScreen.ViewingMissionId is { } missionId
+            ? ButtonAction("delete", _ => SendPredictedMessage(new DropshipTerminalWeaponsDeleteFireMissionMsg(first, missionId)))
+            : null;
         var firemission = Button("fire-mission", StrikeFireMission);
         var strikeVector = Button("vector", StrikeVector);
 
@@ -709,15 +710,9 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 screen.TopRow.SetData(firemissionDelete, firemissionCreate, firemissionEdit);
                 screen.BottomRow.SetData(exit);
 
-                // Determine which fire mission is selected for this screen
-                var selectedId = first
-                    ? terminal.ScreenOneViewingFireMissionId
-                    : terminal.ScreenTwoViewingFireMissionId;
-
-                if (selectedId != null)
+                if (compScreen.ViewingMissionId is { } selectedId)
                 {
-                    var selectedMission = terminal.FireMissions
-                        .FirstOrDefault(fm => fm.Id == selectedId.Value);
+                    var selectedMission = terminal.FireMissions.FirstOrDefault(fm => fm.Id == selectedId);
 
                     TryGetWeapons(
                         first,
@@ -783,43 +778,23 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             }
             case FireMissionEdit:
             {
-                TryGetWeapons(
-                    first,
-                    out var one,
-                    out var two,
-                    out var three,
-                    out var four,
-                    out _,
-                    out _,
-                    out _,
-                    out _,
-                    out _
-                );
+                TryGetWeapons(first, out var one, out var two, out var three, out var four, out _, out _, out _, out _, out _, weaponsOnly: true);
                 screen.RightRow.SetData(one, two, three, four);
+                screen.TopRow.SetData(firemissionDelete, firemissionCreate, firemissionView);
+                screen.BottomRow.SetData(exit);
+                screen.ScreenLabel.Text = Loc.GetString("rmc-dropship-firemission-edit");
 
-                var selectedWeaponId = first
-                    ? terminal.ScreenOne.Weapon
-                    : terminal.ScreenTwo.Weapon;
-
-                var validAmmo = true;
-                var labelMessage = Loc.GetString("rmc-dropship-firemission-edit");
-                if (selectedWeaponId != null)
+                if (compScreen.EditorWeapon is { } selectedWeaponId && compScreen.ViewingMissionId is { } selectedMissionId)
                 {
-                    var weaponEntity = EntMan.GetEntity(selectedWeaponId.Value);
-
+                    var weaponEntity = EntMan.GetEntity(selectedWeaponId);
                     if (!EntMan.TryGetComponent(weaponEntity, out DropshipWeaponComponent? weaponComp))
                         break;
-
-                    // Determine offsets for this weapon
-                    var selectedMissionId = first
-                        ? terminal.ScreenOneViewingFireMissionId
-                        : terminal.ScreenTwoViewingFireMissionId;
 
                     // Make sure offsets exist
                     var selectedMission = terminal.FireMissions.FirstOrDefault(fm => fm.Id == selectedMissionId);
                     _weaponSystem.EnsureWeaponOffsets(Owner, selectedMission, weaponEntity);
                     var offsets = selectedMission.WeaponOffsets
-                        .Where(o => o.WeaponId == selectedWeaponId.Value)
+                        .Where(o => o.WeaponId == selectedWeaponId)
                         .ToList();
 
                     // Determine weapon location
@@ -846,22 +821,16 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                             weaponInfo.FireDelay = weaponAmmo.Comp.FireMissionDelay.Value;
                         else
                         {
-                            validAmmo = false;
-                            labelMessage = Loc.GetString("rmc-dropship-firemission-invalid-ammo",("ammo", weaponAmmo));
+                            screen.ScreenLabel.Text = Loc.GetString("rmc-dropship-firemission-invalid-ammo", ("ammo", weaponAmmo));
+                            break;
                         }
                     }
 
                     screen.FireMissionEdit.SetData(selectedMission, weaponInfo, terminal.MinTiming, terminal.MaxTiming, allowedOffsets);
-                    if (validAmmo)
-                    {
-                        screen.ScreenLabel.Visible = false;
-                        screen.FireMissionEdit.Visible = true;
-                    }
+                    screen.ScreenLabel.Visible = false;
+                    screen.FireMissionEdit.Visible = true;
                 }
 
-                screen.TopRow.SetData(firemissionDelete,firemissionCreate, firemissionView);
-                screen.BottomRow.SetData(exit);
-                screen.ScreenLabel.Text = labelMessage;
                 break;
             }
             case StrikeFireMission:
@@ -960,7 +929,8 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         out DropshipWeaponsButtonData? utilityTwo,
         out DropshipWeaponsButtonData? utilityThree,
         out DropshipWeaponsButtonData? electronicSystemOne,
-        out DropshipWeaponsButtonData? electronicSystemTwo)
+        out DropshipWeaponsButtonData? electronicSystemTwo,
+        bool weaponsOnly = false)
     {
         one = default;
         two = default;
@@ -979,7 +949,8 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         var electronicSystem = new List<DropshipWeaponsButtonData?>();
         foreach (var pointId in dropship.Comp.AttachmentPoints)
         {
-            if (EntMan.TryGetComponent(pointId, out DropshipUtilityPointComponent? utilityComp) &&
+            if (!weaponsOnly &&
+                EntMan.TryGetComponent(pointId, out DropshipUtilityPointComponent? utilityComp) &&
                 _container.TryGetContainer(pointId, utilityComp.UtilitySlotId, out var utilityContainer) &&
                 utilityContainer.ContainedEntities.Count > 0)
             {
@@ -1025,7 +996,8 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 utility.Add(data);
             }
 
-            if (EntMan.TryGetComponent(pointId, out DropshipElectronicSystemPointComponent? electronicSystemComp) &&
+            if (!weaponsOnly &&
+                EntMan.TryGetComponent(pointId, out DropshipElectronicSystemPointComponent? electronicSystemComp) &&
                 _container.TryGetContainer(pointId, electronicSystemComp.ContainerId, out var electronicSystemContainer) &&
                 electronicSystemContainer.ContainedEntities.Count > 0)
             {
@@ -1062,7 +1034,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 EntMan.TryGetComponent(contained, out DropshipWeaponComponent? weapon);
                 EntMan.TryGetComponent(contained, out RMCEquipmentDeployerComponent? deployer);
 
-                if (weapon == null && deployer == null)
+                if (weapon == null && (weaponsOnly || deployer == null))
                     continue;
 
                 var hasLocation = _weaponSystem.TryGetWeaponLocation(contained, out var location);

@@ -59,17 +59,8 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     [DataField, AutoNetworkedField]
     public List<FireMissionData> FireMissions = [];
 
-    /// <summary>
-    ///     The ID of the fire mission currently being viewed or edited on screen one.
-    /// </summary>
     [DataField, AutoNetworkedField]
-    public int? ScreenOneViewingFireMissionId;
-
-    /// <summary>
-    ///     The ID of the fire mission currently being viewed or edited on screen two.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public int? ScreenTwoViewingFireMissionId;
+    public int NextFireMissionId = 1;
 
     /// <summary>
     ///     The lowest timing at which a weapon offset can be set.
@@ -120,7 +111,9 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
         NetEntity? Weapon,
         NetEntity? System,
         bool QuickMode,
-        int? FireMissionId
+        int? FireMissionId,
+        int? ViewingMissionId,
+        NetEntity? EditorWeapon
     );
 
     [DataRecord]

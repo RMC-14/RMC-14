@@ -217,8 +217,9 @@ public sealed class DropshipTerminalWeaponsEditFireMissionMsg(bool first, int mi
 }
 
 [Serializable, NetSerializable]
-public sealed class DropshipTerminalWeaponsDeleteFireMissionMsg(bool first) : BoundUserInterfaceMessage
+public sealed class DropshipTerminalWeaponsDeleteFireMissionMsg(bool first, int missionId) : BoundUserInterfaceMessage
 {
+    public readonly int MissionId = missionId;
     public readonly bool First = first;
 }
 
