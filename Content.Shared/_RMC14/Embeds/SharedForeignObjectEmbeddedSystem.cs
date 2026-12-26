@@ -50,8 +50,8 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
     private void OnSelfExtractionAlert(Entity<ForeignObjectEmbeddedComponent> ent, ref ForeignObjectSelfExtractionAlertEvent args)
     {
         if (ent.Comp.StackCount <= 0 || !_hands.TryGetActiveItem(ent.Owner, out var held) ||
-            !TryComp(held, out RMCSurgeryToolComponent? tool) ||
-            !tool.ToolTypes.Any(type => type.Kind == RMCSurgeryToolKind.Scalpel))
+            !TryComp(held, out RMCSurgeryToolComponent? _) ||
+            !TryComp(held, out RMCSurgeryToolScalpelComponent? _))
         {
             return;
         }
@@ -60,7 +60,7 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
         if (entries.Length == 0)
             return;
 
-        var requiredKinds = new[] { RMCSurgeryToolKind.Scalpel };
+        var requiredKinds = new[] { typeof(RMCSurgeryToolScalpelComponent) };
         var validTools = new List<EntityUid> { held.Value };
         var durationMultiplier = _surgery.GetStepDurationMultiplier(ent.Owner, ent.Owner, validTools, requiredKinds, SelfExtractionStep);
 
@@ -86,9 +86,9 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
 
     private void OnSelfExtractionDoAfter(Entity<ForeignObjectEmbeddedComponent> ent, ref ForeignObjectSelfExtractionDoAfterEvent args)
     {
-        if (args.Cancelled || args.Used is not { } used || !TryComp(used, out RMCSurgeryToolComponent? tool) ||
+        if (args.Cancelled || args.Used is not { } used || !TryComp(used, out RMCSurgeryToolComponent? _) ||
             !_hands.TryGetActiveItem(ent.Owner, out var held) || held != used ||
-            !tool.ToolTypes.Any(type => type.Kind == RMCSurgeryToolKind.Scalpel))
+            !TryComp(used, out RMCSurgeryToolScalpelComponent? _))
         {
             return;
         }

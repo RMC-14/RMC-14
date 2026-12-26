@@ -215,7 +215,7 @@ public sealed partial class CMSurgeryBui : BoundUserInterface
 
     private void AddStep(EntProtoId stepId, NetEntity netPart, EntProtoId surgeryId)
     {
-        var effectiveStepId = GetEffectiveStepId(stepId);
+        var effectiveStepId = GetEffectiveStepId(surgeryId, stepId);
 
         if (_window == null ||
             _system.GetSingleton(effectiveStepId) is not { } step)
