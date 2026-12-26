@@ -700,7 +700,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 if (fireMission.Id != missionId)
                     continue;
 
-                TryStartFireMission(dropship, missionTarget, ent.Comp.StrikeVector, ent.Comp.MaxTiming, ent.Comp.Offset, args.Actor, fireMission, ent);
+                TryStartFireMission(ent, dropship, missionTarget, actor, fireMission);
                 break;
             }
             return;
@@ -2081,18 +2081,79 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Attempt to start a fire mission at the target's location.
+    ///     Collects and validates shots for weapons still mounted on the dropship.
+    ///     A mission can start with no shots only if it was programmed that way.
     /// </summary>
     /// <param name="dropship">The dropship entity performing the fire mission</param>
+    /// <param name="terminal">The terminal used to start the mission</param>
+    /// <param name="mission">The data related to the selected fire mission</param>
+    /// <param name="user">The entity that tried to start the fire mission</param>
+    /// <param name="shots">On success, the shots for each mounted weapon in step order</param>
+    /// <returns>True if the shots are valid or an intentionally empty fire mission is allowed</returns>
+    private bool TryGetFireMissionShots(Entity<DropshipComponent> dropship, DropshipTerminalWeaponsComponent terminal, FireMissionData mission, EntityUid user,
+        out List<WeaponOffsetData> shots)
+    {
+        shots = new List<WeaponOffsetData>(mission.WeaponOffsets.Count);
+        if (mission.WeaponOffsets.Count == 0)
+            return CanFireFromDropship(dropship, user, fireInTransport: false);
+
+        foreach (var point in dropship.Comp.AttachmentPoints)
+        {
+            if (!TryComp(point, out DropshipWeaponPointComponent? mount) || mount.Location is not { } location ||
+                !_dropship.TryGetAttachmentContained(point, mount.WeaponContainerSlotId, out var weapon) ||
+                !TryComp(weapon, out DropshipWeaponComponent? weaponComp))
+                continue;
+
+            var weaponId = GetNetEntity(weapon);
+            var firstShot = shots.Count;
+            foreach (var shot in mission.WeaponOffsets)
+            {
+                if (shot.WeaponId == weaponId)
+                    shots.Add(shot);
+            }
+
+            var count = shots.Count - firstShot;
+            if (count == 0)
+                continue;
+
+            if (!TryGetFiringAmmo(dropship, (weapon, weaponComp), DropshipWeaponStrikeType.FireMission, user, out var ammo, count))
+                return false;
+
+            for (var i = firstShot; i < shots.Count; i++)
+            {
+                var shot = shots[i];
+                if (!IsShotAllowed(terminal, location, shot.Step, shot.Offset))
+                {
+                    _popup.PopupCursor(Loc.GetString("rmc-dropship-firemission-check-offset", ("step", shot.Step)), user, PopupType.SmallCaution);
+                    return false;
+                }
+
+                if (i > firstShot && shot.Step - shots[i - 1].Step <= ammo.Comp.FireMissionDelay)
+                {
+                    _popup.PopupCursor(Loc.GetString("rmc-dropship-firemission-check-delay", ("step", shot.Step)), user, PopupType.SmallCaution);
+                    return false;
+                }
+            }
+        }
+
+        if (shots.Count > 0)
+            return true;
+
+        _popup.PopupCursor(Loc.GetString("rmc-dropship-firemission-missing-mounts"), user, PopupType.SmallCaution);
+        return false;
+    }
+
+    /// <summary>
+    ///     Attempt to start a fire mission at the target's location using the terminal's camera offset and strike vector.
+    ///     The active mission keeps its own copy of the shots so later edits do not affect it.
+    /// </summary>
+    /// <param name="terminal">The terminal used to start the mission</param>
+    /// <param name="dropship">The dropship entity performing the fire mission</param>
     /// <param name="target">The target of the fire mission</param>
-    /// <param name="strikeVector">The direction the fire mission will move towards</param>
-    /// <param name="maxSteps">The maximum duration of the mission</param>
-    /// <param name="offset">The offset that will be applied to the target's location to determine the start location of the mission</param>
     /// <param name="user">The entity that tried to start the fire mission</param>
     /// <param name="missionData">The fire mission data, this determines when and where to shoot</param>
-    /// <param name="watchingTerminal">The terminal used to start the mission</param>
     /// <returns>True if a fire mission was successfully started</returns>
-    public bool TryStartFireMission(Entity<DropshipComponent> dropship, EntityUid target, Direction strikeVector, int maxSteps, Vector2 offset, EntityUid user, FireMissionData missionData, EntityUid? watchingTerminal = null)
+    private bool TryStartFireMission(Entity<DropshipTerminalWeaponsComponent> terminal, Entity<DropshipComponent> dropship, EntityUid target, EntityUid user, FireMissionData missionData)
     {
         if (HasComp<ActiveFireMissionComponent>(dropship))
         {
@@ -2101,45 +2162,30 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return false;
         }
 
-        var shotsPerWeapon = new Dictionary<EntityUid, int>();
-        foreach (var weaponOffset in missionData.WeaponOffsets)
-        {
-            var weapon = GetEntity(weaponOffset.WeaponId);
+        if (!TryGetFireMissionShots(dropship, terminal.Comp, missionData, user, out var shots))
+            return false;
 
-            // Ignore weapons not mounted on the dropship that is performing the mission.
-            if (!TryGetWeaponLocation(weapon, out _) ||
-                !_dropship.TryGetGridDropship(weapon, out var weaponDropship)
-                || weaponDropship != dropship)
-                continue;
-
-            if (!shotsPerWeapon.TryAdd(weapon, 1))
-                shotsPerWeapon[weapon]++;
-        }
-
-        // Don't start the mission if at least one weapon can't shoot.
-        foreach (var (weapon, shotCount) in shotsPerWeapon)
-        {
-            if (!CanFire(weapon, DropshipWeaponStrikeType.FireMission, user, shotCount))
-                return false;
-        }
-
-        var targetEntity = Spawn(null, _transform.GetMapCoordinates(target));
-        var missionEye = Spawn(null, _transform.GetMapCoordinates(target).Offset(offset));
+        var coordinates = _transform.GetMapCoordinates(target);
+        var offset = terminal.Comp.Offset;
+        var targetEntity = Spawn(null, coordinates);
+        var missionEye = Spawn(null, coordinates.Offset(offset));
         var eyeComp = EnsureComp<EyeComponent>(missionEye);
         _eye.SetDrawFov(missionEye, false, eyeComp);
 
         var activeFireMission = EnsureComp<ActiveFireMissionComponent>(dropship);
         activeFireMission.StartTime = _timing.CurTime;
         activeFireMission.TargetCoordinates = targetEntity.ToCoordinates();
-        activeFireMission.MaxSteps = maxSteps;
-        activeFireMission.StrikeVector = strikeVector;
+        activeFireMission.MaxSteps = terminal.Comp.MaxTiming;
+        activeFireMission.StrikeVector = terminal.Comp.StrikeVector;
         activeFireMission.Offset = offset;
         activeFireMission.MissionEye = missionEye;
-        activeFireMission.WatchingTerminal = watchingTerminal;
-        activeFireMission.FireMissionData = missionData;
+        activeFireMission.WatchingTerminal = terminal.Owner;
+        activeFireMission.FireMissionData = missionData with { WeaponOffsets = shots };
         Dirty(dropship, activeFireMission);
 
-        var msg = Loc.GetString("rmc-dropship-firemission-started");
+        var msg = shots.Count < missionData.WeaponOffsets.Count
+            ? Loc.GetString("rmc-dropship-firemission-started-partial", ("mounted", shots.Count), ("total", missionData.WeaponOffsets.Count))
+            : Loc.GetString("rmc-dropship-firemission-started");
         _popup.PopupCursor(msg, user, PopupType.SmallCaution);
 
         return true;
@@ -2172,76 +2218,79 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return false;
         }
 
-        if (!CanFire(weapon, strikeType, actor, weapon: weaponComp))
+        if (!TryGetFiringAmmo(dropship, (weapon, weaponComp), strikeType, actor, out var ammo))
             return false;
 
         var aim = strikeType == DropshipWeaponStrikeType.Direct ? targetTile : targetCoordinates;
-        FireWeapon(weapon, aim, strikeType, dropship, actor, terminalComp, weaponComp);
+        FireWeapon((weapon, weaponComp), ammo, aim, strikeType, dropship, actor, terminalComp);
         return true;
     }
 
     /// <summary>
-    ///     Checks if the weapon is able to fire.
+    ///     Checks if the dropship is in flight and, when required, performing a flyby.
     /// </summary>
-    /// <param name="uid">The weapon to check.</param>
-    /// <param name="strikeType">The method through which the weapon is attempted to be fired</param>
-    /// <param name="actor">The entity trying to fire the weapon</param>
-    /// <param name="requiredShots">The amount of times the weapon should be able to shoot</param>
-    /// <param name="weapon">The <see cref="DropshipWeaponComponent"/> of the shooting weapon</param>
-    /// <returns>True if the weapon is able to shoot</returns>
-    private bool CanFire(EntityUid uid, DropshipWeaponStrikeType strikeType, EntityUid? actor = null, int requiredShots = 1, DropshipWeaponComponent? weapon = null)
+    /// <param name="dropship">The dropship to check</param>
+    /// <param name="actor">The entity trying to fire the weapon, if any</param>
+    /// <param name="fireInTransport">Whether the weapon can fire outside of a flyby</param>
+    /// <returns>True if the flight restrictions allow firing</returns>
+    private bool CanFireFromDropship(EntityUid dropship, EntityUid? actor, bool fireInTransport)
     {
-        if (!Resolve(uid, ref weapon, false))
-            return false;
+        if (CasDebug)
+            return true;
 
-        Entity<DropshipComponent> dropship = default;
-        if (!CasDebug)
+        if (!TryComp(dropship, out FTLComponent? ftl) || ftl.State is not (FTLState.Travelling or FTLState.Arriving))
         {
-            if (!_dropship.TryGetGridDropship(uid, out dropship))
-                return false;
+            if (actor is { } user)
+                _popup.PopupCursor(Loc.GetString("rmc-dropship-weapons-fire-not-flying"), user, PopupType.SmallCaution);
 
-            if (!TryComp(dropship, out FTLComponent? ftl) ||
-                (ftl.State != FTLState.Travelling && ftl.State != FTLState.Arriving))
-            {
-                if (actor == null)
-                    return false;
-
-                var msg = Loc.GetString("rmc-dropship-weapons-fire-not-flying");
-                _popup.PopupCursor(msg, actor.Value, PopupType.SmallCaution);
-
-                return false;
-            }
+            return false;
         }
 
-        if (_fireMission.HasActiveFireMission(dropship) && strikeType != DropshipWeaponStrikeType.FireMission)
-                return false;
-
-        if (!CasDebug &&
-            !weapon.FireInTransport &&
-            !HasComp<DropshipInFlyByComponent>(dropship))
+        if (!fireInTransport && !HasComp<DropshipInFlyByComponent>(dropship))
         {
             // TODO RMC14 fire mission only weapons
+            if (actor is { } user)
+                _popup.PopupCursor(Loc.GetString("rmc-dropship-weapons-flyby-only"), user, PopupType.SmallCaution);
+
             return false;
         }
 
-        if (!TryGetWeaponAmmo((uid, weapon), out var ammo) ||
-            ammo.Comp.Rounds < ammo.Comp.RoundsPerShot * requiredShots)
-        {
-            if (actor == null)
-                return false;
+        return true;
+    }
 
-            var msg = Loc.GetString("rmc-dropship-weapons-fire-no-ammo", ("weapon", uid));
-            _popup.PopupCursor(msg, actor.Value);
+    /// <summary>
+    ///     Checks flight restrictions and returns the loaded ammunition if it supports the strike
+    ///     and has enough rounds for all requested shots. Each shot consumes ammo when it fires.
+    /// </summary>
+    /// <param name="dropship">The dropship the weapon is mounted on</param>
+    /// <param name="weapon">The weapon to check.</param>
+    /// <param name="strikeType">The method used to fire the weapon</param>
+    /// <param name="actor">The entity trying to fire the weapon, if any</param>
+    /// <param name="ammo">On success, the ammunition loaded in the weapon</param>
+    /// <param name="requiredShots">The amount of times the weapon should be able to shoot</param>
+    /// <returns>True if the weapon is able to shoot</returns>
+    private bool TryGetFiringAmmo(EntityUid dropship, Entity<DropshipWeaponComponent> weapon, DropshipWeaponStrikeType strikeType,
+        EntityUid? actor, out Entity<DropshipAmmoComponent> ammo, int requiredShots = 1)
+    {
+        ammo = default;
+        if (!CanFireFromDropship(dropship, actor, weapon.Comp.FireInTransport))
+            return false;
+
+        if (strikeType == DropshipWeaponStrikeType.Direct && _fireMission.HasActiveFireMission(dropship))
+            return false;
+
+        if (!TryGetWeaponAmmo(weapon.AsNullable(), out ammo) || ammo.Comp.Rounds < ammo.Comp.RoundsPerShot * requiredShots)
+        {
+            if (actor is { } user)
+                _popup.PopupCursor(Loc.GetString("rmc-dropship-weapons-fire-no-ammo", ("weapon", weapon.Owner)), user);
+
             return false;
         }
 
         if (strikeType == DropshipWeaponStrikeType.FireMission && ammo.Comp.FireMissionDelay == null)
         {
-            if (actor == null)
-                return false;
-
-            var msg = Loc.GetString("rmc-dropship-firemission-invalid-ammo", ("ammo", ammo));
-            _popup.PopupCursor(msg, actor.Value, PopupType.SmallCaution);
+            if (actor is { } user)
+                _popup.PopupCursor(Loc.GetString("rmc-dropship-firemission-invalid-ammo", ("ammo", ammo)), user, PopupType.SmallCaution);
 
             return false;
         }
@@ -2261,14 +2310,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         return true;
     }
 
-    private void FireWeapon(EntityUid weapon, EntityCoordinates targetCoordinates, DropshipWeaponStrikeType strikeType, EntityUid dropship,  EntityUid? actor = null, DropshipTerminalWeaponsComponent? terminalComp = null, DropshipWeaponComponent? weaponComp = null)
+    private void FireWeapon(Entity<DropshipWeaponComponent> weapon, Entity<DropshipAmmoComponent> ammo, EntityCoordinates targetCoordinates,
+        DropshipWeaponStrikeType strikeType, EntityUid dropship, EntityUid? actor, DropshipTerminalWeaponsComponent? terminalComp)
     {
-        if (!Resolve(weapon, ref weaponComp, false))
-            return;
-
-        if (!TryGetWeaponAmmo(weapon, out var ammo))
-            return;
-
         var time = _timing.CurTime;
         var travelTime = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : ammo.Comp.TravelTime;
         var targetSpread = strikeType == DropshipWeaponStrikeType.FireMission ? ammo.Comp.TargetSpread / 2 : ammo.Comp.TargetSpread;
@@ -2305,8 +2349,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         Dirty(ammo);
 
         _audio.PlayPvs(ev.SoundCockpit, weapon);
-        weaponComp.NextFireAt = time + weaponComp.FireDelay;
-        Dirty(weapon, weaponComp);
+        weapon.Comp.NextFireAt = time + weapon.Comp.FireDelay;
+        Dirty(weapon);
 
         var spread = ev.Spread;
         var targetCoords = targetCoordinates;
@@ -2344,9 +2388,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
         if (ammo.Comp.DeleteOnEmpty && ammo.Comp.Rounds <= 0)
             QueueDel(ammo);
-
-        if (!Resolve(weapon, ref weaponComp, false))
-            return;
 
         if (terminalComp == null)
             return;
