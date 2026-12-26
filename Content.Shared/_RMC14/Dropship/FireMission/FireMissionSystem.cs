@@ -65,7 +65,7 @@ public sealed class FireMissionSystem : EntitySystem
             var activeStartTime = fireMission.StartTime + fireMission.StartDelay;
 
             // Fire mission is still "preparing".
-            if (_timing.CurTime < activeStartTime || fireMission.FireMissionData == null)
+            if (_timing.CurTime < activeStartTime || fireMission.FireMissionData is not { } plan)
                 continue;
 
             var startCoordinates = fireMission.TargetCoordinates.Offset(fireMission.Offset);
@@ -112,21 +112,19 @@ public sealed class FireMissionSystem : EntitySystem
             if (_timing.CurTime > activeStartTime + fireMission.WarningDuration + fireMission.StepDelay * fireMission.CurrentStep)
             {
                 var strikeVector = fireMission.StrikeVector.ToIntVec();
-                var stepOffset = new Vector2(strikeVector.X, strikeVector.Y) * fireMission.CurrentStep;
-                var travelOffset = stepOffset + fireMission.Offset;
+                var tilesAhead = plan.GetTileForStep(fireMission.CurrentStep, fireMission.MaxSteps) - 1;
+                var stepCoordinates = startCoordinates.Offset(new Vector2(strikeVector.X, strikeVector.Y) * tilesAhead);
 
                 if (fireMission.MissionEye is { } missionEye)
-                    _transform.SetCoordinates(missionEye, fireMission.TargetCoordinates.Offset(travelOffset));
+                    _transform.SetCoordinates(missionEye, stepCoordinates);
 
-                foreach (var weaponOffset in fireMission.FireMissionData.Value.WeaponOffsets)
+                foreach (var weaponOffset in plan.WeaponOffsets)
                 {
                     if (weaponOffset.Step != fireMission.CurrentStep)
                         continue;
 
                     var weaponOffsetRotated = new Vector2(strikeVector.Y, -strikeVector.X) * weaponOffset.Offset;
-
-                    var totalOffset = travelOffset + weaponOffsetRotated;
-                    var adjustedCoordinates = fireMission.TargetCoordinates.Offset(totalOffset);
+                    var adjustedCoordinates = stepCoordinates.Offset(weaponOffsetRotated);
 
                     _dropshipWeapon.TryFireWeapon(GetEntity(weaponOffset.WeaponId), adjustedCoordinates, DropshipWeaponStrikeType.FireMission);
                 }

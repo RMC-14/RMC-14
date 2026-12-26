@@ -195,9 +195,10 @@ public sealed class DropShipTerminalWeaponsLaunchOrdnanceMsg(bool first) : Bound
 }
 
 [Serializable, NetSerializable]
-public sealed class DropshipTerminalWeaponsCreateFireMissionMsg(string name) : BoundUserInterfaceMessage
+public sealed class DropshipTerminalWeaponsCreateFireMissionMsg(string name, int lengthTiles) : BoundUserInterfaceMessage
 {
     public readonly string Name = name;
+    public readonly int LengthTiles = lengthTiles;
 }
 
 [Serializable, NetSerializable]
@@ -205,6 +206,14 @@ public sealed class DropshipTerminalWeaponsViewFireMissionMsg(bool first, int id
 {
     public readonly bool First = first;
     public readonly int Id = id;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsSetFireMissionLengthMsg(bool first, int missionId, int lengthTiles) : BoundUserInterfaceMessage
+{
+    public readonly bool First = first;
+    public readonly int MissionId = missionId;
+    public readonly int LengthTiles = lengthTiles;
 }
 
 [Serializable, NetSerializable]

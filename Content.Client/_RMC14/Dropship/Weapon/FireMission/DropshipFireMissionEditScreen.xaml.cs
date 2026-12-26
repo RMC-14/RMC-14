@@ -12,6 +12,7 @@ namespace Content.Client._RMC14.Dropship.Weapon.FireMission;
 public sealed partial class DropshipFireMissionEditScreen : PanelContainer
 {
     public event Action<int, NetEntity, int, int?>? FireMissionOffsetSelected;
+    public event Action<int, int>? LengthChanged;
 
     private readonly Dictionary<int, (PanelContainer Busy, List<DropshipFireMissionOffsetButton> Buttons)> _rows = new();
     private List<int?> _offsetColumns = new();
@@ -21,22 +22,43 @@ public sealed partial class DropshipFireMissionEditScreen : PanelContainer
     public DropshipFireMissionEditScreen()
     {
         RobustXamlLoader.Load(this);
+
+        var openedMission = 0;
+        LengthPicker.OnButtonDown += _ => openedMission = _missionId;
+        LengthPicker.OnItemSelected += args =>
+        {
+            if (_missionId == openedMission && LengthPicker.SelectedId != args.Id)
+                LengthChanged?.Invoke(_missionId, args.Id);
+        };
     }
 
     /// <summary>
-    ///     Fill the UI with information about the firemission.
+    ///     Fill the UI with the name and length of the selected fire mission.
     /// </summary>
     /// <param name="mission">The data related to the selected fire mission</param>
+    /// <param name="maxTiming">The maximum length of the fire mission in tiles</param>
+    public void SetMission(FireMissionData mission, int maxTiming)
+    {
+        _missionId = mission.Id;
+        FireMissionTitle.Text = $"Firemission: {mission.Name}";
+        LengthPicker.SetLengths(maxTiming, mission.LengthTiles);
+        Prompt.Visible = true;
+        WeaponPanel.Visible = FireMissionRows.Visible = false;
+    }
+
+    /// <summary>
+    ///     Fill the UI with the ammunition, fire delay and offsets of the selected weapon.
+    /// </summary>
     /// <param name="weaponId">The network ID of the selected weapon</param>
     /// <param name="weapon">The weapon info of the selected weapon</param>
     /// <param name="minTiming">The lowest timing at which you can start shooting</param>
     /// <param name="maxTiming">The last step of the fire mission</param>
     /// <param name="allowedOffsets">The offsets allowed for the weapon</param>
-    public void SetData(FireMissionData mission, NetEntity weaponId, WeaponDisplayInfo weapon, int minTiming, int maxTiming, List<int?> allowedOffsets)
+    public void SetWeapon(NetEntity weaponId, WeaponDisplayInfo weapon, int minTiming, int maxTiming, List<int?> allowedOffsets)
     {
-        _missionId = mission.Id;
         _weaponId = weaponId;
-        FireMissionTitle.Text = $"Firemission: {mission.Name}";
+        Prompt.Visible = false;
+        WeaponPanel.Visible = FireMissionRows.Visible = true;
         WeaponName.Text = weapon.Name;
         WeaponFireDelay.Text = weapon.FireDelay?.ToString() ?? "-";
         WeaponAmmoCount.Text = weapon.FireDelay != null

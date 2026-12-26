@@ -83,8 +83,11 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         foreach (var screen in new[] { Window.ScreenOne, Window.ScreenTwo })
         {
             var first = screen == Window.ScreenOne;
+            screen.FireMissionCreate.LengthPicker.OnItemSelected += args => args.Button.SelectId(args.Id);
             screen.FireMissionCreate.FireMissionNameEntered += name =>
-                SendPredictedMessage(new DropshipTerminalWeaponsCreateFireMissionMsg(name));
+                SendPredictedMessage(new DropshipTerminalWeaponsCreateFireMissionMsg(name, screen.FireMissionCreate.LengthPicker.SelectedId));
+            screen.FireMissionEdit.LengthChanged += (id, length) =>
+                SendPredictedMessage(new DropshipTerminalWeaponsSetFireMissionLengthMsg(first, id, length));
             screen.FireMissionEdit.FireMissionOffsetSelected += (id, weapon, step, offset) =>
                 SendPredictedMessage(new DropshipTerminalWeaponsEditFireMissionMsg(first, id, weapon, step, offset));
         }
@@ -699,6 +702,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 screen.TopRow.SetData(five: previousButton);
                 screen.BottomRow.SetData(exit, five: nextButton);
                 screen.ScreenLabel.Visible = false;
+                screen.FireMissionCreate.LengthPicker.SetLengths(terminal.MaxTiming);
                 screen.FireMissionCreate.Visible = true;
                 break;
             }
@@ -731,20 +735,20 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 screen.RightRow.SetData(one, two, three, four);
                 screen.TopRow.SetData(firemissionDelete, firemissionCreate, firemissionView);
                 screen.BottomRow.SetData(exit);
-                screen.ScreenLabel.Text = Loc.GetString("rmc-dropship-firemission-edit");
-
-                if (compScreen.ViewingMissionId is not { } selectedId || compScreen.EditorWeapon is not { } weaponId)
+                if (compScreen.ViewingMissionId is not { } selectedId)
                     break;
 
                 var mission = terminal.FireMissions.FirstOrDefault(fm => fm.Id == selectedId);
-                var locationOffsets = terminal.AllowedOffsets;
-                if (GetFireMissionWeapon(mission, weaponId, out var location) is not { } info ||
-                    !locationOffsets.TryGetValue(location, out var allowedOffsets))
-                    break;
-
-                screen.FireMissionEdit.SetData(mission, weaponId, info, terminal.MinTiming, terminal.MaxTiming, allowedOffsets);
                 screen.ScreenLabel.Visible = false;
                 screen.FireMissionEdit.Visible = true;
+                screen.FireMissionEdit.SetMission(mission, terminal.MaxTiming);
+
+                var locationOffsets = terminal.AllowedOffsets;
+                if (compScreen.EditorWeapon is { } weaponId &&
+                    GetFireMissionWeapon(mission, weaponId, out var location) is { } info &&
+                    locationOffsets.TryGetValue(location, out var allowedOffsets))
+                    screen.FireMissionEdit.SetWeapon(weaponId, info, terminal.MinTiming, terminal.MaxTiming, allowedOffsets);
+
                 break;
             }
             case StrikeFireMission:

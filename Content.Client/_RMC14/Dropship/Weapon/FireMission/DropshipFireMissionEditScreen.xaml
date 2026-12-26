@@ -6,11 +6,16 @@
     <BoxContainer Orientation="Vertical" HorizontalExpand="True"
                   VerticalExpand="True" SeparationOverride="4" Margin="10">
 
-        <!-- Mission title -->
-        <RichTextLabel Name="FireMissionTitle" HorizontalAlignment="Center" MinSize="0 30" ModulateSelfOverride="#00FF36"/>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="5" MinSize="0 30">
+            <Label Name="FireMissionTitle" HorizontalExpand="True" Align="Center" VerticalAlignment="Center" ClipText="True" ModulateSelfOverride="#00FF36"/>
+            <Label Text="{Loc 'rmc-dropship-firemission-length'}" VerticalAlignment="Center" ModulateSelfOverride="#00FF36"/>
+            <controls:DropshipFireMissionLengthPicker Name="LengthPicker" MinSize="84 24" VerticalAlignment="Center"/>
+        </BoxContainer>
+
+        <Label Name="Prompt" Text="{Loc 'rmc-dropship-firemission-edit'}" VerticalExpand="True" Align="Center" VAlign="Center" ModulateSelfOverride="#00E94E"/>
 
         <!-- Weapon info -->
-        <BoxContainer Orientation="Vertical" SeparationOverride="2">
+        <BoxContainer Name="WeaponPanel" Orientation="Vertical" SeparationOverride="2">
             <BoxContainer Orientation="Horizontal" SeparationOverride="2">
                 <PanelContainer  MinSize="90 18">
                     <RichTextLabel Text="Weapon" HorizontalAlignment="Right" ModulateSelfOverride="#00FF36" VerticalAlignment="Center"/>

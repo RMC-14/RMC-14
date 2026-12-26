@@ -186,6 +186,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 subs.Event<DropShipTerminalWeaponsEquipmentAutoDeployToggleMsg>(OnEquipmentToggleAutoDeploy);
                 subs.Event<DropshipTerminalWeaponsCreateFireMissionMsg>(OnCreateFireMission);
                 subs.Event<DropshipTerminalWeaponsViewFireMissionMsg>(OnViewFireMission);
+                subs.Event<DropshipTerminalWeaponsSetFireMissionLengthMsg>(OnSetFireMissionLength);
                 subs.Event<DropshipTerminalWeaponsEditFireMissionMsg>(OnEditFireMission);
                 subs.Event<DropshipTerminalWeaponsDeleteFireMissionMsg>(OnDeleteFireMission);
                 subs.Event<DropshipTerminalWeaponsSelectFireMissionMsg>(OnSelectFireMission);
@@ -1168,10 +1169,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     private void OnCreateFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsCreateFireMissionMsg args)
     {
         var name = args.Name[..Math.Min(ent.Comp.MaxFireMissionNameLength, args.Name.Length)].Trim();
-        if (name.Length == 0 || ent.Comp.FireMissions.Any(m => m.Name == name) || !_dropship.TryGetGridDropship(ent, out _))
+        if (name.Length == 0 || ent.Comp.FireMissions.Any(m => m.Name == name) ||
+            !FireMissionData.IsValidLength(args.LengthTiles, ent.Comp.MaxTiming) ||
+            !_dropship.TryGetGridDropship(ent, out _))
             return;
 
-        var newFireMission = new FireMissionData(ent.Comp.NextFireMissionId++, name, []);
+        var newFireMission = new FireMissionData(ent.Comp.NextFireMissionId++, name, args.LengthTiles, []);
         ent.Comp.FireMissions.Add(newFireMission);
         Dirty(ent);
 
@@ -1189,6 +1192,24 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         screen.EditorWeapon = null;
         screen.State = FireMissionView;
 
+        Dirty(ent);
+        RefreshWeaponsUI(ent);
+    }
+
+    private void OnSetFireMissionLength(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsSetFireMissionLengthMsg args)
+    {
+        var screen = args.First ? ent.Comp.ScreenOne : ent.Comp.ScreenTwo;
+        var missionId = args.MissionId;
+        if (screen.State != FireMissionEdit || screen.ViewingMissionId != missionId ||
+            !FireMissionData.IsValidLength(args.LengthTiles, ent.Comp.MaxTiming))
+            return;
+
+        var missions = ent.Comp.FireMissions;
+        var index = missions.FindIndex(mission => mission.Id == missionId);
+        if (index < 0 || missions[index].LengthTiles == args.LengthTiles)
+            return;
+
+        missions[index] = missions[index] with { LengthTiles = args.LengthTiles };
         Dirty(ent);
         RefreshWeaponsUI(ent);
     }
@@ -2155,6 +2176,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     /// <returns>True if a fire mission was successfully started</returns>
     private bool TryStartFireMission(Entity<DropshipTerminalWeaponsComponent> terminal, Entity<DropshipComponent> dropship, EntityUid target, EntityUid user, FireMissionData missionData)
     {
+        if (!FireMissionData.IsValidLength(missionData.LengthTiles, terminal.Comp.MaxTiming))
+            return false;
+
         if (HasComp<ActiveFireMissionComponent>(dropship))
         {
             var cooldownMsg = Loc.GetString("rmc-dropship-firemission-cooldown");

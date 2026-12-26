@@ -69,7 +69,7 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     public int MinTiming = 1;
 
     /// <summary>
-    ///     The maximum length of the fire mission.
+    ///     Number of timed steps in a pass. The saved plan determines how many tiles they cover.
     /// </summary>
     [DataField, AutoNetworkedField]
     public int MaxTiming = 12;
@@ -135,8 +135,23 @@ public readonly record struct WeaponOffsetData(
 public readonly record struct FireMissionData(
     int Id,
     string Name,
+    int LengthTiles,
     List<WeaponOffsetData> WeaponOffsets
-);
+)
+{
+    public static bool IsValidLength(int lengthTiles, int totalSteps)
+    {
+        return lengthTiles >= 1 && lengthTiles <= totalSteps;
+    }
+
+    /// <summary>
+    ///     Returns the tile number for this step. Tile 1 is the target position with the camera offset applied.
+    /// </summary>
+    public int GetTileForStep(int step, int totalSteps)
+    {
+        return (int) Math.Ceiling((double) step * LengthTiles / totalSteps);
+    }
+}
 
 public sealed class WeaponDisplayInfo
 {
