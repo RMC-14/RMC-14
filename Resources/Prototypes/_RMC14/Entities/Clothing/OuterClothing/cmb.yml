@@ -15,6 +15,7 @@
     bullet: 25
     bio: 15
     explosionArmor: 20
+    internalDamage: 25
   - type: RMCArmorSpeedTier
     speedTier: medium
   - type: ClothingSpeedModifier # light armor speed
@@ -35,9 +36,11 @@
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/CMB/cmb_heavy_armor.rsi # TODO RMC14: Sprites
   - type: CMArmor
-    melee: 20
+    melee: 25
     bullet: 30
     bio: 20
+    explosionArmor: 25
+    internalDamage: 30
 
 - type: entity
   parent: [RMCBaseCMBArmor, RMCBaseMarineArmorLight]
@@ -52,6 +55,7 @@
     bullet: 25
     bio: 15
     explosionArmor: 25
+    internalDamage: 25
   - type: RMCArmorSpeedTier
     speedTier: medium
   - type: ClothingSpeedModifier
@@ -76,6 +80,7 @@
     bullet: 30
     bio: 15
     explosionArmor: 30
+    internalDamage: 25
   - type: RMCArmorSpeedTier
     speedTier: medium
   - type: ClothingSpeedModifier

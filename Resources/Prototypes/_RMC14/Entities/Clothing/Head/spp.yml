@@ -17,7 +17,7 @@
     explosionArmor: 20
     # armor_energy = 20
     # armor_rad = 15
-    # armor_internaldamage = 30
+    internalDamage: 30
   - type: RMCEarProtection
 
 - type: entity
@@ -71,7 +71,7 @@
     bullet: 35
     bio: 20
     explosionArmor: 30
-    # armor_internaldamage = 35
+    internalDamage: 35
 
 - type: entity
   parent: ArmorHelmetSPPHeavy
@@ -127,6 +127,7 @@
     bullet: 35
     bio: 20
     explosionArmor: 30
+    internalDamage: 30
   - type: FoldableClothing
     foldedHideLayers:
     - Hair
@@ -150,6 +151,14 @@
     sprite: _RMC14/Objects/Clothing/Head/SPP/cap.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/SPP/cap.rsi
+  - type: CMArmor
+    melee: 25
+    bullet: 25
+    bio: 20
+    explosionArmor: 10
+    internalDamage: 20
+    coverage:
+    - Head
 
 - type: entity
   parent: CMHeadCapSPP
@@ -193,6 +202,12 @@
     sprite: _RMC14/Objects/Clothing/Head/SPP/army_beret.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/SPP/army_beret.rsi
+  - type: CMArmor
+    melee: 0
+    bullet: 0
+    bio: 0
+    explosionArmor: 0
+    internalDamage: 0
 
 - type: entity
   parent: CMHeadCapSPP

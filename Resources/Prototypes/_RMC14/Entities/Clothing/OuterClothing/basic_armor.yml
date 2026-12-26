@@ -20,6 +20,7 @@
     melee: 30
     bullet: 30
     explosionArmor: 10
+    internalDamage: 20
   - type: CMHardArmor
   - type: RMCNameItemOnVend
     item: Armor
@@ -36,9 +37,7 @@
     walkModifier: 0.62
     sprintModifier: 0.62
   - type: CMArmor
-    melee: 30
     bullet: 10
-    explosionArmor: 10
 
 - type: entity
   parent: CMArmorRiot

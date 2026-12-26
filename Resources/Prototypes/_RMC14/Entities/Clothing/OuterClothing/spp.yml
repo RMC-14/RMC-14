@@ -11,6 +11,7 @@
     bullet: 30 # CLOTHING_ARMOR_HIGH
     bio: 15 # CLOTHING_ARMOR_MEDIUMLOW
     explosionArmor: 20 # CLOTHING_ARMOR_MEDIUM
+    internalDamage: 30
   - type: RMCArmorSpeedTier
     speedTier: medium
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_MEDIUM
@@ -84,6 +85,7 @@
     bullet: 0
     bio: 0
     explosionArmor: 0
+    internalDamage: 0
   - type: RMCArmorSpeedTier
     speedTier: very light
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_VERY_LIGHT
@@ -142,6 +144,9 @@
     bullet: 35 # CLOTHING_ARMOR_HIGHPLUS (bullets)
     bio: 20 # CLOTHING_ARMOR_MEDIUM
     explosionArmor: 30 # CLOTHING_ARMOR_HIGH
+    internalDamage: 35
+    coverage:
+    - AllButHead
   - type: Storage
     grid:
     - 0,0,5,1 # 3 slots
@@ -191,11 +196,14 @@
     sprintModifier: 0.725
   - type: CMArmor
     melee: 15 # CLOTHING_ARMOR_MEDIUMLOW
-    bullet: 15 # CLOTHING_ARMOR_MEDIUM
+    bullet: 20 # CLOTHING_ARMOR_MEDIUM
+    bio: 15
     #energy: 15 # CLOTHING_ARMOR_MEDIUMLOW
     #rad: 20 # CLOTHING_ARMOR_MEDIUM
     explosionArmor: 15 # CLOTHING_ARMOR_MEDIUMLOW
-    #internal: 20 # CLOTHING_ARMOR_MEDIUM
+    internalDamage: 20 # CLOTHING_ARMOR_MEDIUM
+    coverage:
+    - Chest
   - type: ItemCamouflage
     camouflageVariations: { }
 
@@ -207,11 +215,15 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/SPP/spetsnaz_vest.rsi
-  - type: CMArmor # Covers arms
+  - type: CMArmor
     melee: 15
     bullet: 20
-    bio: 20
-    explosionArmor: 10
+    bio: 15
+    explosionArmor: 15
+    internalDamage: 20
+    coverage:
+    - Chest
+    - Arms
   - type: CMHardArmor
   - type: RMCArmorSpeedTier
     speedTier: light
@@ -242,11 +254,15 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/SPP/spetsnaz_heavy.rsi
-  - type: CMArmor # Covers arms and groin
+  - type: CMArmor
     melee: 20
     bullet: 25
-    bio: 20
+    bio: 15
     explosionArmor: 15
+    internalDamage: 25
+    coverage:
+    - Torso
+    - Arms
   - type: CMHardArmor
   - type: RMCArmorSpeedTier
     speedTier: light
@@ -265,11 +281,15 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/SPP/spetsnaz_plated.rsi
-  - type: CMArmor # Covers arms
+  - type: CMArmor
     melee: 15
     bullet: 25
-    bio: 20
+    bio: 15
     explosionArmor: 15
+    internalDamage: 25
+    coverage:
+    - Chest
+    - Arms
   - type: CMHardArmor
   - type: RMCArmorSpeedTier
     speedTier: light
@@ -293,6 +313,7 @@
     bullet: 0
     bio: 0
     explosionArmor: 0
+    internalDamage: 0
   - type: CMHardArmor
   - type: RMCArmorSpeedTier
     speedTier: super light
@@ -322,6 +343,10 @@
     bullet: 10
     bio: 10
     explosionArmor: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
   - type: ExplosionResistance
     damageCoefficient: 0
     worn: false
@@ -352,6 +377,10 @@
     bullet: 10
     bio: 10
     explosionArmor: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
   - type: Storage
     grid:
     - 0,0,7,1 # 4 slots
@@ -396,6 +425,10 @@
     bullet: 10
     bio: 10
     explosionArmor: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
   - type: Storage
     grid:
     - 0,0,5,1 # 3 slots

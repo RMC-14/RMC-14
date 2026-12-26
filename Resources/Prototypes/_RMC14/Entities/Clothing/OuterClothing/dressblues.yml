@@ -8,6 +8,11 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/DressBlues/enlisted.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/DressBlues/enlisted.rsi
+  - type: CMArmor
+    melee: 10
+    bullet: 10
+    bio: 10
+    internalDamage: 10
 
 - type: entity
   parent: RMCBaseJacket
@@ -19,6 +24,11 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/DressBlues/senior.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/DressBlues/senior.rsi
+  - type: CMArmor
+    melee: 10
+    bullet: 10
+    bio: 10
+    internalDamage: 10
 
 - type: entity
   parent: RMCBaseJacket
@@ -30,3 +40,8 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/DressBlues/general.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/DressBlues/general.rsi
+  - type: CMArmor
+    melee: 10
+    bullet: 10
+    bio: 10
+    internalDamage: 10

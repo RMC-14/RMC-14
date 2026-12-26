@@ -49,6 +49,10 @@
     bullet: 15
     bio: 10
     explosionArmor: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
 
 - type: entity
   parent: RMCCoatBureauDeputy
@@ -118,10 +122,11 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/jacket_general.rsi
   - type: CMArmor
-    melee: 35
-    bullet: 35
+    melee: 10
+    bullet: 10
     bio: 10
-    explosionArmor: 40
+    explosionarmor: 10
+    internalDamage: 10
   - type: ExplosionResistance
     damageCoefficient: 0
     worn: false
@@ -165,6 +170,10 @@
     bullet: 15
     bio: 10
     explosionArmor: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
 
 - type: entity
   parent: RMCCoatTSEPA
@@ -198,6 +207,12 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/TSE/TSEPA/highvis_vest.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/TSE/TSEPA/highvis_vest.rsi
+  - type: CMArmor
+    melee: 0
+    bullet: 0
+    bio: 0
+    explosionArmor: 0
+    internalDamage: 0
 
 # SPP PCG
 

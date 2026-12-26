@@ -10,6 +10,12 @@
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/black.rsi
   - type: Fiber
     fiberColor: fibers-black
+  - type: CMArmor
+    melee: 0
+    bullet: 0
+    bio: 0
+    explosionArmor: 0
+    internalDamage: 0
 
 - type: entity
   parent: RMCHandsBlack
@@ -95,6 +101,14 @@
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/white.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Hands/Gloves/white.rsi
+  - type: CMArmor
+    melee: 20
+    bullet: 20
+    bio: 20
+    explosionArmor: 15
+    internalDamage: 10
+    coverage:
+    - Hands
 
 - type: entity
   parent: CMHandsWhite
