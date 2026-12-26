@@ -111,8 +111,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     private EntityQuery<RMCWallExplosionDeletableComponent> _wallDeletableQuery;
 
     private static readonly EntProtoId DropshipTargetMarker = "RMCLaserDropshipTarget";
+    private static readonly TimeSpan MinTravelTime = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan DefaultMarkerDuration = TimeSpan.FromSeconds(1);
     private const string SpotlightState = "spotlights_";
-    private const float DefaultMarkerDuration = 1;
 
     public bool CasDebug { get; private set; }
     private readonly HashSet<Entity<DamageableComponent>> _damageables = new();
@@ -759,7 +760,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         var inFlightComp = new AmmoInFlightComponent
         {
             Target = spawnTarget,
-            MarkerAt = time + ammo.TravelTime,
+            MarkerAt = time + ClampTravelTime(ammo.TravelTime),
             ShotsLeft = ammo.RoundsPerShot,
             ShotsPerVolley = ammo.ShotsPerVolley,
             Damage = ammo.Damage,
@@ -2348,20 +2349,24 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         return true;
     }
 
+    private static TimeSpan ClampTravelTime(TimeSpan travelTime)
+    {
+        return travelTime < MinTravelTime ? MinTravelTime : travelTime;
+    }
+
     private void FireWeapon(Entity<DropshipWeaponComponent> weapon, Entity<DropshipAmmoComponent> ammo, EntityCoordinates targetCoordinates,
         DropshipWeaponStrikeType strikeType, EntityUid dropship, EntityUid? actor, DropshipTerminalWeaponsComponent? terminalComp)
     {
         var time = _timing.CurTime;
-        var travelTime = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : ammo.Comp.TravelTime;
-        var targetSpread = strikeType == DropshipWeaponStrikeType.FireMission ? ammo.Comp.TargetSpread / 2 : ammo.Comp.TargetSpread;
-        var markerDuration = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : TimeSpan.FromSeconds(DefaultMarkerDuration);
-        var groundSound = strikeType == DropshipWeaponStrikeType.FireMission ? ammo.Comp.SoundCockpit : ammo.Comp.SoundGround;
-        var soundTravelTime = strikeType == DropshipWeaponStrikeType.FireMission ? TimeSpan.Zero : ammo.Comp.SoundTravelTime;
+        var isFireMission = strikeType == DropshipWeaponStrikeType.FireMission;
+        var targetSpread = isFireMission ? ammo.Comp.TargetSpread / 2 : ammo.Comp.TargetSpread;
+        var groundSound = isFireMission ? ammo.Comp.SoundCockpit : ammo.Comp.SoundGround;
+        var soundTravelTime = isFireMission ? TimeSpan.Zero : ammo.Comp.SoundTravelTime;
 
         var ev = new DropshipWeaponShotEvent(
             targetSpread,
             ammo.Comp.BulletSpread,
-            travelTime,
+            ammo.Comp.TravelTime,
             ammo.Comp.RoundsPerShot,
             ammo.Comp.ShotsPerVolley,
             ammo.Comp.Damage,
@@ -2380,6 +2385,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             ammo.Comp.SoundEveryShots
         );
         RaiseLocalEvent(dropship, ref ev);
+
+        var travelTime = isFireMission ? TimeSpan.Zero : ClampTravelTime(ev.TravelTime);
+        var markerDuration = isFireMission ? TimeSpan.Zero : DefaultMarkerDuration;
 
         ammo.Comp.Rounds -= ammo.Comp.RoundsPerShot;
         _appearance.SetData(ammo, DropshipAmmoVisuals.Fill, ammo.Comp.Rounds);
@@ -2402,7 +2410,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         var inFlightComp = new AmmoInFlightComponent
         {
             Target = targetCoords,
-            MarkerAt = time + ev.TravelTime,
+            MarkerAt = time + travelTime,
             ShotsLeft = ev.RoundsPerShot,
             ShotsPerVolley = ev.ShotsPerVolley,
             Damage = ev.Damage,
@@ -2421,6 +2429,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             Fire = ev.Fire,
             SoundEveryShots = ev.SoundEveryShots,
             MarkerDuration = markerDuration,
+
+            WarnedSound = isFireMission,
+            WarnedMarker = isFireMission,
+            SpawnedMarker = isFireMission,
         };
         AddComp(inFlight, inFlightComp, true);
 
