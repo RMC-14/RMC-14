@@ -119,7 +119,16 @@ public abstract partial class SharedBarbedSystem : EntitySystem
         if (!ent.Comp.IsBarbed || !TryComp<ToolComponent>(args.Used, out var tool))
             return;
 
-        if (!_toolSystem.HasQuality(args.Used, ent.Comp.RemoveQuality, tool))
+        var hasQuality = false;
+        foreach (var quality in ent.Comp.RemoveQuality)
+        {
+            if (_toolSystem.HasQuality(args.Used, quality, tool))
+            {
+                hasQuality = true;
+                break;
+            }
+        }
+        if (!hasQuality)
             return;
 
         if (_xenoAcid.IsMelted(ent))

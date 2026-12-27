@@ -25,7 +25,7 @@ public sealed partial class BarbedComponent : Component
     public EntProtoId Spawn = "BarbedWire1";
 
     [DataField]
-    public ProtoId<ToolQualityPrototype> RemoveQuality = "Cutting";
+    public HashSet<ProtoId<ToolQualityPrototype>> RemoveQuality = ["Cutting", "FenceCutting"]; // OR
 
     [DataField, AutoNetworkedField]
     public SoundSpecifier? CutSound = new SoundPathSpecifier("/Audio/Items/wirecutter.ogg")
