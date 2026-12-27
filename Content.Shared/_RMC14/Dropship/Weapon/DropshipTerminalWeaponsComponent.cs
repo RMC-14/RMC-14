@@ -159,16 +159,6 @@ public readonly record struct FireMissionData(
     }
 }
 
-public sealed class WeaponDisplayInfo
-{
-    public string Name { get; set; } = "";
-    public int Ammo { get; set; }
-    public int MaxAmmo { get; set; }
-    public int AmmoConsumption { get; set; }
-    public int? FireDelay { get; set; }
-    public List<WeaponOffsetData> Offsets { get; set; } = [];
-}
-
 [Serializable, NetSerializable]
 public enum DropshipWeaponStrikeType
 {

@@ -1310,10 +1310,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnSelectStrikeVector(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsSelectStrikeVectorMsg args)
     {
-        if (args.Direction != Direction.North &&
-            args.Direction != Direction.East &&
-            args.Direction != Direction.South &&
-            args.Direction != Direction.West)
+        if (!args.Direction.IsCardinal())
             return;
 
         ent.Comp.StrikeVector = args.Direction;
