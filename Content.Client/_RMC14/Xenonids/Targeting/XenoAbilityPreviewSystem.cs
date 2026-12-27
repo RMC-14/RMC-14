@@ -15,6 +15,9 @@ public sealed partial class XenoAbilityPreviewSystem : EntitySystem
     public override void Shutdown()
     {
         base.Shutdown();
+        if (_overlay.TryGetOverlay<XenoAbilityPreviewOverlay>(out var overlay))
+            overlay.ClearEffectSprites();
+
         _overlay.RemoveOverlay<XenoAbilityPreviewOverlay>();
     }
 }

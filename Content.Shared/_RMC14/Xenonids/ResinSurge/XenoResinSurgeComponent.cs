@@ -53,4 +53,7 @@ public sealed partial class XenoResinSurgeComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId SurgeDoorEffect = "XenoSurgeResinDoor";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId PreviewPerimeter = "RMCEffectXenoTelegraphPerimeterGreen";
 }

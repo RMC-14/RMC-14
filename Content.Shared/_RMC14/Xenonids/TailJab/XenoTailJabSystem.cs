@@ -1,8 +1,10 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Damage.ObstacleSlamming;
 using Content.Shared._RMC14.Emote;
+using Content.Shared._RMC14.Line;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Rotate;
 using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared.Coordinates;
@@ -23,6 +25,7 @@ public sealed partial class XenoTailJabSystem : EntitySystem
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
     [Dependency] private SharedColorFlashEffectSystem _flash = default!;
+    [Dependency] private LineSystem _line = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _rmcMelee = default!;
@@ -32,6 +35,7 @@ public sealed partial class XenoTailJabSystem : EntitySystem
     [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     private const string WindowBonusDamageType = "Structural";
     private const int WindowDamageBonus = 100;
@@ -54,6 +58,11 @@ public sealed partial class XenoTailJabSystem : EntitySystem
         args.Handled = true;
 
         var target = args.Target;
+
+        var xenoCoords = _transform.GetMoverCoordinates(xeno);
+        var targetCoords = _transform.GetMoverCoordinates(target);
+        var tiles = _line.DrawLine(xenoCoords, targetCoords, TimeSpan.Zero, null, out _, hitBlocker: true, ignoreBarricades: true);
+        _xenoEffect.SpawnLine(xeno, tiles, xeno.Comp.TelegraphEffect, xeno.Comp.TelegraphTip);
 
         //TODO RMC14 targets chest
         var damage = new DamageSpecifier(xeno.Comp.Damage);

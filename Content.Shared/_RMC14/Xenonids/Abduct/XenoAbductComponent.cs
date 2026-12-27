@@ -2,6 +2,7 @@ using Content.Shared.Chat.Prototypes;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Xenonids.Abduct;
@@ -17,7 +18,7 @@ public sealed partial class XenoAbductComponent : Component
     public EntProtoId Telegraph = "RMCEffectXenoTelegraphAbduct";
 
     [DataField]
-    public List<EntityUid> Tiles = new();
+    public List<EntityCoordinates> Tiles = new();
 
     [DataField, AutoNetworkedField]
     public ProtoId<EmotePrototype>? Emote = "XenoRoar";

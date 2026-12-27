@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Pulling;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Heal;
 using Content.Shared._RMC14.Xenonids.Rage;
 using Content.Shared._RMC14.Xenonids.Sweep;
@@ -33,6 +34,7 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
     [Dependency] private XenoRageSystem _rage = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _hit = new();
 
@@ -101,8 +103,12 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
         var range = xeno.Comp.RangeAtRageLevels[args.Rage];
         var transform = Transform(xeno.Owner);
 
-        if (_net.IsClient) // todo prediction
-            return;
+        var radius = (int) range;
+        var area = _xenoEffect.GetArea(xeno, radius, true);
+        if (radius <= 1)
+            _xenoEffect.SpawnTiles(xeno, area, xeno.Comp.TelegraphEffect);
+        else
+            _xenoEffect.SpawnRadial(xeno, area, xeno.Comp.TelegraphEmblem, xeno.Comp.TelegraphPerimeter);
 
         _hit.Clear();
         _entityLookup.GetEntitiesInRange(transform.Coordinates, range, _hit);
@@ -115,6 +121,12 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
                 continue;
 
             if (!_interact.InRangeUnobstructed(xeno.Owner, mob.Owner, range))
+                continue;
+
+            if (radius > 1)
+                _xenoEffect.SpawnAttached(xeno, mob, xeno.Comp.TelegraphEffect);
+
+            if (_net.IsClient) // todo prediction
                 continue;
 
             _rmcPulling.TryStopAllPullsFromAndOn(mob);
@@ -136,6 +148,9 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
 
             validTargets += 1;
         }
+
+        if (_net.IsClient) // todo prediction
+            return;
 
         var healAmount = Math.Clamp(validTargets * xeno.Comp.LifeStealPerMarine, 0, xeno.Comp.MaxLifeSteal);
         _xenoHeal.CreateHealStacks(xeno, healAmount, xeno.Comp.HealDelay, 1, xeno.Comp.HealDelay);

@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Armor;
 using Content.Shared._RMC14.Aura;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared.Damage;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Popups;
@@ -32,6 +33,8 @@ public sealed partial class XenoCripplingStrikeSystem : EntitySystem
 
         SubscribeLocalEvent<XenoActiveCripplingStrikeComponent, MeleeHitEvent>(OnXenoCripplingStrikeHit);
         SubscribeLocalEvent<XenoActiveCripplingStrikeComponent, MeleeAttackAttemptEvent>(OnActiveCripplingStrikeMeleeAttempt);
+        SubscribeLocalEvent<XenoActiveCripplingStrikeComponent, RMCMeleeUserGetAnimationEvent>(OnActiveCripplingGetAnimation);
+        SubscribeLocalEvent<XenoActiveCripplingStrikeComponent, RMCGetTailStabEffectEvent>(OnActiveCripplingGetTailStabEffect);
         SubscribeLocalEvent<XenoActiveCripplingStrikeComponent, BlockDisarmResetEvent>(OnBlockDisarmResetEvent);
         SubscribeLocalEvent<XenoActiveCripplingStrikeComponent, RefreshMovementSpeedModifiersEvent>(OnActiveCripplingRefreshSpeed);
         SubscribeLocalEvent<XenoActiveCripplingStrikeComponent, ComponentRemove>(OnActiveCripplingRemove);
@@ -66,6 +69,8 @@ public sealed partial class XenoCripplingStrikeSystem : EntitySystem
         active.Speed = xeno.Comp.Speed;
         active.RemoveOnHit = xeno.Comp.RemoveOnHit;
         active.PreventTackle = xeno.Comp.PreventTackle;
+        active.SlashEffect = xeno.Comp.SlashEffect;
+        active.TailEffect = xeno.Comp.TailEffect;
 
         Dirty(xeno, active);
 
@@ -145,6 +150,24 @@ public sealed partial class XenoCripplingStrikeSystem : EntitySystem
                 args.Attack = new LightAttackEvent(disarm.Target, netAttacker, disarm.Coordinates);
                 break;
         }
+    }
+
+    private void OnActiveCripplingGetAnimation(Entity<XenoActiveCripplingStrikeComponent> xeno, ref RMCMeleeUserGetAnimationEvent args)
+    {
+        if (!xeno.Comp.NextSlashBuffed || xeno.Comp.SlashEffect is not { } effect)
+            return;
+
+        if (args.Target is { } target && _xeno.CanAbilityAttackTarget(xeno, target))
+            args.Animation = effect;
+    }
+
+    private void OnActiveCripplingGetTailStabEffect(Entity<XenoActiveCripplingStrikeComponent> xeno, ref RMCGetTailStabEffectEvent args)
+    {
+        if (!xeno.Comp.NextSlashBuffed || xeno.Comp.TailEffect is not { } effect)
+            return;
+
+        if (_xeno.CanAbilityAttackTarget(xeno, args.Target))
+            args.Effect = effect;
     }
 
     private void OnBlockDisarmResetEvent(Entity<XenoActiveCripplingStrikeComponent> xeno, ref BlockDisarmResetEvent ev)

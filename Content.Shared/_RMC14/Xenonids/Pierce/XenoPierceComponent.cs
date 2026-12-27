@@ -40,4 +40,10 @@ public sealed partial class XenoPierceComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId Blocker = "RMCEffectXenoTelegraphInvisible";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphPierce";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphTip = "RMCEffectXenoTelegraphPierceTip";
 }

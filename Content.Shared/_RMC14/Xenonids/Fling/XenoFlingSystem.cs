@@ -3,9 +3,9 @@ using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Heal;
 using Content.Shared._RMC14.Xenonids.Rage;
-using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Effects;
 using Content.Shared.FixedPoint;
@@ -29,6 +29,7 @@ public sealed partial class XenoFlingSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _rmcMelee = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
     [Dependency] private SharedXenoHealSystem _xenoHeal = default!;
@@ -98,6 +99,8 @@ public sealed partial class XenoFlingSystem : EntitySystem
         _rmcMelee.DoLunge(xeno, targetId);
         _xenoHeal.CreateHealStacks(xeno, healAmount, xeno.Comp.HealDelay, 1, xeno.Comp.HealDelay);
 
+        _xenoEffect.SpawnAttached(xeno, targetId, xeno.Comp.Effect);
+
         if (!_net.IsServer)
             return;
 
@@ -108,6 +111,5 @@ public sealed partial class XenoFlingSystem : EntitySystem
             _daze.TryDaze(targetId, xeno.Comp.DazeTime, false);
 
         _size.KnockBack(targetId, origin, throwRange, throwRange, xeno.Comp.ThrowSpeed);
-        SpawnAttachedTo(xeno.Comp.Effect, targetId.ToCoordinates());
     }
 }

@@ -186,6 +186,7 @@
   - type: Body
     prototype: Xenonid
   - type: Xeno
+  - type: XenoDashSmoke
   - type: VehicleDamageMultiplier
     multiplier: 1.5
   - type: XenoRegen
@@ -417,6 +418,7 @@
     soundHit:
       collection: RCMXenoClaw
     animation: RMCWeaponArcXenoClaw
+    wideAnimation: RMCWeaponArcXenoClaw
     damage:
       groups:
         Brute: 12

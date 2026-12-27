@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Shields;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.Construction.Nest;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Stab;
@@ -15,7 +16,6 @@ using Content.Shared.Effects;
 using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.IdentityManagement;
-using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
@@ -37,9 +37,9 @@ public sealed partial class XenoEmpowerSystem : EntitySystem
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
     [Dependency] private SharedAuraSystem _aura = default!;
-    [Dependency] private TurfSystem _turf = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private RMCPullingSystem _rmcPulling = default!;
     [Dependency] private DamageableSystem _damagable = default!;
@@ -91,6 +91,7 @@ public sealed partial class XenoEmpowerSystem : EntitySystem
                 return;
 
             xeno.Comp.ActivatedOnce = true;
+            Dirty(xeno);
             _shield.ApplyShield(xeno, XenoShieldSystem.ShieldType.Ravager, xeno.Comp.InitialShield);
             //Reset shield time
             xeno.Comp.ShieldDecayAt = _timing.CurTime + xeno.Comp.ShieldDecayTime;
@@ -116,22 +117,19 @@ public sealed partial class XenoEmpowerSystem : EntitySystem
             }
         }
         else
-            FullEmpower(xeno);
+            FullEmpower(xeno, true);
     }
 
-    private void FullEmpower(Entity<XenoEmpowerComponent> xeno)
+    private void FullEmpower(Entity<XenoEmpowerComponent> xeno, bool predicted)
     {
-        if (_net.IsClient)
-            return;
-
-        foreach (var action in _rmcActions.GetActionsWithEvent<XenoEmpowerActionEvent>(xeno))
+        var effects = new List<XenoEffect>
         {
-            _actions.SetToggled(action.AsNullable(), false);
-        }
-
-        SpawnAttachedTo(xeno.Comp.EmpowerEffect, xeno.Owner.ToCoordinates());
+            new(xeno.Comp.EmpowerEffect, GetNetCoordinates(xeno.Owner.ToCoordinates())),
+        };
 
         xeno.Comp.ActivatedOnce = false;
+        xeno.Comp.TimeoutAt = null;
+        Dirty(xeno);
 
         _mobs.Clear();
         _lookup.GetEntitiesInRange(xeno.Owner.ToCoordinates(), xeno.Comp.Range, _mobs);
@@ -148,11 +146,20 @@ public sealed partial class XenoEmpowerSystem : EntitySystem
 
             hits++;
 
-            if (_turf.GetTileRef(ent.Owner.ToCoordinates()) is { } tile)
-                SpawnAtPosition(xeno.Comp.TargetEffect, _turf.GetTileCenter(tile));
+            effects.Add(new XenoEffect(xeno.Comp.TargetEffect, GetNetCoordinates(ent.Owner.ToCoordinates())));
 
             if (hits >= xeno.Comp.MaxTargets)
                 break;
+        }
+
+        _xenoEffect.SpawnEffects(xeno, effects, predicted);
+
+        if (_net.IsClient)
+            return;
+
+        foreach (var action in _rmcActions.GetActionsWithEvent<XenoEmpowerActionEvent>(xeno))
+        {
+            _actions.SetToggled(action.AsNullable(), false);
         }
 
         if (hits > 0)
@@ -178,8 +185,6 @@ public sealed partial class XenoEmpowerSystem : EntitySystem
         else
             _emote.TryEmoteWithChat(xeno, xeno.Comp.TailEmote);
 
-        Dirty(xeno);
-        xeno.Comp.TimeoutAt = null;
         DoCooldown(xeno);
     }
 
@@ -236,7 +241,7 @@ public sealed partial class XenoEmpowerSystem : EntitySystem
             if (empower.TimeoutAt == null || time < empower.TimeoutAt)
                 continue;
 
-            FullEmpower((uid, empower));
+            FullEmpower((uid, empower), predicted: false);
         }
 
         var superQuery = EntityQueryEnumerator<XenoSuperEmpoweredComponent>();

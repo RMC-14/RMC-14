@@ -220,6 +220,8 @@
     deactivateText: rmc-xeno-apprehend-deactivate
     expireText: rmc-xeno-apprehend-expire
     auraColor: "#522020"
+    slashEffect: RMCWeaponArcXenoApprehend
+    tailEffect: null
     damageMult: 1
     speed: 1.2
   - type: XenoRage
@@ -238,6 +240,7 @@
     rangeAtRageLevels: [1.5, 1.5, 1.5, 2.5, 2.5]
     windupReductionAtRageLevels: [0, 0.2, 0.4, 0.6, 1]
   - type: XenoFling # TODO RMC14 target head
+    effect: RMCEffectClothesline
     range: 2
     enragedRange: 1
     healAmount: 75

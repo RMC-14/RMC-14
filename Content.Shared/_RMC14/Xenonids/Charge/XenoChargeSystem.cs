@@ -8,6 +8,7 @@ using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Xenonids.Animation;
+using Content.Shared._RMC14.Xenonids.Dash;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared.Actions;
@@ -39,6 +40,7 @@ public sealed partial class XenoChargeSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private XenoDashSmokeSystem _dashSmoke = default!;
     [Dependency] private RMCDeferredPhysicsSystem _deferredPhysics = default!;
     [Dependency] private SharedDestructibleSystem _destruct = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
@@ -172,6 +174,7 @@ public sealed partial class XenoChargeSystem : EntitySystem
         EnsureComp<XenoChargingComponent>(xeno);
 
         _rmcObstacleSlamming.MakeImmune(xeno);
+        _dashSmoke.StartDash(xeno);
         _throwing.TryThrow(xeno, diff, xeno.Comp.Strength, animated: false, compensateFriction: true);
     }
 

@@ -66,6 +66,8 @@ public sealed partial class XenoFlurrySystem : EntitySystem
 
         var map = Transform(xeno).MapID;
 
+        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.TelegraphEffect, worldBox, map, xeno.Comp.Range + 0.5f);
+
         if (_net.IsClient)
             return;
 
@@ -73,8 +75,6 @@ public sealed partial class XenoFlurrySystem : EntitySystem
 
         _result.Clear();
         _entityLookup.GetEntitiesIntersecting(map, worldBox, _result, LookupFlags.Dynamic | LookupFlags.Static);
-
-        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.TelegraphEffect, worldBox, map, xeno.Comp.Range + 0.5f);
 
         if (_result.Count <= 0)
         {

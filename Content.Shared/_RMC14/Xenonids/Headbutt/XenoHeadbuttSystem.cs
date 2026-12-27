@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.Animation;
 using Content.Shared._RMC14.Xenonids.Crest;
+using Content.Shared._RMC14.Xenonids.Dash;
 using Content.Shared._RMC14.Xenonids.Fortify;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
@@ -29,6 +30,7 @@ public sealed partial class XenoHeadbuttSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private XenoDashSmokeSystem _dashSmoke = default!;
     [Dependency] private RMCDeferredPhysicsSystem _deferredPhysics = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private INetManager _net = default!;
@@ -94,6 +96,9 @@ public sealed partial class XenoHeadbuttSystem : EntitySystem
             // based on the xeno's movement when using it.
             _physics.ResetDynamics(xeno, physics);
         }
+
+        if (crest is not { Lowered: true })
+            _dashSmoke.StartDash(xeno);
 
         _throwing.TryThrow(xeno, diff, doSpin: false);
     }

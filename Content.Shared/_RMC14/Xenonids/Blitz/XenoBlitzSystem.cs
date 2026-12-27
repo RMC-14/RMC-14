@@ -1,6 +1,7 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Shields;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Sweep;
@@ -37,6 +38,7 @@ public sealed partial class XenoBlitzSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interact = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     public override void Initialize()
     {
@@ -100,6 +102,9 @@ public sealed partial class XenoBlitzSystem : EntitySystem
             return;
 
         EnsureComp<XenoSweepingComponent>(xeno);
+
+        var area = _xenoEffect.GetArea(xeno, xeno.Comp.TelegraphRadius, true);
+        _xenoEffect.SpawnTiles(xeno, area, xeno.Comp.TelegraphEffect);
 
         var hits = 0;
 

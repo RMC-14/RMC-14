@@ -2,13 +2,13 @@ using Content.Shared._RMC14.Barricade;
 using Content.Shared._RMC14.CameraShake;
 using Content.Shared._RMC14.Fishing;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.GasToggle;
 using Content.Shared._RMC14.Xenonids.Neurotoxin;
 using Content.Shared._RMC14.Xenonids.Rotate;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
 using Content.Shared.Chemistry.EntitySystems;
-using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Effects;
 using Content.Shared.Fishing;
@@ -46,6 +46,7 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
     [Dependency] private XenoRotateSystem _rotate = default!;
     [Dependency] private RMCDazedSystem _daze = default!;
     [Dependency] private RMCCameraShakeSystem _cameraShake = default!;
@@ -131,6 +132,9 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
             args.Handled = true;
 
             var hit = args.Entity.Value;
+            var effectEv = new RMCGetTailStabEffectEvent(hit, stabStats.HitAnimationId);
+            RaiseLocalEvent(stab, ref effectEv);
+
             var hitEvent = new MeleeHitEvent(new List<EntityUid>{hit}, stab, stab, damage, null);
             RaiseLocalEvent(stab, hitEvent);
 
@@ -174,10 +178,14 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
                     _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { hit }, filter);
                 }
 
+                var hitEffect = hit == args.Entity.Value || _xeno.CanAbilityAttackTarget(stab, hit)
+                    ? effectEv.Effect
+                    : stabStats.HitAnimationId;
+
+                _xenoEffect.SpawnAttached(stab, hit, hitEffect);
+
                 if (_net.IsServer)
                 {
-                    SpawnAttachedTo(stabStats.HitAnimationId, hit.ToCoordinates());
-
                     if (_size.TryGetSize(stab, out var size))
                     {
                         if (size >= RMCSizes.Big)

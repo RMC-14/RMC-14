@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Deferred;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Dash;
 using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Events;
@@ -26,6 +27,7 @@ namespace Content.Shared._RMC14.Xenonids.Lunge;
 public sealed partial class XenoLungeSystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private XenoDashSmokeSystem _dashSmoke = default!;
     [Dependency] private RMCDeferredPhysicsSystem _deferredPhysics = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
@@ -121,6 +123,7 @@ public sealed partial class XenoLungeSystem : EntitySystem
         Dirty(xeno);
 
         _rmcObstacleSlamming.MakeImmune(xeno, 0.5f);
+        _dashSmoke.StartDash(xeno);
         _throwing.TryThrow(xeno, diff, 30, animated: false);
 
         if (!_physicsQuery.TryGetComponent(xeno, out var physics))

@@ -50,10 +50,10 @@ public sealed partial class XenoHighGallopSystem : EntitySystem
         var rot = new Box2Rotated(area, direction, xenoPos); // Correct the angle
 
         //Tiles should never fail
+        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.TelegraphEffect, rot, Transform(xeno).MapID);
+
         if (_net.IsClient)
             return;
-
-        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.TelegraphEffect, rot, Transform(xeno).MapID);
 
         foreach (var ent in _lookup.GetEntitiesIntersecting(Transform(xeno).MapID, rot))
         {

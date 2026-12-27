@@ -26,3 +26,44 @@
     sprite: _RMC14/Effects/attacks.rsi
     noRot: true
     state: slash
+
+- type: entity
+  parent: [WeaponArcClaw, RMCBaseEffect]
+  id: RMCWeaponArcXenoCripplingStrike
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.4
+  - type: Sprite
+    sprite: _RMC14/Effects/attacks.rsi
+    noRot: true
+    layers:
+    - state: crippling_strike
+      cycle: true
+
+- type: entity
+  parent: [WeaponArcClaw, RMCBaseEffect]
+  id: RMCWeaponArcXenoToxicSlash
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.4
+  - type: Sprite
+    sprite: _RMC14/Effects/attacks.rsi
+    noRot: true
+    layers:
+    - state: toxic_slash
+
+- type: entity
+  parent: [WeaponArcClaw, RMCBaseEffect]
+  id: RMCWeaponArcXenoApprehend
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.4
+  - type: Sprite
+    sprite: _RMC14/Effects/attacks.rsi
+    noRot: true
+    layers:
+    - state: apprehend
+      cycle: true

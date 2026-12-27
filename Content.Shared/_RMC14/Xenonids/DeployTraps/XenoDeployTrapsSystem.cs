@@ -34,6 +34,15 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private XenoAcidMineSystem _acidMine = default!;
 
+    private static readonly Vector2[] LineOfSightOffsets =
+    {
+        new(0.5f, 0.5f),   // centre
+        new(0.2f, 0.2f),   // bottom-left
+        new(0.8f, 0.2f),   // bottom-right
+        new(0.2f, 0.8f),   // top-left
+        new(0.8f, 0.8f),   // top-right
+    };
+
     public override void Initialize()
     {
         SubscribeLocalEvent<XenoDeployTrapsComponent, XenoDeployTrapsActionEvent>(OnXenoDeployTrapsAction);
@@ -50,35 +59,13 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
             return;
 
         var targetMap = _transform.ToMapCoordinates(args.Target);
-        var tileBase = new Vector2(targetMap.Position.Floored().X, targetMap.Position.Floored().Y);
-        var origin = _transform.GetMapCoordinates(xeno.Owner);
-        var tileCenter = new MapCoordinates(tileBase + new Vector2(0.5f, 0.5f), targetMap.MapId);
-        if ((tileCenter.Position - origin.Position).LengthSquared() > xeno.Comp.Range * xeno.Comp.Range)
+        if (!IsInRange(xeno, targetMap))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-deploy-traps-range-fail"), xeno, xeno);
             return;
         }
 
-        var offsets = new Vector2[]
-        {
-            new(0.5f, 0.5f),   // centre
-            new(0.2f, 0.2f),   // bottom-left
-            new(0.8f, 0.2f),   // bottom-right
-            new(0.2f, 0.8f),   // top-left
-            new(0.8f, 0.8f),   // top-right
-        };
-
-        var hasLos = false;
-        foreach (var offset in offsets)
-        {
-            var point = new MapCoordinates(tileBase + offset, targetMap.MapId);
-            if (_examine.InRangeUnOccluded(xeno, point, xeno.Comp.Range))
-            {
-                hasLos = true;
-                break;
-            }
-        }
-        if (!hasLos)
+        if (!HasLineOfSight(xeno, targetMap))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-deploy-traps-see-fail"), xeno, xeno);
             return;
@@ -141,6 +128,26 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
                 }
             }
         }
+    }
+
+    public bool IsInRange(Entity<XenoDeployTrapsComponent> xeno, MapCoordinates target)
+    {
+        var origin = _transform.GetMapCoordinates(xeno.Owner);
+        var tileCenter = (Vector2) target.Position.Floored() + new Vector2(0.5f, 0.5f);
+        return (tileCenter - origin.Position).LengthSquared() <= xeno.Comp.Range * xeno.Comp.Range;
+    }
+
+    public bool HasLineOfSight(Entity<XenoDeployTrapsComponent> xeno, MapCoordinates target)
+    {
+        var tileBase = (Vector2) target.Position.Floored();
+        foreach (var offset in LineOfSightOffsets)
+        {
+            var point = new MapCoordinates(tileBase + offset, target.MapId);
+            if (_examine.InRangeUnOccluded(xeno, point, xeno.Comp.Range))
+                return true;
+        }
+
+        return false;
     }
 
     private void DeployTraps(Entity<XenoDeployTrapsComponent> xeno, EntityCoordinates target, bool empowered)

@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Line;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.Coordinates;
@@ -39,12 +40,12 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<XenoRetrieveComponent, XenoRetrieveActionEvent>(OnXenoRetrieveAction);
         SubscribeLocalEvent<XenoRetrieveComponent, XenoRetrieveDoAfterEvent>(OnXenoRetrieveDoAfter);
-        SubscribeLocalEvent<XenoRetrieveComponent, EntityTerminatingEvent>(OnXenoRetrieveTerminating);
     }
 
     private void OnXenoRetrieveAction(Entity<XenoRetrieveComponent> xeno, ref XenoRetrieveActionEvent args)
@@ -107,17 +108,8 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
 
         if (_doAfter.TryStartDoAfter(doAfter))
         {
-            foreach (var visual in xeno.Comp.Visuals)
-            {
-                QueueDel(visual);
-            }
-
-            xeno.Comp.Visuals.Clear();
-
-            foreach (var tile in _line.DrawLine(xeno.Owner.ToCoordinates(), target.ToCoordinates(), TimeSpan.Zero, xeno.Comp.Range, out _))
-            {
-                xeno.Comp.Visuals.Add(Spawn(xeno.Comp.Visual, tile.Coordinates));
-            }
+            var tiles = _line.DrawLine(xeno.Owner.ToCoordinates(), target.ToCoordinates(), TimeSpan.Zero, xeno.Comp.Range, out _);
+            _xenoEffect.SpawnWindup(xeno, tiles, xeno.Comp.Visual);
 
             if (xeno.Comp.Emote is { } emote)
                 _rmcEmote.TryEmoteWithChat(xeno, emote);
@@ -126,12 +118,7 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
 
     private void OnXenoRetrieveDoAfter(Entity<XenoRetrieveComponent> xeno, ref XenoRetrieveDoAfterEvent args)
     {
-        foreach (var visual in xeno.Comp.Visuals)
-        {
-            QueueDel(visual);
-        }
-
-        xeno.Comp.Visuals.Clear();
+        _xenoEffect.StopWindup(xeno);
 
         if (args.Handled || args.Cancelled || args.Target is not { } target)
             return;
@@ -198,17 +185,6 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
             }
         }
         _audio.PlayPredicted(xeno.Comp.Sound, xeno, xeno);
-    }
-
-    private void OnXenoRetrieveTerminating(Entity<XenoRetrieveComponent> ent, ref EntityTerminatingEvent args)
-    {
-        foreach (var visual in ent.Comp.Visuals)
-        {
-            if (!TerminatingOrDeleted(visual) && !EntityManager.IsQueuedForDeletion(visual))
-                QueueDel(visual);
-        }
-
-        ent.Comp.Visuals.Clear();
     }
 
     private void StopRetrieve(Entity<XenoBeingRetrievedComponent> retrieved)

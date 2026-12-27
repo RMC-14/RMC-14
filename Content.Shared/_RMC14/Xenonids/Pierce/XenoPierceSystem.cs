@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Line;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Shields;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.ScissorCut;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
@@ -32,6 +33,7 @@ public sealed partial class XenoPierceSystem : EntitySystem
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private LineSystem _line = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     private readonly HashSet<Entity<MarineComponent>> _pierceEnts = new();
     private readonly HashSet<EntityUid> _hitAlready = new();
@@ -70,6 +72,8 @@ public sealed partial class XenoPierceSystem : EntitySystem
             return;
 
         args.Handled = true;
+
+        _xenoEffect.SpawnLine(xeno, tiles, xeno.Comp.TelegraphEffect, xeno.Comp.TelegraphTip);
 
         _hitAlready.Clear();
         var hits = 0;

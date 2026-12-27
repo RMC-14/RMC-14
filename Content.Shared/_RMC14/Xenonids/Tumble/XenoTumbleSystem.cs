@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Deferred;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids.Dash;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Systems;
@@ -22,6 +23,7 @@ public sealed partial class XenoTumbleSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private XenoDashSmokeSystem _dashSmoke = default!;
     [Dependency] private RMCDeferredPhysicsSystem _deferredPhysics = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -83,6 +85,7 @@ public sealed partial class XenoTumbleSystem : EntitySystem
         Dirty(xeno);
 
         _rmcObstacleSlamming.MakeImmune(xeno);
+        _dashSmoke.StartDash(xeno);
         _throwing.TryThrow(xeno, diff, 30, animated: false);
         _audio.PlayPredicted(xeno.Comp.Sound, xeno, xeno);
     }

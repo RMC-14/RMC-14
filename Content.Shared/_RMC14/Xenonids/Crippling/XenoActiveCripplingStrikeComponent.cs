@@ -1,4 +1,5 @@
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Xenonids.Crippling;
@@ -36,4 +37,10 @@ public sealed partial class XenoActiveCripplingStrikeComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool PreventTackle;
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId? SlashEffect;
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId? TailEffect;
 }

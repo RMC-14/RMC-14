@@ -29,6 +29,9 @@ public sealed partial class XenoBombardComponent : Component
     };
 
     [DataField, AutoNetworkedField]
+    public EntProtoId DefaultPreviewPerimeter = "RMCEffectXenoTelegraphPerimeterGreen";
+
+    [DataField, AutoNetworkedField]
     public SoundSpecifier PrepareSound = new SoundCollectionSpecifier("XenoDrool");
 
     [DataField, AutoNetworkedField]

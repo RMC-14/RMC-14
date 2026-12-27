@@ -407,6 +407,9 @@ namespace Content.Client.Actions
 
             if (args.Input.EntityUid is not { Valid: true } entity)
             {
+                if (HasComp<WorldTargetActionComponent>(ent)) // RMC14
+                    return;
+
                 EntityManager.RaisePredictiveEvent(new RMCMissedTargetActionEvent(EntityManager.GetNetEntity(ent))); // RMC14
                 args.Handled = true; // RMC14
                 return;

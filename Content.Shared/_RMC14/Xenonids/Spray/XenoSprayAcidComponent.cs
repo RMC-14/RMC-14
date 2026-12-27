@@ -36,4 +36,7 @@ public sealed partial class XenoSprayAcidComponent : Component
 
     [DataField, AutoNetworkedField]
     public float Range = 6;
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId PreviewTelegraph = "RMCEffectXenoTelegraphAttackGreen";
 }

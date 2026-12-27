@@ -1,6 +1,7 @@
 using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Xenonids.Crippling;
 
@@ -43,4 +44,10 @@ public sealed partial class XenoCripplingStrikeComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool ResetMeleeCooldown;
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId? SlashEffect = "RMCWeaponArcXenoCripplingStrike";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId? TailEffect = "RMCEffectTailHitCripplingStrike";
 }

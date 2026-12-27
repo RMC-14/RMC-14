@@ -309,6 +309,29 @@ public abstract partial class SharedRMCMeleeWeaponSystem : EntitySystem
         return ev.Range;
     }
     
+    public EntProtoId GetUserLightAttackAnimation(EntityUid user, EntityUid? target, MeleeWeaponComponent melee)
+    {
+        var ev = new RMCMeleeUserGetAnimationEvent(target, melee.Animation);
+        RaiseLocalEvent(user, ref ev);
+        return ev.Animation;
+    }
+
+    public EntProtoId GetUserHeavyAttackAnimation(EntityUid user, List<NetEntity> targets, MeleeWeaponComponent melee)
+    {
+        foreach (var netTarget in targets)
+        {
+            if (!TryGetEntity(netTarget, out var target) || target == user)
+                continue;
+
+            var ev = new RMCMeleeUserGetAnimationEvent(target, melee.WideAnimation);
+            RaiseLocalEvent(user, ref ev);
+            if (ev.Animation != melee.WideAnimation)
+                return ev.Animation;
+        }
+
+        return melee.WideAnimation;
+    }
+
     public float GetUserDisarmRange(EntityUid user, EntityUid? target, MeleeWeaponComponent melee)
     {
         var ev = new RMCDisarmUserGetRangeEvent(target, melee.Range);

@@ -67,6 +67,9 @@ public sealed partial class XenoScissorCutSystem : EntitySystem
         List<EntityUid> destructibles = new();
         List<EntityUid> mobs = new();
 
+        var telegraph = slows ? xeno.Comp.TelegraphEffectEmpowered : xeno.Comp.TelegraphEffect;
+        _telegraph.SpawnBoxTelegraph(xeno, telegraph, rot, Transform(xeno).MapID, xeno.Comp.Range + 0.5f);
+
         if (_net.IsClient)
             return;
 
@@ -163,7 +166,5 @@ public sealed partial class XenoScissorCutSystem : EntitySystem
 
         if (hitEnt != null)
             _rmcMelee.DoLunge(xeno, hitEnt.Value);
-
-        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.TelegraphEffect, rot, Transform(xeno).MapID, xeno.Comp.Range + 0.5f);
     }
 }

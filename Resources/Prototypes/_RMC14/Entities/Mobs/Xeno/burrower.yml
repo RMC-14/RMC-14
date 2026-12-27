@@ -65,7 +65,8 @@
     explosionArmor: 40
   - type: XenoDevour
   - type: XenoStomp
-    selfEffect: CMEffectSelfStomp
+    telegraphRadius: 3
+    telegraphEmblem: RMCEffectXenoTelegraphTremorEmblem
     shortRange: 0
     range: 4
     plasmaCost: 100

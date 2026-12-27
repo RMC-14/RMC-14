@@ -10,7 +10,7 @@ namespace Content.Shared._RMC14.Xenonids.HighGallop;
 public sealed partial class XenoHighGallopComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphRedRotated";
+    public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphHighGallop";
 
     [DataField, AutoNetworkedField]
     public float Width = 3;

@@ -89,8 +89,7 @@ public sealed partial class XenoTailLashSystem : EntitySystem
             return;
         }
 
-        if (_net.IsServer)
-            _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.Effect, rot, Transform(xeno).MapID, xeno.Comp.Width * xeno.Comp.Height, CollisionGroup.MobMask);
+        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.Effect, rot, Transform(xeno).MapID, xeno.Comp.Width * xeno.Comp.Height, CollisionGroup.MobMask);
 
         xeno.Comp.Area = rot;
 

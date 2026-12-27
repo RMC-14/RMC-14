@@ -28,5 +28,8 @@ public sealed partial class XenoScissorCutComponent : Component
     public EntProtoId AttackEffect = "RMCEffectExtraSlash";
 
     [DataField, AutoNetworkedField]
-    public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphRedRotated";
+    public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphScissorCut";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphEffectEmpowered = "RMCEffectXenoTelegraphScissorCutEmpowered";
 }

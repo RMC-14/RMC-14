@@ -263,6 +263,8 @@
     lifetime: 10
   - type: XenoProjectile
     deleteOnFriendlyXeno: false
+  - type: XenoBombardPreview
+    perimeter: RMCEffectXenoTelegraphPerimeterGreen
   - type: SpawnOnTerminate
     spawn: RMCSmokeAcid
     popup: rmc-glob-land
@@ -313,6 +315,8 @@
     lifetime: 10
   - type: XenoProjectile
     deleteOnFriendlyXeno: false
+  - type: XenoBombardPreview
+    perimeter: RMCEffectXenoTelegraphPerimeterYellow
   - type: SpawnOnTerminate
     spawn: RMCSmokeNeurotoxin
     popup: rmc-glob-land

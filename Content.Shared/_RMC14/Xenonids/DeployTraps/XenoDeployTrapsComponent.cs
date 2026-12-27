@@ -44,4 +44,7 @@ public sealed partial class XenoDeployTrapsComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool Empowered = false;
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId PreviewPerimeter = "RMCEffectXenoTelegraphPerimeterBrown";
 }
