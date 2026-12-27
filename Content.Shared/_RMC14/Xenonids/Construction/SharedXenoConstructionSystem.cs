@@ -609,7 +609,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         if (structureProto != null && structureProto.HasComp<DesignNodeComponent>(_compFactory))
         {
-            using var existingNodes = _rmcMap.GetAnchoredEntitiesEnumerator<DesignNodeComponent>(coordinates);
+            var existingNodes = _rmcMap.GetAnchoredEntitiesEnumerator<DesignNodeComponent>(coordinates);
             while (existingNodes.MoveNext(out var existingNodeUid))
             {
                 if (!TryComp(existingNodeUid, out DesignNodeComponent? existingNodeComp))
