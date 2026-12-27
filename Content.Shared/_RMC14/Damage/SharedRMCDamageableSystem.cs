@@ -612,7 +612,7 @@ public abstract partial class SharedRMCDamageableSystem : EntitySystem
                     break;
                 case MobState.Critical:
                     _damageable.TryChangeDamage(uid, comp.NonDeadDamage, true, damageable: damageable);
-                    var ev = new DamageStateCritBeforeDamageEvent(comp.CritDamage);
+                    var ev = new DamageStateCritBeforeDamageEvent(new DamageSpecifier(comp.CritDamage));
                     RaiseLocalEvent(uid, ref ev);
                     _damageable.TryChangeDamage(uid, ev.Damage, true, damageable: damageable);
                     break;

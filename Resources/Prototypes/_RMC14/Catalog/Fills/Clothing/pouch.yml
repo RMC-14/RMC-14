@@ -139,6 +139,36 @@
 
 - type: entity
   parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineLargeMAC15
+  suffix: Filled, MAC-15
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGMAC15
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineLargeUZI
+  suffix: Filled, UZI
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGUZI
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
+  id: RMCPouchMagazineLargeMP27
+  suffix: Filled, MP27
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGMP27
+      amount: 4
+
+- type: entity
+  parent: RMCPouchMagazineLarge
   id: RMCPouchMagazineLargeCR16
   suffix: Filled, CR16
   components:
