@@ -3,8 +3,8 @@ using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Empower;
-using Content.Shared._RMC14.Xenonids.Telegraph;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Effects;
@@ -34,7 +34,7 @@ public sealed partial class XenoScissorCutSystem : EntitySystem
     [Dependency] private RMCSlowSystem _slow = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _rmcMelee = default!;
-    [Dependency] private XenoTelegraphSystem _telegraph = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     private readonly HashSet<FixtureProxy> _fixtures = new();
     private readonly HashSet<Entity<PhysicsComponent>> _targets = new();
@@ -68,7 +68,7 @@ public sealed partial class XenoScissorCutSystem : EntitySystem
         List<EntityUid> mobs = new();
 
         var telegraph = slows ? xeno.Comp.TelegraphEffectEmpowered : xeno.Comp.TelegraphEffect;
-        _telegraph.SpawnBoxTelegraph(xeno, telegraph, rot, Transform(xeno).MapID, xeno.Comp.Range + 0.5f);
+        _xenoEffect.SpawnBox(xeno, telegraph, rot, Transform(xeno).MapID, xeno.Comp.Range + 0.5f);
 
         if (_net.IsClient)
             return;

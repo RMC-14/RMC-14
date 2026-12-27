@@ -2,7 +2,7 @@ using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
-using Content.Shared._RMC14.Xenonids.Telegraph;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Robust.Shared.Audio.Systems;
@@ -15,7 +15,7 @@ public sealed partial class XenoHighGallopSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private INetManager _net = default!;
-    [Dependency] private XenoTelegraphSystem _telegraph = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
     [Dependency] private XenoSystem _xeno = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private RMCPullingSystem _pulling = default!;
@@ -50,7 +50,7 @@ public sealed partial class XenoHighGallopSystem : EntitySystem
         var rot = new Box2Rotated(area, direction, xenoPos); // Correct the angle
 
         //Tiles should never fail
-        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.TelegraphEffect, rot, Transform(xeno).MapID);
+        _xenoEffect.SpawnBox(xeno, xeno.Comp.TelegraphEffect, rot, Transform(xeno).MapID);
 
         if (_net.IsClient)
             return;

@@ -1,7 +1,9 @@
+using System.Numerics;
 using Content.Shared._RMC14.Line;
 using Content.Shared.Coordinates;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
+using Content.Shared.Physics;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
@@ -14,7 +16,6 @@ namespace Content.Shared._RMC14.Xenonids.Effects;
 
 public sealed partial class XenoEffectSystem : EntitySystem
 {
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private INetManager _net = default!;
@@ -24,15 +25,9 @@ public sealed partial class XenoEffectSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
 
-    private static readonly (Vector2i Offset, XenoTelegraphPerimeterEdges Edge)[] Cardinals =
-    {
-        (Vector2i.Up, XenoTelegraphPerimeterEdges.North),
-        (Vector2i.Down, XenoTelegraphPerimeterEdges.South),
-        (Vector2i.Right, XenoTelegraphPerimeterEdges.East),
-        (Vector2i.Left, XenoTelegraphPerimeterEdges.West),
-    };
-
     public const float TargetRadius = 0.35f;
+
+    private readonly List<MapCoordinates> _cells = new();
 
     public override void Initialize()
     {
@@ -59,8 +54,8 @@ public sealed partial class XenoEffectSystem : EntitySystem
     {
         var user = GetEntity(ev.User);
 
-        // ignore stops from an older windup
-        if (TryComp(user, out XenoWindupEffectsComponent? windup) && windup.StartTick == ev.WindupTick)
+        // ignore stops from an older windup, the server can start it later than the predicted tick
+        if (TryComp(user, out XenoWindupEffectsComponent? windup) && ev.WindupTick >= windup.StartTick)
             DeleteWindupEffects((user, windup));
     }
 
@@ -123,16 +118,62 @@ public sealed partial class XenoEffectSystem : EntitySystem
         RaiseEffects(user, effects);
     }
 
-    public static XenoTelegraphPerimeterEdges GetPerimeterEdges(IReadOnlySet<Vector2i> tiles, Vector2i indices)
+    public void SpawnBox(
+        EntityUid user,
+        EntProtoId effect,
+        Box2Rotated box,
+        MapId map,
+        float? range = null,
+        CollisionGroup? collisionMask = null)
     {
-        var edges = XenoTelegraphPerimeterEdges.None;
-        foreach (var (offset, edge) in Cardinals)
+        _cells.Clear();
+        GetBoxCells(user, box, map, _cells, range, collisionMask);
+
+        var parent = _transform.GetMoverCoordinates(user).EntityId;
+        var rotation = box.Rotation - _transform.GetWorldRotation(parent);
+        var effects = new List<XenoEffect>(_cells.Count);
+        foreach (var cell in _cells)
         {
-            if (!tiles.Contains(indices + offset))
-                edges |= edge;
+            var netCoordinates = GetNetCoordinates(_transform.ToCoordinates(parent, cell));
+            effects.Add(new XenoEffect(effect, netCoordinates, rotation));
         }
 
-        return edges;
+        RaiseEffects(user, effects);
+    }
+
+    public void GetBoxCells(
+        EntityUid user,
+        Box2Rotated box,
+        MapId map,
+        List<MapCoordinates> cells,
+        float? range = null,
+        CollisionGroup? collisionMask = null)
+    {
+        var size = box.Box.Size;
+        var cellsX = Math.Max(1, (int) MathF.Round(size.X));
+        var cellsY = Math.Max(1, (int) MathF.Round(size.Y));
+        var cell = new Vector2(size.X / cellsX, size.Y / cellsY);
+
+        for (var x = 0; x < cellsX; x++)
+        {
+            for (var y = 0; y < cellsY; y++)
+            {
+                var local = box.Box.BottomLeft + cell * new Vector2(x + 0.5f, y + 0.5f);
+                var world = box.Origin + box.Rotation.RotateVec(local - box.Origin);
+                var coordinates = new MapCoordinates(world, map);
+                if (range != null && !IsReachable(user, coordinates, range.Value, collisionMask))
+                    continue;
+
+                cells.Add(coordinates);
+            }
+        }
+    }
+
+    private bool IsReachable(EntityUid user, MapCoordinates coordinates, float range, CollisionGroup? collisionMask)
+    {
+        return collisionMask == null
+            ? _interaction.InRangeUnobstructed(user, coordinates, range)
+            : _interaction.InRangeUnobstructed(user, coordinates, range, collisionMask.Value);
     }
 
     public void SpawnLine(EntityUid user, List<LineTile> tiles, EntProtoId segment, EntProtoId tip)
@@ -242,9 +283,6 @@ public sealed partial class XenoEffectSystem : EntitySystem
 
             var spawned = SpawnAttachedTo(effect.Id, coordinates);
             _transform.SetLocalRotationNoLerp(spawned, effect.Rotation);
-
-            if (effect.Edges != XenoTelegraphPerimeterEdges.None)
-                _appearance.SetData(spawned, XenoTelegraphPerimeterVisuals.Edges, (int) effect.Edges);
 
             if (effect.Radius > 0f && TryComp(spawned, out XenoTelegraphCircleComponent? circle))
                 circle.Radius = effect.Radius;

@@ -3,10 +3,10 @@ using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Sweep;
 using Content.Shared._RMC14.Xenonids.TailLash;
-using Content.Shared._RMC14.Xenonids.Telegraph;
 using Content.Shared.Actions;
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
@@ -41,7 +41,7 @@ public sealed partial class XenoTailLashSystem : EntitySystem
     [Dependency] private RMCSlowSystem _slow = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private RMCPullingSystem _pulling = default!;
-    [Dependency] private XenoTelegraphSystem _telegraph = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     private readonly HashSet<FixtureProxy> _fixtures = new();
     private readonly HashSet<Entity<PhysicsComponent>> _targets = new();
@@ -89,7 +89,7 @@ public sealed partial class XenoTailLashSystem : EntitySystem
             return;
         }
 
-        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.Effect, rot, Transform(xeno).MapID, xeno.Comp.Width * xeno.Comp.Height, CollisionGroup.MobMask);
+        _xenoEffect.SpawnBox(xeno, xeno.Comp.Effect, rot, Transform(xeno).MapID, xeno.Comp.Width * xeno.Comp.Height, CollisionGroup.MobMask);
 
         xeno.Comp.Area = rot;
 

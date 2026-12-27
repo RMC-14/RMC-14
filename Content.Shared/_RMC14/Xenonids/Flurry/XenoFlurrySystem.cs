@@ -2,9 +2,9 @@ using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Fishing;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Heal;
 using Content.Shared._RMC14.Xenonids.Stab;
-using Content.Shared._RMC14.Xenonids.Telegraph;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Effects;
@@ -33,7 +33,7 @@ public sealed partial class XenoFlurrySystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _rmcMelee = default!;
-    [Dependency] private XenoTelegraphSystem _telegraph = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
     [Dependency] private SharedXenoHealSystem _xenoHeal = default!;
     [Dependency] private SharedRMCFishingSystem _fishing = default!;
 
@@ -66,7 +66,7 @@ public sealed partial class XenoFlurrySystem : EntitySystem
 
         var map = Transform(xeno).MapID;
 
-        _telegraph.SpawnBoxTelegraph(xeno, xeno.Comp.TelegraphEffect, worldBox, map, xeno.Comp.Range + 0.5f);
+        _xenoEffect.SpawnBox(xeno, xeno.Comp.TelegraphEffect, worldBox, map, xeno.Comp.Range + 0.5f);
 
         if (_net.IsClient)
             return;

@@ -187,38 +187,12 @@
     layers:
     - state: "0"
       map: [ "enum.XenoTelegraphPerimeterLayers.Base" ]
-  - type: Appearance
-  - type: GenericVisualizer
-    visuals:
-      enum.XenoTelegraphPerimeterVisuals.Edges:
-        enum.XenoTelegraphPerimeterLayers.Base:
-          1: { state: "1" }
-          2: { state: "2" }
-          3: { state: "3" }
-          4: { state: "4" }
-          5: { state: "5" }
-          6: { state: "6" }
-          7: { state: "7" }
-          8: { state: "8" }
-          9: { state: "9" }
-          10: { state: "10" }
-          11: { state: "11" }
-          12: { state: "12" }
-          13: { state: "13" }
-          14: { state: "14" }
-          15: { state: "15" }
-  - type: EffectVisuals
-  - type: Tag
-    tags:
-    - HideContextMenu
 
 - type: entity
   parent: RMCEffectXenoTelegraphPerimeterBase
   id: RMCEffectXenoTelegraphPerimeterBrown
   categories: [ HideSpawnMenu ]
   components:
-  - type: TimedDespawn
-    lifetime: 0.35
   - type: Sprite
     color: "#D79600"
 
@@ -227,8 +201,6 @@
   id: RMCEffectXenoTelegraphPerimeterRed
   categories: [ HideSpawnMenu ]
   components:
-  - type: TimedDespawn
-    lifetime: 0.5
   - type: Sprite
     color: "#EB4210"
 
@@ -237,8 +209,6 @@
   id: RMCEffectXenoTelegraphPerimeterGreen
   categories: [ HideSpawnMenu ]
   components:
-  - type: TimedDespawn
-    lifetime: 0.5
   - type: Sprite
     color: "#7DFF4A"
 
@@ -247,8 +217,6 @@
   id: RMCEffectXenoTelegraphPerimeterYellow
   categories: [ HideSpawnMenu ]
   components:
-  - type: TimedDespawn
-    lifetime: 0.5
   - type: Sprite
     color: "#FFBF58"
 

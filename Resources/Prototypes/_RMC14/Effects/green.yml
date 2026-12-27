@@ -27,16 +27,6 @@
 
 - type: entity
   parent: RMCEffectXenoTelegraphGreen
-  id: RMCEffectXenoTelegraphRed
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: TimedDespawn
-    lifetime: 0.25
-  - type: Sprite
-    color: "#A50824"
-
-- type: entity
-  parent: RMCEffectXenoTelegraphGreen
   id: RMCEffectXenoTelegraphRedPulse
   categories: [ HideSpawnMenu ]
   components:

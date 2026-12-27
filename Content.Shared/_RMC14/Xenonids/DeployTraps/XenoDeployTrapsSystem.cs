@@ -34,15 +34,6 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private XenoAcidMineSystem _acidMine = default!;
 
-    private static readonly Vector2[] LineOfSightOffsets =
-    {
-        new(0.5f, 0.5f),   // centre
-        new(0.2f, 0.2f),   // bottom-left
-        new(0.8f, 0.2f),   // bottom-right
-        new(0.2f, 0.8f),   // top-left
-        new(0.8f, 0.8f),   // top-right
-    };
-
     public override void Initialize()
     {
         SubscribeLocalEvent<XenoDeployTrapsComponent, XenoDeployTrapsActionEvent>(OnXenoDeployTrapsAction);
@@ -132,15 +123,13 @@ public sealed partial class XenoDeployTrapsSystem : EntitySystem
 
     public bool IsInRange(Entity<XenoDeployTrapsComponent> xeno, MapCoordinates target)
     {
-        var origin = _transform.GetMapCoordinates(xeno.Owner);
-        var tileCenter = (Vector2) target.Position.Floored() + new Vector2(0.5f, 0.5f);
-        return (tileCenter - origin.Position).LengthSquared() <= xeno.Comp.Range * xeno.Comp.Range;
+        return _acidMine.IsTileInRange(xeno, target, xeno.Comp.Range);
     }
 
     public bool HasLineOfSight(Entity<XenoDeployTrapsComponent> xeno, MapCoordinates target)
     {
         var tileBase = (Vector2) target.Position.Floored();
-        foreach (var offset in LineOfSightOffsets)
+        foreach (var offset in XenoAcidMineSystem.TileLineOfSightOffsets)
         {
             var point = new MapCoordinates(tileBase + offset, target.MapId);
             if (_examine.InRangeUnOccluded(xeno, point, xeno.Comp.Range))

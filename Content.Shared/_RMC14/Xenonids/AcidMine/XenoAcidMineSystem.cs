@@ -33,6 +33,8 @@ public sealed partial class XenoAcidMineSystem : EntitySystem
         new(0.8f, 0.8f),   // top-right
     };
 
+    public static ReadOnlySpan<Vector2> TileLineOfSightOffsets => LineOfSightOffsets;
+
     public override void Initialize()
     {
         SubscribeLocalEvent<XenoAcidMineComponent, XenoAcidMineActionEvent>(OnXenoAcidMineAction);
@@ -95,9 +97,14 @@ public sealed partial class XenoAcidMineSystem : EntitySystem
 
     public bool IsInRange(Entity<XenoAcidMineComponent> xeno, MapCoordinates target)
     {
-        var origin = _transform.GetMapCoordinates(xeno.Owner);
+        return IsTileInRange(xeno, target, xeno.Comp.Range);
+    }
+
+    public bool IsTileInRange(EntityUid user, MapCoordinates target, float range)
+    {
+        var origin = _transform.GetMapCoordinates(user);
         var tileCenter = (Vector2) target.Position.Floored() + new Vector2(0.5f, 0.5f);
-        return (tileCenter - origin.Position).LengthSquared() <= xeno.Comp.Range * xeno.Comp.Range;
+        return (tileCenter - origin.Position).LengthSquared() <= range * range;
     }
 
     public bool HasLineOfSight(Entity<XenoAcidMineComponent> xeno, MapCoordinates target)

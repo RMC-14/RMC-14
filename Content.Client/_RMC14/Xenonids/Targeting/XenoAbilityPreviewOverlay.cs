@@ -20,7 +20,6 @@ using Content.Shared._RMC14.Xenonids.Fruit.Components;
 using Content.Shared._RMC14.Xenonids.Pierce;
 using Content.Shared._RMC14.Xenonids.ResinSurge;
 using Content.Shared._RMC14.Xenonids.Spray;
-using Content.Shared._RMC14.Xenonids.Telegraph;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Actions.Components;
 using Content.Shared.Maps;
@@ -50,7 +49,6 @@ using Content.Shared._RMC14.Xenonids.Flurry;
 using System.Linq;
 using System.Numerics;
 using Content.Shared._RMC14.Xenonids.Leap;
-using Content.Shared._RMC14.Xenonids.Headbutt;
 using Content.Shared._RMC14.Xenonids.Charge;
 
 namespace Content.Client._RMC14.Xenonids.Targeting;
@@ -63,11 +61,16 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private static readonly Color TunnelAllowedFillColor = Color.Green.WithAlpha(0.25f);
     private static readonly Color TunnelAllowedOutlineColor = Color.Green.WithAlpha(0.5f);
     private static readonly Color RangeCircleColor = Color.FromHex("#D7001D");
-    private static readonly Color HeadbuttOutlineColor = new Color(0.18f, 0.75f, 1f);
 
     private static readonly EntProtoId InvalidPerimeter = "RMCEffectXenoTelegraphPerimeterRed";
 
-    private static readonly Vector2i[] CardinalOffsets = { new(0, 1), new(1, 0), new(0, -1), new(-1, 0) };
+    private static readonly (Vector2i Offset, XenoTelegraphPerimeterEdges Edge)[] Cardinals =
+    {
+        (Vector2i.Up, XenoTelegraphPerimeterEdges.North),
+        (Vector2i.Down, XenoTelegraphPerimeterEdges.South),
+        (Vector2i.Right, XenoTelegraphPerimeterEdges.East),
+        (Vector2i.Left, XenoTelegraphPerimeterEdges.West),
+    };
 
     private static readonly string[] PerimeterStates =
         Enumerable.Range(0, 16).Select(i => i.ToString()).ToArray();
@@ -106,7 +109,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly SpriteSystem _sprite;
     private readonly TagSystem _tags;
     private readonly TurfSystem _turf;
-    private readonly XenoTelegraphSystem _telegraph;
+    private readonly XenoEffectSystem _xenoEffect;
     private readonly EntityQuery<ActionsComponent> _actionsQ;
     private readonly EntityQuery<AlmayerComponent> _almayerQ;
     private readonly EntityQuery<BlockXenoConstructionComponent> _blockXenoConstructionQ;
@@ -139,6 +142,8 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly HashSet<Vector2i> _tunnleableTileCache = [];
     private readonly Dictionary<(EntProtoId Id, XenoTelegraphPerimeterEdges Edges), EntityUid> _effectSprites = new();
     private readonly List<MapCoordinates> _cells = new();
+    private readonly HashSet<Vector2i> _tiles = new();
+    private readonly HashSet<Vector2i> _markerTiles = new();
     private readonly Queue<(Vector2i Indices, int Distance)> _smokeFrontier = new();
 
     public XenoAbilityPreviewOverlay(IEntityManager ents)
@@ -163,7 +168,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _tags = ents.System<TagSystem>();
         _transform = ents.System<SharedTransformSystem>();
         _turf = ents.System<TurfSystem>();
-        _telegraph = ents.System<XenoTelegraphSystem>();
+        _xenoEffect = ents.System<XenoEffectSystem>();
         _actionsQ = ents.GetEntityQuery<ActionsComponent>();
         _almayerQ = ents.GetEntityQuery<AlmayerComponent>();
         _blockXenoConstructionQ = ents.GetEntityQuery<BlockXenoConstructionComponent>();
@@ -317,16 +322,16 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
                 DrawFlurry(args, player.Value, originMap, mousePos, flurry);
                 break;
 
-            case XenoChargeActionEvent chargeEvent:
+            case XenoChargeActionEvent:
                 if (!_chargeQ.TryComp(player.Value, out var charge))
                     return;
-                DrawCharge(args, player.Value, originMap, mousePos, charge);
+                DrawCharge(args, originMap, mousePos, charge);
                 break;
 
-            case XenoLeapActionEvent leapEvent:
+            case XenoLeapActionEvent:
                 if (!_leapQ.TryComp(player.Value, out var leap))
                     return;
-                DrawLeap(args, player.Value, originMap, mousePos, leap);
+                DrawLeap(args, originMap, mousePos, leap);
                 break;
 
             case XenoDigTunnelActionEvent tunnelEvent:
@@ -348,8 +353,9 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         var perimeter = _resinSurge.CanReach((player, resinSurge), target) ? resinSurge.PreviewPerimeter : InvalidPerimeter;
         if (TryGetResinSurgeDirectTarget(mousePos, out var directTargetTile))
         {
-            var tiles = new HashSet<Vector2i> { directTargetTile.Indices };
-            DrawPerimeterEffects(args, directTargetTile.GridUid, directTargetTile.Grid, tiles, perimeter);
+            _tiles.Clear();
+            _tiles.Add(directTargetTile.Indices);
+            DrawPerimeterEffects(args, directTargetTile.GridUid, directTargetTile.Grid, _tiles, perimeter);
             return;
         }
 
@@ -370,29 +376,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             mousePos = originMap.Offset(direction.Normalized() * spray.Range);
 
         DrawLineEffects(args, player, xform.Coordinates, mousePos, spray.Range, spray.PreviewTelegraph);
-    }
-
-    private void DrawSquareAoE(
-        in OverlayDrawArgs args,
-        MapCoordinates mousePos,
-        float radius,
-        Color color)
-    {
-        if (!_mapSystem.TryFindGridAt(mousePos, out var gridUid, out var grid))
-            return;
-
-        var center = _mapSystem.CoordinatesToTile(gridUid, grid, mousePos);
-        var tileRadius = (int)MathF.Ceiling(radius);
-        var tiles = new HashSet<Vector2i>();
-        for (var x = -tileRadius; x <= tileRadius; x++)
-        {
-            for (var y = -tileRadius; y <= tileRadius; y++)
-            {
-                tiles.Add(center + new Vector2i(x, y));
-            }
-        }
-
-        DrawTileBorder(args.WorldHandle, gridUid, grid, tiles, color);
     }
 
     private void DrawDeployTraps(
@@ -426,15 +409,15 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             orthoTile = new Vector2i(1, 0);
 
         var radius = (int)deployTraps.DeployTrapsRadius;
-        var tiles = new HashSet<Vector2i>();
+        _tiles.Clear();
         for (var i = -radius; i <= radius; i++)
         {
-            tiles.Add(centerTile + orthoTile * i);
+            _tiles.Add(centerTile + orthoTile * i);
         }
 
         var traps = new Entity<XenoDeployTrapsComponent>(player, deployTraps);
         var valid = _deployTraps.IsInRange(traps, mousePos) && _deployTraps.HasLineOfSight(traps, mousePos);
-        DrawPerimeterEffects(args, gridUid, grid, tiles, valid ? deployTraps.PreviewPerimeter : InvalidPerimeter);
+        DrawPerimeterEffects(args, gridUid, grid, _tiles, valid ? deployTraps.PreviewPerimeter : InvalidPerimeter);
     }
 
     private void DrawAbduct(
@@ -488,7 +471,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
         impact = AdjustProjectileImpact(bombard.Projectile, originMap, impact);
 
-        var toCoordinates = _transform.ToCoordinates(player, impact);
         if (hitEntity != null && TryGetEntityTile(hitEntity.Value, out var blockerInfo))
         {
             DrawTileMarker(args.WorldHandle, blockerInfo, BlockerOutlineColor.WithAlpha(OutlineAlpha));
@@ -511,7 +493,9 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
     private HashSet<Vector2i> GetSmokeTiles(EntityUid gridUid, MapGridComponent grid, Vector2i origin, int range)
     {
-        var tiles = new HashSet<Vector2i> { origin };
+        var tiles = _tiles;
+        tiles.Clear();
+        tiles.Add(origin);
         _smokeFrontier.Clear();
         _smokeFrontier.Enqueue((origin, 0));
         while (_smokeFrontier.TryDequeue(out var current))
@@ -519,7 +503,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             if (current.Distance >= range)
                 continue;
 
-            foreach (var offset in CardinalOffsets)
+            foreach (var (offset, _) in Cardinals)
             {
                 var next = current.Indices + offset;
                 if (tiles.Contains(next) ||
@@ -571,12 +555,24 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         var rotation = _transform.GetWorldRotation(gridUid);
         foreach (var indices in tiles)
         {
-            var edges = XenoEffectSystem.GetPerimeterEdges(tiles, indices);
+            var edges = GetPerimeterEdges(tiles, indices);
             if (edges == XenoTelegraphPerimeterEdges.None)
                 continue;
 
             DrawEffect(args, effect, _mapSystem.GridTileToWorldPos(gridUid, grid, indices), rotation, edges);
         }
+    }
+
+    private static XenoTelegraphPerimeterEdges GetPerimeterEdges(HashSet<Vector2i> tiles, Vector2i indices)
+    {
+        var edges = XenoTelegraphPerimeterEdges.None;
+        foreach (var (offset, edge) in Cardinals)
+        {
+            if (!tiles.Contains(indices + offset))
+                edges |= edge;
+        }
+
+        return edges;
     }
 
     private void DrawTunnelableTiles(in OverlayDrawArgs args, MapCoordinates originMap, XenoDigTunnelActionEvent tunnelEvent)
@@ -656,34 +652,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             return;
 
         DrawBorderFromCircleRadius(args, originMap.Position, range, RangeCircleColor.WithAlpha(OutlineAlpha));
-    }
-
-    private void DrawTileRange(
-        in OverlayDrawArgs args,
-        MapCoordinates originMap,
-        float range,
-        Color color)
-    {
-        if (!_mapSystem.TryFindGridAt(originMap, out var gridUid, out var grid))
-            return;
-
-        var center = _mapSystem.CoordinatesToTile(gridUid, grid, originMap);
-        var tileSize = grid.TileSize;
-        var maxTiles = (int)MathF.Ceiling(range / tileSize);
-        var tiles = new HashSet<Vector2i>();
-        for (var x = -maxTiles; x <= maxTiles; x++)
-        {
-            for (var y = -maxTiles; y <= maxTiles; y++)
-            {
-                var distance = new Vector2(x * tileSize, y * tileSize).Length();
-                if (distance > range)
-                    continue;
-
-                tiles.Add(center + new Vector2i(x, y));
-            }
-        }
-
-        DrawTileBorder(args.WorldHandle, gridUid, grid, tiles, color);
     }
 
     private void DrawBurrowTarget(
@@ -806,7 +774,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
     private void DrawLeap(
         in OverlayDrawArgs args,
-        EntityUid player,
         MapCoordinates originMap,
         MapCoordinates mousePos,
         XenoLeapComponent leap)
@@ -820,7 +787,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
     private void DrawCharge(
         in OverlayDrawArgs args,
-        EntityUid player,
         MapCoordinates originMap,
         MapCoordinates mousePos,
         XenoChargeComponent charge)
@@ -845,6 +811,10 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         if (tiles.Count == 0)
             return;
 
+        var gridRotation = _transform.GetGrid(fromCoordinates) is { } grid
+            ? _transform.GetWorldRotation(grid)
+            : Angle.Zero;
+
         var previous = _transform.ToMapCoordinates(fromCoordinates).Position;
         for (var i = 0; i < tiles.Count; i++)
         {
@@ -854,7 +824,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
             var position = tile.Coordinates.Position;
             var effect = tip != null && i == tiles.Count - 1 ? tip.Value : segment;
-            var rotation = tip != null ? (position - previous).ToWorldAngle() : GetGridRotation(tile.Coordinates);
+            var rotation = tip != null ? (position - previous).ToWorldAngle() : gridRotation;
             DrawEffect(args, effect, position, rotation);
             previous = position;
         }
@@ -874,18 +844,11 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         CollisionGroup? collisionMask = null)
     {
         _cells.Clear();
-        _telegraph.GetBoxCells(player, box, args.MapId, _cells, range, collisionMask);
+        _xenoEffect.GetBoxCells(player, box, args.MapId, _cells, range, collisionMask);
         foreach (var cell in _cells)
         {
             DrawEffect(args, effect, cell.Position, box.Rotation);
         }
-    }
-
-    private Angle GetGridRotation(MapCoordinates coordinates)
-    {
-        return _mapSystem.TryFindGridAt(coordinates, out var gridUid, out _)
-            ? _transform.GetWorldRotation(gridUid)
-            : Angle.Zero;
     }
 
     private void DrawEffect(
@@ -967,28 +930,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             : target.Position;
     }
 
-    private void DrawBorderFromBox2Rotated(in OverlayDrawArgs args, Box2Rotated box, Color color)
-    {
-        var vertices = new HashSet<Vector2>
-        {
-            box.BottomLeft,
-            box.BottomRight,
-            box.TopRight,
-            box.TopLeft
-        };
-
-        DrawPolygonBorder(args.WorldHandle, vertices, color);
-    }
-
-    private void DrawLandingSquare(in OverlayDrawArgs args, MapCoordinates target, Color color)
-    {
-        if (!_mapSystem.TryFindGridAt(target, out var gridUid, out var grid))
-            return;
-
-        var box = Box2.CenteredAround(target.Position, Vector2.One);
-        DrawBorderFromBox2Rotated(args, new Box2Rotated(box), color);
-    }
-
     private bool TryGetResinSurgeDirectTarget(MapCoordinates mousePos, out TileInfo target)
     {
         target = default;
@@ -1007,32 +948,18 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         return TryGetEntityTile(entity.Value, out target);
     }
 
-    private void DrawTileSquare(DrawingHandleWorld handle, TileInfo center, int radius, Color color)
+    private HashSet<Vector2i> GetSquareTiles(Vector2i center, int radius)
     {
-        var tiles = new HashSet<Vector2i>();
+        _tiles.Clear();
         for (var x = -radius; x <= radius; x++)
         {
             for (var y = -radius; y <= radius; y++)
             {
-                tiles.Add(center.Indices + new Vector2i(x, y));
+                _tiles.Add(center + new Vector2i(x, y));
             }
         }
 
-        DrawTileBorder(handle, center.GridUid, center.Grid, tiles, color);
-    }
-
-    private static HashSet<Vector2i> GetSquareTiles(Vector2i center, int radius)
-    {
-        var tiles = new HashSet<Vector2i>();
-        for (var x = -radius; x <= radius; x++)
-        {
-            for (var y = -radius; y <= radius; y++)
-            {
-                tiles.Add(center + new Vector2i(x, y));
-            }
-        }
-
-        return tiles;
+        return _tiles;
     }
 
     private void DrawAcidMineSquare(
@@ -1101,8 +1028,9 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
     private void DrawTileMarker(DrawingHandleWorld handle, TileInfo info, Color color)
     {
-        var tiles = new HashSet<Vector2i> { info.Indices };
-        DrawTileBorder(handle, info.GridUid, info.Grid, tiles, color);
+        _markerTiles.Clear();
+        _markerTiles.Add(info.Indices);
+        DrawTileBorder(handle, info.GridUid, info.Grid, _markerTiles, color);
     }
 
     private void DrawTileBorder(DrawingHandleWorld handle, EntityUid gridUid, MapGridComponent grid, HashSet<Vector2i> tiles, Color color)
@@ -1163,33 +1091,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
             handle.DrawRect(rotatedBox, color);
         }
-    }
-
-    private void DrawPolygonBorder(DrawingHandleWorld handle, HashSet<Vector2> vertices, Color color)
-    {
-        if (vertices.Count == 0)
-            return;
-
-        var isFirst = true;
-        Vector2? first = vertices.FirstOrNull();
-        Vector2? previous = first;
-
-        foreach (var vertex in vertices)
-        {
-            if (isFirst)
-            {
-                isFirst = false;
-                continue;
-            }
-
-            if (previous != null)
-                DrawEdge(handle, previous.Value, vertex, color);
-
-            previous = vertex;
-        }
-
-        if (previous != null && first != null)
-            DrawEdge(handle, previous.Value, first.Value, color);
     }
 
     private int GetBombardRadius(EntProtoId projectile)
