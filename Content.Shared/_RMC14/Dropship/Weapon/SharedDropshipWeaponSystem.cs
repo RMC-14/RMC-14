@@ -2213,6 +2213,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         activeFireMission.Shots = shots;
         Dirty(dropship, activeFireMission);
 
+        _adminLog.Add(LogType.RMCDropshipWeapon,
+            $"{ToPrettyString(user):player} launched fire mission '{missionData.Name}' from {ToPrettyString(dropship):dropship} targeting {ToPrettyString(target):target} " +
+            $"at {coordinates} with offset {offset}, heading {activeFireMission.StrikeVector}, length {missionData.LengthTiles} m and {shots.Count} scheduled shots");
+
         var msg = shots.Count < missionData.WeaponOffsets.Count
             ? Loc.GetString("rmc-dropship-firemission-started-partial", ("mounted", shots.Count), ("total", missionData.WeaponOffsets.Count))
             : Loc.GetString("rmc-dropship-firemission-started");
