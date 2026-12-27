@@ -44,13 +44,10 @@ public sealed partial class XenoStompComponent : Component
     public TimeSpan Delay = TimeSpan.Zero;
 
     [DataField, AutoNetworkedField]
-    public int TelegraphRadius = 2;
-
-    [DataField, AutoNetworkedField]
     public EntProtoId? TelegraphEmblem;
 
     [DataField, AutoNetworkedField]
-    public EntProtoId TelegraphPerimeter = "RMCEffectXenoTelegraphPerimeterBrown";
+    public EntProtoId TelegraphCircle = "RMCEffectXenoTelegraphCircleRed";
 
     [DataField, AutoNetworkedField]
     public EntProtoId Smoke = "RMCEffectSmokePlume";

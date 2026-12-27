@@ -103,12 +103,7 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
         var range = xeno.Comp.RangeAtRageLevels[args.Rage];
         var transform = Transform(xeno.Owner);
 
-        var radius = (int) range;
-        var area = _xenoEffect.GetArea(xeno, radius, true);
-        if (radius <= 1)
-            _xenoEffect.SpawnTiles(xeno, area, xeno.Comp.TelegraphEffect);
-        else
-            _xenoEffect.SpawnRadial(xeno, area, xeno.Comp.TelegraphEmblem, xeno.Comp.TelegraphPerimeter);
+        _xenoEffect.SpawnCircle(xeno, xeno.Comp.TelegraphEmblem, xeno.Comp.TelegraphCircle, range);
 
         _hit.Clear();
         _entityLookup.GetEntitiesInRange(transform.Coordinates, range, _hit);
@@ -123,8 +118,7 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
             if (!_interact.InRangeUnobstructed(xeno.Owner, mob.Owner, range))
                 continue;
 
-            if (radius > 1)
-                _xenoEffect.SpawnAttached(xeno, mob, xeno.Comp.TelegraphEffect);
+            _xenoEffect.SpawnAttached(xeno, mob, xeno.Comp.TelegraphEffect);
 
             if (_net.IsClient) // todo prediction
                 continue;

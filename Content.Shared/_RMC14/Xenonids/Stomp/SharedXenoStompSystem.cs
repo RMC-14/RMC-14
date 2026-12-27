@@ -102,8 +102,8 @@ public sealed partial class XenoStompSystem : EntitySystem
 
         if (xeno.Comp.TelegraphEmblem is { } emblem)
         {
-            var area = _xenoEffect.GetArea(xeno, xeno.Comp.TelegraphRadius);
-            _xenoEffect.SpawnRadial(xeno, area, emblem, xeno.Comp.TelegraphPerimeter);
+            var area = _xenoEffect.GetCircleArea(xeno, xeno.Comp.Range);
+            _xenoEffect.SpawnCircle(xeno, emblem, xeno.Comp.TelegraphCircle, xeno.Comp.Range);
             _xenoEffect.SpawnScattered(xeno, area, xeno.Comp.Smoke, xeno.Comp.MinSmoke, xeno.Comp.MaxSmoke);
         }
 

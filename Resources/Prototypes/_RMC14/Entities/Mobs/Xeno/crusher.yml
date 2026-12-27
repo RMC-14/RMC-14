@@ -51,7 +51,6 @@
     damage:
       types:
         Blunt: 65
-    telegraphRadius: 2
     telegraphEmblem: RMCEffectXenoTelegraphStompEmblem
   - type: XenoAnimateMovement
   - type: XenoPlasma

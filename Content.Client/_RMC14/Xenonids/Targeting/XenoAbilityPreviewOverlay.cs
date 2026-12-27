@@ -1,3 +1,4 @@
+using Content.Client._RMC14.Xenonids.Effects;
 using Content.Client.Gameplay;
 using Content.Client.UserInterface.Systems.Actions;
 using Content.Shared._RMC14.Areas;
@@ -84,10 +85,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private const float OutlineAlpha = 0.8f;
     private const float OutlineThickness = 0.1f;
     private const int BombardDefaultRadius = 3;
-    private const float CircleThickness = 0.05f;
-    private const float CircleDashLength = 0.5f;
-    private const float CircleGapLength = 0.3f;
-    private const float CircleMaxPieceLength = 0.25f;
 
     private readonly IEntityManager _ents;
     private readonly IInputManager _input;
@@ -948,26 +945,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
     private void DrawBorderFromCircleRadius(in OverlayDrawArgs args, Vector2 center, float radius, Color color)
     {
-        if (radius <= 0f)
-            return;
-
-        var step = CircleDashLength + CircleGapLength;
-        var dashes = Math.Max(4, (int) MathF.Round(MathF.Tau * radius / step));
-        var dashAngle = MathF.Tau / dashes * (CircleDashLength / step);
-        var pieces = Math.Max(1, (int) MathF.Ceiling(dashAngle * radius / CircleMaxPieceLength));
-
-        for (var i = 0; i < dashes; i++)
-        {
-            var start = MathF.Tau / dashes * i;
-            var previous = center + new Vector2(MathF.Cos(start), MathF.Sin(start)) * radius;
-            for (var j = 1; j <= pieces; j++)
-            {
-                var angle = start + dashAngle * j / pieces;
-                var next = center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * radius;
-                DrawSegment(args.WorldHandle, previous, next, color, CircleThickness);
-                previous = next;
-            }
-        }
+        XenoOverlayDrawing.DrawDashedCircle(args.WorldHandle, center, radius, color);
     }
 
     private void DrawAimMarker(in OverlayDrawArgs args, Vector2 position, SpriteSpecifier.Rsi? marker = null, Color? modulate = null)
@@ -1292,45 +1270,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
     private static void DrawEdge(DrawingHandleWorld handle, Vector2 from, Vector2 to, Color color)
     {
-        DrawSegment(handle, from, to, color, OutlineThickness);
-    }
-
-    private static void DrawSegment(DrawingHandleWorld handle, Vector2 from, Vector2 to, Color color, float thickness)
-    {
-        var delta = to - from;
-        if (delta.LengthSquared() <= 0f || thickness <= 0f)
-        {
-            handle.DrawLine(from, to, color);
-            return;
-        }
-
-        var half = thickness * 0.5f;
-        if (Math.Abs(delta.X) < 0.001f)
-        {
-            var x = from.X;
-            var minY = Math.Min(from.Y, to.Y);
-            var maxY = Math.Max(from.Y, to.Y);
-            var box = new Box2(new Vector2(x - half, minY), new Vector2(x + half, maxY));
-            handle.DrawRect(box, color);
-            return;
-        }
-
-        if (Math.Abs(delta.Y) < 0.001f)
-        {
-            var y = from.Y;
-            var minX = Math.Min(from.X, to.X);
-            var maxX = Math.Max(from.X, to.X);
-            var box = new Box2(new Vector2(minX, y - half), new Vector2(maxX, y + half));
-            handle.DrawRect(box, color);
-            return;
-        }
-
-        var length = delta.Length();
-        var mid = (from + to) * 0.5f;
-        var angle = delta.ToAngle();
-        var rect = new Box2(-length / 2f, -half, length / 2f, half);
-        var rotated = new Box2Rotated(rect.Translated(mid), angle, mid);
-        handle.DrawRect(rotated, color);
+        XenoOverlayDrawing.DrawSegment(handle, from, to, color, OutlineThickness);
     }
 
     private readonly record struct TileInfo(EntityUid GridUid, MapGridComponent Grid, Vector2i Indices);

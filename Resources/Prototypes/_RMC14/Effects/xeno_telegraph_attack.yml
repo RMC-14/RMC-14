@@ -251,3 +251,23 @@
     lifetime: 0.5
   - type: Sprite
     color: "#FFBF58"
+
+- type: entity
+  id: RMCEffectXenoTelegraphCircleBase
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.5
+  - type: XenoTelegraphCircle
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  parent: RMCEffectXenoTelegraphCircleBase
+  id: RMCEffectXenoTelegraphCircleRed
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphCircle
+    color: "#EB4210"

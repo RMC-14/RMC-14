@@ -36,7 +36,7 @@ public sealed partial class XenoBlitzComponent : Component
     public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphPraetorianDash";
 
     [DataField, AutoNetworkedField]
-    public int TelegraphRadius = 1;
+    public EntProtoId TelegraphCircle = "RMCEffectXenoTelegraphCircleRed";
 
     [DataField, AutoNetworkedField]
     public SoundSpecifier Sound = new SoundCollectionSpecifier("AlienClaw");

@@ -32,7 +32,7 @@ public sealed partial class XenoEffectSystem : EntitySystem
         (Vector2i.Left, XenoTelegraphPerimeterEdges.West),
     };
 
-    private readonly HashSet<Vector2i> _footprint = new();
+    public const float TargetRadius = 0.35f;
 
     public override void Initialize()
     {
@@ -64,12 +64,15 @@ public sealed partial class XenoEffectSystem : EntitySystem
             DeleteWindupEffects((user, windup));
     }
 
-    public List<TileRef> GetArea(EntityUid origin, int radius, bool unobstructed = false)
+    public List<TileRef> GetCircleArea(EntityUid origin, float range, bool unobstructed = false)
     {
         var area = new List<TileRef>();
         if (!TryGetCenter(origin, out var grid, out var center))
             return area;
 
+        var reach = range + TargetRadius;
+        var radius = (int) MathF.Ceiling(reach);
+        var originPos = _transform.GetWorldPosition(origin);
         for (var x = -radius; x <= radius; x++)
         {
             for (var y = -radius; y <= radius; y++)
@@ -77,17 +80,15 @@ public sealed partial class XenoEffectSystem : EntitySystem
                 if (x == 0 && y == 0)
                     continue;
 
-                if (!_map.TryGetTileRef(grid, grid.Comp, center + new Vector2i(x, y), out var tile) ||
-                    tile.Tile.IsEmpty)
-                {
+                var indices = center + new Vector2i(x, y);
+                if ((_map.GridTileToWorldPos(grid, grid.Comp, indices) - originPos).Length() > reach)
                     continue;
-                }
 
-                if (unobstructed &&
-                    !_interaction.InRangeUnobstructed(origin, _turf.GetTileCenter(tile), radius * 1.5f))
-                {
+                if (!_map.TryGetTileRef(grid, grid.Comp, indices, out var tile) || tile.Tile.IsEmpty)
                     continue;
-                }
+
+                if (unobstructed && !_interaction.InRangeUnobstructed(origin, _turf.GetTileCenter(tile), reach))
+                    continue;
 
                 area.Add(tile);
             }
@@ -112,43 +113,12 @@ public sealed partial class XenoEffectSystem : EntitySystem
         RaiseEffects(user, new List<XenoEffect> { new(effect, coordinates) }, predicted);
     }
 
-    public void SpawnTiles(EntityUid user, List<TileRef> area, EntProtoId effect)
+    public void SpawnCircle(EntityUid user, EntProtoId? emblem, EntProtoId circle, float range)
     {
-        var effects = new List<XenoEffect>(area.Count);
-        foreach (var tile in area)
-        {
-            effects.Add(new XenoEffect(effect, GetNetCoordinates(_turf.GetTileCenter(tile))));
-        }
-
-        RaiseEffects(user, effects);
-    }
-
-    public void SpawnRadial(EntityUid user, List<TileRef> area, EntProtoId emblem, EntProtoId perimeter)
-    {
-        if (!TryGetCenter(user, out var grid, out var center))
-            return;
-
-        _footprint.Clear();
-        _footprint.Add(center);
-        foreach (var tile in area)
-        {
-            _footprint.Add(tile.GridIndices);
-        }
-
-        var effects = new List<XenoEffect>
-        {
-            new(emblem, GetNetCoordinates(_map.GridTileToLocal(grid, grid.Comp, center))),
-        };
-
-        foreach (var indices in _footprint)
-        {
-            var edges = GetPerimeterEdges(_footprint, indices);
-            if (edges == XenoTelegraphPerimeterEdges.None)
-                continue;
-
-            var coordinates = GetNetCoordinates(_map.GridTileToLocal(grid, grid.Comp, indices));
-            effects.Add(new XenoEffect(perimeter, coordinates, Edges: edges));
-        }
+        var coordinates = GetNetCoordinates(_transform.GetMoverCoordinates(user));
+        var effects = new List<XenoEffect> { new(circle, coordinates, Radius: range) };
+        if (emblem is { } id)
+            effects.Add(new XenoEffect(id, coordinates));
 
         RaiseEffects(user, effects);
     }
@@ -275,6 +245,9 @@ public sealed partial class XenoEffectSystem : EntitySystem
 
             if (effect.Edges != XenoTelegraphPerimeterEdges.None)
                 _appearance.SetData(spawned, XenoTelegraphPerimeterVisuals.Edges, (int) effect.Edges);
+
+            if (effect.Radius > 0f && TryComp(spawned, out XenoTelegraphCircleComponent? circle))
+                circle.Radius = effect.Radius;
 
             windup?.Effects.Add(spawned);
         }

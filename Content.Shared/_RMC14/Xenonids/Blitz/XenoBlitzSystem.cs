@@ -103,8 +103,7 @@ public sealed partial class XenoBlitzSystem : EntitySystem
 
         EnsureComp<XenoSweepingComponent>(xeno);
 
-        var area = _xenoEffect.GetArea(xeno, xeno.Comp.TelegraphRadius, true);
-        _xenoEffect.SpawnTiles(xeno, area, xeno.Comp.TelegraphEffect);
+        _xenoEffect.SpawnCircle(xeno, null, xeno.Comp.TelegraphCircle, xeno.Comp.Range);
 
         var hits = 0;
 
@@ -124,6 +123,8 @@ public sealed partial class XenoBlitzSystem : EntitySystem
                 continue;
 
             hits++;
+
+            _xenoEffect.SpawnAttached(xeno, hit, xeno.Comp.TelegraphEffect);
 
             var myDamage = _damage.TryChangeDamage(hit, _xeno.TryApplyXenoSlashDamageMultiplier(hit, xeno.Comp.Damage), origin: xeno, tool: xeno);
             if (myDamage?.GetTotal() > FixedPoint2.Zero)

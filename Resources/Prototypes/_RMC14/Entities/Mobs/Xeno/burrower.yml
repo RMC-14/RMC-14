@@ -65,7 +65,6 @@
     explosionArmor: 40
   - type: XenoDevour
   - type: XenoStomp
-    telegraphRadius: 3
     telegraphEmblem: RMCEffectXenoTelegraphTremorEmblem
     shortRange: 0
     range: 4
