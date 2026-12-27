@@ -20,4 +20,6 @@ public sealed partial class DevouredComponent : Component
 
     [DataField, AutoNetworkedField]
     public TimeSpan NextDevouredAttackTimeAllowed;
+
+    public TimeSpan? LastPredictedHitAt;
 }

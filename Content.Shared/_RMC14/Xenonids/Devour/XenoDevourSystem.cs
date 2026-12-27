@@ -285,13 +285,15 @@ public sealed partial class XenoDevourSystem : EntitySystem
 
     private void DevouredHandleBreakout(Entity<DevouredComponent> devoured)
     {
-        if (!_timing.IsFirstTimePredicted || _timing.CurTime < devoured.Comp.NextDevouredAttackTimeAllowed)
+        var time = _timing.CurTime;
+        var nextAttackAt = devoured.Comp.NextDevouredAttackTimeAllowed;
+        if (_timing.ApplyingState || time < nextAttackAt)
             return;
 
         if (HasComp<StunnedComponent>(devoured) || !_mobState.IsAlive(devoured))
             return;
 
-        devoured.Comp.NextDevouredAttackTimeAllowed = _timing.CurTime + devoured.Comp.TimeBetweenStruggles;
+        devoured.Comp.NextDevouredAttackTimeAllowed = time + devoured.Comp.TimeBetweenStruggles;
         Dirty(devoured);
 
         //Sanity Check
@@ -307,6 +309,25 @@ public sealed partial class XenoDevourSystem : EntitySystem
         if (weapon == null || !TryComp<UsableWhileDevouredComponent>(weapon, out var usuable) ||
             !TryComp<MeleeWeaponComponent>(weapon, out var melee))
             return;
+
+        //Reset attack cooldown so we don't like, go crazy
+        melee.NextAttack = devoured.Comp.NextDevouredAttackTimeAllowed;
+        DirtyField(weapon.Value, melee, nameof(MeleeWeaponComponent.NextAttack));
+
+        if (!_timing.IsFirstTimePredicted)
+            return;
+
+        if (_net.IsClient)
+        {
+            if (devoured.Comp.LastPredictedHitAt is { } lastHit &&
+                nextAttackAt <= lastHit &&
+                time - lastHit < devoured.Comp.TimeBetweenStruggles)
+            {
+                return;
+            }
+
+            devoured.Comp.LastPredictedHitAt = time;
+        }
 
         var totalDamage = new DamageSpecifier(_meleeWeapon.GetDamage(weapon.Value, devoured));
         if (TryComp<BonusMeleeDamageComponent>(weapon.Value, out var bonusDamageComp))
@@ -329,10 +350,6 @@ public sealed partial class XenoDevourSystem : EntitySystem
         }
 
         totalDamage *= usuable.DamageMult;
-
-        //Reset attack cooldown so we don't like, go crazy
-        melee.NextAttack = devoured.Comp.NextDevouredAttackTimeAllowed;
-        Dirty(weapon.Value, melee);
 
         var damage = _damage.TryChangeDamage(container.Owner, totalDamage, true, false, origin: devoured, tool: weapon);
 
