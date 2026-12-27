@@ -510,7 +510,7 @@
   id: MothBodyEmotes
   sounds:
     Flap:
-      path: /Audio/Voice/Moth/moth_flap.ogg
+      collection: RMCMothWingFlaps # RMC14
     Clap:
       collection: Claps
     ClapSingle:

@@ -393,7 +393,7 @@
 - type: emote
   id: Flap
   name: chat-emote-name-flap
-  category: Hands # Not really "hands", but how far it to vocal? (moth mimes want to flap too!)
+  category: Hands
   available: false
   icon: Interface/Emotes/flap.png
   whitelist:
