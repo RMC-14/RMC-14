@@ -32,6 +32,7 @@ using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Popups;
@@ -60,6 +61,7 @@ public sealed partial class XenoDevourSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedStunSystem _stun = default!;
@@ -283,6 +285,14 @@ public sealed partial class XenoDevourSystem : EntitySystem
         DevouredHandleBreakout((args.User, devoured));
     }
 
+    private void UpdateHeldStruggle(Entity<DevouredComponent> devoured)
+    {
+        if (!TryComp(devoured, out InputMoverComponent? input) || !input.HasDirectionalMovement)
+            return;
+
+        DevouredHandleBreakout(devoured);
+    }
+
     private void DevouredHandleBreakout(Entity<DevouredComponent> devoured)
     {
         var time = _timing.CurTime;
@@ -293,8 +303,11 @@ public sealed partial class XenoDevourSystem : EntitySystem
         if (HasComp<StunnedComponent>(devoured) || !_mobState.IsAlive(devoured))
             return;
 
-        devoured.Comp.NextDevouredAttackTimeAllowed = time + devoured.Comp.TimeBetweenStruggles;
-        Dirty(devoured);
+        var weapon = _hands.GetActiveItem(devoured.Owner);
+
+        if (weapon == null || !TryComp<UsableWhileDevouredComponent>(weapon, out var usuable) ||
+            !TryComp<MeleeWeaponComponent>(weapon, out var melee))
+            return;
 
         //Sanity Check
         if (!_container.TryGetContainingContainer((devoured, null), out var container) ||
@@ -304,11 +317,8 @@ public sealed partial class XenoDevourSystem : EntitySystem
             return;
         }
 
-        var weapon = _hands.GetActiveItem(devoured.Owner);
-
-        if (weapon == null || !TryComp<UsableWhileDevouredComponent>(weapon, out var usuable) ||
-            !TryComp<MeleeWeaponComponent>(weapon, out var melee))
-            return;
+        devoured.Comp.NextDevouredAttackTimeAllowed = time + devoured.Comp.TimeBetweenStruggles;
+        Dirty(devoured);
 
         //Reset attack cooldown so we don't like, go crazy
         melee.NextAttack = devoured.Comp.NextDevouredAttackTimeAllowed;
@@ -723,12 +733,23 @@ public sealed partial class XenoDevourSystem : EntitySystem
     public override void Update(float frameTime)
     {
         if (_net.IsClient)
+        {
+            if (_player.LocalEntity is not { } player || !_devouredQuery.TryComp(player, out var localDevoured) || IsPaused(player))
+                return;
+
+            var previousTickTime = _timing.CurTime - _timing.TickPeriod;
+            if (previousTickTime < localDevoured.RegurgitateAt)
+                UpdateHeldStruggle((player, localDevoured));
+
             return;
+        }
 
         var time = _timing.CurTime;
         var devoured = EntityQueryEnumerator<DevouredComponent, TransformComponent>();
         while (devoured.MoveNext(out var uid, out var comp, out var xform))
         {
+            UpdateHeldStruggle((uid, comp));
+
             if (!_container.TryGetContainingContainer((uid, xform), out var container) ||
                 !TryComp(container.Owner, out XenoDevourComponent? devour) ||
                 container.ID != devour.DevourContainerId)
