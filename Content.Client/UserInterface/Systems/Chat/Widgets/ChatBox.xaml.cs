@@ -1,6 +1,3 @@
-// RMC14
-using Content.Client._RMC14.Chat;
-// RMC14
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.RichText;
 using Content.Client.UserInterface.Systems.Chat.Controls;
@@ -34,8 +31,6 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     public ChatSelectChannel SelectedChannel => ChatInput.ChannelSelector.SelectedChannel;
 
     // RMC14
-    public readonly Queue<RepeatedMessage> RepeatQueue = new();
-    // RMC14
     private readonly HashSet<string> _whitelist = ["mono", "scramble", "bolditalic", "bold", "bullet", "color", "font", "head", "italic", "langicon", "textlink"];
     // RMC14
 
@@ -63,8 +58,10 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         _controller.SendMessage(this, SelectedChannel);
     }
 
-    private void OnMessageAdded(ChatMessage msg)
+    // RMC14
+    private void OnMessageAdded(ChatHistoryEntry entry)
     {
+        var msg = entry.Msg;
         _sawmill.Debug($"{msg.Channel}: {msg.Message}");
         if (!ChatInput.FilterButton.Popup.IsActive(msg.Channel))
         {
@@ -76,12 +73,9 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
         msg.Read = true;
 
-        var color = msg.MessageColorOverride ?? msg.Channel.TextColor();
-
-        // RMC14
-        AddLine(msg.WrappedMessage, color, msg.SenderEntity, msg.Message, msg.Channel, msg.RepeatCheckSender, msg.LanguageIcon);
-        // RMC14
+        AddLine(entry);
     }
+    // RMC14
 
     private void OnHighlightsUpdated(string highlights)
     {
@@ -96,11 +90,11 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     public void Repopulate()
     {
         Contents.Clear();
-        RepeatQueue.Clear(); // RMC14
+        ClearHistoryRows(); // RMC14
 
         foreach (var message in _controller.History)
         {
-            OnMessageAdded(message.Item2);
+            OnMessageAdded(message.Entry); // RMC14
         }
     }
 
@@ -129,13 +123,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
     private void OnChannelFilter(ChatChannel channel, bool active)
     {
-        Contents.Clear();
-        RepeatQueue.Clear(); // RMC14
-
-        foreach (var message in _controller.History)
-        {
-            OnMessageAdded(message.Item2);
-        }
+        Repopulate(); // RMC14
 
         if (active)
         {
@@ -146,35 +134,6 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
     private void OnNewHighlights(string highlighs)
     {
         _controller.UpdateHighlights(highlighs);
-    }
-
-    // RMC14
-    public void AddLine(
-        string message,
-        Color color,
-        NetEntity sender,
-        string unwrapped,
-        ChatChannel channel,
-        bool repeatCheckSender,
-        string? languageIcon = null)
-    // RMC14
-    {
-        var formatted = new FormattedMessage(3);
-        formatted.PushColor(color);
-        // RMC14
-        if (!string.IsNullOrWhiteSpace(languageIcon))
-            formatted.AddMarkupOrThrow($"[langicon language=\"{FormattedMessage.EscapeText(languageIcon)}\"][/langicon]");
-        // RMC14
-        formatted.AddMarkupOrThrow(message);
-        formatted.Pop();
-
-        // RMC14
-        formatted = FilterProblematicTags(formatted);
-        if (_entManager.SystemOrNull<RMCChatSystem>()?.TryRepetition(this, Contents, formatted, sender, unwrapped, channel, repeatCheckSender, languageIcon) ?? false)
-            return;
-
-        Contents.AddMessage(formatted, tagsAllowed: null);
-        // RMC14
     }
 
     // RMC14
