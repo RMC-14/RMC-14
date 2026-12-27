@@ -790,8 +790,14 @@ public sealed partial class HiveBoonSystem : EntitySystem
             var king = SpawnAtPosition(cocoonComp.Spawn, cocoonId.ToCoordinates());
             _hive.SetSameHive(cocoonId, king);
             EnsureComp<HiveConstructionSuppressAnnouncementsComponent>(cocoonId);
+
             // Audio
-            _audio.PlayGlobal(cocoonComp.KingMusic, Filter.Broadcast(), true);
+            // RMC14 TODO Change RMCHijackSongComponent to something more generic. Having a component that
+            // exists only to adjust volume of music tied to the hijack volume slider is not ideal.
+            var song = _audio.PlayGlobal(cocoonComp.KingMusic, Filter.Broadcast(), true);
+            if (song?.Entity is { } songEnt)
+                EnsureComp<RMCHijackSongComponent>(songEnt);
+
             QueueDel(cocoonId);
 
             foreach (var (user, _) in votes)
