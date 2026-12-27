@@ -1,9 +1,11 @@
 using Content.Shared._RMC14.Deafness;
 using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Marines;
+using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stamina;
+using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.Coordinates;
 using Content.Shared.Eye.Blinding.Components;
@@ -21,7 +23,6 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
-using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -45,6 +46,7 @@ public sealed partial class RMCSizeStunSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedRMCLagCompensationSystem _rmcLag = default!;
     [Dependency] private RMCPullingSystem _rmcPulling = default!;
     [Dependency] private RMCSlowSystem _slow = default!;
     [Dependency] private RMCStaminaSystem _stamina = default!;
@@ -120,16 +122,34 @@ public sealed partial class RMCSizeStunSystem : EntitySystem
         if (bullet.Comp.ShotFrom == null)
             return;
 
+        if (_stand.IsDown(args.Target) || HasComp<XenoRestingComponent>(args.Target))
+            return;
+
+        if (!TryComp<RMCSizeComponent>(args.Target, out var size))
+            return;
+
+        Vector2 targetPos;
+
+        if (_net.IsServer
+            && TryComp(bullet, out PredictedProjectileServerComponent? predicted)
+            && predicted.Shooter != null)
+        {
+            var compensatedCoords = _rmcLag.GetCoordinates(args.Target, predicted.Shooter);
+            targetPos = _transform.ToWorldPosition(compensatedCoords);
+        }
+        else
+        {
+            targetPos = _transform.GetMoverCoordinates(args.Target).Position;
+        }
+
+        var distance = (targetPos - bullet.Comp.ShotFrom.Value.Position).Length();
+
         foreach (var stun in bullet.Comp.Stuns)
         {
             if (_entityWhitelist.IsWhitelistFail(stun.Whitelist, args.Target))
                 continue;
 
-            var distance = (_transform.GetMoverCoordinates(args.Target).Position - bullet.Comp.ShotFrom.Value.Position).Length();
-            if (distance > stun.MaxRange || _stand.IsDown(args.Target) || HasComp<XenoRestingComponent>(args.Target))
-                return;
-
-            if (!TryComp<RMCSizeComponent>(args.Target, out var size))
+            if (distance > stun.MaxRange)
                 return;
 
             KnockBack(args.Target, bullet.Comp.ShotFrom, stun.KnockBackPowerMin, stun.KnockBackPowerMax, stun.KnockBackSpeed);

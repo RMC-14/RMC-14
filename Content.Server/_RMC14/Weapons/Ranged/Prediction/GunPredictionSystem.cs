@@ -1,6 +1,5 @@
-﻿using Content.Server._RMC14.Movement;
+using Content.Server._RMC14.Movement;
 using Content.Server.Movement.Components;
-using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.GameTicking;
@@ -213,6 +212,8 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
         {
             return;
         }
+
+        _rmcLagCompensation.SetLastRealTick(player.UserId, ev.LastRealTick);
 
         predictedProjectile.Hit = true;
         foreach (var (netEnt, clientPos) in ev.Hit)
