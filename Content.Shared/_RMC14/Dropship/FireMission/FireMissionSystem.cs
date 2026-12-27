@@ -43,17 +43,22 @@ public sealed class FireMissionSystem : EntitySystem
             // Mission has ended
             if (fireMission.CurrentPhase == FireMissionPhase.Cooldown)
             {
-                if (fireMission.MissionEye != null)
+                var cooldownEnded = fireMission.StartTime + fireMission.MissionCooldown < _timing.CurTime;
+                if (fireMission.MissionEye is { } missionEye && (cooldownEnded || _timing.CurTime >= fireMission.CameraDisconnectAt))
                 {
-                    if (fireMission.WatchingTerminal is { } watchingTerminal)
+                    if (fireMission.WatchingTerminal is { } watchingTerminal &&
+                        TryComp(watchingTerminal, out DropshipTerminalWeaponsComponent? terminal) &&
+                        terminal.CameraTarget == missionEye)
+                    {
                         _dropshipWeapon.TrySetCameraTarget(watchingTerminal, null);
+                    }
 
-                    Del(fireMission.MissionEye);
+                    Del(missionEye);
                     fireMission.MissionEye = null;
                     Dirty(uid, fireMission);
                 }
 
-                if (fireMission.StartTime + fireMission.MissionCooldown < _timing.CurTime)
+                if (cooldownEnded)
                 {
                     Del(fireMission.TargetCoordinates.EntityId);
                     RemComp<ActiveFireMissionComponent>(uid);
@@ -77,7 +82,7 @@ public sealed class FireMissionSystem : EntitySystem
                 Dirty(uid, fireMission);
 
                 if (fireMission is { WatchingTerminal: { } watchingTerminal, MissionEye: { } missionEye })
-                    _dropshipWeapon.TryUpdateCameraTarget(watchingTerminal, missionEye, true);
+                    _dropshipWeapon.TrySetCameraTarget(watchingTerminal, missionEye);
 
                 var startSound = _audio.PlayPvs(fireMission.StartSound, startCoordinates);
                 if (startSound is { } sound)
@@ -131,7 +136,11 @@ public sealed class FireMissionSystem : EntitySystem
 
                 // The dropship has finished the fire mission.
                 if (fireMission.CurrentStep >= fireMission.MaxSteps)
+                {
                     fireMission.CurrentPhase = FireMissionPhase.Cooldown;
+                    if (TryComp(fireMission.WatchingTerminal, out DropshipTerminalWeaponsComponent? terminal))
+                        fireMission.CameraDisconnectAt = _timing.CurTime + terminal.LingeringCameraDuration;
+                }
 
                 fireMission.CurrentStep++;
                 Dirty(uid, fireMission);

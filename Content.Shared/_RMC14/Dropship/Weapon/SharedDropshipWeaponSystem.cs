@@ -1367,15 +1367,15 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         SetTerminalTargets(ent, target, cameraTarget);
     }
 
-    public bool TryUpdateCameraTarget(EntityUid terminal, EntityUid target, bool force = false, DropshipTerminalWeaponsComponent? terminalComp = null)
+    public bool TrySetCameraTarget(EntityUid terminal, EntityUid? newTarget)
     {
-        if (!Resolve(terminal, ref terminalComp, false) || !_dropship.TryGetGridDropship(terminal, out var dropship))
+        if (!TryComp(terminal, out DropshipTerminalWeaponsComponent? terminalComp) || terminalComp.CameraTarget == newTarget)
             return false;
 
-        if (!force && _fireMission.HasActiveFireMission(dropship))
+        if (newTarget != null && !_dropship.TryGetGridDropship(terminal, out _))
             return false;
 
-        SetTerminalTargets((terminal, terminalComp), terminalComp.Target, target);
+        SetTerminalTargets((terminal, terminalComp), terminalComp.Target, newTarget);
         return true;
     }
 
@@ -2334,18 +2334,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return false;
         }
 
-        return true;
-    }
-
-    public bool TrySetCameraTarget(EntityUid terminal, EntityUid? newTarget, DropshipTerminalWeaponsComponent? terminalComp = null)
-    {
-        if (!Resolve(terminal, ref terminalComp, false))
-            return false;
-
-        if (newTarget == terminalComp.CameraTarget)
-            return false;
-
-        SetTerminalTargets((terminal, terminalComp), terminalComp.Target, newTarget);
         return true;
     }
 

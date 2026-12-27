@@ -4,6 +4,7 @@ using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._RMC14.Dropship.FireMission;
 
@@ -110,6 +111,12 @@ public sealed partial class ActiveFireMissionComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public EntityUid? MissionEye;
+
+    /// <summary>
+    ///     The time at which the camera disconnects after the fire mission has ended.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    public TimeSpan CameraDisconnectAt;
 
     /// <summary>
     ///     The terminal that was used to start the mission.
