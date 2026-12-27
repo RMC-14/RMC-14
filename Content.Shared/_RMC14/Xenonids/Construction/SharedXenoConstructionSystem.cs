@@ -607,7 +607,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         if (_prototype.TryIndex(structureToSpawn, out var tempStruct))
             structureProto = tempStruct;
 
-        if (!hasBoost && structureProto != null && structureProto.HasComp<DesignNodeComponent>(_compFactory))
+        if (structureProto != null && structureProto.HasComp<DesignNodeComponent>(_compFactory))
         {
             using var existingNodes = _rmcMap.GetAnchoredEntitiesEnumerator<DesignNodeComponent>(coordinates);
             while (existingNodes.MoveNext(out var existingNodeUid))
@@ -618,12 +618,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 if (existingNodeComp.BoundXeno != xeno.Owner)
                     return;
 
-                var deleteDesignNodePlasmaCost = GetDeleteDesignNodePlasmaCost(xeno);
+                var deleteDesignNodePlasmaCost = hasBoost ? 0 : GetDeleteDesignNodePlasmaCost(xeno);
 
-                if (!_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, deleteDesignNodePlasmaCost))
-                    return;
-
-                if (!DeleteDesignNode(xeno.Owner, existingNodeUid, existingNodeComp, 0))
+                if (!DeleteDesignNode(xeno.Owner, existingNodeUid, existingNodeComp, deleteDesignNodePlasmaCost))
                     return;
             }
         }
