@@ -2144,7 +2144,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         }
 
         var snapped = target.SnapToGrid(EntityManager);
-        using var anchoredNodes = _rmcMap.GetAnchoredEntitiesEnumerator<DesignNodeComponent>(snapped);
+        var anchoredNodes = _rmcMap.GetAnchoredEntitiesEnumerator<DesignNodeComponent>(snapped);
         while (anchoredNodes.MoveNext(out var nodeUid))
         {
             if (!TryComp(nodeUid, out DesignNodeComponent? nodeComp))
