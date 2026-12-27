@@ -100,7 +100,7 @@ public sealed class BreachingHammerSystem : EntitySystem
         if (construction.Node == hammer.Comp.ReinforcedWallNode)
         {
             delay = hammer.Comp.ReinforcedDoAfterTime;
-            result = hammer.Comp.ReinforcedWallResult;
+            result = hammer.Comp.WallResult;
             return true;
         }
 
