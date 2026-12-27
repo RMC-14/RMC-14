@@ -130,9 +130,8 @@ public sealed partial class RMCSizeStunSystem : EntitySystem
 
         Vector2 targetPos;
 
-        if (_net.IsServer
-            && TryComp(bullet, out PredictedProjectileServerComponent? predicted)
-            && predicted.Shooter != null)
+        if (args.Predicted
+            && TryComp(bullet, out PredictedProjectileServerComponent? predicted))
         {
             var compensatedCoords = _rmcLag.GetCoordinates(args.Target, predicted.Shooter);
             targetPos = _transform.ToWorldPosition(compensatedCoords);

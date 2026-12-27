@@ -521,7 +521,7 @@ public sealed partial class CMGunSystem : EntitySystem
                 Dirty(projectile, projectileComp);
             }
 
-            _projectile.ProjectileCollide((projectile, projectileComp, physicsComp), gunComp.Target.Value);
+            _projectile.ProjectileCollide((projectile, projectileComp, physicsComp), gunComp.Target.Value, true);
         }
 
         userDelay.LastPBAt = _timing.CurTime;
