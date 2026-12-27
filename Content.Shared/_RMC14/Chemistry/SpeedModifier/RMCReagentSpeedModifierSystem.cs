@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Marines.Orders;
 using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Movement.Components;
@@ -9,6 +10,7 @@ namespace Content.Shared._RMC14.Chemistry.SpeedModifier;
 
 public sealed class RMCReagentSpeedModifierSystem : EntitySystem
 {
+    [Dependency] private readonly SharedMarineOrdersSystem _marineOrders = default!;
     [Dependency] private readonly INetManager _net = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _speed = default!;
     [Dependency] private readonly TemporarySpeedModifiersSystem _temporarySpeed = default!;
@@ -32,7 +34,7 @@ public sealed class RMCReagentSpeedModifierSystem : EntitySystem
         if (delay == 0f || !TryComp(ent, out MovementSpeedModifierComponent? movement))
             return;
 
-        var currentModifier = args.Modifiers.SprintSpeedModifier;
+        var currentModifier = args.Modifiers.SprintSpeedModifier / _marineOrders.GetMoveOrderSpeedMultiplier(ent.Owner);
         if (delay < 0f && movement.BaseSprintSpeed > 0f && currentModifier > 0f)
         {
             var baseDelay = 10 / movement.BaseSprintSpeed;
