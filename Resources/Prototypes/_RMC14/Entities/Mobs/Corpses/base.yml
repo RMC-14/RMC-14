@@ -11,6 +11,8 @@
         Blunt: 43
   - type: Rank
     rank: RMCRankCivilian
+  - type: Unrevivable
+    reasonMessage: rmc-defibrillator-unrevivable
 #  - type: Loadout # it seems that cm-ss13 doesnt use this loadout
 #    prototypes: [ RMCGearCorpse ]
 
