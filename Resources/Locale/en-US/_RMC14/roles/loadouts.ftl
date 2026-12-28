@@ -22,6 +22,7 @@ rmc-loadout-group-pins = Pins
 rmc-loadout-group-synth = Synth Generations
 rmc-loadout-group-watches = Watches
 rmc-loadout-group-civilian = Civilian only (Restricted)
+rmc-loadout-group-synth-civilian = Synthetic Civilian Clothing (Restricted)
 
 rmc-loadout-group-role-specific-ID = Commanding Officer (ID)
 rmc-loadout-group-role-specific-weapon = Commanding Officer (Sidearm)

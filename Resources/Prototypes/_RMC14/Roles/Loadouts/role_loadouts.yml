@@ -883,7 +883,7 @@
   - SmokablesRMC
   - MiscellaneousRMC
   - MeleeWeaponsRMC
-  - CivilianOnlyRMC
+  - SynthCivilianRMC
 
 # Requsitions
 - type: roleLoadout

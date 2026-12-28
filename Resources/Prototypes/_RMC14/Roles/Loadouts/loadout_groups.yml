@@ -976,3 +976,29 @@
   maxLimit: 1
   loadouts:
   - RMCCoatBomber
+
+# Synth Civilian
+- type: loadoutGroup
+  id: SynthCivilianRMC
+  name: rmc-loadout-group-synth-civilian
+  minLimit: 0
+  maxLimit: 1
+  loadouts:
+  - FieldMedicPatchRMC
+  - PatchWeYaRMC
+  - PatchWeYaRMCSquare
+  - PatchWeYaRMCBlack
+  - PatchWeYaRMCFury161
+  - PatchOliveBranch
+  - PatchHalcyon
+  - PatchNovaris
+  - HeadCowboyHatLightRMC
+  - HeadCowboyHatDarkRMC
+  # BiMex tactical shades TODO
+  - ShoesBlackRMC
+  - ShoesBrownRMC
+  - ShoesBlueRMC
+  - ShoesGreenRMC
+  - ShoesYellowRMC
+  - ShoesRedRMC
+  - ShoesPurpleRMC
