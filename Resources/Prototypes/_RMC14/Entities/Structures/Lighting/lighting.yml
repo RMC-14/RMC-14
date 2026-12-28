@@ -671,6 +671,9 @@
     lightMask: RMCNarrowDoubleCone
   - type: RotatingLight
     speed: 22.5
+  - type: RMCXenoLightVisuals
+    xenoEnergy: 20
+    xenoRadius: 30
 
 - type: entity
   parent: RMCLightFixtureSmallTurretWarningBase

@@ -115,6 +115,8 @@
   - type: WakeNPCOnDropshipLanding
   - type: TurretWarningLightSource
   - type: BlockXenoConstruction
+  - type: RMCNightVisionVisible
+    priority: 1
 
 - type: htnCompound
   id: RMCTurretCompound
