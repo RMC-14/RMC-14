@@ -19,4 +19,5 @@ public readonly record struct XenoEffect(
     NetCoordinates Coordinates,
     Angle Rotation = default,
     float Radius = 0f,
-    TimeSpan Duration = default);
+    TimeSpan Duration = default,
+    TimeSpan Delay = default);

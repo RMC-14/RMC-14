@@ -36,6 +36,8 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
     [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
+    private const float StrongRange = 1.5f;
+
     private readonly HashSet<Entity<MobStateComponent>> _hit = new();
 
     public override void Initialize()
@@ -72,7 +74,8 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
             args.Handled = true;
 
             var range = xeno.Comp.RangeAtRageLevels[listRage];
-            _xenoEffect.SpawnWindupCircle(xeno, xeno.Comp.TelegraphWindupCircle, range, windupTime);
+            var circle = range > StrongRange ? xeno.Comp.TelegraphStrongWindupCircle : xeno.Comp.TelegraphWindupCircle;
+            _xenoEffect.SpawnWindupCircle(xeno, circle, range, windupTime);
 
             _stun.TrySlowdown(xeno, windupTime, false, 0f, 0f);
             _rage.IncrementRage(xeno.Owner, -1);
@@ -108,7 +111,8 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
         var range = xeno.Comp.RangeAtRageLevels[args.Rage];
         var transform = Transform(xeno.Owner);
 
-        _xenoEffect.SpawnCircle(xeno, xeno.Comp.TelegraphEmblem, xeno.Comp.TelegraphCircle, range);
+        var circle = range > StrongRange ? xeno.Comp.TelegraphStrongCircle : xeno.Comp.TelegraphCircle;
+        _xenoEffect.SpawnCircle(xeno, xeno.Comp.TelegraphEmblem, circle, range);
 
         _hit.Clear();
         _entityLookup.GetEntitiesInRange(transform.Coordinates, range, _hit);
@@ -135,7 +139,7 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
             var filter = Filter.Pvs(mob, entityManager: EntityManager);
             _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { mob }, filter);
 
-            if (range > 1.5f)
+            if (range > StrongRange)
             {
                 _audio.PlayPvs(xeno.Comp.RageHitSound, mob); // todo spawn gibs
                 _stun.TryParalyze(mob, xeno.Comp.StunTime, true);

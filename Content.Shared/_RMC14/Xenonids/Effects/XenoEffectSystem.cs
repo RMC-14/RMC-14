@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._RMC14.Line;
+using Content.Shared._RMC14.Map;
 using Content.Shared.Coordinates;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
@@ -10,6 +11,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Xenonids.Effects;
@@ -26,8 +28,14 @@ public sealed partial class XenoEffectSystem : EntitySystem
     [Dependency] private TurfSystem _turf = default!;
 
     public const float TargetRadius = 0.35f;
+    private const float SegmentStart = 0.5f;
+    private const float SegmentHalfLength = 0.5f;
+    private const float DiagonalSegmentHalfLength = 0.625f;
+
+    private static readonly TimeSpan SegmentDelay = TimeSpan.FromSeconds(0.03);
 
     private readonly List<MapCoordinates> _cells = new();
+    private readonly List<Vector2> _segments = new();
 
     public override void Initialize()
     {
@@ -176,21 +184,61 @@ public sealed partial class XenoEffectSystem : EntitySystem
             : _interaction.InRangeUnobstructed(user, coordinates, range, collisionMask.Value);
     }
 
-    public void SpawnLine(EntityUid user, List<LineTile> tiles, EntProtoId segment, EntProtoId tip)
+    public void SpawnLine(EntityUid user, MapCoordinates target, EntProtoId segment, EntProtoId tip, EntProtoId shortTip)
     {
         var origin = _transform.GetMoverCoordinates(user);
-        var previous = origin.Position;
-        var effects = new List<XenoEffect>(tiles.Count);
-        for (var i = 0; i < tiles.Count; i++)
+        var end = _transform.ToCoordinates(origin.EntityId, target).Position;
+        var rotation = (end - origin.Position).ToWorldAngle();
+        GetLineSegments(origin.Position, end, _segments, out var isShort);
+        if (isShort)
+            tip = shortTip;
+
+        var effects = new List<XenoEffect>(_segments.Count);
+        for (var i = 0; i < _segments.Count; i++)
         {
-            var coordinates = _transform.ToCoordinates(origin.EntityId, tiles[i].Coordinates);
-            var rotation = (coordinates.Position - previous).ToWorldAngle();
-            var id = i == tiles.Count - 1 ? tip : segment;
-            effects.Add(new XenoEffect(id, GetNetCoordinates(coordinates), rotation));
-            previous = coordinates.Position;
+            var id = i == _segments.Count - 1 ? tip : segment;
+            effects.Add(new XenoEffect(id, GetNetCoordinates(origin.WithPosition(_segments[i])), rotation, Delay: SegmentDelay * i));
         }
 
         RaiseEffects(user, effects);
+    }
+
+    public MapCoordinates GetLineEnd(MapCoordinates start, MapCoordinates target, List<LineTile> tiles, EntityUid? blocker)
+    {
+        var delta = target.Position - start.Position;
+        var length = delta.Length();
+        if (blocker == null || tiles.Count == 0 || length <= 0f)
+            return target;
+
+        var direction = delta / length;
+        var reach = Vector2.Dot(tiles[^1].Coordinates.Position - start.Position, direction);
+        return start.Offset(direction * Math.Clamp(reach, 0f, length));
+    }
+
+    public void GetLineSegments(Vector2 start, Vector2 end, List<Vector2> segments, out bool isShort)
+    {
+        segments.Clear();
+        isShort = false;
+
+        var delta = end - start;
+        var length = delta.Length();
+        if (length <= 0f)
+            return;
+
+        var direction = delta / length;
+        var half = delta.ToWorldAngle().GetDir().IsCardinal() ? SegmentHalfLength : DiagonalSegmentHalfLength;
+        var tip = length - half;
+        var first = SegmentStart + half;
+        isShort = length <= first + 0.01f;
+
+        var gaps = (int) MathF.Ceiling((tip - first) / (half * 2f) - 0.01f);
+        first = Math.Min(first, tip - half);
+        for (var i = 0; i < gaps; i++)
+        {
+            segments.Add(start + direction * MathHelper.Lerp(first, tip, (float) i / gaps));
+        }
+
+        segments.Add(start + direction * tip);
     }
 
     public void SpawnScattered(EntityUid user, List<TileRef> area, EntProtoId effect, int min, int max)
@@ -295,6 +343,14 @@ public sealed partial class XenoEffectSystem : EntitySystem
             {
                 circle.Radius = effect.Radius;
                 circle.RotationEnd = _timing.CurTime + effect.Duration;
+                circle.RotationDuration = effect.Duration;
+            }
+
+            if (TryComp(spawned, out XenoEffectFadeComponent? fade) &&
+                TryComp(spawned, out TimedDespawnComponent? despawn))
+            {
+                fade.StartTime = _timing.CurTime + effect.Delay;
+                fade.EndTime = _timing.CurTime + TimeSpan.FromSeconds(despawn.Lifetime);
             }
 
             windup?.Effects.Add(spawned);

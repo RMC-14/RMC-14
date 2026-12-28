@@ -11,8 +11,20 @@ public sealed partial class XenoTelegraphCircleComponent : Component
     public float Radius;
 
     [DataField]
+    public float Thickness = 0.05f;
+
+    [DataField]
+    public float StartAlpha;
+
+    [DataField]
     public Angle RotationSpeed;
+
+    [DataField]
+    public Angle RotationEndSpeed;
 
     [ViewVariables]
     public TimeSpan RotationEnd;
+
+    [ViewVariables]
+    public TimeSpan RotationDuration;
 }

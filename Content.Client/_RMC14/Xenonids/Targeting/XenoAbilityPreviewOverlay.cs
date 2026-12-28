@@ -142,6 +142,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly HashSet<Vector2i> _tunnleableTileCache = [];
     private readonly Dictionary<(EntProtoId Id, XenoTelegraphPerimeterEdges Edges), EntityUid> _effectSprites = new();
     private readonly List<MapCoordinates> _cells = new();
+    private readonly List<Vector2> _segments = new();
     private readonly HashSet<Vector2i> _tiles = new();
     private readonly HashSet<Vector2i> _markerTiles = new();
     private readonly Queue<(Vector2i Indices, int Distance)> _smokeFrontier = new();
@@ -447,7 +448,26 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         if (direction.Length() > pierce.Range)
             mousePos = originMap.Offset(direction.Normalized() * (int)pierce.Range);
 
-        DrawLineEffects(args, player, xform.Coordinates, mousePos, (int)pierce.Range, pierce.TelegraphEffect, pierce.TelegraphTip, ignoreCades: true);
+        var toCoordinates = _transform.ToCoordinates(player, mousePos);
+        var tiles = _line.DrawLine(xform.Coordinates, toCoordinates, TimeSpan.Zero, (int)pierce.Range, out var blocker, ignoreBarricades: true);
+        if (tiles.Count == 0)
+            return;
+
+        var origin = _transform.GetMoverCoordinates(player);
+        var target = _xenoEffect.GetLineEnd(originMap, mousePos, tiles, blocker);
+        var end = _transform.ToCoordinates(origin.EntityId, target).Position;
+        var rotation = (end - origin.Position).ToWorldAngle() + _transform.GetWorldRotation(origin.EntityId);
+        _xenoEffect.GetLineSegments(origin.Position, end, _segments, out var isShort);
+        var tip = isShort ? pierce.TelegraphShortTip : pierce.TelegraphTip;
+        for (var i = 0; i < _segments.Count; i++)
+        {
+            var effect = i == _segments.Count - 1 ? tip : pierce.TelegraphEffect;
+            var position = _transform.ToMapCoordinates(origin.WithPosition(_segments[i])).Position;
+            DrawEffect(args, effect, position, rotation);
+        }
+
+        if (blocker != null && TryGetEntityTile(blocker.Value, out var blockerInfo))
+            DrawTileMarker(args.WorldHandle, blockerInfo, BlockerOutlineColor.WithAlpha(OutlineAlpha));
     }
 
     private void DrawBombard(
@@ -802,12 +822,10 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         EntityCoordinates fromCoordinates,
         MapCoordinates target,
         float range,
-        EntProtoId segment,
-        EntProtoId? tip = null,
-        bool ignoreCades = false)
+        EntProtoId effect)
     {
         var toCoordinates = _transform.ToCoordinates(player, target);
-        var tiles = _line.DrawLine(fromCoordinates, toCoordinates, TimeSpan.Zero, range, out var blocker, ignoreBarricades: ignoreCades);
+        var tiles = _line.DrawLine(fromCoordinates, toCoordinates, TimeSpan.Zero, range, out var blocker);
         if (tiles.Count == 0)
             return;
 
@@ -815,18 +833,12 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             ? _transform.GetWorldRotation(grid)
             : Angle.Zero;
 
-        var previous = _transform.ToMapCoordinates(fromCoordinates).Position;
-        for (var i = 0; i < tiles.Count; i++)
+        foreach (var tile in tiles)
         {
-            var tile = tiles[i];
             if (tile.Coordinates.MapId != args.MapId)
                 continue;
 
-            var position = tile.Coordinates.Position;
-            var effect = tip != null && i == tiles.Count - 1 ? tip.Value : segment;
-            var rotation = tip != null ? (position - previous).ToWorldAngle() : gridRotation;
-            DrawEffect(args, effect, position, rotation);
-            previous = position;
+            DrawEffect(args, effect, tile.Coordinates.Position, gridRotation);
         }
 
         if (blocker != null && TryGetEntityTile(blocker.Value, out var blockerInfo))
@@ -883,6 +895,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             // nullspace templates for RenderSprite, kept until the overlay is removed
             uid = _ents.Spawn(effect, MapCoordinates.Nullspace);
             _ents.RemoveComponent<TimedDespawnComponent>(uid);
+            _ents.RemoveComponent<XenoEffectFadeComponent>(uid);
             _effectSprites[key] = uid;
 
             if (edges != XenoTelegraphPerimeterEdges.None && _spriteQ.TryComp(uid, out var perimeter))

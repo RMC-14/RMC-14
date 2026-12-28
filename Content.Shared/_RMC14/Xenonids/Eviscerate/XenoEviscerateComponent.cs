@@ -56,4 +56,10 @@ public sealed partial class XenoEviscerateComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId TelegraphWindupCircle = "RMCEffectXenoTelegraphCircleRedWindup";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphStrongCircle = "RMCEffectXenoTelegraphCircleRedStrong";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphStrongWindupCircle = "RMCEffectXenoTelegraphCircleRedStrongWindup";
 }

@@ -33,9 +33,17 @@ public sealed class XenoTelegraphCircleOverlay : Overlay
             if (!args.WorldAABB.Enlarged(circle.Radius).Contains(position))
                 continue;
 
-            var remaining = Math.Max(0, (circle.RotationEnd - time).TotalSeconds);
-            var rotation = (float) (-circle.RotationSpeed.Theta * remaining);
-            XenoOverlayDrawing.DrawDashedCircle(args.WorldHandle, position, circle.Radius, circle.Color, rotation: rotation);
+            var remaining = (float) Math.Max(0, (circle.RotationEnd - time).TotalSeconds);
+            var duration = (float) circle.RotationDuration.TotalSeconds;
+            var left = duration > 0f ? Math.Min(1f, remaining / duration) : 0f;
+
+            var startSpeed = (float) circle.RotationSpeed.Theta;
+            var endSpeed = (float) circle.RotationEndSpeed.Theta;
+            var rotation = -remaining * MathHelper.Lerp(endSpeed, startSpeed, left / 2f);
+
+            var color = circle.Color;
+            color = color.WithAlpha(MathHelper.Lerp(color.A, circle.StartAlpha, left));
+            XenoOverlayDrawing.DrawDashedCircle(args.WorldHandle, position, circle.Radius, color, circle.Thickness, rotation);
         }
     }
 }

@@ -12,6 +12,7 @@ using Content.Shared.Effects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -66,14 +67,16 @@ public sealed partial class XenoPierceSystem : EntitySystem
             target = xenoCoords.WithPosition(xenoCoords.Position + newTile);
         }
 
-        var tiles = _line.DrawLine(xenoCoords, target, TimeSpan.Zero, xeno.Comp.Range.Float(), out _, ignoreBarricades: true);
+        var tiles = _line.DrawLine(xenoCoords, target, TimeSpan.Zero, xeno.Comp.Range.Float(), out var blocker, ignoreBarricades: true);
 
         if (tiles.Count == 0)
             return;
 
         args.Handled = true;
 
-        _xenoEffect.SpawnLine(xeno, tiles, xeno.Comp.TelegraphEffect, xeno.Comp.TelegraphTip);
+        var origin = _transform.GetMapCoordinates(xeno);
+        var tailEnd = _xenoEffect.GetLineEnd(origin, _transform.ToMapCoordinates(target), tiles, blocker);
+        var farthestHit = 0f;
 
         _hitAlready.Clear();
         var hits = 0;
@@ -111,6 +114,14 @@ public sealed partial class XenoPierceSystem : EntitySystem
 
                 hits++;
 
+                var hitCoordinates = _transform.GetMapCoordinates(ent);
+                var hitDistance = (hitCoordinates.Position - origin.Position).Length();
+                if (hitDistance > farthestHit)
+                {
+                    farthestHit = hitDistance;
+                    tailEnd = hitCoordinates;
+                }
+
                 var change = _damage.TryChangeDamage(ent, _xeno.TryApplyXenoSlashDamageMultiplier(ent, xeno.Comp.Damage), origin: xeno, armorPiercing: xeno.Comp.AP, tool: xeno);
 
                 if (change?.GetTotal() > FixedPoint2.Zero)
@@ -130,6 +141,8 @@ public sealed partial class XenoPierceSystem : EntitySystem
             }
         }
 
+        _xenoEffect.SpawnLine(xeno, tailEnd, xeno.Comp.TelegraphEffect, xeno.Comp.TelegraphTip, xeno.Comp.TelegraphShortTip);
+
         _emote.TryEmoteWithChat(xeno, xeno.Comp.Emote, cooldown: xeno.Comp.EmoteCooldown);
 
         if (hits > 0 && hitEnt != null)
@@ -140,5 +153,41 @@ public sealed partial class XenoPierceSystem : EntitySystem
 
         if (hits >= xeno.Comp.RechargeTargetsRequired)
             _vanguard.RegenShield(xeno);
+    }
+
+    public void GetTargets(Entity<XenoPierceComponent> xeno, MapCoordinates aim, HashSet<EntityUid> targets)
+    {
+        var start = _transform.GetMapCoordinates(xeno);
+        if (start.MapId != aim.MapId)
+            return;
+
+        var range = xeno.Comp.Range.Float();
+        var delta = aim.Position - start.Position;
+        if (delta.Length() > range)
+            aim = start.Offset(delta.Normalized() * range);
+
+        var origin = _transform.GetMoverCoordinates(xeno);
+        var end = _transform.ToCoordinates(origin.EntityId, aim);
+        var tiles = _line.DrawLine(origin, end, TimeSpan.Zero, range, out _, ignoreBarricades: true);
+        foreach (var tile in tiles)
+        {
+            _pierceEnts.Clear();
+            _lookup.GetEntitiesInRange(tile.Coordinates, 0.5f, _pierceEnts);
+
+            foreach (var ent in _pierceEnts)
+            {
+                if (!_interaction.InRangeUnobstructed(tile.Coordinates, ent.Owner, range))
+                    continue;
+
+                if (HasComp<DestroyOnXenoPierceScissorComponent>(ent) || !_xeno.CanAbilityAttackTarget(xeno, ent))
+                    continue;
+
+                if (!targets.Add(ent))
+                    continue;
+
+                if (xeno.Comp.MaxTargets != null && targets.Count >= xeno.Comp.MaxTargets)
+                    break;
+            }
+        }
     }
 }

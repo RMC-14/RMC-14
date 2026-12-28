@@ -125,10 +125,12 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: TimedDespawn
-    lifetime: 0.6
+    lifetime: 0.3
+  - type: XenoEffectFade
   - type: Sprite
+    noRot: false
+    drawdepth: Overdoors
     layers:
-    - state: xeno_telegraph_attack_border_red
     - state: xeno_telegraph_pierce_tail
 
 - type: entity
@@ -137,9 +139,18 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
+    drawdepth: Effects
     layers:
-    - state: xeno_telegraph_attack_border_red
     - state: xeno_telegraph_pierce_anim
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPierceTip
+  id: RMCEffectXenoTelegraphPierceTipShort
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: xeno_telegraph_pierce_tip_short
 
 - type: entity
   parent: RMCEffectXenoTelegraphAttackBase
@@ -248,5 +259,25 @@
   - type: TimedDespawn
     lifetime: 2.5
   - type: XenoTelegraphCircle
-    color: "#EB421099"
-    rotationSpeed: 120
+    color: "#EB4210D9"
+    startAlpha: 0.25
+    rotationSpeed: 60
+    rotationEndSpeed: 240
+
+- type: entity
+  parent: RMCEffectXenoTelegraphCircleRed
+  id: RMCEffectXenoTelegraphCircleRedStrong
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphCircle
+    color: "#FF6A2A"
+    thickness: 0.1
+
+- type: entity
+  parent: RMCEffectXenoTelegraphCircleRedWindup
+  id: RMCEffectXenoTelegraphCircleRedStrongWindup
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphCircle
+    color: "#FF6A2AD9"
+    thickness: 0.1
