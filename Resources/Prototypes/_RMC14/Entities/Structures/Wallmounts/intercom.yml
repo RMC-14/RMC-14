@@ -279,12 +279,9 @@
   components:
   - type: Intercom
     supportedChannels:
-    - MarineHighCommand
     - MarineCommon
-    - MarineCommand
     - MarineMedical
     - MarineEngineer
-    - MarineMilitaryPolice
     - MarineRequisition
     - MarineIntel
     - MarineAlpha
@@ -293,5 +290,3 @@
     - MarineDelta
     - MarineEcho
     - MarineFoxtrot
-    - Colony
-
