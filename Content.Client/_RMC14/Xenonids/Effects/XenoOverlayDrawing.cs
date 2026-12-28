@@ -10,7 +10,7 @@ public static class XenoOverlayDrawing
     private const float CircleGapLength = 0.3f;
     private const float CircleMaxPieceLength = 0.25f;
 
-    public static void DrawDashedCircle(DrawingHandleWorld handle, Vector2 center, float radius, Color color, float thickness = CircleThickness)
+    public static void DrawDashedCircle(DrawingHandleWorld handle, Vector2 center, float radius, Color color, float thickness = CircleThickness, float rotation = 0f)
     {
         if (radius <= 0f)
             return;
@@ -22,7 +22,7 @@ public static class XenoOverlayDrawing
 
         for (var i = 0; i < dashes; i++)
         {
-            var start = MathF.Tau / dashes * i;
+            var start = rotation + MathF.Tau / dashes * i;
             var previous = center + new Vector2(MathF.Cos(start), MathF.Sin(start)) * radius;
             for (var j = 1; j <= pieces; j++)
             {

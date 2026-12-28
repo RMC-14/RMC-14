@@ -71,6 +71,9 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
         {
             args.Handled = true;
 
+            var range = xeno.Comp.RangeAtRageLevels[listRage];
+            _xenoEffect.SpawnWindupCircle(xeno, xeno.Comp.TelegraphWindupCircle, range, windupTime);
+
             _stun.TrySlowdown(xeno, windupTime, false, 0f, 0f);
             _rage.IncrementRage(xeno.Owner, -1);
 
@@ -91,6 +94,8 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
 
     private void OnXenoEviscerateDoAfter(Entity<XenoEviscerateComponent> xeno, ref XenoEviscerateDoAfterEvent args)
     {
+        _xenoEffect.StopWindup(xeno);
+
         if (args.Cancelled)
             return;
 

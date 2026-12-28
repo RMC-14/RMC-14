@@ -9,4 +9,10 @@ public sealed partial class XenoTelegraphCircleComponent : Component
 
     [DataField]
     public float Radius;
+
+    [DataField]
+    public Angle RotationSpeed;
+
+    [ViewVariables]
+    public TimeSpan RotationEnd;
 }

@@ -33,7 +33,7 @@ public sealed partial class XenoAcidMineSystem : EntitySystem
         new(0.8f, 0.8f),   // top-right
     };
 
-    public static ReadOnlySpan<Vector2> TileLineOfSightOffsets => LineOfSightOffsets;
+    public static IReadOnlyList<Vector2> TileLineOfSightOffsets => LineOfSightOffsets;
 
     public override void Initialize()
     {

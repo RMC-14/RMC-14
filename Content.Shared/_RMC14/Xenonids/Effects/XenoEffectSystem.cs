@@ -220,6 +220,13 @@ public sealed partial class XenoEffectSystem : EntitySystem
         RaiseEffects(user, effects, windup: true);
     }
 
+    public void SpawnWindupCircle(EntityUid user, EntProtoId circle, float range, TimeSpan duration)
+    {
+        var coordinates = GetNetCoordinates(user.ToCoordinates());
+        var effects = new List<XenoEffect> { new(circle, coordinates, Radius: range, Duration: duration) };
+        RaiseEffects(user, effects, windup: true);
+    }
+
     public void StopWindup(EntityUid user)
     {
         if (_net.IsServer)
@@ -285,7 +292,10 @@ public sealed partial class XenoEffectSystem : EntitySystem
             _transform.SetLocalRotationNoLerp(spawned, effect.Rotation);
 
             if (effect.Radius > 0f && TryComp(spawned, out XenoTelegraphCircleComponent? circle))
+            {
                 circle.Radius = effect.Radius;
+                circle.RotationEnd = _timing.CurTime + effect.Duration;
+            }
 
             windup?.Effects.Add(spawned);
         }

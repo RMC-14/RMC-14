@@ -14,4 +14,9 @@ public sealed class XenoEffectsEvent(NetEntity user, List<XenoEffect> effects, G
 }
 
 [Serializable, NetSerializable]
-public readonly record struct XenoEffect(EntProtoId Id, NetCoordinates Coordinates, Angle Rotation = default, float Radius = 0f);
+public readonly record struct XenoEffect(
+    EntProtoId Id,
+    NetCoordinates Coordinates,
+    Angle Rotation = default,
+    float Radius = 0f,
+    TimeSpan Duration = default);

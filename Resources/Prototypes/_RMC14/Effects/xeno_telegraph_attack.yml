@@ -239,3 +239,14 @@
   components:
   - type: XenoTelegraphCircle
     color: "#EB4210"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphCircleRed
+  id: RMCEffectXenoTelegraphCircleRedWindup
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 2.5
+  - type: XenoTelegraphCircle
+    color: "#EB421099"
+    rotationSpeed: 120
