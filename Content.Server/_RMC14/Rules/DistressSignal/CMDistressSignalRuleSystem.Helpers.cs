@@ -147,8 +147,10 @@ public sealed partial class CMDistressSignalRuleSystem
             if (EntityManager.IsQueuedForDeletion(tunnel))
                 continue;
 
+            var proto = TryPrototype(tunnel, out var startProto) ? startProto.ID : null;
+
             // Replace all pre-mapped tunnels with a new tunnel with name and associated with the hive
-            if (_xenoTunnel.TryPlaceTunnel(hive, null, tunnel.ToCoordinates(), out var newTunnel))
+            if (_xenoTunnel.TryPlaceTunnel(hive, null, tunnel.ToCoordinates(), out var newTunnel, proto))
                 RemCompDeferred<DeletedByWeedKillerComponent>(newTunnel.Value);
 
             QueueDel(tunnel);
