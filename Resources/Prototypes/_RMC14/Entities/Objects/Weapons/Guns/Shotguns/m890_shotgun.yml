@@ -26,7 +26,7 @@
     cycleable: false
     whitelist:
       tags:
-      - RMCShellShotgun
+      - RMCShellShotgunStandard
     proto: CMShellShotgunSlugs
     capacity: 8
   - type: AttachableHolder
@@ -71,7 +71,7 @@
     cycleable: false
     whitelist:
       tags:
-      - RMCShellShotgun
+      - RMCShellShotgunStandard
     proto: CMShellShotgunBuckshot
     capacity: 8
   - type: AttachableHolder

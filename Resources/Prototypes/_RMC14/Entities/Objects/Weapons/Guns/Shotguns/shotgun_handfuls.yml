@@ -26,6 +26,7 @@
     - RMCHandful
     - Cartridge
     - RMCShellShotgun
+    - RMCShellShotgunStandard
     - RMCShellShotgunBuckshot
 
 - type: entity
@@ -113,6 +114,7 @@
     - RMCHandful
     - Cartridge
     - RMCShellShotgun
+    - RMCShellShotgunStandard
     - RMCShellShotgunSlugs
 
 - type: stack
@@ -150,6 +152,7 @@
     - RMCHandful
     - Cartridge
     - RMCShellShotgun
+    - RMCShellShotgunStandard
     - RMCShellShotgunIncendiary
 
 - type: stack
@@ -187,6 +190,7 @@
     - RMCHandful
     - Cartridge
     - RMCShellShotgun
+    - RMCShellShotgunStandard
     - RMCShellShotgunBeanbag
   - type: GuideHelp
     guides:
@@ -227,6 +231,7 @@
     - RMCHandful
     - Cartridge
     - RMCShellShotgun
+    - RMCShellShotgunStandard
     - RMCShellShotgunFlechette
 
 - type: stack
@@ -264,6 +269,7 @@
     - RMCHandful
     - Cartridge
     - RMCShellShotgun
+    - RMCShellShotgunStandard
     - RMCShellShotgunIncendiaryBuckshot
 
 - type: stack
@@ -326,6 +332,9 @@
 
 - type: Tag
   id: RMCShellShotgun
+
+- type: Tag
+  id: RMCShellShotgunStandard
 
 - type: Tag
   id: RMCShellShotgunBuckshot
