@@ -155,6 +155,7 @@ public sealed partial class XenoPierceSystem : EntitySystem
             _vanguard.RegenShield(xeno);
     }
 
+    // used by preview, keep in sync with the hit checks in OnXenoPierceAction
     public void GetTargets(Entity<XenoPierceComponent> xeno, MapCoordinates aim, HashSet<EntityUid> targets)
     {
         var start = _transform.GetMapCoordinates(xeno);

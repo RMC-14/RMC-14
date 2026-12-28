@@ -82,9 +82,7 @@ public sealed partial class XenoTailJabSystem : EntitySystem
         var origin = _transform.GetMapCoordinates(xeno);
         _size.KnockBack(target, origin, xeno.Comp.ThrowRange, xeno.Comp.ThrowRange); // throw slightly for wall slam behaviour
 
-        var direction = _transform.GetWorldRotation(xeno).GetDir();
-        var angle = direction.ToAngle() - Angle.FromDegrees(180);
-        _rotate.RotateXeno(xeno, angle.GetDir());
+        _rotate.RotateAwayFrom(xeno, target);
 
         if (_net.IsClient)
             return;

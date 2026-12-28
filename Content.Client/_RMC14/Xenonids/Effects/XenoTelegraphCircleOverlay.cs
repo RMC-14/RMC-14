@@ -39,6 +39,7 @@ public sealed class XenoTelegraphCircleOverlay : Overlay
 
             var startSpeed = (float) circle.RotationSpeed.Theta;
             var endSpeed = (float) circle.RotationEndSpeed.Theta;
+            // integral of speed over time left, so the spin eases from start - end
             var rotation = -remaining * MathHelper.Lerp(endSpeed, startSpeed, left / 2f);
 
             var color = circle.Color;

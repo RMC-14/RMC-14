@@ -30,6 +30,7 @@ public sealed partial class XenoEffectSystem : EntitySystem
     public const float TargetRadius = 0.35f;
     private const float SegmentStart = 0.5f;
     private const float SegmentHalfLength = 0.5f;
+    // corner to corner
     private const float DiagonalSegmentHalfLength = 0.625f;
 
     private static readonly TimeSpan SegmentDelay = TimeSpan.FromSeconds(0.03);
@@ -211,6 +212,7 @@ public sealed partial class XenoEffectSystem : EntitySystem
             return target;
 
         var direction = delta / length;
+        // blocked lines keep their aim but stop level with the last tile reached
         var reach = Vector2.Dot(tiles[^1].Coordinates.Position - start.Position, direction);
         return start.Offset(direction * Math.Clamp(reach, 0f, length));
     }
@@ -232,6 +234,7 @@ public sealed partial class XenoEffectSystem : EntitySystem
         isShort = length <= first + 0.01f;
 
         var gaps = (int) MathF.Ceiling((tip - first) / (half * 2f) - 0.01f);
+        // keeps the first piece behind the tip so they dont stack on short lines
         first = Math.Min(first, tip - half);
         for (var i = 0; i < gaps; i++)
         {

@@ -77,6 +77,7 @@
         params:
           variation: 0.15
     hitAnimationId: RMCEffectSlam
+    showTail: false
   - type: Tackle
     max: 4
   - type: Fixtures
