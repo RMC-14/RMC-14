@@ -146,6 +146,7 @@ public sealed partial class CMDistressSignalRuleSystem
 
         Log.Info($"""
             Round start player spawning info:
+              Readied count:      {GameTicker.ReadyPlayerCount()}
               Unassigned players: {unassignedCount}
               Marine count:       {marineCount}
               Squad marines:      {squadMarineCount}
@@ -156,6 +157,7 @@ public sealed partial class CMDistressSignalRuleSystem
               Larva debt added:   {Math.Max(0, xenoCount - desiredXenoCount)}
               CMMarinesPerXeno:   {_marinesPerXeno:F2}
               Actual ratio:       {actualRatio}
+              Ratio with debt:    {marineTotalRoleWeight / desiredXenoCount:F2}
             """);
     }
 
