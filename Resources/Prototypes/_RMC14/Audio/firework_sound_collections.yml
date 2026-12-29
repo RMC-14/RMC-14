@@ -1,0 +1,16 @@
+- type: soundCollection
+  id: RMCFireworkFuse
+  files:
+  - /Audio/_RMC14/Effects/Fireworks/firework_fuse.ogg
+
+- type: soundCollection
+  id: RMCFireworkLaunch
+  files:
+  - /Audio/_RMC14/Effects/Fireworks/firework_streak1.ogg
+  - /Audio/_RMC14/Effects/Fireworks/firework_streak2.ogg
+
+- type: soundCollection
+  id: RMCFireworkExplosion
+  files:
+  - /Audio/_RMC14/Effects/Fireworks/firework_boom1.ogg
+  - /Audio/_RMC14/Effects/Fireworks/firework_boom2.ogg
