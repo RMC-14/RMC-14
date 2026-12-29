@@ -46,7 +46,8 @@
     CAS: true
     fulton: true
     lasing: true
-    mortar: true
+    mortarPlacement: true
+    mortarFire: true
     medevac: true
     OB: true
     supplyDrop: true
@@ -72,7 +73,7 @@
   components:
   - type: Area
     lasing: false
-    mortar: false
+    mortarPlacement: false
     medevac: false
     paradropping: false
 
@@ -91,6 +92,7 @@
   - type: Area
     fulton: false
     supplyDrop: false
+    mortarFire: false
 
 - type: entity
   parent: RMCAreaProtectionTwo

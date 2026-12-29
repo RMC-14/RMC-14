@@ -86,7 +86,7 @@
   parent: RMCCondiment
   id: RMCCondimentChocolateSyrup
   name: chocolate syrup
-  description: A bottle of Weyland-Yutani brand chocolate syrup for adding chocolate flavor to space treats, or for sipping directly from the nozzle like a little kid.
+  description: A bottle of Weston-Yamada brand chocolate syrup for adding chocolate flavor to space treats, or for sipping directly from the nozzle like a little kid.
   components:
   - type: Sprite
     state: chocolate_syrup

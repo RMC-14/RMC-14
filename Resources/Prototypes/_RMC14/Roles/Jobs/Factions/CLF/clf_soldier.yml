@@ -27,19 +27,11 @@
       currentLanguage: Japanese
       defaultLanguage: Japanese
     - type: Skills
-      skills:
-        RMCSkillFirearms: 1
-        RMCSkillMeleeWeapons: 1
-        RMCSkillPolice: 1 # RMC14 disallow use of flashbangs
-        RMCSkillFireman: 1
-        RMCSkillConstruction: 1
-        RMCSkillEngineer: 1
-        RMCSkillMedical: 1
-        RMCSkillVehicles: 1
-        RMCSkillEndurance: 1
-        RMCSkillJtac: 1
+      preset: RMCSkillPresetCLFStandard
     - type: JobPrefix
       prefix: rmc-job-prefix-clf-soldier
+    - type: EquipEntityPreset
+      preset: RMCEntityPresetCLFWeapon
   hidden: true
 
 - type: entity
@@ -73,26 +65,15 @@
     squad: SquadCLF
 
 - type: startingGear
-  id: RMCGearCLFSoldier
+  id: RMCGearCLFSoldier # RMC14: no crowbar in jacket storage because they can spawn with vest options that don't have storage space, no real way to deal with this i think?
   equipment:
-    head: RMCHeadMilitiaHood
     mask: RMCCombatUtilityKnifeA
     ears: RMCHeadsetDistressCLF
-    jumpsuit: RMCJumpsuitCLFWebbing
-    outerClothing: RMCCoatMilitiaVest
-    gloves: CMHandsBlackMarine
-    shoes: RMCShoesBrown
     id: RMCIDCardCLFSoldier
-    belt: RMCM276ShotgunShellLoadingRigFill # TODO RMC14
+    belt: RMCM276ShotgunShellLoadingRigFill # TODO RMC14 'Random' fill?
     back: RMCWeaponShotgunM12
-    pocket1: RMCFlashlight
+    pocket1: RMCFlashlightCombat
     pocket2: RMCPouchFirstAidERTFill
-  inhand:
-  - WeaponRifleMAR40
-  storage:
-    outerClothing:
-    - RMCMagazineRifleMAR40
-    - CMCrowbar
 
 - type: playTimeTracker
   id: CMJobCLFSoldier
