@@ -14,6 +14,7 @@ using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Spawners;
+using Content.Shared._RMC14.TacticalMap;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Parasite;
@@ -36,6 +37,8 @@ namespace Content.Server._RMC14.Rules.DistressSignal;
 
 public sealed partial class CMDistressSignalRuleSystem
 {
+    [Dependency] private SharedTacticalMapSystem _tacmap = default!;
+
     private static readonly ProtoId<JobPrototype> VehicleCrewmanJob = "CMVehicleCrewman";
     private static readonly EntProtoId VehicleHumveeArcUnlock = "VehicleHumveeARC";
     private static readonly EntProtoId VehicleTankUnlock = "VehicleTank";
@@ -58,6 +61,19 @@ public sealed partial class CMDistressSignalRuleSystem
 
         if (!InitializeXenoMap(rule.Value, comp))
             return;
+
+        // Add all ship maps to viewer
+        var shipQuery = EntityQueryEnumerator<AlmayerComponent>();
+        while (shipQuery.MoveNext(out var ship, out _))
+        {
+            EnsureComp<TacticalMapComponent>(ship);
+        }
+
+        var computerQuery = EntityQueryEnumerator<TacticalMapComputerComponent>();
+        while (computerQuery.MoveNext(out var uid, out var computer))
+        {
+            _tacmap.SetLastViewedMap((uid, computer), rule.Value.Comp.XenoMap);
+        }
 
         var roundInfoEnt = Spawn(null, MapCoordinates.Nullspace);
         var roundInfo = EnsureComp<RMCRoundInfoComponent>(roundInfoEnt);

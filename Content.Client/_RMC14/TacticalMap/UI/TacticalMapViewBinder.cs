@@ -231,6 +231,7 @@ public sealed partial class TacticalMapViewBinder : IDisposable
     private void OnMapSelected(EntityUid map)
     {
         Refresh(true);
+        _send?.Invoke(new TacticalMapChangeActiveMap(_entMan.GetNetEntity(map)));
     }
 
     private void OnSubmitPressed()
@@ -336,6 +337,9 @@ public sealed partial class TacticalMapViewBinder : IDisposable
     {
         if (_entMan.TryGetComponent(Viewer, out TacticalMapUserComponent? user) && user.SelfMap is { } selfMap)
             return selfMap;
+
+        if (_entMan.TryGetComponent(Viewer, out TacticalMapComputerComponent? computer) && computer.LastMap is { } lastMap)
+            return lastMap;
 
         var source = _player.LocalEntity ?? Viewer;
         if (!_entMan.TryGetComponent(source, out TransformComponent? xform))

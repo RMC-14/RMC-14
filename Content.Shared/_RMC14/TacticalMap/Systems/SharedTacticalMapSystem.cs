@@ -312,6 +312,12 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem
     {
     }
 
+    public void SetLastViewedMap(Entity<TacticalMapComputerComponent> ent, EntityUid? map)
+    {
+        ent.Comp.LastMap = map;
+        Dirty(ent);
+    }
+
     private void ToggleUserMap(Entity<TacticalMapUserComponent> user)
     {
         if (UI.IsUiOpen(user.Owner, TacticalMapUserUi.Key, user))

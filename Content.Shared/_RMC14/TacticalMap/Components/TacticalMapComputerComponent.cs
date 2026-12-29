@@ -1,4 +1,4 @@
-﻿using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared.NPC.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -38,4 +38,7 @@ public sealed partial class TacticalMapComputerComponent : Component
 
     [DataField, AutoNetworkedField]
     public bool Live;
+
+    [DataField, AutoNetworkedField]
+    public EntityUid? LastMap;
 }
