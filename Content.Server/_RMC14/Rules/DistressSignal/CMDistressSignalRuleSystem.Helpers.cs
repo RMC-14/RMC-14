@@ -449,7 +449,16 @@ public sealed partial class CMDistressSignalRuleSystem
         // TODO RMC14 counting xenos leads to metagaming. Xenos can potentially late join to reduce survivor numbers.
         // Relevant weight should be changed to marine only, with the MarinesPerSurvivor CVar adjusted to compensate.
         var relevantWeights = roleWeights.MarineWeight + roleWeights.XenoWeight;
-        return (int)Math.Clamp((int)Math.Floor(relevantWeights / (_marinesPerSurvivor)), _minimumSurvivors, _maximumSurvivors);
+        var survRatio = _marinesPerSurvivor;
+        if (_survivorsAutobalanceFactor > 0)
+        {
+            // linearly interpolate between the base surv ratio and the fully adjusted surv ratio
+            // based on the survivors autobalance factor. i.e. at a factor of 1, if the xenos are getting half as many
+            // roundstart spawns due to autobalance, survivors also get half as many roundstart spawns.
+            var autobalanceFactor = _marinesPerXeno / _autoBalanceMin;
+            survRatio *= 1f + (autobalanceFactor - 1f) * _survivorsAutobalanceFactor;
+        }
+        return (int)Math.Clamp((int)Math.Floor(relevantWeights / survRatio), _minimumSurvivors, _maximumSurvivors);
     }
 
     /// <summary>
