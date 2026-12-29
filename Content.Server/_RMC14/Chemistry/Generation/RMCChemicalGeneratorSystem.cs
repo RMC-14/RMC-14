@@ -1003,7 +1003,17 @@ public sealed class RMCChemicalGeneratorSystem : SharedRMCChemicalGeneratorSyste
             return "1";
         }
 
-        var multiplier = standardRate / (float) entry.MetabolismRate;
+        var rate = (float) entry.MetabolismRate;
+        foreach (var effect in entry.Effects)
+        {
+            if (effect is RMCChemicalEffect rmcEffect)
+                rate *= rmcEffect.MetabolismRateMultiplier;
+        }
+
+        if (rate <= 0f)
+            return "1";
+
+        var multiplier = standardRate / rate;
         return multiplier.ToString("0.##");
     }
 
