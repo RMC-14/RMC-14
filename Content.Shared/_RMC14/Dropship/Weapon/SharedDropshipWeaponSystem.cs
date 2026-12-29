@@ -71,6 +71,8 @@ namespace Content.Shared._RMC14.Dropship.Weapon;
 
 public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 {
+    [Dependency] protected SharedTransformSystem TransformSystem = default!;
+
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private AreaSystem _area = default!;
@@ -103,7 +105,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private SquadSystem _squad = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private TagSystem _tagSystem = default!;
@@ -463,7 +464,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             !target.Comp.Eyes.TryGetValue(terminal, out var eye) || TerminatingOrDeleted(eye))
             return null;
 
-        var coordinates = _transform.GetMoverCoordinates(target);
+        var coordinates = TransformSystem.GetMoverCoordinates(target);
         if (TerminatingOrDeleted(coordinates.EntityId))
             return null;
 
@@ -479,7 +480,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         despawn.Lifetime = (float) terminal.Comp.LingeringCameraDuration.TotalSeconds;
 
         // The eye is a child of the disappearing target. Keep it alive on the proxy.
-        _transform.SetParent(eye, proxy);
+        TransformSystem.SetParent(eye, proxy);
         if (TryComp(eye, out DropshipTargetEyeComponent? eyeTarget))
         {
             eyeTarget.Target = proxy;
@@ -741,7 +742,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
-        var coordinates = _transform.GetMoverCoordinates(target);
+        var coordinates = TransformSystem.GetMoverCoordinates(target);
         TryFireWeapon(weapon.Value, coordinates, DropshipWeaponStrikeType.Direct, actor, terminalComp: ent.Comp, weaponComp: weaponComp);
     }
 
@@ -752,7 +753,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
         var time = _timing.CurTime;
 
-        var spawnTarget = _transform.GetMoverCoordinates(active).SnapToGrid(EntityManager);
+        var spawnTarget = TransformSystem.GetMoverCoordinates(active).SnapToGrid(EntityManager);
         if (ammo.Explosion != null && HasNonDeletableWallOnTile(spawnTarget))
             spawnTarget = FindAlternateLandingTile(spawnTarget, spawnTarget, 3);
 
@@ -966,7 +967,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
             RemComp<DropshipTargetComponent>(target.Value);
             RemCompDeferred<RMCActiveFultonComponent>(target.Value);
-            _transform.PlaceNextTo(target.Value, point);
+            TransformSystem.PlaceNextTo(target.Value, point);
             RefreshWeaponsUI(ent);
             return;
         }
@@ -1014,7 +1015,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (!TryGetValidTarget(ent, out var target))
             return;
 
-        var coordinates = _transform.GetMoverCoordinates(target);
+        var coordinates = TransformSystem.GetMoverCoordinates(target);
 
         // Can't drop underground
         if (!CasDebug)
@@ -1574,7 +1575,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     public void UpdateSignalFlareVisuals(EntityUid ent)
     {
-        var coordinates = _transform.GetMoverCoordinates(ent).SnapToGrid(EntityManager);
+        var coordinates = TransformSystem.GetMoverCoordinates(ent).SnapToGrid(EntityManager);
 
         if (!IsFlareLit(ent))
             return;
@@ -1622,7 +1623,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             var all = true;
             foreach (var last in active.LastCoordinates)
             {
-                if (!_transform.InRange(GetCoordinates(last), xform.Coordinates, 0.01f))
+                if (!TransformSystem.InRange(GetCoordinates(last), xform.Coordinates, 0.01f))
                 {
                     all = false;
                     break;
@@ -1711,7 +1712,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
                 var landing = flight.Target.Offset(spread);
 
-                var targetMap = _transform.ToMapCoordinates(landing.SnapToGrid(EntityManager));
+                var targetMap = TransformSystem.ToMapCoordinates(landing.SnapToGrid(EntityManager));
 
                 foreach (var effect in flight.ImpactEffects)
                 {
@@ -1833,7 +1834,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         var query = EntityQueryEnumerator<ActiveLaserDesignatorComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var active, out var xform))
         {
-            if (!_transform.InRange(xform.Coordinates, active.Origin, active.BreakRange))
+            if (!TransformSystem.InRange(xform.Coordinates, active.Origin, active.BreakRange))
                 RemCompDeferred<ActiveLaserDesignatorComponent>(uid);
         }
     }
@@ -1845,7 +1846,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private bool HasNonDeletableWallOnTile(EntityCoordinates impactCoords)
     {
-        if (_transform.GetGrid(impactCoords) is not { } gridUid ||
+        if (TransformSystem.GetGrid(impactCoords) is not { } gridUid ||
             !TryComp(gridUid, out MapGridComponent? grid))
             return false;
 
@@ -1909,7 +1910,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private bool TryDeleteDestructibleWallAt(EntityCoordinates impactCoords)
     {
-        if (_transform.GetGrid(impactCoords) is not { } gridUid ||
+        if (TransformSystem.GetGrid(impactCoords) is not { } gridUid ||
             !TryComp(gridUid, out MapGridComponent? grid))
             return false;
 
@@ -2190,10 +2191,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (!TryGetFireMissionShots(dropship, terminal.Comp, missionData, user, out var shots))
             return false;
 
-        var coordinates = _transform.GetMapCoordinates(target);
+        var coordinates = TransformSystem.GetMapCoordinates(target);
         var offset = terminal.Comp.Offset;
         var targetEntity = Spawn(null, coordinates);
-        var missionEye = Spawn(null, coordinates.Offset(offset));
+        var missionEye = SpawnAttachedTo(null, targetEntity.ToCoordinates(offset));
         var eyeComp = EnsureComp<EyeComponent>(missionEye);
         _eye.SetDrawFov(missionEye, false, eyeComp);
 
