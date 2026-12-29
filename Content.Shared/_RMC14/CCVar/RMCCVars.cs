@@ -832,4 +832,31 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<bool> RMCEnableIgnitionSourceSystemUpdate =
         CVarDef.Create("rmc.enable_ignition_source_system_update", false, CVar.SERVER | CVar.REPLICATED);
+
+    /// <summary>
+    ///     deluxe popups show as normal ones if this is off
+    /// </summary>
+    public static readonly CVarDef<bool> RMCPopupDeluxeEnabled =
+        CVarDef.Create("rmc.popup_deluxe_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    ///     in seconds at a speed of 1
+    /// </summary>
+    public static readonly CVarDef<float> RMCPopupDeluxeLifetime =
+        CVarDef.Create("rmc.popup_deluxe_lifetime", 2.5f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> RMCPopupDeluxeScale =
+        CVarDef.Create("rmc.popup_deluxe_scale", 0.85f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> RMCPopupDeluxeSpeed =
+        CVarDef.Create("rmc.popup_deluxe_speed", 0.85f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> RMCPopupDeluxeSpread =
+        CVarDef.Create("rmc.popup_deluxe_spread", 0.35f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    ///     seconds between two lines at a speed of 1
+    /// </summary>
+    public static readonly CVarDef<float> RMCPopupDeluxeStagger =
+        CVarDef.Create("rmc.popup_deluxe_stagger", 0.5f, CVar.CLIENTONLY | CVar.ARCHIVE);
 }

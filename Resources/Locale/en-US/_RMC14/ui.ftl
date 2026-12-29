@@ -176,6 +176,13 @@ rmc-ui-options-announcements-layout-preview-line-1 = {$name} preview
 rmc-ui-options-announcements-layout-preview-line-2 = Drag to reposition. Scale is local.
 rmc-ui-options-announcements-layout-preview-speaker = Speaker
 rmc-ui-options-announcements-layout-no-presets = No announcement presets are available for layout editing.
+
+rmc-ui-options-popup-deluxe-enabled = Show scrolling text
+rmc-ui-options-popup-deluxe-scale = Scrolling text size
+rmc-ui-options-popup-deluxe-speed = Scrolling text speed
+rmc-ui-options-popup-deluxe-spread = Scrolling text spread
+rmc-ui-options-popup-deluxe-test = Test scrolling text
+
 rmc-ui-options-night-vision-color = Night vision visor color
 rmc-ui-options-night-vision-color-green = Green
 rmc-ui-options-night-vision-color-orange = Orange

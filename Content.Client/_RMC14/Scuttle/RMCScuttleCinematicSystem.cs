@@ -1,3 +1,4 @@
+using Content.Client._RMC14.Popups;
 using Content.Client.Popups;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._RMC14.Rules;
@@ -21,6 +22,7 @@ public sealed partial class RMCScuttleCinematicSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private RMCPopupSystem _rmcPopup = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
 
     private RMCScuttleCinematicOverlay? _current;
@@ -105,6 +107,7 @@ public sealed partial class RMCScuttleCinematicSystem : EntitySystem
     {
         _ui.GetUIController<ChatUIController>().SetSpeechBubblesSuppressed(suppressed);
         _popup.SetPopupsSuppressed(suppressed);
+        _rmcPopup.SetPopupsSuppressed(suppressed);
     }
 
     private void AllowCinematicAudio((EntityUid Entity, AudioComponent Component)? audio)

@@ -1,0 +1,11 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              xmlns:ui="clr-namespace:Content.Client.Options.UI"
+              Orientation="Vertical">
+    <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+        <CheckBox Name="EnabledCheckBox" Text="{Loc 'rmc-ui-options-popup-deluxe-enabled'}"/>
+        <Button Name="TestButton" Text="{Loc 'rmc-ui-options-popup-deluxe-test'}"/>
+    </BoxContainer>
+    <ui:OptionSlider Name="ScaleSlider" Title="{Loc 'rmc-ui-options-popup-deluxe-scale'}"/>
+    <ui:OptionSlider Name="SpeedSlider" Title="{Loc 'rmc-ui-options-popup-deluxe-speed'}"/>
+    <ui:OptionSlider Name="SpreadSlider" Title="{Loc 'rmc-ui-options-popup-deluxe-spread'}"/>
+</BoxContainer>
