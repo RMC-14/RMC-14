@@ -468,7 +468,7 @@ public sealed partial class CMDistressSignalRuleSystem
 
     private void CheckIfXenosGetSensors(CMDistressSignalRuleComponent distress)
     {
-        if (!distress.Hijack || distress.SpawnedXenoHijackSensors || _marineList.Count >= _xenoList.Count * _hijackRevealTacmapRatio)
+        if (!distress.Hijack || distress.SpawnedXenoHijackSensors || _marineList.Count >= _xenoList.Count * _hijackRevealTacmapXenoMult)
             return;
 
         distress.SpawnedXenoHijackSensors = true;

@@ -182,7 +182,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     private TimeSpan _queenBoostDuration;
     private float _queenBoostSpeedMultiplier;
     private float _queenBoostRemoteRange;
-    private float _hijackRevealTacmapRatio;
+    private float _hijackRevealTacmapXenoMult;
 
     private bool _spawnedDropships;
     private TimeSpan _dropshipPreflight;
@@ -312,7 +312,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         Subs.CVar(_config, RMCCVars.RMCQueenBuildingBoostDurationMinutes, v => _queenBoostDuration = TimeSpan.FromMinutes(v), true);
         Subs.CVar(_config, RMCCVars.RMCQueenBuildingBoostSpeedMultiplier, v => _queenBoostSpeedMultiplier = v, true);
         Subs.CVar(_config, RMCCVars.RMCQueenBuildingBoostRemoteRange, v => _queenBoostRemoteRange = v, true);
-        Subs.CVar(_config, RMCCVars.RMCHijackRevealTacmapRatio, v => _hijackRevealTacmapRatio = v, true);
+        Subs.CVar(_config, RMCCVars.RMCHijackRevealTacMapXenoMult, v => _hijackRevealTacmapXenoMult = v, true);
     }
 
     private void OnMapLoading(LoadingMapsEvent ev)
