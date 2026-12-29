@@ -107,3 +107,6 @@
     - HEFA
     revealTo:
     - RMCXeno
+  - type: Tag
+    tags:
+    - HideContextMenu
