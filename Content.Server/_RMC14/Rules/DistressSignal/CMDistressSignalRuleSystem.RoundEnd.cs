@@ -478,7 +478,8 @@ public sealed partial class CMDistressSignalRuleSystem
         {
             SpawnAtPosition(XenoSensorsProto, uid.ToCoordinates());
         }
-        _xenoAnnounce.AnnounceToHive(default, distress.Hive, Loc.GetString("rmc-hijack-tacmap-reveal"));
+
+        _xenoAnnounce.AnnounceQueenMother(distress.Hive, Loc.GetString("rmc-hijack-tacmap-reveal"));
 
         var xenoTacMapQuery = EntityQueryEnumerator<XenoComponent, TacticalMapUserComponent>();
 
