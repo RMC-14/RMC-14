@@ -29,6 +29,25 @@
                                                                HorizontalExpand="True" VerticalExpand="True" />
                     <firemission:DropshipFireMissionViewScreen Name="FireMissionView" Access="Public" Visible="True"
                                                                HorizontalExpand="True" VerticalExpand="True" />
+                    <BoxContainer Name="TargetPanel" Access="Public" Visible="False" Orientation="Vertical" Margin="18 15" SeparationOverride="8">
+                        <BoxContainer Name="SignalControls" Access="Public" Orientation="Vertical" SeparationOverride="8">
+                            <Label Name="TargetTitle" Access="Public" StyleClasses="ConsoleHeading" Align="Center" FontColorOverride="#00E94E" />
+                            <BoxContainer SeparationOverride="5">
+                                <Button Name="AllSignals" Access="Public" HorizontalExpand="True" />
+                                <Button Name="Lasers" Access="Public" HorizontalExpand="True" />
+                                <Button Name="Flares" Access="Public" HorizontalExpand="True" />
+                                <Button Name="Flags" Access="Public" HorizontalExpand="True" />
+                            </BoxContainer>
+                            <BoxContainer SeparationOverride="5">
+                                <LineEdit Name="FindId" Access="Public" SelectAllOnFocus="True" HorizontalExpand="True"
+                                          PlaceHolder="{Loc 'rmc-dropship-weapons-find-id'}" ModulateSelfOverride="#00E94E" />
+                                <Button Name="ClearSearch" Access="Public" Text="{Loc 'rmc-dropship-weapons-clear'}" />
+                                <Button Name="JumpToSignals" Access="Public" Visible="False" />
+                            </BoxContainer>
+                            <Label Name="TargetRange" Access="Public" FontColorOverride="#00B83E" ClipText="True" />
+                        </BoxContainer>
+                        <Label Name="TargetDetails" Access="Public" Align="Center" FontColorOverride="#00C82A" />
+                    </BoxContainer>
                     <Label Name="ScreenLabel" Access="Public"
                            HorizontalExpand="True" VerticalExpand="True"
                            Align="Center" VAlign="Center" ModulateSelfOverride="#00E94E" />

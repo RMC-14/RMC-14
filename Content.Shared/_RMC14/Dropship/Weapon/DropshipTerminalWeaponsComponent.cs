@@ -8,6 +8,7 @@ namespace Content.Shared._RMC14.Dropship.Weapon;
 [Access(typeof(SharedDropshipWeaponSystem))]
 public sealed partial class DropshipTerminalWeaponsComponent : Component
 {
+    public const int MaxSearchLength = 16;
     public const int TargetsPerPage = 5;
     public const int MissionsPerPage = 10;
     public const int StrikeMissionsPerPage = 4;
@@ -19,7 +20,7 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     public Screen ScreenTwo;
 
     [DataField, AutoNetworkedField]
-    public EntityUid? Target;
+    public NetEntity? Target;
 
     [DataField, AutoNetworkedField]
     public Vector2i Offset;
@@ -29,6 +30,9 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
 
     [DataField, AutoNetworkedField]
     public List<TargetEnt> Targets = new();
+
+    [DataField, AutoNetworkedField]
+    public HashSet<NetEntity> UnreadTargets = new();
 
     [DataField, AutoNetworkedField]
     public List<TargetEnt> Medevacs = new();
@@ -112,7 +116,10 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
         int? FireMissionId,
         int? ViewingMissionId,
         NetEntity? EditorWeapon,
+        DropshipTargetSource? Filter = null,
+        string? Search = null,
         int TargetPage = 0,
+        int SearchPage = 0,
         int MedevacPage = 0,
         int FultonPage = 0,
         int MissionPage = 0,
@@ -123,8 +130,30 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     [Serializable, NetSerializable]
     public readonly partial record struct TargetEnt(
         NetEntity Id,
-        string Name
+        string Name,
+        DropshipTargetSource Source,
+        DropshipTargetStatus Status
     );
+}
+
+[Serializable, NetSerializable]
+public enum DropshipTargetSource : byte
+{
+    Laser,
+    Flare,
+    Jima,
+    Other,
+    Medevac,
+    Fulton,
+}
+
+[Serializable, NetSerializable]
+public enum DropshipTargetStatus : byte
+{
+    Available,
+    DirectFireBlocked,
+    CameraOnly,
+    OutsideArea,
 }
 
 [Serializable, NetSerializable]

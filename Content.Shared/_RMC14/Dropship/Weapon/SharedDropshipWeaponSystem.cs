@@ -24,6 +24,7 @@ using Content.Shared._RMC14.ParaDrop;
 using Content.Shared._RMC14.PowerLoader;
 using Content.Shared._RMC14.Rangefinder;
 using Content.Shared._RMC14.Rules;
+using Content.Shared._RMC14.Sentry.Flag;
 using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Chat;
@@ -118,6 +119,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     public bool CasDebug { get; private set; }
     private readonly HashSet<Entity<DamageableComponent>> _damageables = new();
+    private readonly HashSet<Entity<DropshipTargetComponent>> _roofTargets = new();
     private readonly List<EntityUid> _targetsToRemove = new();
     private int _nextId = 1;
 
@@ -142,7 +144,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         SubscribeLocalEvent<DropshipTargetComponent, ComponentRemove>(OnDropshipTargetRemove);
         SubscribeLocalEvent<DropshipTargetComponent, EntityTerminatingEvent>(OnDropshipTargetRemove);
         SubscribeLocalEvent<DropshipTargetComponent, ExaminedEvent>(OnActiveFlareExamined);
-        SubscribeLocalEvent<DropshipTargetComponent, EquipmentUnDeployedEvent>(OnDropshipTargetRemove);
+        SubscribeLocalEvent<DropshipTargetComponent, EquipmentUnDeployedEvent>(OnDropshipTargetUndeployed);
+        SubscribeLocalEvent<RoofingEntityChangedEvent>(OnRoofingChanged);
 
         SubscribeLocalEvent<ActiveFlareSignalComponent, RefreshNameModifiersEvent>(OnRefreshNameModifier);
 
@@ -174,6 +177,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 subs.Event<DropshipTerminalWeaponsAdjustOffsetMsg>(OnWeaponsAdjustOffset);
                 subs.Event<DropshipTerminalWeaponsResetOffsetMsg>(OnWeaponsResetOffset);
                 subs.Event<DropshipTerminalWeaponsSetPageMsg>(OnSetPage);
+                subs.Event<DropshipTerminalWeaponsFilterMsg>(OnFilterTargets);
                 subs.Event<DropshipTerminalWeaponsTargetsSelectMsg>(OnWeaponsTargetsSelect);
                 subs.Event<DropshipTerminalWeaponsMedevacSelectMsg>(OnWeaponsMedevacSelect);
                 subs.Event<DropshipTerminalWeaponsFultonSelectMsg>(OnWeaponsFultonSelect);
@@ -194,28 +198,33 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         Subs.CVar(_config, RMCCVars.RMCDropshipCASDebug, v => CasDebug = v, true);
     }
 
-    private void SetTerminalTargets(Entity<DropshipTerminalWeaponsComponent> terminal, EntityUid? target, EntityUid? cameraTarget)
+    private void SetTerminalTargets(Entity<DropshipTerminalWeaponsComponent> terminal, NetEntity? target, EntityUid? cameraTarget)
     {
         var selectionChanged = target != terminal.Comp.Target;
-        terminal.Comp.Target = target;
+        if (selectionChanged)
+        {
+            terminal.Comp.Target = target;
+            DirtyField(terminal.Owner, terminal.Comp, nameof(DropshipTerminalWeaponsComponent.Target));
+        }
 
-        var cameraChanged = cameraTarget != terminal.Comp.CameraTarget;
-        if (cameraChanged)
+        if (cameraTarget != terminal.Comp.CameraTarget)
         {
             RemovePvsActors(terminal);
             terminal.Comp.CameraTarget = cameraTarget;
-            if (!HasComp<DropshipLingeringTargetComponent>(cameraTarget))
+            DirtyField(terminal.Owner, terminal.Comp, nameof(DropshipTerminalWeaponsComponent.CameraTarget));
+
+            if (terminal.Comp.Offset != Vector2i.Zero && !HasComp<DropshipLingeringTargetComponent>(cameraTarget))
+            {
                 terminal.Comp.Offset = Vector2i.Zero;
+                DirtyField(terminal.Owner, terminal.Comp, nameof(DropshipTerminalWeaponsComponent.Offset));
+            }
 
             AddPvsActors(terminal);
         }
 
-        if (selectionChanged || cameraChanged)
-            Dirty(terminal);
-
         if (selectionChanged && _dropship.TryGetGridDropship(terminal, out var dropship))
         {
-            var ev = new DropshipTargetChangedEvent(GetNetEntity(target));
+            var ev = new DropshipTargetChangedEvent(target);
             foreach (var attachmentPoint in dropship.Comp.AttachmentPoints)
             {
                 RaiseLocalEvent(attachmentPoint, ev);
@@ -334,24 +343,99 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnTerminalMapInit(Entity<DropshipTerminalWeaponsComponent> ent, ref MapInitEvent args)
     {
-        var targets = new List<TargetEnt>();
-        var targetsQuery = EntityQueryEnumerator<DropshipTargetComponent>();
-        while (targetsQuery.MoveNext(out var uid, out var target))
+        if (_net.IsClient)
+            return;
+
+        ent.Comp.Targets.Clear();
+        ent.Comp.UnreadTargets.Clear();
+        ent.Comp.Medevacs.Clear();
+        ent.Comp.Fultons.Clear();
+        var targets = EntityQueryEnumerator<DropshipTargetComponent>();
+        while (targets.MoveNext(out var uid, out var target))
         {
             if (HasComp<DropshipLingeringTargetComponent>(uid))
                 continue;
 
-            targets.Add(new TargetEnt(GetNetEntity(uid), target.Abbreviation));
+            var entry = RefreshTargetEntry((uid, target));
+            GetTargetList(ent.Comp, entry.Source).Add(entry);
         }
 
-        targets.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
-        ent.Comp.Targets = targets;
+        foreach (var target in ent.Comp.Targets)
+        {
+            ent.Comp.UnreadTargets.Add(target.Id);
+        }
+
         Dirty(ent);
+    }
+
+    private TargetEnt RefreshTargetEntry(Entity<DropshipTargetComponent> target)
+    {
+        var source = DropshipTargetSource.Other;
+        if (HasComp<MedevacStretcherComponent>(target))
+            source = DropshipTargetSource.Medevac;
+        else if (HasComp<RMCActiveFultonComponent>(target))
+            source = DropshipTargetSource.Fulton;
+        else if (HasComp<LaserDesignatorTargetComponent>(target))
+            source = DropshipTargetSource.Laser;
+        else if (HasComp<FlareSignalComponent>(target))
+            source = DropshipTargetSource.Flare;
+        else if (HasComp<PlantedFlagComponent>(target))
+            source = DropshipTargetSource.Jima;
+
+        var casAllowed = target.Comp.IsTargetableByWeapons && _area.CanCAS(TransformSystem.GetMoverCoordinates(target).SnapToGrid(EntityManager));
+        if (source == DropshipTargetSource.Flare && IsFlareLit(target) && TryComp(target, out AppearanceComponent? appearance))
+            _appearance.SetData(target, SignalFlareVisuals.BeaconState, CasDebug || casAllowed, appearance);
+
+        var status = DropshipTargetStatus.Available;
+        if (!IsValidTarget(target.AsNullable()))
+            status = target.Comp.IsTargetableByWeapons ? DropshipTargetStatus.OutsideArea : DropshipTargetStatus.CameraOnly;
+        else if (!casAllowed)
+            status = DropshipTargetStatus.DirectFireBlocked;
+
+        return new TargetEnt(GetNetEntity(target), target.Comp.Abbreviation, source, status);
+    }
+
+    private static List<TargetEnt> GetTargetList(DropshipTerminalWeaponsComponent terminal, DropshipTargetSource source)
+    {
+        return source switch
+        {
+            DropshipTargetSource.Medevac => terminal.Medevacs,
+            DropshipTargetSource.Fulton => terminal.Fultons,
+            _ => terminal.Targets,
+        };
+    }
+
+    private void OnRoofingChanged(ref RoofingEntityChangedEvent ev)
+    {
+        if (_net.IsClient || !TryComp(ev.Roof, out RoofingEntityComponent? roof))
+            return;
+
+        // Check an extra tile since CAS uses the center of the target's tile
+        _roofTargets.Clear();
+        _entityLookup.GetEntitiesInRange(TransformSystem.GetMoverCoordinates(ev.Roof), roof.Range + 1, _roofTargets);
+        foreach (var target in _roofTargets)
+        {
+            if (!target.Comp.IsTargetableByWeapons || HasComp<DropshipLingeringTargetComponent>(target))
+                continue;
+
+            var entry = RefreshTargetEntry(target);
+            var terminals = EntityQueryEnumerator<DropshipTerminalWeaponsComponent>();
+            while (terminals.MoveNext(out var uid, out var terminal))
+            {
+                var index = terminal.Targets.FindIndex(t => t.Id == entry.Id);
+                if (index < 0 || terminal.Targets[index] == entry)
+                    continue;
+
+                terminal.Targets[index] = entry;
+                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.Targets));
+            }
+        }
     }
 
     private void OnTerminalBUIOpened(Entity<DropshipTerminalWeaponsComponent> ent, ref BoundUIOpenedEvent args)
     {
         AddPvs(ent, args.Actor);
+        UpdateUnreadTargets(ent);
     }
 
     private void OnTerminalBUIClosed(Entity<DropshipTerminalWeaponsComponent> ent, ref BoundUIClosedEvent args)
@@ -361,21 +445,27 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnDropshipTargetMapInit(Entity<DropshipTargetComponent> ent, ref MapInitEvent args)
     {
-        if (HasComp<DropshipLingeringTargetComponent>(ent))
+        if (_net.IsClient || HasComp<DropshipLingeringTargetComponent>(ent))
             return;
 
-        var netEnt = GetNetEntity(ent);
+        var entry = RefreshTargetEntry(ent);
         var terminals = EntityQueryEnumerator<DropshipTerminalWeaponsComponent>();
         while (terminals.MoveNext(out var uid, out var terminal))
         {
-            var targets = terminal.Targets;
-            if (HasComp<MedevacStretcherComponent>(ent))
-                targets = terminal.Medevacs;
-            else if (HasComp<RMCActiveFultonComponent>(ent))
-                targets = terminal.Fultons;
+            var targets = GetTargetList(terminal, entry.Source);
+            if (targets.Any(t => t.Id == entry.Id))
+                continue;
 
-            targets.Add(new TargetEnt(netEnt, ent.Comp.Abbreviation));
-            Dirty(uid, terminal);
+            targets.Add(entry);
+            if (targets == terminal.Targets)
+            {
+                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.Targets));
+                UpdateUnreadTargets((uid, terminal), entry.Id);
+            }
+            else if (targets == terminal.Medevacs)
+                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.Medevacs));
+            else
+                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.Fultons));
         }
 
         if (!TryComp(ent, out MetaDataComponent? metaData) || metaData.EntityPrototype == null)
@@ -393,64 +483,60 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         _rmcCamera.RefreshCameras(prototype);
     }
 
-    private void OnDropshipTargetRemove<T>(Entity<DropshipTargetComponent> ent, ref T args)
+    private void OnDropshipTargetUndeployed(Entity<DropshipTargetComponent> ent, ref EquipmentUnDeployedEvent args)
     {
-        TryRemoveTarget(ent.Owner, ent.Comp);
+        RemCompDeferred<DropshipTargetComponent>(ent);
     }
 
-    public bool TryRemoveTarget(EntityUid dropshipTarget, DropshipTargetComponent targetComponent)
+    private void OnDropshipTargetRemove<T>(Entity<DropshipTargetComponent> ent, ref T args)
     {
-        var netUid = GetNetEntity(dropshipTarget);
+        if (_net.IsClient)
+            return;
+
+        var netUid = GetNetEntity(ent.Owner);
         var terminals = EntityQueryEnumerator<DropshipTerminalWeaponsComponent>();
         while (terminals.MoveNext(out var uid, out var terminal))
         {
-            var selected = terminal.Target == dropshipTarget;
-            var watching = terminal.CameraTarget == dropshipTarget;
+            var selected = terminal.Target == netUid;
+            var watching = terminal.CameraTarget == ent.Owner;
             if (selected || watching)
             {
-                var lingeringTarget = watching ? CreateLingeringTarget((uid, terminal), (dropshipTarget, targetComponent)) : null;
-                var selectedTarget = selected ? lingeringTarget : terminal.Target;
+                var lingeringTarget = watching ? CreateLingeringTarget((uid, terminal), ent) : null;
+                var selectedTarget = selected ? GetNetEntity(lingeringTarget) : terminal.Target;
                 var cameraTarget = watching ? lingeringTarget : terminal.CameraTarget;
                 SetTerminalTargets((uid, terminal), selectedTarget, cameraTarget);
             }
 
-            var targets = terminal.Targets;
-            if (HasComp<MedevacStretcherComponent>(dropshipTarget))
-                targets = terminal.Medevacs;
-            else if (HasComp<RMCActiveFultonComponent>(dropshipTarget))
-                targets = terminal.Fultons;
+            // The medevac or Fulton component may already be gone
+            var removedSignal = terminal.Targets.RemoveAll(t => t.Id == netUid) > 0;
+            if (removedSignal)
+                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.Targets));
+            else if (terminal.Medevacs.RemoveAll(t => t.Id == netUid) > 0)
+                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.Medevacs));
+            else if (terminal.Fultons.RemoveAll(t => t.Id == netUid) > 0)
+                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.Fultons));
+            else
+                continue;
 
-            var span = CollectionsMarshal.AsSpan(targets);
-            for (var i = 0; i < span.Length; i++)
-            {
-                ref var target = ref span[i];
-                if (target.Id != netUid)
-                    continue;
+            if (ClampPages(terminal, ref terminal.ScreenOne))
+                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.ScreenOne));
+            if (ClampPages(terminal, ref terminal.ScreenTwo))
+                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.ScreenTwo));
 
-                targets.RemoveAt(i);
-                ClampPages(terminal, ref terminal.ScreenOne);
-                ClampPages(terminal, ref terminal.ScreenTwo);
-                break;
-            }
-
-            Dirty(uid, terminal);
+            if (removedSignal)
+                UpdateUnreadTargets((uid, terminal), removed: netUid);
         }
 
-        if (_net.IsServer && TryComp(dropshipTarget, out MetaDataComponent? metaData) && metaData.EntityPrototype != null)
+        if (TryComp(ent.Owner, out MetaDataComponent? metaData) && metaData.EntityPrototype != null)
         {
-            RemComp<RMCCameraComponent>(dropshipTarget);
-            RemComp<EyeComponent>(dropshipTarget);
+            RemComp<RMCCameraComponent>(ent.Owner);
+            RemComp<EyeComponent>(ent.Owner);
         }
 
-        if (_net.IsClient)
-            return true;
-
-        foreach (var (_, eye) in targetComponent.Eyes)
+        foreach (var (_, eye) in ent.Comp.Eyes)
         {
             QueueDel(eye);
         }
-
-        return true;
     }
 
     private EntityUid? CreateLingeringTarget(Entity<DropshipTerminalWeaponsComponent> terminal, Entity<DropshipTargetComponent> target)
@@ -859,7 +945,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         switch (args.List)
         {
             case DropshipWeaponsList.Targets:
-                screen.TargetPage = page;
+                if (screen.Search == null)
+                    screen.TargetPage = page;
+                else
+                    screen.SearchPage = page;
                 break;
             case DropshipWeaponsList.Medevac:
                 screen.MedevacPage = page;
@@ -881,6 +970,24 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         DirtyScreen(ent, args.First);
     }
 
+    private void OnFilterTargets(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsFilterMsg args)
+    {
+        if (args.Search is { Length: > MaxSearchLength } ||
+            args.Source is not (null or DropshipTargetSource.Laser or DropshipTargetSource.Flare or DropshipTargetSource.Jima))
+            return;
+
+        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        if (args.Search == null)
+        {
+            screen.Filter = args.Source;
+            screen.TargetPage = 0;
+        }
+
+        screen.Search = string.IsNullOrEmpty(args.Search) ? null : args.Search;
+        screen.SearchPage = 0;
+        DirtyScreen(ent, args.First);
+    }
+
     private void DirtyScreen(Entity<DropshipTerminalWeaponsComponent> ent, bool first)
     {
         if (first)
@@ -888,16 +995,106 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         else
             DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.ScreenTwo));
 
+        UpdateUnreadTargets(ent);
         RefreshWeaponsUI(ent);
     }
 
-    private static void ClampPages(DropshipTerminalWeaponsComponent terminal, ref Screen screen)
+    public static bool ShowsSignals(DropshipTerminalWeaponsScreen state)
     {
-        screen.TargetPage = Math.Min(screen.TargetPage, Math.Max(0, terminal.Targets.Count - 1) / TargetsPerPage);
+        return state is Target or Strike or StrikeWeapon or StrikeFireMission or StrikeVector;
+    }
+
+    private void UpdateUnreadTargets(Entity<DropshipTerminalWeaponsComponent> ent, NetEntity? added = null, NetEntity? removed = null)
+    {
+        if (_net.IsClient && !_timing.InPrediction)
+            return;
+
+        var unread = ent.Comp.UnreadTargets;
+        var previousCount = unread.Count;
+        if (added is { } newTarget)
+            unread.Add(newTarget);
+        if (removed is { } oldTarget)
+            unread.Remove(oldTarget);
+
+        if (unread.Count > 0 && _ui.IsUiOpen(ent.Owner, DropshipTerminalWeaponsUi.Key))
+        {
+            MarkPageRead(ent.Comp.ScreenOne);
+            MarkPageRead(ent.Comp.ScreenTwo);
+        }
+
+        if (unread.Count != previousCount)
+            DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.UnreadTargets));
+
+        void MarkPageRead(Screen screen)
+        {
+            if (unread.Count == 0 || !ShowsSignals(screen.State))
+                return;
+
+            var search = NormalizeSearch(screen.Search);
+            var page = screen.Search == null ? screen.TargetPage : screen.SearchPage;
+            var start = page * TargetsPerPage;
+            var index = 0;
+            foreach (var target in ent.Comp.Targets)
+            {
+                if (!MatchesTarget(target, screen.Filter, search))
+                    continue;
+
+                if (index++ < start)
+                    continue;
+
+                unread.Remove(target.Id);
+                if (index == start + TargetsPerPage || unread.Count == 0)
+                    break;
+            }
+        }
+    }
+
+    private static bool ClampPages(DropshipTerminalWeaponsComponent terminal, ref Screen screen)
+    {
+        var previous = screen;
+        if (screen.TargetPage > 0)
+        {
+            var count = screen.Filter == null ? terminal.Targets.Count : CountTargets(terminal.Targets, screen.Filter, null);
+            screen.TargetPage = Math.Min(screen.TargetPage, Math.Max(0, count - 1) / TargetsPerPage);
+        }
+
+        if (screen.SearchPage > 0)
+        {
+            var count = CountTargets(terminal.Targets, null, screen.Search);
+            screen.SearchPage = Math.Min(screen.SearchPage, Math.Max(0, count - 1) / TargetsPerPage);
+        }
+
         screen.MedevacPage = Math.Min(screen.MedevacPage, Math.Max(0, terminal.Medevacs.Count - 1) / TargetsPerPage);
         screen.FultonPage = Math.Min(screen.FultonPage, Math.Max(0, terminal.Fultons.Count - 1) / TargetsPerPage);
         screen.MissionPage = Math.Min(screen.MissionPage, Math.Max(0, terminal.FireMissions.Count - 1) / MissionsPerPage);
         screen.StrikePage = Math.Min(screen.StrikePage, Math.Max(0, terminal.FireMissions.Count - 1) / StrikeMissionsPerPage);
+        return screen != previous;
+    }
+
+    private static int CountTargets(List<TargetEnt> targets, DropshipTargetSource? filter, string? search)
+    {
+        search = NormalizeSearch(search);
+        var count = 0;
+        foreach (var target in targets)
+        {
+            if (MatchesTarget(target, filter, search))
+                count++;
+        }
+
+        return count;
+    }
+
+    public static string? NormalizeSearch(string? search)
+    {
+        return search?.Trim().Replace("-", "");
+    }
+
+    public static bool MatchesTarget(TargetEnt target, DropshipTargetSource? filter, string? search)
+    {
+        if (search == null)
+            return filter == null || target.Source == filter;
+
+        return target.Name.Replace("-", "").Contains(search, StringComparison.OrdinalIgnoreCase);
     }
 
     private void OnWeaponsTargetsSelect(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsTargetsSelectMsg args)
@@ -1131,9 +1328,10 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             dropship.Comp.AttachmentPoints.Count == 0)
             return;
 
-        if (ent.Comp.Target is not { } target)
+        if (!TryGetEntity(ent.Comp.Target, out var selected))
             return;
 
+        var target = selected.Value;
         if (!CasDebug)
         {
             if (!IsValidTarget(target))
@@ -1323,8 +1521,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
         screen.State = Target;
 
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
+        DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.StrikeVector));
+        DirtyScreen(ent, args.First);
     }
 
     private void OnRefreshNameModifier(Entity<ActiveFlareSignalComponent> ent, ref RefreshNameModifiersEvent args)
@@ -1341,7 +1539,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
 
         var cameraTarget = _fireMission.HasActiveFireMission(dropship) ? ent.Comp.CameraTarget : target;
-        SetTerminalTargets(ent, target, cameraTarget);
+        SetTerminalTargets(ent, GetNetEntity(target), cameraTarget);
     }
 
     public bool TrySetCameraTarget(EntityUid terminal, EntityUid? newTarget)
@@ -1434,12 +1632,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     private bool TryGetValidTarget(Entity<DropshipTerminalWeaponsComponent> terminal, out EntityUid target)
     {
         target = default;
-        if (terminal.Comp.Target is not { } selected)
+        if (!TryGetEntity(terminal.Comp.Target, out var selected))
             return false;
 
-        if (IsValidTarget(selected))
+        if (IsValidTarget(selected.Value, CasDebug))
         {
-            target = selected;
+            target = selected.Value;
             return true;
         }
 
@@ -1452,20 +1650,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     /// <summary>
     /// Checks if a target is valid for being fired upon
     /// </summary>
-    private bool IsValidTarget(Entity<DropshipTargetComponent?> ent)
+    private bool IsValidTarget(Entity<DropshipTargetComponent?> ent, bool allowOffPlanet = false)
     {
-        if (!Resolve(ent, ref ent.Comp, false))
+        if (!Resolve(ent, ref ent.Comp, false) || !ent.Comp.IsTargetableByWeapons)
             return false;
 
-        var xform = Transform(ent);
-        if (!CasDebug && !HasComp<RMCPlanetComponent>(xform.GridUid))
-            return false;
-        if (!ent.Comp.IsTargetableByWeapons)
-        {
-            return false;
-        }
-
-        return true;
+        return allowOffPlanet || HasComp<RMCPlanetComponent>(Transform(ent).GridUid);
     }
 
     public string GetUserAbbreviation(EntityUid user, int id)
@@ -1547,29 +1737,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         _name.RefreshNameModifiers(ent.Owner);
         _physics.SetBodyType(ent, BodyType.Static);
 
-        UpdateSignalFlareVisuals(ent);
-
         return true;
-    }
-
-    public void UpdateSignalFlareVisuals(EntityUid ent)
-    {
-        var coordinates = TransformSystem.GetMoverCoordinates(ent).SnapToGrid(EntityManager);
-
-        if (!IsFlareLit(ent))
-            return;
-
-        if (!TryComp<AppearanceComponent>(ent, out var appearance))
-            return;
-
-        if (CasDebug || _area.CanCAS(coordinates))
-        {
-            _appearance.SetData(ent, SignalFlareVisuals.BeaconState, true, appearance);
-        }
-        else
-        {
-            _appearance.SetData(ent, SignalFlareVisuals.BeaconState, false, appearance);
-        }
     }
 
     public int ComputeNextId()

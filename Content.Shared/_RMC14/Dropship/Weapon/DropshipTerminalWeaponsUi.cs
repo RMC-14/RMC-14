@@ -144,6 +144,14 @@ public sealed class DropshipTerminalWeaponsSetPageMsg(bool first, DropshipWeapon
 }
 
 [Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsFilterMsg(bool first, DropshipTargetSource? source, string? search = null) : BoundUserInterfaceMessage
+{
+    public readonly bool First = first;
+    public readonly DropshipTargetSource? Source = source;
+    public readonly string? Search = search;
+}
+
+[Serializable, NetSerializable]
 public sealed class DropshipTerminalWeaponsTargetsSelectMsg(NetEntity target) : BoundUserInterfaceMessage
 {
     public readonly NetEntity Target = target;

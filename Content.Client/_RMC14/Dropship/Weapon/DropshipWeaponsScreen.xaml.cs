@@ -13,6 +13,8 @@ namespace Content.Client._RMC14.Dropship.Weapon;
 [GenerateTypedNameReferences]
 public sealed partial class DropshipWeaponsScreen : Control
 {
+    public int SignalJumpPage { get; set; }
+
     public DropshipWeaponsScreen()
     {
         RobustXamlLoader.Load(this);
@@ -30,6 +32,13 @@ public sealed partial class DropshipWeaponsScreen : Control
         }
 
         ScreenGlow.PanelOverride = new TerminalBackground();
+        DropshipWeaponsStyle.StyleScreenButton(AllSignals);
+        DropshipWeaponsStyle.StyleScreenButton(Lasers);
+        DropshipWeaponsStyle.StyleScreenButton(Flares);
+        DropshipWeaponsStyle.StyleScreenButton(Flags);
+        DropshipWeaponsStyle.StyleScreenButton(ClearSearch);
+        DropshipWeaponsStyle.StyleScreenButton(JumpToSignals);
+
         Viewport.ViewportSize = new Vector2i(500, 500);
         Viewport.Eye = new FixedEye();
     }

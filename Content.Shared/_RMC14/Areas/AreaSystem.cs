@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Components;
-using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.GameStates;
 using Content.Shared._RMC14.Warps;
 using Content.Shared._RMC14.Xenonids.Construction;
@@ -34,8 +33,6 @@ public sealed partial class AreaSystem : EntitySystem
     [Dependency] private ITileDefinitionManager _tile = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private SharedDropshipWeaponSystem _weapon = default!;
 
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
     private static readonly Color DefaultMinimapColor = Color.FromHex("#6c6767d8");
@@ -49,7 +46,6 @@ public sealed partial class AreaSystem : EntitySystem
     private EntityQuery<XenoConstructComponent> _xenoConstruct;
 
     private readonly List<EntityUid> _toRender = new();
-    private readonly HashSet<Entity<FlareSignalComponent>> _flareEnts = new();
 
     private TimeSpan _earlySpreadHiveTime;
 
@@ -70,32 +66,18 @@ public sealed partial class AreaSystem : EntitySystem
         Subs.CVar(_config, RMCCVars.RMCHiveSpreadEarlyMinutes, v => _earlySpreadHiveTime = TimeSpan.FromMinutes(v), true);
     }
 
-    private void UpdateRoof(Entity<RoofingEntityComponent> ent)
-    {
-        _flareEnts.Clear();
-        var roofCoords = _transform.GetMoverCoordinates(ent);
-        _lookup.GetEntitiesInRange(roofCoords, ent.Comp.Range, _flareEnts);
-
-        foreach (var foundEnt in _flareEnts)
-        {
-            if (HasComp<ActiveFlareSignalComponent>(foundEnt)) //This component indicates that the flare is arming, so we wait for that to update the visuals instead
-                continue;
-            _weapon.UpdateSignalFlareVisuals(foundEnt);
-        }
-
-        var ev = new RoofingEntityChangedEvent(ent);
-        RaiseLocalEvent(ref ev);
-    }
-
     private void OnRoofMapInit(Entity<RoofingEntityComponent> ent, ref MapInitEvent args)
     {
-        UpdateRoof(ent);
+        var ev = new RoofingEntityChangedEvent(ent);
+        RaiseLocalEvent(ref ev);
     }
 
     private void OnRoofRemoved(Entity<RoofingEntityComponent> ent, ref EntityTerminatingEvent args)
     {
         ent.Comp.CanCAS = true;
-        UpdateRoof(ent);
+
+        var ev = new RoofingEntityChangedEvent(ent);
+        RaiseLocalEvent(ref ev);
     }
 
     private void OnAreaGridMapInit(Entity<AreaGridComponent> ent, ref MapInitEvent args)

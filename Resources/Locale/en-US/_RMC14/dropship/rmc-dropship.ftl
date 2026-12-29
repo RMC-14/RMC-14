@@ -218,3 +218,28 @@ rmc-dropship-launch-bay-screen-text-loaded = LAG-14 Internal Sentry Launcher
     Ammo: {$current} / {$max}
 
 rmc-dropship-launch-alarm-xeno-shutdown = We slash at {$console}, silencing its squawking!
+
+rmc-dropship-weapons-acquisition = TARGET ACQUISITION
+rmc-dropship-weapons-choose-strike = STRIKE TYPE
+rmc-dropship-weapons-choose-mount = SELECT WEAPON
+rmc-dropship-weapons-choose-plan = FIRE MISSIONS
+rmc-dropship-weapons-choose-vector = ATTACK VECTOR
+rmc-dropship-weapons-all = ALL
+rmc-dropship-weapons-laser = LASER
+rmc-dropship-weapons-flare = FLARE
+rmc-dropship-weapons-jima = JIMA
+rmc-dropship-weapons-other = OTHER
+rmc-dropship-weapons-medevac = MEDEVAC
+rmc-dropship-weapons-fulton = FULTON
+rmc-dropship-weapons-find-id = Find ID
+rmc-dropship-weapons-no-matches = No matching signals
+rmc-dropship-weapons-none = No entries
+rmc-dropship-weapons-range = {$start}–{$end} of {$count}
+rmc-dropship-weapons-direct-blocked = Direct fire blocked
+rmc-dropship-weapons-target-short = TGT
+rmc-dropship-weapons-fm-short = FM
+rmc-dropship-weapons-new = NEW ({$count})
+rmc-dropship-weapons-latest = LATEST
+
+rmc-dropship-weapons-camera-only-target = Camera only
+rmc-dropship-weapons-outside-ao = Outside AO

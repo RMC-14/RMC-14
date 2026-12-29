@@ -97,8 +97,7 @@ public sealed partial class PlantedFlagSystem : EntitySystem
             default:
                 {
                     mode = FlagMode.Off;
-                    if (TryComp<DropshipTargetComponent>(flag, out var dropshipTarget))
-                        _dropshipWeapon.TryRemoveTarget(flag, dropshipTarget);
+                    RemComp<DropshipTargetComponent>(flag);
 
                     break;
                 }
