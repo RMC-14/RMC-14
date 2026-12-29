@@ -1,12 +1,12 @@
 - files: ["firework_boom1.ogg"]
   license: "CC-BY-SA-3.0"
-  copyright: "Taken from SFXFree.com, edited/remixed by Dangorr (Github)"
-  source: "https://sfxfree.com/sound/fs-207322-quick-firework-blast, https://sfxfree.com/sound/fs-435729-outdoor-firework-rocket-boom"
+  copyright: "Taken from SFXFree.com, edited/remixed by Dangorr (Github)" # No copyright but here's links of whats used here "https://sfxfree.com/sound/fs-207322-quick-firework-blast, https://sfxfree.com/sound/fs-750683-firework-explosion"
+  source: "https://sfxfree.com"
 
 - files: ["firework_boom2.ogg"]
   license: "CC-BY-SA-3.0"
-  copyright: "Taken from SFXFree.com, edited/remixed by Dangorr (Github)"
-  source: "https://sfxfree.com/sound/fs-207322-quick-firework-blast, https://sfxfree.com/sound/fs-435729-outdoor-firework-rocket-boom"
+  copyright: "Taken from SFXFree.com, edited/remixed by Dangorr (Github)" # No copyright but here's links of whats used here "https://sfxfree.com/sound/fs-207322-quick-firework-blast, https://sfxfree.com/sound/fs-435729-outdoor-firework-rocket-boom"
+  source: "https://sfxfree.com"
 
 - files: ["firework_fuse.ogg"]
   license: "CC-BY-SA-3.0"
@@ -15,8 +15,8 @@
 
 - files: ["firework_streak1.ogg"]
   license: "CC-BY-SA-3.0"
-  copyright: "Taken from SFXFree.com, edited/remixed by Dangorr (Github)"
-  source: "https://sfxfree.com/sound/fs-486026-cannon-shot-and-whistle, https://sfxfree.com/sound/fs-88532-rocket-launch-whoosh"
+  copyright: "Taken from SFXFree.com, edited/remixed by Dangorr (Github)" # No copyright but here's links of whats used here "https://sfxfree.com/sound/fs-486026-cannon-shot-and-whistle, https://sfxfree.com/sound/fs-88532-rocket-launch-whoosh"
+  source: "https://sfxfree.com"
 
 - files: ["firework_streak2.ogg"]
   license: "CC-BY-SA-3.0"
