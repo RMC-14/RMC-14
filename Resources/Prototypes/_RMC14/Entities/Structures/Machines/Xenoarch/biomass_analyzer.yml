@@ -19,8 +19,8 @@
     fixtures:
       fix1:
         shape:
-          !type:PhysShapeCircle
-          radius: 0.40
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.5,0.5"
         density: 190
         mask:
         - MachineMask
@@ -32,13 +32,17 @@
     layers:
     - map: ["base"]
       state: "xeno_analyzer_off"
+      offset: 0.5, 0
     - map: ["enum.PowerDeviceVisualLayers.Powered"]
       state: "xeno_analyzer"
+      offset: 0.5, 0
     - map: ["enum.RMCBiomassAnalyzerVisualLayers.Organ"]
       state: "xeno_analyzer_organ_on"
+      offset: 0.5, 0
       visible: false
     - map: ["enum.RMCBiomassAnalyzerVisualLayers.Animation"]
       state: "xeno_analyzer_printing"
+      offset: 0.5, 0
       visible: false
   - type: GenericVisualizer
     visuals:
