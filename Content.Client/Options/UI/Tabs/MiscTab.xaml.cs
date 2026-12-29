@@ -57,8 +57,8 @@ public sealed partial class MiscTab : Control
 
         var entityMenuEntries = new List<OptionDropDownCVar<Int32>.ValueOption>
         {
-            new(0, "Disabled"),
-            new(1, "Enabled"),
+            new(0, Loc.GetString("rmc-ui-entity-menu-0")),
+            new(1, Loc.GetString("rmc-ui-entity-menu-1")),
         };
 
         // Channel can be null in replays so.
