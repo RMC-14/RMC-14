@@ -39,7 +39,7 @@ public sealed class TacticalMapActivatePointMsg(NetEntity map, Vector2i indices)
 }
 
 [Serializable, NetSerializable]
-public sealed class TacticalMapChangeActiveMap(NetEntity map) : BoundUserInterfaceMessage
+public sealed class TacticalMapChangeActiveMapMsg(NetEntity map) : BoundUserInterfaceMessage
 {
     public readonly NetEntity Map = map;
 }

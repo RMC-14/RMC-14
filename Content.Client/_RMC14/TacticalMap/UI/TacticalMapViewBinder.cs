@@ -231,7 +231,7 @@ public sealed partial class TacticalMapViewBinder : IDisposable
     private void OnMapSelected(EntityUid map)
     {
         Refresh(true);
-        _send?.Invoke(new TacticalMapChangeActiveMap(_entMan.GetNetEntity(map)));
+        _send?.Invoke(new TacticalMapChangeActiveMapMsg(_entMan.GetNetEntity(map)));
     }
 
     private void OnSubmitPressed()

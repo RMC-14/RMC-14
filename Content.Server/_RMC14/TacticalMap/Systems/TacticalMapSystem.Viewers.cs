@@ -72,7 +72,7 @@ public sealed partial class TacticalMapSystem
                 subs.Event<TacticalMapSubmitCanvasMsg>(OnComputerSubmitCanvas);
                 subs.Event<TacticalMapActivateBlipMsg>(OnComputerActivateBlip);
                 subs.Event<TacticalMapActivatePointMsg>(OnComputerActivatePoint);
-                subs.Event<TacticalMapChangeActiveMap>(OnComputerChangeActiveMap);
+                subs.Event<TacticalMapChangeActiveMapMsg>(OnComputerChangeActiveMap);
             });
 
         _player.PlayerStatusChanged += OnPlayerStatusChanged;
@@ -658,7 +658,7 @@ public sealed partial class TacticalMapSystem
         _adminLog.Add(LogType.GhostWarp, $"{ToPrettyString(ent)} teleported to {args.Indices} via the tactical map");
     }
 
-    private void OnComputerChangeActiveMap(Entity<TacticalMapComputerComponent> ent, ref TacticalMapChangeActiveMap args)
+    private void OnComputerChangeActiveMap(Entity<TacticalMapComputerComponent> ent, ref TacticalMapChangeActiveMapMsg args)
     {
         SetLastViewedMap(ent, GetEntity(args.Map));
     }
