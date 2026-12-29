@@ -16,6 +16,8 @@
   accessGroups:
   - HospitalCorpsman
   spawnMenuRoleName: FORECON Corpsman (PVE)
+  greeting: rmc-job-greeting-pve-unmc-forecon
+  supervisors: cm-job-supervisors-sl
   special:
   - !type:AddComponentSpecial
     components:
@@ -31,7 +33,7 @@
       squad: SquadFORECON
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
         state: medic
     - type: DemoSpecWhitelist
     - type: GrenadeSpecWhitelist

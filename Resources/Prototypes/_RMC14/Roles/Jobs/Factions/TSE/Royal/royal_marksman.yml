@@ -10,7 +10,7 @@
   icon: "RMCJobIconRoyalMarinesMarksman"
   joinNotifyCrew: false
   supervisors: cm-job-supervisors-royal-tl
-  spawnMenuRoleName: RCM Marksman
+  spawnMenuRoleName: Royal Crown Marines Marksman
   special:
   - !type:AddComponentSpecial
     components:
@@ -24,10 +24,10 @@
       prefix: rmc-job-prefix-rcm-marksman
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
         state: rmc_marksman
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
         state: background_twe
   hidden: true
 
@@ -67,17 +67,24 @@
     head: RMCHeadRoyalHelmet
     ears: RMCHeadsetRoyalMarine
     eyes: RMCGlassesM4SPRBattleSightRCM
-    mask: RMCMaskScarfTan
+    mask: RMCMaskScarfTanDown
     jumpsuit: RMCJumpsuitMarineRoyalL189
     outerClothing: RMCArmorRoyalLightFilled
     gloves: RMCHandsVeteranRoyalMarine
     shoes: RMCBootsRoyalFilled
-    suitstorage: RMCWeaponRifleL24
+    suitstorage: RMCWeaponRifleL8303
     id: RMCIDRoyalMarinesMarksman
-    belt: RMCBeltRCML24
+    belt: RMCBeltRCM
     back: RMCBackpackRCMSmallPVPMarksman
     pocket1: RMCPouchGeneralLargeFilledRCM
     pocket2: RMCPouchMedkitFillRoyal
+  storage:
+    belt:
+    - RMCMagazineRifleL8303AP
+    - RMCMagazineRifleL8303AP
+    - RMCMagazineRifleL8303AP
+    - RMCMagazineRifleL8303AP
+    - RMCMagazineRifleL8303AP
 
 - type: playTimeTracker
   id: RMCJobRoyalMarksman

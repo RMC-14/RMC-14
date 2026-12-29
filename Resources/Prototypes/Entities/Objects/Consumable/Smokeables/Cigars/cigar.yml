@@ -22,6 +22,15 @@
     size: Tiny
     sprite: Objects/Consumable/Smokeables/Cigars/cigar.rsi
     heldPrefix: unlit
+  - type: Smokable # RMC14 Start
+    inhaleAmount: 0.01 # lasts 50 minutes
+  - type: SolutionContainerManager
+    solutions:
+      smokable:
+        maxVol: 40
+        reagents:
+        - ReagentId: Nicotine
+          Quantity: 30 # RMC14 End
 
 - type: entity
   id: CigarSpent
@@ -57,6 +66,15 @@
     equippedPrefix: unlit
   - type: Item
     size: Tiny
+  - type: Smokable # RMC14 Start
+    inhaleAmount: 0.01 # lasts 240 minutes
+  - type: SolutionContainerManager
+    solutions:
+      smokable:
+        maxVol: 154
+        reagents:
+        - ReagentId: Nicotine
+          Quantity: 144 # RMC14 End
 
 - type: entity
   id: CigarGoldSpent

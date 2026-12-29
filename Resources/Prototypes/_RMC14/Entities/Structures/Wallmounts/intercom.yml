@@ -31,7 +31,7 @@
   - type: Intercom
     currentChannel: MarineCommon
     microphoneEnabled: false
-    speakerEnabled: true
+    speakerEnabled: false
   - type: RMCIntercom
   - type: TelecomExempt
   - type: Speech

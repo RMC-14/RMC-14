@@ -1,3 +1,6 @@
+# Anything that should go on all synths regardless of gen/type (Joes, Whiteout, 1/2/3s)
+# should be placed in synth_add_remove_comps.yml instead.
+
 - type: entity
   id: RMCSynthGenOne
   name: Generation One
@@ -37,11 +40,17 @@
   - type: MovementSpeedModifier
     baseSprintSpeed: 3.625
     baseWalkSpeed: 1.9575
-  - type: ShowHealthIcons
-  - type: ShowHealthBars
-  - type: RemoveComponents
-    components:
-    - type: HiddenAppearance
+  - type: SeeNewPlayers # Everyone but Joes and Whiteout
+
+- type: entity
+  id: RMCSynthGenOneDummy
+  categories: [ HideSpawnMenu ]
+  name: Generation One
+  description: Slow and sturdy. Pounce resisting.
+  components:
+  - type: Sprite
+    sprite: Effects/text.rsi
+    state: 1
 
 - type: entity
   id: RMCSynthGenTwo
@@ -82,11 +91,17 @@
   - type: MovementSpeedModifier
     baseSprintSpeed: 3.625
     baseWalkSpeed: 1.9575
-  - type: ShowHealthIcons
-  - type: ShowHealthBars
-  - type: RemoveComponents
-    components:
-    - type: HiddenAppearance
+  - type: SeeNewPlayers # Everyone but Joes and Whiteout
+
+- type: entity
+  id: RMCSynthGenTwoDummy
+  categories: [ HideSpawnMenu ]
+  name: Generation Two
+  description: A better looking Gen 1.
+  components:
+  - type: Sprite
+    sprite: Effects/text.rsi
+    state: 2
 
 - type: entity
   id: RMCSynthGenThree
@@ -121,11 +136,17 @@
     thresholds:
       0: Alive
       300: Dead
-  - type: ShowHealthIcons
-  - type: ShowHealthBars
-  - type: RemoveComponents
-    components:
-    - type: HiddenAppearance
+  - type: SeeNewPlayers # Everyone but Joes and Whiteout
+
+- type: entity
+  id: RMCSynthGenThreeDummy
+  categories: [ HideSpawnMenu ]
+  name: Generation Three
+  description: Better skills, agile but fragile.
+  components:
+  - type: Sprite
+    sprite: Effects/text.rsi
+    state: 3
 
 - type: entity
   id: RMCSynthWhiteout
@@ -168,11 +189,6 @@
     thresholds:
       0: Alive
       500: Dead
-  - type: ShowHealthIcons
-  - type: ShowHealthBars
-  - type: RemoveComponents
-    components:
-    - type: HiddenAppearance
 
 #- type: entity
 #  id: RMCARESWorker

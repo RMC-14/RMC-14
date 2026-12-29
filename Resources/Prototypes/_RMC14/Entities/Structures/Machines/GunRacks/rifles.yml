@@ -379,13 +379,13 @@
       - RMCWeaponRifleM54C2
 
 
-# Type 71
+# KP-71
 
 - type: entity
   parent: RMCGunRackBase
-  id: RMCGunRackType71Empty
-  name: Type 71 gun rack
-  suffix: Type 71, Empty
+  id: RMCGunRackKP71Empty
+  name: KP-71 gun rack
+  suffix: KP-71, Empty
   description: Some off-branded gun rack. Per SOF and SPPA regulations, weapons should be stored in secure safes and only given out when necessary. Of course, most (but not all!) units overlook this regulation, only storing their firearms in safes when inspection arrives.
   components:
   - type: ContainerContainer
@@ -419,95 +419,95 @@
   - type: ItemSlots
     slots:
       item_1:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
       item_2:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
       item_3:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
       item_4:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
       item_5:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
       item_6:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
   - type: ItemMapper
     mapLayers:
       fill_1:
         minCount: 1
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
       fill_2:
         minCount: 2
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
       fill_3:
         minCount: 3
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
       fill_4:
         minCount: 4
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
       fill_5:
         minCount: 5
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
       fill_6:
         minCount: 6
         whitelist:
           tags:
-          - RMCWeaponRifleType71
+          - RMCWeaponRifleKP71
 
 - type: entity
-  parent: RMCGunRackType71Empty
-  id: RMCGunRackType71Filled
-  suffix: Type 71, Filled
+  parent: RMCGunRackKP71Empty
+  id: RMCGunRackKP71Filled
+  suffix: KP-71, Filled
   components:
   - type: ContainerFill
     containers:
       item_1:
-      - RMCWeaponRifleType71
+      - RMCWeaponRifleKP71
       item_2:
-      - RMCWeaponRifleType71
+      - RMCWeaponRifleKP71
       item_3:
-      - RMCWeaponRifleType71
+      - RMCWeaponRifleKP71
       item_4:
-      - RMCWeaponRifleType71
+      - RMCWeaponRifleKP71
       item_5:
-      - RMCWeaponRifleType71
+      - RMCWeaponRifleKP71
       item_6:
-      - RMCWeaponRifleType71
+      - RMCWeaponRifleKP71
 
-# Type 71, PVE
+# KP-71, PVE
 
 - type: entity
   parent: RMCGunRackBase
-  id: RMCGunRackType71EmptyPVE
-  name: Type 71 gun rack
-  suffix: Type 71, Empty, PVE
+  id: RMCGunRackKP71EmptyPVE
+  name: KP-71 gun rack
+  suffix: KP-71, Empty, PVE
   description: Some off-branded gun rack. Per SOF and SPPA regulations, weapons should be stored in secure safes and only given out when necessary. Of course, most (but not all!) units overlook this regulation, only storing their firearms in safes when inspection arrives.
   components:
   - type: ContainerContainer
@@ -541,87 +541,87 @@
   - type: ItemSlots
     slots:
       item_1:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
       item_2:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
       item_3:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
       item_4:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
       item_5:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
       item_6:
-        name: Type 71
+        name: KP-71
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
   - type: ItemMapper
     mapLayers:
       fill_1:
         minCount: 1
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
       fill_2:
         minCount: 2
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
       fill_3:
         minCount: 3
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
       fill_4:
         minCount: 4
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
       fill_5:
         minCount: 5
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
       fill_6:
         minCount: 6
         whitelist:
           tags:
-          - RMCWeaponRifleType71PVE
+          - RMCWeaponRifleKP71PVE
 
 - type: entity
-  parent: RMCGunRackType71EmptyPVE
-  id: RMCGunRackType71FilledPVE
-  suffix: Type 71, Filled, PVE
+  parent: RMCGunRackKP71EmptyPVE
+  id: RMCGunRackKP71FilledPVE
+  suffix: KP-71, Filled, PVE
   components:
   - type: ContainerFill
     containers:
       item_1:
-      - RMCWeaponRifleType71PVE
+      - RMCWeaponRifleKP71PVE
       item_2:
-      - RMCWeaponRifleType71PVE
+      - RMCWeaponRifleKP71PVE
       item_3:
-      - RMCWeaponRifleType71PVE
+      - RMCWeaponRifleKP71PVE
       item_4:
-      - RMCWeaponRifleType71PVE
+      - RMCWeaponRifleKP71PVE
       item_5:
-      - RMCWeaponRifleType71PVE
+      - RMCWeaponRifleKP71PVE
       item_6:
-      - RMCWeaponRifleType71PVE
+      - RMCWeaponRifleKP71PVE
 
 # L90A1
 

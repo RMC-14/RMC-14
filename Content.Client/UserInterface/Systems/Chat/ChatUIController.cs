@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client._RMC14.Mentor;
 using Content.Client._RMC14.Mobs.Ghosts;
+using Content.Client._RMC14.UserInterface.Systems.Chat;
 using Content.Client.Administration.Managers;
 using Content.Client.Chat;
 using Content.Client.Chat.Managers;
@@ -28,6 +29,7 @@ using Content.Shared.Chat;
 using Content.Shared.Damage.ForceSay;
 using Content.Shared.Decals;
 using Content.Shared.Input;
+using Content.Shared.Popups;
 using Content.Shared.Radio;
 using Content.Shared.Roles.RoleCodeword;
 using Robust.Client.GameObjects;
@@ -39,7 +41,6 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
-using Robust.Shared.GameObjects.Components.Localization;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
@@ -49,24 +50,23 @@ using Robust.Shared.Replays;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
-
 namespace Content.Client.UserInterface.Systems.Chat;
 
 public sealed partial class ChatUIController : UIController
 {
-    [Dependency] private readonly IClientAdminManager _admin = default!;
-    [Dependency] private readonly IChatManager _manager = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly IEyeManager _eye = default!;
-    [Dependency] private readonly IEntityManager _ent = default!;
-    [Dependency] private readonly IInputManager _input = default!;
-    [Dependency] private readonly IClientNetManager _net = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly IStateManager _state = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IReplayRecordingManager _replayRecording = default!;
-    [Dependency] private readonly StaffHelpUIController _staffHelpUI = default!;
+    [Dependency] private IClientAdminManager _admin = default!;
+    [Dependency] private IChatManager _manager = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IEyeManager _eye = default!;
+    [Dependency] private IEntityManager _ent = default!;
+    [Dependency] private IInputManager _input = default!;
+    [Dependency] private IClientNetManager _net = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IStateManager _state = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IReplayRecordingManager _replayRecording = default!;
+    [Dependency] private StaffHelpUIController _staffHelpUI = default!;
 
     [UISystemDependency] private readonly ExamineSystem? _examine = default;
     [UISystemDependency] private readonly GhostSystem? _ghost = default;
@@ -77,13 +77,15 @@ public sealed partial class ChatUIController : UIController
     [UISystemDependency] private readonly RoleCodewordSystem? _roleCodewordSystem = default!;
 
     // RMC14
-    [UISystemDependency] private readonly CMGhostSystem? _cmGhost = default;
     [UISystemDependency] private readonly PopupSystem? _popup = default!;
+    [UISystemDependency] private readonly SharedRMCChatSystem? _rmcChat = default!;
+    [UISystemDependency] private readonly RMCGhostSystem? _rmcGhost = default!;
     // RMC14
 
     private static readonly ProtoId<ColorPalettePrototype> ChatNamePalette = "ChatNames";
     private string[] _chatNameColors = default!;
     private bool _chatNameColorsEnabled;
+    public bool ChatNameColorsEnabled => _chatNameColorsEnabled;
 
     private ISawmill _sawmill = default!;
 
@@ -520,6 +522,7 @@ public sealed partial class ChatUIController : UIController
         UpdateChannelPermissions();
 
         UpdateAutoFillHighlights();
+        UpdateLinkLabels();
     }
 
     private void AddSpeechBubble(ChatMessage msg, SpeechBubble.SpeechType speechType)
@@ -951,11 +954,11 @@ public sealed partial class ChatUIController : UIController
             return;
         }
 
-        if (_cmGhost?.ShouldMutePostDeathChat((ChatChannel) channel) == true &&
+        if (_rmcGhost?.ShouldMutePostDeathChat((ChatChannel) channel) == true &&
             _player.LocalEntity is { } postDeathMutedEntity)
         {
             var warning = Loc.GetString("rmc-ghost-post-death-chat-send-blocked");
-            _popup?.PopupClient(warning, postDeathMutedEntity, postDeathMutedEntity);
+            _popup?.PopupClient(warning, postDeathMutedEntity, postDeathMutedEntity, PopupType.LargeCaution);
             return;
         }
         // RMC14
@@ -1011,7 +1014,7 @@ public sealed partial class ChatUIController : UIController
             _ent.HasComponent<RMCDeadChatMutedComponent>(localEntity))
             return;
 
-        if (_cmGhost?.ShouldMutePostDeathChat(msg.Channel) != true)
+        if (_rmcGhost?.ShouldMutePostDeathChat(msg.Channel) != true)
             ProcessChatMessage(msg, !msg.HidePopup || msg.UseEmoteSpeechBubble);
         // RMC14
 
@@ -1030,6 +1033,7 @@ public sealed partial class ChatUIController : UIController
             {
                 msg.Message = msg.Message.Replace($"[color={color}]", $"[color={colorblindColor}]");
                 msg.WrappedMessage = msg.WrappedMessage.Replace($"[color={color}]", $"[color={colorblindColor}]");
+                msg.WrappedMessage = msg.WrappedMessage.Replace($"color=\"{color}\"", $"color=\"{colorblindColor}\""); // RMC14
             }
         }
 
@@ -1043,12 +1047,17 @@ public sealed partial class ChatUIController : UIController
             if (_ent.GetComponentOrNull<ActorComponent>(_ent.GetEntity(msg.SenderEntity)) != null)
             {
                 // RMC14: color changes depending on the squad it is in, otherwise the default color is used.
-                string? squadColor = _ent.System<SharedCMChatSystem>().ColorizeSpeakerNameBySquadOrNull(msg);
-                msg.WrappedMessage = squadColor != null ? squadColor : SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", GetNameColor(SharedChatSystem.GetStringInsideTag(msg, "Name")));
+                var squadColor = _ent.System<SharedRMCChatSystem>().ColorizeSpeakerNameBySquadOrNull(msg);
+                msg.WrappedMessage = squadColor ?? SharedChatSystem.InjectTagInsideTag(msg, "Name", "color", GetNameColor(SharedChatSystem.GetStringInsideTag(msg, "Name")));
             }
         }
 
         // Color any words chosen by the client.
+        // RMC14
+        if (_highlightsColor != null)
+            msg.WrappedMessage = RMCChatHighlightLinks.HighlightNameLinks(msg.WrappedMessage, _highlights, _highlightsColor);
+        // RMC14
+
         foreach (var highlight in _highlights)
         {
             msg.WrappedMessage = SharedChatSystem.InjectTagAroundString(msg, highlight, "color", _highlightsColor);
@@ -1238,6 +1247,14 @@ public sealed partial class ChatUIController : UIController
         foreach (var chat in _chats)
         {
             chat.Repopulate();
+        }
+    }
+
+    private void UpdateLinkLabels()
+    {
+        foreach (var chat in _chats)
+        {
+            chat.UpdateTextLinkLabelProperties(_chatSys);
         }
     }
 

@@ -60,6 +60,19 @@
       - id: CMPackFlare
 
 - type: entity
+  id: RMCWallClosetFireSafetyFilled
+  parent: RMCWallClosetFireSafety
+  suffix: Filled
+  components:
+  - type: StorageFill
+    contents:
+      - id: RMCHardhatRed
+      - id: RMCSuitFirefighter
+      - id: RMCReagentGasTankOxygen
+      - id: CMFireExtinguisher
+      - id: CMPackFlare
+
+- type: entity
   parent: CMLockerCommanderSecure
   id: CMLockerCommanderSecureFilled
   suffix: Filled
@@ -67,7 +80,9 @@
   - type: StorageFill
     contents:
       - id: RMCKitHonorGuard
-      - id: RMCKitHonorGuard
+        amount: 2
+      - id: RMCKitRifleCeremonial
+        amount: 4
 
 - type: entity
   parent: CMLockerStaff

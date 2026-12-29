@@ -10,7 +10,7 @@
   icon: RMCJobIconRoyalSmartGunOperator
   joinNotifyCrew: false
   supervisors: cm-job-supervisors-royal-tl
-  spawnMenuRoleName: RCM Smart Gun Operator
+  spawnMenuRoleName: Royal Crown Marines Smart Gun Operator
   special:
   - !type:AddComponentSpecial
     components:
@@ -24,10 +24,10 @@
       prefix: rmc-job-prefix-rcm-sgo
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
         state: rmc_sg
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
         state: background_twe
   hidden: true
 

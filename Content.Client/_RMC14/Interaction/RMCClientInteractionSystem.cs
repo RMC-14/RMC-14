@@ -1,7 +1,10 @@
 using Content.Client._RMC14.Movement;
+using Content.Client.Actions;
 using Content.Client.ContextMenu.UI;
 using Content.Client.Gameplay;
+using Content.Client.Weapons.Melee;
 using Content.Shared._RMC14.Interaction;
+using Content.Shared.GameTicking;
 using Content.Shared.Input;
 using Content.Shared.Interaction;
 using Content.Shared.Movement.Pulling.Components;
@@ -15,6 +18,7 @@ using Robust.Client.UserInterface;
 using Robust.Shared.Graphics;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
@@ -22,29 +26,42 @@ namespace Content.Client._RMC14.Interaction;
 
 public sealed partial class RMCClientInteractionSystem : EntitySystem
 {
-    [Dependency] private readonly IEyeManager _eyeManager = default!;
-    [Dependency] private readonly IInputManager _inputManager = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly PullingSystem _pulling = default!;
-    [Dependency] private readonly RMCLagCompensationSystem _rmcLag = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly IStateManager _stateManager = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly TransformSystem _transform = default!;
-    [Dependency] private readonly IUserInterfaceManager _ui = default!;
+    [Dependency] private IEyeManager _eyeManager = default!;
+    [Dependency] private IInputManager _inputManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private RMCLagCompensationSystem _rmcLag = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private IStateManager _stateManager = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
 
     private EntityQuery<PullerComponent> _pullerQuery;
     private EntityQuery<PullableComponent> _pullableQuery;
+
+    private readonly Queue<RMCTryGrabEvent> _requestedGrabs = new();
 
     public override void Initialize()
     {
         _pullerQuery = GetEntityQuery<PullerComponent>();
         _pullableQuery = GetEntityQuery<PullableComponent>();
 
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnCleanup);
+
         CommandBinds.Builder
             .Bind(ContentKeyFunctions.TryPullObject,
                 new PointerInputCmdHandler(HandleTryPullObject))
             .Register<RMCClientInteractionSystem>();
+
+        UpdatesOutsidePrediction = true;
+        UpdatesBefore.AddRange([typeof(SharedPhysicsSystem), typeof(MeleeWeaponSystem)]);
+        UpdatesAfter.Add(typeof(ActionsSystem));
+    }
+
+    private void OnCleanup(RoundRestartCleanupEvent ev)
+    {
+        _requestedGrabs.Clear();
     }
 
     private bool HandleTryPullObject(ICommonSession? session, EntityCoordinates coords, EntityUid uid)
@@ -84,7 +101,7 @@ public sealed partial class RMCClientInteractionSystem : EntitySystem
 
         if (_timing.IsFirstTimePredicted)
         {
-            RaisePredictiveEvent(new RMCTryGrabEvent(GetNetCoordinates(coords), GetNetEntity(uid)));
+            _requestedGrabs.Enqueue(new RMCTryGrabEvent(GetNetCoordinates(coords), GetNetEntity(uid)));
         }
 
         return true;
@@ -111,5 +128,18 @@ public sealed partial class RMCClientInteractionSystem : EntitySystem
         var playerPos = _transform.GetMapCoordinates(playerXform).Position;
 
         return spriteBox.Contains(playerPos);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (!_timing.IsFirstTimePredicted)
+            return;
+
+        while (_requestedGrabs.TryDequeue(out var grabEvent))
+        {
+            RaisePredictiveEvent(grabEvent);
+        }
     }
 }

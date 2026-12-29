@@ -6,12 +6,11 @@
   description: A small card for sharing contact information.
   components:
   - type: Sprite
-    sprite: _RMC14/Structures/billboards.rsi
-    scale: 0.25, 0.25
+    sprite: _RMC14/Objects/Misc/business_cards.rsi
     layers:
-    - state: billboard_bigger_8
+    - state: businesscard
     # PaperVisuals toggles these when the card is written on or stamped, and logs an error if they're missing
-    - state: billboard_bigger_8
+    - state: businesscard_words
       map: ["enum.PaperVisualLayers.Writing"]
       visible: false
     - sprite: _RMC14/Objects/Misc/paper.rsi
@@ -45,8 +44,19 @@
   description: A slim case for keeping business cards neat and ready to hand out.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Fun/playing_cards.rsi # TODO RMC14 placeholder sprite
-    state: deck
+    sprite: _RMC14/Objects/Misc/business_card_holder.rsi
+    layers:
+    - state: cardholder_open
+    - state: cardholder_card
+      map: ["openLayer"]
+      visible: false
+    - state: cardholder
+      map: ["closedLayer"]
+      visible: false
+  - type: CMStorageVisualizer
+    storageClosed: closedLayer
+    storageOpen: openLayer
+  - type: Appearance
   - type: Item
     size: Tiny
   - type: Storage

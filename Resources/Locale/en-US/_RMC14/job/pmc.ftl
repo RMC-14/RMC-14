@@ -109,6 +109,17 @@ rmc-job-name-pmc-whiteout-gunner = Whiteout Team Combat Gunner Unit
 
 rmc-job-prefix-pmc-whiteout = WO
 
+rmc-job-prefix-pmc-commando = CDO
+
+rmc-ghost-name-weya-commando-leader = We-Ya Commando Leader (Friendly)
+rmc-job-name-weya-commando-leader = Corporate Commando Leader
+
+rmc-ghost-name-weya-commando = We-Ya Commando (Friendly)
+rmc-job-name-weya-commando = Corporate Commando
+
+rmc-ghost-name-weya-commando-gunner = We-Ya Commando Gunner (Friendly)
+rmc-job-name-weya-commando-gunner = Corporate Commando Gunner
+
 # Executives
 
 rmc-ghost-role-information-corp-exec-description = You are an employee of the Weston-Yamada Corporation. You are to support and maintain Weston-Yamada's interests.

@@ -1,0 +1,203 @@
+- type: job
+  parent: CMBureauDeputy
+  id: CMBureauRiotOfficer
+  access: [ CMAccessERT ]
+  name: rmc-job-name-bureau-riot-control-officer
+  playTimeTracker: RMCJobBureauRiotOfficer
+  startingGear: RMCGearBureauRiotOfficerShotgun
+  spawnMenuRoleName: CMB Riot Control Officer
+  icon: "RMCJobIconBureauRCO"
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - Bureau
+    - type: Language
+      spokenLanguages:
+      - English
+      - Japanese
+      understoodLanguages:
+      - English
+      - Japanese
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetCMBDeputy
+    - type: SquadArmorWearer
+    - type: JobPrefix
+      prefix: rmc-job-prefix-bureau-deputy
+    - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/military_police.rsi
+        state: mp
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: background_cmb
+  hidden: true
+
+- type: entity
+  parent: RMCRandomHumanoidBureauDeputy
+  id: RMCRandomHumanoidBureauRiotOfficer
+  name: bureau ghost role riot control officer
+  suffix: Spawner, Player, Friendly, Riot
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCBureauRiotOfficer
+
+- type: entity
+  parent: RMCRandomHumanoidBureauRiotOfficer
+  id: RMCRandomHumanoidBureauRiotOfficerShotgun
+  suffix: Spawner, Player, Friendly, Riot, Shotgun
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCBureauRiotOfficerShotgun
+
+- type: entity
+  parent: RMCRandomHumanoidBureauRiotOfficer
+  id: RMCRandomHumanoidBureauRiotOfficerLauncher
+  suffix: Spawner, Player, Friendly, Riot, Launcher
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCBureauRiotOfficerLauncher
+
+- type: entity
+  parent: RMCRandomHumanoidBureauRiotOfficer
+  id: RMCRandomHumanoidBureauRiotOfficerSMG
+  suffix: Spawner, Player, Friendly, Riot, SMG
+  components:
+  - type: RandomHumanoidSpawner
+    settings: RMCBureauRiotOfficerSMG
+
+- type: randomHumanoidSettings
+  parent: RMCBureauDeputy
+  id: RMCBureauRiotOfficer
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-bureau-riot-control-officer
+    job: CMBureauRiotOfficer
+
+- type: randomHumanoidSettings
+  parent: RMCBureauRiotOfficer
+  id: RMCBureauRiotOfficerShotgun
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-bureau-riot-control-officer
+    job: CMBureauRiotOfficerShotgun
+
+- type: randomHumanoidSettings
+  parent: RMCBureauRiotOfficer
+  id: RMCBureauRiotOfficerLauncher
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-bureau-riot-control-officer
+    job: CMBureauRiotOfficerLauncher
+
+- type: randomHumanoidSettings
+  parent: RMCBureauRiotOfficer
+  id: RMCBureauRiotOfficerSMG
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-bureau-riot-control-officer
+    job: CMBureauRiotOfficerSMG
+
+- type: job
+  parent: CMBureauRiotOfficer
+  id: CMBureauRiotOfficerShotgun
+  startingGear: RMCGearBureauRiotOfficerShotgun
+  playTimeTracker: RMCJobBureauRiotOfficer
+  spawnMenuRoleName: CMB Riot Control Officer (Shotgun)
+
+- type: job
+  parent: CMBureauRiotOfficer
+  id: CMBureauRiotOfficerLauncher
+  startingGear: RMCGearBureauRiotOfficerLauncher
+  playTimeTracker: RMCJobBureauRiotOfficer
+  spawnMenuRoleName: CMB Riot Control Officer (M81)
+
+- type: job
+  parent: CMBureauRiotOfficer
+  id: CMBureauRiotOfficerSMG
+  startingGear: RMCGearBureauRiotOfficerSMG
+  playTimeTracker: RMCJobBureauRiotOfficer
+  spawnMenuRoleName: CMB Riot Control Officer (MP5)
+
+- type: startingGear
+  id: RMCGearBureauRiotOfficerBase
+  equipment:
+    head: RMCArmorHelmetM10CMBVisorSWAT
+    mask: RMCMaskSWAT
+    eyes: RMCGlassesSecuritySwat
+    ears: RMCHeadsetDistressBureau
+    back: RMCSatchelTyrargo
+    gloves: RMCHandsVeteran
+    jumpsuit: RMCSwatCMBUniform
+    outerClothing: RMCArmorM4RMedium
+    shoes: RMCBootsPMCFilled
+    id: RMCIDCardCMBDeputy
+    pocket1: RMCPouchFirstAidERTFill
+    pocket2: RMCPouchSecurityTools
+  storage:
+    back:
+    - RMCPacketGrenadeFlashBang
+    - CMCrowbar
+    pocket2:
+    - RMCWeaponTaser
+    - CMFlash
+    - CMStunbaton
+    - RMCHandcuffs
+
+- type: startingGear
+  parent: RMCGearBureauRiotOfficerBase
+  id: RMCGearBureauRiotOfficerShotgun
+  equipment:
+    suitstorage: RMCWeaponShotgunM12
+    belt: RMCM276ShotgunShellLoadingRigFillCMB
+  inhand:
+  - RiotShield
+
+- type: startingGear
+  parent: RMCGearBureauRiotOfficerBase
+  id: RMCGearBureauRiotOfficerLauncher
+  equipment:
+    suitstorage: RMCWeaponLauncherM81
+    belt: RMCBeltGrenadeLargeCMB
+  storage:
+    back:
+    - RMCPacketGrenadeFlashBang
+    - RMCPacketGrenadeBatonSlugHIRRFilled
+    - RMCGrenadeFlashBang
+    - CMCrowbar
+    pocket2:
+    - RMCWeaponTaser
+    - CMFlash
+    - CMStunbaton
+    - RMCHandcuffs
+
+- type: startingGear
+  parent: RMCGearBureauRiotOfficerBase
+  id: RMCGearBureauRiotOfficerSMG
+  equipment:
+    suitstorage: RMCWeaponSMGPCAC5A4
+    jumpsuit: RMCSwatCMBUniformPCAC5
+    belt: RMCM1984BeltFilled
+  storage:
+    back:
+    - CMCrowbar
+    - RMCMagazineSMGPCAC5
+    - RMCMagazineSMGPCAC5
+    - RMCZipties
+    - RMCMotionDetector
+    outerClothing:
+    - RMCMagazineSMGPCAC5
+    - RMCMagazineSMGPCAC5
+    - CMMRE
+    pocket2:
+    - RMCWeaponTaser
+    - CMFlash
+    - CMStunbaton
+    - RMCHandcuffs
+
+- type: playTimeTracker
+  id: RMCJobBureauRiotOfficer

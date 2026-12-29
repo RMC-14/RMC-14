@@ -96,6 +96,7 @@
     noTunnel: true
     unweedable: true
     alwaysPowered: true
+    excludeFromTacticalMap: true
 
 - type: entity
   parent: RMCAreaKutjevoInteriorOob

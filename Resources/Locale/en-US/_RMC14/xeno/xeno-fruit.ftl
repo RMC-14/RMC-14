@@ -111,3 +111,9 @@ rmc-xeno-fruit-speed = As {$caste ->
         *[other] a {$caste}
     }, it boosts our speed by [bold]{$amount}%[/bold] for {$time} seconds.
 rmc-xeno-fruit-regen-plasma = Regenerates [bold]{$amount}[/bold] plasma per second for {$time} seconds.
+
+rmc-alerts-fruit-haste-name = Fruit Cooldown Reduction
+rmc-alerts-fruit-haste-desc = Slashes give you an ongoing cooldown reduction up to a % max.
+
+rmc-alerts-fruit-speed-name = Fruit Speed
+rmc-alerts-fruit-speed-desc = Speed is boosted.

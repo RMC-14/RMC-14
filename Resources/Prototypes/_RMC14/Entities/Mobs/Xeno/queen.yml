@@ -11,6 +11,7 @@
   description: A huge, looming alien creature. The biggest and the baddest.
   components:
   - type: CanBuildThickFromConstructNode
+  - type: XenoVehicleSideAnchor
   - type: GuideHelp
     guides:
     - RMCGuideRoleQueen
@@ -180,13 +181,13 @@
       collection: XenoFootstepLarge
       params:
         volume: 0
-#  - type: RandomSound
-#    sound:
-#      collection: XenoQueenBreath # TODO RMC14
-#      params:
-#        volume: -10
-#    min: 45
-#    max: 60
+  - type: RandomSound
+    sound:
+      collection: XenoQueenBreath
+      params:
+        volume: 0
+    min: 45
+    max: 60
   - type: SoundOnDeath
     sound:
       path: /Audio/_RMC14/Xeno/alien_queen_died.ogg
@@ -234,15 +235,14 @@
   - type: RMCXenoDamageVisuals
     prefix: queen
   - type: TacticalMapUser
-    xenos: true
     canDraw: true
     liveUpdate: true
   - type: TacticalMapIcon
     icon:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/castes.rsi
       state: xenoqueen
     background:
-      sprite: /Textures/_RMC14/Interface/map_blips.rsi
+      sprite: /Textures/_RMC14/Interface/map_blips/Xeno/other.rsi
       state: xeno_ruler
   - type: AcidTrap
   - type: TacticalMapLiveUpdateOnOvi

@@ -116,6 +116,15 @@
     node: Flashlight
 
 - type: entity
+  parent: RMCFlashlight
+  id: RMCFlashlightCombat # TODO RMC14: Sprites
+  name: combat flashlight
+  description: A flashlight designed to be held in the hand, or attached to a rifle, has better bulb compared to a normal flashlight.
+  components:
+  - type: PointLight
+    radius: 6
+
+- type: entity
   parent: RMCFlashlightBase
   id: RMCFlashlightPen
   name: penlight

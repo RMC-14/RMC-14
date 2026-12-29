@@ -27,6 +27,19 @@
     camouflageVariations: { }
 
 - type: entity
+  parent: RMCArmorM4RLight
+  id: RMCArmorM4RSWAT
+  name: M4R-S pattern CMB SWAT armor
+  description: A dark set of armor, which is a modification of the security variant of AEGIS Armaments M3 armor. Designed for riot control and protest suppression in mind. The side of it has a metallic insignia with 'CMB RIOT CONTROL' on it.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/CMB/cmb_heavy_armor.rsi # TODO RMC14: Sprites
+  - type: CMArmor
+    melee: 20
+    bullet: 30
+    bio: 20
+
+- type: entity
   parent: [RMCBaseCMBArmor, RMCBaseMarineArmorLight]
   id: RMCArmorM4RMedium
   name: M4R pattern CMB armor

@@ -10,7 +10,7 @@ public sealed partial class RMCHypoTransferAmountsComponent : Component
     ///     The minimum amount of solution that can be transferred at once from this solution.
     /// </summary>
     [DataField]
-    public FixedPoint2 MinTransferAmount { get; set; } = FixedPoint2.New(3);
+    public FixedPoint2 MinTransferAmount { get; set; } = FixedPoint2.New(1);
 
     /// <summary>
     ///     The maximum amount of solution that can be transferred at once from this solution.

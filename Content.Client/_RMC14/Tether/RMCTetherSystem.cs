@@ -1,15 +1,14 @@
-using Content.Shared._RMC14.Tether;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Tether;
 
-public sealed partial class RMCTetherSystem : SharedRMCTetherSystem
+public sealed partial class RMCTetherSystem : EntitySystem
 {
-    [Dependency] private readonly IOverlayManager _overlay = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IOverlayManager _overlay = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {

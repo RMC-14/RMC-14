@@ -2,7 +2,6 @@
   parent: CMSurvivorScientist
   id: CMSurvivorFiorinaResearcher
   name: cm-job-name-survivor-fiorina-researcher
-  description: cm-job-description-survivor
   playTimeTracker: CMJobSurvivorScientist
   startingGear: RMCGearSurvivorFiorinaResearcher
   accessGroups:

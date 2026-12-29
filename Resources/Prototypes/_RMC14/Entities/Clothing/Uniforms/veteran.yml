@@ -146,13 +146,21 @@
 
 - type: entity
   parent: RMCJumpsuitVeteranPMCLeaderNoWebbing
-  id: RMCJumpsuitVeteranPMCCommandoSurvivor
+  id: RMCJumpsuitVeteranPMCCommandoNoWebbing
   name: We-Ya Commando fatigues
   description: An armored uniform worn by We-Ya elite commandos. It is well protected while remaining light and comfortable.
   components:
   - type: UniformAccessoryHolder
     startingAccessories:
     - RMCPatchWeYa
+
+- type: entity
+  parent: RMCJumpsuitVeteranPMCCommandoNoWebbing
+  id: RMCJumpsuitVeteranPMCCommandoWebbing
+  suffix: Webbing
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingPMC
 
 - type: entity
   parent: RMCJumpsuitVeteranPMCLeader

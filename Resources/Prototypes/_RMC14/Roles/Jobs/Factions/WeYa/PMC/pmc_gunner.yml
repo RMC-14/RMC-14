@@ -10,10 +10,11 @@
   startingGear: RMCJobPMCGunner
   icon: RMCJobIconPMCGunner
   joinNotifyCrew: false
+  access: [ CMAccessERT ]
   accessGroups:
   - Colony
   - RMCWeYa
-  spawnMenuRoleName: WEYA PMC Support Gunner
+  spawnMenuRoleName: We-Ya PMC Support Weapons Specialist
   special:
   - !type:AddComponentSpecial
     components:
@@ -30,31 +31,21 @@
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillCqc: 1
-        RMCSkillFirearms: 2
-        RMCSkillPolice: 2
-        RMCSkillFireman: 2
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillSmartGun: 1
-        RMCSkillEndurance: 3
-        RMCSkillJtac: 1
-        RMCSkillVehicles: 1
+      preset: RMCSkillPresetWeYaPMCSmartgunner
     - type: JobPrefix
       prefix: rmc-job-prefix-pmc-gunner
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
         state: pmc_sg
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_pmc
   hidden: true
 
 - type: entity
   id: RMCRandomHumanoidPMCGunner
-  name: weya pmc ghost role gunner
+  name: we-ya pmc ghost role gunner
   suffix: Spawner, Player
   components:
   - type: Sprite
@@ -66,7 +57,7 @@
 - type: entity
   parent: CMSpawnPointJobBase
   id: RMCSpawnPointPMCGunner
-  name: weya pmc gunner spawn point
+  name: we-ya pmc gunner spawn point
   components:
   - type: SpawnPoint
     job_id: RMCPMCGunner

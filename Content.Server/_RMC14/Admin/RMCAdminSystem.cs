@@ -1,5 +1,4 @@
-﻿using Content.Server._RMC14.TacticalMap;
-using Content.Server.Administration.Logs;
+﻿using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
 using Content.Server.EUI;
@@ -27,26 +26,26 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._RMC14.Admin;
 
-public sealed class RMCAdminSystem : SharedRMCAdminSystem
+public sealed partial class RMCAdminSystem : SharedRMCAdminSystem
 {
-    [Dependency] private readonly AdminSystem _admin = default!;
-    [Dependency] private readonly IAdminLogManager _adminLog = default!;
-    [Dependency] private readonly IAdminManager _adminManager = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly EuiManager _eui = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly JobSystem _job = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly PlayTimeTrackingSystem _playTimeTracking = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly RoleSystem _role = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly StationSpawningSystem _stationSpawning = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IConsoleHost _consoleHost = default!;
+    [Dependency] private AdminSystem _admin = default!;
+    [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private IAdminManager _adminManager = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private EuiManager _eui = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private JobSystem _job = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private PlayTimeTrackingSystem _playTimeTracking = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private RoleSystem _role = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private StationSpawningSystem _stationSpawning = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IConsoleHost _consoleHost = default!;
 
-    public readonly Queue<(Guid Id, List<TacticalMapLine> Lines, string Actor, int Round)> LinesDrawn = new();
+    public readonly Queue<TacticalMapHistoryEntry> LinesDrawn = new();
 
     private int _tacticalMapAdminHistorySize;
 
@@ -54,7 +53,7 @@ public sealed class RMCAdminSystem : SharedRMCAdminSystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<TacticalMapUpdatedEvent>(OnTacticalMapUpdated);
+        SubscribeLocalEvent<TacticalMapCanvasSubmittedEvent>(OnTacticalMapUpdated);
         SubscribeLocalEvent<SpawnAsJobDialogEvent>(OnSpawnAsJobDialog);
         _consoleHost.AnyCommandExecuted += ConsoleHostOnAnyCommandExecuted;
 
@@ -94,9 +93,15 @@ public sealed class RMCAdminSystem : SharedRMCAdminSystem
         _adminLog.Add(LogType.RMCAdminCommandLogging, LogImpact.Medium, $"{shell.Player:player} issued command: {commandName} with arguments: {log}");
     }
 
-    private void OnTacticalMapUpdated(ref TacticalMapUpdatedEvent ev)
+    private void OnTacticalMapUpdated(ref TacticalMapCanvasSubmittedEvent ev)
     {
-        LinesDrawn.Enqueue((Guid.NewGuid(), ev.Lines, ToPrettyString(ev.Actor), _gameTicker.RoundId));
+        LinesDrawn.Enqueue(new TacticalMapHistoryEntry(
+            Guid.NewGuid(),
+            GetNetEntity(ev.Map),
+            new List<TacticalMapStroke>(ev.Strokes),
+            new Dictionary<Vector2i, TacticalMapLabelData>(ev.Labels),
+            ToPrettyString(ev.Actor),
+            _gameTicker.RoundId));
 
         while (LinesDrawn.Count > 0 && LinesDrawn.Count > _tacticalMapAdminHistorySize)
         {

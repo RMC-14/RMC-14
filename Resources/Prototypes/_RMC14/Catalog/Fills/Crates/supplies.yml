@@ -82,6 +82,16 @@
         amount: 5
 
 # /datum/supply_packs/presents
+- type: entity
+  id: RMCCrateSuppliesGifts
+  parent: RMCCrateSupply
+  name: assorted presents
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMarinePresent
+      amount: 5
+
 # /datum/supply_packs/wrapping_supplies
 
 # AEGIS Lobby Event Crate

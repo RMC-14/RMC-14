@@ -1,0 +1,104 @@
+- type: job
+  parent: CMJobBase
+  id: RMCContractorLeader
+  name: rmc-job-name-contractor-leader
+  description: rmc-ghost-role-information-contractor-description
+  playTimeTracker: RMCJobContractorLeader
+  ranks:
+    RMCRankAEGISTeamLeader: []
+  startingGear: RMCGearContractorLeader
+  icon: RMCJobIconAEGISLeader
+  joinNotifyCrew: false
+  access: [ CMAccessERT ]
+  accessGroups:
+  - Colony
+  - RMCWeYa
+  spawnMenuRoleName: AEGIS Contractor Team Leader
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: NpcFactionMember
+      factions:
+      - AEGIS
+    - type: Skills
+      preset: RMCSkillPresetContractorLeader
+    - type: MarineOrders
+    - type: SquadArmorWearer
+      leader: true
+    - type: JobPrefix
+      prefix: rmc-job-prefix-contractor-leader
+    - type: RMCPointing
+    - type: RMCTrackable
+    - type: AssignSquad
+      whitelist:
+        tags:
+        - RMCSquadContractor
+  hidden: true
+
+- type: entity
+  id: RMCRandomHumanoidContractorLeader
+  name: contractor ghost role leader
+  suffix: Spawner, Player, Friendly
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/headsets.rsi
+    state: vai_headset
+  - type: RandomHumanoidSpawner
+    settings: RMCContractorLeader
+
+- type: randomHumanoidSettings
+  parent: RMCEventHumanoid
+  id: RMCContractorLeader
+  components:
+  - type: GhostRole
+    name: rmc-ghost-name-contractor-leader
+    description: rmc-ghost-role-information-contractor-description
+    rules: rmc-ghost-role-information-contractor-rules
+    reregister: false
+    job: RMCContractorLeader
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobSquadLeader
+      time: 18000
+  - type: GhostRoleApplySpecial
+    squad: SquadContractor
+
+- type: startingGear
+  parent: RMCGearContractorDutyBase
+  id: RMCGearContractorLeader
+  equipment:
+    jumpsuit: RMCJumpsuitContractorWebbingGrenade
+    ears: RMCHeadsetDistressAEGISLeader
+    eyes: RMCGlassesMedicalHUDGlassesOld
+    pocket1: RMCPouchAutoinjectorFill
+  storage:
+    back:
+    - RMCExplosiveBreachingCharge
+    - RMCExplosiveBreachingCharge
+    - CMGrenadeFragOld
+    - CMGrenadeFragOld
+    - CMMRE # TODO RMC14: FSR ration
+    - RMCTacticalPrybar
+    - RMCMotionDetectorCompact
+    - CMGrenadeSmoke
+    pocket2:
+    - CMMagazineRifleM54CMK1AP
+    - CMMagazineRifleM54CMK1AP
+    - CMMagazineRifleM54CMK1AP
+    - CMMagazineRifleM54CMK1AP
+    outerClothing:
+    - RMCLaserDesignator
+  inhand:
+  - RMCWeaponRifleM54CMK1Tactical
+
+- type: playTimeTracker
+  id: RMCJobContractorLeader
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconAEGISLeader
+  icon:
+    sprite: _RMC14/Interface/job_icons/contractor.rsi
+    state: ctr_tl

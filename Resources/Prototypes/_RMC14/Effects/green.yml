@@ -128,3 +128,13 @@
     sprite: _RMC14/Effects/xeno_telegraph_big.rsi
     state: expand_out
     color: "#A50824"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphGreen
+  id: RMCEffectDespoilerCausticTelegraph
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.25
+  - type: Sprite
+    color: "#799657"

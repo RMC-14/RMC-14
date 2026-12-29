@@ -122,9 +122,9 @@
       entries:
       - id: RMCMaskCoifPMC
         amount: 15
-      - id: RMCMaskScarfGray
+      - id: RMCMaskScarfGrayDown
         amount: 15
-      - id: RMCMaskScarfRed
+      - id: RMCMaskScarfRedDown
         amount: 15
     - name: Miscellaneous
       entries:

@@ -13,7 +13,8 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Neutral;
 
 public sealed partial class Euphoric : RMCChemicalEffect
 {
-    private static readonly ImmutableArray<string> Emotes = ImmutableArray.Create("laugh", "giggle", "chuckle", "grin", "smile", "twitch");
+    private static readonly ImmutableArray<string> Emotes =
+        ImmutableArray.Create<string>(new[] { "laugh", "giggle", "chuckle", "grin", "smile", "twitch" });
 
     public override string Abbreviation => "EPH";
 
@@ -31,7 +32,7 @@ public sealed partial class Euphoric : RMCChemicalEffect
         if (ProbHundred(5 * potency))
         {
             var emote = IoCManager.Resolve<IRobustRandom>().Pick(Emotes);
-            var chat = System<SharedCMChatSystem>(args);
+            var chat = System<SharedRMCChatSystem>(args);
             chat.Emote(args.TargetEntity, emote);
         }
     }
@@ -43,7 +44,7 @@ public sealed partial class Euphoric : RMCChemicalEffect
             var knockOut = System<RMCSizeStunSystem>(args);
             knockOut.TryKnockOut(args.TargetEntity, TimeSpan.FromSeconds(4), true);
 
-            var chat = System<SharedCMChatSystem>(args);
+            var chat = System<SharedRMCChatSystem>(args);
             chat.Emote(args.TargetEntity, "collapses!");
         }
     }

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Sprites by TheFairyKings",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+      {
+          "name": "bubbles",
+          "directions": 4,
+          "delays": [
+              [
+                  0.2,
+                  0.2,
+                  0.2
+              ],
+              [
+                  0.2,
+                  0.2,
+                  0.2
+              ],
+              [
+                  0.2,
+                  0.2,
+                  0.2
+              ],
+              [
+                  0.2,
+                  0.2,
+                  0.2
+              ]
+          ]
+      }
+  ]
+}

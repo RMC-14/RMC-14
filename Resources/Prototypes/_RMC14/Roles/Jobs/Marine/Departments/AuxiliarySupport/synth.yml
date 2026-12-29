@@ -15,6 +15,7 @@
   icon: "RMCJobIconSynth"
   joinNotifyCrew: true
   whitelisted: true
+  allowLowestRank: true
   supervisors: rmc-job-supervisors-commander
   accessGroups:
   - ShipMasterAccess
@@ -36,7 +37,7 @@
       prefix: rmc-job-prefix-synth
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
         state: synth
     - type: Synth
     - type: RMCPointing

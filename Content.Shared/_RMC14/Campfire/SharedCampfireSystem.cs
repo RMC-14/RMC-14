@@ -9,14 +9,14 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Campfire;
 
-public abstract class SharedCampfireSystem : EntitySystem
+public abstract partial class SharedCampfireSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedStackSystem _stack = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedStackSystem _stack = default!;
 
     public override void Initialize()
     {
@@ -26,6 +26,7 @@ public abstract class SharedCampfireSystem : EntitySystem
         SubscribeLocalEvent<CampfireComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<CampfireComponent, ActivateInWorldEvent>(OnActivateInWorld);
         SubscribeLocalEvent<CampfireComponent, CampfireExtinguishDoAfterEvent>(OnExtinguishDoAfter);
+        SubscribeLocalEvent<CampfireComponent, CampfireWeatherSmotherEvent>(OnWeatherSmother);
     }
 
     private void OnStartup(Entity<CampfireComponent> ent, ref ComponentStartup args)
@@ -47,29 +48,68 @@ public abstract class SharedCampfireSystem : EntitySystem
         var query = EntityQueryEnumerator<CampfireComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (!comp.Lit || comp.LitAt == null || !comp.FuelRequired)
-                continue;
+            UpdateFuel((uid, comp));
+        }
+    }
 
-            var elapsed = _timing.CurTime - comp.LitAt.Value;
-            if (elapsed >= comp.BurnDuration)
+    private void OnWeatherSmother(Entity<CampfireComponent> ent, ref CampfireWeatherSmotherEvent args)
+    {
+        // Weather uses the same fuel consumption path as normal burning, preserving campfire popups and visuals.
+        Smother(ent, args.Reduction);
+    }
+
+    private void Smother(Entity<CampfireComponent> ent, TimeSpan reduction)
+    {
+        if (!ent.Comp.Lit ||
+            !ent.Comp.FuelRequired ||
+            reduction <= TimeSpan.Zero)
+        {
+            return;
+        }
+
+        ent.Comp.LitAt ??= _timing.CurTime;
+        // Move the start time backwards so the next UpdateFuel consumes fuel as if the fire had burned longer.
+        ent.Comp.LitAt -= reduction;
+        Dirty(ent);
+
+        UpdateFuel(ent);
+    }
+
+    private void UpdateFuel(Entity<CampfireComponent> ent)
+    {
+        // Shared burn-out path for natural ticking and weather smothering.
+        if (!ent.Comp.Lit || ent.Comp.LitAt == null || !ent.Comp.FuelRequired)
+            return;
+
+        if (ent.Comp.BurnDuration <= TimeSpan.Zero)
+        {
+            ent.Comp.Fuel = 0;
+            Dirty(ent);
+            SetLit(ent, false);
+            if (_net.IsServer)
+                _popup.PopupEntity("The fire goes out.", ent);
+
+            return;
+        }
+
+        var elapsed = _timing.CurTime - ent.Comp.LitAt.Value;
+        while (elapsed >= ent.Comp.BurnDuration)
+        {
+            ent.Comp.Fuel--;
+            if (ent.Comp.Fuel <= 0)
             {
-                // Consume one fuel
-                comp.Fuel--;
-                Dirty(uid, comp);
+                ent.Comp.Fuel = 0;
+                Dirty(ent);
+                SetLit(ent, false);
+                if (_net.IsServer)
+                    _popup.PopupEntity("The fire goes out.", ent);
 
-                if (comp.Fuel > 0)
-                {
-                    // Reset timer for next fuel unit
-                    comp.LitAt = _timing.CurTime;
-                }
-                else
-                {
-                    // Out of fuel, extinguish
-                    SetLit((uid, comp), false);
-                    if (_net.IsServer)
-                        _popup.PopupEntity("The fire goes out.", uid);
-                }
+                return;
             }
+
+            elapsed -= ent.Comp.BurnDuration;
+            ent.Comp.LitAt = _timing.CurTime - elapsed;
+            Dirty(ent);
         }
     }
 

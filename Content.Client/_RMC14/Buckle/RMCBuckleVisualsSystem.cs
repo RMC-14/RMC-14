@@ -8,21 +8,29 @@ using DrawDepth = Content.Shared.DrawDepth.DrawDepth;
 
 namespace Content.Client._RMC14.Buckle;
 
-public sealed class RMCBuckleVisualsSystem : EntitySystem
+public sealed partial class RMCBuckleVisualsSystem : EntitySystem
 {
-    [Dependency] private readonly RMCSpriteSystem _rmcSprite = default!;
+    [Dependency] private RMCSpriteSystem _rmcSprite = default!;
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<BuckleComponent, AfterAutoHandleStateEvent>(UpdateDrawDepth);
-        SubscribeLocalEvent<StrapComponent, AfterAutoHandleStateEvent>(UpdateDrawDepth);
+        SubscribeLocalEvent<BuckleComponent, AfterAutoHandleStateEvent>(OnBuckleState);
+        SubscribeLocalEvent<StrapComponent, AfterAutoHandleStateEvent>(OnStrapState);
 
         SubscribeLocalEvent<RMCBuckleDrawDepthComponent, GetDrawDepthEvent>(OnGetDrawDepth, after: [typeof(XenoVisualizerSystem)]);
         SubscribeLocalEvent<RMCStrapDrawDepthComponent, GetDrawDepthEvent>(OnGetDrawDepth, after: [typeof(XenoVisualizerSystem)]);
     }
 
-    private void UpdateDrawDepth<T>(Entity<T> ent, ref AfterAutoHandleStateEvent args) where T : IComponent?
+    private void OnBuckleState(Entity<BuckleComponent> ent, ref AfterAutoHandleStateEvent args)
     {
+        _rmcSprite.UpdateDrawDepth(ent.Owner);
+    }
+
+    private void OnStrapState(Entity<StrapComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (!HasComp<RMCStrapDrawDepthComponent>(ent))
+            return;
+
         _rmcSprite.UpdateDrawDepth(ent.Owner);
     }
 

@@ -1,16 +1,17 @@
 using Content.Client._RMC14.ParaDrop;
-using Content.Client._RMC14.Sprite;
 using Content.Shared._RMC14.CrashLand;
 using Content.Shared._RMC14.ParaDrop;
+using Robust.Client.ComponentTrees;
 using Robust.Client.GameObjects;
+using Robust.Shared.Map;
 
 namespace Content.Client._RMC14.CrashLand;
 
-public sealed class CrashLandSystem : SharedCrashLandSystem
+public sealed partial class CrashLandSystem : SharedCrashLandSystem
 {
-    [Dependency] private readonly AnimationPlayerSystem _animPlayer = default!;
-    [Dependency] private readonly ParaDropSystem _paraDrop = default!;
-    [Dependency] private readonly RMCSpriteSystem _rmcSprite = default!;
+    [Dependency] private AnimationPlayerSystem _animPlayer = default!;
+    [Dependency] private ParaDropSystem _paraDrop = default!;
+    [Dependency] private SpriteTreeSystem _spriteTree = default!;
 
     private const string CrashingAnimationKey = "crashing-animation";
 
@@ -22,29 +23,25 @@ public sealed class CrashLandSystem : SharedCrashLandSystem
 
     private void OnRemove(Entity<CrashLandingComponent> ent, ref ComponentRemove args)
     {
-        if (TerminatingOrDeleted(ent))
-            return;
-
-        if (TryComp(ent, out AnimationPlayerComponent? animation))
-            _animPlayer.Stop((ent, animation), CrashingAnimationKey);
+        _paraDrop.StopFallAnimation(ent.Owner, CrashingAnimationKey, ent.Comp.OriginalSpriteOffset);
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        var query = EntityQueryEnumerator<CrashLandableComponent, CrashLandingComponent, SpriteComponent>();
-        while (query.MoveNext(out var uid, out var crashLandable, out var crashLanding, out var sprite))
+        var query = EntityQueryEnumerator<CrashLandableComponent, CrashLandingComponent, SpriteComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var crashLandable, out var crashLanding, out var sprite, out var xform))
         {
-            if (!HasComp<SkyFallingComponent>(uid))
-            {
-                if (!_animPlayer.HasRunningAnimation(uid, CrashingAnimationKey) && crashLandable.LastCrash != null)
-                {
-                    crashLanding.OriginalSpriteOffset = sprite.Offset;
-                    _paraDrop.PlayFallAnimation(uid, crashLandable.CrashDuration, crashLanding.RemainingTime, crashLandable.FallHeight, CrashingAnimationKey);
-                }
+            if (xform.MapID == MapId.Nullspace || HasComp<SkyFallingComponent>(uid))
+                continue;
 
-                _rmcSprite.UpdateSpriteTree(uid);
+            if (crashLanding.OriginalSpriteOffset == null && crashLandable.LastCrash != null &&
+                !_animPlayer.HasRunningAnimation(uid, CrashingAnimationKey))
+            {
+                _paraDrop.PlayFallAnimation(uid, crashLandable.CrashDuration, crashLanding.RemainingTime, crashLandable.FallHeight, CrashingAnimationKey, out crashLanding.OriginalSpriteOffset);
             }
+
+            _spriteTree.QueueTreeUpdate((uid, sprite), xform);
         }
     }
 }

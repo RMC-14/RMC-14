@@ -45,31 +45,31 @@ using static Content.Shared.Storage.StorageComponent;
 
 namespace Content.Shared._RMC14.Storage;
 
-public sealed class RMCStorageSystem : EntitySystem
+public sealed partial class RMCStorageSystem : EntitySystem
 {
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedCrashLandSystem _crashLand = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedEntityStorageSystem _entityStorage = default!;
-    [Dependency] private readonly EntityTableSystem _entityTable = default!;
-    [Dependency] private readonly EntityWhitelistSystem _entityWhitelist = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedItemSystem _item = default!;
-    [Dependency] private readonly LockSystem _lock = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly OpenableSystem _openable = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly SharedStorageSystem _storage = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedUserInterfaceSystem _ui = default!;
-    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedInteractionSystem _interact = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedCrashLandSystem _crashLand = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedEntityStorageSystem _entityStorage = default!;
+    [Dependency] private EntityTableSystem _entityTable = default!;
+    [Dependency] private EntityWhitelistSystem _entityWhitelist = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedItemSystem _item = default!;
+    [Dependency] private LockSystem _lock = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private OpenableSystem _openable = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedInteractionSystem _interact = default!;
 
     private readonly List<EntityUid> _toRemove = new();
     private readonly List<EntityUid> _toClose = new();
@@ -150,6 +150,9 @@ public sealed class RMCStorageSystem : EntitySystem
 
     private void OnStorageFillItem(Entity<StorageComponent> storage, ref CMStorageItemFillEvent args)
     {
+        if (args.StartingGear != null)
+            return;
+
         var tries = 0;
         // Ignore stackables because SharedStorageSystem.OnAttemptInsert does not stack items.
         while (!_storage.CanInsert(storage, args.Item, null, out var reason, ignoreStacks: true) &&
@@ -519,6 +522,27 @@ public sealed class RMCStorageSystem : EntitySystem
         return true;
     }
 
+    public bool TryInsertInBackStorage(EntityUid wearer, EntityUid toInsert)
+    {
+        var slots = _inventory.GetSlotEnumerator(wearer, SlotFlags.BACK);
+        while (slots.MoveNext(out var slot))
+        {
+            if (slot.ContainedEntity is not { } storageItem ||
+                !_storageQuery.TryComp(storageItem, out var storage))
+            {
+                continue;
+            }
+
+            if (!CanInsertStoreSkill(storageItem, toInsert, wearer, out _))
+                return false;
+
+            if (_storage.Insert(storageItem, toInsert, out _, storageComp: storage, playSound: false))
+                return true;
+        }
+
+        return false;
+    }
+
     private void OnContainerEmptyDestroyed(Entity<RMCContainerEmptyOnDestructionComponent> containerEnt, ref DestructionEventArgs args)
     {
         if (!containerEnt.Comp.OnDestruction)
@@ -699,7 +723,7 @@ public sealed class RMCStorageSystem : EntitySystem
         {
             foreach (var proto in _entityTable.GetSpawns(hijackFill.Table))
             {
-                var ent = Spawn(proto, coords);
+                var ent = SpawnAttachedTo(proto, coords);
                 _entityStorage.Insert(ent, uid);
             }
         }

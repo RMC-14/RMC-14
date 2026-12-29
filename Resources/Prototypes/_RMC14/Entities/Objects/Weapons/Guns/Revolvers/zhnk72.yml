@@ -34,13 +34,17 @@
     baseFireModes:
     - SemiAuto
     recoilWielded: 0
-    recoilUnwielded: 3
+    recoilUnwielded: 0
     scatterWielded: 5
     scatterUnwielded: 12
     baseFireRate: 3.5
     burstScatterMult: 4
   - type: GunDamageModifier
     multiplier: 1.2
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 8
   - type: AttachableHolder
     slots:
       rmc-aslot-barrel:
@@ -87,7 +91,7 @@
 
 - type: entity
   id: RMCBaseSpeedLoaderZHNK72
-  name: "Speed loader (7.62mm)"
+  name: Speed loader (7.62x38mmR)
   parent: BaseItem
   abstract: true
   components:
@@ -112,8 +116,8 @@
 - type: entity
   parent: RMCBaseSpeedLoaderZHNK72
   id: RMCSpeedLoaderZHNK72
-  name: "ZHNK-72 Speed loader (7.62mm)"
-  description: A revolver speed loader.
+  name: ZHNK-72 speed loader (7.62x38mmR)
+  description: A 7-round 7.62x38mmR revolver speed loader.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/SpeedLoaders/zhnk72.rsi
@@ -146,7 +150,7 @@
 - type: entity
   parent: CMBulletBase
   id: RMCBulletRevolverZHNK72
-  name: bullet (7.62mm)
+  name: high-powered revolver bullet (7.62x38mmR)
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -159,7 +163,7 @@
       falloff: 1
       ignoreModifiers: true
   - type: CMArmorPiercing
-    amount: 20
+    amount: 40
 
 - type: Tag
   id: RMCWeaponRevolverZHNK72

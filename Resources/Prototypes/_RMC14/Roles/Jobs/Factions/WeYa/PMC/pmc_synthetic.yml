@@ -11,7 +11,7 @@
   joinNotifyCrew: false
   accessGroups:
   - RMCWeYa
-  spawnMenuRoleName: WEYA PMC Synthetic
+  spawnMenuRoleName: We-Ya PMC Synthetic
   special:
   - !type:AddComponentSpecial
     components:
@@ -32,22 +32,22 @@
         - RMCSquadPMC
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
         state: pmc_syn
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_pmc
   hidden: true
 
 - type: startingGear
   id: RMCGearPMCSynthetic
   equipment:
-    head: ArmorHelmetPMCOfficer # Why the shit is the PMC beret a HELMET???
+    head: ArmorHelmetPMCOfficer
     ears: RMCHeadsetDistressPMC
-    # eyes: RMCGogglesMeson // TODO RMC14 mesons
+    eyes: RMCGlassesExperimentalMeson
     back: RMCPMCSyntheticSmartpack
     belt: RMCBeltMedicBagPMCFilled
-    suitstorage: RMCScabbardMacheteFilled # TODO RMC14 maintenance jack
+    suitstorage: RMCMaintenanceJack
     jumpsuit: RMCJumpsuitVeteranPMCSynth
     outerClothing: RMCArmorM4PMCSynthFilled
     shoes: RMCBootsPMCFilled
@@ -56,7 +56,7 @@
     pocket2: RMCPouchConstructionFillLowGrade
   storage:
     back:
-    - RMCUniversalRecorder
+    - RMCPortableCrewMonitor
 
 - type: playTimeTracker
   id: RMCJobPMCSynthetic

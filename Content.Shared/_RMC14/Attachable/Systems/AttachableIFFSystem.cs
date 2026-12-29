@@ -1,5 +1,6 @@
 ﻿using Content.Shared._RMC14.Attachable.Components;
 using Content.Shared._RMC14.Attachable.Events;
+using Content.Shared._RMC14.Weapons.Ranged;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared.Examine;
 using Content.Shared.Weapons.Ranged.Events;
@@ -7,18 +8,18 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Attachable.Systems;
 
-public sealed class AttachableIFFSystem : EntitySystem
+public sealed partial class AttachableIFFSystem : EntitySystem
 {
-    [Dependency] private readonly AttachableHolderSystem _holder = default!;
-    [Dependency] private readonly GunIFFSystem _gunIFF = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private AttachableHolderSystem _holder = default!;
+    [Dependency] private GunIFFSystem _gunIFF = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<AttachableIFFComponent, AttachableAlteredEvent>(OnAttachableIFFAltered);
         SubscribeLocalEvent<AttachableIFFComponent, AttachableRelayedEvent<AttachableGrantIFFEvent>>(OnAttachableIFFGrant);
 
-        SubscribeLocalEvent<GunAttachableIFFComponent, AmmoShotEvent>(OnGunAttachableIFFAmmoShot);
+        SubscribeLocalEvent<GunAttachableIFFComponent, AmmoShotEvent>(OnGunAttachableIFFAmmoShot, before: [typeof(CMGunSystem)]);
         SubscribeLocalEvent<GunAttachableIFFComponent, ExaminedEvent>(OnGunAttachableIFFExamined);
     }
 

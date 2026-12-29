@@ -46,8 +46,6 @@
         points: 15
     - name: Utilities
       entries:
-      - id: RMCWhistle
-        points: 3
       - id: CMFireExtinguisherPortable
         points: 3
       - id: RMCMotionDetector
@@ -173,8 +171,8 @@
       entries:
       - id: RMCMagazinePistolM13Ext
         points: 6
-      # - id: RMCSpeedLoader44Heavy
-      #  points: 6
+      - id: RMCSpeedLoader44Heavy
+        points: 6
       - id: RMCSpeedLoader44Marksman
         points: 6
       - id: RMCMagazinePistolM1984HP
@@ -333,6 +331,7 @@
     - RMCPackFlareCAS
     - RMCLaserDesignator
     - CMFireExtinguisherPortable
+    - RMCWhistle
 
 - type: entity
   parent: RMCKitBase

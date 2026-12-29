@@ -17,6 +17,7 @@
   accessGroups:
   - HospitalCorpsman
   spawnMenuRoleName: RCM Medical Technician (PVE)
+  greeting: rmc-job-greeting-pve-rcm
   special:
   - !type:AddComponentSpecial
     components:
@@ -52,10 +53,10 @@
       squad: SquadRoyalMarinesPVE
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/PVE.rsi
         state: rmc_medic_pve
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
         state: background_twe
     - type: CMVendorUser
       extraPoints:

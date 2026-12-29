@@ -37,4 +37,13 @@ public sealed partial class XenoTurnInvisibleComponent : Component
 
     [DataField, AutoNetworkedField]
     public FixedPoint2 SpeedMultiplier = FixedPoint2.New(1.15);
+
+    [DataField, AutoNetworkedField]
+    public Color BaseColor = Color.White;
+
+    [DataField, AutoNetworkedField]
+    public float? NightVisionTransparencyBase = null;
+
+    [DataField, AutoNetworkedField]
+    public float? NightVisionTransparencyInvisible = 0.4f;
 }

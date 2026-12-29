@@ -10,7 +10,8 @@
   icon: "RMCJobIconRoyalBreacher"
   joinNotifyCrew: false
   supervisors: cm-job-supervisors-royal-tl
-  spawnMenuRoleName: RCM Breacher
+  spawnMenuRoleName: Royal Crown Marines Breacher
+  access: [ CMAccessERT ]
   special:
   - !type:AddComponentSpecial
     components:
@@ -24,10 +25,10 @@
       prefix: rmc-job-prefix-rcm-breacher
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
         state: rmc_breacher
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
         state: background_twe
   hidden: true
 
@@ -66,6 +67,7 @@
   equipment:
     head: RMCHeadRoyalHelmet
     ears: RMCHeadsetRoyalMarine
+    eyes: RMCWeldingGogglesSuperior
     jumpsuit: RMCJumpsuitMarineRoyalDropPouch
     outerClothing: RMCArmorRoyalPointmanFilled
     gloves: RMCHandsVeteranRoyalMarine

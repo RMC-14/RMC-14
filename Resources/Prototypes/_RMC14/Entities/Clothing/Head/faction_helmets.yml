@@ -25,6 +25,9 @@
     visorsToAdd:
     - RMCVisorNightVisionAdvanced
     # TODO RMC14 security visor
+  - type: StorageFill # TODO RMC14: tactical M3 night vision goggles
+    contents:
+    - id: RMCHelmetGarbNightVision
 
 # Dutch's Dozen
 - type: entity

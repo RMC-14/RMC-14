@@ -79,5 +79,45 @@
     - RMCWeaponShotgunType23
     - RMCWeaponShotgun
 
+- type: entity
+  parent: RMCWeaponShotgunType23
+  id: RMCWeaponShotgunType23Specialist
+  suffix: Specialist
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentBarrelCharger
+          - RMCM5Bayonet
+        random:
+        - RMCCombatUtilityKnifeA
+        - RMCAttachmentBarrelCharger
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+        startingAttachable: RMCAttachmentMagneticHarness
+      rmc-aslot-stock:
+        startingAttachable: RMCAttachmentType23Stock
+        whitelist:
+          tags:
+          - RMCAttachmentType23Stock
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentUnderbarrelExtinguisher
+          - RMCAttachmentBurstFireAssembly
+        startingAttachable: RMCAttachmentUnderbarrelExtinguisher
+
 - type: Tag
   id: RMCWeaponShotgunType23

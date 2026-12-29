@@ -36,7 +36,7 @@ public sealed partial class Hallucinogenic : RMCChemicalEffect
         if (ProbHundred(5))
         {
             var emote = IoCManager.Resolve<IRobustRandom>().Pick(Emotes);
-            var chat = System<SharedCMChatSystem>(args);
+            var chat = System<SharedRMCChatSystem>(args);
             chat.Emote(args.TargetEntity, emote);
         }
 

@@ -9,14 +9,14 @@ using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Weapons.Ranged.Prediction;
 
-public abstract class SharedGunPredictionSystem : EntitySystem
+public abstract partial class SharedGunPredictionSystem : EntitySystem
 {
-    [Dependency] private readonly SharedCombatModeSystem _combatMode = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly GunAkimboSystem _akimbo = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly VehicleRideSurfaceSystem _rideSurface = default!;
+    [Dependency] private SharedCombatModeSystem _combatMode = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private GunAkimboSystem _akimbo = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private VehicleRideSurfaceSystem _rideSurface = default!;
 
     public bool GunPrediction { get; private set; }
 
@@ -38,7 +38,7 @@ public abstract class SharedGunPredictionSystem : EntitySystem
         }
 
         var offHand = !IsActiveGun(user.Value, gunUid);
-        if (offHand && !_akimbo.TryConsumeOffHandShot(user.Value, gunUid))
+        if (offHand && !_akimbo.CanFireOffHand(user.Value, gunUid))
             return null;
 
         var shootCoordinates = GetCoordinates(coordinates);
@@ -54,14 +54,10 @@ public abstract class SharedGunPredictionSystem : EntitySystem
         gun.ShootCoordinates = shootCoordinates;
         gun.Target = targetUid;
 #pragma warning restore RA0002
-        if (rearmSemiAuto || offHand)
+        if (rearmSemiAuto)
             _gun.ResetShotCounter(gunUid, gun);
 
-        var shot = _gun.AttemptShoot(user.Value, gunUid, gun, projectiles, session);
-        if (offHand)
-            _gun.EndBurst(gunUid, gun);
-
-        return shot;
+        return _gun.AttemptShoot(user.Value, gunUid, gun, projectiles, session);
     }
 
     private bool IsActiveGun(EntityUid user, EntityUid gun)

@@ -171,10 +171,10 @@
   components:
   - type: StorageFill
     contents:
-    - id: CMTraumaKit10
-    - id: CMTraumaKit10
-    - id: CMBurnKit10
-    - id: CMBurnKit10
+    - id: CMUpgradedTraumaKit10
+      amount: 2
+    - id: CMUpgradedBurnKit10
+      amount: 2
     - id: CMEpinephrineAutoInjector
     - id: CMDexalinPlusAutoInjector
     # TODO RMC: oxycodone autoinjector

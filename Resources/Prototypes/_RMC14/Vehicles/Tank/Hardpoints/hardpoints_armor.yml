@@ -108,6 +108,7 @@
     repairRate: 0.007
   - type: HardpointIntegrity
     maxIntegrity: 150
+  - type: VehicleSnowplowAttachment
   - type: HardpointVisual
     vehicleState: snowplow_0
     damagedVehicleState: snowplow_1

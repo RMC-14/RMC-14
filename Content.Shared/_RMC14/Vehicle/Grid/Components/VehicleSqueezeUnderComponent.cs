@@ -8,6 +8,9 @@ public sealed partial class VehicleSqueezeUnderComponent : Component
 {
     [DataField, AutoNetworkedField]
     public RMCSizes MinBlockingSize = RMCSizes.Big;
+
+    [ViewVariables]
+    public bool WasMoving;
 }
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]

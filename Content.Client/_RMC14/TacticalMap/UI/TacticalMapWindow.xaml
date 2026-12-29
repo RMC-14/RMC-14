@@ -1,0 +1,6 @@
+<ui:TacticalMapWindow
+    xmlns="https://spacestation14.io"
+    xmlns:ui="clr-namespace:Content.Client._RMC14.TacticalMap.UI"
+    Title="{Loc ui-tactical-map-window-title}" SetSize="600 600" MinSize="320 320">
+    <ui:TacticalMapView Name="View" Access="Public" />
+</ui:TacticalMapWindow>

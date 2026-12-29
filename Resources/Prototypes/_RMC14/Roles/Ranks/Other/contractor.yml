@@ -1,0 +1,40 @@
+# VAI on CM
+
+# Primary Operations
+- type: rank
+  id: RMCRankAEGISMercenary
+  name: Operator
+  prefix: Opr.
+  paygrade: A1-PO
+
+- type: rank
+  id: RMCRankAEGISSpecialist
+  name: Field Specialist
+  prefix: Spec.
+  paygrade: A2-PO
+
+- type: rank
+  id: RMCRankAEGISTeamLeader
+  name: Unit Leader
+  prefix: TL.
+  paygrade: A3-PO
+
+# Special Operations
+
+- type: rank
+  id: RMCRankAEGISMercenaryCovert
+  name: Operator
+  prefix: Opr.
+  paygrade: A1-SO
+
+- type: rank
+  id: RMCRankAEGISSpecialistCovert
+  name: Field Specialist
+  prefix: Spec.
+  paygrade: A2-SO
+
+- type: rank
+  id: RMCRankAEGISTeamLeaderCovert
+  name: Unit Leader
+  prefix: TL.
+  paygrade: A3-SO
