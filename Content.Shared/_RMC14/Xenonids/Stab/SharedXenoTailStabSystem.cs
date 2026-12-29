@@ -25,7 +25,6 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using System.Linq;
 using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.Stab;
@@ -97,9 +96,7 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
             Dirty(stab, melee);
         }
 
-        TailStabStats stabStats = new(stab.Comp);
-        if (args.UseAltTailStab && TryComp<XenoAltTailStabComponent>(stab, out var altTailStab))
-            stabStats = new(altTailStab);
+        var stabStats = GetStats(stab, args.UseAltTailStab);
 
         // TODO RMC14 sounds
         // TODO RMC14 lag compensation
@@ -111,15 +108,13 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
         var eve = new RMCGetTailStabBonusDamageEvent(new DamageSpecifier(), ref stab.Comp.BonusDamageMult);
         RaiseLocalEvent(stab, ref eve);
         damage += eve.Damage;
-        if (args.Entity == null ||
-            TerminatingOrDeleted(args.Entity) ||
-            !_xeno.CanAbilityAttackTarget(stab, args.Entity.Value, !stabStats.HitMobsOnly))
+        if (args.Entity == null || !CanHit(stab, args.Entity.Value, stabStats))
         {
             var missEvent = new MeleeHitEvent(new List<EntityUid>(), stab, stab, damage, null);
             RaiseLocalEvent(stab, missEvent);
 
             if (stabStats.ShowTail)
-                SpawnMissedTail(stab, userCoords, targetCoords);
+                SpawnTail(stab, GetMissEnd(stab, userCoords, targetCoords));
 
             if (TryComp<XenoFishingComponent>(stab, out var fisher))
                 _fishing.DoXenoFish((stab.Owner, fisher), args.Target, out fishingCatch);
@@ -146,20 +141,8 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
                 _interaction.DoContactInteraction(stab, stab);
                 _interaction.DoContactInteraction(stab, hit);
 
-                var targetPosition = _transform.GetMoverCoordinates(hit).Position;
-                var userPosition = _transform.GetMoverCoordinates(stab).Position;
-                var entities = GetNetEntityList(_melee.ArcRayCast(userPosition,
-                        (targetPosition -
-                         userPosition).ToWorldAngle(),
-                        0,
-                        stab.Comp.TailRange.Float(),
-                        _transform.GetMapId(stab.Owner),
-                        stab)
-                    .ToList());
-
-                foreach (var potentialTarget in entities)
+                foreach (var target in GetTargetsInPath(stab, hit))
                 {
-                    var target = GetEntity(potentialTarget);
                     if (!_directionBlock.IsAttackBlocked(stab, target))
                         continue;
 
@@ -288,15 +271,36 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
         _xenoEffect.SpawnLine(stab, target, stab.Comp.TelegraphEffect, stab.Comp.TelegraphTip, stab.Comp.TelegraphShortTip);
     }
 
-    private void SpawnMissedTail(Entity<XenoTailStabComponent> stab, MapCoordinates origin, MapCoordinates target)
+    public MapCoordinates GetMissEnd(Entity<XenoTailStabComponent> stab, MapCoordinates origin, MapCoordinates target)
     {
         var delta = target.Position - origin.Position;
         if (delta.LengthSquared() <= 0f)
-            return;
+            return origin;
 
         var distance = _interaction.UnobstructedDistance(origin, target, predicate: e => e == stab.Owner);
         distance = Math.Min(distance, stab.Comp.TailRange.Float());
-        SpawnTail(stab, origin.Offset(delta.Normalized() * distance));
+        return origin.Offset(delta.Normalized() * distance);
+    }
+
+    public TailStabStats GetStats(Entity<XenoTailStabComponent> stab, bool useAlt)
+    {
+        return useAlt && TryComp(stab, out XenoAltTailStabComponent? alt)
+            ? new TailStabStats(alt)
+            : new TailStabStats(stab.Comp);
+    }
+
+    public bool CanHit(Entity<XenoTailStabComponent> stab, EntityUid target, TailStabStats stats)
+    {
+        return !TerminatingOrDeleted(target) &&
+               _xeno.CanAbilityAttackTarget(stab, target, !stats.HitMobsOnly);
+    }
+
+    private HashSet<EntityUid> GetTargetsInPath(Entity<XenoTailStabComponent> stab, EntityUid target)
+    {
+        var targetPosition = _transform.GetMoverCoordinates(target).Position;
+        var userPosition = _transform.GetMoverCoordinates(stab).Position;
+        var angle = (targetPosition - userPosition).ToWorldAngle();
+        return _melee.ArcRayCast(userPosition, angle, 0, stab.Comp.TailRange.Float(), _transform.GetMapId(stab.Owner), stab);
     }
 
     protected virtual void DoLunge(Entity<XenoTailStabComponent, TransformComponent> user, Vector2 localPos, EntProtoId animationId)

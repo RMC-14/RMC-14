@@ -39,9 +39,6 @@ public sealed partial class XenoPierceComponent : Component
     public int RechargeTargetsRequired = 2;
 
     [DataField, AutoNetworkedField]
-    public EntProtoId Blocker = "RMCEffectXenoTelegraphInvisible";
-
-    [DataField, AutoNetworkedField]
     public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphPierce";
 
     [DataField, AutoNetworkedField]

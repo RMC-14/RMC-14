@@ -114,6 +114,7 @@
     checkCanAccess: false
   - type: EntityTargetAction
     targetCheckCanInteract: false
+    toggleOutline: false
   - type: WorldTargetAction
     event: !type:XenoTailStabEvent
   - type: XenoTailStabAction

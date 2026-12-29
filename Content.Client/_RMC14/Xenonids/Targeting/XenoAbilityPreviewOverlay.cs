@@ -1,4 +1,5 @@
 using Content.Client._RMC14.Xenonids.Effects;
+using Content.Client._RMC14.Xenonids.Stab;
 using Content.Client.Gameplay;
 using Content.Client.UserInterface.Systems.Actions;
 using Content.Shared._RMC14.Areas;
@@ -20,6 +21,7 @@ using Content.Shared._RMC14.Xenonids.Fruit.Components;
 using Content.Shared._RMC14.Xenonids.Pierce;
 using Content.Shared._RMC14.Xenonids.ResinSurge;
 using Content.Shared._RMC14.Xenonids.Spray;
+using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Actions.Components;
 using Content.Shared.Maps;
@@ -85,6 +87,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private static readonly ProtoId<TagPrototype> SpreaderIgnoreTag = "SpreaderIgnore";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
 
+    private const string UnreadyShader = "RMCXenoTelegraphUnready";
     private const float OutlineAlpha = 0.8f;
     private const float OutlineThickness = 0.1f;
     private const int BombardDefaultRadius = 3;
@@ -109,7 +112,9 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly SpriteSystem _sprite;
     private readonly TagSystem _tags;
     private readonly TurfSystem _turf;
+    private readonly XenoAbilityPreviewSystem _preview;
     private readonly XenoEffectSystem _xenoEffect;
+    private readonly XenoTailStabSystem _tailStab;
     private readonly EntityQuery<ActionsComponent> _actionsQ;
     private readonly EntityQuery<AlmayerComponent> _almayerQ;
     private readonly EntityQuery<BlockXenoConstructionComponent> _blockXenoConstructionQ;
@@ -129,6 +134,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly EntityQuery<XenoScissorCutComponent> _scissorsQ;
     private readonly EntityQuery<XenoHighGallopComponent> _highGallopQ;
     private readonly EntityQuery<XenoTailLashComponent> _tailLashQ;
+    private readonly EntityQuery<XenoTailStabComponent> _tailStabQ;
     private readonly EntityQuery<XenoFlurryComponent> _flurryQ;
     private readonly EntityQuery<XenoLeapComponent> _leapQ;
     private readonly EntityQuery<XenoChargeComponent> _chargeQ;
@@ -140,16 +146,17 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
     private Box2Rotated? _lastWorldBounds;
     private readonly HashSet<Vector2i> _tunnleableTileCache = [];
-    private readonly Dictionary<(EntProtoId Id, XenoTelegraphPerimeterEdges Edges), EntityUid> _effectSprites = new();
+    private readonly Dictionary<(EntProtoId Id, XenoTelegraphPerimeterEdges Edges, bool Ready), EntityUid> _effectSprites = new();
     private readonly List<MapCoordinates> _cells = new();
     private readonly List<Vector2> _segments = new();
     private readonly HashSet<Vector2i> _tiles = new();
     private readonly HashSet<Vector2i> _markerTiles = new();
     private readonly Queue<(Vector2i Indices, int Distance)> _smokeFrontier = new();
 
-    public XenoAbilityPreviewOverlay(IEntityManager ents)
+    public XenoAbilityPreviewOverlay(IEntityManager ents, XenoAbilityPreviewSystem preview)
     {
         _ents = ents;
+        _preview = preview;
         _input = IoCManager.Resolve<IInputManager>();
         _eye = IoCManager.Resolve<IEyeManager>();
         _player = IoCManager.Resolve<IPlayerManager>();
@@ -170,6 +177,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _transform = ents.System<SharedTransformSystem>();
         _turf = ents.System<TurfSystem>();
         _xenoEffect = ents.System<XenoEffectSystem>();
+        _tailStab = ents.System<XenoTailStabSystem>();
         _actionsQ = ents.GetEntityQuery<ActionsComponent>();
         _almayerQ = ents.GetEntityQuery<AlmayerComponent>();
         _blockXenoConstructionQ = ents.GetEntityQuery<BlockXenoConstructionComponent>();
@@ -189,6 +197,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _scissorsQ = ents.GetEntityQuery<XenoScissorCutComponent>();
         _highGallopQ = ents.GetEntityQuery<XenoHighGallopComponent>();
         _tailLashQ = ents.GetEntityQuery<XenoTailLashComponent>();
+        _tailStabQ = ents.GetEntityQuery<XenoTailStabComponent>();
         _flurryQ = ents.GetEntityQuery<XenoFlurryComponent>();
         _leapQ = ents.GetEntityQuery<XenoLeapComponent>();
         _chargeQ = ents.GetEntityQuery<XenoChargeComponent>();
@@ -297,6 +306,12 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
                 if (!_pierceQ.TryComp(player.Value, out var pierce))
                     return;
                 DrawPierce(args, player.Value, xform, originMap, mousePos, pierce);
+                break;
+
+            case XenoTailStabEvent tailStab:
+                if (!_tailStabQ.TryComp(player.Value, out var stab))
+                    return;
+                DrawTailStab(args, (player.Value, stab), originMap, mousePos, tailStab);
                 break;
 
             case XenoScissorCutActionEvent:
@@ -453,21 +468,50 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         if (tiles.Count == 0)
             return;
 
-        var origin = _transform.GetMoverCoordinates(player);
         var target = _xenoEffect.GetLineEnd(originMap, mousePos, tiles, blocker);
-        var end = _transform.ToCoordinates(origin.EntityId, target).Position;
-        var rotation = (end - origin.Position).ToWorldAngle() + _transform.GetWorldRotation(origin.EntityId);
-        _xenoEffect.GetLineSegments(origin.Position, end, _segments, out var isShort);
-        var tip = isShort ? pierce.TelegraphShortTip : pierce.TelegraphTip;
-        for (var i = 0; i < _segments.Count; i++)
-        {
-            var effect = i == _segments.Count - 1 ? tip : pierce.TelegraphEffect;
-            var position = _transform.ToMapCoordinates(origin.WithPosition(_segments[i])).Position;
-            DrawEffect(args, effect, position, rotation);
-        }
+        DrawTail(args, player, target, pierce.TelegraphEffect, pierce.TelegraphTip, pierce.TelegraphShortTip);
 
         if (blocker != null && TryGetEntityTile(blocker.Value, out var blockerInfo))
             DrawTileMarker(args.WorldHandle, blockerInfo, BlockerOutlineColor.WithAlpha(OutlineAlpha));
+    }
+
+    private void DrawTailStab(
+        in OverlayDrawArgs args,
+        Entity<XenoTailStabComponent> stab,
+        MapCoordinates originMap,
+        MapCoordinates mousePos,
+        XenoTailStabEvent ev)
+    {
+        if (!_tailStab.GetStats(stab, ev.UseAltTailStab).ShowTail)
+            return;
+
+        var end = _preview.TailStabTarget is { } target && _xformQ.HasComp(target)
+            ? _transform.GetMapCoordinates(target)
+            : _tailStab.GetMissEnd(stab, originMap, mousePos);
+        DrawTail(args, stab, end, stab.Comp.TelegraphEffect, stab.Comp.TelegraphTip, stab.Comp.TelegraphShortTip);
+    }
+
+    private void DrawTail(
+        in OverlayDrawArgs args,
+        EntityUid player,
+        MapCoordinates target,
+        EntProtoId segment,
+        EntProtoId tip,
+        EntProtoId shortTip)
+    {
+        var origin = _transform.GetMoverCoordinates(player);
+        var end = _transform.ToCoordinates(origin.EntityId, target).Position;
+        var rotation = (end - origin.Position).ToWorldAngle() + _transform.GetWorldRotation(origin.EntityId);
+        _xenoEffect.GetLineSegments(origin.Position, end, _segments, out var isShort);
+        if (isShort)
+            tip = shortTip;
+
+        for (var i = 0; i < _segments.Count; i++)
+        {
+            var effect = i == _segments.Count - 1 ? tip : segment;
+            var position = _transform.ToMapCoordinates(origin.WithPosition(_segments[i])).Position;
+            DrawEffect(args, effect, position, rotation);
+        }
     }
 
     private void DrawBombard(
@@ -647,8 +691,8 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         }
 
         // Filled and outlined overlay for all tunnelable tiles.
-        DrawTileFilled(args.WorldHandle, gridUid, grid, _tunnleableTileCache, TunnelAllowedFillColor);
-        DrawTileBorder(args.WorldHandle, gridUid, grid, _tunnleableTileCache, TunnelAllowedOutlineColor);
+        DrawTileFilled(args.WorldHandle, gridUid, grid, _tunnleableTileCache, GetColor(TunnelAllowedFillColor));
+        DrawTileBorder(args.WorldHandle, gridUid, grid, _tunnleableTileCache, GetColor(TunnelAllowedOutlineColor));
 
         // Little "ghost" tunnel sprite on the tile that it will be placed.
         if (TryGetTileIndices(originMap, out var playerTile) && _tunnleableTileCache.Contains(playerTile.Indices))
@@ -886,7 +930,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         XenoTelegraphPerimeterEdges edges = XenoTelegraphPerimeterEdges.None)
     {
         sprite = default;
-        var key = (effect, edges);
+        var key = (effect, edges, _preview.Ready);
         if (!_effectSprites.TryGetValue(key, out var uid) || !_ents.EntityExists(uid))
         {
             if (!_prototypes.HasIndex(effect))
@@ -900,6 +944,9 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
             if (edges != XenoTelegraphPerimeterEdges.None && _spriteQ.TryComp(uid, out var perimeter))
                 _sprite.LayerSetRsiState((uid, perimeter), XenoTelegraphPerimeterLayers.Base, PerimeterStates[(int) edges]);
+
+            if (!_preview.Ready && _spriteQ.TryComp(uid, out var unready))
+                SetUnready((uid, unready));
         }
 
         if (!_spriteQ.TryComp(uid, out var comp))
@@ -907,6 +954,20 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
         sprite = (uid, comp);
         return true;
+    }
+
+    private void SetUnready(Entity<SpriteComponent> sprite)
+    {
+        _sprite.SetColor(sprite.AsNullable(), Color.White.WithAlpha(sprite.Comp.Color.A));
+        for (var i = 0; i < sprite.Comp.AllLayers.Count(); i++)
+        {
+            sprite.Comp.LayerSetShader(i, UnreadyShader);
+        }
+    }
+
+    private Color GetColor(Color color)
+    {
+        return _preview.Ready ? color : XenoAbilityPreviewSystem.UnreadyColor.WithAlpha(color.A);
     }
 
     public void ClearEffectSprites()
@@ -921,11 +982,17 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
     private void DrawBorderFromCircleRadius(in OverlayDrawArgs args, Vector2 center, float radius, Color color)
     {
-        XenoOverlayDrawing.DrawDashedCircle(args.WorldHandle, center, radius, color);
+        XenoOverlayDrawing.DrawDashedCircle(args.WorldHandle, center, radius, GetColor(color));
     }
 
     private void DrawAimMarker(in OverlayDrawArgs args, Vector2 position, SpriteSpecifier.Rsi? marker = null, Color? modulate = null)
     {
+        if (!_preview.Ready)
+        {
+            marker = TintedAimMarker;
+            modulate = XenoAbilityPreviewSystem.UnreadyColor;
+        }
+
         var frames = _sprite.GetState(marker ?? AimMarker).GetFrames(RsiDirection.South);
         if (frames.Length == 0)
             return;

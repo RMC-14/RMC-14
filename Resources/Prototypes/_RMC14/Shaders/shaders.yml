@@ -106,12 +106,6 @@
     scroll_speed: 12.0
 
 - type: shader
-  id: RMCXenoTargetOutline
+  id: RMCXenoTelegraphUnready
   kind: source
-  path: "/Textures/Shaders/outline.swsl"
-  params:
-    outline_color: "#FF6A2ACC"
-    outline_fullbright: true
-    light_boost: 2
-    light_gamma: 0.9
-    light_whitepoint: 1
+  path: "/Textures/_RMC14/Shaders/xeno_telegraph_unready.swsl"
