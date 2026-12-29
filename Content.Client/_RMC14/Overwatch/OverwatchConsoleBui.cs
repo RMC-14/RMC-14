@@ -164,7 +164,12 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
                     return prio;
                 }
 
-                return Sorting(a).CompareTo(Sorting(b));
+                var priority = Sorting(a).CompareTo(Sorting(b));
+                if (priority != 0)
+                    return priority;
+
+                var roleOrder = string.CompareOrdinal(a.Marine?.Role?.Id, b.Marine?.Role?.Id);
+                return roleOrder != 0 ? roleOrder : a.Id.CompareTo(b.Id);
             });
 
             if (_squadViews.TryGetValue(squad.Id, out var monitor))
@@ -177,6 +182,7 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
                 monitor.Visible = squad.Id == activeSquad;
                 monitor.TacticalMapButton.OnPressed += _ => SendPredictedMessage(new OverwatchViewTacticalMapBuiMsg());
                 monitor.OperatorButton.OnPressed += _ => SendPredictedMessage(new OverwatchConsoleTakeOperatorBuiMsg());
+                monitor.OnStop += () => SendPredictedMessage(new OverwatchConsoleStopOverwatchBuiMsg());
                 monitor.SearchBar.OnTextChanged += _ =>
                 {
                     if (_entries.TryGetValue(squad.Id, out var currentEntries))
@@ -385,8 +391,6 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
 
             monitor.OverwatchLabel.Text = Loc.GetString("rmc-overwatch-console-dashboard", ("squadName", squad.Name));
 
-            monitor.OnStop += () => SendPredictedMessage(new OverwatchConsoleStopOverwatchBuiMsg());
-
             var allAlive = 0;
             var roles = new Dictionary<ProtoId<JobPrototype>, (HashSet<OverwatchMarine> Deployed, HashSet<OverwatchMarine> Alive, HashSet<OverwatchMarine> All)>();
             foreach (var role in _squad.SquadRolePrototypes)
@@ -437,16 +441,15 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
                 squadRows.Remove(id);
             }
 
-            foreach (var entry in entries)
+            for (var index = 0; index < entries.Count; index++)
             {
+                var entry = entries[index];
                 var id = entry.Id;
                 var roleName = Loc.GetString("rmc-overwatch-tripod-camera-role");
-                ProtoId<JobPrototype>? roleId = null;
                 string name;
                 if (entry.Marine is { } marine)
                 {
                     roleName = Loc.GetString("rmc-overwatch-console-role-none");
-                    roleId = marine.Role;
                     if (marine.RoleOverride is { } roleOverride && _localization.TryGetString(roleOverride, out var localizedName))
                         roleName = localizedName;
                     else if (_prototypes.TryIndex(marine.Role, out var job))
@@ -560,7 +563,6 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
                     monitor.Buttons.AddChild(buttonsContainer);
 
                     row = new OverwatchRow(
-                        roleId,
                         (namePanel, watchButton, watchLabel),
                         (rolePanel, roleLabel),
                         (statePanel, state),
@@ -569,14 +571,10 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
                         (buttonsContainer, hideButton, promoteButton)
                     );
                     squadRows[id] = row;
-
-                    if (roleId != null &&
-                        squadRows.TryFirstOrNull(r => r.Key != id && r.Value.RoleId == roleId, out var first))
-                    {
-                        var position = first.Value.Value.Name.Panel.GetPositionInParent() + 1;
-                        row.SetPosition(position);
-                    }
                 }
+
+                if (monitor.Names.GetChild(index) != row.Name.Panel)
+                    row.SetPosition(index);
 
                 var hasCamera = entry.IsCamera ||
                                 entry.Marine is { Camera: var cameraId } && cameraId != default;
@@ -638,9 +636,6 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
                 row.Buttons.Hide.Visible = showActions;
                 row.Buttons.Promote.Visible = showActions;
             }
-
-            if (squad.Leader is { } leaderId && squadRows.TryGetValue(leaderId, out var leaderRow))
-                leaderRow.SetPosition(0);
 
             var rolesList = new List<(string Role, HashSet<OverwatchMarine> Deployed, HashSet<OverwatchMarine> Alive, HashSet<OverwatchMarine> All, bool DisplayName, int Priority)>();
             foreach (var (id, (deployed, alive, all)) in roles)
@@ -1251,7 +1246,6 @@ public sealed partial class OverwatchConsoleBui : RMCPopOutBui<OverwatchConsoleW
     }
 
     private readonly record struct OverwatchRow(
-        ProtoId<JobPrototype>? RoleId,
         (PanelContainer Panel, Button Button, RichTextLabel Label) Name,
         (PanelContainer Panel, Label Label) Role,
         (PanelContainer Panel, RichTextLabel Label) State,

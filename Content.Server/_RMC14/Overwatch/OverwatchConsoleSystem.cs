@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Server.Chat.Systems;
 using Content.Shared._RMC14.Communications;
+using Content.Shared._RMC14.Cryostorage;
 using Content.Shared._RMC14.Overwatch;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids.Watch;
@@ -24,6 +25,7 @@ public sealed partial class OverwatchConsoleSystem : SharedOverwatchConsoleSyste
 
         SubscribeLocalEvent<ExpandICChatRecipientsEvent>(OnExpandRecipients);
 
+        SubscribeLocalEvent<TransformComponent, EnteredCryostorageEvent>(OnEnteredCryostorage);
         SubscribeLocalEvent<OverwatchCameraComponent, ComponentRemove>(OnWatchedRemove);
         SubscribeLocalEvent<OverwatchCameraComponent, EntityTerminatingEvent>(OnWatchedRemove);
         SubscribeLocalEvent<OverwatchCameraComponent, RMCOverwatchTripodSquadChangedEvent>(OnWatchedSquadChanged);
@@ -66,6 +68,19 @@ public sealed partial class OverwatchConsoleSystem : SharedOverwatchConsoleSyste
 
             if (!ev.Recipients.ContainsKey(session))
                 ev.Recipients.Add(session, new ChatSystem.ICChatRecipientData(distance, false, true));
+        }
+    }
+
+    private void OnEnteredCryostorage(Entity<TransformComponent> ent, ref EnteredCryostorageEvent args)
+    {
+        if (TryComp(ent, out OverwatchDataComponent? data))
+            data.Marine = null;
+
+        var watchers = AllEntityQuery<OverwatchWatchingComponent>();
+        while (watchers.MoveNext(out var actor, out var watching))
+        {
+            if (watching.Watching is { } camera && TransformSystem.ContainsEntity(ent.Owner, camera))
+                RemoveWatcher(actor);
         }
     }
 

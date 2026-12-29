@@ -86,8 +86,8 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
     private TimeSpan _maxProcessTime;
     private TimeSpan _nextUpdateTime;
     private TimeSpan _updateEvery;
-    private readonly Dictionary<Entity<SquadTeamComponent>, Queue<EntityUid>> _toProcess = new();
-    private readonly HashSet<Entity<SquadTeamComponent>> _toRemove = new();
+    private readonly HashSet<string> _activeGroups = new();
+    private readonly Queue<EntityUid> _pendingSquads = new();
     private float _offsetAmount = OverwatchWatchingComponent.OffsetAmount;
 
     private static readonly EntProtoId<ARESLogTypeComponent> LogCat = "ARESTabAnnouncementLogs";
@@ -172,12 +172,16 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
 
     private void OnBUIOpened(Entity<OverwatchConsoleComponent> ent, ref BoundUIOpenedEvent args)
     {
-        if (_net.IsClient)
+        if (_net.IsClient || args.UiKey is not OverwatchConsoleUI.Key)
             return;
 
         ent.Comp.OrbitalSafetyEngaged = _orbitalCannon.IsSafetyEngaged();
         Dirty(ent);
-        RefreshConsoleState(ent);
+
+        if (!_activeGroups.Contains(ent.Comp.Group))
+            _nextUpdateTime = default;
+        else if (_pendingSquads.Count == 0)
+            RefreshConsoleState(ent);
     }
 
     protected virtual void OnBUIClosed(Entity<OverwatchConsoleComponent> ent, ref BoundUIClosedEvent args)
@@ -531,7 +535,7 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
             return;
         }
 
-        if (!_inventory.TryGetInventoryEntity<OverwatchCameraComponent>(args.Target, out var camera))
+        if (IsPaused(args.Target) || !_inventory.TryGetInventoryEntity<OverwatchCameraComponent>(args.Target, out var camera))
         {
             _popup.PopupCursor("That marine has no camera to watch.", args.Actor, PopupType.MediumCaution);
             return;
@@ -1099,133 +1103,99 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
             Unwatch(ent.Owner, actor.PlayerSession);
     }
 
-    private void ProcessData()
+    private void UpdateSquadData(Entity<SquadTeamComponent> squad)
     {
-        if (_net.IsClient)
+        MapCoordinates? leaderCoords = null;
+        if (_squad.TryGetSquadLeader(squad, out var leader))
+            leaderCoords = TransformSystem.GetMapCoordinates(leader.Owner);
+
+        foreach (var member in squad.Comp.Members)
         {
-            _toProcess.Clear();
+            if (TerminatingOrDeleted(member))
+                continue;
+
+            // to ignore cryo'd marines
+            var xform = Transform(member);
+            if (!_map.TryGetMap(xform.MapID, out var mapId) || _map.IsPaused(mapId.Value))
+                continue;
+
+            var coords = TransformSystem.GetMapCoordinates(xform);
+            var name = Identity.Name(member, EntityManager);
+            var mobState = _mobStateQuery.CompOrNull(member)?.CurrentState ?? MobState.Alive;
+            var ssd = !_actor.HasComp(member);
+            var role = _originalRoleQuery.CompOrNull(member)?.Job;
+            var rank = _rankQuery.CompOrNull(member)?.Rank;
+            var location = _planetQuery.HasComp(mapId) ? OverwatchLocation.Planet : OverwatchLocation.Ship;
+            var areaName = _area.TryGetArea(coords, out _, out var areaProto) ? areaProto.Name : string.Empty;
+            var roleOverride = CompOrNull<RMCVendorRoleOverrideComponent>(member)?.GiveSquadRoleName ?? CompOrNull<UsedSkillPamphletComponent>(member)?.JobTitle;
+
+            Vector2? leaderDistance = null;
+            if (leaderCoords is { } leaderPosition && member != leader.Owner && leaderPosition.MapId == coords.MapId)
+                leaderDistance = leaderPosition.Position - coords.Position;
+
+            _inventory.TryGetInventoryEntity<OverwatchCameraComponent>(member, out var camera);
+
+            var data = EnsureComp<OverwatchDataComponent>(member);
+            data.Marine = new OverwatchMarine(
+                GetNetEntity(member),
+                GetNetEntity(camera),
+                name,
+                mobState,
+                ssd,
+                role,
+                location == OverwatchLocation.Planet,
+                location,
+                areaName,
+                leaderDistance,
+                rank,
+                roleOverride
+            );
+        }
+    }
+
+    private bool HasOverwatchReader(EntityUid console)
+    {
+        // Detaching a player leaves the server-side UI open.
+        foreach (var actor in _ui.GetActors(console, OverwatchConsoleUI.Key))
+        {
+            if (_actor.TryComp(actor, out var reader) && reader.PlayerSession?.AttachedEntity == actor)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void QueueSquads()
+    {
+        _activeGroups.Clear();
+        var consoles = EntityQueryEnumerator<OverwatchConsoleComponent>();
+        while (consoles.MoveNext(out var uid, out var console))
+        {
+            if (HasOverwatchReader(uid))
+                _activeGroups.Add(console.Group);
+            else
+                _ui.SetUiState(uid, OverwatchConsoleUI.Key, null);
+        }
+
+        if (_activeGroups.Count == 0)
             return;
-        }
 
-        try
+        var allSquads = _activeGroups.Contains(AdministratorGroup);
+        var squads = EntityQueryEnumerator<SquadTeamComponent>();
+        while (squads.MoveNext(out var uid, out var squad))
         {
-            var time = _timing.CurTime;
-            if (_toProcess.Count > 0)
-            {
-                foreach (var (squadId, membersQueue) in _toProcess)
-                {
-                    if (TerminatingOrDeleted(squadId))
-                    {
-                        _toRemove.Add(squadId);
-                        continue;
-                    }
-
-                    MapCoordinates? leaderCoords = null;
-                    if (_squad.TryGetSquadLeader(squadId, out var leader))
-                        leaderCoords = TransformSystem.GetMapCoordinates(leader);
-
-                    while (membersQueue.TryDequeue(out var member))
-                    {
-                        if (_timing.CurTime > time + _maxProcessTime)
-                            break;
-
-                        if (TerminatingOrDeleted(member))
-                            continue;
-
-                        // to ignore cryo'd marines
-                        var xform = Transform(member);
-                        if (!_map.TryGetMap(xform.MapID, out var mapId) ||
-                            _map.IsPaused(mapId.Value))
-                        {
-                            continue;
-                        }
-
-                        var coords = TransformSystem.GetMapCoordinates(member);
-                        var name = Identity.Name(member, EntityManager);
-                        var mobState = _mobStateQuery.CompOrNull(member)?.CurrentState ?? MobState.Alive;
-                        var ssd = !_actor.HasComp(member);
-                        var role = _originalRoleQuery.CompOrNull(member)?.Job;
-                        var rank = _rankQuery.CompOrNull(member)?.Rank;
-                        var location = _planetQuery.HasComp(mapId) ? OverwatchLocation.Planet : OverwatchLocation.Ship;
-                        var areaName = _area.TryGetArea(coords, out _, out var areaProto)
-                            ? areaProto.Name
-                            : string.Empty;
-                        var netMember = GetNetEntity(member);
-                        var roleOverride = CompOrNull<RMCVendorRoleOverrideComponent>(member)?.GiveSquadRoleName ?? CompOrNull<UsedSkillPamphletComponent>(member)?.JobTitle;
-
-                        Vector2? leaderDistance = null;
-                        if (member != leader.Owner &&
-                            leaderCoords != null &&
-                            leaderCoords.Value.MapId == coords.MapId)
-                        {
-                            leaderDistance = leaderCoords.Value.Position - coords.Position;
-                        }
-
-                        _inventory.TryGetInventoryEntity<OverwatchCameraComponent>(member, out var camera);
-
-                        var data = EnsureComp<OverwatchDataComponent>(member);
-                        data.Marine = new OverwatchMarine(
-                            netMember,
-                            GetNetEntity(camera),
-                            name,
-                            mobState,
-                            ssd,
-                            role,
-                            location == OverwatchLocation.Planet,
-                            location,
-                            areaName,
-                            leaderDistance,
-                            rank,
-                            roleOverride
-                        );
-                        Dirty(member, data);
-                    }
-
-                    if (membersQueue.Count == 0)
-                        _toRemove.Add(squadId);
-                }
-
-                foreach (var squad in _toRemove)
-                {
-                    _toProcess.Remove(squad);
-                }
-
-                return;
-            }
-
-            var query = EntityQueryEnumerator<SquadTeamComponent>();
-            while (query.MoveNext(out var squadId, out var squadComp))
-            {
-                var queue = _toProcess.GetOrNew((squadId, squadComp));
-                foreach (var member in squadComp.Members)
-                {
-                    queue.Enqueue(member);
-                }
-            }
-        }
-        catch
-        {
-            _toProcess.Clear();
-            throw;
+            if (squad.Members.Count > 0 && (allSquads || _activeGroups.Contains(squad.Group)))
+                _pendingSquads.Enqueue(uid);
         }
     }
 
     private void UpdateConsoles()
     {
-        if (_net.IsClient)
-            return;
-
-        var time = _timing.CurTime;
-        if (time < _nextUpdateTime)
-            return;
-
-        _nextUpdateTime = time + _updateEvery;
-
         var states = new Dictionary<string, OverwatchConsoleBuiState>();
         var query = EntityQueryEnumerator<OverwatchConsoleComponent>();
         while (query.MoveNext(out var uid, out var console))
         {
-            if (!_ui.IsUiOpen(uid, OverwatchConsoleUI.Key))
+            if (!_activeGroups.Contains(console.Group) || !HasOverwatchReader(uid))
                 continue;
 
             if (!states.TryGetValue(console.Group, out var state))
@@ -1240,7 +1210,33 @@ public abstract partial class SharedOverwatchConsoleSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
-        ProcessData();
+        if (_net.IsClient)
+            return;
+
+        if (_pendingSquads.Count == 0)
+        {
+            if (_timing.CurTime < _nextUpdateTime)
+                return;
+
+            _nextUpdateTime = _timing.CurTime + _updateEvery;
+            QueueSquads();
+            if (_activeGroups.Count == 0)
+                return;
+        }
+
+        var deadline = _timing.RealTime + _maxProcessTime;
+        while (_pendingSquads.TryDequeue(out var uid))
+        {
+            if (!TryComp(uid, out SquadTeamComponent? squad) || TerminatingOrDeleted(uid) || IsPaused(uid))
+                continue;
+
+            UpdateSquadData((uid, squad));
+
+            // The squad leader's position is only checked once per squad
+            if (_pendingSquads.Count > 0 && _maxProcessTime > TimeSpan.Zero && _timing.RealTime >= deadline)
+                return;
+        }
+
         UpdateConsoles();
     }
 }
