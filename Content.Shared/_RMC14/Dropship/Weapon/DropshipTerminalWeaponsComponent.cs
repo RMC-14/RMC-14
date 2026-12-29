@@ -4,10 +4,14 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._RMC14.Dropship.Weapon;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true, true)]
 [Access(typeof(SharedDropshipWeaponSystem))]
 public sealed partial class DropshipTerminalWeaponsComponent : Component
 {
+    public const int TargetsPerPage = 5;
+    public const int MissionsPerPage = 10;
+    public const int StrikeMissionsPerPage = 4;
+
     [DataField, AutoNetworkedField]
     public Screen ScreenOne;
 
@@ -27,19 +31,10 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     public List<TargetEnt> Targets = new();
 
     [DataField, AutoNetworkedField]
-    public int TargetsPage;
-
-    [DataField, AutoNetworkedField]
     public List<TargetEnt> Medevacs = new();
 
     [DataField, AutoNetworkedField]
-    public int MedevacsPage;
-
-    [DataField, AutoNetworkedField]
     public List<TargetEnt> Fultons = new();
-
-    [DataField, AutoNetworkedField]
-    public int FultonsPage;
 
     [DataField, AutoNetworkedField]
     public bool NightVision;
@@ -101,12 +96,6 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     [DataField, AutoNetworkedField]
     public Direction StrikeVector = Direction.North;
 
-    [DataField, AutoNetworkedField]
-    public int ScreenOneFireMissionPage;
-
-    [DataField, AutoNetworkedField]
-    public int ScreenTwoFireMissionPage;
-
     /// <summary>
     ///     The max length of a fire mission's name. Values higher than 40 might mess up how some of the UI looks.
     /// </summary>
@@ -122,7 +111,12 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
         bool QuickMode,
         int? FireMissionId,
         int? ViewingMissionId,
-        NetEntity? EditorWeapon
+        NetEntity? EditorWeapon,
+        int TargetPage = 0,
+        int MedevacPage = 0,
+        int FultonPage = 0,
+        int MissionPage = 0,
+        int StrikePage = 0
     );
 
     [DataRecord]

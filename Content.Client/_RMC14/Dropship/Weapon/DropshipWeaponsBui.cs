@@ -41,9 +41,6 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
     private TacticalMapView? _embeddedTacMapScreen2;
     private readonly List<TacticalMapViewBinder> _embeddedTacMapBinders = new();
 
-    private const int FireMissionCreateButtonsPerPage= 10;
-    private const int FireMissionStrikeButtonsPerPage = 5;
-
     protected override DropshipWeaponsWindow? Window { get; set; }
 
     public DropshipWeaponsBui(EntityUid owner, Enum uiKey) : base(owner, uiKey)
@@ -85,7 +82,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             var first = screen == Window.ScreenOne;
             screen.FireMissionCreate.LengthPicker.OnItemSelected += args => args.Button.SelectId(args.Id);
             screen.FireMissionCreate.FireMissionNameEntered += name =>
-                SendPredictedMessage(new DropshipTerminalWeaponsCreateFireMissionMsg(name, screen.FireMissionCreate.LengthPicker.SelectedId));
+                SendPredictedMessage(new DropshipTerminalWeaponsCreateFireMissionMsg(first, name, screen.FireMissionCreate.LengthPicker.SelectedId));
             screen.FireMissionEdit.LengthChanged += (id, length) =>
                 SendPredictedMessage(new DropshipTerminalWeaponsSetFireMissionLengthMsg(first, id, length));
             screen.FireMissionEdit.FireMissionOffsetSelected += (id, weapon, step, offset) =>
@@ -203,8 +200,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
 
         void AddButtons(
             Func<NetEntity, BoundUserInterfaceMessage> selectMsg,
-            BoundUserInterfaceMessage previousMsg,
-            BoundUserInterfaceMessage nextMsg,
+            DropshipWeaponsList list,
             DropshipWeaponsButtonRow row,
             List<TargetEnt> targets,
             int page,
@@ -214,11 +210,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             previous = default;
             next = default;
 
-            var firstTarget = page * 5;
-            if (targets.Count <= 5)
-                firstTarget = 0;
-            else if (firstTarget > targets.Count - 5)
-                firstTarget = targets.Count - 5;
+            var firstTarget = page * TargetsPerPage;
 
             DropshipWeaponsButtonData? GetTargetData(int index)
             {
@@ -230,10 +222,10 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             }
 
             if (firstTarget > 0)
-                previous = ButtonAction("previous", _ => SendPredictedMessage(previousMsg));
+                previous = ButtonAction("previous", _ => SendPredictedMessage(new DropshipTerminalWeaponsSetPageMsg(first, list, page - 1)));
 
             if (firstTarget + 4 < targets.Count - 1)
-                next = ButtonAction("next", _ => SendPredictedMessage(nextMsg));
+                next = ButtonAction("next", _ => SendPredictedMessage(new DropshipTerminalWeaponsSetPageMsg(first, list, page + 1)));
 
             var one = GetTargetData(firstTarget);
             var two = GetTargetData(firstTarget + 1);
@@ -247,11 +239,10 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         {
             AddButtons(
                 id => new DropshipTerminalWeaponsTargetsSelectMsg(id),
-                new DropshipTerminalWeaponsTargetsPreviousMsg(),
-                new DropshipTerminalWeaponsTargetsNextMsg(),
+                DropshipWeaponsList.Targets,
                 screen.RightRow,
                 terminal.Targets,
-                terminal.TargetsPage,
+                compScreen.TargetPage,
                 out previous,
                 out next
             );
@@ -499,11 +490,10 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             {
                 AddButtons(
                     id => new DropshipTerminalWeaponsMedevacSelectMsg(id),
-                    new DropshipTerminalWeaponsMedevacPreviousMsg(),
-                    new DropshipTerminalWeaponsMedevacNextMsg(),
+                    DropshipWeaponsList.Medevac,
                     screen.LeftRow,
                     terminal.Medevacs,
-                    terminal.MedevacsPage,
+                    compScreen.MedevacPage,
                     out var previous,
                     out var next
                 );
@@ -517,11 +507,10 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             {
                 AddButtons(
                     id => new DropshipTerminalWeaponsFultonSelectMsg(id),
-                    new DropshipTerminalWeaponsFultonPreviousMsg(),
-                    new DropshipTerminalWeaponsFultonNextMsg(),
+                    DropshipWeaponsList.Fulton,
                     screen.LeftRow,
                     terminal.Fultons,
-                    terminal.FultonsPage,
+                    compScreen.FultonPage,
                     out var previous,
                     out var next
                 );
@@ -652,33 +641,13 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             }
             case FireMissionCreate:
             {
-                DropshipWeaponsButtonData? previousButton = null;
-                DropshipWeaponsButtonData? nextButton = null;
-
-                var currentPage = first ? terminal.ScreenOneFireMissionPage : terminal.ScreenTwoFireMissionPage;
-                if (currentPage > 0)
-                {
-                    previousButton = new DropshipWeaponsButtonData(
-                        Loc.GetString("rmc-dropship-weapons-previous"),
-                        _ => SendPredictedMessage(new DropshipTerminalWeaponsFireMissionPreviousMsg(
-                            first,
-                            FireMissionCreateButtonsPerPage,
-                            0
-                        ))
-                    );
-                }
-
-                if (terminal.FireMissions.Count > FireMissionCreateButtonsPerPage * (currentPage + 1))
-                {
-                    nextButton = new DropshipWeaponsButtonData(
-                        Loc.GetString("rmc-dropship-weapons-next"),
-                        _ => SendPredictedMessage(new DropshipTerminalWeaponsFireMissionNextMsg(
-                            first,
-                            FireMissionCreateButtonsPerPage,
-                            0
-                        ))
-                    );
-                }
+                var currentPage = compScreen.MissionPage;
+                var previousButton = currentPage > 0
+                    ? ButtonAction("previous", _ => SendPredictedMessage(new DropshipTerminalWeaponsSetPageMsg(first, DropshipWeaponsList.FireMissions, currentPage - 1)))
+                    : (DropshipWeaponsButtonData?) null;
+                var nextButton = terminal.FireMissions.Count > MissionsPerPage * (currentPage + 1)
+                    ? ButtonAction("next", _ => SendPredictedMessage(new DropshipTerminalWeaponsSetPageMsg(first, DropshipWeaponsList.FireMissions, currentPage + 1)))
+                    : (DropshipWeaponsButtonData?) null;
 
                 AddPagedButtons(
                     terminal.FireMissions,
@@ -687,7 +656,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                         _ => SendPredictedMessage(new DropshipTerminalWeaponsViewFireMissionMsg(first, mission.Id))
                     ),
                     new[] { screen.LeftRow, screen.RightRow },
-                    buttonsPerRow: FireMissionCreateButtonsPerPage / 2,
+                    buttonsPerRow: MissionsPerPage / 2,
                     currentPage
                 );
 
@@ -695,7 +664,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 screen.BottomRow.SetData(exit, five: nextButton);
                 screen.ScreenLabel.Visible = false;
                 screen.FireMissionCreate.LengthPicker.SetLengths(terminal.MaxTiming);
-                screen.FireMissionCreate.RefreshFireMissions(terminal.FireMissions, terminal.MaxFireMissions);
+                screen.FireMissionCreate.RefreshFireMissions(terminal.FireMissions, terminal.MaxFireMissions, currentPage);
                 screen.FireMissionCreate.Visible = true;
                 break;
             }
@@ -746,35 +715,14 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             }
             case StrikeFireMission:
             {
-                DropshipWeaponsButtonData? previousButton = null;
-                DropshipWeaponsButtonData? nextButton = null;
-
-                var currentPage = first ? terminal.ScreenOneFireMissionPage : terminal.ScreenTwoFireMissionPage;
-                var fixedButtons = new List<DropshipWeaponsButtonData>() { cancel };
-
-                if (currentPage > 0)
-                {
-                    previousButton = new DropshipWeaponsButtonData(
-                        Loc.GetString("rmc-dropship-weapons-previous"),
-                        _ => SendPredictedMessage(new DropshipTerminalWeaponsFireMissionPreviousMsg(
-                            first,
-                            FireMissionStrikeButtonsPerPage,
-                            fixedButtons.Count
-                        ))
-                    );
-                }
-
-                if (terminal.FireMissions.Count > (FireMissionStrikeButtonsPerPage - fixedButtons.Count) * (currentPage + 1))
-                {
-                    nextButton = new DropshipWeaponsButtonData(
-                        Loc.GetString("rmc-dropship-weapons-next"),
-                        _ => SendPredictedMessage(new DropshipTerminalWeaponsFireMissionNextMsg(
-                            first,
-                            FireMissionStrikeButtonsPerPage,
-                            fixedButtons.Count
-                        ))
-                    );
-                }
+                var currentPage = compScreen.StrikePage;
+                var fixedButtons = new List<DropshipWeaponsButtonData> { cancel };
+                var previousButton = currentPage > 0
+                    ? ButtonAction("previous", _ => SendPredictedMessage(new DropshipTerminalWeaponsSetPageMsg(first, DropshipWeaponsList.StrikeMissions, currentPage - 1)))
+                    : (DropshipWeaponsButtonData?) null;
+                var nextButton = terminal.FireMissions.Count > StrikeMissionsPerPage * (currentPage + 1)
+                    ? ButtonAction("next", _ => SendPredictedMessage(new DropshipTerminalWeaponsSetPageMsg(first, DropshipWeaponsList.StrikeMissions, currentPage + 1)))
+                    : (DropshipWeaponsButtonData?) null;
 
                 AddPagedButtons(
                     terminal.FireMissions,
@@ -783,7 +731,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                         _ => SendPredictedMessage(new DropshipTerminalWeaponsSelectFireMissionMsg(first, mission.Id))
                     ),
                     new[] { screen.LeftRow },
-                    buttonsPerRow: FireMissionStrikeButtonsPerPage,
+                    buttonsPerRow: StrikeMissionsPerPage + fixedButtons.Count,
                     currentPage,
                     fixedButtons
                 );

@@ -28,7 +28,7 @@ public sealed partial class DropshipFireMissionCreateScreen : PanelContainer
         FireMissionNameInput.Clear();
     }
 
-    public void RefreshFireMissions(List<FireMissionData> fireMissions, int maxFireMissions)
+    public void RefreshFireMissions(List<FireMissionData> fireMissions, int maxFireMissions, int page)
     {
         var listFull = fireMissions.Count >= maxFireMissions;
         FireMissionTitle.Text = listFull
@@ -39,18 +39,19 @@ public sealed partial class DropshipFireMissionCreateScreen : PanelContainer
 
         FireMissionsListContainer.RemoveAllChildren();
 
-        var displayId = 1;
-        foreach (var fm in fireMissions)
+        var start = page * DropshipTerminalWeaponsComponent.MissionsPerPage;
+        var end = Math.Min(start + DropshipTerminalWeaponsComponent.MissionsPerPage, fireMissions.Count);
+        for (var i = start; i < end; i++)
         {
+            var fm = fireMissions[i];
             var label = new RichTextLabel
             {
-                Text = $"FM {displayId}. {FormattedMessage.EscapeText(fm.Name)}",
+                Text = $"FM {i + 1}. {FormattedMessage.EscapeText(fm.Name)}",
                 HorizontalAlignment = HAlignment.Center,
                 ModulateSelfOverride= Color.FromHex("#00FF36"),
             };
 
             FireMissionsListContainer.AddChild(label);
-            displayId++;
         }
     }
 }

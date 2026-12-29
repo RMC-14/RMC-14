@@ -173,14 +173,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 subs.Event<DropshipTerminalWeaponsCancelMsg>(OnWeaponsCancelMsg);
                 subs.Event<DropshipTerminalWeaponsAdjustOffsetMsg>(OnWeaponsAdjustOffset);
                 subs.Event<DropshipTerminalWeaponsResetOffsetMsg>(OnWeaponsResetOffset);
-                subs.Event<DropshipTerminalWeaponsTargetsPreviousMsg>(OnWeaponsTargetsPrevious);
-                subs.Event<DropshipTerminalWeaponsTargetsNextMsg>(OnWeaponsTargetsNext);
+                subs.Event<DropshipTerminalWeaponsSetPageMsg>(OnSetPage);
                 subs.Event<DropshipTerminalWeaponsTargetsSelectMsg>(OnWeaponsTargetsSelect);
-                subs.Event<DropshipTerminalWeaponsMedevacPreviousMsg>(OnWeaponsMedevacPrevious);
-                subs.Event<DropshipTerminalWeaponsMedevacNextMsg>(OnWeaponsMedevacNext);
                 subs.Event<DropshipTerminalWeaponsMedevacSelectMsg>(OnWeaponsMedevacSelect);
-                subs.Event<DropshipTerminalWeaponsFultonPreviousMsg>(OnWeaponsFultonPrevious);
-                subs.Event<DropshipTerminalWeaponsFultonNextMsg>(OnWeaponsFultonNext);
                 subs.Event<DropshipTerminalWeaponsFultonSelectMsg>(OnWeaponsFultonSelect);
                 subs.Event<DropShipTerminalWeaponsParaDropTargetSelectMsg>(OnWeaponsParaDropSelect);
                 subs.Event<DropShipTerminalWeaponsSpotlightToggleMsg>(OnWeaponsSpotlightSelect);
@@ -193,8 +188,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 subs.Event<DropshipTerminalWeaponsDeleteFireMissionMsg>(OnDeleteFireMission);
                 subs.Event<DropshipTerminalWeaponsSelectFireMissionMsg>(OnSelectFireMission);
                 subs.Event<DropshipTerminalWeaponsSelectStrikeVectorMsg>(OnSelectStrikeVector);
-                subs.Event<DropshipTerminalWeaponsFireMissionNextMsg>(OnNextFireMission);
-                subs.Event<DropshipTerminalWeaponsFireMissionPreviousMsg>(OnPreviousFireMission);
                 subs.Event<DropShipTerminalWeaponsLaunchOrdnanceMsg>(OnWeaponsLaunchOrdnance);
             });
 
@@ -435,6 +428,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                     continue;
 
                 targets.RemoveAt(i);
+                ClampPages(terminal, ref terminal.ScreenOne);
+                ClampPages(terminal, ref terminal.ScreenTwo);
                 break;
             }
 
@@ -603,8 +598,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (args.Screen == StrikeWeapon)
             screen.Weapon = null;
 
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
+        DirtyScreen(ent, args.First);
     }
 
     private void OnWeaponsQuickModeMsg(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsQuickModeMsg args)
@@ -802,8 +796,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
         screen.State = Main;
 
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
+        DirtyScreen(ent, args.First);
     }
 
     private void OnWeaponsCancelMsg(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsCancelMsg args)
@@ -815,8 +808,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             _ => screen.State,
         };
 
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
+        DirtyScreen(ent, args.First);
     }
 
     private void OnWeaponsAdjustOffset(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsAdjustOffsetMsg args)
@@ -860,18 +852,52 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         RefreshWeaponsUI(ent);
     }
 
-    private void OnWeaponsTargetsPrevious(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsTargetsPreviousMsg args)
+    private void OnSetPage(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsSetPageMsg args)
     {
-        ent.Comp.TargetsPage = Math.Max(0, ent.Comp.TargetsPage - 1);
-        Dirty(ent);
+        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        var page = Math.Max(0, args.Page);
+        switch (args.List)
+        {
+            case DropshipWeaponsList.Targets:
+                screen.TargetPage = page;
+                break;
+            case DropshipWeaponsList.Medevac:
+                screen.MedevacPage = page;
+                break;
+            case DropshipWeaponsList.Fulton:
+                screen.FultonPage = page;
+                break;
+            case DropshipWeaponsList.FireMissions:
+                screen.MissionPage = page;
+                break;
+            case DropshipWeaponsList.StrikeMissions:
+                screen.StrikePage = page;
+                break;
+            default:
+                return;
+        }
+
+        ClampPages(ent.Comp, ref screen);
+        DirtyScreen(ent, args.First);
+    }
+
+    private void DirtyScreen(Entity<DropshipTerminalWeaponsComponent> ent, bool first)
+    {
+        if (first)
+            DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.ScreenOne));
+        else
+            DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.ScreenTwo));
+
         RefreshWeaponsUI(ent);
     }
 
-    private void OnWeaponsTargetsNext(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsTargetsNextMsg args)
+    private static void ClampPages(DropshipTerminalWeaponsComponent terminal, ref Screen screen)
     {
-        ent.Comp.TargetsPage = Math.Min(ent.Comp.Targets.Count / 5, ent.Comp.TargetsPage + 1);
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
+        screen.TargetPage = Math.Min(screen.TargetPage, Math.Max(0, terminal.Targets.Count - 1) / TargetsPerPage);
+        screen.MedevacPage = Math.Min(screen.MedevacPage, Math.Max(0, terminal.Medevacs.Count - 1) / TargetsPerPage);
+        screen.FultonPage = Math.Min(screen.FultonPage, Math.Max(0, terminal.Fultons.Count - 1) / TargetsPerPage);
+        screen.MissionPage = Math.Min(screen.MissionPage, Math.Max(0, terminal.FireMissions.Count - 1) / MissionsPerPage);
+        screen.StrikePage = Math.Min(screen.StrikePage, Math.Max(0, terminal.FireMissions.Count - 1) / StrikeMissionsPerPage);
     }
 
     private void OnWeaponsTargetsSelect(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsTargetsSelectMsg args)
@@ -886,20 +912,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         UpdateTarget(ent, target.Value);
     }
 
-    private void OnWeaponsMedevacPrevious(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsMedevacPreviousMsg args)
-    {
-        ent.Comp.MedevacsPage = Math.Max(0, ent.Comp.MedevacsPage - 1);
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
-    }
-
-    private void OnWeaponsMedevacNext(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsMedevacNextMsg args)
-    {
-        ent.Comp.MedevacsPage = Math.Min(ent.Comp.Medevacs.Count % 5, ent.Comp.MedevacsPage + 1);
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
-    }
-
     private void OnWeaponsMedevacSelect(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsMedevacSelectMsg args)
     {
         if (!TryGetEntity(args.Target, out var target) ||
@@ -911,20 +923,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
         UpdateTarget(ent, target.Value);
         _popup.PopupClient("You move your dropship above the selected stretcher's beacon. You can now manually activate the medevac system to hoist the patient up.", args.Actor);
-    }
-
-    private void OnWeaponsFultonPrevious(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsFultonPreviousMsg args)
-    {
-        ent.Comp.FultonsPage = Math.Max(0, ent.Comp.FultonsPage - 1);
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
-    }
-
-    private void OnWeaponsFultonNext(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsFultonNextMsg args)
-    {
-        ent.Comp.FultonsPage = Math.Min(ent.Comp.Fultons.Count % 5, ent.Comp.FultonsPage + 1);
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
     }
 
     private void OnWeaponsFultonSelect(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsFultonSelectMsg args)
@@ -1181,6 +1179,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
         var newFireMission = new FireMissionData(ent.Comp.NextFireMissionId++, name, args.LengthTiles, []);
         ent.Comp.FireMissions.Add(newFireMission);
+        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        screen.MissionPage = (ent.Comp.FireMissions.Count - 1) / MissionsPerPage;
         Dirty(ent);
 
         RefreshWeaponsUI(ent);
@@ -1279,6 +1279,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
         ClearMission(ref ent.Comp.ScreenOne, missionId);
         ClearMission(ref ent.Comp.ScreenTwo, missionId);
+        ClampPages(ent.Comp, ref ent.Comp.ScreenOne);
+        ClampPages(ent.Comp, ref ent.Comp.ScreenTwo);
         Dirty(ent);
         RefreshWeaponsUI(ent);
     }
@@ -1320,32 +1322,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         ent.Comp.StrikeVector = args.Direction;
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
         screen.State = Target;
-
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
-    }
-
-    private void OnNextFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsFireMissionNextMsg args)
-    {
-        ref var page = ref args.First ? ref ent.Comp.ScreenOneFireMissionPage : ref ent.Comp.ScreenTwoFireMissionPage;
-        var itemsPerPage = args.TargetsPerPage - args.FixedButtonsCount;
-        var totalPages = (ent.Comp.FireMissions.Count + itemsPerPage - 1) / itemsPerPage;
-        var maxPageIndex = totalPages - 1;
-
-        page = Math.Min(page + 1, maxPageIndex);
-
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
-    }
-
-    private void OnPreviousFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsFireMissionPreviousMsg args)
-    {
-        ref var page = ref args.First ? ref ent.Comp.ScreenOneFireMissionPage : ref ent.Comp.ScreenTwoFireMissionPage;
-        var itemsPerPage = args.TargetsPerPage - args.FixedButtonsCount;
-        var totalPages = (ent.Comp.FireMissions.Count + itemsPerPage - 1) / itemsPerPage;
-        var maxPageIndex = totalPages - 1;
-
-        page = Math.Min(page - 1, maxPageIndex);
 
         Dirty(ent);
         RefreshWeaponsUI(ent);
