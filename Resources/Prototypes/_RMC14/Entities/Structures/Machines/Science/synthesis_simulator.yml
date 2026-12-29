@@ -118,13 +118,12 @@
   - type: InteractionOutline
   - type: Sprite
     sprite: _RMC14/Structures/Machines/Science/modifier.rsi
+    offset: 0.5, 0
     layers:
     - map: ["base"]
       state: "modifier_off"
-      offset: 0.5, 0
     - map: ["enum.PowerDeviceVisualLayers.Powered"]
       state: "modifier"
-      offset: 0.5, 0
     snapCardinals: true
   - type: Appearance
   - type: GenericVisualizer

@@ -96,3 +96,12 @@
 - type: playTimeTracker
   id: CMJobResearcher
   isHumanoid: true
+
+- type: entity
+  parent: CMGuidebookRole
+  id: RMCGuidebookRoleResearcher
+  name: Researcher
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: researcher_guidebook
