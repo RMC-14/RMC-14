@@ -258,7 +258,21 @@
     headerMargin: 0.0, 0.0, 0.0, 1.0
 
 - type: entity
+  abstract: true
   parent: RMCPaperWeYa
+  id: RMCPaperWeYaWritten
+  components:
+  - type: Sprite
+    layers:
+    - state: paper
+    - state: paper_words
+      map: ["enum.PaperVisualLayers.Writing"]
+    - state: paper_stamped
+      map: ["enum.PaperVisualLayers.Stamp"]
+      visible: false
+
+- type: entity
+  parent: RMCPaperWeYaWritten
   id: RMCChemResearchReport
   name: research report
   description: A Weston-Yamada chemical research report, automatically printed by an XRF scanner or synthesis simulator.
@@ -266,13 +280,13 @@
   - type: RMCChemResearchReport
 
 - type: entity
-  parent: RMCPaperWeYa
+  parent: RMCPaperWeYaWritten
   id: RMCChemContractNotes
   name: research notes
   description: A Weston-Yamada document printed by a research data terminal.
 
 - type: entity
-  parent: RMCPaperWeYa
+  parent: RMCPaperWeYaWritten
   id: RMCIntelResearchPaper
   name: property breakthrough report
   description: A leaked Weston-Yamada document detailing a breakthrough chemical property combination.
@@ -283,7 +297,7 @@
     isCorrodible: false
 
 - type: entity
-  parent: RMCPaperWeYa
+  parent: RMCPaperWeYaWritten
   id: RMCChemGrantNotes
   name: research grant notice
   description: A Weston-Yamada research grant notice, redeemable for credits at a research terminal.
@@ -303,7 +317,7 @@
     maxGrant: 4
 
 - type: entity
-  parent: RMCPaperWeYa
+  parent: RMCPaperWeYaWritten
   id: RMCChemSynthesisNotes
   name: synthesis notes
   description: A leaked Weston-Yamada document detailing the synthesis of an experimental compound.
