@@ -49,21 +49,23 @@ rmc-dropship-weapons-target = TARGET
 rmc-dropship-weapons-maps = MAPS
 rmc-dropship-weapons-cams = CAMS
 rmc-dropship-weapons-cancel = CANCEL
-rmc-dropship-weapons-exit = EXIT
+rmc-dropship-weapons-exit = HOME
 rmc-dropship-weapons-lock = LOCK
 rmc-dropship-weapons-clear = CLEAR
 rmc-dropship-weapons-enable = ENABLE
 rmc-dropship-weapons-disable = DISABLE
 rmc-dropship-weapons-deploy = DEPLOY
 rmc-dropship-weapons-retract = RETRACT
-rmc-dropship-weapons-auto-deploy = AUTO-DEPLOY
+rmc-dropship-weapons-auto-deploy = AUTO-
+    DEPLOY
 rmc-dropship-weapons-view = VIEW
 rmc-dropship-weapons-edit = EDIT
 rmc-dropship-weapons-delete = DELETE
 
+rmc-dropship-weapons-reset-offset = Reset camera offset
 rmc-dropship-weapons-offset-calibration = Camera
   Offset
-rmc-dropship-weapons-offset-calibration-does-not-affect-direct-bombardment = Does not affect direct bombardment!
+rmc-dropship-weapons-offset-calibration-does-not-affect-direct-bombardment = Moves the camera and the starting point of a fire mission. Direct fire stays on the signal.
 
 rmc-dropship-weapons-fire = FIRE
 rmc-dropship-weapons-strike = STRIKE

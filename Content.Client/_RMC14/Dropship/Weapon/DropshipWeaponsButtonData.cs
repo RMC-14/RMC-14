@@ -3,7 +3,13 @@
 namespace Content.Client._RMC14.Dropship.Weapon;
 
 public readonly record struct DropshipWeaponsButtonData(
-    LocId Text,
+    string Text,
     Action<BaseButton.ButtonEventArgs> OnPressed,
-    NetEntity? Weapon = null
+    NetEntity? Entity = null,
+    string? Detail = null,
+    string? ToolTip = null,
+    bool Selected = false,
+    bool Disabled = false,
+    int? MissionId = null,
+    Color? DetailColor = null
 );

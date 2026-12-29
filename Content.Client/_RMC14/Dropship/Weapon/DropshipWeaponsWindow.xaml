@@ -22,6 +22,7 @@
                     <Button Name="OffsetLeftButton" Access="Public" StyleClasses="OpenBoth"
                             HorizontalExpand="True" />
                     <Button Name="ResetOffsetButton" Access="Public"
+                            ToolTip="{Loc 'rmc-dropship-weapons-reset-offset'}"
                             StyleClasses="OpenBoth" HorizontalExpand="True" MinWidth="28" />
                     <Button Name="OffsetRightButton" Access="Public" StyleClasses="OpenBoth"
                             HorizontalExpand="True" />

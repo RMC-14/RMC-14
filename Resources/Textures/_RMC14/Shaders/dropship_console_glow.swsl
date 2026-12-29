@@ -1,0 +1,10 @@
+light_mode unshaded;
+
+uniform highp vec4 centerColor;
+uniform highp vec4 edgeColor;
+
+void fragment()
+{
+    highp float radius = length(UV - vec2(0.5)) / length(vec2(0.5));
+    COLOR = mix(centerColor, edgeColor, radius);
+}

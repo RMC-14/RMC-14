@@ -20,6 +20,7 @@
                         <graphics:StyleBoxFlat BackgroundColor="#001908" BorderColor="#00AE3A"
                                                BorderThickness="2" />
                     </PanelContainer.PanelOverride>
+                    <PanelContainer Name="ScreenGlow" Access="Public" />
                     <viewport:ScalingViewport Name="Viewport" Access="Public" Visible="False"
                                               HorizontalExpand="True" VerticalExpand="True" />
                     <firemission:DropshipFireMissionCreateScreen Name="FireMissionCreate" Access="Public" Visible="False"

@@ -89,16 +89,6 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 SendPredictedMessage(new DropshipTerminalWeaponsEditFireMissionMsg(first, id, weapon, step, offset));
         }
 
-        Window.ScreenOne.TopRow.Refresh();
-        Window.ScreenOne.LeftRow.Refresh();
-        Window.ScreenOne.RightRow.Refresh();
-        Window.ScreenOne.BottomRow.Refresh();
-
-        Window.ScreenTwo.TopRow.Refresh();
-        Window.ScreenTwo.LeftRow.Refresh();
-        Window.ScreenTwo.RightRow.Refresh();
-        Window.ScreenTwo.BottomRow.Refresh();
-
         Refresh();
     }
 
@@ -121,11 +111,6 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         if (Window == null)
             return;
 
-        foreach (var button in Window.Panel.GetControlOfType<DropshipWeaponsButton>())
-        {
-            button.Refresh();
-        }
-
         foreach (var offsetButton in Window.Panel.GetControlOfType<DropshipFireMissionOffsetButton>())
         {
             offsetButton.Refresh();
@@ -142,6 +127,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
 
         var screen = first ? Window.ScreenOne : Window.ScreenTwo;
 
+        screen.ScreenGlow.Visible = compScreen.State is not (Cams or TacMap);
         screen.Viewport.RemoveAllChildren();
         screen.Viewport.Visible = false;
         screen.FireMissionCreate.Visible = false;
@@ -150,7 +136,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
 
         static DropshipWeaponsButtonData ButtonAction(string suffix, Action<ButtonEventArgs> onPressed)
         {
-            return new DropshipWeaponsButtonData($"rmc-dropship-weapons-{suffix}", onPressed);
+            return new DropshipWeaponsButtonData(Loc.GetString($"rmc-dropship-weapons-{suffix}"), onPressed);
         }
 
         DropshipWeaponsButtonData Button(string suffix, DropshipTerminalWeaponsScreen change)
@@ -218,7 +204,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                     return null;
 
                 var msg = selectMsg(target.Id);
-                return new DropshipWeaponsButtonData(target.Name, _ => SendPredictedMessage(msg));
+                return new DropshipWeaponsButtonData(target.Name, _ => SendPredictedMessage(msg), target.Id, Selected: EntMan.GetNetEntity(terminal.Target) == target.Id);
             }
 
             if (firstTarget > 0)
@@ -249,30 +235,18 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         }
 
         var equip = Button("equip", Equip);
-        // var fireMission = Loc.GetString("rmc-dropship-weapons-fire-mission");
         var exit = ButtonAction("exit", _ => SendPredictedMessage(new DropshipTerminalWeaponsExitMsg(first)));
         var target = Button("target", Target);
-        // var maps = Button("equip", DropshipTerminalWeaponsScreen.Maps);
         var cams = Button("cams", Cams);
         var tacMap = Button("maps", TacMap);
         var fire = ButtonAction("fire", _ => SendPredictedMessage(new DropshipTerminalWeaponsFireMsg(first)));
         var strike = Button("strike", Strike);
-        // var vector = Loc.GetString("rmc-dropship-weapons-vector");
         var quick = ButtonAction("quick",
-            _ => SendPredictedMessage(new DropshipTerminalWeaponsQuickModeMsg(first, !compScreen.QuickMode)));
-        // TODO RMC14 fire missions: restore these quick-mode vector buttons when fire missions are implemented.
-        // var north = ButtonAction("north",
-        //     _ => SendPredictedMessage(new DropshipTerminalWeaponsAdjustOffsetMsg(Direction.North)));
-        // var south = ButtonAction("south",
-        //     _ => SendPredictedMessage(new DropshipTerminalWeaponsAdjustOffsetMsg(Direction.South)));
-        // var east = ButtonAction("east",
-        //     _ => SendPredictedMessage(new DropshipTerminalWeaponsAdjustOffsetMsg(Direction.East)));
-        // var west = ButtonAction("west",
-        //     _ => SendPredictedMessage(new DropshipTerminalWeaponsAdjustOffsetMsg(Direction.West)));
+            _ => SendPredictedMessage(new DropshipTerminalWeaponsQuickModeMsg(first, !compScreen.QuickMode))) with { Selected = compScreen.QuickMode };
         var nightVisionOn = ButtonAction("night-vision-on",
-            _ => SendPredictedMessage(new DropshipTerminalWeaponsNightVisionMsg(true)));
+            _ => SendPredictedMessage(new DropshipTerminalWeaponsNightVisionMsg(true))) with { Selected = terminal.NightVision };
         var nightVisionOff = ButtonAction("night-vision-off",
-            _ => SendPredictedMessage(new DropshipTerminalWeaponsNightVisionMsg(false)));
+            _ => SendPredictedMessage(new DropshipTerminalWeaponsNightVisionMsg(false))) with { Selected = !terminal.NightVision };
         var cancel = ButtonAction("cancel", _ => SendPredictedMessage(new DropshipTerminalWeaponsCancelMsg(first)));
         var weapon = Button("weapon", StrikeWeapon);
         var paraDropTarget = ButtonAction("lock",
@@ -344,7 +318,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 var text = new StringBuilder();
                 void AddWeaponEntry(DropshipWeaponsButtonData? data)
                 {
-                    if (data?.Weapon is not { } netWeapon ||
+                    if (data?.Entity is not { } netWeapon ||
                         !EntMan.TryGetEntity(netWeapon, out var weaponEnt))
                     {
                         return;
@@ -653,7 +627,8 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                     terminal.FireMissions,
                     (mission, index) => new DropshipWeaponsButtonData(
                         $"FM {index}",
-                        _ => SendPredictedMessage(new DropshipTerminalWeaponsViewFireMissionMsg(first, mission.Id))
+                        _ => SendPredictedMessage(new DropshipTerminalWeaponsViewFireMissionMsg(first, mission.Id)),
+                        MissionId: mission.Id
                     ),
                     new[] { screen.LeftRow, screen.RightRow },
                     buttonsPerRow: MissionsPerPage / 2,
@@ -682,7 +657,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 var weapons = new List<WeaponDisplayInfo>();
                 foreach (var button in new[] { one, two, three, four })
                 {
-                    if (button?.Weapon is { } weaponId && GetFireMissionWeapon(mission, weaponId, out _) is { } info)
+                    if (button?.Entity is { } weaponId && GetFireMissionWeapon(mission, weaponId, out _) is { } info)
                         weapons.Add(info);
                 }
 
@@ -728,7 +703,8 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                     terminal.FireMissions,
                     (mission, index) => new DropshipWeaponsButtonData(
                         $"FM {index}",
-                        _ => SendPredictedMessage(new DropshipTerminalWeaponsSelectFireMissionMsg(first, mission.Id))
+                        _ => SendPredictedMessage(new DropshipTerminalWeaponsSelectFireMissionMsg(first, mission.Id)),
+                        MissionId: mission.Id
                     ),
                     new[] { screen.LeftRow },
                     buttonsPerRow: StrikeMissionsPerPage + fixedButtons.Count,
@@ -755,8 +731,6 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 screen.BottomRow.SetData(exit);
                 break;
         }
-
-        RefreshButtons();
     }
 
     private TacticalMapView CreateEmbeddedTacMap()
