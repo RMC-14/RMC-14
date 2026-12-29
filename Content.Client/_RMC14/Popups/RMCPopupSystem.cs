@@ -205,7 +205,9 @@ public sealed partial class RMCPopupSystem : SharedRMCPopupSystem
         while (query.MoveNext(out var uid, out var comp))
         {
             UpdateStream(comp.Stream);
-            if (comp.Stream.Empty)
+
+            // or it would follow somebody who just cloaked
+            if (comp.Stream.Empty || !ShouldPopup(uid))
                 RemCompDeferred(uid, comp);
         }
     }
