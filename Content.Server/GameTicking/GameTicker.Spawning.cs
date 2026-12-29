@@ -31,7 +31,7 @@ using Content.Server._RMC14.Ghost;
 
 namespace Content.Server.GameTicking
 {
-    using JobAssignmentsDict = Dictionary<ProtoId<JobPrototype>, List<JobAssignment>>; // RMC
+    using JobAssignmentsDict = Dictionary<ProtoId<JobPrototype>, List<JobAssignment>>; // RMC14
 
     public sealed partial class GameTicker
     {
@@ -65,6 +65,7 @@ namespace Content.Server.GameTicking
             return spawnableStations;
         }
 
+        // RMC14 start
         private void RMCSpawnPlayers(List<ICommonSession> readyPlayers,
             Dictionary<NetUserId, HumanoidCharacterProfile> profiles,
             bool force)
@@ -355,6 +356,7 @@ namespace Content.Server.GameTicking
 
             SpawnPlayer(player.Session, player.Profile, player.AssignedJob.StationId ?? EntityUid.Invalid, player.AssignedJob.JobID, false);
         }
+        // RMC14 end
 
         private void SpawnPlayers(List<ICommonSession> readyPlayers,
             Dictionary<NetUserId, HumanoidCharacterProfile> profiles,
@@ -811,7 +813,7 @@ namespace Content.Server.GameTicking
         #endregion
     }
 
-    // RMC start
+    // RMC14 start
     /// <summary>
     /// A job that a player can start as at round start.
     /// </summary>
@@ -1014,5 +1016,5 @@ namespace Content.Server.GameTicking
     /// <param name="JobId"></param>
     [ByRefEvent]
     public record struct ReplaceJobEvent(ProtoId<JobPrototype> JobId);
-    // RMC end
+    // RMC14 end
 }

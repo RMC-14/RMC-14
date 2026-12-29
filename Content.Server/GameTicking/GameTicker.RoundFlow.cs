@@ -428,8 +428,8 @@ namespace Content.Server.GameTicking
             // MapInitialize *before* spawning players, our codebase is too shit to do it afterwards...
             _map.InitializeMap(DefaultMap);
 
-            RMCSpawnPlayers(readyPlayers, readyPlayerProfiles, force);
-            //SpawnPlayers(readyPlayers, readyPlayerProfiles, force);
+            RMCSpawnPlayers(readyPlayers, readyPlayerProfiles, force); // RMC14 added
+            //SpawnPlayers(readyPlayers, readyPlayerProfiles, force); // RMC14 removed
 
             _roundStartDateTime = DateTime.UtcNow;
             RunLevel = GameRunLevel.InRound;
