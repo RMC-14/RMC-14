@@ -140,6 +140,7 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
     #region Server Bans
     public async void CreateServerBan(NetUserId? target, string? targetUsername, NetUserId? banningAdmin, (IPAddress, int)? addressRange, ImmutableTypedHwid? hwid, uint? minutes, NoteSeverity severity, string reason)
     {
+        var targetAddress = _playerManager.TryGetSessionById(target, out var session) ? GetConnectionAddress(session) : null; // RMC14
         DateTimeOffset? expires = null;
         if (minutes > 0)
         {
@@ -192,10 +193,10 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
         _sawmill.Info(logMessage);
         _chat.SendAdminAlert(logMessage);
 
-        KickMatchingConnectedPlayers(banDef, "newly placed ban");
+        KickMatchingConnectedPlayers(banDef, "newly placed ban", targetAddress); // RMC14
     }
 
-    private void KickMatchingConnectedPlayers(ServerBanDef def, string source)
+    private void KickMatchingConnectedPlayers(ServerBanDef def, string source, IPAddress? targetAddress) // RMC14
     {
         foreach (var player in _playerManager.Sessions)
         {
@@ -204,8 +205,23 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
                 KickForBanDef(player, def);
                 _sawmill.Info($"Kicked player {player.Name} ({player.UserId}) through {source}");
             }
+            // RMC14
+            else if (targetAddress != null && targetAddress.Equals(GetConnectionAddress(player)))
+            {
+                player.Channel.Disconnect("Kicked by console");
+                _sawmill.Info($"Kicked player {player.Name} ({player.UserId}) for sharing a connection with a banned account through {source}");
+            }
+            // RMC14
         }
     }
+
+    // RMC14
+    private static IPAddress GetConnectionAddress(ICommonSession player)
+    {
+        var address = player.Channel.RemoteEndPoint.Address;
+        return address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
+    }
+    // RMC14
 
     private bool BanMatchesPlayer(ICommonSession player, ServerBanDef ban)
     {

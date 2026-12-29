@@ -55,7 +55,12 @@ public sealed partial class BanManager
             return;
         }
 
-        KickMatchingConnectedPlayers(ban, "ban notification");
+        // RMC14
+        var targetAddress = _playerManager.TryGetSessionById(ban.UserId, out var target) && BanMatchesPlayer(target, ban)
+            ? GetConnectionAddress(target)
+            : null;
+        KickMatchingConnectedPlayers(ban, "ban notification", targetAddress);
+        // RMC14
     }
 
     private bool CheckBanRateLimit()
