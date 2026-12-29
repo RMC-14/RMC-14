@@ -55,6 +55,12 @@ public sealed partial class MiscTab : Control
             new((int) GunAkimboMode.KeepActiveHand, Loc.GetString("rmc-ui-akimbo-mode-keep")),
         };
 
+        var entityMenuEntries = new List<OptionDropDownCVar<Int32>.ValueOption>
+        {
+            new(0, "Disabled"),
+            new(1, "Enabled"),
+        };
+
         // Channel can be null in replays so.
         // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         ShowOocPatronColor.Visible = _linkAccount.Tier != null;
@@ -83,6 +89,7 @@ public sealed partial class MiscTab : Control
         Control.AddOptionCheckBox(RMCCVars.RMCLarvaQueueVictimPriorityEnabled, RMCLarvaQueueVictimPriority);
         Control.AddOptionCheckBox(RMCCVars.RMCUnrestOnMove, RMCUnrestOnMove);
         Control.AddOptionDropDown(RMCCVars.RMCXenoDefaultNightVision, RMCXenoNightVisionDefault, xenoNightVisionEntries);
+        Control.AddOptionDropDown(CCVars.EntityMenuGroupingType, EntityMenuGroupingType, entityMenuEntries);
 
         Control.Initialize();
     }

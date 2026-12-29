@@ -14,6 +14,7 @@
                 <CheckBox Name="RMCAutoEjectMagazines" Text="{Loc 'rmc-ui-auto-eject-magazines'}" Margin="0 0 0 5" />
                 <ui:OptionDropDown Name="RMCAkimboMode" Title="{Loc 'rmc-ui-akimbo-mode'}" />
                 <CheckBox Name="RMCDamageYourself" Text="{Loc 'rmc-ui-damage-yourself'}" Margin="0 0 0 5" />
+                <ui:OptionDropDown Name="EntityMenuGroupingType" Title="Right-click menu grouping" Margin="0 0 0 5" />
                 <CheckBox Name="RMCHiveLeaderTackleXenos" Text="{Loc 'rmc-ui-hive-leader-tackle-xenos'}" Margin="0 0 0 5" />
                 <CheckBox Name="RMCShowNewPlayerIcons" Text="{Loc 'rmc-ui-show-new-player-icons'}" Margin="0 0 0 5" />
                 <CheckBox Name="RMCLarvaQueueVictimPriority" Text="{Loc 'rmc-ui-larva-queue-victim-priority'}" Margin="0 0 0 5" />
