@@ -10,7 +10,7 @@
                   Margin="20">
 
         <!-- Title -->
-        <Label Text="Create Fire Mission"
+        <Label Name="FireMissionTitle"
                HorizontalAlignment="Center"
                MinSize="0 30"
                ModulateSelfOverride="#00FF36"/>

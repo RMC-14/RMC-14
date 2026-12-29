@@ -117,14 +117,6 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         }
 
         RefreshButtons();
-
-        if (terminal != null)
-        {
-            foreach (var createScreen in Window.Panel.GetControlOfType<DropshipFireMissionCreateScreen>())
-            {
-                createScreen.RefreshFireMissions(terminal.FireMissions);
-            }
-        }
     }
 
     private void RefreshButtons()
@@ -703,6 +695,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 screen.BottomRow.SetData(exit, five: nextButton);
                 screen.ScreenLabel.Visible = false;
                 screen.FireMissionCreate.LengthPicker.SetLengths(terminal.MaxTiming);
+                screen.FireMissionCreate.RefreshFireMissions(terminal.FireMissions, terminal.MaxFireMissions);
                 screen.FireMissionCreate.Visible = true;
                 break;
             }

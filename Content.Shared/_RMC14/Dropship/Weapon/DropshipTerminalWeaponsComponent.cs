@@ -62,6 +62,9 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     [DataField, AutoNetworkedField]
     public int NextFireMissionId = 1;
 
+    [DataField]
+    public int MaxFireMissions = 20;
+
     /// <summary>
     ///     Time that must remain in the travel phase when a fire mission starts.
     /// </summary>

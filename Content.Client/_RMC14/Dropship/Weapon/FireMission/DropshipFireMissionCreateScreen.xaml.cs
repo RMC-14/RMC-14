@@ -28,8 +28,15 @@ public sealed partial class DropshipFireMissionCreateScreen : PanelContainer
         FireMissionNameInput.Clear();
     }
 
-    public void RefreshFireMissions(List<FireMissionData> fireMissions)
+    public void RefreshFireMissions(List<FireMissionData> fireMissions, int maxFireMissions)
     {
+        var listFull = fireMissions.Count >= maxFireMissions;
+        FireMissionTitle.Text = listFull
+            ? Loc.GetString("rmc-dropship-firemission-list-full", ("count", fireMissions.Count), ("max", maxFireMissions))
+            : Loc.GetString("rmc-dropship-firemission-create");
+        FireMissionNameInput.Editable = !listFull;
+        LengthPicker.Disabled = listFull;
+
         FireMissionsListContainer.RemoveAllChildren();
 
         var displayId = 1;

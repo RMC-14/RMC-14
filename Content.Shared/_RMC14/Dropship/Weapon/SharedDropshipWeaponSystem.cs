@@ -1170,6 +1170,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnCreateFireMission(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsCreateFireMissionMsg args)
     {
+        if (ent.Comp.FireMissions.Count >= ent.Comp.MaxFireMissions)
+            return;
+
         var name = args.Name[..Math.Min(ent.Comp.MaxFireMissionNameLength, args.Name.Length)].Trim();
         if (name.Length == 0 || ent.Comp.FireMissions.Any(m => m.Name == name) ||
             !FireMissionData.IsValidLength(args.LengthTiles, ent.Comp.MaxTiming) ||
