@@ -32,6 +32,7 @@
     price: 30
   - type: Sprite
     sprite: _RMC14/Structures/Walls/girder.rsi
+    drawdepth: Walls
     state: girder
   - type: Icon
     sprite: _RMC14/Structures/Walls/girder.rsi
