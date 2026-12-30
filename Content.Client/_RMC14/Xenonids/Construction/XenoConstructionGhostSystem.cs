@@ -27,6 +27,7 @@ using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
@@ -63,6 +64,7 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
 
     private TimeSpan _upgradeCooldown = TimeSpan.FromSeconds(0.1f);
     private TimeSpan _lastUpgradeAttempt = TimeSpan.Zero;
+    private bool _wasMouseDown;
 
     public override void Initialize()
     {
@@ -146,10 +148,14 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
         var hasQueenBuildingBoost = HasComp<QueenBuildingBoostComponent>(player.Value);
 
         var isMouseDown = _inputManager.IsKeyDown(Keyboard.Key.MouseLeft);
+        var mouseJustPressed = isMouseDown && !_wasMouseDown;
+        _wasMouseDown = isMouseDown;
+        var isOvi = HasComp<XenoAttachedOvipositorComponent>(player.Value);
         var upgradeUnderMouse = hasQueenBuildingBoost ? GetUpgradeableStructureUnderMouse() : null;
 
-        if (isMouseDown &&
+        if ((IsOvi ? mouseJustPressed : isMouseDown) &&
             isConstructionActive &&
+            _uiManager.CurrentlyHovered is IViewportControl &&
             !string.IsNullOrEmpty(buildChoice) &&
             (!isBuilding || upgradeUnderMouse != null) &&
             TryComp(player.Value, out XenoConstructionComponent? construction) &&

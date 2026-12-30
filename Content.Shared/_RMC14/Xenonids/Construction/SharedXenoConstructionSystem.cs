@@ -223,7 +223,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         var doAfter = new DoAfterArgs(EntityManager, user, construction.OrderConstructionDelay, doAfterEvent, user)
         {
             BreakOnMove = true,
-            BlockDuplicate = false,
+            BlockDuplicate = true,
             RootEntity = true,
         };
 
