@@ -50,7 +50,7 @@ public sealed class FireMissionSystem : EntitySystem
                         TryComp(watchingTerminal, out DropshipTerminalWeaponsComponent? terminal) &&
                         terminal.CameraTarget == missionEye)
                     {
-                        _dropshipWeapon.TrySetCameraTarget(watchingTerminal, null);
+                        _dropshipWeapon.TrySetCameraTarget(watchingTerminal, TryGetEntity(terminal.Target, out var target) ? target : null);
                     }
 
                     Del(missionEye);

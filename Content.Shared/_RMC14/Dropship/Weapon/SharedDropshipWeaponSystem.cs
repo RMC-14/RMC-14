@@ -1109,7 +1109,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
-        UpdateTarget(ent, target.Value);
+        TrySelectTarget(ent, target.Value);
     }
 
     private void OnWeaponsMedevacSelect(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsMedevacSelectMsg args)
@@ -1121,8 +1121,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
-        UpdateTarget(ent, target.Value);
-        _popup.PopupClient("You move your dropship above the selected stretcher's beacon. You can now manually activate the medevac system to hoist the patient up.", args.Actor);
+        if (TrySelectTarget(ent, target.Value))
+            _popup.PopupClient("You move your dropship above the selected stretcher's beacon. You can now manually activate the medevac system to hoist the patient up.", args.Actor);
     }
 
     private void OnWeaponsFultonSelect(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsFultonSelectMsg args)
@@ -1534,13 +1534,13 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         args.AddModifier(ent.Comp.Abbreviation);
     }
 
-    private void UpdateTarget(Entity<DropshipTerminalWeaponsComponent> ent, EntityUid target)
+    private bool TrySelectTarget(Entity<DropshipTerminalWeaponsComponent> ent, EntityUid target)
     {
-        if (!_dropship.TryGetGridDropship(ent, out var dropship))
-            return;
+        if (!_dropship.TryGetGridDropship(ent, out var dropship) || _fireMission.HasActiveFireMission(dropship))
+            return false;
 
-        var cameraTarget = _fireMission.HasActiveFireMission(dropship) ? ent.Comp.CameraTarget : target;
-        SetTerminalTargets(ent, GetNetEntity(target), cameraTarget);
+        SetTerminalTargets(ent, GetNetEntity(target), target);
+        return true;
     }
 
     public bool TrySetCameraTarget(EntityUid terminal, EntityUid? newTarget)
@@ -2361,6 +2361,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         activeFireMission.MissionEye = missionEye;
         activeFireMission.WatchingTerminal = terminal.Owner;
         activeFireMission.MissionName = missionData.Name;
+        activeFireMission.LaunchTarget = Comp<DropshipTargetComponent>(target).Abbreviation;
         activeFireMission.LengthTiles = missionData.LengthTiles;
         activeFireMission.Shots = shots;
         Dirty(dropship, activeFireMission);

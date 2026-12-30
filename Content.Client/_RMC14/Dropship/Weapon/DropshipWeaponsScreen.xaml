@@ -24,12 +24,24 @@
                     <PanelContainer Name="ScreenGlow" Access="Public" />
                     <viewport:ScalingViewport Name="Viewport" Access="Public" Visible="False"
                                               HorizontalExpand="True" VerticalExpand="True" />
+                    <Control Name="MapPanel" Access="Public" Visible="False" RectClipContent="True"
+                             HorizontalExpand="True" VerticalExpand="True" />
                     <firemission:DropshipFireMissionCreateScreen Name="FireMissionCreate" Access="Public" Visible="False"
                                                                  HorizontalExpand="True" VerticalExpand="True" />
                     <firemission:DropshipFireMissionEditScreen Name="FireMissionEdit" Access="Public" Visible="False"
                                                                HorizontalExpand="True" VerticalExpand="True" />
                     <firemission:DropshipFireMissionViewScreen Name="FireMissionView" Access="Public" Visible="False"
                                                                HorizontalExpand="True" VerticalExpand="True" />
+                    <PanelContainer Name="CameraHud" Access="Public" Visible="False" Margin="9"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <PanelContainer.PanelOverride>
+                            <graphics:StyleBoxFlat BackgroundColor="#001207DA" BorderColor="#207A42" BorderThickness="1" />
+                        </PanelContainer.PanelOverride>
+                        <BoxContainer Orientation="Vertical" Margin="7 4" SeparationOverride="0">
+                            <Label Name="CameraReadout" Access="Public" RectClipContent="True" MaxWidth="440" ModulateSelfOverride="#8BFFAD" />
+                            <Label Name="CameraWarning" Access="Public" Visible="False" FontColorOverride="#FF5555" />
+                        </BoxContainer>
+                    </PanelContainer>
                     <BoxContainer Name="TargetPanel" Access="Public" Visible="False" Orientation="Vertical" Margin="18 15" SeparationOverride="8">
                         <BoxContainer Name="SignalControls" Access="Public" Orientation="Vertical" SeparationOverride="8">
                             <Label Name="TargetTitle" Access="Public" StyleClasses="ConsoleHeading" Align="Center" FontColorOverride="#00E94E" />
@@ -84,6 +96,7 @@
                                 <Label Name="StrikeOffset" Access="Public" FontColorOverride="#00C82A" />
                             </GridContainer>
                         </BoxContainer>
+                        <Label Name="ActiveRun" Access="Public" FontColorOverride="#00C82A" ClipText="True" />
                         <BoxContainer Name="PlanList" Access="Public" Orientation="Vertical" Visible="False" SeparationOverride="3">
                             <Label Name="PlanRange" Access="Public" FontColorOverride="#00B83E" />
                             <firemission:DropshipFireMissionList Name="PlanRows" Access="Public" Orientation="Vertical" SeparationOverride="0" MinRowHeight="48" />

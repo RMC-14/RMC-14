@@ -49,6 +49,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
     private readonly List<(DropshipWeaponPointLocation? Location, NetEntity Id)> _weaponPoints = new(4);
     private readonly List<WeaponMount> _mounts = new(4);
     private readonly List<TargetEnt> _visibleTargets = new(TargetsPerPage);
+    private bool _targetSelectionLocked;
     private EntityUid? _oldEye;
     private TacticalMapView? _embeddedTacMapScreen1;
     private TacticalMapView? _embeddedTacMapScreen2;
@@ -140,6 +141,20 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
 
         var first = terminal.ScreenOne;
         var second = terminal.ScreenTwo;
+        if (first.State != Cams && second.State != Cams && _oldEye is { } eye)
+        {
+            _eyeLerping.RemoveEye(eye);
+            _oldEye = null;
+        }
+
+        var active = GetActiveMission();
+        var locked = active is { CurrentPhase: FireMissionPhase.Approaching or FireMissionPhase.Firing };
+        var lockChanged = _targetSelectionLocked != locked;
+        _targetSelectionLocked = locked;
+        Window.OffsetUpButton.Disabled = Window.OffsetDownButton.Disabled = locked;
+        Window.OffsetLeftButton.Disabled = Window.OffsetRightButton.Disabled = locked;
+        Window.ResetOffsetButton.Disabled = locked;
+
         var changed = (NeedsWeapons(first.State) || NeedsWeapons(second.State)) && ReadWeaponMounts();
         var hovered = Window.Panel.UserInterfaceManager.CurrentlyHovered as DropshipWeaponsButton;
         var oldToolTip = hovered?.ToolTip;
@@ -152,10 +167,14 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
 
         void UpdateScreen(bool firstScreen, DropshipWeaponsScreen screen, Screen selection)
         {
-            if (!readoutsOnly || changed && NeedsWeapons(selection.State))
+            if (!readoutsOnly || changed && NeedsWeapons(selection.State) ||
+                lockChanged && (screen.TargetPanel.Visible || selection.State == Medevac))
                 SetScreen(firstScreen, selection, terminal);
+
+            if (selection.State == Cams)
+                SetCamera(screen, terminal, active, readoutsOnly);
             else if (screen.TargetPanel.Visible)
-                SetFireStatus(firstScreen, screen, terminal, selection);
+                SetFireStatus(firstScreen, screen, terminal, selection, active);
         }
     }
 
@@ -196,8 +215,11 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         screen.ScreenGlow.Visible = compScreen.State is not (Cams or TacMap);
         screen.SignalControls.Visible = SharedDropshipWeaponSystem.ShowsSignals(compScreen.State);
         screen.TargetPanel.Visible = screen.SignalControls.Visible || compScreen.State == SelectingWeapon;
-        screen.Viewport.RemoveAllChildren();
-        screen.Viewport.Visible = false;
+        screen.MapPanel.Visible = compScreen.State == TacMap;
+        if (!screen.MapPanel.Visible)
+            (first ? _embeddedTacMapScreen1 : _embeddedTacMapScreen2)?.Orphan();
+
+        screen.Viewport.Visible = screen.CameraHud.Visible = false;
         screen.FireMissionCreate.Visible = compScreen.State == FireMissionCreate;
         screen.FireMissionView.Visible = compScreen.State == FireMissionView;
         screen.FireMissionEdit.Visible = compScreen.State == FireMissionEdit;
@@ -235,7 +257,8 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                     return null;
 
                 var msg = selectMsg(target.Id);
-                return new DropshipWeaponsButtonData(target.Name, _ => SendPredictedMessage(msg), target.Id, Selected: terminal.Target == target.Id);
+                return new DropshipWeaponsButtonData(target.Name, _ => SendPredictedMessage(msg), target.Id,
+                    Selected: terminal.Target == target.Id, Disabled: list == DropshipWeaponsList.Medevac && _targetSelectionLocked);
             }
 
             if (firstTarget > 0)
@@ -401,46 +424,19 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                 break;
             case Cams:
                 screen.LeftRow.SetData(nightVisionOn, nightVisionOff);
-                screen.ScreenLabel.Visible = false;
-
-                if (_oldEye != null && _oldEye != terminal.CameraTarget)
-                    _eyeLerping.RemoveEye(_oldEye.Value);
-
-                _oldEye = terminal.CameraTarget;
-                if (terminal.CameraTarget != null &&
-                    _weaponSystem.TryGetTargetEye((Owner, terminal), terminal.CameraTarget.Value, out var eyeId))
-                {
-                    if (!EntMan.HasComponent<LerpingEyeComponent>(eyeId))
-                        _eyeLerping.AddEye(eyeId);
-
-                    if (EntMan.TryGetComponent(eyeId, out EyeComponent? eye))
-                    {
-                        screen.Viewport.Eye = eye.Eye;
-                        screen.Viewport.Visible = true;
-                    }
-                }
-
                 screen.BottomRow.SetData(exit);
                 break;
             case TacMap:
+            {
                 screen.ScreenLabel.Visible = false;
+                ref var map = ref first ? ref _embeddedTacMapScreen1 : ref _embeddedTacMapScreen2;
+                map ??= CreateEmbeddedTacMap();
+                if (map.Parent == null)
+                    screen.MapPanel.AddChild(map);
 
-                var currentTacMap = first ? _embeddedTacMapScreen1 : _embeddedTacMapScreen2;
-
-                if (currentTacMap == null)
-                {
-                    currentTacMap = CreateEmbeddedTacMap();
-
-                    if (first)
-                        _embeddedTacMapScreen1 = currentTacMap;
-                    else
-                        _embeddedTacMapScreen2 = currentTacMap;
-                }
-
-                screen.Viewport.AddChild(currentTacMap);
-                screen.Viewport.Visible = true;
                 screen.BottomRow.SetData(exit);
                 break;
+            }
             case Medevac:
             {
                 AddButtons(
@@ -675,7 +671,6 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             SetSignals(first, screen, terminal, compScreen);
 
         SetStrike(screen, terminal, compScreen);
-        SetFireStatus(first, screen, terminal, compScreen);
     }
 
     private readonly record struct LoadedAmmo(EntityUid Entity, string? Type, int Rounds, int MaxRounds, int RoundsPerShot, int? FireMissionDelay);
@@ -905,9 +900,88 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
                EntMan.TryGetComponent(dropship, out ActiveFireMissionComponent? active) ? active : null;
     }
 
-    private int MissionCooldownSecondsLeft(ActiveFireMissionComponent? active)
+    private int MissionCooldownSecondsLeft(ActiveFireMissionComponent active)
     {
-        return active == null ? 0 : SecondsLeft(active.StartTime + active.MissionCooldown);
+        return SecondsLeft(active.StartTime + active.MissionCooldown);
+    }
+
+    private string MissionProgress(ActiveFireMissionComponent active)
+    {
+        var step = active.CurrentStep - 1;
+        var phase = active.CurrentPhase switch
+        {
+            FireMissionPhase.Preparing => Loc.GetString("rmc-dropship-firemission-preparing"),
+            FireMissionPhase.Firing when step > 0 => Loc.GetString("rmc-dropship-firemission-step",
+                ("step", step), ("max", active.MaxSteps),
+                ("position", FireMissionData.GetTileForStep(step, active.MaxSteps, active.LengthTiles)), ("length", active.LengthTiles)),
+            FireMissionPhase.Cooldown => Loc.GetString("rmc-dropship-firemission-remaining", ("seconds", MissionCooldownSecondsLeft(active))),
+            _ => Loc.GetString("rmc-dropship-firemission-approaching"),
+        };
+        return $"{active.LaunchTarget}    {Loc.GetString($"rmc-dropship-firemission-vector-{active.StrikeVector}")}    {phase}";
+    }
+
+    private void SetCamera(DropshipWeaponsScreen screen, DropshipTerminalWeaponsComponent terminal, ActiveFireMissionComponent? active, bool readoutsOnly)
+    {
+        if (terminal.CameraTarget is not { } target ||
+            !_weaponSystem.TryGetTargetEye((Owner, terminal), target, out var eyeId) ||
+            !EntMan.TryGetComponent(eyeId, out EyeComponent? eye))
+        {
+            if (_oldEye is { } old)
+                _eyeLerping.RemoveEye(old);
+
+            _oldEye = null;
+            screen.CameraHud.Visible = false;
+            screen.Viewport.Visible = false;
+            screen.ScreenLabel.Visible = true;
+            var status = Loc.GetString(terminal.CameraTarget != null ? "rmc-dropship-weapons-linking" : "rmc-dropship-weapons-select-target");
+            if (screen.ScreenLabel.Text != status)
+                screen.ScreenLabel.Text = status;
+
+            return;
+        }
+
+        if (_oldEye is { } last && last != eyeId)
+            _eyeLerping.RemoveEye(last);
+
+        _oldEye = eyeId;
+        if (!EntMan.HasComponent<LerpingEyeComponent>(eyeId))
+            _eyeLerping.AddEye(eyeId);
+
+        if (screen.Viewport.Eye != eye.Eye)
+            screen.Viewport.Eye = eye.Eye;
+        else if (readoutsOnly && active == null && screen.Viewport.Visible)
+            return;
+
+        screen.Viewport.Visible = true;
+        screen.ScreenLabel.Visible = false;
+        screen.CameraHud.Visible = true;
+        var nv = terminal.NightVision ? "    " + Loc.GetString("rmc-dropship-weapons-nv") : "";
+        if (active != null && active.MissionEye == target)
+        {
+            screen.CameraWarning.Visible = false;
+            screen.CameraReadout.Text = $"{Loc.GetString("rmc-dropship-weapons-fm-short")}  {MissionProgress(active)}{nv}\n" +
+                                         Loc.GetString("rmc-dropship-weapons-mission-origin", ("offset", OffsetText((Vector2i) active.Offset)));
+            return;
+        }
+
+        var signal = FindSignal(terminal, EntMan.GetNetEntity(target));
+        var warning = GetTargetStatus(signal, true, out var color);
+        screen.CameraWarning.Text = warning;
+        screen.CameraWarning.FontColorOverride = color;
+        screen.CameraWarning.Visible = warning != null;
+        var subject = signal == null ? Loc.GetString("rmc-dropship-weapons-signal-lost") : SignalCaption(signal);
+        var readout = subject + nv;
+        if (terminal.Offset != Vector2i.Zero)
+            readout += "\n" + OffsetText(terminal.Offset);
+
+        if (active is { CurrentPhase: FireMissionPhase.Preparing, WatchingTerminal: { } source } && source == Owner)
+        {
+            readout += "\n" + MissionProgress(active);
+            if ((Vector2i) active.Offset != terminal.Offset)
+                readout += "\n" + Loc.GetString("rmc-dropship-weapons-mission-origin", ("offset", OffsetText((Vector2i) active.Offset)));
+        }
+
+        screen.CameraReadout.Text = readout;
     }
 
     private static string OffsetText(Vector2i offset)
@@ -940,7 +1014,6 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             screen.MissionName.SetMessage(plan.Name, DropshipWeaponsStyle.Green);
             screen.MissionVector.Text = Loc.GetString($"rmc-dropship-firemission-vector-{terminal.StrikeVector}");
             screen.MissionLength.Text = Loc.GetString("rmc-dropship-firemission-distance", ("count", plan.LengthTiles));
-            screen.OriginLabel.Text = Loc.GetString("rmc-dropship-weapons-origin");
             screen.StrikeOffset.Text = OffsetText(terminal.Offset);
             var planned = plan.WeaponOffsets.Count;
             EvaluateFireMission(terminal, plan, out var mounted);
@@ -970,10 +1043,20 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         screen.AmmoRounds.FontColorOverride = screen.ShotsLeft.FontColorOverride = mount.HasAmmo ? DropshipWeaponsStyle.BodyText : DropshipWeaponsStyle.Blocked;
     }
 
-    private void SetFireStatus(bool first, DropshipWeaponsScreen screen, DropshipTerminalWeaponsComponent terminal, Screen selection)
+    private void SetFireStatus(bool first, DropshipWeaponsScreen screen, DropshipTerminalWeaponsComponent terminal, Screen selection, ActiveFireMissionComponent? active)
     {
+        if (screen.MissionStats.Visible)
+        {
+            var changed = active is { CurrentPhase: not FireMissionPhase.Cooldown } && (Vector2i) active.Offset != terminal.Offset;
+            screen.OriginLabel.Text = Loc.GetString(changed ? "rmc-dropship-weapons-next-origin" : "rmc-dropship-weapons-origin");
+        }
+
+        screen.ActiveRun.Visible = !screen.PlanList.Visible && active is { CurrentPhase: not FireMissionPhase.Cooldown };
+        if (screen.ActiveRun.Visible && active != null)
+            screen.ActiveRun.Text = $"{MissionProgress(active)}    {active.MissionName}";
+
         var key = selection.State == SelectingWeapon ? screen.LeftRow.One : screen.TopRow.One;
-        var status = GetFireStatus(terminal, selection, out var toolTip);
+        var status = GetFireStatus(terminal, selection, active, out var toolTip);
         toolTip ??= status.Reason;
         if (screen.LastFireStatus == status && key.ToolTip == toolTip)
             return;
@@ -985,7 +1068,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             _ => SendPredictedMessage(new DropshipTerminalWeaponsFireMsg(first)), ToolTip: toolTip, Disabled: reason != null));
     }
 
-    private (string? Reason, Color Color) GetFireStatus(DropshipTerminalWeaponsComponent terminal, Screen selection, out string? toolTip)
+    private (string? Reason, Color Color) GetFireStatus(DropshipTerminalWeaponsComponent terminal, Screen selection, ActiveFireMissionComponent? active, out string? toolTip)
     {
         toolTip = null;
         if (selection.State == StrikeWeapon)
@@ -1006,11 +1089,15 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         if (!_system.TryGetGridDropship(Owner, out var dropship))
             return (Loc.GetString("rmc-dropship-weapons-mount-missing"), blocked);
 
-        EntMan.TryGetComponent(dropship, out ActiveFireMissionComponent? active);
         if (mission is { } plan)
         {
             if (active != null)
-                return (Loc.GetString("rmc-dropship-firemission-remaining", ("seconds", MissionCooldownSecondsLeft(active))), warning);
+            {
+                var message = active.CurrentPhase == FireMissionPhase.Cooldown
+                    ? Loc.GetString("rmc-dropship-firemission-remaining", ("seconds", MissionCooldownSecondsLeft(active)))
+                    : Loc.GetString("rmc-dropship-firemission-cooldown");
+                return (message, warning);
+            }
 
             if (_weaponSystem.GetFlightRestriction(dropship, false, out toolTip, terminal.MinFireMissionTravelTime) is { } restriction)
                 return (restriction, warning);
@@ -1041,7 +1128,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         if (_weaponSystem.GetFlightRestriction(dropship, weapon.FireInTransport, out toolTip) is { } flight)
             return (flight, warning);
 
-        if (active is { CurrentPhase: FireMissionPhase.Approaching or FireMissionPhase.Firing })
+        if (_targetSelectionLocked)
             return (Loc.GetString("rmc-dropship-firemission-cooldown"), warning);
 
         if (!mount.HasAmmo)
@@ -1303,7 +1390,8 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
 
             var tip = GetTargetStatus(entry, direct, out var color);
             return new DropshipWeaponsButtonData(entry.Name, _ => SendPredictedMessage(new DropshipTerminalWeaponsTargetsSelectMsg(entry.Id)),
-                entry.Id, SourceName(entry.Source), tip, terminal.Target == entry.Id, DetailColor: tip != null ? color : null);
+                entry.Id, SourceName(entry.Source), tip, terminal.Target == entry.Id, _targetSelectionLocked,
+                DetailColor: tip != null ? color : null);
         }
 
         screen.RightRow.SetData(TargetButton(0), TargetButton(1), TargetButton(2), TargetButton(3), TargetButton(4));

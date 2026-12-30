@@ -14,6 +14,12 @@ public sealed partial class ActiveFireMissionComponent : Component
     [DataField, AutoNetworkedField]
     public string MissionName = string.Empty;
 
+    /// <summary>
+    ///     The ID of the signal selected when the fire mission started.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public string LaunchTarget = string.Empty;
+
     [DataField, AutoNetworkedField]
     public int LengthTiles;
 
@@ -48,7 +54,7 @@ public sealed partial class ActiveFireMissionComponent : Component
     public TimeSpan StepDelay = TimeSpan.FromSeconds(0.25);
 
     /// <summary>
-    ///     The current step of the fire mission.
+    ///     The next step to process.
     /// </summary>
     [DataField, AutoNetworkedField]
     public int CurrentStep = 1;

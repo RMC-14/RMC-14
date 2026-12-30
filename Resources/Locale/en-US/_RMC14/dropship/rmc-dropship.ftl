@@ -286,3 +286,11 @@ rmc-dropship-firemission-unset = Off
 rmc-dropship-firemission-no-shot = Skip this step
 rmc-dropship-firemission-consumption = {$ammo}/{$max}    {$cost} per run
 rmc-dropship-firemission-busy = Weapon busy
+
+rmc-dropship-weapons-nv = NV
+rmc-dropship-weapons-mission-origin = Mission origin    {$offset}
+rmc-dropship-weapons-next-origin = Next origin:
+rmc-dropship-weapons-linking = Connecting to camera…
+rmc-dropship-firemission-preparing = Preparing
+rmc-dropship-firemission-approaching = Approaching
+rmc-dropship-firemission-step = Step {$step}/{$max}   Pos {$position}/{$length}
