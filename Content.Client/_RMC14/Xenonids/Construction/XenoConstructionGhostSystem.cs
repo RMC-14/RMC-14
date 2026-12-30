@@ -26,6 +26,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
@@ -150,6 +151,7 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
 
         if (isMouseDown &&
             isConstructionActive &&
+            _uiManager.CurrentlyHovered is IViewportControl &&
             !string.IsNullOrEmpty(buildChoice) &&
             (!isBuilding || upgradeUnderMouse != null) &&
             TryComp(player.Value, out XenoConstructionComponent? construction) &&
