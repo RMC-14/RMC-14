@@ -2,8 +2,11 @@
   #Welcome to the Hive
 
   - Rejoice! We've just joined our Hive as a Larva. We can't do very much right now, but our potential is limitless!
-  <GuideEntityEmbed Entity="CMXenoLarva"/>
+  <GuideEntityEmbed Entity="CMXenoLarva" Caption="This is you!"/>
   - Before we start talking about your action keys, you'll see a new bar on your HUD with a lot of new buttons. Let's cover them quickly.
+  - There is a lot of new information to go through, so take your time to get accustomed to the hive life.
+  - If you need help you can ask your fellow sisters for advice!
+  <GuideEntityEmbed Entity="CMXenoQueen" Caption="This is your mom, and so very happy to see you!"/>
 
   ##HUD Icons:
   - [bold]Night Vision[/bold]: As a Xeno, you have access to night vision, and the ability to see living allies and enemies through walls. There are three levels of night vision which can be toggled between by clicking the icon. Full Vision mode gives you perfect full-bright view of your surroundings, Half Vision gives you low-light vision and lets you see where nearby sources of light are coming from, and No Vision turns off your night vision entirely, allowing you to see the world like a Marine would.
@@ -47,9 +50,6 @@
 
   - After the host has been infected, drag them to a resin wall or membrane that's built on the Hive Weeds produced by a Hive Cluster or Core. Simply click and drag their sprite onto the wall, and you will affix them to it after a short doafter. Once they've been secured in this way, they are completely helpless! They'll also progress through their infection and burst much faster.
   - Your capture was a success! You can return to your duties. After a few minutes attached to the wall, the host will burst and produce a new Larva ready to join the Hive! Rejoice!
-  <Box>
-    <GuideEntityEmbed Entity="RMCGuidebookCorpseColonistBurst"/>
-    <GuideEntityEmbed Entity="CMXenoLarva"/>
-  </Box>\n
+  <GuideEntityEmbed Entity="CMXenoLarva" Caption="Happy Burstday, new sister!"/>
 
 </Document>
