@@ -19,6 +19,7 @@ using Content.Shared._RMC14.Xenonids.Eye;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Weeds;
+using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Events;
 using Content.Shared.Administration.Logs;
@@ -137,6 +138,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         SubscribeLocalEvent<XenoConstructionComponent, XenoSecreteStructureActionEvent>(OnXenoSecreteStructureAction);
         SubscribeLocalEvent<XenoConstructionComponent, XenoSecreteStructureDoAfterEvent>(OnXenoSecreteStructureDoAfter);
+        SubscribeLocalEvent<XenoConstructionComponent, DoAfterAttemptEvent<XenoSecreteStructureDoAfterEvent>>(OnXenoStructureAttempt);
 
         SubscribeLocalEvent<XenoConstructionComponent, XenoOrderConstructionActionEvent>(OnXenoOrderConstructionAction);
         SubscribeLocalEvent<XenoConstructionComponent, XenoOrderConstructionDoAfterEvent>(OnXenoOrderConstructionDoAfter);
@@ -559,7 +561,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         {
             BreakOnMove = true,
             RootEntity = true,
-            CancelDuplicate = false
+            CancelDuplicate = HasComp<XenoAttachedOvipositorComponent>(xeno),
+            BlockDuplicate = true,
+            AttemptFrequency = AttemptFrequency.EveryTick,
         };
 
         if (!_doAfter.TryStartDoAfter(doAfter))
@@ -1070,6 +1074,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         var doAfter = new DoAfterArgs(EntityManager, user, delay, ev, user, node)
         {
             BreakOnMove = true,
+            BlockDuplicate = false,
             RootEntity = true,
         };
 
@@ -2280,5 +2285,12 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         _doAfter.TryStartDoAfter(doAfter);
         return true;
+    }
+    private void OnXenoStructureAttempt(Entity<XenoConstructionComponent> xeno,ref DoAfterAttemptEvent<XenoSecreteStructureDoAfterEvent> args)
+    {
+    if (_xenoWeeds.GetWeedsOnFloor(GetCoordinates(args.Event.Coordinates)) == null)
+    {
+        args.Cancel(); //No weeds on the floor, cancels building
+    }
     }
 }

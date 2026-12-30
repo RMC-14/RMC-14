@@ -153,7 +153,8 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
         var isOvi = HasComp<XenoAttachedOvipositorComponent>(player.Value);
         var upgradeUnderMouse = hasQueenBuildingBoost ? GetUpgradeableStructureUnderMouse() : null;
 
-        if ((IsOvi ? mouseJustPressed : isMouseDown) &&
+        if ((isOvi ? mouseJustPressed : isMouseDown) && /*Only queen really needs it + to prevent you from being
+        locked out of building if your mouse always double clicks for some reason*/
             isConstructionActive &&
             _uiManager.CurrentlyHovered is IViewportControl &&
             !string.IsNullOrEmpty(buildChoice) &&
