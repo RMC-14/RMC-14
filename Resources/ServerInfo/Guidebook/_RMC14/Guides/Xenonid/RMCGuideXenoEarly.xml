@@ -1,0 +1,142 @@
+﻿<Document>
+  #The Early Game as a Xenonid
+
+  <Box>
+    <GuideEntityEmbed Entity="CMXenoLarva" Caption="This is you" />
+  </Box>
+
+  [italic]“You burst out of your host's dead body and into the world beyond. You’re a Xenonid. It is time to expand the hive.”[/italic]
+
+  When you begin the round as a Xenonid, press a [color=yellow]movement key[/color] to burst out of a host and become a Larva. Initially you won’t be able to evolve further, but you’re safe as long as you stay within the hive. Feel free to use this time to get your bearings and chat with your mom and sisters. There’s not much for you to do right now.
+
+  Once the Hive is ready to support Drones, the next step officially begins.
+
+  ##The Early Game
+
+  <Box>
+    <GuideEntityEmbed Entity="CMXenoDrone" Caption="This is how you're going to look like for most of this stage in the game."/>\n
+  </Box>
+
+
+  The first 15 minutes of the round are usually spent preparing defenses. Your objective during that time is simple: Prepare the colony for the arrival of Sky Talls (Marines). To that end, there are four tasks for you and your sisters to do:
+
+  - Shape up the battlefield to Xenonid’s advantage
+  - Set up the logistics to create more Xenonids
+  - Deny the enemy any useful resources
+  - Face off against the Planet Talls (Survivors)
+
+  As time goes on, the Hive will unlock more kinds of Xenonids. [color=#ff0000]However,[/color] in the early stages of the round, the Queen may request that all xenonids remain economy/utility-oriented castes such as Drones, Burrowers, Hivelords and Carriers, to focus on defensive preparation.
+
+  Some Queens will not enforce such restrictions, in which case go ahead and evolve into whatever you want.
+
+  ##Shaping up the Battlefield
+
+  <Box>
+    <GuideEntityEmbed Entity="WallXenoResin" Caption="This is what you will be placing for most of the early game."/>
+  </Box>
+
+  ###Where to build
+  Queens will often mark on the map where she wants you to build, but if the Queen doesn’t do that for whatever reason, try to build somewhere around the center of the colony instead of close to the Landing Zones. The fog that appears the first time Marines land on the colony will instantly destroy all placed resin around the Marines’ Primary Landing Zone, [italic]and[/italic] prevent building in that area for quite some time.
+
+  Your [color=yellow]tacmap[/color] can show you where the Weedkiller will land. You can also check if your current position will be fogged by [color=yellow]examining the roof level.[/color]
+
+  ###How to start building
+  Once you find an area you want to fortify, place down a weed node. Weeds are the foundation of the Hive. You cannot build anything without weeds, you [color=#ff0000]cannot regenerate[/color] without weeds. Weeds are how Xenonids control territory, so be sure to cover the entire world in the hive's colors.
+
+  Once the area is weeded, you can start creating cover. The idea is simple, segment a big room into smaller rooms. But there are two important factors to consider when doing so [color=yellow]Accessibility[/color] and [color=yellow]cover.[/color]
+
+  A solid wall can withstand many bullets, but the lack of doors will hinder movement which can and [color=#ff0000]will[/color] kill your fellow sisters. At the same time creating nothing but doors will make any cover brittle and easy to destroy, making it hard to hold any ground.
+
+  Balancing those two factors is an important skill when building, but it can be as simple as placing down small blocks of solid resin and connecting them with [color=yellow]two tiles wide[/color] doors! This will leave enough space for multiple Xenonids to pass through at the same time, while the small blocks of walls add bulk that can be used as cover.
+
+  Besides walls and doors, Drones also have access to Sticky Resin, Resin Spikes and Fast Resin. The Sticky Resin and Resin Spikes will greatly slow down or damage Marines crossing them, whereas Fast Resin will increase movement speed of any Xenonid crossing stepping onto it.
+
+  While these three are more niche options, a good usage of them can facilitate very fast rotations and make already strong positions even harder for marines to push.
+
+  ##Setting up logistics
+
+  <Box>
+    <GuideEntityEmbed Entity="HiveClusterXeno"/>
+    <GuideEntityEmbed Entity="HiveEggMorpherXeno"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="WallXenoMembrane"/>
+  </Box>
+
+  <Box>
+    You are going to need these.
+  </Box>
+
+  In short: Setting up nests.
+
+  Nests are [color=#FF0000]vital[/color] for Xenonids as they’re where you will store captured hosts until the larva inside them bursts. They’re also where the Hive will put the bulk of their Morphers to create a steady supply of parasites to infect people.
+
+  Queens will usually mark where they want Nest to be made. But if they don’t, they’re best placed [color=yellow]as far away[/color] from the frontline as possible. Preferably in the caves and [color=yellow]close to tunnels as well.[/color]
+
+  A nest requires three things:
+
+  - Hive Weeds (Those are different from normal weeds)
+  - Morphers
+  - Storage
+
+  Hive Weeds are made by Hive Core or Hive Cluster. There can be only one Hive Core per hive and it is extremely valuable, so if you’re unsure about what you’re doing it’s safer to use Hive Clusters instead.
+
+  To make a Hive Cluster, simply use [color=yellow]Order Construction[/color] ability to designate an area for the Hive Cluster, then fill it with plasma. Not every Xenonid is capable of Ordering Construction, but you as a Drone shouldn’t have any issues.
+
+  Once the Hive Cluster spreads its weeds out, place down a Morpher on the Hive Weeds. Unlike Hive Clusters, a Morpher can only be placed on Hive Weeds and it also requires space: Each tile adjacent to the Morpher needs to be clear of any obstructions, which can be difficult to achieve in certain spots.
+
+  Remember that you still need to fill the Morpher with plasma in order to actually construct it!
+
+  You can actually put multiple Morphers in the single nest if space allows you too, but keep in mind that Morphers are a [color=#FF0000]limited structure[/color] and that you will want to spread out your nests. If there’s only a single nest, then losing it can be disastrous to the Hive!
+
+  With Hive Cluster and Morphers prepared, all that’s left is to prepare the storage for captures. Simple 1x1 blocks of resin membranes are good enough to achieve this purpose. To only thing to keep in mind here is that captures can [color=yellow]only be nested on Hive Weeds,[/color] so keep your storage limited to those areas.
+
+  ##Denying Resources
+
+  <Box>
+    <GuideEntityEmbed Entity="XenoAcidWeak"/>
+  </Box>
+
+  As you roam the colony, you will come across obstacles that impede movement or further building, and also items useful to your enemies.
+
+  Most castes can [color=yellow]melt[/color] those objects by applying acid onto them. In most cases this will damage the object until it is [color=#ff0000]removed[/color] without a trace. Some items such as guns or barricades are [italic]more resilient[/italic] to acid and will require you to melt them multiple times to remove them, while reinforced walls require a very strong acid to even attempt to melt them.
+
+  There are also special items such as Intel papers or special weapons that are [bold]completely immune[/bold] to acid and cannot be removed.
+
+  It will take a while for the acid to work, depending on the acid's strength and the object’s health, but melting objects is a very useful ability to deny resources and passively destroy obstacles. Just keep in mind that [italic]time is limited[/italic] and you don't have time removing every single plank of wood.
+
+  ##Dealing with Survivors
+
+  Unless you have friends backing you up, you should [color=#ff0000]avoid survivors at any cost.[/color]
+
+  Despite there being only a handful of them, and each one armed with whatever they could pick from the AO, Survivors can be deceptively strong, skilled and aggressive. Trying to go alone against even a single survivor [color=#ff0000]can quickly end in death.[/color]
+
+  For that reason, dealing with survivors is often [color=yellow]a coordinated effort.[/color] The Queen will announce early on how she wants to deal with them: Some Queens will want you to avoid them until stronger castes are unlocked. Others will want to deal with them as soon as possible.
+
+  Whatever option is decided, your and your sisters’ [color=#ff0000]survival is paramount[/color]. A captured survivor is great, a dead survivor is good… But it’s all for naught if you and your sisters die in the process. Ensure you’re in good health and have an escape plan before entering combat.
+
+  ##The End of Build
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCXenoBoiler"/>
+    <GuideEntityEmbed Entity="CMXenoPraetorian"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="CMXenoRavager"/>
+    <GuideEntityEmbed Entity="RMCXenoCrusher"/>
+    <GuideEntityEmbed Entity="RMCXenoDespoiler"/>
+  </Box>
+
+  <Box>
+    The TIER 3 squad.
+  </Box>
+
+  When the moment marked by the Queen is reached, with it comes the end of building defenses. You can evolve into any caste you desire, including combat castes. Or you can stay as Drone and continue building further fortifications. The choice is yours.
+
+  If the Survivors are still alive, this is Hive’s last chance to take them out before Marines rescue them. You will only have a short window of time, but with the Hive at full strength the Survivor’s hold will not last a long.
+
+  If you hear the reports of a fog falling down, or manage to see one for yourself. That means the Marines are arriving and the real match is about to start. Good luck out there!
+
+</Document>
+
+
