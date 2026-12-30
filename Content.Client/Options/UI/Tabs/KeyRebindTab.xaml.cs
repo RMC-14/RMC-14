@@ -189,6 +189,17 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(CMKeyFunctions.RMCOpenLanguageMenu);
             AddButton(CMKeyFunctions.RMCCycleLanguage);
 
+            AddHeader("ui-options-header-rmc-target-zones");
+            AddButton(CMKeyFunctions.RMCTargetHead);
+            AddButton(CMKeyFunctions.RMCTargetRightArm);
+            AddButton(CMKeyFunctions.RMCTargetChest);
+            AddButton(CMKeyFunctions.RMCTargetLeftArm);
+            AddButton(CMKeyFunctions.RMCTargetRightLeg);
+            AddButton(CMKeyFunctions.RMCTargetAbdomen);
+            AddButton(CMKeyFunctions.RMCTargetLeftLeg);
+            AddButton(CMKeyFunctions.RMCTargetNext);
+            AddButton(CMKeyFunctions.RMCTargetPrevious);
+
             AddHeader("ui-options-header-rmc-xeno");
             AddButton(CMKeyFunctions.CMXenoWideSwing);
             AddButton(CMKeyFunctions.RMCXenoRest);
@@ -217,9 +228,11 @@ namespace Content.Client.Options.UI.Tabs
             InitToggleWalk();
 
             AddHeader("ui-options-header-camera");
-            AddButton(EngineKeyFunctions.CameraRotateLeft);
-            AddButton(EngineKeyFunctions.CameraRotateRight);
-            AddButton(EngineKeyFunctions.CameraReset);
+            // RMC14 the camera cant be rotated
+            // AddButton(EngineKeyFunctions.CameraRotateLeft);
+            // AddButton(EngineKeyFunctions.CameraRotateRight);
+            // AddButton(EngineKeyFunctions.CameraReset);
+            // RMC14
             AddButton(ContentKeyFunctions.ZoomIn);
             AddButton(ContentKeyFunctions.ZoomOut);
             AddButton(ContentKeyFunctions.ResetZoom);
