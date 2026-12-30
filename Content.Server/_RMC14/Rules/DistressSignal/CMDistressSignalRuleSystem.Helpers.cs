@@ -446,17 +446,25 @@ public sealed partial class CMDistressSignalRuleSystem
     public int GetRoundstartSurvCount(TotalRoleWeights roleWeights)
     {
         // Parity behavior counts marines and xenos.
-        // TODO RMC14 counting xenos leads to metagaming. Xenos can potentially late join to reduce survivor numbers.
+        // TODO RMC14 counting xenos can lead to metagaming. Xenos can late join to reduce survivor numbers.
         // Relevant weight should be changed to marine only, with the MarinesPerSurvivor CVar adjusted to compensate.
+        // When this is done, remove the +1s from the xenoFactor calculation, but leave it for scaledSurvRatio calculation.
         var relevantWeights = roleWeights.MarineWeight + roleWeights.XenoWeight;
         var survRatio = _marinesPerSurvivor;
         if (_survivorsAutobalanceFactor > 0)
         {
+            // Calculate what the surv ratio would be if we try to keep xeno : surv ratio the same.
+            // We need to change the xeno ratio from (1 xeno for every X non-xenos) to (1 xeno for every Y players),
+            // and the surv ratio from (1 surv for every X non-survs) to (1 surv for every Y players). This is to make
+            // both ratios compare against the same population, so that the scaling is correct.
+            // To do this, we just add one to the values before using them for calculations, and subtract one at the end.
+            var xenoFactor = (_marinesPerXeno + 1f) / (_autoBalanceMin + 1f);
+            var scaledSurvRatio = (_marinesPerSurvivor + 1f) * xenoFactor - 1f;
+
             // linearly interpolate between the base surv ratio and the fully adjusted surv ratio
             // based on the survivors autobalance factor. i.e. at a factor of 1, if the xenos are getting half as many
             // roundstart spawns due to autobalance, survivors also get half as many roundstart spawns.
-            var autobalanceFactor = _marinesPerXeno / _autoBalanceMin;
-            survRatio *= 1f + (autobalanceFactor - 1f) * _survivorsAutobalanceFactor;
+            survRatio += (scaledSurvRatio - survRatio) * _survivorsAutobalanceFactor;
         }
         return (int)Math.Clamp((int)Math.Floor(relevantWeights / survRatio), _minimumSurvivors, _maximumSurvivors);
     }
