@@ -67,19 +67,17 @@ binds:
   type: State
   key: Space
 # Camera
-# RMC14 these need shift, target zones use the plain numpad keys
-- function: CameraRotateLeft
-  type: State
-  key: NumpadNum7
-  mod1: Shift
-- function: CameraRotateRight
-  type: State
-  key: NumpadNum9
-  mod1: Shift
-- function: CameraReset
-  type: State
-  key: NumpadNum8
-  mod1: Shift
+# RMC14 the camera cant be rotated
+# - function: CameraRotateLeft
+#   type: State
+#   key: NumpadNum7
+# - function: CameraRotateRight
+#   type: State
+#   key: NumpadNum9
+# - function: CameraReset
+#   type: State
+#   key: NumpadNum8
+# RMC14 zoom needs shift since target zones use the plain numpad keys
 - function: ZoomOut
   type: State
   key: NumpadNum4

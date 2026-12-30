@@ -228,9 +228,11 @@ namespace Content.Client.Options.UI.Tabs
             InitToggleWalk();
 
             AddHeader("ui-options-header-camera");
-            AddButton(EngineKeyFunctions.CameraRotateLeft);
-            AddButton(EngineKeyFunctions.CameraRotateRight);
-            AddButton(EngineKeyFunctions.CameraReset);
+            // RMC14 the camera cant be rotated
+            // AddButton(EngineKeyFunctions.CameraRotateLeft);
+            // AddButton(EngineKeyFunctions.CameraRotateRight);
+            // AddButton(EngineKeyFunctions.CameraReset);
+            // RMC14
             AddButton(ContentKeyFunctions.ZoomIn);
             AddButton(ContentKeyFunctions.ZoomOut);
             AddButton(ContentKeyFunctions.ResetZoom);

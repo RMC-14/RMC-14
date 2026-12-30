@@ -222,6 +222,11 @@ namespace Content.Shared.Movement.Systems
                 mover.TargetRelativeRotation = targetDir;
             }
 
+            // RMC14 back to north since nobody can reset it themselves
+            if (CameraRotationLocked)
+                mover.TargetRelativeRotation = -relativeRot;
+            // RMC14
+
             // Preserve target rotation in relation to the new parent.
             // Regardless of what the target is don't want the eye to move at all (from the player's perspective).
             mover.RelativeRotation -= diff;
