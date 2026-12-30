@@ -1,11 +1,11 @@
-﻿# Maps that are live uploaded should use these by default
+# Maps that are live uploaded should use these by default
 # Live uploaded areas have a tendency to break.
 
 - type: entity
   parent: RMCAreaBase
   id: RMCAreaPVE
   description: Use these for live uploaded maps instead of custom areas.
-  suffix: Base
+  suffix: Base, PVE
   abstract: true
   components:
   - type: Area
@@ -16,7 +16,7 @@
 - type: entity
   parent: RMCAreaPVE
   id: RMCAreaPVEOOB
-  name: Out Of Bounds
+  name: Out Of Bounds, PVE
   components:
   - type: Sprite
     state: unknown
@@ -41,11 +41,11 @@
   parent: RMCAreaPVE
   id: RMCAreaPVEIndoors
   name: Indoors
-  suffix: Roof 0
+  suffix: Roof 0, PVE
   components:
   - type: Sprite
-    sprite: _RMC14/Areas/areas_kutjevo.rsi
-    state: base_ico
+    sprite: _RMC14/Areas/areas_varadero.rsi
+    state: offices0
   - type: Area
     CAS: true
     fulton: true
@@ -62,8 +62,11 @@
   parent: RMCAreaPVEIndoors
   id: RMCAreaPVEIndoors1
   name: Indoors
-  suffix: Roof 1
+  suffix: Roof 1, PVE
   components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_kutjevo.rsi
+    state: foremans
   - type: Area
     CAS: true
     fulton: true
@@ -80,8 +83,11 @@
   parent: RMCAreaPVEIndoors
   id: RMCAreaPVEIndoors2
   name: Indoors
-  suffix: Roof 2
+  suffix: Roof 2, PVE
   components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_varadero.rsi
+    state: hall3
   - type: Area
     CAS: true
     mortarPlacement: false
@@ -98,8 +104,11 @@
   parent: RMCAreaPVEIndoors
   id: RMCAreaPVEIndoors3
   name: Indoors
-  suffix: Roof 3
+  suffix: Roof 3, PVE
   components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_shiva.rsi
+    state: caves0
   - type: Area
     mortarPlacement: false
     mortarFire: false
@@ -116,8 +125,11 @@
   parent: RMCAreaPVEIndoors
   id: RMCAreaPVEIndoors4
   name: Indoors
-  suffix: Roof 4
+  suffix: Roof 4, PVE
   components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_shiva.rsi
+    state: caves2
   - type: Area
     CAS: false
     mortarPlacement: false
@@ -135,11 +147,11 @@
   parent: RMCAreaPVE
   id: RMCAreaPVEOutside
   name: Outside
-  suffix: Roof 0
+  suffix: Roof 0, PVE
   components:
   - type: Sprite
-    sprite: _RMC14/Areas/areas_kutjevo.rsi
-    state: base_ico
+    sprite: _RMC14/Areas/areas_shiva.rsi
+    state: barrens4
   - type: Area
     CAS: true
     fulton: true
@@ -157,8 +169,11 @@
   parent: RMCAreaPVEOutside
   id: RMCAreaPVEOutside1
   name: Outside
-  suffix: Roof 1
+  suffix: Roof 1, PVE
   components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_varadero.rsi
+    state: varadero0
   - type: Area
     CAS: true
     fulton: true
@@ -174,8 +189,11 @@
 - type: entity
   parent: RMCAreaPVEOutside
   id: RMCAreaPVEOutside2
-  suffix: Roof 2
+  suffix: Roof 2, PVE
   components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_strata.rsi
+    state: strata
   - type: Area
     CAS: true
     mortarPlacement: false
@@ -191,8 +209,11 @@
 - type: entity
   parent: RMCAreaPVEOutside
   id: RMCAreaPVEOutside3
-  suffix: Roof 3
+  suffix: Roof 3, PVE
   components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_strata.rsi
+    state: cabin2
   - type: Area
     mortarPlacement: false
     mortarFire: false
@@ -208,8 +229,11 @@
 - type: entity
   parent: RMCAreaPVEOutside
   id: RMCAreaPVEOutside4
-  suffix: Roof 4
+  suffix: Roof 4, PVE
   components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_varadero.rsi
+    state: tunnels0
   - type: Area
     CAS: false
     mortarPlacement: false
@@ -227,6 +251,10 @@
   parent: RMCAreaPVEIndoors
   id: RMCAreaPVEShuttle
   name: Shuttle
+  suffix: PVE
   components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_shiva.rsi
+    state: shuttle
   - type: Area
     alwaysPowered: true
