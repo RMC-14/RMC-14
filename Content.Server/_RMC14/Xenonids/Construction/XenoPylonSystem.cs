@@ -4,6 +4,7 @@ using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Events;
 using Content.Server.Mind;
 using Content.Shared._RMC14.Xenonids;
+using Content.Shared._RMC14.Xenonids.Banish;
 using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Evolution;
@@ -22,23 +23,24 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Robust.Shared.Spawners;
 
 namespace Content.Server._RMC14.Xenonids.Construction;
 
-public sealed class XenoPylonSystem : SharedXenoPylonSystem
+public sealed partial class XenoPylonSystem : SharedXenoPylonSystem
 {
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly XenoEvolutionSystem _evolution = default!;
-    [Dependency] private readonly GhostRoleSystem _ghostRole = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly RMCDamageableSystem _rmcDamageable = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly TagSystem _tagSystem = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private XenoEvolutionSystem _evolution = default!;
+    [Dependency] private GhostRoleSystem _ghostRole = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCDamageableSystem _rmcDamageable = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private TagSystem _tagSystem = default!;
 
     private static readonly ProtoId<TagPrototype> Larva = "RMCXenoLarva";
 
@@ -47,6 +49,7 @@ public sealed class XenoPylonSystem : SharedXenoPylonSystem
         base.Initialize();
 
         SubscribeLocalEvent<HiveCoreComponent, DestructionEventArgs>(OnHiveCoreDestruction);
+        SubscribeLocalEvent<HiveCoreComponent, TimedDespawnEvent>(OnHiveCoreDestruction);
 
         SubscribeLocalEvent<XenoComponent, GhostRoleSpawnerUsedEvent>(OnXenoSpawnerUsed);
 
@@ -57,7 +60,7 @@ public sealed class XenoPylonSystem : SharedXenoPylonSystem
         SubscribeLocalEvent<HiveCoreComponent, StepTriggeredOffEvent>(OnHiveCoreStepTriggered);
     }
 
-    private void OnHiveCoreDestruction(Entity<HiveCoreComponent> ent, ref DestructionEventArgs args)
+    private void OnHiveCoreDestruction<T>(Entity<HiveCoreComponent> ent, ref T args)
     {
         if (_hive.GetHive(ent.Owner) is { } hive &&
             _gameTicker.RoundDuration() > hive.Comp.PreSetupCutoff)
@@ -160,7 +163,9 @@ public sealed class XenoPylonSystem : SharedXenoPylonSystem
 
     private bool CanTrigger(EntityUid user)
     {
-        return _tagSystem.HasTag(user, Larva) && (_mobState.IsDead(user) || _mind.GetMind(user) == null);
+        return _tagSystem.HasTag(user, Larva)
+            && !HasComp<XenoBanishComponent>(user)
+            && (_mobState.IsDead(user) || _mind.GetMind(user) == null);
     }
 
     private void OnHiveCoreStepTriggered(Entity<HiveCoreComponent> core, ref StepTriggeredOffEvent args)
@@ -175,7 +180,7 @@ public sealed class XenoPylonSystem : SharedXenoPylonSystem
                     continue;
 
                 _popup.PopupEntity(Loc.GetString("rmc-xeno-larva-recovered", ("larva", Identity.Name(tripper, EntityManager, otherEnt))),
-                core, othersFilter, true, PopupType.Medium);
+                core, otherEnt, PopupType.Medium);
             }
             _hive.ChangeBurrowedLarva(1);
             QueueDel(tripper);

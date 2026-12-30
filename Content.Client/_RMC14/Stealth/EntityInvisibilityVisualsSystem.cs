@@ -1,13 +1,19 @@
-﻿using Content.Shared._RMC14.Stealth;
+using System.Linq;
+using Content.Client._RMC14.Graphics;
+using Content.Shared._RMC14.Stealth;
+using Content.Shared._RMC14.Xenonids.Invisibility;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._RMC14.Stealth;
 
-public sealed class EntityInvisibilityVisualsSystem : EntitySystem
+public sealed partial class EntityInvisibilityVisualsSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    private static readonly ProtoId<ShaderPrototype> InvisibleShader = "RMCInvisible";
+
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
 
     public override void Initialize()
     {
@@ -22,7 +28,12 @@ public sealed class EntityInvisibilityVisualsSystem : EntitySystem
         if (!TryComp(ent, out SpriteComponent? sprite))
             return;
 
-        sprite.PostShader = _prototypes.Index<ShaderPrototype>("RMCInvisible").InstanceUnique();
+        var shader = _prototypes.Index(InvisibleShader).InstanceUnique();
+        _sprite.SetPostShader((ent, sprite), new SpriteComponent.PostShaderArgs(RMCPostShaderIds.Invisible, shader)
+        {
+            After = RMCPostShaderIds.BeforeOpacity,
+        });
+        SetShaderParams(sprite, CompOrNull<EntityActiveInvisibleComponent>(ent));
     }
 
     private void OnShutdown(Entity<EntityTurnInvisibleComponent> ent, ref ComponentShutdown args)
@@ -33,16 +44,45 @@ public sealed class EntityInvisibilityVisualsSystem : EntitySystem
         if (!TryComp(ent, out SpriteComponent? sprite))
             return;
 
-        sprite.PostShader = null;
+        _sprite.RemovePostShader((ent, sprite), RMCPostShaderIds.Invisible);
+    }
+
+    private void SetShaderParams(SpriteComponent sprite, EntityActiveInvisibleComponent? activeInvis)
+    {
+        if (!_sprite.TryGetPostShader(sprite, RMCPostShaderIds.Invisible, out var entry))
+            return;
+
+        var opacity = activeInvis?.Opacity ?? 1;
+        var greyFactor = activeInvis?.GreyFactor ?? 0;
+        var darkFactor = activeInvis?.DarkFactor ?? 0;
+
+        entry.Shader.SetParameter("opacity", opacity);
+        entry.Shader.SetParameter("grey_factor", greyFactor);
+        entry.Shader.SetParameter("dark_factor", darkFactor);
     }
 
     public override void Update(float frameTime)
     {
-        var invisible = EntityQueryEnumerator<EntityTurnInvisibleComponent, SpriteComponent>();
-        while (invisible.MoveNext(out var uid, out var comp, out var sprite))
+        var marineInvis = EntityQueryEnumerator<EntityTurnInvisibleComponent, SpriteComponent>();
+        while (marineInvis.MoveNext(out var uid, out _, out var sprite))
         {
-            var opacity =  TryComp<EntityActiveInvisibleComponent>(uid, out var activeInvisible) ? activeInvisible.Opacity : 1;
-            sprite.PostShader?.SetParameter("visibility", opacity);
+            SetShaderParams(sprite, CompOrNull<EntityActiveInvisibleComponent>(uid));
+        }
+
+        // TODO RMC14 having two TurnInvisible components for marine/xeno that share functionality
+        // is a bit weird. Consider refactoring to remove some duplication
+        var xenoInvis = EntityQueryEnumerator<XenoTurnInvisibleComponent, SpriteComponent>();
+        while (xenoInvis.MoveNext(out var uid, out var invis, out var sprite))
+        {
+            // TODO RMC14 Xenos can't use the invis PostShader marines use, because the night vision overlay
+            // does not work with post shaders. A future engine update (v286 I believe) should enable a fix.
+            // At that point, GreyFactor can also be implemented for xenos.
+            var activeInvis = CompOrNull<EntityActiveInvisibleComponent>(uid);
+            var opacity = activeInvis?.Opacity ?? 1;
+            var darkFactor = activeInvis?.DarkFactor ?? 0;
+
+            var k = 1 - float.Clamp(darkFactor, 0, 1);
+            sprite.Color = (new Color(k, k, k) * invis.BaseColor).WithAlpha(opacity);
         }
     }
 }

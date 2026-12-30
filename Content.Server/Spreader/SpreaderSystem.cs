@@ -10,6 +10,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Server.Spreader;
@@ -17,13 +18,14 @@ namespace Content.Server.Spreader;
 /// <summary>
 /// Handles generic spreading logic, where one anchored entity spreads to neighboring tiles.
 /// </summary>
-public sealed class SpreaderSystem : EntitySystem
+public sealed partial class SpreaderSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IRobustRandom _robustRandom = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _robustRandom = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private IGameTiming _timing = default!; // RMC14
 
     /// <summary>
     /// Cached maximum number of updates per spreader prototype. This is applied per-grid.
@@ -88,23 +90,6 @@ public sealed class SpreaderSystem : EntitySystem
     /// <inheritdoc/>
     public override void Update(float frameTime)
     {
-        // Check which grids are valid for spreading
-        var spreadGrids = EntityQueryEnumerator<SpreaderGridComponent>();
-
-        _gridUpdates.Clear();
-        while (spreadGrids.MoveNext(out var uid, out var grid))
-        {
-            grid.UpdateAccumulator -= frameTime;
-            if (grid.UpdateAccumulator > 0)
-                continue;
-
-            _gridUpdates[uid] = _prototypeUpdates.ShallowClone();
-            grid.UpdateAccumulator += SpreadCooldownSeconds;
-        }
-
-        if (_gridUpdates.Count == 0)
-            return;
-
         var query = EntityQueryEnumerator<ActiveEdgeSpreaderComponent>();
         var xforms = GetEntityQuery<TransformComponent>();
         var spreaderQuery = GetEntityQuery<EdgeSpreaderComponent>();
@@ -114,10 +99,40 @@ public sealed class SpreaderSystem : EntitySystem
         // Build a list of all existing Edgespreaders, shuffle them
         while (query.MoveNext(out var uid, out var comp))
         {
+            // RMC14
+            if (comp.NextSpread > _timing.CurTime)
+            {
+                continue;
+            }
             spreaders.Add((uid, comp));
         }
 
+        if (spreaders.Count <= 0)
+        {
+            return;
+        }
+
         _robustRandom.Shuffle(spreaders);
+
+        // RMC14 _gridUpdates changes moved after collecting spreaders (only updates if there are any spreaders that need updating)
+        // Check which grids are valid for spreading
+        var spreadGrids = EntityQueryEnumerator<SpreaderGridComponent>();
+
+        _gridUpdates.Clear();
+        while (spreadGrids.MoveNext(out var uid, out var grid))
+        {
+            // RMC14 removed
+            //grid.UpdateAccumulator -= frameTime;
+            //if (grid.UpdateAccumulator > 0)
+            //    continue;
+            // RMC14 end
+
+            _gridUpdates[uid] = _prototypeUpdates.ShallowClone();
+            //grid.UpdateAccumulator += SpreadCooldownSeconds; // RMC14 removed
+        }
+
+        if (_gridUpdates.Count == 0)
+            return;
 
         // Remove the EdgeSpreaderComponent from any entity
         // that doesn't meet a few trivial prerequisites
@@ -144,6 +159,8 @@ public sealed class SpreaderSystem : EntitySystem
 
             if (!groupUpdates.TryGetValue(spreader.Id, out var updates) || updates < 1)
                 continue;
+
+            comp.NextSpread += spreader.SpreadDelay; // RMC14
 
             // Edge detection logic is to be handled
             // by the subscribing system, see KudzuSystem
@@ -198,7 +215,7 @@ public sealed class SpreaderSystem : EntitySystem
         var neighborTiles = new ValueList<(EntityUid entity, MapGridComponent grid, Vector2i Indices, AtmosDirection OtherDir, AtmosDirection OurDir)>();
 
         // Check if anything on our own tile blocking that direction.
-        var ourEnts = _map.GetAnchoredEntitiesEnumerator(comp.GridUid.Value, grid, tile);
+        var ourEnts = _map.GetAnchoredEntities(comp.GridUid.Value, grid, tile);
 
         while (ourEnts.MoveNext(out var ent))
         {
@@ -250,7 +267,7 @@ public sealed class SpreaderSystem : EntitySystem
             if (spreaderPrototype.PreventSpreadOnSpaced && _turf.IsSpace(tileRef))
                 continue;
 
-            var directionEnumerator = _map.GetAnchoredEntitiesEnumerator(neighborEnt, neighborGrid, neighborPos);
+            var directionEnumerator = _map.GetAnchoredEntities(neighborEnt, neighborGrid, neighborPos);
             var occupied = false;
 
             while (directionEnumerator.MoveNext(out var ent))
@@ -271,7 +288,7 @@ public sealed class SpreaderSystem : EntitySystem
                 continue;
 
             var oldCount = occupiedTiles.Count;
-            directionEnumerator = _map.GetAnchoredEntitiesEnumerator(neighborEnt, neighborGrid, neighborPos);
+            directionEnumerator = _map.GetAnchoredEntities(neighborEnt, neighborGrid, neighborPos);
 
             while (directionEnumerator.MoveNext(out var ent))
             {
@@ -317,7 +334,7 @@ public sealed class SpreaderSystem : EntitySystem
             (ent, tile) = position.Value;
         }
 
-        var anchored = _map.GetAnchoredEntitiesEnumerator(ent, grid, tile);
+        var anchored = _map.GetAnchoredEntities(ent, grid, tile);
         while (anchored.MoveNext(out var entity))
         {
             if (entity == ent)
@@ -331,7 +348,7 @@ public sealed class SpreaderSystem : EntitySystem
         {
             var direction = (AtmosDirection) (1 << i);
             var adjacentTile = SharedMapSystem.GetDirection(tile, direction.ToDirection());
-            anchored = _map.GetAnchoredEntitiesEnumerator(ent, grid, adjacentTile);
+            anchored = _map.GetAnchoredEntities(ent, grid, adjacentTile);
 
             while (anchored.MoveNext(out var entity))
             {
@@ -344,7 +361,7 @@ public sealed class SpreaderSystem : EntitySystem
 
     public bool RequiresFloorToSpread(EntProtoId<EdgeSpreaderComponent> spreader)
     {
-        if (!_prototype.Index(spreader).TryGetComponent<EdgeSpreaderComponent>(out var spreaderComp, EntityManager.ComponentFactory))
+        if (!_prototype.Index(spreader).TryComp<EdgeSpreaderComponent>(out var spreaderComp, EntityManager.ComponentFactory))
             return false;
 
         return _prototype.Index(spreaderComp.Id).PreventSpreadOnSpaced;

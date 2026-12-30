@@ -1,17 +1,22 @@
 using System.Linq;
 using Content.Shared._RMC14.Intel;
 using JetBrains.Annotations;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Maths;
 
 namespace Content.Client._RMC14.Intel;
 
 [UsedImplicitly]
 public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
+    private const string PersonalCategory = "rmc-intel-personal";
+
     private ViewIntelObjectivesWindow? _window;
 
     private readonly List<(string PlainClue, Control Row, Control? AreaLabel)> _allClueRows = new();
+    private readonly Dictionary<string, (ScrollContainer Scroll, BoxContainer Container)> _clueTabs = new();
     private bool _hideAreas;
 
     protected override void Open()
@@ -30,29 +35,29 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
             return;
 
         var tree = comp.Tree;
-        _window.CurrentPointsLabel.Text = Loc.GetString("rmc-ui-intel-points-value", ("value", tree.Points.Double().ToString("F1")));
+        _window.CurrentPointsLabel.Text = Loc.GetString("rmc-ui-intel-points-value", ("value", tree.Points.Double().ToString("F2")));
         _window.CurrentTierLabel.Text = Loc.GetString("rmc-ui-intel-tier-value", ("value", tree.Tier));
-        _window.TotalPointsLabel.Text = Loc.GetString("rmc-ui-intel-total-credits", ("value", tree.TotalEarned.Double().ToString("F1")));
-        _window.DocumentsLabel.Text = Loc.GetString("rmc-ui-intel-progress", ("current", tree.Documents.Current), ("total", tree.Documents.Total));
-        _window.UploadDataLabel.Text = Loc.GetString("rmc-ui-intel-progress", ("current", tree.UploadData.Current), ("total", tree.UploadData.Total));
-        _window.RetrieveItemsLabel.Text = Loc.GetString("rmc-ui-intel-progress", ("current", tree.RetrieveItems.Current), ("total", tree.RetrieveItems.Total));
-        _window.MiscellaneousLabel.Text = Loc.GetString("rmc-ui-intel-progress", ("current", tree.Miscellaneous.Current), ("total", tree.Miscellaneous.Total));
+        _window.TotalPointsLabel.Text = Loc.GetString("rmc-ui-intel-total-credits", ("value", tree.TotalEarned.Double().ToString("F2")));
+        SetProgressLabelWithGradient(_window.DocumentsLabel, tree.Documents.Current, tree.Documents.Total);
+        SetProgressLabelWithGradient(_window.UploadDataLabel, tree.UploadData.Current, tree.UploadData.Total);
+        SetProgressLabelWithGradient(_window.RetrieveItemsLabel, tree.RetrieveItems.Current, tree.RetrieveItems.Total);
+        SetProgressLabelWithGradient(_window.MiscellaneousLabel, tree.Miscellaneous.Current, tree.Miscellaneous.Total);
         // _window.AnalyzeChemicalsLabel.Text = Loc.GetString("rmc-ui-intel-infinite-progress", ("current", tree.AnalyzeChemicals));
         _window.RescueSurvivorsLabel.Text = Loc.GetString("rmc-ui-intel-infinite-progress", ("current", tree.RescueSurvivors));
         _window.RecoverCorpsesLabel.Text = Loc.GetString("rmc-ui-intel-infinite-progress", ("current", tree.RecoverCorpses));
-        _window.ColonyCommunicationsLabel.Text = Loc.GetString("rmc-ui-intel-colony-status", ("online", tree.ColonyCommunications));
-        _window.ColonyPowerLabel.Text = Loc.GetString("rmc-ui-intel-colony-status", ("online", tree.ColonyPower));
+        SetStatusLabelColor(_window.ColonyCommunicationsLabel, tree.ColonyCommunications);
+        SetStatusLabelColor(_window.ColonyPowerLabel, tree.ColonyPower);
 
         _allClueRows.Clear();
-        if (_window.CluesSearchBar != null)
-            _window.CluesSearchBar.Text = string.Empty;
 
-        _window.CluesContainer.DisposeAllChildren();
-        if (comp.PersonalClues.Count > 0)
-            AddClueTab("rmc-intel-personal", comp.PersonalClues.Values);
+        var hasPersonal = comp.PersonalClues.Count > 0;
+        if (hasPersonal)
+            UpdateClueTab(PersonalCategory, comp.PersonalClues.Values);
 
         foreach (var (category, clues) in comp.Tree.Clues)
-            AddClueTab(category, clues.Values);
+            UpdateClueTab(category, clues.Values);
+
+        SyncPersonalTab(hasPersonal);
 
         if (_window.CluesSearchBar != null)
         {
@@ -67,7 +72,96 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
             UpdateHideAreasButton();
         }
 
+        ApplyFilter(_window.CluesSearchBar?.Text.Trim() ?? string.Empty);
         ApplyAreaVisibility();
+    }
+
+    private void SyncPersonalTab(bool hasPersonal)
+    {
+        if (_window == null || !_clueTabs.TryGetValue(PersonalCategory, out var personal))
+            return;
+
+        var tabs = _window.CluesContainer;
+        var scroll = personal.Scroll;
+
+        Control? selected = null;
+        if (tabs.ChildCount > 0 && tabs.CurrentTab >= 0 && tabs.CurrentTab < tabs.ChildCount)
+            selected = tabs.GetChild(tabs.CurrentTab);
+
+        if (!hasPersonal)
+        {
+            if (scroll.Parent == tabs)
+            {
+                tabs.RemoveChild(scroll);
+                RestoreSelection(tabs, selected == scroll ? null : selected);
+            }
+
+            return;
+        }
+
+        if (scroll.Parent == tabs && tabs.GetChild(0) == scroll)
+            return;
+
+        var others = tabs.Children.Where(c => c != scroll).ToList();
+
+        foreach (var child in tabs.Children.ToList())
+        {
+            tabs.RemoveChild(child);
+        }
+
+        tabs.AddChild(scroll);
+
+        foreach (var other in others)
+        {
+            tabs.AddChild(other);
+        }
+
+        RestoreSelection(tabs, selected);
+    }
+
+    private static void RestoreSelection(TabContainer tabs, Control? selected)
+    {
+        if (tabs.ChildCount == 0)
+            return;
+
+        var index = selected != null ? tabs.Children.ToList().IndexOf(selected) : -1;
+        tabs.CurrentTab = index >= 0 ? index : 0;
+    }
+
+    private void SetProgressLabelWithGradient(Label? label, int current, int total)
+    {
+        if (label == null)
+            return;
+
+        label.Text = Loc.GetString("rmc-ui-intel-progress", ("current", current), ("total", total));
+
+        if (total <= 0)
+            return;
+
+        float ratio = Math.Clamp((float)current / total, 0f, 1f);
+
+        Color targetColor;
+        if (ratio <= 0.5f)
+        {
+            float subRatio = ratio / 0.5f;
+            targetColor = Color.InterpolateBetween(Color.FromHex("#FF4D4D"), Color.FromHex("#FFD700"), subRatio);
+        }
+        else
+        {
+            float subRatio = (ratio - 0.5f) / 0.5f;
+            targetColor = Color.InterpolateBetween(Color.FromHex("#FFD700"), Color.FromHex("#4CD137"), subRatio);
+        }
+
+        label.FontColorOverride = targetColor;
+    }
+
+    private void SetStatusLabelColor(Label? label, bool isOnline)
+    {
+        if (label == null)
+            return;
+
+        label.Text = Loc.GetString("rmc-ui-intel-colony-status", ("online", isOnline));
+        label.FontColorOverride = isOnline ? Color.FromHex("#4CD137") : Color.FromHex("#FF4D4D");
     }
 
     private void OnSearchChanged(LineEdit.LineEditEventArgs args)
@@ -87,7 +181,9 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
         if (_window?.HideAreasButton == null)
             return;
 
-        _window.HideAreasButton.Text = _hideAreas ? "Show Areas" : "Hide Areas";
+        _window.HideAreasButton.Text = Loc.GetString(_hideAreas
+            ? "rmc-ui-intel-show-areas"
+            : "rmc-ui-intel-hide-areas");
     }
 
     private void ApplyFilter(string query)
@@ -130,12 +226,17 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
         return result.ToString();
     }
 
-    private void AddClueTab(string category, IEnumerable<string> clues)
+    private void UpdateClueTab(string category, IEnumerable<string> clues)
     {
         if (_window is not { IsOpen: true })
             return;
 
-        var scroll = new ScrollContainer
+        var cluesArray = clues.ToList();
+        var tabTitle = $"{Loc.GetString(category)} ({cluesArray.Count})";
+
+        if (!_clueTabs.TryGetValue(category, out var tab))
+        {
+            var scroll = new ScrollContainer
         {
             HScrollEnabled = false,
             VScrollEnabled = true,
@@ -147,21 +248,35 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
             Margin = new Thickness(4),
         };
 
-        var sortedClues = clues.OrderBy(c => StripMarkup(c).ToLowerInvariant());
+           scroll.AddChild(container);
+           if (category != PersonalCategory)
+               _window.CluesContainer.AddChild(scroll);
 
-        foreach (var clue in sortedClues)
+           TabContainer.SetTabTitle(scroll, tabTitle);
+
+           tab = (scroll, container);
+           _clueTabs[category] = tab;
+        }
+        else
         {
-            var (row, areaLabel) = BuildClueRow(clue);
-            container.AddChild(row);
-            _allClueRows.Add((StripMarkup(clue), row, areaLabel));
+            TabContainer.SetTabTitle(tab.Scroll, tabTitle);
         }
 
-        scroll.AddChild(container);
-        _window.CluesContainer.AddChild(scroll);
-        TabContainer.SetTabTitle(scroll, Loc.GetString(category));
+        tab.Container.RemoveAllChildren();
+
+        var sortedClues = cluesArray.OrderBy(c => StripMarkup(c).ToLowerInvariant());
+
+        int index = 0;
+        foreach (var clue in sortedClues)
+        {
+            var (row, areaLabel) = BuildClueRow(clue, index % 2 == 1);
+            tab.Container.AddChild(row);
+            _allClueRows.Add((StripMarkup(clue), row, areaLabel));
+            index++;
+        }
     }
 
-    private static (Control Row, Control? AreaLabel) BuildClueRow(string clue)
+    private static (Control Row, Control? AreaLabel) BuildClueRow(string clue, bool isAlternate)
     {
         var row = new BoxContainer
         {
@@ -170,8 +285,8 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
             HorizontalExpand = true,
         };
 
-        const string separator = " in ";
-        var splitIndex = clue.LastIndexOf(separator, StringComparison.OrdinalIgnoreCase);
+        var separator = $" {Loc.GetString("rmc-ui-intel-clue-area-preposition")} ";
+        var splitIndex = clue.IndexOf(separator, StringComparison.OrdinalIgnoreCase);
 
         if (splitIndex < 0)
         {
@@ -181,7 +296,17 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
                 StyleClasses = { "Label" },
             });
 
-            return (row, null);
+            var panel = new PanelContainer
+            {
+                HorizontalExpand = true,
+            };
+            panel.PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = isAlternate ? Color.FromHex("#232328") : Color.FromHex("#2A2A30")
+            };
+            panel.AddChild(row);
+
+            return (panel, null);
         }
 
         var itemPart = clue[..splitIndex].TrimEnd('.');
@@ -206,6 +331,16 @@ public sealed class ViewIntelObjectivesBui(EntityUid owner, Enum uiKey) : BoundU
 
         row.AddChild(areaLabel);
 
-        return (row, areaLabel);
+        var outerPanel = new PanelContainer
+        {
+            HorizontalExpand = true,
+        };
+        outerPanel.PanelOverride = new StyleBoxFlat
+        {
+            BackgroundColor = isAlternate ? Color.FromHex("#232328") : Color.FromHex("#2A2A30")
+        };
+        outerPanel.AddChild(row);
+
+        return (outerPanel, areaLabel);
     }
 }

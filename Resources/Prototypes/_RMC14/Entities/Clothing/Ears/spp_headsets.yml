@@ -25,7 +25,8 @@
 - type: radioChannel
   id: SPPMed
   name: chat-radio-spp-med
-  keycode: "i"
+  keycode: "m"
+  radioPrefix: "#"
   frequency: 1254
   color: "#9b0612"
   longRange: true
@@ -114,6 +115,11 @@
   parent: RMCHeadsetIconsSPP
   id: RMCHeadsetSPPAbstract
   components:
+  - type: ReceiveAnnouncements
+    factions: [ SPP ]
+  - type: GrantTacticalMap
+    grantMap: true
+    factions: []
   - type: GrantSquadLeaderTracker
     defaultMode: LeaderSpp
     trackerModes:
@@ -177,6 +183,8 @@
   id: RMCHeadsetDistressSPP
   name: SPP colony headset
   components:
+  - type: ReceiveAnnouncements
+    factions: [ SPP ]
   - type: ContainerFill
     containers:
       key_slots:
@@ -200,7 +208,7 @@
   parent: RMCHeadsetDistressSPP
   id: RMCHeadsetDistressHalcyon
   name: halcyon corporate headset
-  description: A headset commonly worn by Halcyon Dynamics corporate personnel.
+  description: A headset commonly worn by Halcyon corporate personnel.
   components:
   - type: ContainerFill
     containers:
@@ -227,7 +235,7 @@
     - SquadLeaderSPP
     - PrimaryLandingZone
   - type: GrantAreaInfo
-  
+
 - type: entity
   parent: RMCHeadsetSPPPVE
   id: RMCHeadsetSPPLeaderPVE

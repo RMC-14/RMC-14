@@ -4,17 +4,17 @@ using Robust.Shared.Map.Components;
 
 namespace Content.Shared._RMC14.Vehicle;
 
-public sealed class VehicleSensorSystem : EntitySystem
+public sealed partial class VehicleSensorSystem : EntitySystem
 {
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<TacticalMapXenoRevealRangeEvent>(OnTacticalMapXenoRevealRange);
+        SubscribeLocalEvent<TacticalMapCollectRevealsEvent>(OnTacticalMapCollectReveals);
     }
 
-    private void OnTacticalMapXenoRevealRange(ref TacticalMapXenoRevealRangeEvent ev)
+    private void OnTacticalMapCollectReveals(ref TacticalMapCollectRevealsEvent ev)
     {
         var query = EntityQueryEnumerator<VehicleSensorComponent>();
         while (query.MoveNext(out var uid, out var sensor))
@@ -23,14 +23,14 @@ public sealed class VehicleSensorSystem : EntitySystem
                 continue;
 
             if (!TryComp(vehicle, out TransformComponent? xform) ||
-                xform.GridUid is not { } gridId ||
-                !TryComp(gridId, out MapGridComponent? gridComp) ||
+                xform.GridUid != ev.Map ||
+                !TryComp(ev.Map, out MapGridComponent? gridComp) ||
                 !_transform.TryGetGridTilePosition((vehicle, xform), out var indices, gridComp))
             {
                 continue;
             }
 
-            ev.Sources.Add(new TacticalMapXenoRevealSource(gridId, indices, sensor.Range));
+            ev.Reveals.Add(new TacticalMapReveal(sensor.RevealFrom, sensor.RevealTo, indices, sensor.Range));
         }
     }
 

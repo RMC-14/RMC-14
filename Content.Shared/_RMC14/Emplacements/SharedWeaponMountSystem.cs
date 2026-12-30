@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Folded;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.Placement;
 using Content.Shared._RMC14.Scoping;
 using Content.Shared._RMC14.Stealth;
 using Content.Shared._RMC14.Vehicle;
@@ -55,44 +56,45 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Emplacements;
 
-public abstract class SharedWeaponMountSystem : EntitySystem
+public abstract partial class SharedWeaponMountSystem : EntitySystem
 {
-    [Dependency] protected readonly SharedXenoAcidSystem XenoAcid = default!;
+    [Dependency] protected SharedXenoAcidSystem XenoAcid = default!;
 
-    [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly BarricadeSystem _barricade = default!;
-    [Dependency] private readonly SharedBuckleSystem _buckle = default!;
-    [Dependency] private readonly CollisionWakeSystem _collisionWake = default!;
-    [Dependency] private readonly IComponentFactory _componentFactory = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedCombatModeSystem _combatMode = default!;
-    [Dependency] private readonly DamageableSystem _damage = default!;
-    [Dependency] private readonly SharedDirectionalAttackBlockSystem _directionBlock = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly FixtureSystem _fixture = default!;
-    [Dependency] private readonly FoldableSystem _foldable = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedItemSystem _item = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly RMCDoAfterSystem _rmcDoAfter = default!;
-    [Dependency] private readonly RMCFoldableSystem _rmcFoldable = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly SharedScopeSystem _scope = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly ItemSlotsSystem _slots = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedToolSystem _tool = default!;
-    [Dependency] private readonly RMCSharedWeaponControllerSystem _weaponController = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private BarricadeSystem _barricade = default!;
+    [Dependency] private SharedBuckleSystem _buckle = default!;
+    [Dependency] private CollisionWakeSystem _collisionWake = default!;
+    [Dependency] private IComponentFactory _componentFactory = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedCombatModeSystem _combatMode = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private SharedDirectionalAttackBlockSystem _directionBlock = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private FixtureSystem _fixture = default!;
+    [Dependency] private FoldableSystem _foldable = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedItemSystem _item = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private RMCPlacementSystem _placement = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private RMCDoAfterSystem _rmcDoAfter = default!;
+    [Dependency] private RMCFoldableSystem _rmcFoldable = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private SharedScopeSystem _scope = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private ItemSlotsSystem _slots = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedToolSystem _tool = default!;
+    [Dependency] private RMCSharedWeaponControllerSystem _weaponController = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
     private const string AmmoExamineColor = "yellow";
     private const string FireRateExamineColor = "yellow";
@@ -224,6 +226,7 @@ public abstract class SharedWeaponMountSystem : EntitySystem
             NeedHand = true,
             BreakOnMove = true,
             BreakOnHandChange = true,
+            RootEntity = true,
         };
 
         _doAfter.TryStartDoAfter(new DoAfterArgs(doAfterArgs));
@@ -273,6 +276,7 @@ public abstract class SharedWeaponMountSystem : EntitySystem
                     NeedHand = true,
                     BreakOnMove = true,
                     BreakOnHandChange = true,
+                    RootEntity = true,
                 };
 
                 _doAfter.TryStartDoAfter(new DoAfterArgs(doAfterArgs));
@@ -510,9 +514,9 @@ public abstract class SharedWeaponMountSystem : EntitySystem
             return false;
         }
 
-        if (_rmcMap.HasAnchoredEntityEnumerator<WeaponMountComponent>(coordinates))
+        if (_placement.TryFindBlocker(coordinates, ent.Comp.PlacementRestrictions, out var blockingEntity, ent))
         {
-            var msg = Loc.GetString("rmc-sentry-need-open-area", ("sentry", ent));
+            var msg = Loc.GetString("emplacement-mount-too-close", ("mount", blockingEntity));
             _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
             return false;
         }
@@ -520,12 +524,6 @@ public abstract class SharedWeaponMountSystem : EntitySystem
         var grid = _transform.GetGrid((user, Transform(user)));
         if (TryComp(grid, out MapGridComponent? mapGrid))
         {
-            if (!TryComp(ent, out MetaDataComponent? metaData))
-                return false;
-
-            if (HasWeaponMountNearbyPopup((grid.Value, mapGrid), coordinates, ent.Owner, ent.Comp.MountExclusionAreaSize, user))
-                return false;
-
             if (ent.Comp.BarricadeExclusionAreaSize != 0 &&
                 _barricade.HasBarricadeNearbyPopup((grid.Value, mapGrid), user, coordinates, ent.Comp.BarricadeExclusionAreaSize))
                 return false;
@@ -760,7 +758,7 @@ public abstract class SharedWeaponMountSystem : EntitySystem
 
         hasNearbyMounts = false;
 
-        if (checking.TryGetComponent(out WeaponMountComponent? mountComp, _componentFactory))
+        if (checking.TryComp(out WeaponMountComponent? mountComp, _componentFactory))
         {
             foreach (var mount in mounts)
             {
@@ -834,17 +832,14 @@ public abstract class SharedWeaponMountSystem : EntitySystem
     /// <returns>True if the mount can be assembled</returns>
     private bool CanAssembleMount(Entity<WeaponMountComponent> ent, EntityUid user)
     {
-        if (ent.Comp.MountExclusionAreaSize == 0)
+        if (!_placement.TryFindBlocker(_transform.GetMoverCoordinates(ent), ent.Comp.PlacementRestrictions, out var blockingEntity, ent))
             return true;
 
-        var grid = _transform.GetGrid((ent, Transform(ent)));
-        if (!TryComp(grid, out MapGridComponent? mapGrid))
-            return true;
+        var msg = Loc.GetString("emplacement-mount-too-close", ("mount", blockingEntity));
+        _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
 
-        if (HasWeaponMountNearbyPopup((grid.Value, mapGrid), _transform.GetMoverCoordinates(ent), ent.Owner, ent.Comp.MountExclusionAreaSize, user))
-            return false;
+        return false;
 
-        return true;
     }
 
     /// <summary>
@@ -890,6 +885,7 @@ public abstract class SharedWeaponMountSystem : EntitySystem
             NeedHand = true,
             BreakOnMove = true,
             BreakOnHandChange = true,
+            RootEntity = true,
         };
 
         _doAfter.TryStartDoAfter(new DoAfterArgs(doAfterArgs));
@@ -916,6 +912,7 @@ public abstract class SharedWeaponMountSystem : EntitySystem
             NeedHand = true,
             BreakOnMove = true,
             BreakOnHandChange = true,
+            RootEntity = true,
         };
 
         _doAfter.TryStartDoAfter(new DoAfterArgs(doAfterArgs));
@@ -939,6 +936,7 @@ public abstract class SharedWeaponMountSystem : EntitySystem
             NeedHand = true,
             BreakOnMove = true,
             BreakOnHandChange = true,
+            RootEntity = true,
         };
 
         _doAfter.TryStartDoAfter(new DoAfterArgs(undeployDoAfterArgs));

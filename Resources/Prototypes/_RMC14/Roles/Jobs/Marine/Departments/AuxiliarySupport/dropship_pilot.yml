@@ -1,6 +1,7 @@
 ﻿- type: job
   parent: CMJobBase
   id: CMPilotDropship
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-flight-crew
   name: cm-job-name-dropship-pilot
   description: cm-job-description-dropship-pilot
   playTimeTracker: CMJobPilotDropship
@@ -52,11 +53,11 @@
     - type: ViewIntelObjectives
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/auxiliary_support.rsi
         state: pilot
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: background_command
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+        state: background_officer
     - type: MutinyEligible
 
 - type: startingGear

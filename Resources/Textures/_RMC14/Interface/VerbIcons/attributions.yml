@@ -1,0 +1,14 @@
+- files: ["armor-examine.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Created by Ubaser (Discord) for SS14, Modified for purpose by brassicaprime69 (Discord)"
+  source: "https://github.com/space-wizards/space-station-14/blob/c5045883acbc3362f36fd692c96e96a5274beb0a/Resources/Textures/Interface/Actions/actions_fakemindshield.rsi/icon-on.png"
+
+- files: ["Stethoscope.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/1574b8777d8b8237a588f99fb23ce5edb2b443fc/icons/obj/items/clothing/accessory/misc.dmi"
+
+- files: ["weldtank.png"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/0525b5ada7da1afcd9b260e76d5fea01500d9c8d/icons/obj/structures/liquid_tanks.dmi"

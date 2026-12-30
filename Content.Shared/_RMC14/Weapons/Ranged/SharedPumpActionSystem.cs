@@ -9,10 +9,10 @@ using Robust.Shared.Containers;
 
 namespace Content.Shared._RMC14.Weapons.Ranged;
 
-public abstract class SharedPumpActionSystem : EntitySystem
+public abstract partial class SharedPumpActionSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {
@@ -68,6 +68,15 @@ public abstract class SharedPumpActionSystem : EntitySystem
             return;
 
         ent.Comp.Pumped = false;
+    }
+
+    public void SetPumped(Entity<PumpActionComponent> ent, bool pumped)
+    {
+        if (ent.Comp.Pumped == pumped)
+            return;
+
+        ent.Comp.Pumped = pumped;
+        Dirty(ent);
     }
 
     public bool Pump(Entity<PumpActionComponent> ent, EntityUid user)

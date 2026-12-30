@@ -1,3 +1,46 @@
+- type: entity
+  id: RMCSkillPresetWeYaCommando
+  name: Commando Standard
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillConstruction: 1
+      RMCSkillEngineer: 1
+      RMCSkillMedical: 2
+      RMCSkillSurgery: 1
+      RMCSkillEndurance: 4
+      RMCSkillMeleeWeapons: 1
+      RMCSkillCqc: 3
+      RMCSkillFirearms: 3
+      RMCSkillPolice: 2
+      RMCSkillFireman: 3
+      RMCSkillVehicles: 1
+      RMCSkillJtac: 1
+
+- type: entity
+  parent: RMCSkillPresetWeYaCommando
+  id: RMCSkillPresetWeYaCommandoGunner
+  name: Commando Gunner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillSmartGun: 1
+
+- type: entity
+  parent: RMCSkillPresetWeYaCommando
+  id: RMCSkillPresetWeYaCommandoLeader
+  name: Commando Leader
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillCqc: 5
+      RMCSkillLeadership: 2
+      RMCSkillOverwatch: 1
+      RMCSkillFireman: 5
+#     RMCSkillExecution: 1 # RMC14
 
 # Survivor Skills
 

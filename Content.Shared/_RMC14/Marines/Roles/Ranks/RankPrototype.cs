@@ -1,4 +1,5 @@
 ﻿using Content.Shared.Roles;
+using Content.Shared.StatusIcon;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 
@@ -11,11 +12,11 @@ namespace Content.Shared._RMC14.Marines.Roles.Ranks;
 public sealed partial class RankPrototype : IPrototype, IInheritingPrototype
 {
     [ParentDataField(typeof(AbstractPrototypeIdArraySerializer<RankPrototype>))]
-    public string[]? Parents { get; }
+    public string[]? Parents { get; private set; }
 
     [NeverPushInheritance]
     [AbstractDataField]
-    public bool Abstract { get; }
+    public bool Abstract { get; private set; }
 
     [ViewVariables]
     [IdDataField]
@@ -46,4 +47,8 @@ public sealed partial class RankPrototype : IPrototype, IInheritingPrototype
     [AlwaysPushInheritance]
     [DataField]
     public string? Paygrade { get; set; }
+
+    [AlwaysPushInheritance]
+    [DataField]
+    public ProtoId<JobIconPrototype>? JobIcon { get; set; }
 }

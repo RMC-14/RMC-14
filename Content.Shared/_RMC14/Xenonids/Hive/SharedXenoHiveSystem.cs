@@ -1,10 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.NightVision;
 using Content.Shared._RMC14.Xenonids.Announce;
 using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Evolution;
+using Content.Shared._RMC14.CCVar;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.FixedPoint;
@@ -25,31 +27,38 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Robust.Shared.Configuration;
 
 namespace Content.Shared._RMC14.Xenonids.Hive;
 
-public abstract class SharedXenoHiveSystem : EntitySystem
+public abstract partial class SharedXenoHiveSystem : EntitySystem
 {
-    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
-    [Dependency] private readonly SharedBroadphaseSystem _broadphase = default!;
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedNightVisionSystem _nightVision = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly PullingSystem _pulling = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedXenoAnnounceSystem _xenoAnnounce = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
+    [Dependency] private ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private SharedBroadphaseSystem _broadphase = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedNightVisionSystem _nightVision = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private RMCTemporaryInvincibilitySystem _invincibility = default!;
+    [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
+    [Dependency] private XenoSystem _xeno = default!;
 
     private EntityQuery<HiveComponent> _query;
     private EntityQuery<HiveMemberComponent> _memberQuery;
 
     private readonly HashSet<EntityUid> _contacting = new();
+
+    private TimeSpan _burrowedLarvaHiveCoreInvincibilityTimeSeconds;
+    private TimeSpan _burrowedLarvaQueenInvincibilityTime;
+    private TimeSpan _burrowedLarvaFallbackInvincibilityTime;
 
     public override void Initialize()
     {
@@ -71,6 +80,10 @@ public abstract class SharedXenoHiveSystem : EntitySystem
         SubscribeLocalEvent<HiveGunComponent, AmmoShotEvent>(OnHiveGunShot);
 
         SubscribeLocalEvent<XenoStunnedPreventCollisionComponent, PreventCollideEvent>(OnStunnedPreventCollide);
+
+        Subs.CVar(_config, RMCCVars.BurrowedLarvaHiveCoreInvincibilityTimeSeconds, v => _burrowedLarvaHiveCoreInvincibilityTimeSeconds = TimeSpan.FromSeconds(v), true);
+        Subs.CVar(_config, RMCCVars.BurrowedLarvaQueenInvincibilityTimeSeconds, v => _burrowedLarvaQueenInvincibilityTime = TimeSpan.FromSeconds(v), true);
+        Subs.CVar(_config, RMCCVars.BurrowedLarvaFallbackInvincibilityTimeSeconds, v => _burrowedLarvaFallbackInvincibilityTime = TimeSpan.FromSeconds(v), true);
     }
 
     private void OnDropshipHijackStart(ref DropshipHijackStartEvent ev)
@@ -133,7 +146,7 @@ public abstract class SharedXenoHiveSystem : EntitySystem
 
         foreach (var prototype in _prototypes.EnumeratePrototypes<EntityPrototype>())
         {
-            if (!prototype.TryGetComponent(out XenoComponent? xeno, _compFactory))
+            if (!prototype.TryComp(out XenoComponent? xeno, _compFactory))
                 continue;
 
             if (xeno.UnlockAt == TimeSpan.Zero || prototype.HasComponent<XenoHiddenComponent>(_compFactory))
@@ -168,6 +181,22 @@ public abstract class SharedXenoHiveSystem : EntitySystem
             return null;
 
         return (uid, comp);
+    }
+
+    /// <summary>
+    /// Gets the hive component either of the hive entity itself, or the hive of a hive member.
+    /// </summary>
+    /// <param name="uid">uid of the hive itself, or a member of a hive.</param>
+    public Entity<HiveComponent>? GetHiveOrSelf(EntityUid uid)
+    {
+        if (_query.TryComp(uid, out var comp))
+        {
+            return TerminatingOrDeleted(uid) ? null : (uid, comp);
+        }
+        else
+        {
+            return GetHive(uid);
+        }
     }
 
     public Entity<HiveComponent>? GetHiveByName(string hiveName)
@@ -442,6 +471,26 @@ public abstract class SharedXenoHiveSystem : EntitySystem
         RaiseLocalEvent(hive, ref ev, true);
     }
 
+    public void ChangeBurrowedLarvaDebt(int amount)
+    {
+        var hives = EntityQueryEnumerator<HiveComponent>();
+        while (hives.MoveNext(out var uid, out var hive))
+        {
+            ChangeBurrowedLarvaDebt((uid, hive), amount);
+        }
+    }
+
+    public void ChangeBurrowedLarvaDebt(Entity<HiveComponent> hive, int amount)
+    {
+        SetHiveBurrowedLarvaDebt(hive, hive.Comp.BurrowedLarvaDebt + amount);
+    }
+
+    private void SetHiveBurrowedLarvaDebt(Entity<HiveComponent> hive, int larvaDebt)
+    {
+        hive.Comp.BurrowedLarvaDebt = Math.Max(0, larvaDebt);
+        Dirty(hive);
+    }
+
     public bool JoinBurrowedLarva(Entity<HiveComponent> hive, ICommonSession session)
     {
         if (_net.IsClient)
@@ -464,7 +513,7 @@ public abstract class SharedXenoHiveSystem : EntitySystem
                     continue;
 
                 var position = _transform.GetMoverCoordinates(uid);
-                larva = Spawn(hive.Comp.BurrowedLarvaId, position);
+                larva = SpawnAttachedTo(hive.Comp.BurrowedLarvaId, position);
                 _transform.AttachToGridOrMap(larva.Value);
                 return true;
             }
@@ -472,12 +521,17 @@ public abstract class SharedXenoHiveSystem : EntitySystem
             return false;
         }
 
-        if (!TrySpawnAt<HiveCoreComponent>() &&
-            !TrySpawnAt<XenoEvolutionGranterComponent>() &&
-            !TrySpawnAt<XenoComponent>())
-        {
+        // Spawning grants temporary invincibility, the same mechanic a freshly burst larva gets.
+        // The duration depends on where the larva spawns, in priority order: hive core, then the queen, then a fallback hive member.
+        TimeSpan invincibilityTime;
+        if (TrySpawnAt<HiveCoreComponent>())
+            invincibilityTime = _burrowedLarvaHiveCoreInvincibilityTimeSeconds;
+        else if (TrySpawnAt<XenoEvolutionGranterComponent>())
+            invincibilityTime = _burrowedLarvaQueenInvincibilityTime;
+        else if (TrySpawnAt<XenoComponent>())
+            invincibilityTime = _burrowedLarvaFallbackInvincibilityTime;
+        else
             return false;
-        }
 
         if (larva == null)
             return false;
@@ -487,8 +541,10 @@ public abstract class SharedXenoHiveSystem : EntitySystem
         _xeno.MakeXeno(larva.Value);
         SetHive(larva.Value, hive);
 
+        _invincibility.GiveInvincibility(larva.Value, invincibilityTime);
+
         var newMind = _mind.CreateMind(session.UserId,
-            EntityManager.GetComponent<MetaDataComponent>(larva.Value).EntityName);
+            Comp<MetaDataComponent>(larva.Value).EntityName);
         _mind.TransferTo(newMind, larva, ghostCheckOverride: true);
         _adminLog.Add(LogType.RMCBurrowedLarva,
             $"{session.Name:player} took a burrowed larva from hive {ToPrettyString(hive):hive}.");
@@ -496,13 +552,14 @@ public abstract class SharedXenoHiveSystem : EntitySystem
         return true;
     }
 
-    private void OnAutoAssignHiveAdded(Entity<AutoAssignHiveComponent> ent, ref ComponentStartup args)
+    protected virtual void OnAutoAssignHiveAdded(Entity<AutoAssignHiveComponent> ent, ref ComponentStartup args)
     {
         var hive = GetHiveByName(ent.Comp.Hive);
 
         if (hive == null)
         {
-            Log.Debug($"Tried to auto assign hive to {ent.Comp.Hive}, but no such hive was found");
+            if (!ent.Comp.CreateIfMissing)
+                Log.Debug($"Tried to auto assign hive to {ent.Comp.Hive}, but no such hive was found");
             return;
         }
 

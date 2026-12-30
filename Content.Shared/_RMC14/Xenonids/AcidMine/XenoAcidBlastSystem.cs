@@ -1,10 +1,11 @@
-﻿using Content.Shared._RMC14.Actions;
+using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Emplacements;
 using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Sentry;
 using Content.Shared._RMC14.Xenonids.Construction.DeployedTraps;
 using Content.Shared._RMC14.Xenonids.DeployTraps;
 using Content.Shared._RMC14.Xenonids.Hive;
+using Content.Shared._RMC14.Xenonids.Projectile.Spit;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit.Charge;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
@@ -19,20 +20,21 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Xenonids.AcidMine;
 
-public sealed class XenoAcidBlastSystem : EntitySystem
+public sealed partial class XenoAcidBlastSystem : EntitySystem
 {
-    [Dependency] private readonly DamageableSystem _damage = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly MountableWeaponSystem _mg = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedColorFlashEffectSystem _colorFlash = default!;
-    [Dependency] private readonly SharedRMCActionsSystem _rmcActions = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedXenoHiveSystem _hive = default!;
-    [Dependency] private readonly XenoSystem _xeno = default!;
+    [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private MountableWeaponSystem _mg = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
+    [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
+    [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private XenoSpitSystem _spit = default!;
 
     private readonly HashSet<EntityUid> _targets = new();
 
@@ -179,24 +181,7 @@ public sealed class XenoAcidBlastSystem : EntitySystem
         }
 
         if (ent.Comp.Empowered)
-            ApplyOrExtendAcid(ent, target);
-    }
-
-    private void ApplyOrExtendAcid(Entity<XenoAcidBlastComponent> ent, EntityUid target)
-    {
-        if (TryComp(target, out UserAcidedComponent? existing))
-        {
-            existing.ExpiresAt += ent.Comp.AcidProlongDuration;
-            Dirty(target, existing);
-        }
-        else
-        {
-            var acided = EnsureComp<UserAcidedComponent>(target);
-            acided.Duration = ent.Comp.AcidDuration;
-            acided.Damage = ent.Comp.AcidDamage;
-            acided.ArmorPiercing = ent.Comp.AcidArmorPiercing;
-            Dirty(target, acided);
-        }
+            _spit.ApplyOrExtendAcid(target, ent.Comp.Acid);
     }
 
     private void RefreshCooldowns(EntityUid xeno, int hits, XenoAcidBlastComponent blast)

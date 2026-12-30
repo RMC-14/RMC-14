@@ -37,10 +37,10 @@
       prefix: cm-job-prefix-survivor-fiorina-cmb-riot-control-synth
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
-        state: synth
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: cmb_syn
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
 
 - type: startingGear

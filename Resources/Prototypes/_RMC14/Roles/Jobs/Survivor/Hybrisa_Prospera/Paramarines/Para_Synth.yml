@@ -3,7 +3,7 @@
   id: RMCSurvivorParaSupportSynthetic
   name: rmc-job-name-para-synth
   ranks:
-    RMCRankParaWarrantOfficerClass2: [ ]
+    RMCRankTSEWarrantOfficer2: [ ]
   startingGear: RMCGearParaSupportSynthetic
   icon: RMCJobIconParaSupportSynthetic
   playTimeTracker: RMCJobSyntheticColony
@@ -22,21 +22,18 @@
     - type: RMCSurvivor
     - type: IntelRescueSurvivorObjective
     - type: MotionDetectorTracked
-    - type: Skills
-      preset: RMCSkillPresetParaSynth
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
         state: synth
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
         state: background_para
     - type: AssignSquad
       squad: SquadPara
     - type: JobPrefix
       prefix: rmc-job-prefix-para-synth
     - type: Synth
-      generation: rmc-species-synth-generation-second
   useLoadoutOfJob: RMCSyntheticColony # for inheritance
   hidden: true
 

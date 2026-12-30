@@ -7,7 +7,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._RMC14.Medical.BodyScanner;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-[Access(typeof(SharedBodyScannerSystem))]
+[Access(typeof(BodyScannerSystem))]
 public sealed partial class BodyScannerComponent : Component
 {
     [DataField]
@@ -28,9 +28,6 @@ public sealed partial class BodyScannerComponent : Component
     /// </summary>
     [DataField]
     public Vector2 ConsoleSpawnOffset = new(1, 0);
-
-    [DataField, AutoNetworkedField]
-    public TimeSpan ExitStun = TimeSpan.FromSeconds(1);
 
     [DataField, AutoNetworkedField]
     public EntityUid? LinkedConsole;

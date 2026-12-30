@@ -9,7 +9,6 @@
   startingGear: RMCGearSurvivorSolarisCMBMarshal
   accessGroups:
   - ColonistCMBSurvivor
-  roleWeight: 0.25
   icon: "RMCJobIconBureauMarshal"
   hasIcon: true
   spawnMenuRoleName: CMB Marshal (Solaris Survivor)
@@ -32,10 +31,10 @@
       preset: RMCSurvivorPresetNoGun
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: deputy
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
     - type: JobPrefix
       prefix: cm-job-prefix-survivor-cmb-marshal
@@ -49,8 +48,8 @@
     outerClothing: RMCArmorM4RLight
     eyes: CMGlassesSecurity
     head: RMCHeadCapBureau
-    suitstorage: RMCWeaponSMGMP5Alt
-    belt: CMBeltMarineMP5
+    suitstorage: RMCWeaponSMGPCAC5A5
+    belt: RMCBeltMarinePCAC5
     back: RMCSatchelSecuritySurvivorFillCMBMarshal
     gloves: RMCHandsVeteran # TODO RMC14: swat gloves
     shoes: CMBootsBlackFilled

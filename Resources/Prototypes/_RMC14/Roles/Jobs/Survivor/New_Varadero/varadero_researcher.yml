@@ -8,6 +8,8 @@
   greeting: rmc-job-greeting-varadero
   spawnMenuRoleName: New Varadero Researcher (NV Survivor)
   accessGroups:
+  - Colony
+  - ColonistCorporate
   - ColonistMedical
   special:
   - !type:AddComponentSpecial
@@ -25,10 +27,10 @@
       - WeYa
     - type: TacticalMapIcon
       icon:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/medical.rsi
         state: researcher
       background:
-        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
         state: background_pmc
     - type: JobPrefix
       prefix: rmc-job-prefix-survivor-new-varadero-researcher
@@ -51,9 +53,6 @@
     ears: RMCHeadsetDistressWeYa
     id: RMCIDCardColonistScientist
     pocket1: RMCPouchSurvivalFill
-  storage:
-    back:
-    - CMSheetMetal20
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -84,3 +83,5 @@
       - [ RMCGrenadeCustomMetalFoam ]
       - [ RMCGrenadeCustomWeedkiller ]
       - [ RMCThermalTarpV2Folded ]
+    -
+      - [ CMSheetMetal20 ]

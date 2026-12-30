@@ -79,3 +79,16 @@
     defaultChannel: MarineCommon
   - type: Sprite
     state: cmp_key
+
+- type: entity
+  parent: CMEncryptionKey
+  id: RMCEncryptionKeyContractor
+  name: contractor encryption key
+  components:
+  - type: EncryptionKey
+    channels:
+    - AEGIS
+    - Colony
+    defaultChannel: Colony
+  - type: Sprite
+    state: cap_key

@@ -54,6 +54,10 @@
       - CMEncryptionKeyCommon
   - type: GrantAreaInfo
   - type: GrantTacMapAlert
+  - type: GrantTacticalMap
+    factions: [UNMC]
+  - type: ReceiveAnnouncements
+    factions: [ UNMC ]
 
 - type: entity
   parent: RMCHeadsetShip
@@ -246,6 +250,7 @@
     - ChiefMilitaryPolice
     - MilitaryWarden
     - ProvostInspector
+    - FireteamLeader
 
 - type: entity
   parent: CMHeadsetMPO
@@ -262,6 +267,7 @@
     - ExecutiveOfficer
     - ChiefMilitaryPolice
     - MilitaryWarden
+    - FireteamLeader
 
 - type: entity
   parent: RMCHeadsetShip
@@ -294,6 +300,7 @@
     - AuxiliarySupportOfficer
     - MilitaryWarden
     - ProvostInspector
+    - FireteamLeader
 
 - type: entity
   parent: CMHeadsetCMP
@@ -309,6 +316,7 @@
     - AuxiliarySupportOfficer
     - ChiefMilitaryPolice
     - ProvostInspector
+    - FireteamLeader
 
 - type: entity
   parent: RMCHeadsetShip
@@ -467,6 +475,7 @@
     cooldown: 60
   - type: RMCHeadset
     radioTextIncrease: 3
+  - type: GrantTacMapLiveUpdate
   - type: GrantSquadLeaderTracker
     defaultMode: CommandingOfficer
     trackerModes:
@@ -493,6 +502,7 @@
     radioTextIncrease: 3
     channels:
     - MarineSOF
+  - type: GrantTacMapLiveUpdate
   - type: GrantSquadLeaderTracker
     defaultMode: ProvostMarshal
     trackerModes:

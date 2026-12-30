@@ -1,0 +1,26 @@
+using Content.Server.Explosion.EntitySystems;
+using Content.Shared._RMC14.Explosion;
+using Content.Shared.Explosion.Components;
+
+namespace Content.Server._RMC14.Explosion;
+
+public sealed partial class RMCBreachingChargeTriggerSystem : EntitySystem
+{
+    [Dependency] private ExplosionSystem _explosion = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+
+    public override void Initialize()
+    {
+        SubscribeLocalEvent<RMCBreachingChargeComponent, TriggerEvent>(OnTrigger);
+    }
+
+    private void OnTrigger(Entity<RMCBreachingChargeComponent> ent, ref TriggerEvent args)
+    {
+        if (!ent.Comp.DirectionSet || !TryComp(ent, out ExplosiveComponent? explosive))
+            return;
+
+        var throwDirection = _transform.GetWorldRotation(ent).ToWorldVec();
+        _explosion.TriggerExplosive(ent, explosive, user: args.User, throwDirection: throwDirection);
+        args.Handled = true;
+    }
+}

@@ -35,29 +35,29 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.Weapons.Ranged.Flamer;
 
-public abstract class SharedRMCFlamerSystem : EntitySystem
+public abstract partial class SharedRMCFlamerSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _action = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedOnCollideSystem _onCollide = default!;
-    [Dependency] private readonly LineSystem _line = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedRMCFlammableSystem _rmcFlammable = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly SharedRMCSpraySystem _rmcSpray = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solution = default!;
-    [Dependency] private readonly SolutionTransferSystem _solutionTransfer = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly RMCMapSystem _rmcMap = default!;
-    [Dependency] private readonly RMCReagentSystem _reagent = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly RMCProjectileSystem _projectile = default!;
+    [Dependency] private SharedActionsSystem _action = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedOnCollideSystem _onCollide = default!;
+    [Dependency] private LineSystem _line = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCFlammableSystem _rmcFlammable = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedRMCSpraySystem _rmcSpray = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+    [Dependency] private SolutionTransferSystem _solutionTransfer = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private RMCMapSystem _rmcMap = default!;
+    [Dependency] private RMCReagentSystem _reagent = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private RMCProjectileSystem _projectile = default!;
 
     public override void Initialize()
     {
@@ -85,6 +85,10 @@ public abstract class SharedRMCFlamerSystem : EntitySystem
 
         SubscribeLocalEvent<RMCCanUseBroilerComponent, UniqueActionEvent>(OnBroilerUniqueAction);
         SubscribeLocalEvent<RMCCanUseBroilerComponent, ExaminedEvent>(OnBroilerUniqueActionExamine, before: [typeof(SharedGunSystem)]);
+
+        SubscribeLocalEvent<RMCFlamerIntenseModeComponent, UniqueActionEvent>(OnFlamerIntenseModeUniqueAction);
+        SubscribeLocalEvent<RMCFlamerIntenseModeComponent, RMCFlamerIntenseModeActionEvent>(OnFlamerIntenseModeAction);
+        SubscribeLocalEvent<RMCFlamerIntenseModeComponent, ExaminedEvent>(OnFlamerIntenseModeUniqueActionExamine, before: [typeof(SharedGunSystem)]);
 
         SubscribeLocalEvent<RMCFlamerNozzleComponent, TakeAmmoEvent>(OnNozzleTakeAmmo);
         SubscribeLocalEvent<RMCFlamerNozzleComponent, UniqueActionEvent>(OnNozzleUniqueAction);
@@ -338,11 +342,27 @@ public abstract class SharedRMCFlamerSystem : EntitySystem
 
         var chain = Spawn();
         var chainComp = EnsureComp<RMCFlamerChainComponent>(chain);
-        chainComp.Spawn = reagent.FireEntity;
+        var maxIntensity = tank.Value.Comp.MaxIntensity;
+        var maxDuration = tank.Value.Comp.MaxDuration;
+        var fireTile = reagent.FireEntity;
+        var fireReagent = reagent.ID;
+        if (TryComp(flamer, out RMCFlamerReagentOverrideComponent? overComp))
+        {
+            if (overComp.Intensity != null)
+                maxIntensity = (int)overComp.Intensity;
+            if (overComp.Duration != null)
+                maxDuration = (int)overComp.Duration;
+            if (overComp.Reagent != null)
+            {
+                fireReagent = overComp.Reagent;
+                fireTile = _reagent.Index(fireReagent).FireEntity;
+            }
+        }
+        chainComp.Spawn = fireTile;
         chainComp.Tiles = tiles;
-        chainComp.Reagent = reagent.ID;
-        chainComp.MaxIntensity = tank.Value.Comp.MaxIntensity;
-        chainComp.MaxDuration = tank.Value.Comp.MaxDuration;
+        chainComp.Reagent = fireReagent;
+        chainComp.MaxIntensity = maxIntensity;
+        chainComp.MaxDuration = maxDuration;
         chainComp.FuelPressure = (int)flamer.Comp.CostPer;
 
         Dirty(chain, chainComp);
@@ -360,6 +380,12 @@ public abstract class SharedRMCFlamerSystem : EntitySystem
     public bool TryGetFuelColor(Entity<RMCFlamerAmmoProviderComponent> flamer, out Color color)
     {
         color = default;
+
+        if (TryComp(flamer, out RMCFlamerReagentOverrideComponent? overComp) && overComp.Reagent != null)
+        {
+            color = _reagent.Index((string)overComp.Reagent).SubstanceColor;
+            return true;
+        }
         if (!TryGetTankSolution(flamer, out var solutionEnt, out _))
             return false;
 
@@ -402,6 +428,8 @@ public abstract class SharedRMCFlamerSystem : EntitySystem
         reagent = _reagent.Index(firstReagent.Value.Reagent.Prototype);
 
         var maxRange = Math.Min(tank.Value.Comp.MaxRange, reagent.Radius);
+        if (TryComp(flamer, out RMCFlamerReagentOverrideComponent? overComp) && overComp.Range != null)
+            maxRange = (int)overComp.Range;
         var range = Math.Min((volume / flamer.Comp.CostPer).Int(), maxRange);
         if (delta.Length() > maxRange)
             toCoordinates = fromCoordinates.Offset(normalized * range);
@@ -629,6 +657,80 @@ public abstract class SharedRMCFlamerSystem : EntitySystem
         args.PushMarkup(Loc.GetString(ent.Comp.ExamineText), 1);
     }
 
+    public void OnFlamerIntenseModeUniqueAction(Entity<RMCFlamerIntenseModeComponent> ent, ref UniqueActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        ent.Comp.Intense = !ent.Comp.Intense;
+        var ev = new RMCFlamerIntenseModeActionEvent();
+        ev.Performer = args.UserUid;
+        RaiseLocalEvent(ent, ev);
+        Dirty(ent);
+    }
+
+    private void OnFlamerIntenseModeAction(Entity<RMCFlamerIntenseModeComponent> ent, ref RMCFlamerIntenseModeActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+        if (ent.Comp.Intense)
+        {
+            _popup.PopupClient(Loc.GetString(ent.Comp.ActivateText), ent, args.Performer);
+            _audio.PlayPredicted(ent.Comp.ActivateSound, ent, args.Performer);
+        }
+        else
+        {
+            _popup.PopupClient(Loc.GetString(ent.Comp.DeactivateText), ent, args.Performer);
+            _audio.PlayPredicted(ent.Comp.DeactivateSound, ent, args.Performer);
+        }
+        if (TryComp(ent, out RMCFlamerAmmoProviderComponent? providerComp))
+        {
+            if (!ent.Comp.Intense && ent.Comp.NormalFireCost != null)
+                providerComp.CostPer = (int)ent.Comp.NormalFireCost;
+            else if (ent.Comp.IntenseFireCost != null)
+                providerComp.CostPer = (int)ent.Comp.IntenseFireCost;
+        }
+        if (ent.Comp.HasIntenseVisuals && TryComp(ent, out AppearanceComponent? appearComp))
+            _appearance.SetData(ent, IntenseVisuals.Intense, ent.Comp.Intense, appearComp);
+        if (TryComp(ent, out RMCFlamerReagentOverrideComponent? overComp))
+        {
+            if (!ent.Comp.Intense)
+            {
+                overComp.Intensity = ent.Comp.NormalIntensity;
+                overComp.Duration = ent.Comp.NormalDuration;
+                overComp.Range = ent.Comp.NormalRange;
+                overComp.Reagent = ent.Comp.NormalFireReagent;
+            }
+            else
+            {
+                overComp.Intensity = ent.Comp.IntenseIntensity;
+                overComp.Duration = ent.Comp.IntenseDuration;
+                overComp.Range = ent.Comp.IntenseRange;
+                overComp.Reagent = ent.Comp.IntenseFireReagent;
+            }
+            /// Changes the flamer tank component to reflect the overriden values.
+            /// Only for inspect text; reagent values are replaced when firing.
+            if (TryComp(ent, out RMCFlamerTankComponent? tankComp))
+            {
+                if (overComp.Intensity != null)
+                    tankComp.MaxIntensity = (int)overComp.Intensity;
+                if (overComp.Duration != null)
+                    tankComp.MaxDuration = (int)overComp.Duration;
+                if (overComp.Range != null)
+                    tankComp.MaxRange = (int)overComp.Range;
+            }
+        }
+        Dirty(ent);
+    }
+
+    public void OnFlamerIntenseModeUniqueActionExamine(Entity<RMCFlamerIntenseModeComponent> ent, ref ExaminedEvent args)
+    {
+        args.PushMarkup(Loc.GetString(ent.Comp.ExamineText), 1);
+    }
+
     public void ShootNozzle(Entity<RMCFlamerNozzleComponent> nozzle,
         Entity<GunComponent> gun,
         EntityUid? user,
@@ -665,7 +767,7 @@ public abstract class SharedRMCFlamerSystem : EntitySystem
         if (_net.IsClient)
             return;
 
-        var ball = Spawn(nozzle.Comp.Projectile, fromCoordinates);
+        var ball = SpawnAttachedTo(nozzle.Comp.Projectile, fromCoordinates);
 
         var spawnOnTerminateComp = EnsureComp<SpawnOnTerminateComponent>(ball);
         _projectile.SetSpawn((ball, spawnOnTerminateComp), reagent.FireEntity);

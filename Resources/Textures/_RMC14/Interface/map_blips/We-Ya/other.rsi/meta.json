@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from https://github.com/cmss13-devs/cmss13/commit/70f98497ccd968d049906e499be8aa1b8f219f8a, Weya_admin by SharkSnake98 (Github), wy_pilot from https://github.com/cmss13-devs/cmss13/commit/59fc61c54e33934e2fe178128b829e026b3df9bf",
+  "size": {
+    "x": 7,
+    "y": 7
+  },
+  "states": [
+    {
+      "name": "weya_admin"
+    },
+    {
+      "name": "wy_pilot"
+    },
+    {
+      "name": "whiteout"
+    }
+  ]
+}
+
+
+

@@ -1,6 +1,7 @@
 ﻿using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared.CombatMode;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
@@ -8,13 +9,14 @@ using Robust.Shared.Player;
 
 namespace Content.Shared._RMC14.Weapons.Ranged.Prediction;
 
-public abstract class SharedGunPredictionSystem : EntitySystem
+public abstract partial class SharedGunPredictionSystem : EntitySystem
 {
-    [Dependency] private readonly SharedCombatModeSystem _combatMode = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly VehicleRideSurfaceSystem _rideSurface = default!;
+    [Dependency] private SharedCombatModeSystem _combatMode = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private GunAkimboSystem _akimbo = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private VehicleRideSurfaceSystem _rideSurface = default!;
 
     public bool GunPrediction { get; private set; }
 
@@ -26,15 +28,17 @@ public abstract class SharedGunPredictionSystem : EntitySystem
     public List<EntityUid>? ShootRequested(NetEntity netGun, NetCoordinates coordinates, NetEntity? target, List<int>? projectiles, ICommonSession session, bool rearmSemiAuto = false)
     {
         var user = session.AttachedEntity;
+        var gunUid = GetEntity(netGun);
 
         if (user == null ||
             !_combatMode.IsInCombatMode(user) ||
-            !_gun.TryGetGun(user.Value, out var ent, out var gun))
+            !TryComp(gunUid, out GunComponent? gun))
         {
             return null;
         }
 
-        if (ent != GetEntity(netGun))
+        var offHand = !IsActiveGun(user.Value, gunUid);
+        if (offHand && !_akimbo.CanFireOffHand(user.Value, gunUid))
             return null;
 
         var shootCoordinates = GetCoordinates(coordinates);
@@ -51,8 +55,13 @@ public abstract class SharedGunPredictionSystem : EntitySystem
         gun.Target = targetUid;
 #pragma warning restore RA0002
         if (rearmSemiAuto)
-            _gun.ResetShotCounter(ent, gun);
+            _gun.ResetShotCounter(gunUid, gun);
 
-        return _gun.AttemptShoot(user.Value, ent, gun, projectiles, session);
+        return _gun.AttemptShoot(user.Value, gunUid, gun, projectiles, session);
+    }
+
+    private bool IsActiveGun(EntityUid user, EntityUid gun)
+    {
+        return _gun.TryGetGun(user, out var activeGun, out _) && activeGun == gun;
     }
 }
