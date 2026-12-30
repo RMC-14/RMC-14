@@ -14,6 +14,7 @@ namespace Content.Client._RMC14.Dropship.Weapon;
 public sealed partial class DropshipWeaponsScreen : Control
 {
     public int SignalJumpPage { get; set; }
+    public (string? Reason, Color Color)? LastFireStatus { get; set; }
 
     public DropshipWeaponsScreen()
     {

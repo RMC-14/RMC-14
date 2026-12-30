@@ -696,8 +696,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         screen.QuickMode = args.Enabled;
         screen.State = Target;
 
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
+        DirtyScreen(ent, args.First);
     }
 
     private void OnWeaponsChooseWeaponMsg(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsChooseWeaponMsg args)
@@ -727,8 +726,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 screen.State = Target;
         }
 
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
+        DirtyScreen(ent, args.First);
     }
 
     private void OnWeaponsChooseMedevacMsg(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsChooseMedevacMsg args)
@@ -800,7 +798,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             !TryComp(weapon, out DropshipWeaponComponent? weaponComp))
         {
             screen.Weapon = null;
-            Dirty(ent);
+            DirtyScreen(ent, args.First);
             return;
         }
 
@@ -1592,6 +1590,18 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                terminal.AllowedOffsets.TryGetValue(location, out var offsets) && offsets.Contains(offset);
     }
 
+    public string? GetFireMissionStepError(DropshipTerminalWeaponsComponent terminal, DropshipWeaponPointLocation location,
+        WeaponOffsetData shot, int? previousStep, int? delay)
+    {
+        if (!IsShotAllowed(terminal, location, shot.Step, shot.Offset))
+            return Loc.GetString("rmc-dropship-firemission-check-offset", ("step", shot.Step));
+
+        if (previousStep is { } previous && shot.Step - previous <= delay)
+            return Loc.GetString("rmc-dropship-firemission-check-delay", ("step", shot.Step));
+
+        return null;
+    }
+
     protected virtual void RefreshWeaponsUI(Entity<DropshipTerminalWeaponsComponent> terminal)
     {
     }
@@ -2288,18 +2298,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
             for (var i = firstShot; i < shots.Count; i++)
             {
-                var shot = shots[i];
-                if (!IsShotAllowed(terminal, location, shot.Step, shot.Offset))
-                {
-                    _popup.PopupCursor(Loc.GetString("rmc-dropship-firemission-check-offset", ("step", shot.Step)), user, PopupType.SmallCaution);
-                    return false;
-                }
+                int? previous = i > firstShot ? shots[i - 1].Step : null;
+                if (GetFireMissionStepError(terminal, location, shots[i], previous, ammo.Comp.FireMissionDelay) is not { } error)
+                    continue;
 
-                if (i > firstShot && shot.Step - shots[i - 1].Step <= ammo.Comp.FireMissionDelay)
-                {
-                    _popup.PopupCursor(Loc.GetString("rmc-dropship-firemission-check-delay", ("step", shot.Step)), user, PopupType.SmallCaution);
-                    return false;
-                }
+                _popup.PopupCursor(error, user, PopupType.SmallCaution);
+                return false;
             }
         }
 
@@ -2421,35 +2425,35 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     /// <returns>True if the flight restrictions allow firing</returns>
     private bool CanFireFromDropship(EntityUid dropship, EntityUid? actor, bool fireInTransport, TimeSpan? minTravelTime = null)
     {
-        if (CasDebug)
+        if (GetFlightRestriction(dropship, fireInTransport, out var details, minTravelTime) is not { } reason)
             return true;
 
+        if (actor is { } user)
+            _popup.PopupCursor(details ?? reason, user, PopupType.SmallCaution);
+
+        return false;
+    }
+
+    public string? GetFlightRestriction(EntityUid dropship, bool fireInTransport, out string? details, TimeSpan? minTravelTime = null)
+    {
+        details = null;
+        if (CasDebug)
+            return null;
+
         if (!TryComp(dropship, out FTLComponent? ftl) || ftl.State is not (FTLState.Travelling or FTLState.Arriving))
-        {
-            if (actor is { } user)
-                _popup.PopupCursor(Loc.GetString("rmc-dropship-weapons-fire-not-flying"), user, PopupType.SmallCaution);
+            return Loc.GetString("rmc-dropship-weapons-fire-not-flying");
 
-            return false;
-        }
-
+        // TODO RMC14 fire mission only weapons
         if (!fireInTransport && !HasComp<DropshipInFlyByComponent>(dropship))
-        {
-            // TODO RMC14 fire mission only weapons
-            if (actor is { } user)
-                _popup.PopupCursor(Loc.GetString("rmc-dropship-weapons-flyby-only"), user, PopupType.SmallCaution);
-
-            return false;
-        }
+            return Loc.GetString("rmc-dropship-weapons-flyby-only");
 
         if (minTravelTime is { } minimum && (ftl.State != FTLState.Travelling || ftl.StateTime.End - _timing.CurTime < minimum))
         {
-            if (actor is { } user)
-                _popup.PopupCursor(Loc.GetString("rmc-dropship-firemission-too-late", ("seconds", minimum.TotalSeconds)), user, PopupType.SmallCaution);
-
-            return false;
+            details = Loc.GetString("rmc-dropship-firemission-too-late", ("seconds", minimum.TotalSeconds));
+            return Loc.GetString("rmc-dropship-firemission-insufficient-time");
         }
 
-        return true;
+        return null;
     }
 
     /// <summary>

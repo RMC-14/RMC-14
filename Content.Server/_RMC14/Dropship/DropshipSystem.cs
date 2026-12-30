@@ -254,6 +254,7 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
         {
             ent.Comp.State = ftl.State;
             Dirty(ent);
+            Dirty(ent.Owner, ftl);
 
             if (ftl.State == FTLState.Starting && ent.Comp.LaunchAlarmEntity != null)
                 TryStopLaunchAlarm(ent);

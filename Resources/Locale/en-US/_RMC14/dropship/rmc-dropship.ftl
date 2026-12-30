@@ -18,28 +18,6 @@ rmc-dropship-weapons-main-screen-text = U.N.M.C.
   Dropship Weapons Control System
   V 0.1
 
-rmc-dropship-weapons-weapon-selected = {$weapon}
-  No ammo
-rmc-dropship-weapons-weapon-selected-ammo = {$weapon}
-  {$ammo}
-  Ammo {$rounds} / {$maxRounds}
-
-rmc-dropship-weapons-target-strike = Target Acquisition
-
-  Strike mode: {$mode}
-
-  Target mode: {$targetMode}
-
-  Strike configuration {$weapon}
-
-  Target selected: {$target}
-
-  Attack Vector {$vector}
-
-  Offset {$xOffset},{$yOffset}
-
-#  Guidance computer INCOMPLETE
-
 rmc-dropship-weapons-equip-weapon-ammo = {$weapon}
   {$rounds} rounds
 
@@ -71,13 +49,6 @@ rmc-dropship-weapons-fire = FIRE
 rmc-dropship-weapons-strike = STRIKE
 rmc-dropship-weapons-vector = VECTOR
 rmc-dropship-weapons-quick = QUICK
-# TODO RMC14 fire missions: restore these labels with fire mission vector controls.
-# rmc-dropship-weapons-north = NORTH
-# rmc-dropship-weapons-south = SOUTH
-# rmc-dropship-weapons-east = EAST
-# rmc-dropship-weapons-west = WEST
-rmc-dropship-weapons-target-mode-quick = QUICK
-rmc-dropship-weapons-target-mode-standard = STANDARD
 
 rmc-dropship-weapons-night-vision-on = NV-ON
 rmc-dropship-weapons-night-vision-off = NV-OFF
@@ -88,7 +59,7 @@ rmc-dropship-weapons-previous = ^
 rmc-dropship-weapons-next = v
 
 rmc-dropship-weapons-fire-no-weapon = No weapon selected.
-rmc-dropship-weapons-fire-not-flying = Dropships can only fire while in flight.
+rmc-dropship-weapons-fire-not-flying = Not in flight
 rmc-dropship-weapons-flyby-only = Flyby required
 rmc-dropship-weapons-fire-not-skilled = You don't have the training to fire this weapon!
 rmc-dropship-weapons-fire-no-ammo = {$weapon} doesn't have enough ammo.
@@ -136,6 +107,7 @@ rmc-dropship-firemission-missing-mounts = Planned weapons no longer mounted
 rmc-dropship-firemission-check-offset = Step {$step} offset invalid
 rmc-dropship-firemission-check-delay = Step {$step} too soon
 rmc-dropship-firemission-cooldown = Firemission in progress.
+rmc-dropship-firemission-insufficient-time = Insufficient flight time
 rmc-dropship-firemission-too-late = At least {$seconds} seconds of travel must remain to start a fire mission.
 rmc-dropship-firemission-edit = Select a weapon.
 rmc-dropship-firemission-create = Create Fire Mission
@@ -241,5 +213,43 @@ rmc-dropship-weapons-fm-short = FM
 rmc-dropship-weapons-new = NEW ({$count})
 rmc-dropship-weapons-latest = LATEST
 
+rmc-dropship-weapons-selected = Target:
+rmc-dropship-weapons-signal = {$source} {$id}
 rmc-dropship-weapons-camera-only-target = Camera only
 rmc-dropship-weapons-outside-ao = Outside AO
+rmc-dropship-weapons-select-target = Select a target
+rmc-dropship-weapons-select-strike = Select a weapon or fire mission
+rmc-dropship-weapons-off-list = Target unavailable
+rmc-dropship-weapons-centered = Centered
+rmc-dropship-weapons-origin = Origin:
+rmc-dropship-weapons-signal-lost = Signal lost    Camera only
+rmc-dropship-weapons-mission = FIRE MISSION
+rmc-dropship-weapons-direct = DIRECT FIRE
+rmc-dropship-weapons-ready = READY TO FIRE
+rmc-dropship-weapons-mount-missing = Weapon no longer mounted
+rmc-dropship-weapons-cooling = Cooling down    {$seconds}s
+rmc-dropship-weapons-empty = EMPTY
+rmc-dropship-weapons-ammo-mp = PGU-100 MP
+rmc-dropship-weapons-ammo-at = PGU-105 AT
+rmc-dropship-weapons-ammo-laser = BTU-17/LW
+rmc-dropship-weapons-ammo = {$rounds}/{$max}
+rmc-dropship-weapons-ammo-empty = {$mount}: Empty
+rmc-dropship-weapons-ammo-short = {$mount}: Insufficient ammo
+rmc-dropship-weapons-ammo-incompatible = {$mount}: Incompatible ammo
+rmc-dropship-weapons-hardpoint = Hardpoint:
+rmc-dropship-weapons-weapon-label = Weapon:
+rmc-dropship-weapons-ammo-type = Ammo type:
+rmc-dropship-weapons-rounds = Rounds:
+rmc-dropship-weapons-shots-left = Shots left:
+rmc-dropship-weapons-seconds = {$seconds}s
+rmc-dropship-weapons-north = {$n} m N
+rmc-dropship-weapons-south = {$n} m S
+rmc-dropship-weapons-east = {$n} m E
+rmc-dropship-weapons-west = {$n} m W
+rmc-dropship-firemission-ammo-short = Ammo
+rmc-dropship-firemission-mount-missing = Missing mount
+rmc-dropship-firemission-name-label = Name:
+rmc-dropship-firemission-vector = Vector:
+rmc-dropship-firemission-planned-shots = Planned shots:
+rmc-dropship-firemission-mounted-shots = {$mounted} of {$total} on mounted weapons
+rmc-dropship-firemission-remaining = Mission cooldown: {$seconds}s

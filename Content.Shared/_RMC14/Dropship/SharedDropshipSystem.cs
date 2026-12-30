@@ -564,7 +564,7 @@ public abstract partial class SharedDropshipSystem : EntitySystem
             return;
 
         ftl.StateTime.End = _timing.CurTime + dropship.CancelFlightTime;
-        Dirty(grid.Value, dropship);
+        Dirty(grid.Value, ftl);
         RefreshUI();
     }
 
