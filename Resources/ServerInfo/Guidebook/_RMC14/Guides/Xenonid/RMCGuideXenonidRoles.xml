@@ -1,22 +1,31 @@
 <Document>
-  ### Xenonid Castes
+  ## Xenonid Castes
 
   Strain guides can be found attached to their parent caste.
 
-  - [textlink="Larva/Drone" link="RMCGuideRoleDrone"]
+  ### Tier 0, the Larba and Child
+  - [textlink="Larva" link="RMCGuideRoleLarva"]
+  - [textlink="Parasite" link="RMCGuideRoleParasite"]
+
+  ### Tier 1
+  - [textlink="Drone" link="RMCGuideRoleDrone"]
   - [textlink="Defender" link="RMCGuideRoleDefender"]
   - [textlink="Sentinel" link="RMCGuideRoleSentinel"]
   - [textlink="Runner" link="RMCGuideRoleRunner"]
-  - [textlink="Lurker" link="RMCGuideRoleLurker"]
-  - [textlink="Warrior" link="RMCGuideRoleWarrior"]
+
+  ### Tier 2
   - [textlink="Hivelord" link="RMCGuideRoleHivelord"]
-  - [textlink="Carrier" link="RMCGuideRoleCarrier"]
   - [textlink="Burrower" link="RMCGuideRoleBurrower"]
-  - [textlink="Ravager" link="RMCGuideRoleRavager"]
-  - [textlink="Praetorian" link="RMCGuideRolePraetorian"]
-  - [textlink="Boiler" link="RMCGuideRoleBoiler"]
-  - [textlink="Crusher" link="RMCGuideRoleCrusher"]
+  - [textlink="Carrier" link="RMCGuideRoleCarrier"]
+  - [textlink="Warrior" link="RMCGuideRoleWarrior"]
+  - [textlink="Spitter" link="RMCGuideRoleSpitter"]
+  - [textlink="Lurker" link="RMCGuideRoleLurker"]
+
+  ### Tier 3
   - [textlink="Queen" link="RMCGuideRoleQueen"]
-  - [textlink="Parasite" link="RMCGuideRoleParasite"]
+  - [textlink="Crusher" link="RMCGuideRoleCrusher"]
+  - [textlink="Ravager" link="RMCGuideRoleRavager"]
+  - [textlink="Boiler" link="RMCGuideRoleBoiler"]
+  - [textlink="Praetorian" link="RMCGuideRolePraetorian"]
 
 </Document>
