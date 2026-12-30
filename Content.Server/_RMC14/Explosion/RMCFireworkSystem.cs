@@ -3,6 +3,7 @@ using Content.Server.Explosion.EntitySystems;
 using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Repairable;
 using Content.Shared._RMC14.Sprite;
+using Content.Shared.Construction;
 using Content.Shared.Coordinates.Helpers;
 using Content.Shared.Explosion.Components;
 using Content.Shared.Interaction;
@@ -190,11 +191,16 @@ public sealed partial class RMCFireworkSystem : EntitySystem
 
             if (!motion.LaunchSoundPlayed)
             {
-                // Prevent the timer beep from overlapping the firework launch sound.
-                if (!motion.LaunchOnIgnition && TryComp<ActiveTimerTriggerComponent>(uid, out var timer))
-                    timer.BeepSound = null;
+                if (motion.LaunchOnIgnition)
+                {
+                    _appearance.SetData(uid, TriggerVisuals.VisualState, TriggerVisualState.Unprimed);
+                }
+                else
+                {
+                    _appearance.SetData(uid, ConstructionVisuals.Key, "streak");
+                    _appearance.SetData(uid, TriggerVisuals.VisualState, TriggerVisualState.Unprimed);
+                }
 
-                _appearance.SetData(uid, TriggerVisuals.VisualState, TriggerVisualState.Unprimed);
                 _audio.PlayPvs(LaunchSound, uid);
                 motion.LaunchSoundPlayed = true;
 
@@ -373,6 +379,7 @@ public sealed partial class RMCFireworkSystem : EntitySystem
         ent.Comp.MisfireStopEndsAt = _timing.CurTime + TimeSpan.FromSeconds(1.5f);
         ent.Comp.Primed = false;
         ent.Comp.LaunchSoundPlayed = false;
+        _appearance.SetData(ent.Owner, ConstructionVisuals.Key, "icon");
 
         if (_random.NextFloat(0f, 1f) < ent.Comp.ReuseChance)
         {
