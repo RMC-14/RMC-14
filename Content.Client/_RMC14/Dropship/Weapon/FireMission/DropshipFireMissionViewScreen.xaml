@@ -1,27 +1,24 @@
 <controls:DropshipFireMissionViewScreen
     xmlns="https://spacestation14.io"
     xmlns:controls="clr-namespace:Content.Client._RMC14.Dropship.Weapon.FireMission"
+    xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
     MinSize="500 500">
 
-    <BoxContainer Orientation="Vertical"
-                  HorizontalExpand="True"
-                  VerticalExpand="True"
-                  Margin="10"
-                  SeparationOverride="4">
+    <BoxContainer Orientation="Vertical" Margin="18 15" SeparationOverride="8">
+        <BoxContainer SeparationOverride="5">
+            <Label Name="FireMissionTitle" MouseFilter="Pass" ClipText="True" HorizontalExpand="True" StyleClasses="LabelHeading" FontColorOverride="#00E94E" />
+            <Label Text="{Loc 'rmc-dropship-firemission-length'}" FontColorOverride="#00B83E" />
+            <Label Name="LengthLabel" FontColorOverride="#00B83E" />
+        </BoxContainer>
 
-        <!-- Title -->
-        <RichTextLabel Name="FireMissionTitle"
-                       HorizontalAlignment="Center"
-                       MinSize="0 30"
-                       ModulateSelfOverride="#00FF36"/>
-
-        <!-- GridContainer for the table that shows the weapon information -->
-        <GridContainer Name="FireMissionGrid"
-                       Columns="6"
-                       HorizontalExpand="True"
-                       VerticalExpand="True"
-                       HSeparationOverride="4"
-                       VSeparationOverride="2">
-        </GridContainer>
+        <GridContainer Name="WeaponGrid" Columns="5" HSeparationOverride="4" VSeparationOverride="2" />
+        <Label Name="Warning" Align="Center" FontColorOverride="#FFD483" Visible="False" />
+        <cc:HSeparator Color="#007427" SetHeight="1" />
+        <BoxContainer Name="ColumnHeaders" SeparationOverride="4">
+            <Label Name="StepHeader" Text="{Loc 'rmc-dropship-firemission-step-label'}" SetWidth="42" Align="Center" FontColorOverride="#00B83E" />
+            <Label Name="PositionHeader" Text="{Loc 'rmc-dropship-firemission-position'}" SetWidth="72" Align="Center" FontColorOverride="#00B83E" />
+            <Label Text="{Loc 'rmc-dropship-firemission-offsets'}" HorizontalExpand="True" Align="Center" FontColorOverride="#00B83E" />
+        </BoxContainer>
+        <GridContainer Name="StepGrid" Columns="5" VerticalExpand="True" HSeparationOverride="4" VSeparationOverride="2" />
     </BoxContainer>
 </controls:DropshipFireMissionViewScreen>

@@ -28,6 +28,7 @@ public enum DropshipTerminalWeaponsScreen
     FireMissionCreate,
     FireMissionView,
     FireMissionEdit,
+    FireMissionDelete,
     StrikeFireMission,
     StrikeVector,
 }

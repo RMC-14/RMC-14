@@ -679,6 +679,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
 
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        if (screen.ViewingMissionId == null && args.Screen is FireMissionView or FireMissionEdit or FireMissionDelete)
+            return;
+
         screen.State = args.Screen;
 
         if (args.Screen == StrikeWeapon)
@@ -766,6 +769,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
         var actor = args.Actor;
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
+        if (screen.State is StrikeWeapon or StrikeFireMission)
+            return;
 
         // Try to start a fire mission if one is selected.
         if (screen.FireMissionId is { } missionId)
@@ -1393,8 +1398,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         screen.EditorWeapon = null;
         screen.State = FireMissionView;
 
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
+        DirtyScreen(ent, args.First);
     }
 
     private void OnSetFireMissionLength(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsSetFireMissionLengthMsg args)
@@ -1469,7 +1473,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     {
         var screen = args.First ? ent.Comp.ScreenOne : ent.Comp.ScreenTwo;
         var missionId = args.MissionId;
-        if (screen.State is not (FireMissionEdit or FireMissionView) || screen.ViewingMissionId != missionId ||
+        if (screen.State != FireMissionDelete || screen.ViewingMissionId != missionId ||
             ent.Comp.FireMissions.RemoveAll(m => m.Id == missionId) == 0)
             return;
 
@@ -1491,7 +1495,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
         screen.ViewingMissionId = null;
         screen.EditorWeapon = null;
-        if (screen.State is FireMissionEdit or FireMissionView)
+        if (screen.State is FireMissionEdit or FireMissionView or FireMissionDelete)
             screen.State = FireMissionCreate;
     }
 
@@ -1506,8 +1510,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         screen.Weapon = null;
         screen.State = Target;
 
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
+        DirtyScreen(ent, args.First);
     }
 
     private void OnSelectStrikeVector(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsSelectStrikeVectorMsg args)

@@ -110,7 +110,7 @@ rmc-dropship-firemission-cooldown = Firemission in progress.
 rmc-dropship-firemission-insufficient-time = Insufficient flight time
 rmc-dropship-firemission-too-late = At least {$seconds} seconds of travel must remain to start a fire mission.
 rmc-dropship-firemission-edit = Select a weapon.
-rmc-dropship-firemission-create = Create Fire Mission
+rmc-dropship-firemission-create = CREATE
 rmc-dropship-firemission-list-full = Fire Mission List Full ({$count}/{$max})
 rmc-dropship-firemission-length = Length:
 rmc-dropship-firemission-distance = {$count} m
@@ -218,6 +218,7 @@ rmc-dropship-weapons-signal = {$source} {$id}
 rmc-dropship-weapons-camera-only-target = Camera only
 rmc-dropship-weapons-outside-ao = Outside AO
 rmc-dropship-weapons-select-target = Select a target
+rmc-dropship-weapons-select-plan = Select a fire mission
 rmc-dropship-weapons-select-strike = Select a weapon or fire mission
 rmc-dropship-weapons-off-list = Target unavailable
 rmc-dropship-weapons-centered = Centered
@@ -253,3 +254,35 @@ rmc-dropship-firemission-vector = Vector:
 rmc-dropship-firemission-planned-shots = Planned shots:
 rmc-dropship-firemission-mounted-shots = {$mounted} of {$total} on mounted weapons
 rmc-dropship-firemission-remaining = Mission cooldown: {$seconds}s
+
+rmc-dropship-weapons-fm-key = FM {$id}
+rmc-dropship-weapons-confirm = YES
+rmc-dropship-firemission-no-weapons = No weapons available for fire missions.
+rmc-dropship-firemission-library = FIRE MISSIONS
+rmc-dropship-firemission-list-shots =
+    { $count ->
+        [0] Empty
+        [one] 1 shot
+       *[other] {$count} shots
+    }
+rmc-dropship-firemission-name = Mission name
+rmc-dropship-firemission-name-length = Enter a name between 1 and {$max} characters.
+rmc-dropship-firemission-duplicate = A mission with that name already exists.
+rmc-dropship-firemission-confirm = Delete fire mission?
+    {$name}
+rmc-dropship-firemission-weapon = Weapon
+rmc-dropship-firemission-ammo = Ammo
+rmc-dropship-firemission-cost = Per run
+rmc-dropship-firemission-delay =
+    { $steps ->
+        [one] Fire delay: 1 step
+       *[other] Fire delay: {$steps} steps
+    }
+rmc-dropship-firemission-step-label = Step
+rmc-dropship-firemission-position = Position
+rmc-dropship-firemission-offsets = Weapon offsets (m)
+rmc-dropship-firemission-centerline = Fire on the centerline.
+rmc-dropship-firemission-unset = Off
+rmc-dropship-firemission-no-shot = Skip this step
+rmc-dropship-firemission-consumption = {$ammo}/{$max}    {$cost} per run
+rmc-dropship-firemission-busy = Weapon busy

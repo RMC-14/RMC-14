@@ -12,6 +12,8 @@ public sealed partial class DropshipWeaponsButton : Button
     private Font? _keyFont;
     private DropshipWeaponsButtonData? _data;
     private DropshipWeaponsButtonData? _pressed;
+    private ContainerButton? _missionRow;
+    private bool _rowHovered;
 
     public DropshipWeaponsButton()
     {
@@ -35,6 +37,14 @@ public sealed partial class DropshipWeaponsButton : Button
         Detail.FontOverride = detail;
     }
 
+    public void BindMissionRow(ContainerButton row)
+    {
+        BindPress(row);
+        row.OnMouseEntered += _ => SetRowHovered(row, true);
+        row.OnMouseExited += _ => SetRowHovered(row, false);
+        row.OnVisibilityChanged += _ => SetRowHovered(row, false);
+    }
+
     private void BindPress(BaseButton button)
     {
         // The list can change while the button is held down
@@ -49,6 +59,15 @@ public sealed partial class DropshipWeaponsButton : Button
         };
     }
 
+    private void SetRowHovered(ContainerButton row, bool hovered)
+    {
+        if (_missionRow != row || _rowHovered == hovered)
+            return;
+
+        _rowHovered = hovered;
+        UpdateHighlight();
+    }
+
     protected override void DrawModeChanged()
     {
         base.DrawModeChanged();
@@ -60,7 +79,7 @@ public sealed partial class DropshipWeaponsButton : Button
         if (StyleBoxOverride is not StyleBoxFlat box)
             return;
 
-        var hovered = !Disabled && IsHovered;
+        var hovered = !Disabled && (IsHovered || _rowHovered);
         var selected = !Disabled && _data?.Selected == true;
         if (hovered || selected)
         {
@@ -74,10 +93,22 @@ public sealed partial class DropshipWeaponsButton : Button
             box.BorderColor = Disabled ? Color.Black : DropshipWeaponsStyle.KeyBorder;
             box.BackgroundColor = DropshipWeaponsStyle.KeyFace;
         }
+
+        if (_missionRow?.StyleBoxOverride is StyleBoxFlat row)
+        {
+            row.BackgroundColor = hovered ? DropshipWeaponsStyle.KeyHover : selected ? DropshipWeaponsStyle.Panel : Color.Transparent;
+            row.BorderColor = hovered ? DropshipWeaponsStyle.Hover : DropshipWeaponsStyle.Outline;
+        }
     }
 
-    public void SetData(DropshipWeaponsButtonData? data)
+    public void SetData(DropshipWeaponsButtonData? data, ContainerButton? missionRow = null)
     {
+        if (_missionRow != missionRow)
+        {
+            _missionRow = missionRow;
+            _rowHovered = missionRow?.IsHovered == true;
+        }
+
         _data = data;
         Disabled = data?.Disabled ?? true;
         ToolTip = data?.ToolTip;

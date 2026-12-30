@@ -28,7 +28,7 @@
                                                                  HorizontalExpand="True" VerticalExpand="True" />
                     <firemission:DropshipFireMissionEditScreen Name="FireMissionEdit" Access="Public" Visible="False"
                                                                HorizontalExpand="True" VerticalExpand="True" />
-                    <firemission:DropshipFireMissionViewScreen Name="FireMissionView" Access="Public" Visible="True"
+                    <firemission:DropshipFireMissionViewScreen Name="FireMissionView" Access="Public" Visible="False"
                                                                HorizontalExpand="True" VerticalExpand="True" />
                     <BoxContainer Name="TargetPanel" Access="Public" Visible="False" Orientation="Vertical" Margin="18 15" SeparationOverride="8">
                         <BoxContainer Name="SignalControls" Access="Public" Orientation="Vertical" SeparationOverride="8">
@@ -83,6 +83,10 @@
                                 <Label Name="OriginLabel" Access="Public" FontColorOverride="#00B83E" />
                                 <Label Name="StrikeOffset" Access="Public" FontColorOverride="#00C82A" />
                             </GridContainer>
+                        </BoxContainer>
+                        <BoxContainer Name="PlanList" Access="Public" Orientation="Vertical" Visible="False" SeparationOverride="3">
+                            <Label Name="PlanRange" Access="Public" FontColorOverride="#00B83E" />
+                            <firemission:DropshipFireMissionList Name="PlanRows" Access="Public" Orientation="Vertical" SeparationOverride="0" MinRowHeight="48" />
                         </BoxContainer>
                         <Control VerticalExpand="True" />
                         <RichTextLabel Name="FireStatus" Access="Public" HorizontalAlignment="Center" Margin="6" MaxWidth="444" />

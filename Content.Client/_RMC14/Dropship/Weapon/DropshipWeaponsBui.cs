@@ -5,7 +5,6 @@ using Content.Client._RMC14.TacticalMap;
 using Content.Client._RMC14.TacticalMap.UI;
 using Content.Client._RMC14.UserInterface;
 using Content.Client.Eye;
-using Content.Client.UserInterface.ControlExtensions;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship.ElectronicSystem;
@@ -117,9 +116,9 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             screen.ClearSearch.OnPressed += _ => screen.FindId.SetText(string.Empty, true);
             screen.JumpToSignals.OnPressed += _ => SendPredictedMessage(new DropshipTerminalWeaponsSetPageMsg(first, DropshipWeaponsList.Targets, screen.SignalJumpPage));
 
-            screen.FireMissionCreate.LengthPicker.OnItemSelected += args => args.Button.SelectId(args.Id);
-            screen.FireMissionCreate.FireMissionNameEntered += name =>
-                SendPredictedMessage(new DropshipTerminalWeaponsCreateFireMissionMsg(first, name, screen.FireMissionCreate.LengthPicker.SelectedId));
+            var library = screen.FireMissionCreate;
+            library.LengthPicker.OnItemSelected += args => args.Button.SelectId(args.Id);
+            library.FireMissionNameEntered += name => CreateFireMission(first, library, name);
             screen.FireMissionEdit.LengthChanged += (id, length) =>
                 SendPredictedMessage(new DropshipTerminalWeaponsSetFireMissionLengthMsg(first, id, length));
             screen.FireMissionEdit.FireMissionOffsetSelected += (id, weapon, step, offset) =>
@@ -151,9 +150,6 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         if (hovered != null && hovered.ToolTip != oldToolTip)
             hovered.HideTooltip();
 
-        if (!readoutsOnly)
-            RefreshButtons();
-
         void UpdateScreen(bool firstScreen, DropshipWeaponsScreen screen, Screen selection)
         {
             if (!readoutsOnly || changed && NeedsWeapons(selection.State))
@@ -169,15 +165,25 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             or FireMissionCreate or FireMissionView or FireMissionEdit;
     }
 
-    private void RefreshButtons()
+    private void CreateFireMission(bool first, DropshipFireMissionCreateScreen library, string name)
     {
-        if (Window == null)
+        if (!EntMan.TryGetComponent(Owner, out DropshipTerminalWeaponsComponent? terminal))
             return;
 
-        foreach (var offsetButton in Window.Panel.GetControlOfType<DropshipFireMissionOffsetButton>())
+        if (name.Length == 0 || name.Length > terminal.MaxFireMissionNameLength)
         {
-            offsetButton.Refresh();
+            library.SetFeedback(Loc.GetString("rmc-dropship-firemission-name-length", ("max", terminal.MaxFireMissionNameLength)));
+            return;
         }
+
+        if (terminal.FireMissions.Any(m => m.Name == name))
+        {
+            library.SetFeedback(Loc.GetString("rmc-dropship-firemission-duplicate"));
+            return;
+        }
+
+        SendPredictedMessage(new DropshipTerminalWeaponsCreateFireMissionMsg(first, name, library.LengthPicker.SelectedId));
+        library.SetFeedback(null);
     }
 
     private void SetScreen(bool first, Screen compScreen, DropshipTerminalWeaponsComponent terminal)
@@ -192,9 +198,10 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         screen.TargetPanel.Visible = screen.SignalControls.Visible || compScreen.State == SelectingWeapon;
         screen.Viewport.RemoveAllChildren();
         screen.Viewport.Visible = false;
-        screen.FireMissionCreate.Visible = false;
-        screen.FireMissionView.Visible = false;
-        screen.FireMissionEdit.Visible = false;
+        screen.FireMissionCreate.Visible = compScreen.State == FireMissionCreate;
+        screen.FireMissionView.Visible = compScreen.State == FireMissionView;
+        screen.FireMissionEdit.Visible = compScreen.State == FireMissionEdit;
+        screen.PlanList.Visible = compScreen.State == StrikeFireMission;
 
         static DropshipWeaponsButtonData ButtonAction(string suffix, Action<ButtonEventArgs> onPressed)
         {
@@ -277,13 +284,11 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             _ => SendPredictedMessage(new DropShipTerminalWeaponsEquipmentAutoDeployToggleMsg(first, false)));
         var launch = ButtonAction("fire",
             _ => SendPredictedMessage(new DropShipTerminalWeaponsLaunchOrdnanceMsg(first)));
-        var firemissionCreate = Button("fire-mission", FireMissionCreate);
-        var firemissionView = Button("view", FireMissionView);
-        var firemissionEdit = Button("edit", FireMissionEdit);
-        DropshipWeaponsButtonData? firemissionDelete = compScreen.ViewingMissionId is { } missionId
-            ? ButtonAction("delete", _ => SendPredictedMessage(new DropshipTerminalWeaponsDeleteFireMissionMsg(first, missionId)))
-            : null;
-        var firemission = Button("fire-mission", StrikeFireMission);
+        var fireMissionCreate = Button("fire-mission", FireMissionCreate);
+        var fireMissionView = Button("view", FireMissionView);
+        var fireMissionEdit = Button("edit", FireMissionEdit);
+        var fireMissionDelete = Button("delete", FireMissionDelete) with { MissionId = compScreen.ViewingMissionId };
+        var fireMission = Button("fire-mission", StrikeFireMission);
         var strikeVector = Button("vector", StrikeVector);
 
         DropshipWeaponsButtonData? Weapon(int index) => GetWeaponButton(first, compScreen.Weapon, index);
@@ -298,14 +303,14 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         screen.ScreenLabel.Text = Loc.GetString("rmc-dropship-weapons-main-screen-text");
         screen.ScreenLabel.VerticalAlignment = VAlignment.Stretch;
         screen.ScreenLabel.Margin = new Thickness();
-        screen.ScreenLabel.Visible = !screen.TargetPanel.Visible;
+        screen.ScreenLabel.Visible = !screen.TargetPanel.Visible && compScreen.State is not (FireMissionCreate or FireMissionView or FireMissionEdit);
 
         ClearNames(screen);
         switch (compScreen.State)
         {
             case Main:
                 screen.BottomRow.SetData(two: tacMap, three: cams);
-                screen.TopRow.SetData(equip,firemissionCreate, four: target);
+                screen.TopRow.SetData(equip, fireMissionCreate, four: target);
                 break;
             case Equip:
             {
@@ -374,7 +379,7 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
 
                 screen.BottomRow.SetData(exit);
                 screen.TopRow.SetData(two: quick);
-                screen.LeftRow.SetData(cancel, weapon, firemission);
+                screen.LeftRow.SetData(cancel, weapon, fireMission);
                 break;
             }
             case StrikeWeapon:
@@ -591,95 +596,64 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
             }
             case FireMissionCreate:
             {
-                var currentPage = compScreen.MissionPage;
-                var previousButton = currentPage > 0
-                    ? ButtonAction("previous", _ => SendPredictedMessage(new DropshipTerminalWeaponsSetPageMsg(first, DropshipWeaponsList.FireMissions, currentPage - 1)))
-                    : (DropshipWeaponsButtonData?) null;
-                var nextButton = terminal.FireMissions.Count > MissionsPerPage * (currentPage + 1)
-                    ? ButtonAction("next", _ => SendPredictedMessage(new DropshipTerminalWeaponsSetPageMsg(first, DropshipWeaponsList.FireMissions, currentPage + 1)))
-                    : (DropshipWeaponsButtonData?) null;
+                var library = screen.FireMissionCreate;
+                library.LengthPicker.SetLengths(terminal.MaxTiming);
+                library.SetCapacity(terminal.FireMissions.Count, terminal.MaxFireMissions);
 
-                AddPagedButtons(
-                    terminal.FireMissions,
-                    (mission, index) => new DropshipWeaponsButtonData(
-                        $"FM {index}",
-                        _ => SendPredictedMessage(new DropshipTerminalWeaponsViewFireMissionMsg(first, mission.Id)),
-                        MissionId: mission.Id
-                    ),
-                    new[] { screen.LeftRow, screen.RightRow },
-                    buttonsPerRow: MissionsPerPage / 2,
-                    currentPage
-                );
-
-                screen.TopRow.SetData(five: previousButton);
-                screen.BottomRow.SetData(exit, five: nextButton);
-                screen.ScreenLabel.Visible = false;
-                screen.FireMissionCreate.LengthPicker.SetLengths(terminal.MaxTiming);
-                screen.FireMissionCreate.RefreshFireMissions(terminal.FireMissions, terminal.MaxFireMissions, currentPage);
-                screen.FireMissionCreate.Visible = true;
+                var page = compScreen.MissionPage;
+                var start = page * MissionsPerPage;
+                var lastPage = Math.Max(0, terminal.FireMissions.Count - 1) / MissionsPerPage;
+                SetPageRange(library.RangeLabel, start, terminal.FireMissions.Count, MissionsPerPage);
+                SetMissionRows(library.PlanRows, terminal, start, id => SendPredictedMessage(new DropshipTerminalWeaponsViewFireMissionMsg(first, id)));
+                screen.TopRow.SetData(five: PageButton(first, DropshipWeaponsList.FireMissions, page, lastPage, true));
+                screen.BottomRow.SetData(exit, five: PageButton(first, DropshipWeaponsList.FireMissions, page, lastPage, false));
                 break;
             }
             case FireMissionView:
             {
-                screen.TopRow.SetData(firemissionDelete, firemissionCreate, firemissionEdit);
+                screen.TopRow.SetData(fireMissionDelete, fireMissionCreate, fireMissionEdit);
                 screen.BottomRow.SetData(exit);
-
-                if (compScreen.ViewingMissionId is not { } selectedId)
+                if (FindFireMission(terminal, compScreen.ViewingMissionId) is not { } mission)
                     break;
 
-                var mission = terminal.FireMissions.FirstOrDefault(fm => fm.Id == selectedId);
                 var weapons = new List<WeaponDisplayInfo>(_mounts.Count);
                 foreach (var mount in _mounts)
                 {
-                    if (mount.IsWeapon && GetFireMissionWeapon(mission, mount.Id, out _) is { } info)
-                        weapons.Add(info);
+                    if (mount.IsWeapon && mount.Location != null)
+                        weapons.Add(GetFireMissionWeapon(mission, mount));
                 }
 
-                screen.FireMissionView.SetData(mission, weapons, terminal.MinTiming, terminal.MaxTiming);
-                screen.ScreenLabel.Visible = false;
-                screen.FireMissionView.Visible = true;
+                var warning = GetPlanWarning(terminal, mission);
+                screen.FireMissionView.SetData(mission, weapons, terminal.MinTiming, terminal.MaxTiming, warning);
                 break;
             }
             case FireMissionEdit:
             {
-                DropshipWeaponsButtonData? EditorWeapon(int index) => GetWeaponButton(first, compScreen.EditorWeapon, index, weaponsOnly: true);
-                screen.RightRow.SetData(EditorWeapon(0), EditorWeapon(1), EditorWeapon(2), EditorWeapon(3));
-                screen.TopRow.SetData(firemissionDelete, firemissionCreate, firemissionView);
+                screen.TopRow.SetData(fireMissionDelete, fireMissionCreate, fireMissionView);
                 screen.BottomRow.SetData(exit);
-                if (compScreen.ViewingMissionId is not { } selectedId)
+                if (FindFireMission(terminal, compScreen.ViewingMissionId) is { } mission)
+                    SetMissionEditor(first, screen, terminal, compScreen, mission);
+
+                break;
+            }
+            case FireMissionDelete:
+            {
+                screen.BottomRow.SetData(exit);
+                if (FindFireMission(terminal, compScreen.ViewingMissionId) is not { } mission)
                     break;
 
-                var mission = terminal.FireMissions.FirstOrDefault(fm => fm.Id == selectedId);
-                screen.ScreenLabel.Visible = false;
-                screen.FireMissionEdit.Visible = true;
-                screen.FireMissionEdit.SetMission(mission, terminal.MaxTiming);
-
-                var locationOffsets = terminal.AllowedOffsets;
-                if (compScreen.EditorWeapon is { } weaponId &&
-                    GetFireMissionWeapon(mission, weaponId, out var location) is { } info &&
-                    locationOffsets.TryGetValue(location, out var allowedOffsets))
-                    screen.FireMissionEdit.SetWeapon(weaponId, info, terminal.MinTiming, terminal.MaxTiming, allowedOffsets);
-
+                var confirm = ButtonAction("confirm", _ => SendPredictedMessage(new DropshipTerminalWeaponsDeleteFireMissionMsg(first, mission.Id)));
+                screen.TopRow.SetData(Button("cancel", FireMissionView), three: confirm with { MissionId = mission.Id });
+                screen.ScreenLabel.Text = Loc.GetString("rmc-dropship-firemission-confirm", ("name", mission.Name));
                 break;
             }
             case StrikeFireMission:
             {
-                var currentPage = compScreen.StrikePage;
-                var fixedButtons = new List<DropshipWeaponsButtonData> { cancel };
-
-                AddPagedButtons(
-                    terminal.FireMissions,
-                    (mission, index) => new DropshipWeaponsButtonData(
-                        $"FM {index}",
-                        _ => SendPredictedMessage(new DropshipTerminalWeaponsSelectFireMissionMsg(first, mission.Id)),
-                        MissionId: mission.Id
-                    ),
-                    new[] { screen.LeftRow },
-                    buttonsPerRow: StrikeMissionsPerPage + fixedButtons.Count,
-                    currentPage,
-                    fixedButtons
-                );
-
+                var start = compScreen.StrikePage * StrikeMissionsPerPage;
+                SetPageRange(screen.PlanRange, start, terminal.FireMissions.Count, StrikeMissionsPerPage);
+                screen.LeftRow.One.SetData(cancel);
+                SetMissionRows(screen.PlanRows, terminal, start,
+                    id => SendPredictedMessage(new DropshipTerminalWeaponsSelectFireMissionMsg(first, id)), compScreen.FireMissionId);
                 screen.BottomRow.SetData(exit);
                 break;
             }
@@ -955,6 +929,9 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         screen.FireStatus.Visible = selection.State is Target or SelectingWeapon;
         screen.LastFireStatus = null;
 
+        if (selection.State is StrikeWeapon or StrikeFireMission)
+            return;
+
         if (FindFireMission(terminal, selection.FireMissionId) is { } plan)
         {
             screen.StrikeInfo.Visible = true;
@@ -1011,6 +988,11 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
     private (string? Reason, Color Color) GetFireStatus(DropshipTerminalWeaponsComponent terminal, Screen selection, out string? toolTip)
     {
         toolTip = null;
+        if (selection.State == StrikeWeapon)
+            return (Loc.GetString("rmc-dropship-weapons-choose-mount"), DropshipWeaponsStyle.BodyText);
+
+        if (selection.State == StrikeFireMission)
+            return (Loc.GetString("rmc-dropship-weapons-select-plan"), DropshipWeaponsStyle.BodyText);
 
         var blocked = DropshipWeaponsStyle.Blocked;
         var warning = DropshipWeaponsStyle.Warning;
@@ -1072,6 +1054,79 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
     {
         var message = mount.Ammo is { Rounds: > 0 } ? "rmc-dropship-weapons-ammo-short" : "rmc-dropship-weapons-ammo-empty";
         return Loc.GetString(message, ("mount", mount.Name));
+    }
+
+    private void SetMissionRows(DropshipFireMissionList rows, DropshipTerminalWeaponsComponent terminal, int start, Action<int> onPressed, int? selectedId = null)
+    {
+        var plans = terminal.FireMissions;
+        for (var slot = 0; slot < rows.PageSize; slot++)
+        {
+            var index = start + slot;
+            if (index >= plans.Count)
+            {
+                rows.SetEntry(slot, null);
+                continue;
+            }
+
+            var plan = plans[index];
+            var key = Loc.GetString("rmc-dropship-weapons-fm-key", ("id", index + 1));
+            var warning = GetPlanWarning(terminal, plan);
+            var length = Loc.GetString("rmc-dropship-firemission-distance", ("count", plan.LengthTiles));
+            var count = Loc.GetString("rmc-dropship-firemission-list-shots", ("count", plan.WeaponOffsets.Count));
+            var button = new DropshipWeaponsButtonData(key, _ => onPressed(plan.Id), Selected: selectedId == plan.Id, MissionId: plan.Id);
+            rows.SetEntry(slot, button, plan.Name, length, count, warning);
+        }
+    }
+
+    private void SetMissionEditor(bool first, DropshipWeaponsScreen screen, DropshipTerminalWeaponsComponent terminal, Screen selection, FireMissionData mission)
+    {
+        DropshipWeaponsButtonData? Weapon(int index) => GetWeaponButton(first, selection.EditorWeapon, index, true);
+        screen.RightRow.SetData(Weapon(0), Weapon(1), Weapon(2), Weapon(3));
+
+        var editor = screen.FireMissionEdit;
+        editor.SetMission(mission, terminal.MaxTiming);
+        var mount = _mounts.Find(m => m.Id == selection.EditorWeapon);
+        var locationOffsets = terminal.AllowedOffsets;
+        if (!mount.IsWeapon || mount.Location is not { } location || !locationOffsets.TryGetValue(location, out var allowedOffsets))
+        {
+            editor.ShowWeaponPrompt(_mounts.Exists(m => m.IsWeapon));
+            return;
+        }
+
+        var weapon = GetFireMissionWeapon(mission, mount);
+        var error = GetWeaponPlanError(terminal, mission, mount, location, out _);
+        editor.SetWeapon(mount.Id, weapon, terminal.MinTiming, terminal.MaxTiming, allowedOffsets, error);
+    }
+
+    private WeaponDisplayInfo GetFireMissionWeapon(FireMissionData mission, WeaponMount mount)
+    {
+        var info = new WeaponDisplayInfo
+        {
+            Name = mount.Name,
+            Ammo = mount.Ammo?.Rounds ?? 0,
+            MaxAmmo = mount.Ammo?.MaxRounds ?? 0,
+            FireDelay = mount.Ammo?.FireMissionDelay,
+        };
+
+        foreach (var shot in mission.WeaponOffsets)
+        {
+            if (shot.WeaponId == mount.Id)
+                info.Offsets.Add(shot);
+        }
+
+        info.AmmoConsumption = info.Offsets.Count * (mount.Ammo?.RoundsPerShot ?? 0);
+        return info;
+    }
+
+    private (string Text, Color Color)? GetPlanWarning(DropshipTerminalWeaponsComponent terminal, FireMissionData mission)
+    {
+        if (EvaluateFireMission(terminal, mission, out var mounted) is { } error)
+            return (error, DropshipWeaponsStyle.Blocked);
+
+        if (mounted < mission.WeaponOffsets.Count)
+            return (Loc.GetString("rmc-dropship-firemission-mount-missing"), mounted == 0 ? DropshipWeaponsStyle.Blocked : DropshipWeaponsStyle.Warning);
+
+        return null;
     }
 
     private string? EvaluateFireMission(DropshipTerminalWeaponsComponent terminal, FireMissionData mission, out int mountedShots, bool includeHardpoint = false)
@@ -1285,30 +1340,6 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         screen.BottomRow.SetData();
     }
 
-    private WeaponDisplayInfo? GetFireMissionWeapon(FireMissionData mission, NetEntity id, out DropshipWeaponPointLocation location)
-    {
-        var weapon = EntMan.GetEntity(id);
-        if (!_weaponSystem.TryGetWeaponLocation(weapon, out location) ||
-            !EntMan.TryGetComponent(weapon, out DropshipWeaponComponent? component))
-            return null;
-
-        var info = new WeaponDisplayInfo
-        {
-            Name = $"{component.Abbreviation} {(int) location}",
-            Offsets = mission.WeaponOffsets.FindAll(o => o.WeaponId == id),
-        };
-
-        if (_weaponSystem.TryGetWeaponAmmo((weapon, component), out var ammo))
-        {
-            info.MaxAmmo = ammo.Comp.MaxRounds;
-            info.Ammo = ammo.Comp.Rounds;
-            info.AmmoConsumption = ammo.Comp.RoundsPerShot * info.Offsets.Count;
-            info.FireDelay = ammo.Comp.FireMissionDelay;
-        }
-
-        return info;
-    }
-
     private void GetUtilityButtons(bool first, out DropshipWeaponsButtonData? utilityOne, out DropshipWeaponsButtonData? utilityTwo,
         out DropshipWeaponsButtonData? utilityThree, out DropshipWeaponsButtonData? electronicSystemOne, out DropshipWeaponsButtonData? electronicSystemTwo)
     {
@@ -1427,64 +1458,6 @@ public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
         }
 
         base.Dispose(disposing);
-    }
-
-    private void AddPagedButtons<T>(
-        List<T> items,
-        Func<T, int, DropshipWeaponsButtonData> makeButton,
-        DropshipWeaponsButtonRow[] rows,
-        int buttonsPerRow,
-        int currentPage,
-        List<DropshipWeaponsButtonData>? fixedButtons = null)
-    {
-        fixedButtons ??= new List<DropshipWeaponsButtonData>();
-
-        var slotsFirstRow = buttonsPerRow - fixedButtons.Count;
-        var slotsOtherRows = buttonsPerRow * (rows.Length - 1);
-        var totalSlotsPerPage = Math.Max(slotsFirstRow, 0) + slotsOtherRows;
-
-        var totalPages = Math.Max(1, (items.Count + totalSlotsPerPage - 1) / totalSlotsPerPage);
-        var clampedPage = Math.Clamp(currentPage, 0, totalPages - 1);
-
-        var startIndex = clampedPage * totalSlotsPerPage;
-        var currentItemIndex = startIndex;
-
-        for (var r = 0; r < rows.Length; r++)
-        {
-            var rowButtons = new DropshipWeaponsButtonData?[buttonsPerRow];
-
-            if (r == 0)
-            {
-                for (var i = 0; i < fixedButtons.Count && i < buttonsPerRow; i++)
-                {
-                    rowButtons[i] = fixedButtons[i];
-                }
-
-                var slot = fixedButtons.Count;
-                while (slot < buttonsPerRow && currentItemIndex < items.Count)
-                {
-                    rowButtons[slot] = makeButton(items[currentItemIndex], currentItemIndex + 1);
-                    slot++;
-                    currentItemIndex++;
-                }
-            }
-            else
-            {
-                for (var i = 0; i < buttonsPerRow && currentItemIndex < items.Count; i++)
-                {
-                    rowButtons[i] = makeButton(items[currentItemIndex], currentItemIndex + 1);
-                    currentItemIndex++;
-                }
-            }
-
-            rows[r].SetData(
-                rowButtons.Length > 0 ? rowButtons[0] : null,
-                rowButtons.Length > 1 ? rowButtons[1] : null,
-                rowButtons.Length > 2 ? rowButtons[2] : null,
-                rowButtons.Length > 3 ? rowButtons[3] : null,
-                rowButtons.Length > 4 ? rowButtons[4] : null
-            );
-        }
     }
 
     private void AddStrikeVectorButtons(DropshipWeaponsButtonRow row, bool first, DropshipWeaponsButtonData cancel)

@@ -32,6 +32,10 @@ public sealed partial class DropshipWeaponsScreen : Control
             key.SetFonts(caption, detail);
         }
 
+        FireMissionCreate.PlanRows.BindKeys(LeftRow.One, LeftRow.Two, LeftRow.Three, LeftRow.Four, LeftRow.Five,
+            RightRow.One, RightRow.Two, RightRow.Three, RightRow.Four, RightRow.Five);
+        PlanRows.BindKeys(LeftRow.Two, LeftRow.Three, LeftRow.Four, LeftRow.Five);
+
         ScreenGlow.PanelOverride = new TerminalBackground();
         DropshipWeaponsStyle.StyleScreenButton(AllSignals);
         DropshipWeaponsStyle.StyleScreenButton(Lasers);

@@ -10,4 +10,15 @@ public sealed class WeaponDisplayInfo
     public int AmmoConsumption { get; set; }
     public int? FireDelay { get; set; }
     public List<WeaponOffsetData> Offsets { get; set; } = [];
+
+    public int? GetOffset(int step)
+    {
+        foreach (var shot in Offsets)
+        {
+            if (shot.Step == step)
+                return shot.Offset;
+        }
+
+        return null;
+    }
 }
