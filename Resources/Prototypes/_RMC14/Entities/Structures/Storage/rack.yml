@@ -51,6 +51,11 @@
             volume: -6
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+  - type: MeleeReceivedMultiplier
+    xenoDamage:
+      types:
+        Slash: 30
+    otherMultiplier: 1
   - type: Climbable
   - type: StaticPrice
     price: 22

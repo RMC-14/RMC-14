@@ -1,4 +1,4 @@
-using System.Linq;
+// RMC14
 using Content.Client._RMC14.Chat;
 // RMC14
 using Content.Client.UserInterface.Controls;
@@ -173,12 +173,8 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         if (_entManager.SystemOrNull<RMCChatSystem>()?.TryRepetition(this, Contents, formatted, sender, unwrapped, channel, repeatCheckSender, languageIcon) ?? false)
             return;
 
-        var childCount = Contents.ChildCount; // RMC14
         Contents.AddMessage(formatted, tagsAllowed: null);
-
         // RMC14
-        if (RepeatQueue.Count > 0 && RepeatQueue.Last().Index == Contents.EntryCount - 1)
-            RepeatQueue.Last().TagControls = Contents.Children.Skip(childCount).ToList();
     }
 
     // RMC14

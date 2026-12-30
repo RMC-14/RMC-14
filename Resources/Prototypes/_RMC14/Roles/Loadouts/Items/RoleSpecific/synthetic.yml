@@ -168,7 +168,7 @@
   equipment:
     outerClothing: RMCHazardVestBlack
 
-# Bags 
+# Bags
 - type: loadout
   id: SynthMarineSatchelRMC
   equipment:
@@ -192,18 +192,21 @@
 # Generations
 - type: loadout
   id: RMCSynthGenOne
+  dummyEntity: RMCSynthGenOneDummy
   componentsAdd: true
   equipment:
     none: RMCSynthGenOne
 
 - type: loadout
   id: RMCSynthGenTwo
+  dummyEntity: RMCSynthGenTwoDummy
   componentsAdd: true
   equipment:
     none: RMCSynthGenTwo
 
 - type: loadout
   id: RMCSynthGenThree
+  dummyEntity: RMCSynthGenThreeDummy
   componentsAdd: true
   equipment:
     none: RMCSynthGenThree

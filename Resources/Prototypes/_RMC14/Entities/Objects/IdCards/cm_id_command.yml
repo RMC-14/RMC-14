@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: CMIDCardSilver
   id: CMIDCardStaffOfficer
   name: staff officer ID card
@@ -73,6 +73,7 @@
     - CMAccessHighCommand
     - CMAccessXenoQueen
     - CMAccessXeno
+    - CMAccessERT
 
 - type: entity
   parent: IDCardStandard # Is more-or-less a copy of the admin ID due to being for High-Ranked Provost-Marshal types that should be only used by admins.

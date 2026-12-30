@@ -160,6 +160,133 @@
     flavors:
     - HoneyFlan
 
+# PMCs
+## Components
+- type: entity
+  abstract: true
+  parent: CMMREComponentBase
+  id: RMCCFRDessertComponentBase
+  description: A CFR side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious).
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/weya_mre/weya_mre_components
+    state: dessert
+
+- type: entity
+  parent: RMCCFRDessertComponentBase
+  id: RMCCFRDessertComponentEclair
+  name: MRE component (eclair)
+  description: A CFR side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious). This one has an eclair.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCCFRFoodEclair
+
+- type: entity
+  parent: RMCCFRDessertComponentBase
+  id: RMCCFRDessertComponentStrawberryCake
+  name: MRE component (strawberry cake)
+  description: A CFR side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious). This one has a strawberry cake.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCCFRFoodStrawberryCake
+
+- type: entity
+  parent: RMCCFRDessertComponentBase
+  id: RMCCFRDessertComponentCherryPie
+  name: MRE component (cherry pie)
+  description: A CFR side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious). This one has a cherry pie.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCCFRFoodCherryPie
+
+- type: entity
+  parent: RMCCFRDessertComponentBase
+  id: RMCCFRDessertComponentChocolateCroissant
+  name: MRE component (chocolate croissant)
+  description: A CFR side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious). This one has a chocolate croissant.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCCFRFoodChocolateCroissant
+
+- type: entity
+  parent: RMCCFRDessertComponentBase
+  id: RMCCFRDessertComponentWhiteChocolate
+  name: MRE component (white chocolate bar)
+  description: A CFR side component. Contains a sweet dessert, to be eaten after the main (or before, if you're rebellious). This one has a bar of white chocolate.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: RMCCFRFoodWhiteChocolate
+
+## Foods
+- type: entity
+  parent: CMMREFoodDessert
+  id: RMCCFRFoodEclair
+  name: eclair
+  description: A gentle pastry, filled with an airy vanilla flavored cream, iced with a layer of chocolate on the top.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/weya_mre/weya_mre_contents.rsi
+    state: eclair
+  - type: FlavorProfile
+    flavors:
+    - chocolate
+    - creamy
+    - sweet
+
+- type: entity
+  parent: RMCCFRFoodEclair
+  id: RMCCFRFoodStrawberryCake
+  name: strawberry cake
+  description: A light vanilla cake, with a thick layer of strawberry icing and a strawberry filling inside.
+  components:
+  - type: Sprite
+    state: strawberry_cake
+  - type: FlavorProfile
+    flavors:
+    - StrawberryCake
+
+- type: entity
+  parent: RMCCFRFoodEclair
+  id: RMCCFRFoodCherryPie
+  name: cherry pie
+  description: A pie with a crisp outer crust and a soft cherry jelly filling.
+  components:
+  - type: Sprite
+    state: cherry_pie
+  - type: FlavorProfile
+    flavors:
+    - cherry
+    - sweet
+
+- type: entity
+  parent: RMCCFRFoodEclair
+  id: RMCCFRFoodChocolateCroissant
+  name: chocolate croissant
+  description: A crisp croissant with dark chocolate filling.
+  components:
+  - type: Sprite
+    state: croissant
+  - type: FlavorProfile
+    flavors:
+    - chocolate
+
+- type: entity
+  parent: RMCCFRFoodEclair
+  id: RMCCFRFoodWhiteChocolate
+  name: white chocolate bar
+  description: A white chocolate bar, with bits of almonds and coconut. Don't let the heretics call it a false chocolate, you are the one enjoying it here.
+  components:
+  - type: Sprite
+    state: white_chocolate
+  - type: FlavorProfile
+    flavors:
+    - WhiteChocolate
+
 # Flavors
 - type: flavor
   id: SpicedApples
@@ -190,3 +317,13 @@
   id: HoneyFlan
   flavorType: Complex
   description: like honey flan
+
+- type: flavor
+  id: StrawberryCake
+  flavorType: Complex
+  description: like strawberries and vanilla cake
+
+- type: flavor
+  id: WhiteChocolate
+  flavorType: Complex
+  description: like white chocolate

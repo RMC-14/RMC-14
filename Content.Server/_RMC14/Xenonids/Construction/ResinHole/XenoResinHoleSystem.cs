@@ -165,8 +165,18 @@ public sealed partial class XenoResinHoleSystem : SharedXenoResinHoleSystem
         if (!CanPlaceInHole(args.Used.Value, resinHole, args.User))
             return;
 
+        if (args.User == args.Used)
+        {
+            // Yes, parasites claim any resin traps as their own
+            _hive.SetSameHive(args.User, resinHole.Owner);
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-construction-resin-hole-enter-parasite", ("parasite", args.User)), resinHole);
+        }
+        else
+        {
+            _popup.PopupEntity(Loc.GetString("rmc-xeno-construction-resin-hole-finished-parasite"), resinHole, args.User);
+        }
+
         SetTrapType(resinHole, XenoResinHoleComponent.ParasitePrototype);
-        _popup.PopupEntity(Loc.GetString("rmc-xeno-construction-resin-hole-finished-parasite"), resinHole, args.User);
         QueueDel(args.Used);
 
         _appearanceSystem.SetData(resinHole.Owner, XenoResinHoleVisuals.Contained, ContainedTrap.Parasite);

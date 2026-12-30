@@ -990,6 +990,8 @@
         amount: 12
       - id: RMCBoxMayo
         amount: 12
+      - id: RMCCondimentChocolateSyrup
+        amount: 12
 
 - type: entity
   parent: CMVendorIngredients

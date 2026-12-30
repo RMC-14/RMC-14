@@ -62,9 +62,9 @@ public sealed partial class RMCLobbyUIController : UIController, IOnSystemChange
         {
             _joinXenoWindow = new JoinXenoWindow();
             _joinXenoWindow.OnClose += () => _joinXenoWindow = null;
-            _joinXenoWindow.LarvaButton.OnPressed += _ =>
+            _joinXenoWindow.LarvaQueueButton.OnPressed += _ =>
             {
-                system.ClientJoinLarva();
+                system.ClientJoinLarvaQueue();
                 _joinXenoWindow.Close();
             };
 
@@ -74,12 +74,10 @@ public sealed partial class RMCLobbyUIController : UIController, IOnSystemChange
         if (larva == 0)
         {
             _joinXenoWindow.Label.Text = Loc.GetString("rmc-lobby-no-burrowed-larva");
-            _joinXenoWindow.Buttons.Visible = false;
         }
         else
         {
             _joinXenoWindow.Label.Text = Loc.GetString("rmc-lobby-burrowed-larva-available");
-            _joinXenoWindow.Buttons.Visible = true;
         }
 
         system.RequestBurrowedLarvaStatus();

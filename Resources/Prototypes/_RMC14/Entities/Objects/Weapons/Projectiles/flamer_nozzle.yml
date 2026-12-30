@@ -16,7 +16,7 @@
     impactEffect: BulletImpactEffect
     damage:
       types:
-        Heat: 1 # Gets multiplied by `ReagentPrototype.Intensity`.
+        Heat: 2.5 # Gets multiplied by `ReagentPrototype.Intensity`.
     soundHit:
       path: /Audio/Weapons/Guns/Hits/bullet_hit.ogg
   - type: IgnoreArc
@@ -35,3 +35,5 @@
   - type: SpawnOnTerminate
     spawn: RMCTileFire # Gets set to `ReagentPrototype.FireEntity`.
     spawnOffset: 0.5
+  - type: CMArmorPiercing
+    ignoreXenoArmor: true

@@ -1,4 +1,5 @@
-﻿using Content.Shared._RMC14.Medical.Surgery.Conditions;
+using Content.Shared._RMC14.Medical.Surgery.Conditions;
+using Content.Shared._RMC14.Medical.Surgery.Effects.Step;
 using Content.Shared._RMC14.Medical.Surgery.Steps;
 using Content.Shared._RMC14.Medical.Surgery.Tools;
 using Content.Shared._RMC14.Xenonids.Parasite;
@@ -7,12 +8,14 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
+using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Medical.Surgery;
 
 public abstract partial class SharedCMSurgerySystem
 {
+    [Dependency] private SharedContainerSystem _container = default!;
     private void InitializeSteps()
     {
         SubscribeLocalEvent<CMSurgeryStepComponent, CMSurgeryStepEvent>(OnToolStep);
@@ -20,6 +23,7 @@ public abstract partial class SharedCMSurgerySystem
         SubscribeLocalEvent<CMSurgeryStepComponent, CMSurgeryCanPerformStepEvent>(OnToolCanPerform);
 
         SubSurgery<CMSurgeryCutLarvaRootsStepComponent>(OnCutLarvaRootsStep, OnCutLarvaRootsCheck);
+        SubSurgery<RMCSurgeryStepLarvaEffectComponent>(OnRemoveLarvaStep, OnRemoveLarvaCheck);
 
         Subs.BuiEvents<CMSurgeryTargetComponent>(CMSurgeryUIKey.Key, subs =>
         {
@@ -169,16 +173,46 @@ public abstract partial class SharedCMSurgerySystem
         if (TryComp(args.Body, out VictimInfectedComponent? infected) && !infected.IsBursting)
         {
             infected.RootsCut = true;
+            Dirty(args.Body, infected);
         }
     }
 
     private void OnCutLarvaRootsCheck(Entity<CMSurgeryCutLarvaRootsStepComponent> ent, ref CMSurgeryStepCompleteCheckEvent args)
     {
-        if (!TryComp(args.Body, out VictimInfectedComponent? infected) || !infected.RootsCut)
+        if (TryComp(args.Body, out VictimInfectedComponent? infected) && (!infected.RootsCut || infected.IsBursting))
             args.Cancelled = true;
+    }
 
-        // The larva is bursting
-        if (infected != null && infected.IsBursting)
+    private void OnRemoveLarvaStep(Entity<RMCSurgeryStepLarvaEffectComponent> ent, ref CMSurgeryStepEvent args)
+    {
+        if (!TryComp<VictimInfectedComponent>(args.Body, out var infected))
+            return;
+
+        if (!TryComp(args.Body, out TransformComponent? xform))
+            return;
+
+        var coords = xform.Coordinates;
+
+        if (infected.SpawnedLarva != null)
+        {
+            if (_container.TryGetContainer(args.Body, infected.LarvaContainerId, out var container))
+            {
+                foreach (var larva in container.ContainedEntities)
+                    RemCompDeferred<BursterComponent>(larva);
+                _container.EmptyContainer(container, destination: coords);
+            }
+        }
+        else
+        {
+            PredictedSpawnAtPosition(ent.Comp.DeadLarvaItem, coords);
+        }
+
+        RemCompDeferred<VictimInfectedComponent>(args.Body);
+    }
+
+    private void OnRemoveLarvaCheck(Entity<RMCSurgeryStepLarvaEffectComponent> ent, ref CMSurgeryStepCompleteCheckEvent args)
+    {
+        if (TryComp(args.Body, out VictimInfectedComponent? infected))
             args.Cancelled = true;
     }
 

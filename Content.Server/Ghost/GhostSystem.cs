@@ -214,6 +214,7 @@ namespace Content.Server.Ghost
             _eye.RefreshVisibilityMask(uid);
             var time = _gameTiming.RealTime;
             component.TimeOfDeath = time;
+            component.TimeOfDeathInSim = _gameTiming.CurTime; // RMC14
         }
 
         private void OnGhostShutdown(EntityUid uid, GhostComponent component, ref ComponentShutdown args)

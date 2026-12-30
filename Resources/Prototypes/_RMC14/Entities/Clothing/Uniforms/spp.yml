@@ -97,6 +97,14 @@
 
 - type: entity
   parent: CMJumpsuitSPP
+  id: RMCJumpsuitSPPWebbingSpecialist
+  suffix: Webbing, Specialist
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingFilledSPPSpecialist
+
+- type: entity
+  parent: CMJumpsuitSPP
   id: RMCJumpsuitSPPWebbingVestBlack
   suffix: Webbing, Black
   components:
@@ -143,6 +151,14 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/SPP/engi.rsi
+
+- type: entity
+  parent: CMJumpsuitSPPEngi
+  id: RMCJumpsuitSPPEngiWebbingTools
+  suffix: Filled, Tool Webbing
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCToolWebbingFilled
 
 - type: entity
   parent: [RMCMarineUniformBase, RMCFoldableUniformBase]

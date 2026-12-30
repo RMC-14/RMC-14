@@ -31,19 +31,7 @@
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      skills:
-        RMCSkillFirearms: 2
-        RMCSkillPolice: 2
-        RMCSkillFireman: 2
-        RMCSkillConstruction: 2
-        RMCSkillEngineer: 2
-        RMCSkillCqc: 2
-        RMCSkillLeadership: 1
-        RMCSkillOverwatch: 1
-        RMCSkillMedical: 1
-        RMCSkillEndurance: 3
-        RMCSkillJtac: 2
-        RMCSkillVehicles: 1
+      preset: RMCSkillPresetWeYaPMCLeader
     - type: MarineOrders
     - type: SquadLeader
       icon:
@@ -119,13 +107,12 @@
     belt: RMCMK80BeltPMCFilled
     suitstorage: RMCWeaponRifleM54C2
     pocket1: RMCPouchMagazineLargePMC
-    pocket2: RMCPouchFirstAidPMCFill
+    pocket2: RMCPouchAutoinjectorFill # TODO RMC14: Black variant
   storage:
     back:
     - CMStunbaton
     - RMCTacticalPrybar
     - RMCRangefinder
-    - RMCHandheldDistressBeaconWeYa
     - RMCMREWeYaPMC
     - RMCGrenadeBlastM12
     - RMCExplosivePlastic

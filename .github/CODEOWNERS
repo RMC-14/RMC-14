@@ -4,8 +4,8 @@
 * @DrSmugleaf
 
 Resources/Maps @RMC-14/mapping-maintainer
-Resources/Maps/_RMC14/PVE @RMC-14/pve-gamemaster
-Resources/Prototypes/_RMC14/Entities/Areas/PVE @RMC-14/pve-gamemaster
+Resources/Maps/_RMC14/PVE @RMC-14/pve-gamemaster @RMC-14/pve-maintainer
+Resources/Prototypes/_RMC14/Entities/Areas/PVE @RMC-14/pve-gamemaster @RMC-14/pve-maintainer
 
 /Resources/Lobby/ @RMC-14/sprite-maintainer @QuietlyWhisper
 /Resources/Audio/ @QuietlyWhisper

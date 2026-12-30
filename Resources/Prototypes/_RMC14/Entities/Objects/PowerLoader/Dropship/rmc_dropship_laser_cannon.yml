@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: RMCDropshipAttachmentWeapon
   id: RMCDropshipAttachmentLaserCannon
   name: LWU-6B Laser Cannon
@@ -47,7 +47,6 @@
     roundsPerShot: 10
     shotsPerVolley: 10
     targetSpread: 1
-    bulletSpread: 0
     travelTime: 1
     weapon: RMCDropshipAttachmentLaserCannon
     soundEveryShots: 1

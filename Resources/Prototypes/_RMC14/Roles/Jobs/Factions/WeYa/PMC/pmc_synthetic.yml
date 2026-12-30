@@ -42,12 +42,12 @@
 - type: startingGear
   id: RMCGearPMCSynthetic
   equipment:
-    head: ArmorHelmetPMCOfficer # Why the shit is the PMC beret a HELMET???
+    head: ArmorHelmetPMCOfficer
     ears: RMCHeadsetDistressPMC
-    # eyes: RMCGogglesMeson // TODO RMC14 mesons
+    eyes: RMCGlassesExperimentalMeson
     back: RMCPMCSyntheticSmartpack
     belt: RMCBeltMedicBagPMCFilled
-    suitstorage: RMCScabbardMacheteFilled # TODO RMC14 maintenance jack
+    suitstorage: RMCMaintenanceJack
     jumpsuit: RMCJumpsuitVeteranPMCSynth
     outerClothing: RMCArmorM4PMCSynthFilled
     shoes: RMCBootsPMCFilled
@@ -56,7 +56,7 @@
     pocket2: RMCPouchConstructionFillLowGrade
   storage:
     back:
-    - RMCUniversalRecorder
+    - RMCPortableCrewMonitor
 
 - type: playTimeTracker
   id: RMCJobPMCSynthetic
