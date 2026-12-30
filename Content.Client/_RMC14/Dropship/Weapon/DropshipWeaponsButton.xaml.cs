@@ -15,6 +15,9 @@ public sealed partial class DropshipWeaponsButton : Button
     private ContainerButton? _missionRow;
     private bool _rowHovered;
 
+    public NetEntity? BoundEntity => _data?.Entity;
+    public string? BoundAction => _data?.ActionId;
+
     public DropshipWeaponsButton()
     {
         RobustXamlLoader.Load(this);

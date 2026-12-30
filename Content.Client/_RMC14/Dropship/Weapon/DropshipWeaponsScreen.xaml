@@ -42,6 +42,37 @@
                             <Label Name="CameraWarning" Access="Public" Visible="False" FontColorOverride="#FF5555" />
                         </BoxContainer>
                     </PanelContainer>
+                    <BoxContainer Name="ReadoutPanel" Access="Public" Visible="False" Orientation="Vertical" Margin="18 15" SeparationOverride="13">
+                        <BoxContainer SeparationOverride="14">
+                            <cc:HSeparator Color="#007427" HorizontalExpand="True" VerticalAlignment="Center" SetHeight="1" />
+                            <Label Name="ReadoutTitle" Access="Public" StyleClasses="ConsoleSubHeading" FontColorOverride="#00E94E" MaxWidth="400" RectClipContent="True" />
+                            <cc:HSeparator Color="#007427" HorizontalExpand="True" VerticalAlignment="Center" SetHeight="1" />
+                        </BoxContainer>
+                        <BoxContainer Name="EquipmentList" Access="Public" Orientation="Vertical" Margin="0 11" SeparationOverride="22" />
+                        <BoxContainer Name="RecoveryPanel" Access="Public" Orientation="Vertical" SeparationOverride="21">
+                            <Label Name="RecoveryRange" Access="Public" Align="Center" FontColorOverride="#00B83E" />
+                            <GridContainer Name="RecoveryGrid" Access="Public" Columns="2" HorizontalAlignment="Center" HSeparationOverride="16" VSeparationOverride="4" />
+                            <RichTextLabel Name="RecoveryPrompt" Access="Public" HorizontalAlignment="Center" MaxWidth="456" />
+                        </BoxContainer>
+                        <GridContainer Name="DeployerStats" Access="Public" Columns="2" HorizontalAlignment="Center" HSeparationOverride="19" VSeparationOverride="5">
+                            <Label Text="{Loc 'rmc-dropship-equipment-deployer-condition-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="DeployerCondition" Access="Public" FontColorOverride="#00C82A" />
+                            <Label Name="DeployerAmmoLabel" Access="Public" Text="{Loc 'rmc-dropship-equipment-ammo-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="DeployerAmmo" Access="Public" FontColorOverride="#00C82A" />
+                            <Label Text="{Loc 'rmc-dropship-equipment-deployer-status-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="DeployerStatus" Access="Public" FontColorOverride="#00C82A" />
+                            <Label Text="{Loc 'rmc-dropship-equipment-deployer-auto-deploy-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="DeployerAutoDeploy" Access="Public" FontColorOverride="#00C82A" />
+                        </GridContainer>
+                        <GridContainer Name="LaunchStats" Access="Public" Columns="2" HorizontalAlignment="Center" HSeparationOverride="19" VSeparationOverride="5">
+                            <Label Text="{Loc 'rmc-dropship-weapons-selected'}" FontColorOverride="#00B83E" />
+                            <Label Name="LaunchTarget" Access="Public" FontColorOverride="#00E94E" MaxWidth="365" RectClipContent="True" />
+                            <Label Name="LaunchLoadLabel" Access="Public" Text="{Loc 'rmc-dropship-launch-bay-loaded-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="LaunchLoad" Access="Public" FontColorOverride="#00C82A" MaxWidth="365" RectClipContent="True" />
+                            <Label Name="LaunchAmmoLabel" Access="Public" Text="{Loc 'rmc-dropship-equipment-ammo-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="LaunchAmmo" Access="Public" FontColorOverride="#00C82A" />
+                        </GridContainer>
+                    </BoxContainer>
                     <BoxContainer Name="TargetPanel" Access="Public" Visible="False" Orientation="Vertical" Margin="18 15" SeparationOverride="8">
                         <BoxContainer Name="SignalControls" Access="Public" Orientation="Vertical" SeparationOverride="8">
                             <Label Name="TargetTitle" Access="Public" StyleClasses="ConsoleHeading" Align="Center" FontColorOverride="#00E94E" />

@@ -322,25 +322,6 @@ public abstract partial class SharedRMCEquipmentDeployerSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Tries to get the container the deployer is stored inside of.
-    /// </summary>
-    /// <param name="attachPoint">The entity containing the deployer.</param>
-    /// <param name="container">The container containing the deployer.</param>
-    /// <returns>True of a container is found</returns>
-    public bool TryGetContainer(EntityUid attachPoint, [NotNullWhen(true)] out BaseContainer? container)
-    {
-        container = null;
-
-        if (TryComp(attachPoint, out DropshipUtilityPointComponent? utilityPoint))
-            _container.TryGetContainer(attachPoint, utilityPoint.UtilitySlotId, out container);
-
-        if (TryComp(attachPoint, out DropshipWeaponPointComponent? weaponPoint))
-            _container.TryGetContainer(attachPoint, weaponPoint.WeaponContainerSlotId, out container);
-
-        return container != null;
-    }
-
-    /// <summary>
     ///     Attempts to get the current and max ammo count of the entity inside a deployer.
     /// </summary>
     /// <param name="deployed">The deployed entity</param>

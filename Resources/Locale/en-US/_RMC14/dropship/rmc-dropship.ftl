@@ -18,8 +18,14 @@ rmc-dropship-weapons-main-screen-text = U.N.M.C.
   Dropship Weapons Control System
   V 0.1
 
-rmc-dropship-weapons-equip-weapon-ammo = {$weapon}
-  {$rounds} rounds
+rmc-dropship-weapons-equipment = EQUIPMENT
+rmc-dropship-weapons-paradrop = PDS
+rmc-dropship-weapons-launch-bay = LCH
+rmc-dropship-weapons-spotlight = Spotlight
+rmc-dropship-weapons-round-count = {$rounds} rounds
+rmc-dropship-weapons-target-summary = Target    {$signal}
+rmc-dropship-weapons-launch = LAUNCH
+rmc-dropship-weapons-system-missing = Equipment no longer mounted
 
 rmc-dropship-weapons-equip = EQUIP
 rmc-dropship-weapons-fire-mission = F-MISS
@@ -132,9 +138,11 @@ rmc-dropship-paradrop-lock-target-not-flying = You can only enable the paradrop 
 
 rmc-dropship-paradrop-failed = Your harness got stuck and is preventing you from jumping
 
-rmc-dropship-medevac-system-screen-text = RMU-4M Medevac System
-
-rmc-dropship-fulton-system-screen-text = RMU-19 Fulton Recovery System
+rmc-dropship-medevac-system-screen-text = RMU-4M MEDEVAC SYSTEM
+rmc-dropship-fulton-system-screen-text = RMU-19 FULTON RECOVERY SYSTEM
+rmc-dropship-weapons-hoist = {$patient} selected. Activate the hoist.
+rmc-dropship-weapons-choose-patient = Select a stretcher
+rmc-dropship-weapons-recover = Select a load to recover it immediately.
 
 rmc-dropship-locked = This bird is now ours for the next {$minutes} minutes.
 rmc-dropship-locked-out = The shuttle is not responding, try again in {$minutes} minutes.
@@ -167,11 +175,11 @@ rmc-dropship-clearance-starboard = This shuttle extends past the starboard landi
 rmc-dropship-clearance-aft = This shuttle extends past the aft landing clearance ({$shuttleSize} required, {$destinationSize} available).
 rmc-dropship-clearance-forward = This shuttle extends past the forward landing clearance ({$shuttleSize} required, {$destinationSize} available).
 
-rmc-dropship-equipment-deployer-text = {$deployName}
-rmc-dropship-equipment-deployer-health = Condition: {$status}
-rmc-dropship-equipment-deployer-ammo = Ammo: {$ammoCount} / {$totalAmmoCount}
-rmc-dropship-equipment-deployer-status = Deploy Status: {$deployed}
-rmc-dropship-equipment-deployer-auto-deploy = Auto-Deploy: {$autoDeploy}
+rmc-dropship-equipment-deployer-condition-label = Condition:
+rmc-dropship-equipment-deployer-status-label = Deploy Status:
+rmc-dropship-equipment-deployer-auto-deploy-label = Auto-Deploy:
+rmc-dropship-equipment-ammo-label = Ammo:
+rmc-dropship-equipment-ammo-count = {$current} / {$max}
 
 rmc-dropship-equipment-enabled = ENABLED
 rmc-dropship-equipment-disabled = DISABLED
@@ -182,12 +190,8 @@ rmc-dropship-equipment-damaged = DAMAGED
 rmc-dropship-equipment-destroyed = DESTROYED
 
 rmc-dropship-launch-bay-fire-not-flying = You can only launch equipment while in flight.
-rmc-dropship-launch-bay-screen-text = LAG-14 Internal Sentry Launcher
-rmc-dropship-launch-bay-screen-text-loaded = LAG-14 Internal Sentry Launcher
-
-    Loaded: {$loaded}
-
-    Ammo: {$current} / {$max}
+rmc-dropship-launch-bay-screen-text = LAG-14 INTERNAL SENTRY LAUNCHER
+rmc-dropship-launch-bay-loaded-label = Loaded:
 
 rmc-dropship-launch-alarm-xeno-shutdown = We slash at {$console}, silencing its squawking!
 

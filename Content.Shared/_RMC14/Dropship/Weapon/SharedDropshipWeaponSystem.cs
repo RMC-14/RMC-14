@@ -704,16 +704,8 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private void OnWeaponsChooseWeaponMsg(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsChooseWeaponMsg args)
     {
-        if (!TryGetEntity(args.Weapon, out var weapon) ||
-            !_dropship.IsWeaponAttached(weapon.Value))
-        {
-            if (HasComp<RMCEquipmentDeployerComponent>(weapon))
-            {
-                var point = Transform(GetEntity(args.Weapon)).ParentUid;
-                SetScreenUtility<RMCEquipmentDeployerComponent>(ent, args.First, EquipmentDeployer, GetNetEntity(point));
-            }
+        if (!TryGetMountedSystem(ent, args.Weapon, out var weapon, out _) || !HasComp<DropshipWeaponComponent>(weapon))
             return;
-        }
 
         ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
         if (screen.State == FireMissionEdit)
@@ -1258,80 +1250,71 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         RefreshWeaponsUI(ent);
     }
 
-    private void OnWeaponsSpotlightSelect(Entity<DropshipTerminalWeaponsComponent> ent,
-        ref DropShipTerminalWeaponsSpotlightToggleMsg args)
+    public bool TryGetMountedSystem(EntityUid terminal, NetEntity? selected, out EntityUid system, out EntityUid point)
     {
-        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
-        var selectedSystem = GetEntity(screen.System);
+        system = default;
+        point = default;
+        if (selected is not { } id || !TryGetEntity(id, out var entity) ||
+            !_container.TryGetContainingContainer(entity.Value, out var container) ||
+            !_dropship.TryGetGridDropship(terminal, out var dropship))
+            return false;
 
-        if (!_dropship.TryGetGridDropship(ent, out var dropship) ||
-            dropship.Comp.AttachmentPoints.Count == 0)
+        var points = dropship.Comp.AttachmentPoints;
+        if (!points.Contains(container.Owner))
+            return false;
+
+        system = entity.Value;
+        point = container.Owner;
+        return true;
+    }
+
+    private void OnWeaponsSpotlightSelect(Entity<DropshipTerminalWeaponsComponent> ent, ref DropShipTerminalWeaponsSpotlightToggleMsg args)
+    {
+        var screen = args.First ? ent.Comp.ScreenOne : ent.Comp.ScreenTwo;
+        if (screen.State != Spotlight || !TryGetMountedSystem(ent, screen.System, out var system, out var point) ||
+            !TryComp(system, out DropshipSpotlightComponent? spotlight))
             return;
 
-        if (!TryComp(selectedSystem, out DropshipSpotlightComponent? spotlight))
-            return;
-
-        var systemPoint = Transform(selectedSystem.Value).ParentUid;
-        _pointLight.SetEnabled(systemPoint, args.On);
-        _appearance.SetData(systemPoint, DropshipUtilityVisuals.State, args.On ? SpotlightState + "on" : SpotlightState + "off");
+        _pointLight.SetEnabled(point, args.On);
+        _appearance.SetData(point, DropshipUtilityVisuals.State, args.On ? SpotlightState + "on" : SpotlightState + "off");
         spotlight.Enabled = args.On;
-
-        Dirty(ent);
+        Dirty(system, spotlight);
         RefreshWeaponsUI(ent);
     }
 
-    private void OnEquipmentDeploy(Entity<DropshipTerminalWeaponsComponent> ent,
-        ref DropShipTerminalWeaponsEquipmentDeployToggleMsg args)
+    private void OnEquipmentDeploy(Entity<DropshipTerminalWeaponsComponent> ent, ref DropShipTerminalWeaponsEquipmentDeployToggleMsg args)
     {
-        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
-        var selectedSystem = GetEntity(screen.System);
-        if (!_dropship.TryGetGridDropship(ent, out var dropship) ||
-            dropship.Comp.AttachmentPoints.Count == 0)
+        var screen = args.First ? ent.Comp.ScreenOne : ent.Comp.ScreenTwo;
+        if (screen.State != EquipmentDeployer || !TryGetMountedSystem(ent, screen.System, out var deployer, out var point) ||
+            !TryComp(deployer, out RMCEquipmentDeployerComponent? equipment))
             return;
 
-        if (selectedSystem == null || !_equipmentDeployer.TryGetContainer(selectedSystem.Value, out var container))
-            return;
-
-        var deployOffset = new Vector2();
+        var deployOffset = Vector2.Zero;
         var rotationOffset = 0f;
-        if (TryComp(selectedSystem, out DropshipWeaponPointComponent? weaponPoint))
-        {
-            _equipmentDeployer.TryGetOffset(container.ContainedEntities[0],
-                out deployOffset,
-                out rotationOffset,
-                weaponPoint.Location);
-        }
+        if (TryComp(point, out DropshipWeaponPointComponent? weaponPoint))
+            _equipmentDeployer.TryGetOffset(deployer, out deployOffset, out rotationOffset, weaponPoint.Location, equipment);
 
-        _equipmentDeployer.TryDeploy(container.ContainedEntities[0], args.Deploy, deployOffset, rotationOffset, user: args.Actor);
+        _equipmentDeployer.TryDeploy(deployer, args.Deploy, deployOffset, rotationOffset, equipment, args.Actor);
         RefreshWeaponsUI(ent);
     }
 
-    private void OnEquipmentToggleAutoDeploy(Entity<DropshipTerminalWeaponsComponent> ent,
-        ref DropShipTerminalWeaponsEquipmentAutoDeployToggleMsg args)
+    private void OnEquipmentToggleAutoDeploy(Entity<DropshipTerminalWeaponsComponent> ent, ref DropShipTerminalWeaponsEquipmentAutoDeployToggleMsg args)
     {
-        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
-        var selectedSystem = GetEntity(screen.System);
-        if (!_dropship.TryGetGridDropship(ent, out var dropship) ||
-            dropship.Comp.AttachmentPoints.Count == 0)
+        var screen = args.First ? ent.Comp.ScreenOne : ent.Comp.ScreenTwo;
+        if (screen.State != EquipmentDeployer || !TryGetMountedSystem(ent, screen.System, out var deployer, out _) ||
+            !TryComp(deployer, out RMCEquipmentDeployerComponent? equipment))
             return;
 
-        if (selectedSystem == null || !_equipmentDeployer.TryGetContainer(selectedSystem.Value, out var container))
-            return;
-
-        _equipmentDeployer.SetAutoDeploy(container.ContainedEntities[0], args.AutoDeploy);
+        _equipmentDeployer.SetAutoDeploy(deployer, args.AutoDeploy, equipment);
         RefreshWeaponsUI(ent);
     }
 
     private void OnWeaponsLaunchOrdnance(Entity<DropshipTerminalWeaponsComponent> ent, ref DropShipTerminalWeaponsLaunchOrdnanceMsg args)
     {
-        ref var screen = ref args.First ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
-        var selectedSystem = GetEntity(screen.System);
-
-        if (!_dropship.TryGetGridDropship(ent, out var dropship) ||
-            dropship.Comp.AttachmentPoints.Count == 0)
-            return;
-
-        if (!TryGetEntity(ent.Comp.Target, out var selected))
+        var screen = args.First ? ent.Comp.ScreenOne : ent.Comp.ScreenTwo;
+        if (screen.State != Launch || !TryGetMountedSystem(ent, screen.System, out var system, out var point) ||
+            !TryComp(system, out RMCOrbitalDeployerComponent? deployer) ||
+            !_dropship.TryGetGridDropship(ent, out var dropship) || !TryGetEntity(ent.Comp.Target, out var selected))
             return;
 
         var target = selected.Value;
@@ -1359,10 +1342,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             }
         }
 
-        if (!TryComp(selectedSystem, out RMCOrbitalDeployerComponent? deployer))
-            return;
-
-        _orbitalDeploy.TryDeployFromDeployer(selectedSystem.Value, Transform(selectedSystem.Value).ParentUid, target, args.Actor, deployer);
+        _orbitalDeploy.TryDeployFromDeployer(system, point, target, args.Actor, deployer);
 
         RefreshWeaponsUI(ent);
     }
@@ -1558,10 +1538,9 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     private bool IsOffsetEditValid(Entity<DropshipTerminalWeaponsComponent> ent, FireMissionData mission, DropshipTerminalWeaponsEditFireMissionMsg args, out bool suspicious)
     {
         suspicious = false;
-        if (!TryGetEntity(args.Weapon, out var weapon) ||
-            !_dropship.TryGetGridDropship(ent, out var dropship) ||
-            !_dropship.TryGetGridDropship(weapon.Value, out var weaponShip) || weaponShip.Owner != dropship.Owner ||
-            !TryGetWeaponLocation(weapon.Value, out var location))
+        if (!TryGetMountedSystem(ent, args.Weapon, out var weapon, out var point) ||
+            !TryComp(point, out DropshipWeaponPointComponent? mount) ||
+            mount.Location is not { } location)
             return false;
 
         if (!IsShotAllowed(ent.Comp, location, args.Step, args.Offset))
@@ -1574,7 +1553,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (args.Offset == null)
             return true;
 
-        if (!TryGetWeaponAmmo(weapon.Value, out var ammo))
+        if (!TryGetWeaponAmmo(weapon, out var ammo))
             return false;
 
         if (ammo.Comp.FireMissionDelay is not { } delay)
@@ -1632,14 +1611,6 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         }
 
         return false;
-    }
-
-    public int GetWeaponRounds(Entity<DropshipWeaponComponent?> weapon)
-    {
-        if (TryGetWeaponAmmo(weapon, out var ammo))
-            return ammo.Comp.Rounds;
-
-        return 0;
     }
 
     private bool TryGetValidTarget(Entity<DropshipTerminalWeaponsComponent> terminal, out EntityUid target)
@@ -2091,6 +2062,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     public void TargetUpdated(Entity<DropshipTargetComponent> ent)
     {
+        var id = GetNetEntity(ent.Owner);
         var terminals = EntityQueryEnumerator<DropshipTerminalWeaponsComponent>();
         while (terminals.MoveNext(out var uid, out var terminal))
         {
@@ -2098,14 +2070,13 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             for (var i = 0; i < span.Length; i++)
             {
                 ref var target = ref span[i];
-                if (target.Id != GetNetEntity(ent.Owner))
+                if (target.Id != id || target.Name == ent.Comp.Abbreviation)
                     continue;
 
                 target = target with { Name = ent.Comp.Abbreviation };
+                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.Medevacs));
                 break;
             }
-
-            Dirty(uid, terminal);
         }
     }
 
@@ -2170,94 +2141,36 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
     private void SetScreenUtility<T>(Entity<DropshipTerminalWeaponsComponent> ent, bool first, DropshipTerminalWeaponsScreen state, NetEntity? selected = null) where T : IComponent
     {
-        if (!_dropship.TryGetGridDropship(ent, out var dropship) ||
-            dropship.Comp.AttachmentPoints.Count == 0)
+        if (selected != null)
         {
-            return;
+            if (!TryGetMountedSystem(ent, selected, out var system, out _) || !HasComp<T>(system))
+                return;
         }
-
-        var hasUtility = false;
-        var hasElectronicSystem = false;
-        var hasWeaponSystem = false;
-        foreach (var point in dropship.Comp.AttachmentPoints)
+        else
         {
-            if (TryComp(point, out DropshipElectronicSystemPointComponent? electronicSystemComp) &&
-                _container.TryGetContainer(point, electronicSystemComp.ContainerId, out var electronicSystemContainer) &&
-                electronicSystemContainer.ContainedEntities.Count > 0)
+            if (!_dropship.TryGetGridDropship(ent, out var dropship))
+                return;
+
+            var found = false;
+            foreach (var point in dropship.Comp.AttachmentPoints)
             {
-                foreach (var contained in electronicSystemContainer.ContainedEntities)
-                {
-                    if (!HasComp<T>(contained))
-                        continue;
-
-                    hasElectronicSystem = true;
-                    break;
-                }
-            }
-
-            if (TryComp(point, out DropshipWeaponPointComponent? weaponPointComponent) &&
-                _container.TryGetContainer(point, weaponPointComponent.WeaponContainerSlotId, out var weaponContainer) &&
-                weaponContainer.ContainedEntities.Count > 0)
-            {
-                foreach (var contained in weaponContainer.ContainedEntities)
-                {
-                    if (!HasComp<T>(contained))
-                        continue;
-
-                    hasWeaponSystem = true;
-                    break;
-                }
-            }
-
-            if (!TryComp(point, out DropshipUtilityPointComponent? utilityComp) ||
-                !_container.TryGetContainer(point, utilityComp.UtilitySlotId, out var container) ||
-                container.ContainedEntities.Count == 0)
-            {
-                continue;
-            }
-
-            foreach (var contained in container.ContainedEntities)
-            {
-                if (!HasComp<T>(contained))
+                if (!TryComp(point, out DropshipUtilityPointComponent? utility) ||
+                    !_dropship.TryGetAttachmentContained(point, utility.UtilitySlotId, out var item) || !HasComp<T>(item))
                     continue;
 
-                hasUtility = true;
+                found = true;
                 break;
             }
-        }
 
-        if (!hasUtility && !hasElectronicSystem && !hasWeaponSystem)
-            return;
+            if (!found)
+                return;
+        }
 
         ref var screen = ref first ? ref ent.Comp.ScreenOne : ref ent.Comp.ScreenTwo;
         screen.State = state;
         screen.System = selected;
 
-        Dirty(ent);
-        RefreshWeaponsUI(ent);
-    }
-
-    /// <summary>
-    ///     Tries to get the <see cref="DropshipWeaponPointLocation"/> of the weapon point the weapon is installed in.
-    /// </summary>
-    /// <param name="weaponEntity">The entity to check the location of</param>
-    /// <param name="locationId">The location of the weapon point</param>
-    /// <returns>True if a location was found</returns>
-    public bool TryGetWeaponLocation(EntityUid weaponEntity, out DropshipWeaponPointLocation locationId)
-    {
-        locationId = default;
-
-        if (!_container.TryGetContainingContainer(weaponEntity, out var container))
-            return false;
-
-        if (!TryComp(container.Owner, out DropshipWeaponPointComponent? point))
-            return false;
-
-        if (point.Location is not { } location)
-            return false;
-
-        locationId = location;
-        return true;
+        DirtyScreen(ent, first);
     }
 
     /// <summary>
