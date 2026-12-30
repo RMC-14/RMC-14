@@ -9,12 +9,41 @@
   <GuideEntityEmbed Entity="CMXenoQueen" Caption="This is your mom, and so very happy to see you!"/>
 
   ##HUD Icons:
-  - [bold]Night Vision[/bold]: As a Xeno, you have access to night vision, and the ability to see living allies and enemies through walls. There are three levels of night vision which can be toggled between by clicking the icon. Full Vision mode gives you perfect full-bright view of your surroundings, Half Vision gives you low-light vision and lets you see where nearby sources of light are coming from, and No Vision turns off your night vision entirely, allowing you to see the world like a Marine would.
-  - [bold]Xenonid Tracker[/bold]: A tracker that allows you to set a target to follow. By default, it will be set to track the Queen. You can right click the tracker to change your target, and can choose between the Queen, a Hive Leader designated by the Queen, a Tunnel, or the Hive Core. You can only change your tracker if the Queen is alive.
+  <Box>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoNightVisionOff" Caption="Off"/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoNightVisionHalf" Caption="Half"/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoNightVisionThreeQuarter" Caption="Three Quarter"/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoNightVision" Caption="Full"/>
+  </Box>
+  - [bold]Night Vision[/bold]: As a Xeno, you have access to night vision, and the ability to see living allies and enemies through walls. There are three levels of night vision which can be toggled between by clicking the icon. \n[color=yellow]Full Vision mode[/color] gives you perfect full-bright view of your surroundings. \n[color=yellow]Half Vision mode[/color] gives you low-light vision and lets you see where nearby sources of light are coming from. \n[color=yellow]No Vision mode[/color] turns off your night vision entirely, allowing you to see the world like a Marine would. \n[color=yellow]Three Quarter Vision mode[/color] is also available for when it's too dark for your liking, but still need to know where the shadows and lights are.
+  <Box>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoTrackerOff" Caption="Off"/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoTrackerOn" Caption="Tracking the Queen"/>
+  </Box>
+  - [bold]Xenonid Tracker[/bold]: A tracker that allows you to set a target to follow. By default, it will be set to track the [color=purple]Queen[/color]. You can right-click the tracker to change your target, and can choose between the [color=purple]Queen[/color], a [color=yellow]Hive Leader[/color] designated by the [color=purple]Queen[/color], a [color=gray]Tunnel[/color], or the [color=purple]Hive Core[/color]. You can only change your tracker if the Queen is alive.
+  <Box>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoHealth" Caption="Green is good"/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoHealthHalf" Caption=""/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoHealthLow" Caption=""/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoHealthCritical" Caption=""/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoHealthDead" Caption="Red is bad"/>
+  </Box>
   - [bold]Health[/bold]: Your health bar. Don't allow it to reach zero. To recover health, you must be standing on weeds of any sort. Resting on weeds will heal you faster.
+  <Box>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoPlasma" Caption=""/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoPlasmaHalf" Caption=""/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoPlasmaLow" Caption=""/>
+  </Box>
   - [bold]Plasma[/bold]: Your plasma bar. Plasma is used for a variety of abilities, including unique combat abilities, building abilities, and most utilities. Plasma is regenerated while standing on weeds.
+  <Box>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoArmor" Caption="host spit hurts!"/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoArmorMedium" Caption=""/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoArmorHigh" Caption=""/>
+    <GuideEntityEmbed Entity="RMCGuidebookAlertXenoArmorMax" Caption="nigh unkillable"/>
+  </Box>
   - [bold]Armor[/bold]: Your current armor value. Armor reduces incoming damage from most guns, provided they aren't using armor-piercing rounds.
-  - [bold]Tactical Map[/bold]: Opens your tactical map. The map is constantly updated while the Queen is producing eggs, and can be manually updated by the Queen when she is on the move.
+  <GuideEntityEmbed Entity="RMCGuidebookAlertXenoMap" Caption=""/>
+  - [bold]Tactical Map[/bold]: Opens your tactical map. The map is constantly updated while the Queen is producing eggs, and can be manually updated by the Queen when she is on the move. When hovering over a map icon with your mouse, you can see who or what that is. A list of what all [textlink="Xenonid Map Icons" link="RMCGuideXenonidMap"] mean is also available!
 
   #Evolving out of Larva
   - It's time to get to work! As soon as we can, we should try to evolve. This will require us to gain evolution points by waiting however. View your evolution points by clicking your evolve action. Once you have 60 stored up, you can evolve to a Tier 1 caste.
@@ -23,7 +52,7 @@
   <GuideEntityEmbed Entity="CMXenoDrone"/>
 
   #Communication and Navigation
-  - To speak with the rest of the Hive, use the :h prefix to speak over the Hivemind channel. Feel free to introduce yourself. The Hivemind will only be available while the Queen is alive.
+  - To speak with the rest of the Hive, use the [color=purple]:h[/color] prefix to speak over the Hivemind channel. Feel free to introduce yourself. The Hivemind will only be available while the Queen is alive.
   - Tunnels can be used to quickly move across huge distances as a Xeno. Tunnels will appear on your tactical map as large T icons. Click a tunnel to enter it, and once inside a map will pop up on your screen. Just click and confirm the tunnel you want to head to on the map and you'll head there after a short doafter.
   <GuideEntityEmbed Entity="XenoTunnel"/>
   - Remember to use your xenonid tracker and update it regularly. Try to find a Hive Leader and follow them. This way, you'll always be around at least a few other Xenos, allowing you to coordinate and help one another.

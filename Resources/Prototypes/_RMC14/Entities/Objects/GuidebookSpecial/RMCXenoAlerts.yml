@@ -1,0 +1,169 @@
+﻿# Xeno Night Vision
+- type: entity
+  id: RMCGuidebookAlertXenoNightVision
+  categories: [ HideSpawnMenu ]
+  name: Night Vision
+  description: Click to change how you see in the dark.
+  components:
+  - type: Sprite
+    sprite: /Textures/_RMC14/Interface/Alerts/xeno_night_vision.rsi
+    state: nightvision_full
+
+- type: entity
+  parent: RMCGuidebookAlertXenoNightVision
+  id: RMCGuidebookAlertXenoNightVisionThreeQuarter
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: nightvision_threequarters
+
+- type: entity
+  parent: RMCGuidebookAlertXenoNightVision
+  id: RMCGuidebookAlertXenoNightVisionHalf
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: nightvision_half
+
+- type: entity
+  parent: RMCGuidebookAlertXenoNightVision
+  id: RMCGuidebookAlertXenoNightVisionOff
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: nightvision_off
+
+# Xeno Tracker
+- type: entity
+  id: RMCGuidebookAlertXenoTrackerOff
+  categories: [ HideSpawnMenu ]
+  name: Xenonid Tracker
+  description: Tracks a high-ranking Sister.
+  components:
+  - type: Sprite
+    sprite: /Textures/_RMC14/Interface/Alerts/xeno_tracker.rsi
+    state: trackon-center
+
+- type: entity
+  parent: RMCGuidebookAlertXenoTrackerOff
+  id: RMCGuidebookAlertXenoTrackerOn
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: trackon-north
+
+# Health
+- type: entity
+  id: RMCGuidebookAlertXenoHealth
+  categories: [ HideSpawnMenu ]
+  name: Health
+  description: Green is good, Red is bad.
+  components:
+  - type: Sprite
+    sprite: /Textures/_RMC14/Interface/Alerts/xeno_health.rsi
+    state: health_full
+
+- type: entity
+  parent: RMCGuidebookAlertXenoHealth
+  id: RMCGuidebookAlertXenoHealthHalf
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: health_8
+
+- type: entity
+  parent: RMCGuidebookAlertXenoHealth
+  id: RMCGuidebookAlertXenoHealthLow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: health_3
+
+- type: entity
+  parent: RMCGuidebookAlertXenoHealth
+  id: RMCGuidebookAlertXenoHealthCritical
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: health_critical
+
+- type: entity
+  parent: RMCGuidebookAlertXenoHealth
+  id: RMCGuidebookAlertXenoHealthDead
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: health_dead
+
+# Plasma
+- type: entity
+  id: RMCGuidebookAlertXenoPlasma
+  categories: [ HideSpawnMenu ]
+  name: Health
+  description: Your stored plasma. Used in different abilities.
+  components:
+  - type: Sprite
+    sprite: /Textures/_RMC14/Interface/Alerts/xeno_plasma.rsi
+    state: power_display_full
+
+- type: entity
+  parent: RMCGuidebookAlertXenoPlasma
+  id: RMCGuidebookAlertXenoPlasmaHalf
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: power_display_8
+
+- type: entity
+  parent: RMCGuidebookAlertXenoPlasma
+  id: RMCGuidebookAlertXenoPlasmaLow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: power_display_2
+
+# Armor
+- type: entity
+  id: RMCGuidebookAlertXenoArmor
+  categories: [ HideSpawnMenu ]
+  name: Armor
+  description: Your armor. It reduces damage taken.
+  components:
+  - type: Sprite
+    sprite: /Textures/_RMC14/Interface/Alerts/xeno_armor.rsi
+    state: armor_00
+
+- type: entity
+  parent: RMCGuidebookAlertXenoArmor
+  id: RMCGuidebookAlertXenoArmorMedium
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: armor_40
+
+- type: entity
+  parent: RMCGuidebookAlertXenoArmor
+  id: RMCGuidebookAlertXenoArmorHigh
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: armor_70
+
+- type: entity
+  parent: RMCGuidebookAlertXenoArmor
+  id: RMCGuidebookAlertXenoArmorMax
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: armor_max
+
+# Tactical Map
+- type: entity
+  id: RMCGuidebookAlertXenoMap
+  categories: [ HideSpawnMenu ]
+  name: Tactical Map
+  description: Click to open the Tactical Map.
+  components:
+  - type: Sprite
+    sprite: /Textures/_RMC14/Interface/Alerts/xeno_map.rsi
+    state: open_xeno_map
