@@ -1,0 +1,13 @@
+<controls:DropshipEquipmentEntry
+    xmlns="https://spacestation14.io"
+    xmlns:controls="clr-namespace:Content.Client._RMC14.Dropship.Weapon"
+    SeparationOverride="10">
+    <Label Name="Hardpoint" Access="Public" StyleClasses="ConsoleSubHeading" VerticalAlignment="Top" MinWidth="80" FontColorOverride="#00E94E" />
+    <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="3">
+        <Label Name="EquipmentName" Access="Public" ClipText="True" FontColorOverride="#00C82A" />
+        <BoxContainer SeparationOverride="10">
+            <Label Name="AmmoType" Access="Public" ClipText="True" HorizontalExpand="True" FontColorOverride="#00B83E" />
+            <Label Name="Rounds" Access="Public" StyleClasses="ConsoleSubHeading" />
+        </BoxContainer>
+    </BoxContainer>
+</controls:DropshipEquipmentEntry>

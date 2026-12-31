@@ -1,0 +1,16 @@
+<controls:DropshipFireMissionEntry
+    xmlns="https://spacestation14.io"
+    xmlns:controls="clr-namespace:Content.Client._RMC14.Dropship.Weapon.FireMission"
+    xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    HorizontalExpand="True" MinSize="0 32">
+    <ContainerButton.StyleBoxOverride>
+        <graphics:StyleBoxFlat BorderColor="#007427" BorderThickness="0 0 0 1" />
+    </ContainerButton.StyleBoxOverride>
+    <BoxContainer Margin="6 0" SeparationOverride="8">
+        <Label Name="MissionKey" Access="Public" MinSize="58 0" FontColorOverride="#00E94E" />
+        <Label Name="MissionName" Access="Public" HorizontalExpand="True" ClipText="True" />
+        <Label Name="Warning" Access="Public" FontColorOverride="#FFD483" />
+        <Label Name="Length" Access="Public" Align="Right" MinSize="56 0" FontColorOverride="#00B83E" />
+        <Label Name="Shots" Access="Public" Align="Right" MinSize="66 0" FontColorOverride="#00B83E" />
+    </BoxContainer>
+</controls:DropshipFireMissionEntry>

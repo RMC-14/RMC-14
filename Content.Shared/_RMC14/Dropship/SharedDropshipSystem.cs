@@ -564,7 +564,7 @@ public abstract partial class SharedDropshipSystem : EntitySystem
             return;
 
         ftl.StateTime.End = _timing.CurTime + dropship.CancelFlightTime;
-        Dirty(grid.Value, dropship);
+        Dirty(grid.Value, ftl);
         RefreshUI();
     }
 
@@ -1081,22 +1081,6 @@ public abstract partial class SharedDropshipSystem : EntitySystem
         return false;
     }
 
-    public bool IsWeaponAttached(Entity<DropshipWeaponComponent?> weapon)
-    {
-        if (!Resolve(weapon, ref weapon.Comp, false) ||
-            !TryGetGridDropship(weapon, out var dropship))
-        {
-            return false;
-        }
-
-        if (!_container.TryGetContainingContainer((weapon, null), out var container) ||
-            !dropship.Comp.AttachmentPoints.Contains(container.Owner))
-        {
-            return false;
-        }
-
-        return true;
-    }
     // wtf why was it private
     public bool TryGetAttachmentContained(
         EntityUid point,

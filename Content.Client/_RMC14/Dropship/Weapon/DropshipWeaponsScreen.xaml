@@ -1,8 +1,10 @@
 ﻿<controls:DropshipWeaponsScreen
     xmlns="https://spacestation14.io"
     xmlns:controls="clr-namespace:Content.Client._RMC14.Dropship.Weapon"
+    xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
     xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
-    xmlns:viewport="clr-namespace:Content.Client.Viewport">
+    xmlns:viewport="clr-namespace:Content.Client.Viewport"
+    xmlns:firemission="clr-namespace:Content.Client._RMC14.Dropship.Weapon.FireMission">
     <PanelContainer Margin="10">
         <PanelContainer.PanelOverride>
             <graphics:StyleBoxFlat BackgroundColor="#121212" />
@@ -19,8 +21,126 @@
                         <graphics:StyleBoxFlat BackgroundColor="#001908" BorderColor="#00AE3A"
                                                BorderThickness="2" />
                     </PanelContainer.PanelOverride>
+                    <PanelContainer Name="ScreenGlow" Access="Public" />
                     <viewport:ScalingViewport Name="Viewport" Access="Public" Visible="False"
                                               HorizontalExpand="True" VerticalExpand="True" />
+                    <Control Name="MapPanel" Access="Public" Visible="False" RectClipContent="True"
+                             HorizontalExpand="True" VerticalExpand="True" />
+                    <firemission:DropshipFireMissionCreateScreen Name="FireMissionCreate" Access="Public" Visible="False"
+                                                                 HorizontalExpand="True" VerticalExpand="True" />
+                    <firemission:DropshipFireMissionEditScreen Name="FireMissionEdit" Access="Public" Visible="False"
+                                                               HorizontalExpand="True" VerticalExpand="True" />
+                    <firemission:DropshipFireMissionViewScreen Name="FireMissionView" Access="Public" Visible="False"
+                                                               HorizontalExpand="True" VerticalExpand="True" />
+                    <PanelContainer Name="CameraHud" Access="Public" Visible="False" Margin="9"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top">
+                        <PanelContainer.PanelOverride>
+                            <graphics:StyleBoxFlat BackgroundColor="#001207DA" BorderColor="#207A42" BorderThickness="1" />
+                        </PanelContainer.PanelOverride>
+                        <BoxContainer Orientation="Vertical" Margin="7 4" SeparationOverride="0">
+                            <Label Name="CameraReadout" Access="Public" RectClipContent="True" MaxWidth="440" ModulateSelfOverride="#8BFFAD" />
+                            <Label Name="CameraWarning" Access="Public" Visible="False" FontColorOverride="#FF5555" />
+                        </BoxContainer>
+                    </PanelContainer>
+                    <BoxContainer Name="ReadoutPanel" Access="Public" Visible="False" Orientation="Vertical" Margin="18 15" SeparationOverride="13">
+                        <BoxContainer SeparationOverride="14">
+                            <cc:HSeparator Color="#007427" HorizontalExpand="True" VerticalAlignment="Center" SetHeight="1" />
+                            <Label Name="ReadoutTitle" Access="Public" StyleClasses="ConsoleSubHeading" FontColorOverride="#00E94E" MaxWidth="400" RectClipContent="True" />
+                            <cc:HSeparator Color="#007427" HorizontalExpand="True" VerticalAlignment="Center" SetHeight="1" />
+                        </BoxContainer>
+                        <BoxContainer Name="EquipmentList" Access="Public" Orientation="Vertical" Margin="0 11" SeparationOverride="22" />
+                        <BoxContainer Name="RecoveryPanel" Access="Public" Orientation="Vertical" SeparationOverride="21">
+                            <Label Name="RecoveryRange" Access="Public" Align="Center" FontColorOverride="#00B83E" />
+                            <GridContainer Name="RecoveryGrid" Access="Public" Columns="2" HorizontalAlignment="Center" HSeparationOverride="16" VSeparationOverride="4" />
+                            <RichTextLabel Name="RecoveryPrompt" Access="Public" Text="{Loc 'rmc-dropship-weapons-recover'}" ModulateSelfOverride="#00FF36"
+                                           HorizontalAlignment="Center" MaxWidth="456" />
+                            <BoxContainer Name="HoistStatus" Access="Public" Orientation="Vertical" SeparationOverride="8" Visible="False">
+                                <BoxContainer Name="HoistModules" Access="Public" Orientation="Vertical" HorizontalAlignment="Center" SeparationOverride="4" />
+                                <Label Name="HoistWarning" Access="Public" Text="{Loc 'rmc-dropship-weapons-fire-not-flying'}" Align="Center" FontColorOverride="#FFD483" Visible="False" />
+                            </BoxContainer>
+                        </BoxContainer>
+                        <GridContainer Name="DeployerStats" Access="Public" Columns="2" HorizontalAlignment="Center" HSeparationOverride="19" VSeparationOverride="5">
+                            <Label Text="{Loc 'rmc-dropship-equipment-deployer-condition-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="DeployerCondition" Access="Public" FontColorOverride="#00C82A" />
+                            <Label Name="DeployerAmmoLabel" Access="Public" Text="{Loc 'rmc-dropship-equipment-ammo-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="DeployerAmmo" Access="Public" FontColorOverride="#00C82A" />
+                            <Label Text="{Loc 'rmc-dropship-equipment-deployer-status-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="DeployerStatus" Access="Public" FontColorOverride="#00C82A" />
+                            <Label Text="{Loc 'rmc-dropship-equipment-deployer-auto-deploy-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="DeployerAutoDeploy" Access="Public" FontColorOverride="#00C82A" />
+                        </GridContainer>
+                        <GridContainer Name="LaunchStats" Access="Public" Columns="2" HorizontalAlignment="Center" HSeparationOverride="19" VSeparationOverride="5">
+                            <Label Text="{Loc 'rmc-dropship-weapons-selected'}" FontColorOverride="#00B83E" />
+                            <Label Name="LaunchTarget" Access="Public" FontColorOverride="#00E94E" MaxWidth="365" RectClipContent="True" />
+                            <Label Name="LaunchLoadLabel" Access="Public" Text="{Loc 'rmc-dropship-launch-bay-loaded-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="LaunchLoad" Access="Public" FontColorOverride="#00C82A" MaxWidth="365" RectClipContent="True" />
+                            <Label Name="LaunchAmmoLabel" Access="Public" Text="{Loc 'rmc-dropship-equipment-ammo-label'}" FontColorOverride="#00B83E" />
+                            <Label Name="LaunchAmmo" Access="Public" FontColorOverride="#00C82A" />
+                        </GridContainer>
+                    </BoxContainer>
+                    <BoxContainer Name="TargetPanel" Access="Public" Visible="False" Orientation="Vertical" Margin="18 15" SeparationOverride="8">
+                        <BoxContainer Name="SignalControls" Access="Public" Orientation="Vertical" SeparationOverride="8">
+                            <Label Name="TargetTitle" Access="Public" StyleClasses="ConsoleHeading" Align="Center" FontColorOverride="#00E94E" />
+                            <BoxContainer SeparationOverride="5">
+                                <Button Name="AllSignals" Access="Public" HorizontalExpand="True" />
+                                <Button Name="Lasers" Access="Public" HorizontalExpand="True" />
+                                <Button Name="Flares" Access="Public" HorizontalExpand="True" />
+                                <Button Name="Flags" Access="Public" HorizontalExpand="True" />
+                            </BoxContainer>
+                            <BoxContainer SeparationOverride="5">
+                                <LineEdit Name="FindId" Access="Public" SelectAllOnFocus="True" HorizontalExpand="True"
+                                          PlaceHolder="{Loc 'rmc-dropship-weapons-find-id'}" ModulateSelfOverride="#00E94E" />
+                                <Button Name="ClearSearch" Access="Public" Text="{Loc 'rmc-dropship-weapons-clear'}" />
+                                <Button Name="JumpToSignals" Access="Public" Visible="False" />
+                            </BoxContainer>
+                            <Label Name="TargetRange" Access="Public" FontColorOverride="#00B83E" ClipText="True" />
+                        </BoxContainer>
+                        <BoxContainer Margin="0 8 0 0" SeparationOverride="2">
+                            <Label Text="{Loc 'rmc-dropship-weapons-selected'}" MinWidth="128" FontColorOverride="#00B83E" />
+                            <Label Name="SelectedTarget" Access="Public" StyleClasses="ConsoleHeading" FontColorOverride="#00E94E" RectClipContent="True" />
+                            <Label Name="TargetHidden" Access="Public" Text="{Loc 'rmc-dropship-weapons-hidden'}" StyleClasses="ConsoleText"
+                                   FontColorOverride="#00B83E" Margin="8 0 0 0" Visible="False" />
+                        </BoxContainer>
+                        <BoxContainer Name="StrikeInfo" Access="Public" Orientation="Vertical" Margin="0 14 0 0" SeparationOverride="10">
+                            <BoxContainer SeparationOverride="14">
+                                <cc:HSeparator Color="#007427" HorizontalExpand="True" VerticalAlignment="Center" SetHeight="1" />
+                                <Label Name="StrikeType" Access="Public" StyleClasses="ConsoleSubHeading" FontColorOverride="#00E94E" />
+                                <cc:HSeparator Color="#007427" HorizontalExpand="True" VerticalAlignment="Center" SetHeight="1" />
+                            </BoxContainer>
+                            <GridContainer Name="WeaponStats" Access="Public" Columns="2" HSeparationOverride="2" VSeparationOverride="2">
+                                <Label Text="{Loc 'rmc-dropship-weapons-hardpoint'}" MinWidth="128" FontColorOverride="#00B83E" />
+                                <Label Name="StrikeMount" Access="Public" StyleClasses="ConsoleSubHeading" FontColorOverride="#00E94E" />
+                                <Label Text="{Loc 'rmc-dropship-weapons-weapon-label'}" FontColorOverride="#00B83E" />
+                                <Label Name="WeaponName" Access="Public" HorizontalExpand="True" ClipText="True" FontColorOverride="#00C82A" />
+                                <Label Text="{Loc 'rmc-dropship-weapons-ammo-type'}" FontColorOverride="#00B83E" />
+                                <Label Name="AmmoType" Access="Public" MouseFilter="Pass" ClipText="True" FontColorOverride="#00C82A" />
+                                <Label Text="{Loc 'rmc-dropship-weapons-rounds'}" FontColorOverride="#00B83E" />
+                                <Label Name="AmmoRounds" Access="Public" StyleClasses="ConsoleSubHeading" />
+                                <Label Name="ShotsLabel" Access="Public" Text="{Loc 'rmc-dropship-weapons-shots-left'}" FontColorOverride="#00B83E" />
+                                <Label Name="ShotsLeft" Access="Public" StyleClasses="ConsoleSubHeading" />
+                            </GridContainer>
+                            <GridContainer Name="MissionStats" Access="Public" Columns="2" HSeparationOverride="2" VSeparationOverride="2">
+                                <Label Text="{Loc 'rmc-dropship-firemission-name-label'}" MinWidth="128" VerticalAlignment="Top" FontColorOverride="#00B83E" />
+                                <RichTextLabel Name="MissionName" Access="Public" StyleClasses="LabelKeyText" ModulateSelfOverride="#FFFFFF"
+                                               MaxWidth="326" />
+                                <Label Text="{Loc 'rmc-dropship-firemission-vector'}" FontColorOverride="#00B83E" />
+                                <Label Name="MissionVector" Access="Public" HorizontalExpand="True" FontColorOverride="#00C82A" />
+                                <Label Text="{Loc 'rmc-dropship-firemission-length'}" FontColorOverride="#00B83E" />
+                                <Label Name="MissionLength" Access="Public" FontColorOverride="#00C82A" />
+                                <Label Text="{Loc 'rmc-dropship-firemission-planned-shots'}" FontColorOverride="#00B83E" />
+                                <Label Name="MissionShots" Access="Public" />
+                                <Label Name="OriginLabel" Access="Public" FontColorOverride="#00B83E" />
+                                <Label Name="StrikeOffset" Access="Public" FontColorOverride="#00C82A" />
+                            </GridContainer>
+                        </BoxContainer>
+                        <Label Name="ActiveRun" Access="Public" FontColorOverride="#00C82A" ClipText="True" />
+                        <BoxContainer Name="PlanList" Access="Public" Orientation="Vertical" Visible="False" SeparationOverride="3">
+                            <Label Name="PlanRange" Access="Public" FontColorOverride="#00B83E" />
+                            <firemission:DropshipFireMissionList Name="PlanRows" Access="Public" Orientation="Vertical" SeparationOverride="0" MinRowHeight="48" />
+                        </BoxContainer>
+                        <Control VerticalExpand="True" />
+                        <RichTextLabel Name="FireStatus" Access="Public" HorizontalAlignment="Center" Margin="6" MaxWidth="444" />
+                    </BoxContainer>
                     <Label Name="ScreenLabel" Access="Public"
                            HorizontalExpand="True" VerticalExpand="True"
                            Align="Center" VAlign="Center" ModulateSelfOverride="#00E94E" />

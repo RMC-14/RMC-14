@@ -25,6 +25,12 @@ public enum DropshipTerminalWeaponsScreen
     TacMap,
     EquipmentDeployer,
     Launch,
+    FireMissionCreate,
+    FireMissionView,
+    FireMissionEdit,
+    FireMissionDelete,
+    StrikeFireMission,
+    StrikeVector,
 }
 
 [Serializable, NetSerializable]
@@ -121,10 +127,38 @@ public sealed class DropshipTerminalWeaponsNightVisionMsg(bool on) : BoundUserIn
 }
 
 [Serializable, NetSerializable]
-public sealed class DropshipTerminalWeaponsTargetsPreviousMsg : BoundUserInterfaceMessage;
+public enum DropshipWeaponsList : byte
+{
+    Targets,
+    Medevac,
+    Fulton,
+    FireMissions,
+    StrikeMissions,
+}
 
 [Serializable, NetSerializable]
-public sealed class DropshipTerminalWeaponsTargetsNextMsg : BoundUserInterfaceMessage;
+public sealed class DropshipTerminalWeaponsSetPageMsg(bool first, DropshipWeaponsList list, int page) : BoundUserInterfaceMessage
+{
+    public readonly bool First = first;
+    public readonly DropshipWeaponsList List = list;
+    public readonly int Page = page;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsFilterMsg(bool first, DropshipTargetSource? source, string? search = null, bool showHidden = false) : BoundUserInterfaceMessage
+{
+    public readonly bool First = first;
+    public readonly DropshipTargetSource? Source = source;
+    public readonly string? Search = search;
+    public readonly bool ShowHidden = showHidden;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsHideTargetMsg(NetEntity target, bool hide) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity Target = target;
+    public readonly bool Hide = hide;
+}
 
 [Serializable, NetSerializable]
 public sealed class DropshipTerminalWeaponsTargetsSelectMsg(NetEntity target) : BoundUserInterfaceMessage
@@ -133,22 +167,10 @@ public sealed class DropshipTerminalWeaponsTargetsSelectMsg(NetEntity target) : 
 }
 
 [Serializable, NetSerializable]
-public sealed class DropshipTerminalWeaponsMedevacPreviousMsg : BoundUserInterfaceMessage;
-
-[Serializable, NetSerializable]
-public sealed class DropshipTerminalWeaponsMedevacNextMsg : BoundUserInterfaceMessage;
-
-[Serializable, NetSerializable]
 public sealed class DropshipTerminalWeaponsMedevacSelectMsg(NetEntity target) : BoundUserInterfaceMessage
 {
     public readonly NetEntity Target = target;
 }
-
-[Serializable, NetSerializable]
-public sealed class DropshipTerminalWeaponsFultonPreviousMsg : BoundUserInterfaceMessage;
-
-[Serializable, NetSerializable]
-public sealed class DropshipTerminalWeaponsFultonNextMsg : BoundUserInterfaceMessage;
 
 [Serializable, NetSerializable]
 public sealed class DropshipTerminalWeaponsFultonSelectMsg(NetEntity target) : BoundUserInterfaceMessage
@@ -187,4 +209,58 @@ public sealed class DropShipTerminalWeaponsEquipmentAutoDeployToggleMsg(bool fir
 public sealed class DropShipTerminalWeaponsLaunchOrdnanceMsg(bool first) : BoundUserInterfaceMessage
 {
     public readonly bool First = first;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsCreateFireMissionMsg(bool first, string name, int lengthTiles) : BoundUserInterfaceMessage
+{
+    public readonly bool First = first;
+    public readonly string Name = name;
+    public readonly int LengthTiles = lengthTiles;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsViewFireMissionMsg(bool first, int id) : BoundUserInterfaceMessage
+{
+    public readonly bool First = first;
+    public readonly int Id = id;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsSetFireMissionLengthMsg(bool first, int missionId, int lengthTiles) : BoundUserInterfaceMessage
+{
+    public readonly bool First = first;
+    public readonly int MissionId = missionId;
+    public readonly int LengthTiles = lengthTiles;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsEditFireMissionMsg(bool first, int missionId, NetEntity weapon, int step, int? offset) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity Weapon = weapon;
+    public readonly bool First = first;
+    public readonly int MissionId = missionId;
+    public readonly int Step = step;
+    public readonly int? Offset = offset;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsDeleteFireMissionMsg(bool first, int missionId) : BoundUserInterfaceMessage
+{
+    public readonly int MissionId = missionId;
+    public readonly bool First = first;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsSelectFireMissionMsg(bool first, int id) : BoundUserInterfaceMessage
+{
+    public readonly bool First = first;
+    public readonly int Id = id;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsSelectStrikeVectorMsg(bool first, Direction direction) : BoundUserInterfaceMessage
+{
+    public readonly bool First = first;
+    public readonly Direction Direction = direction;
 }

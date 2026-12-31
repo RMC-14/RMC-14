@@ -37,7 +37,7 @@ public abstract partial class SharedMedevacSystem : EntitySystem
         if (args.Target == ent.Owner)
             return;
 
-        if (ent.Comp.IsActivated)
+        if (ent.Comp.Target != null)
             return;
 
         if (!TryComp(ent.Owner, out DropshipUtilityComponent? utilComp) ||
@@ -47,9 +47,11 @@ public abstract partial class SharedMedevacSystem : EntitySystem
         }
 
         var targetCoord = ent.Owner.ToCoordinates();
-        if (utilComp.Target == null)
+        if (utilComp.Target is not { } target)
         {
-            _popup.PopupClient(Loc.GetString("rmc-medevac-no-target"), targetCoord, args.User);
+            if (_net.IsServer)
+                _popup.PopupCoordinates(Loc.GetString("rmc-medevac-no-target"), targetCoord, args.User);
+
             return;
         }
 
@@ -63,57 +65,48 @@ public abstract partial class SharedMedevacSystem : EntitySystem
         }
 
         var ev = new PrepareMedevacEvent(GetNetEntity(args.Target));
-        RaiseLocalEvent(utilComp.Target.Value, ev);
+        RaiseLocalEvent(target, ev);
+        if (!ev.ReadyForMedevac)
+        {
+            if (_net.IsServer)
+                _popup.PopupCoordinates(Loc.GetString("rmc-medevac-stretcher-failure"), targetCoord, args.User);
 
-        if (ev.ReadyForMedevac)
-        {
-            _appearance.SetData(args.Target, DropshipUtilityVisuals.State, MedevacComponent.AnimationState);
-            ent.Comp.IsActivated = true;
-            _useDelay.TryResetDelay(ent.Owner, id: MedevacComponent.AnimationDelay);
-            ent.Comp.Target = utilComp.Target;
+            return;
         }
-        else
-        {
-            _popup.PopupClient(Loc.GetString("rmc-medevac-stretcher-failure"), targetCoord, args.User);
-            ent.Comp.IsActivated = false;
-        }
+
+        _appearance.SetData(args.Target, DropshipUtilityVisuals.State, MedevacComponent.AnimationState);
+        _useDelay.TryResetDelay(ent.Owner, id: MedevacComponent.AnimationDelay);
+        ent.Comp.Target = GetNetEntity(target);
         Dirty(ent);
     }
 
     private void AfterMedevac(Entity<MedevacComponent> ent)
     {
+        var target = ent.Comp.Target;
+        ent.Comp.Target = null;
+        Dirty(ent);
+
         if (!TryComp(ent.Owner, out DropshipUtilityComponent? utilComp))
             return;
 
-        var target = ent.Comp.Target;
-        if (target == null)
-            return;
-
-        if (!TryComp(target, out MedevacStretcherComponent? stretcherComp))
-            return;
-
-        var utilId = utilComp.AttachmentPoint;
-        var utilEnt = (ent.Owner, utilComp);
-        var stretcherEnt = (target.Value, stretcherComp);
-
-        ent.Comp.IsActivated = false;
         if (TryComp(ent, out DropshipAttachedSpriteComponent? sprite) &&
             sprite.Sprite != null &&
-            utilId != null)
+            utilComp.AttachmentPoint is { } point)
         {
-            _appearance.SetData(utilId.Value, DropshipUtilityVisuals.State, sprite.Sprite.RsiState);
+            _appearance.SetData(point, DropshipUtilityVisuals.State, sprite.Sprite.RsiState);
         }
 
-        if (_stretcher.TryMedevac(stretcherEnt, ent.Owner))
+        if (!TryGetEntity(target, out var stretcher) || !TryComp(stretcher, out MedevacStretcherComponent? stretcherComp))
+            return;
+
+        if (_stretcher.TryMedevac((stretcher.Value, stretcherComp), ent.Owner))
         {
-            _dropshipUtility.ResetActivationCooldown(utilEnt);
-            ent.Comp.Target = null;
-            Dirty(ent);
+            _dropshipUtility.ResetActivationCooldown((ent.Owner, utilComp));
         }
         else
         {
             var ev = new MedevacFailedEvent();
-            RaiseLocalEvent(target.Value, ref ev);
+            RaiseLocalEvent(stretcher.Value, ref ev);
         }
     }
 
@@ -121,17 +114,14 @@ public abstract partial class SharedMedevacSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        var medevacQuery = AllEntityQuery<MedevacComponent>();
-        while (medevacQuery.MoveNext(out var ent, out var medicomp))
-        {
-            if (!TryComp(ent, out UseDelayComponent? delayComp))
-                return;
+        if (_net.IsClient)
+            return;
 
-            if (medicomp.IsActivated &&
-                !_useDelay.IsDelayed((ent, delayComp), MedevacComponent.AnimationDelay))
-            {
-                AfterMedevac((ent, medicomp));
-            }
+        var query = AllEntityQuery<MedevacComponent, UseDelayComponent>();
+        while (query.MoveNext(out var ent, out var medevac, out var delay))
+        {
+            if (medevac.Target != null && !_useDelay.IsDelayed((ent, delay), MedevacComponent.AnimationDelay))
+                AfterMedevac((ent, medevac));
         }
     }
 }

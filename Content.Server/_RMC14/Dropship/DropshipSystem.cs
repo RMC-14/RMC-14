@@ -73,7 +73,6 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
     [Dependency] private SharedRMCFlammableSystem _rmcFlammable = default!;
     [Dependency] private SharedRMCExplosionSystem _rmcExplosion = default!;
     [Dependency] private RMCPvsSystem _rmcPvs = default!;
-    [Dependency] private AreaSystem _area = default!;
 
     private EntityQuery<DockingComponent> _dockingQuery;
     private EntityQuery<DoorComponent> _doorQuery;
@@ -254,6 +253,7 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
         {
             ent.Comp.State = ftl.State;
             Dirty(ent);
+            Dirty(ent.Owner, ftl);
 
             if (ftl.State == FTLState.Starting && ent.Comp.LaunchAlarmEntity != null)
                 TryStopLaunchAlarm(ent);

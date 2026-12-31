@@ -1,0 +1,30 @@
+<controls:DropshipFireMissionEditScreen
+    xmlns="https://spacestation14.io"
+    xmlns:controls="clr-namespace:Content.Client._RMC14.Dropship.Weapon.FireMission"
+    xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
+    MinSize="500 500">
+
+    <BoxContainer Orientation="Vertical" Margin="18 15" SeparationOverride="8">
+        <BoxContainer SeparationOverride="5">
+            <Label Name="FireMissionTitle" MouseFilter="Pass" ClipText="True" HorizontalExpand="True" StyleClasses="LabelHeading" FontColorOverride="#00E94E" />
+            <Label Text="{Loc 'rmc-dropship-firemission-length'}" FontColorOverride="#00B83E" />
+            <controls:DropshipFireMissionLengthPicker Name="LengthPicker" MinSize="96 0" />
+        </BoxContainer>
+
+        <Label Name="Prompt" Visible="False" VerticalExpand="True" Align="Center" ClipText="True" />
+        <BoxContainer Name="WeaponPanel" Orientation="Vertical" Margin="0 5" SeparationOverride="2">
+            <BoxContainer SeparationOverride="14">
+                <cc:HSeparator Color="#007427" HorizontalExpand="True" VerticalAlignment="Center" SetHeight="1" />
+                <Label Name="WeaponName" StyleClasses="ConsoleSubHeading" FontColorOverride="#00E94E" />
+                <Label Name="StepWarning" Visible="False" FontColorOverride="#FF5555" />
+                <cc:HSeparator Color="#007427" HorizontalExpand="True" VerticalAlignment="Center" SetHeight="1" />
+            </BoxContainer>
+            <BoxContainer SeparationOverride="8">
+                <Label Name="WeaponAmmoCount" HorizontalExpand="True" ClipText="True" />
+                <Label Name="WeaponFireDelay" Align="Right" FontColorOverride="#00B83E" />
+            </BoxContainer>
+        </BoxContainer>
+
+        <BoxContainer Name="FireMissionRows" Orientation="Vertical" SeparationOverride="3" VerticalExpand="True" />
+    </BoxContainer>
+</controls:DropshipFireMissionEditScreen>

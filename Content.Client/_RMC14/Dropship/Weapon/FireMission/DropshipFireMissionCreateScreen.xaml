@@ -1,0 +1,22 @@
+<controls:DropshipFireMissionCreateScreen
+    xmlns="https://spacestation14.io"
+    xmlns:controls="clr-namespace:Content.Client._RMC14.Dropship.Weapon.FireMission"
+    MinSize="500 500">
+
+    <BoxContainer Orientation="Vertical" Margin="18 15" SeparationOverride="8">
+        <Label Name="FireMissionTitle" Text="{Loc 'rmc-dropship-firemission-library'}" StyleClasses="ConsoleHeading" Align="Center" FontColorOverride="#00E94E" />
+
+        <BoxContainer SeparationOverride="5">
+            <LineEdit Name="FireMissionNameInput" HorizontalExpand="True" PlaceHolder="{Loc 'rmc-dropship-firemission-name'}" ModulateSelfOverride="#00E94E" />
+            <Label Text="{Loc 'rmc-dropship-firemission-length'}" FontColorOverride="#00B83E" />
+            <controls:DropshipFireMissionLengthPicker Name="LengthPicker" Access="Public" MinSize="96 0" />
+            <Button Name="Create" Text="{Loc 'rmc-dropship-firemission-create'}" />
+        </BoxContainer>
+        <Label Name="Feedback" FontColorOverride="#FFD483" Visible="False" />
+        <Label Name="RangeLabel" Access="Public" FontColorOverride="#00B83E" ClipText="True" />
+
+        <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
+            <controls:DropshipFireMissionList Name="PlanRows" Access="Public" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="0" />
+        </ScrollContainer>
+    </BoxContainer>
+</controls:DropshipFireMissionCreateScreen>

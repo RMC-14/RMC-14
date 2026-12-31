@@ -2,7 +2,6 @@ using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.Item.Deploy;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Orders;
-using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Weapons.Ranged.IFF;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
@@ -29,7 +28,6 @@ public sealed partial class PlantedFlagSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedPointLightSystem _pointLight = default!;
     [Dependency] private SentrySystem _sentry = default!;
-    [Dependency] private SquadSystem _squad = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
@@ -97,8 +95,7 @@ public sealed partial class PlantedFlagSystem : EntitySystem
             default:
                 {
                     mode = FlagMode.Off;
-                    if (TryComp<DropshipTargetComponent>(flag, out var dropshipTarget))
-                        _dropshipWeapon.TryRemoveTarget(flag, dropshipTarget);
+                    RemComp<DropshipTargetComponent>(flag);
 
                     break;
                 }
