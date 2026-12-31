@@ -38,7 +38,7 @@ IF YOUR REPLAY RUNS ON DOTNET 9, YOU WILL KNOW BECAUSE THE WORKER WILL WHINGE AB
 
 ## watching an imported replay
 
-    python Content.ReplayAnalyzer/replay_viewer.py path/to/replay.db
+    python Content.ReplayAnalyzer/Scripts/replay_viewer.py path/to/replay.db
 
 pick a replay and a grid at the top
 
@@ -77,13 +77,13 @@ icons and colors come from the `Resources` folder in your localhost. use `--reso
 
 ## where stuff is
 
-    Program.cs          downloads, builds, and starts the worker
-    Worker/             reads the replay and writes the database
-    replay_viewer.py    im not explaining this to you bro it views the replay
-    data.py             loads stuff from the database
-    follow.py           follow mode
-    icons.py            job icons and colors
-    cache/              game and engine DLLs
+    Program.cs                  downloads, builds, and starts the worker
+    Worker/                     reads the replay and writes the database
+    Scripts/replay_viewer.py    im not explaining this to you bro it views the replay
+    Scripts/data.py             loads stuff from the database
+    Scripts/follow.py           follow mode
+    icons.py                    job icons and colors
+    cache/                      game and engine DLLs
 
 ## stuff to know
 
