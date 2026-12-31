@@ -14,6 +14,7 @@ using Content.Shared._RMC14.Pulling;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Standing;
@@ -51,6 +52,7 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<ShrapnelChanceProjectileComponent, ProjectileHitEvent>(OnShrapnelChanceProjectileHit);
         SubscribeLocalEvent<EmbeddedMovementDamageComponent, MoveEvent>(OnEmbeddedMovementDamageMove);
+        SubscribeLocalEvent<RMCSurgeryToolScalpelComponent, UseInHandEvent>(OnSelfExtractionUseInHand);
         SubscribeLocalEvent<ForeignObjectEmbeddedComponent, ForeignObjectSelfExtractionAlertEvent>(OnSelfExtractionAlert);
         SubscribeLocalEvent<ForeignObjectEmbeddedComponent, ForeignObjectSelfExtractionDoAfterEvent>(OnSelfExtractionDoAfter);
         SubscribeLocalEvent<ForeignObjectEmbeddedComponent, RejuvenateEvent>(OnRejuvenate);
@@ -102,6 +104,21 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
 
         if (_doAfter.TryStartDoAfter(doAfter))
             args.Handled = true;
+    }
+
+    private void OnSelfExtractionUseInHand(Entity<RMCSurgeryToolScalpelComponent> tool, ref UseInHandEvent args)
+    {
+        if (args.Handled ||
+            !TryComp(args.User, out ForeignObjectEmbeddedComponent? _) ||
+            !_hands.TryGetActiveItem(args.User, out var held) ||
+            held != tool.Owner)
+        {
+            return;
+        }
+
+        var ev = new ForeignObjectSelfExtractionAlertEvent();
+        RaiseLocalEvent(args.User, ev);
+        args.Handled = ev.Handled;
     }
 
     private void OnSelfExtractionDoAfter(Entity<ForeignObjectEmbeddedComponent> ent, ref ForeignObjectSelfExtractionDoAfterEvent args)

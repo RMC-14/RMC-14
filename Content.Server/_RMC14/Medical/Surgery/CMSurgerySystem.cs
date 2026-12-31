@@ -1,4 +1,4 @@
-﻿using Content.Server._RMC14.Medical.Wounds;
+using Content.Server._RMC14.Medical.Wounds;
 using Content.Server.Body.Systems;
 using Content.Server.Chat.Systems;
 using Content.Server.Popups;
