@@ -3,9 +3,8 @@
 ## what you need
 
 - .net 10 sdk (and 9 if you're using this on replays that were compiled on dotnet 9) (i have no idea if this will work with newer versions)
-- python 3 with numpy, pyqtgraph, pyqt6 (or pyside6) and pyyaml
-- matplotlib if you want to put a map image behind it
-- ffmpeg if you want to export videos
+- python 3 with numpy, pyqtgraph, pyqt6 (or pyside6), matplotlib, and pyyaml
+- ffmpeg
 
 ## heads up
 
