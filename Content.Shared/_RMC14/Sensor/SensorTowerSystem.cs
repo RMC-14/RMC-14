@@ -48,11 +48,13 @@ public sealed partial class SensorTowerSystem : EntitySystem
             if (tower.State != SensorTowerState.On)
                 continue;
 
+            if (xform.GridUid != ev.Map) // Only show sensors blips on the same map as the tower
+                continue;
+
             Vector2i? center = null;
             if (tower.RevealRange > 0)
             {
-                if (xform.GridUid != ev.Map ||
-                    !TryComp(ev.Map, out MapGridComponent? grid) ||
+                if (!TryComp(ev.Map, out MapGridComponent? grid) ||
                     !_transform.TryGetGridTilePosition((uid, xform), out var indices, grid))
                 {
                     continue;
