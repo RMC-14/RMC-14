@@ -451,29 +451,26 @@ public sealed partial class HealthScannerUiData
     {
         var baseName = bodyPart switch
         {
-            BodyPartType.Other => "Other",
-            BodyPartType.Torso => "Torso",
-            BodyPartType.Head => "Head",
-            BodyPartType.Arm => "Arm",
-            BodyPartType.Hand => "Hand",
-            BodyPartType.Leg => "Leg",
-            BodyPartType.Foot => "Foot",
-            BodyPartType.Tail => "Tail",
+            BodyPartType.Other => Loc.GetString("rmc-health-analyzer-body-part-other"),
+            BodyPartType.Torso => Loc.GetString("rmc-health-analyzer-body-part-torso"),
+            BodyPartType.Head => Loc.GetString("rmc-health-analyzer-body-part-head"),
+            BodyPartType.Arm => Loc.GetString("rmc-health-analyzer-body-part-arm"),
+            BodyPartType.Hand => Loc.GetString("rmc-health-analyzer-body-part-hand"),
+            BodyPartType.Leg => Loc.GetString("rmc-health-analyzer-body-part-leg"),
+            BodyPartType.Foot => Loc.GetString("rmc-health-analyzer-body-part-foot"),
+            BodyPartType.Tail => Loc.GetString("rmc-health-analyzer-body-part-tail"),
             _ => bodyPart.ToString(),
         };
 
-        if (bodyPart is BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot && symmetry != BodyPartSymmetry.None)
-        {
-            var sidePrefix = symmetry switch
+        var side = bodyPart is BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot
+            ? symmetry switch
             {
-                BodyPartSymmetry.Left => "Left",
-                BodyPartSymmetry.Right => "Right",
-                _ => string.Empty,
-            };
+                BodyPartSymmetry.Left => "left",
+                BodyPartSymmetry.Right => "right",
+                _ => "none",
+            }
+            : "none";
 
-            return sidePrefix == string.Empty ? baseName : $"{sidePrefix} {baseName}";
-        }
-
-        return baseName;
+        return Loc.GetString("rmc-health-analyzer-body-part-name", ("symmetry", side), ("bodyPart", baseName));
     }
 }

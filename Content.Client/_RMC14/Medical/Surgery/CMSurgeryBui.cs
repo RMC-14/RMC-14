@@ -4,6 +4,7 @@ using Content.Client.Administration.UI.CustomControls;
 using Content.Client.Hands.Systems;
 using Content.Shared._RMC14.Embeds;
 using Content.Shared._RMC14.Medical.Surgery;
+using Content.Shared._RMC14.Medical.Surgery.Effects.Step;
 using Content.Shared._RMC14.Medical.Surgery.Steps;
 using Content.Shared._RMC14.Medical.Surgery.Tools;
 using Content.Shared.Body.Part;
@@ -215,7 +216,7 @@ public sealed partial class CMSurgeryBui : BoundUserInterface
 
     private void AddStep(EntProtoId stepId, NetEntity netPart, EntProtoId surgeryId)
     {
-        var effectiveStepId = GetEffectiveStepId(surgeryId, stepId);
+        var effectiveStepId = GetEffectiveStepId(stepId);
 
         if (_window == null ||
             _system.GetSingleton(effectiveStepId) is not { } step)
@@ -326,9 +327,8 @@ public sealed partial class CMSurgeryBui : BoundUserInterface
     private string GetStepDisplayName(EntityUid body, EntityUid? part, EntityUid step)
     {
         var baseName = _entities.GetComponent<MetaDataComponent>(step).EntityName;
-        var stepId = _entities.GetComponent<MetaDataComponent>(step).EntityPrototype?.ID;
 
-        if (stepId != "RMCSurgeryStepExtractForeignObject" || part == null)
+        if (!_entities.TryGetComponent(step, out RMCSurgeryStepForeignObjectEffectComponent? _) || part == null)
             return baseName;
 
         var selectedPart = part.Value;
@@ -345,7 +345,7 @@ public sealed partial class CMSurgeryBui : BoundUserInterface
         return count > 1 ? $"{baseName} x{count}" : baseName;
     }
 
-    private EntProtoId GetEffectiveStepId(EntProtoId surgeryId, EntProtoId stepId)
+    private EntProtoId GetEffectiveStepId(EntProtoId stepId)
     {
         if (_system.GetSingleton(stepId) is not { } step ||
             !_entities.TryGetComponent(step, out CMSurgeryStepComponent? stepComp) ||

@@ -440,15 +440,6 @@
   maxSeverity: 10
 
 - type: alert
-  id: ForeignObjectEmbedded
-  clickEvent: !type:ForeignObjectSelfExtractionAlertEvent
-  icons:
-  - sprite: /Textures/_RMC14/Interface/Alerts/shrapnel.rsi
-    state: status_shrapnel
-  name: alerts-foreign-object-embedded-name
-  description: alerts-foreign-object-embedded-desc
-
-- type: alert
   id: Pacified
   icons:
   - sprite: /Textures/Interface/Alerts/pacified.rsi

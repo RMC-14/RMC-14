@@ -40,6 +40,7 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private SharedForeignObjectEmbeddedSystem _foreignObjectEmbedded = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private PopupSystem _popup = default!;
@@ -273,7 +274,7 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
         if (embedded.StackCount <= 0)
             return;
 
-        if (!ForeignObjectEmbeddedUtility.TryRemoveMatchingBodyPart(embedded, part.PartType, part.Symmetry, 1))
+        if (!_foreignObjectEmbedded.TryRemoveMatchingBodyPart(embedded, part.PartType, part.Symmetry, 1))
             return;
 
         if (embedded.StackCount <= 0)

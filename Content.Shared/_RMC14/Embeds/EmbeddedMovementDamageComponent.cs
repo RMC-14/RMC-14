@@ -1,5 +1,4 @@
 using Robust.Shared.GameStates;
-using Robust.Shared.Map;
 
 namespace Content.Shared._RMC14.Embeds;
 
@@ -7,9 +6,6 @@ namespace Content.Shared._RMC14.Embeds;
 [Access(typeof(SharedForeignObjectEmbeddedSystem))]
 public sealed partial class EmbeddedMovementDamageComponent : Component
 {
-    [DataField, AutoNetworkedField, Access(typeof(SharedForeignObjectEmbeddedSystem), Other = AccessPermissions.ReadWriteExecute)]
-    public EntityCoordinates? LastPosition;
-
     [DataField, AutoNetworkedField, Access(typeof(SharedForeignObjectEmbeddedSystem), Other = AccessPermissions.ReadWriteExecute)]
     public float DistanceMoved;
 

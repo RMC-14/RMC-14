@@ -15,13 +15,13 @@ using Content.Shared.Chat.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Rejuvenate;
 using Content.Shared.Standing;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Random;
-using Robust.Shared.Timing;
 using System.Linq;
 
 namespace Content.Shared._RMC14.Embeds;
@@ -31,21 +31,20 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
     private static readonly ProtoId<AlertPrototype> EmbeddedObjectAlert = "ForeignObjectEmbedded";
     private static readonly EntProtoId SelfExtractionStep = "RMCSelfStepExtractForeignObject";
 
-    [Dependency] private readonly AlertsSystem _alerts = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedRMCEmoteSystem _emote = default!;
-    [Dependency] private readonly SharedCMSurgerySystem _surgery = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly StandingStateSystem _standing = default!;
-    [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private AlertsSystem _alerts = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedRMCEmoteSystem _emote = default!;
+    [Dependency] private SharedCMSurgerySystem _surgery = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private RMCPullingSystem _rmcPulling = default!;
 
     public override void Initialize()
     {
@@ -54,6 +53,12 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
         SubscribeLocalEvent<EmbeddedMovementDamageComponent, MoveEvent>(OnEmbeddedMovementDamageMove);
         SubscribeLocalEvent<ForeignObjectEmbeddedComponent, ForeignObjectSelfExtractionAlertEvent>(OnSelfExtractionAlert);
         SubscribeLocalEvent<ForeignObjectEmbeddedComponent, ForeignObjectSelfExtractionDoAfterEvent>(OnSelfExtractionDoAfter);
+        SubscribeLocalEvent<ForeignObjectEmbeddedComponent, RejuvenateEvent>(OnRejuvenate);
+    }
+
+    private void OnRejuvenate(EntityUid uid, ForeignObjectEmbeddedComponent component, RejuvenateEvent args)
+    {
+        TryRemoveStacks(uid, component.StackCount);
     }
 
     private void OnSelfExtractionAlert(Entity<ForeignObjectEmbeddedComponent> ent, ref ForeignObjectSelfExtractionAlertEvent args)
@@ -125,7 +130,7 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
             return;
         }
 
-        if (!ForeignObjectEmbeddedUtility.TryRemoveMatchingBodyPart(ent.Comp, args.BodyPart, args.Symmetry, 1))
+        if (!TryRemoveMatchingBodyPart(ent.Comp, args.BodyPart, args.Symmetry, 1))
             return;
 
         damage.DamageDict["Blunt"] = FixedPoint2.New(5);
@@ -158,10 +163,18 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
         if (_random.Prob(chance))
         {
             var selectedBodyPart = projectile.Comp.RandomizeBodyPart
-                ? ForeignObjectEmbeddedUtility.SelectRandomBodyPartAndSymmetry()
+                ? SelectRandomBodyPartAndSymmetry()
                 : (BodyPartType.Torso, BodyPartSymmetry.None);
             //Todo: When body part targeting is implmented, extend this to target specifc parts.
-            TryEmbed(args.Target, projectile.Comp.SourceId, projectile.Comp.Count, selectedBodyPart.Item1, selectedBodyPart.Item2);
+            if (!TryEmbed(args.Target, projectile.Comp.SourceId, projectile.Comp.Count, selectedBodyPart.Item1, selectedBodyPart.Item2))
+                return;
+
+            _emote.TryEmoteWithChat(args.Target, "Scream", forceEmote: true);
+            _popup.PopupEntity(
+                Loc.GetString("rmc-embedded-impact-pain"),
+                args.Target,
+                args.Target,
+                PopupType.SmallCaution);
         }
     }
 
@@ -180,9 +193,8 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
         var embedded = EnsureComp<ForeignObjectEmbeddedComponent>(target);
         var selectedBodyPart = bodyPart is { } specifiedBodyPart
             ? (specifiedBodyPart, symmetry)
-            : ForeignObjectEmbeddedUtility.SelectRandomBodyPartAndSymmetry();
-        ForeignObjectEmbeddedUtility.InitializeTickState(embedded, _timing.CurTime);
-        ForeignObjectEmbeddedUtility.AddEntry(
+            : SelectRandomBodyPartAndSymmetry();
+        AddEntry(
             embedded,
             sourceId,
             selectedBodyPart.Item1,
@@ -193,6 +205,80 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
         _alerts.ShowAlert(target, EmbeddedObjectAlert);
         Dirty(target, embedded);
         return true;
+    }
+
+    private int AddEntry(
+        ForeignObjectEmbeddedComponent component,
+        string sourceId,
+        BodyPartType bodyPart,
+        int quantity = 1,
+        BodyPartSymmetry symmetry = BodyPartSymmetry.None)
+    {
+        if (quantity <= 0)
+            return component.StackCount;
+
+        component.Entries.Add(new ForeignObjectEmbeddedEntry
+        {
+            SourceId = sourceId,
+            BodyPart = bodyPart,
+            Symmetry = symmetry,
+            Quantity = quantity,
+        });
+
+        component.StackCount += quantity;
+        return component.StackCount;
+    }
+
+    public bool TryRemoveMatchingBodyPart(ForeignObjectEmbeddedComponent component, BodyPartType bodyPart, BodyPartSymmetry symmetry, int quantity = 1)
+    {
+        if (quantity <= 0)
+            return false;
+
+        var remaining = quantity;
+        for (var i = component.Entries.Count - 1; i >= 0 && remaining > 0; i--)
+        {
+            var entry = component.Entries[i];
+            if (entry.BodyPart != bodyPart || entry.Symmetry != symmetry)
+                continue;
+
+            if (entry.Quantity <= remaining)
+            {
+                remaining -= entry.Quantity;
+                component.Entries.RemoveAt(i);
+                continue;
+            }
+
+            entry.Quantity -= remaining;
+            component.Entries[i] = entry;
+            remaining = 0;
+        }
+
+        if (remaining > 0)
+            return false;
+
+        component.StackCount -= quantity;
+        if (component.StackCount <= 0)
+            component.StackCount = 0;
+
+        return true;
+    }
+
+    private (BodyPartType BodyPart, BodyPartSymmetry Symmetry) SelectRandomBodyPartAndSymmetry()
+    {
+        // Surgery does not handle tails yet.
+        var parts = Enum.GetValues<BodyPartType>()
+            .Where(x => x != BodyPartType.Other && x != BodyPartType.Tail)
+            .ToArray();
+
+        var bodyPart = parts[_random.Next(parts.Length)];
+        var symmetry = bodyPart switch
+        {
+            BodyPartType.Arm or BodyPartType.Hand or BodyPartType.Leg or BodyPartType.Foot =>
+                _random.Prob(0.5f) ? BodyPartSymmetry.Left : BodyPartSymmetry.Right,
+            _ => BodyPartSymmetry.None,
+        };
+
+        return (bodyPart, symmetry);
     }
 
     public int GetStackCount(EntityUid target)
@@ -243,7 +329,6 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
         if (args.NewPosition.TryDistance(EntityManager, _transform, args.OldPosition, out var distance))
         {
             ent.Comp.DistanceMoved += (float) distance;
-            Dirty(ent, ent.Comp);
         }
 
         if (ent.Comp.DistanceMoved < ent.Comp.DistanceThreshold)
@@ -265,7 +350,6 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
 
         _damageable.TryChangeDamage(ent.Owner, damage, true, origin: ent.Owner, tool: ent.Owner);
         ent.Comp.DistanceMoved = 0f;
-        Dirty(ent, ent.Comp);
     }
 
     public bool TryRemoveStacks(EntityUid target, int count = 1)
@@ -306,5 +390,4 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
         Dirty(target, embedded);
         return true;
     }
-
 }

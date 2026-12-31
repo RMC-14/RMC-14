@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared._RMC14.Body;
 using Content.Shared._RMC14.Embeds;
 using Content.Shared._RMC14.Hands;
@@ -214,7 +215,7 @@ public sealed partial class HealthScannerSystem : EntitySystem
 
         var embeddedObjectInBodyParts = new List<ForeignObjectEmbeddedEntry>();
         if (TryComp<ForeignObjectEmbeddedComponent>(target, out var embeddedComponent))
-            embeddedObjectInBodyParts = ForeignObjectEmbeddedUtility.GetEmbeddedObjectInBodyParts(embeddedComponent);
+            embeddedObjectInBodyParts = GetEmbeddedObjectInBodyParts(embeddedComponent);
 
         return new HealthScanState(
             GetNetEntity(target),
@@ -231,6 +232,20 @@ public sealed partial class HealthScannerSystem : EntitySystem
             detailLevel,
             _net.IsClient, // TODO RMC14 predict temperature
             embeddedObjectInBodyParts);
+    }
+
+    public List<ForeignObjectEmbeddedEntry> GetEmbeddedObjectInBodyParts(ForeignObjectEmbeddedComponent component)
+    {
+        return component.Entries
+            .GroupBy(entry => new { entry.BodyPart, entry.Symmetry })
+            .Select(group => new ForeignObjectEmbeddedEntry
+            {
+                SourceId = group.First().SourceId,
+                BodyPart = group.Key.BodyPart,
+                Symmetry = group.Key.Symmetry,
+                Quantity = group.Sum(entry => entry.Quantity),
+            })
+            .ToList();
     }
 
     public override void Update(float frameTime)

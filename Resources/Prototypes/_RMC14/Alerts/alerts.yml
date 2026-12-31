@@ -892,3 +892,12 @@
     state: fruit_speed
   name: rmc-alerts-fruit-speed-name
   description: rmc-alerts-fruit-speed-desc
+
+- type: alert
+  id: ForeignObjectEmbedded
+  clickEvent: !type:ForeignObjectSelfExtractionAlertEvent
+  icons:
+  - sprite: /Textures/_RMC14/Interface/Alerts/shrapnel.rsi
+    state: status_shrapnel
+  name: alerts-foreign-object-embedded-name
+  description: alerts-foreign-object-embedded-desc

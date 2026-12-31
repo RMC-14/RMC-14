@@ -7,6 +7,20 @@ rmc-health-analyzer-toxin = Toxin
 rmc-health-analyzer-oxygen = Oxygen
 rmc-health-analyzer-clone = Clone
 
+rmc-health-analyzer-body-part-other = Other
+rmc-health-analyzer-body-part-torso = Torso
+rmc-health-analyzer-body-part-head = Head
+rmc-health-analyzer-body-part-arm = Arm
+rmc-health-analyzer-body-part-hand = Hand
+rmc-health-analyzer-body-part-leg = Leg
+rmc-health-analyzer-body-part-foot = Foot
+rmc-health-analyzer-body-part-tail = Tail
+rmc-health-analyzer-body-part-name = { $symmetry ->
+    [left] Left {$bodyPart}
+    [right] Right {$bodyPart}
+   *[none] {$bodyPart}
+}
+
 rmc-health-analyzer-permadead = Permanently deceased
 
 rmc-health-analyzer-healthy = {$percent} healthy
