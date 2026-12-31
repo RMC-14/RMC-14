@@ -1,0 +1,8 @@
+cache/
+*.db
+*.db-wal
+*.db-shm
+*.mp4
+*.png
+.venv
+obj

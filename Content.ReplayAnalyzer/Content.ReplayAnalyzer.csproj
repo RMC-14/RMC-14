@@ -1,0 +1,25 @@
+
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputPath>../bin/Content.ReplayAnalyzer/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AssemblyName>RMCReplayAnalyzer.Bootstrap</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="cache/**/*.cs" />
+    <Compile Remove="Worker/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography"/>
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageReference Include="ZstdSharp.Port"/>
+    <PackageVersion Include="ZstdSharp.Port" Version="0.9.1" />
+  </ItemGroup>
+
+  <Import Project="../RobustToolbox/MSBuild/Robust.Properties.targets" />
+</Project>
