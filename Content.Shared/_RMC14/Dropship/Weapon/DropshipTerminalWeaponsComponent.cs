@@ -77,7 +77,7 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     public int MinTiming = 1;
 
     /// <summary>
-    ///     Number of timed steps in a pass. The saved plan determines how many tiles they cover.
+    ///     The number of steps in a fire mission.
     /// </summary>
     [DataField, AutoNetworkedField]
     public int MaxTiming = 12;

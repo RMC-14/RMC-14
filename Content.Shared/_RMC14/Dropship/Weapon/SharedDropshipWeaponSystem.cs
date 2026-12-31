@@ -866,7 +866,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
 
         ent.Comp.NightVision = args.On;
-        Dirty(ent);
+        DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.NightVision));
 
         if (EnsureTargetEye(ent, ent.Comp.CameraTarget) is { } target)
             _eye.SetDrawLight(target, !ent.Comp.NightVision);
@@ -914,7 +914,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (EnsureTargetEye(ent, ent.Comp.CameraTarget) is { } target)
             _eye.SetOffset(target, ent.Comp.Offset);
 
-        Dirty(ent);
+        DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.Offset));
         RefreshWeaponsUI(ent);
     }
 
@@ -929,7 +929,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (EnsureTargetEye(ent, ent.Comp.CameraTarget) is { } target)
             _eye.SetOffset(target, ent.Comp.Offset);
 
-        Dirty(ent);
+        DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.Offset));
         RefreshWeaponsUI(ent);
     }
 
@@ -1395,7 +1395,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
 
         missions[index] = missions[index] with { LengthTiles = args.LengthTiles };
-        Dirty(ent);
+        DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.FireMissions));
         RefreshWeaponsUI(ent);
     }
 
@@ -1445,7 +1445,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             offsets.RemoveAt(existing);
 
         missions[index] = mission with { WeaponOffsets = offsets };
-        Dirty(ent);
+        DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.FireMissions));
         RefreshWeaponsUI(ent);
     }
 
@@ -2374,8 +2374,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
     }
 
     /// <summary>
-    ///     Returns the loaded ammunition if it supports the strike and has enough rounds for
-    ///     all requested shots. Each shot consumes ammo when it fires.
+    ///     Returns the loaded ammunition if it supports the strike and has enough rounds for all requested shots.
     /// </summary>
     /// <param name="weapon">The weapon to check.</param>
     /// <param name="strikeType">The method used to fire the weapon</param>

@@ -30,7 +30,6 @@ public sealed partial class AreaSystem : EntitySystem
     [Dependency] private SharedRMCPvsSystem _rmcPvs = default!;
     [Dependency] private SharedRMCWarpSystem _rmcWarp = default!;
     [Dependency] private TagSystem _tag = default!;
-    [Dependency] private ITileDefinitionManager _tile = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
 

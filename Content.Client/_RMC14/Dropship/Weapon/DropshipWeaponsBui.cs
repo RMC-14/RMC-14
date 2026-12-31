@@ -31,11 +31,11 @@ using MedevacComponent = Content.Shared._RMC14.Dropship.Utility.Components.Medev
 namespace Content.Client._RMC14.Dropship.Weapon;
 
 [UsedImplicitly]
-public sealed class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
+public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWindow>
 {
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly ContainerSystem _container;
     private readonly SharedRMCEquipmentDeployerSystem _equipmentDeployer;

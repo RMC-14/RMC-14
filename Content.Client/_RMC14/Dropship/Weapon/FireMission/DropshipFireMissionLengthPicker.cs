@@ -21,7 +21,9 @@ public sealed class DropshipFireMissionLengthPicker : OptionButton
         {
             Clear();
             for (var length = 1; length <= maxSteps; length++)
+            {
                 AddItem(Loc.GetString("rmc-dropship-firemission-distance", ("count", length)), length);
+            }
 
             SelectId(lengthTiles ?? maxSteps);
         }

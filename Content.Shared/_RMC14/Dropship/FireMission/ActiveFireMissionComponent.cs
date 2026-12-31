@@ -24,7 +24,7 @@ public sealed partial class ActiveFireMissionComponent : Component
     public int LengthTiles;
 
     /// <summary>
-    ///     Shots for the weapons mounted at launch. An empty list still runs the flyby.
+    ///     Shots for the weapons mounted at launch.
     /// </summary>
     [DataField]
     public List<WeaponOffsetData>? Shots;
