@@ -44,7 +44,7 @@
         sprite: /Textures/_RMC14/Interface/map_blips/TSE/civilian.rsi
         state: tse_administrator
       background:
-        sprite: Resources/Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
         state: background_twe_civilian
   useLoadoutOfJob: CMSurvivorCorporate # for inheritance
 

@@ -20,9 +20,9 @@
       currentLanguage: English
       defaultLanguage: English
     - type: Skills
-      preset: RMCSkillPresetSurvivor
-    - type: EquipSurvivorPreset
       preset: RMCSkillPresetCorporateSurvivor
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetCorporate
     - type: MarineOrders
     - type: RMCSurvivor
     - type: MotionDetectorTracked

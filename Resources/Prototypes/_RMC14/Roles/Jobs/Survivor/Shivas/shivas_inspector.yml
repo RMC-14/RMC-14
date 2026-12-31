@@ -4,7 +4,6 @@
   name: rmc-job-name-tsepa-inspector
   description: rmc-job-description-survivor
   camouflageStartingGear: null
-  icon: "RMCJobIconTSEPASurvivorInspector"
   ranks:
     RMCRankTSEPAChiefInspector:
     - !type:RoleTimeRequirement

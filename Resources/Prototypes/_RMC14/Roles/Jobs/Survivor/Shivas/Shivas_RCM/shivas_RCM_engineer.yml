@@ -41,7 +41,7 @@
     - type: AssignSquad
       squad: SquadRoyalMarines
     - type: JobPrefix
-      prefix: rmc-job-prefix-survivor-shivas-rcm-enginee
+      prefix: rmc-job-prefix-survivor-shivas-rcm-engineer
     - type: EquipSurvivorPreset
       preset: RMCSurvivorPresetShivasRCM
   hidden: true
