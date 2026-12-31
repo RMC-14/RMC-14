@@ -59,6 +59,7 @@
     whitelist:
       components:
       - Xeno
+  - type: PopupOnMagInsertFail
 
 - type: entity
   parent: BaseBullet

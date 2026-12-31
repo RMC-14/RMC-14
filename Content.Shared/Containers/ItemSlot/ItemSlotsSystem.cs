@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._RMC14.Weapons.Ranged.Ammo;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
@@ -320,7 +321,13 @@ namespace Content.Shared.Containers.ItemSlots
                 return false;
 
             if (!CanInsertWhitelist(usedUid, slot))
+            {
+                // <RMC>
+                var failEv = new ItemSlotWhitelistFailEvent(uid, usedUid, user, slot);
+                RaiseLocalEvent(uid, ref failEv);
+                // </RMC>
                 return false;
+            }
 
             if (slot.Locked)
                 return false;
