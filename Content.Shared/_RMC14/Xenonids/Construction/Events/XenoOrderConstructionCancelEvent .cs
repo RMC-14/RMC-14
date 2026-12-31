@@ -6,5 +6,3 @@ namespace Content.Shared._RMC14.Xenonids.Construction.Events;
 public sealed class XenoOrderConstructionCancelEvent : EntityEventArgs
 {
 }
-[Serializable, NetSerializable]
-public sealed class XenoSecreteStructureCancelEvent : EntityEventArgs;

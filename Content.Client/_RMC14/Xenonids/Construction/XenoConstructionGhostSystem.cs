@@ -73,7 +73,8 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
         UpdatesOutsidePrediction = true;
 
         CommandBinds.Builder
-            .BindBefore(EngineKeyFunctions.Use, new PointerInputCmdHandler(HandleUse, outsidePrediction: true))
+            .BindBefore(EngineKeyFunctions.Use, new PointerInputCmdHandler(HandleUse, outsidePrediction: true),
+                typeof(ActionUIController))
             .Bind(EngineKeyFunctions.UseSecondary, new PointerInputCmdHandler(HandleRightClick, outsidePrediction: true))
             .Register<XenoConstructionGhostSystem>();
     }
@@ -94,9 +95,11 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
             return false;
 
         // Queen in ovi: clicking during a resin build cancels it
-        if (HasComp<XenoAttachedOvipositorComponent>(player.Value) && GetUpgradeableStructureUnderMouse() == null &&
-        GetConstructionState(player.Value).isActive && TryComp(player.Value, out DoAfterComponent? doAfters) &&
-        doAfters.DoAfters.Values.Any(d => !d.Cancelled && !d.Completed && d.Args.Event is XenoSecreteStructureDoAfterEvent))
+        if (_timing.IsFirstTimePredicted &&
+            HasComp<XenoAttachedOvipositorComponent>(player.Value) &&
+            GetConstructionState(player.Value).isActive &&
+            IsSecretingStructure(player.Value) &&
+            GetUpgradeableStructureUnderMouse() == null)
         {
             _waitForMouseRelease = true;
             RaisePredictiveEvent(new XenoSecreteStructureCancelEvent());
@@ -162,7 +165,8 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
 
         _waitForMouseRelease &= isMouseDown;
 
-        if (isMouseDown && !_waitForMouseRelease &&
+        if (isMouseDown &&
+            !_waitForMouseRelease &&
             isConstructionActive &&
             _uiManager.CurrentlyHovered is IViewportControl &&
             !string.IsNullOrEmpty(buildChoice) &&
@@ -308,6 +312,17 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
 
         return doAfter.DoAfters.Values.Any(activeDoAfter =>
             activeDoAfter.Args.Event is XenoSecreteStructureDoAfterEvent or XenoOrderConstructionDoAfterEvent);
+    }
+
+    private bool IsSecretingStructure(EntityUid player)
+    {
+        if (!TryComp(player, out DoAfterComponent? doAfter))
+            return false;
+
+        return doAfter.DoAfters.Values.Any(activeDoAfter =>
+            !activeDoAfter.Cancelled &&
+            !activeDoAfter.Completed &&
+            activeDoAfter.Args.Event is XenoSecreteStructureDoAfterEvent);
     }
 
     private void CreateGhost(EntityUid player, string structurePrototype)
