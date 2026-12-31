@@ -91,6 +91,9 @@
   name: shrapnel
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    sourceId: shrapnel
+    embedChance: 0.05
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/shotgun_projectiles.rsi
     layers:

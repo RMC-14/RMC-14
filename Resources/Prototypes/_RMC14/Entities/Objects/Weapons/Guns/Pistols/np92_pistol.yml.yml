@@ -219,7 +219,7 @@
     magState: ext
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: RMCBulletPistolNP92
   name: bullet (9mm)
   categories: [ HideSpawnMenu ]

@@ -36,7 +36,7 @@
     deleteOnCollide: true
   - type: ShrapnelChanceProjectile
     sourceId: shrapnel
-    embedChance: 0.15
+    embedChance: 0.05
     count: 1
     randomizeBodyPart: true
   - type: CMArmorPiercing
@@ -55,6 +55,8 @@
   name: breaching charge shrapnel
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0.15
   - type: Projectile
     damage:
       types:
@@ -85,6 +87,8 @@
   name: breaching charge rubber pellet
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     damage: {}
     deleteOnCollide: true

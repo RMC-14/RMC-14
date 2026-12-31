@@ -83,7 +83,7 @@
       map: ["enum.GunVisualLayers.Mag"]
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: CMBulletPistol22mm
   name: bullet (.22)
   categories: [ HideSpawnMenu ]

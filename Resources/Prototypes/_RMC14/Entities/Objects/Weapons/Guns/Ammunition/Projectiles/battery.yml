@@ -9,9 +9,8 @@
     layers:
     - state: stun
       shader: unshaded
-  - type: RemoveComponents
-    components:
-    - type: ShrapnelChanceProjectile
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Reflective
     reflective:
     - Energy

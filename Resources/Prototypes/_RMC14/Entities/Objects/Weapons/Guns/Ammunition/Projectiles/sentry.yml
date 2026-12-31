@@ -57,6 +57,8 @@
   description: Huh? You shouldn't be able to see this...
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: IgniteOnProjectileHit
   - type: IgnorePredictionHide
   - type: Sprite

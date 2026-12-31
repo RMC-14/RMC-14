@@ -823,6 +823,8 @@
   id: RMCBulletRifle10x24mmWP
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     deleteOnCollide: false
     damage:
@@ -839,6 +841,8 @@
   id: RMCBulletRifle10x24mmIncendiary
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     damage:
       types:

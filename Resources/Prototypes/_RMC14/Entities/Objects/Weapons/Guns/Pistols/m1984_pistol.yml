@@ -126,7 +126,7 @@
   id: CMMagazinePistolM1984
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: CMBulletPistol9mm
   name: bullet (9mm)
   categories: [ HideSpawnMenu ]

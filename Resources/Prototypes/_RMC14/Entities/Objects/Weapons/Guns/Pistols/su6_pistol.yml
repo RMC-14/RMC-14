@@ -108,7 +108,7 @@
     proto: RMCBulletPistol45ACP
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: RMCBulletPistol45ACP
   name: bullet (.45 ACP)
   categories: [ HideSpawnMenu ]

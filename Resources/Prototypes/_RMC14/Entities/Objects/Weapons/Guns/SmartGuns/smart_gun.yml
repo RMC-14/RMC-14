@@ -479,6 +479,9 @@
   name: irradiated bullet (10x30mm)
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    sourceId: bullet
+    embedChance: 0.7
   - type: Projectile
     damage:
       types:

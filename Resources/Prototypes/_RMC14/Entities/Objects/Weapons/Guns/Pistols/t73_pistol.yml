@@ -210,7 +210,7 @@
     magState: impact
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: RMCBulletPistolT73
   name: bullet (7.62x25mm)
   categories: [ HideSpawnMenu ]
@@ -233,7 +233,7 @@
     proto: RMCBulletPistolT73
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: RMCBulletPistolT74Impact
   name: bullet (7.62x25mm impact)
   categories: [ HideSpawnMenu ]

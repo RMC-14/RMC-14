@@ -131,6 +131,8 @@
   name: DRGN flame jet
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: DeleteOnFixedDistanceStop
   - type: TriggerOnCollide
     fixtureID: projectile
@@ -207,6 +209,8 @@
   name: DRGN flame jet
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: IgniteOnProjectileHit
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/firesentry_projectile.rsi
@@ -246,6 +250,8 @@
   name: tank flamer jet
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: IgniteOnProjectileHit
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/firesentry_projectile.rsi

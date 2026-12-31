@@ -517,6 +517,8 @@
   id: RMCBullet10x20mmWP
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     deleteOnCollide: false
     damage:
@@ -533,6 +535,8 @@
   id: RMCBullet10x20mmIncendiary
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     damage:
       types:

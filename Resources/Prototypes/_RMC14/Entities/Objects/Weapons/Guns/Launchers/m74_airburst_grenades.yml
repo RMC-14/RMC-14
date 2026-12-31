@@ -141,9 +141,8 @@
   id: RMCBaseAirBurstProjectile
   categories: [ HideSpawnMenu ]
   components:
-  - type: RemoveComponents
-    components:
-    - type: ShrapnelChanceProjectile
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: TriggerOnFixedDistanceStop
     delay: 0
   - type: SpawnOnTrigger
@@ -320,9 +319,8 @@
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/airburst_projectiles.rsi
     layers:
     - state: starshell_bullet
-  - type: RemoveComponents
-    components:
-    - type: ShrapnelChanceProjectile
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: GunIFF
     enabled: true
   - type: Projectile
@@ -375,6 +373,8 @@
   name: .22 hornet round
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/airburst_projectiles.rsi
     layers:
@@ -404,7 +404,7 @@
       shader: unshaded
   - type: ShrapnelChanceProjectile
     sourceId: grenade_shrapnel
-    embedChance: 0.15
+    embedChance: 0.2
   - type: Projectile
     impactEffect: BulletImpactEffect
     damage:
@@ -433,6 +433,9 @@
   name: flaming shrapnel
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    sourceId: grenade_shrapnel
+    embedChance: 0.05
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/shotgun_projectiles.rsi
     layers:
@@ -468,9 +471,8 @@
   components:
   - type: TriggerOnFixedDistanceStop
     delay: 0
-  - type: RemoveComponents
-    components:
-    - type: ShrapnelChanceProjectile
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: IgnorePredictionHide
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Explosives/grenade_launcher.rsi

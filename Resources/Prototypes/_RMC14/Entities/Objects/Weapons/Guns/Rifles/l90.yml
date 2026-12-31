@@ -896,6 +896,8 @@
   id: BulletRifle7x43mmIncendiary
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     damage:
        types:
