@@ -137,7 +137,7 @@
     proto: CMBulletPistolMK45
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: CMBulletPistolMK45
   name: high-powered pistol bullet (.45)
   categories: [ HideSpawnMenu ]

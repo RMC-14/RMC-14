@@ -89,6 +89,8 @@
   id: RMCPelletHeavyShotgunBeanbag
   name: heavy beanbag slug
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/shotgun_projectiles.rsi
     layers:

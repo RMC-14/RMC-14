@@ -44,6 +44,8 @@
             max: 1
       - !type:DoActsBehavior
         acts: ["Destruction"]
+  - type: RMCSurgerySurface
+    profile: RMCSurgerySurfaceUnsuited
 
 - type: entity
   parent: CMBed

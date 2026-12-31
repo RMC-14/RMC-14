@@ -112,6 +112,8 @@
   id: BulletRifle10x24mmRubber
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     damage:
       types:
@@ -171,6 +173,8 @@
   id: Bullet10x20mmRubber
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     damage:
       types:
@@ -259,6 +263,8 @@
   name: rubber bullet (9mm)
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     damage:
       types:

@@ -224,6 +224,10 @@
   id: XenoHedgehogSpikeProjectile
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    sourceId: XenoBoneChips
+    embedChance: 0.6
+    count: 1
   - type: Projectile
     impactEffect: null
     damage:

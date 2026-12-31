@@ -5,6 +5,8 @@
   description: Huh? You shouldn't be able to see this...
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   # Added via code: IgniteOnProjectileHit, ProjectileMaxRange
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Ammunition/Projectiles/firesentry_projectile.rsi

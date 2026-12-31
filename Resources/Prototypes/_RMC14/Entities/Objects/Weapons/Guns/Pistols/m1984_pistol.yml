@@ -126,7 +126,7 @@
   id: CMMagazinePistolM1984
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: CMBulletPistol9mm
   name: bullet (9mm)
   categories: [ HideSpawnMenu ]
@@ -232,6 +232,9 @@
     damage:
       types:
         Piercing: 55 # TODO RMC14 30 shrapneltPistol9mmHP
+  - type: ShrapnelChanceProjectile
+    sourceId: pistol_hollow_point
+    embedChance: 0.3
 
 - type: Tag
   id: RMCCartridgePistol9mmHP

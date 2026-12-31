@@ -101,7 +101,7 @@
   id: CMMagazinePistolM1911
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: CMBulletPistol45ACP
   name: bullet (.45 ACP)
   categories: [ HideSpawnMenu ]

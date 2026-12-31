@@ -246,6 +246,8 @@
   id: BulletRifleM4SPRA19
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     damage:
       types:
@@ -271,6 +273,8 @@
   id: BulletRifleM4SPRA19Impact
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     damage:
       types:
@@ -305,6 +309,8 @@
   id: BulletRifleM4SPRA19Incendiary
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    embedChance: 0
   - type: Projectile
     damage:
       types:

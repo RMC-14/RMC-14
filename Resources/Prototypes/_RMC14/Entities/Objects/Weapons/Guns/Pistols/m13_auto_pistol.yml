@@ -313,6 +313,9 @@
   id: RMCBulletAutoPistol
   categories: [ HideSpawnMenu ]
   components:
+  - type: ShrapnelChanceProjectile
+    sourceId: bullet
+    embedChance: 0.2
   - type: Projectile
     damage:
       types:

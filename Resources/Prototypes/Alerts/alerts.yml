@@ -27,6 +27,7 @@
     - category: Breathing # Vox gang not calling this oxygen
     - category: Pressure  
     - alertType: Bleed
+    - alertType: ForeignObjectEmbedded
     - category: Temperature
     - category: Hunger
     - category: Thirst

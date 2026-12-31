@@ -94,7 +94,7 @@
     proto: RMCBulletPistol45ACPHI
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: RMCBulletPistol45ACPHI
   name: bullet (.45 ACP HI)
   components:
@@ -162,7 +162,7 @@
     proto: RMCBulletPistol45ACPHIAP
 
 - type: entity
-  parent: CMBulletBase
+  parent: CMBulletPistolBase
   id: RMCBulletPistol45ACPHIAP
   name: bullet (.45 ACP HIAP)
   components:

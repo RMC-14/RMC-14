@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   abstract: true
   id: RMCSkillBase
   components:
@@ -165,6 +165,22 @@
   id: RMCSkillSurgery
   name: Surgery
   categories: [ HideSpawnMenu ]
+  components:
+  - type: CMSurgerySkill
+    defaultToolSpeedMultiplier: 1.8
+    levels:
+    - level: 0
+      successCompensation: 0
+      speedMultiplier: 1
+    - level: 1
+      successCompensation: 0
+      speedMultiplier: 1.2
+    - level: 2
+      successCompensation: 1
+      speedMultiplier: 1
+    - level: 3
+      successCompensation: 3
+      speedMultiplier: 0.6
 
 - type: entity
   parent: RMCSkillBase
