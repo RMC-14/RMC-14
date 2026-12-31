@@ -233,12 +233,13 @@ public sealed partial class XenoEffectSystem : EntitySystem
         var first = SegmentStart + half;
         isShort = length <= first + 0.01f;
 
-        var gaps = (int) MathF.Ceiling((tip - first) / (half * 2f) - 0.01f);
+        var spacing = half * 2f;
+        var gaps = (int) MathF.Ceiling((tip - first) / spacing - 0.01f);
         // keeps the first piece behind the tip so they dont stack on short lines
         first = Math.Min(first, tip - half);
         for (var i = 0; i < gaps; i++)
         {
-            segments.Add(start + direction * MathHelper.Lerp(first, tip, (float) i / gaps));
+            segments.Add(start + direction * Math.Max(first, tip - spacing * (gaps - i)));
         }
 
         segments.Add(start + direction * tip);

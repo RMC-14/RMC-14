@@ -509,6 +509,9 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         for (var i = 0; i < _segments.Count; i++)
         {
             var effect = i == _segments.Count - 1 ? tip : segment;
+            if (TryGetEffectSprite(effect, out var sprite))
+                _sprite.LayerSetAutoAnimated(sprite.AsNullable(), 0, false);
+
             var position = _transform.ToMapCoordinates(origin.WithPosition(_segments[i])).Position;
             DrawEffect(args, effect, position, rotation);
         }
