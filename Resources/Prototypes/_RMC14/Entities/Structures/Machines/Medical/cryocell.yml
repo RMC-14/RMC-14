@@ -13,7 +13,7 @@
     sprite: _RMC14/Structures/Machines/Medical/cryo_cell.rsi
     drawdepth: Mobs
     noRot: true
-    offset: 0, 0.5
+    offset: 0.033, 0.623
     layers:
     - state: cell-off-empty
       map: [ "enum.CryoCellVisualLayers.Base" ]
