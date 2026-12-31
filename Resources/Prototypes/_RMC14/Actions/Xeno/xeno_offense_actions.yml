@@ -101,7 +101,7 @@
   id: ActionXenoTailStab
   parent: ActionXenoBase
   name: Tail Stab
-  description: Strikes the targeted enemy or barricade. The cooldown is faster if you miss.
+  description: Strikes the targeted enemy or barricade from up to 2.5 tiles away. The cooldown is faster if you miss.
   components:
   - type: Action
     itemIconStyle: NoItem
@@ -132,7 +132,7 @@
   parent: ActionXenoTailStab
   id: ActionXenoTailStabCorrosive
   name: Corrosive Tail Stab
-  description: Strikes the targeted enemy or barricade. The cooldown is faster if you miss. [color=red]It also injects diluted molecular acid into the target, dealing damage over time.[/color]
+  description: Strikes the targeted enemy or barricade from up to 2.5 tiles away. The cooldown is faster if you miss. [color=red]It also injects diluted molecular acid into the target, dealing damage over time.[/color]
   components:
   - type: Action
     icon:
@@ -143,13 +143,13 @@
   parent: ActionXenoTailStabCorrosive
   id: ActionXenoTailStabBoiler
   name: Corrosive Tail Stab
-  description: Strikes the targeted enemy or barricade. The cooldown is faster if you miss. [color=red]It also injects diluted molecular acid or neurotoxin into the target, dealing damage or stunning over time. Which type depends on current gas type.[/color]
+  description: Strikes the targeted enemy or barricade from up to 2.5 tiles away. The cooldown is faster if you miss. [color=red]It also injects diluted molecular acid or neurotoxin into the target, dealing damage or stunning over time. Which type depends on current gas type.[/color]
 
 - type: entity
   parent: ActionXenoTailStabCorrosive
   id: ActionXenoTailStabSentinel
   name: Catalytic Tail Stab
-  description: Strikes the targeted enemy or barricade. The cooldown is faster if you miss. Does additional burn damage if the target has paratoxin stacks, and if they have at least 10, gain a large speed and armor boost. Reduces paratoxin stacks by half.
+  description: Strikes the targeted enemy or barricade from up to 2.5 tiles away. The cooldown is faster if you miss. Does additional burn damage if the target has paratoxin stacks, and if they have at least 10, gain a large speed and armor boost. Reduces paratoxin stacks by half.
   components:
   - type: Action
     icon:
@@ -160,7 +160,7 @@
   parent: ActionXenoTailStabCorrosive
   id: ActionXenoTailStabDespoiler
   name: Finishing Tail Stab
-  description: Strikes the targeted enemy or barricade. The cooldown is faster if you miss. You deal extra armor-piercing damage to targets covered in acid. The stronger the acid the more damage and armor-piercing.
+  description: Strikes the targeted enemy or barricade from up to 2.5 tiles away. The cooldown is faster if you miss. You deal extra armor-piercing damage to targets covered in acid. The stronger the acid the more damage and armor-piercing.
 
 - type: entity
   parent: CMGuidebookActionXenoBase
@@ -185,7 +185,7 @@
   id: ActionXenoTailStabLanceAlt
   parent: ActionXenoTailStabLance
   name: Tail Lance Slam
-  description: Strikes the targeted enemy, doing low armor-piercing damage. The cooldown is faster if you miss.
+  description: Strikes the targeted enemy from up to 2.5 tiles away, doing low armor-piercing damage. The cooldown is faster if you miss.
   components:
   - type: Action
     itemIconStyle: NoItem
