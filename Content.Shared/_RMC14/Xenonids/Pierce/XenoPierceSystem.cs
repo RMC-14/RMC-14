@@ -86,7 +86,7 @@ public sealed partial class XenoPierceSystem : EntitySystem
                 SpawnAttachedTo(xeno.Comp.AttackEffect, ent.ToCoordinates());
         }
 
-        _xenoEffect.SpawnLine(xeno, tailEnd, xeno.Comp.TelegraphEffect, xeno.Comp.TelegraphTip, xeno.Comp.TelegraphShortTip);
+        _xenoEffect.SpawnTail(xeno, tailEnd, xeno.Comp.TelegraphEffect);
 
         _emote.TryEmoteWithChat(xeno, xeno.Comp.Emote, cooldown: xeno.Comp.EmoteCooldown);
 

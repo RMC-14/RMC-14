@@ -120,37 +120,22 @@
       cycle: true
 
 - type: entity
-  parent: RMCEffectXenoTelegraphAttackBase
   id: RMCEffectXenoTelegraphPierce
   categories: [ HideSpawnMenu ]
   components:
   - type: TimedDespawn
     lifetime: 0.3
   - type: XenoEffectFade
-  - type: Sprite
-    noRot: false
-    drawdepth: Overdoors
-    layers:
-    - state: xeno_telegraph_pierce_tail
-
-- type: entity
-  parent: RMCEffectXenoTelegraphPierce
-  id: RMCEffectXenoTelegraphPierceTip
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    drawdepth: Effects
-    layers:
-    - state: xeno_telegraph_pierce_anim
-
-- type: entity
-  parent: RMCEffectXenoTelegraphPierceTip
-  id: RMCEffectXenoTelegraphPierceTipShort
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    layers:
-    - state: xeno_telegraph_pierce_tip_short
+  - type: XenoTelegraphTail
+    segment:
+      sprite: _RMC14/Effects/xeno_telegraph.rsi
+      state: xeno_telegraph_pierce_tail
+    tip:
+      sprite: _RMC14/Effects/xeno_telegraph.rsi
+      state: xeno_telegraph_pierce_anim
+  - type: Tag
+    tags:
+    - HideContextMenu
 
 - type: entity
   parent: RMCEffectXenoTelegraphAttackBase

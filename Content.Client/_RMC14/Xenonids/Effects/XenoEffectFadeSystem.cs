@@ -13,17 +13,22 @@ public sealed partial class XenoEffectFadeSystem : EntitySystem
     {
         base.FrameUpdate(frameTime);
 
-        var time = _timing.CurTime;
         var query = EntityQueryEnumerator<XenoEffectFadeComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var fade, out var sprite))
         {
-            var alpha = 1f;
-            if (time < fade.StartTime)
-                alpha = 0f;
-            else if (fade.FadeTime > TimeSpan.Zero)
-                alpha = (float) Math.Clamp((fade.EndTime - time) / fade.FadeTime, 0, 1);
-
-            _sprite.SetColor((uid, sprite), sprite.Color.WithAlpha(alpha));
+            _sprite.SetColor((uid, sprite), sprite.Color.WithAlpha(GetAlpha(fade)));
         }
+    }
+
+    public float GetAlpha(XenoEffectFadeComponent fade)
+    {
+        var time = _timing.CurTime;
+        if (time < fade.StartTime)
+            return 0f;
+
+        if (fade.FadeTime <= TimeSpan.Zero)
+            return 1f;
+
+        return (float) Math.Clamp((fade.EndTime - time) / fade.FadeTime, 0, 1);
     }
 }

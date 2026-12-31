@@ -148,7 +148,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly HashSet<Vector2i> _tunnleableTileCache = [];
     private readonly Dictionary<(EntProtoId Id, XenoTelegraphPerimeterEdges Edges, bool Ready), EntityUid> _effectSprites = new();
     private readonly List<MapCoordinates> _cells = new();
-    private readonly List<Vector2> _segments = new();
     private readonly HashSet<Vector2i> _tiles = new();
     private readonly HashSet<Vector2i> _markerTiles = new();
     private readonly Queue<(Vector2i Indices, int Distance)> _smokeFrontier = new();
@@ -469,7 +468,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             return;
 
         var target = _xenoEffect.GetLineEnd(originMap, mousePos, tiles, blocker);
-        DrawTail(args, player, target, pierce.TelegraphEffect, pierce.TelegraphTip, pierce.TelegraphShortTip);
+        DrawTail(args, originMap, target, pierce.TelegraphEffect);
 
         if (blocker != null && TryGetEntityTile(blocker.Value, out var blockerInfo))
             DrawTileMarker(args.WorldHandle, blockerInfo, BlockerOutlineColor.WithAlpha(OutlineAlpha));
@@ -488,33 +487,26 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         var end = _preview.TailStabTarget is { } target && _xformQ.HasComp(target)
             ? _transform.GetMapCoordinates(target)
             : _tailStab.GetMissEnd(stab, originMap, mousePos);
-        DrawTail(args, stab, end, stab.Comp.TelegraphEffect, stab.Comp.TelegraphTip, stab.Comp.TelegraphShortTip);
+        DrawTail(args, originMap, end, stab.Comp.TelegraphEffect);
     }
 
-    private void DrawTail(
-        in OverlayDrawArgs args,
-        EntityUid player,
-        MapCoordinates target,
-        EntProtoId segment,
-        EntProtoId tip,
-        EntProtoId shortTip)
+    private void DrawTail(in OverlayDrawArgs args, MapCoordinates start, MapCoordinates end, EntProtoId effect)
     {
-        var origin = _transform.GetMoverCoordinates(player);
-        var end = _transform.ToCoordinates(origin.EntityId, target).Position;
-        var rotation = (end - origin.Position).ToWorldAngle() + _transform.GetWorldRotation(origin.EntityId);
-        _xenoEffect.GetLineSegments(origin.Position, end, _segments, out var isShort);
-        if (isShort)
-            tip = shortTip;
-
-        for (var i = 0; i < _segments.Count; i++)
+        var delta = end.Position - start.Position;
+        if (delta.LengthSquared() <= 0f ||
+            !_prototypes.TryIndex<EntityPrototype>(effect, out var effectProto) ||
+            !effectProto.TryComp<XenoTelegraphTailComponent>(out var tail, _componentFactory))
         {
-            var effect = i == _segments.Count - 1 ? tip : segment;
-            if (TryGetEffectSprite(effect, out var sprite))
-                _sprite.LayerSetAutoAnimated(sprite.AsNullable(), 0, false);
-
-            var position = _transform.ToMapCoordinates(origin.WithPosition(_segments[i])).Position;
-            DrawEffect(args, effect, position, rotation);
+            return;
         }
+
+        if (!_preview.Ready)
+            args.WorldHandle.UseShader(_prototypes.Index<ShaderPrototype>(UnreadyShader).Instance());
+
+        var segment = _sprite.GetState(tail.Segment).GetFrame(RsiDirection.South, 0);
+        var tip = _sprite.GetState(tail.Tip).GetFrame(RsiDirection.South, 0);
+        XenoOverlayDrawing.DrawTail(args.WorldHandle, start.Position, delta.ToWorldAngle(), delta.Length(), segment, tip);
+        args.WorldHandle.UseShader(null);
     }
 
     private void DrawBombard(

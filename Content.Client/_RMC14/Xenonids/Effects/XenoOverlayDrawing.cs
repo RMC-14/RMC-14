@@ -9,6 +9,7 @@ public static class XenoOverlayDrawing
     private const float CircleDashLength = 0.5f;
     private const float CircleGapLength = 0.3f;
     private const float CircleMaxPieceLength = 0.25f;
+    private const float TailStart = 0.5f;
 
     public static void DrawDashedCircle(DrawingHandleWorld handle, Vector2 center, float radius, Color color, float thickness = CircleThickness, float rotation = 0f)
     {
@@ -31,6 +32,31 @@ public static class XenoOverlayDrawing
                 DrawSegment(handle, previous, next, color, thickness);
                 previous = next;
             }
+        }
+    }
+
+    public static void DrawTail(
+        DrawingHandleWorld handle,
+        Vector2 start,
+        Angle rotation,
+        float length,
+        Texture segment,
+        Texture tip,
+        Color? color = null,
+        float extended = 1f)
+    {
+        var direction = rotation.ToWorldVec();
+        var near = Math.Min(TailStart, length - 0.5f);
+        var texture = tip;
+        for (var far = MathHelper.Lerp(near, length, extended); far > near; far -= 1f)
+        {
+            // crops the piece closest to the xeno
+            var cut = Math.Max(0f, near - (far - 1f));
+            var center = start + direction * (far - 0.5f);
+            var box = new Box2(-0.5f, -0.5f, 0.5f, 0.5f - cut).Translated(center);
+            var region = new UIBox2(0f, cut * texture.Height, texture.Width, texture.Height);
+            handle.DrawTextureRectRegion(texture, new Box2Rotated(box, rotation, center), color, region);
+            texture = segment;
         }
     }
 

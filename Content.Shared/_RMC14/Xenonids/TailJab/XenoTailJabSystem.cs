@@ -57,7 +57,7 @@ public sealed partial class XenoTailJabSystem : EntitySystem
 
         var target = args.Target;
 
-        _xenoEffect.SpawnLine(xeno, _transform.GetMapCoordinates(target), xeno.Comp.TelegraphEffect, xeno.Comp.TelegraphTip, xeno.Comp.TelegraphShortTip);
+        _xenoEffect.SpawnTail(xeno, _transform.GetMapCoordinates(target), xeno.Comp.TelegraphEffect);
 
         //TODO RMC14 targets chest
         var damage = new DamageSpecifier(xeno.Comp.Damage);

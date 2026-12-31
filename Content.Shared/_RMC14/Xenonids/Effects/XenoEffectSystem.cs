@@ -28,15 +28,8 @@ public sealed partial class XenoEffectSystem : EntitySystem
     [Dependency] private TurfSystem _turf = default!;
 
     public const float TargetRadius = 0.35f;
-    private const float SegmentStart = 0.5f;
-    private const float SegmentHalfLength = 0.5f;
-    // corner to corner
-    private const float DiagonalSegmentHalfLength = 0.625f;
-
-    private static readonly TimeSpan SegmentDelay = TimeSpan.FromSeconds(0.03);
 
     private readonly List<MapCoordinates> _cells = new();
-    private readonly List<Vector2> _segments = new();
 
     public override void Initialize()
     {
@@ -185,23 +178,15 @@ public sealed partial class XenoEffectSystem : EntitySystem
             : _interaction.InRangeUnobstructed(user, coordinates, range, collisionMask.Value);
     }
 
-    public void SpawnLine(EntityUid user, MapCoordinates target, EntProtoId segment, EntProtoId tip, EntProtoId shortTip)
+    public void SpawnTail(EntityUid user, MapCoordinates target, EntProtoId effect)
     {
         var origin = _transform.GetMoverCoordinates(user);
-        var end = _transform.ToCoordinates(origin.EntityId, target).Position;
-        var rotation = (end - origin.Position).ToWorldAngle();
-        GetLineSegments(origin.Position, end, _segments, out var isShort);
-        if (isShort)
-            tip = shortTip;
+        var delta = _transform.ToCoordinates(origin.EntityId, target).Position - origin.Position;
+        var length = delta.Length();
+        if (length <= 0f)
+            return;
 
-        var effects = new List<XenoEffect>(_segments.Count);
-        for (var i = 0; i < _segments.Count; i++)
-        {
-            var id = i == _segments.Count - 1 ? tip : segment;
-            effects.Add(new XenoEffect(id, GetNetCoordinates(origin.WithPosition(_segments[i])), rotation, Delay: SegmentDelay * i));
-        }
-
-        RaiseEffects(user, effects);
+        RaiseEffects(user, new List<XenoEffect> { new(effect, GetNetCoordinates(origin), delta.ToWorldAngle(), Length: length) });
     }
 
     public MapCoordinates GetLineEnd(MapCoordinates start, MapCoordinates target, List<LineTile> tiles, EntityUid? blocker)
@@ -215,34 +200,6 @@ public sealed partial class XenoEffectSystem : EntitySystem
         // blocked lines keep their aim but stop level with the last tile reached
         var reach = Vector2.Dot(tiles[^1].Coordinates.Position - start.Position, direction);
         return start.Offset(direction * Math.Clamp(reach, 0f, length));
-    }
-
-    public void GetLineSegments(Vector2 start, Vector2 end, List<Vector2> segments, out bool isShort)
-    {
-        segments.Clear();
-        isShort = false;
-
-        var delta = end - start;
-        var length = delta.Length();
-        if (length <= 0f)
-            return;
-
-        var direction = delta / length;
-        var half = delta.ToWorldAngle().GetDir().IsCardinal() ? SegmentHalfLength : DiagonalSegmentHalfLength;
-        var tip = length - half;
-        var first = SegmentStart + half;
-        isShort = length <= first + 0.01f;
-
-        var spacing = half * 2f;
-        var gaps = (int) MathF.Ceiling((tip - first) / spacing - 0.01f);
-        // keeps the first piece behind the tip so they dont stack on short lines
-        first = Math.Min(first, tip - half);
-        for (var i = 0; i < gaps; i++)
-        {
-            segments.Add(start + direction * Math.Max(first, tip - spacing * (gaps - i)));
-        }
-
-        segments.Add(start + direction * tip);
     }
 
     public void SpawnScattered(EntityUid user, List<TileRef> area, EntProtoId effect, int min, int max)
@@ -350,10 +307,13 @@ public sealed partial class XenoEffectSystem : EntitySystem
                 circle.RotationDuration = effect.Duration;
             }
 
+            if (TryComp(spawned, out XenoTelegraphTailComponent? tail))
+                tail.Length = effect.Length;
+
             if (TryComp(spawned, out XenoEffectFadeComponent? fade) &&
                 TryComp(spawned, out TimedDespawnComponent? despawn))
             {
-                fade.StartTime = _timing.CurTime + effect.Delay;
+                fade.StartTime = _timing.CurTime;
                 fade.EndTime = _timing.CurTime + TimeSpan.FromSeconds(despawn.Lifetime);
             }
 

@@ -43,10 +43,4 @@ public sealed partial class XenoTailJabComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphPierce";
-
-    [DataField, AutoNetworkedField]
-    public EntProtoId TelegraphTip = "RMCEffectXenoTelegraphPierceTip";
-
-    [DataField, AutoNetworkedField]
-    public EntProtoId TelegraphShortTip = "RMCEffectXenoTelegraphPierceTipShort";
 }

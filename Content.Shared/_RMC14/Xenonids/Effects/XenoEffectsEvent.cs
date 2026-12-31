@@ -20,4 +20,4 @@ public readonly record struct XenoEffect(
     Angle Rotation = default,
     float Radius = 0f,
     TimeSpan Duration = default,
-    TimeSpan Delay = default);
+    float Length = 0f);

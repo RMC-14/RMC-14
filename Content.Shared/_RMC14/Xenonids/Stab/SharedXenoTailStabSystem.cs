@@ -268,7 +268,7 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
 
     private void SpawnTail(Entity<XenoTailStabComponent> stab, MapCoordinates target)
     {
-        _xenoEffect.SpawnLine(stab, target, stab.Comp.TelegraphEffect, stab.Comp.TelegraphTip, stab.Comp.TelegraphShortTip);
+        _xenoEffect.SpawnTail(stab, target, stab.Comp.TelegraphEffect);
     }
 
     public MapCoordinates GetMissEnd(Entity<XenoTailStabComponent> stab, MapCoordinates origin, MapCoordinates target)
