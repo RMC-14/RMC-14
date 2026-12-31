@@ -28,19 +28,19 @@ namespace Content.Server._RMC14.Medical.Surgery;
 
 public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
 {
-    [Dependency] private readonly BodySystem _body = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly EntityLookupSystem _entityLookup = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly WoundsSystem _wounds = default!;
+    [Dependency] private BodySystem _body = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private EntityLookupSystem _entityLookup = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private WoundsSystem _wounds = default!;
 
     private readonly List<EntProtoId> _surgeries = new();
 
@@ -52,7 +52,6 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
 
         SubscribeLocalEvent<RMCSurgeryComplicationEffectsComponent, CMSurgeryStepEvent>(OnStepBleedComplete);
         SubscribeLocalEvent<RMCSurgeryComplicationEffectsComponent, CMSurgeryStepFailedEvent>(OnStepBleedFailed);
-        SubscribeLocalEvent<RMCSurgeryLaserScalpelClampChanceEffectComponent, CMSurgeryStepEvent>(OnLaserScalpelStepComplete);
         SubscribeLocalEvent<CMSurgeryClampBleedEffectComponent, CMSurgeryStepEvent>(OnStepClampBleedComplete);
         SubscribeLocalEvent<CMSurgeryStepEmoteEffectComponent, CMSurgeryStepEvent>(OnStepScreamComplete);
         SubscribeLocalEvent<RMCSurgeryStepSpawnEffectComponent, CMSurgeryStepEvent>(OnStepSpawnComplete);
@@ -124,10 +123,14 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
 
     private void OnStepBleedComplete(Entity<RMCSurgeryComplicationEffectsComponent> ent, ref CMSurgeryStepEvent args)
     {
+        var successBleedDamage = ent.Comp.SuccessBleedDamage;
+        if (TryClampLaserScalpelBleeders(ent.Owner, args.Part, args.Tools))
+            successBleedDamage = null;
+
         ApplyComplicationDamage(
             args.Body,
             args.Part,
-            ent.Comp.SuccessBleedDamage,
+            successBleedDamage,
             ent.Comp.SuccessDirectDamage);
 
         ApplyComplicationSplash(args.Body, ent.Comp, failed: false);
@@ -144,17 +147,21 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
         ApplyComplicationSplash(args.Body, ent.Comp, failed: true);
     }
 
-    private void OnLaserScalpelStepComplete(Entity<RMCSurgeryLaserScalpelClampChanceEffectComponent> ent, ref CMSurgeryStepEvent args)
+    private bool TryClampLaserScalpelBleeders(EntityUid step, EntityUid part, List<EntityUid> tools)
     {
-        if (!TryGetLaserScalpelClampChance(args.Tools, out var chance) ||
-            chance <= 0f ||
-            !_random.Prob(chance) ||
-            HasComp<CMBleedersClampedComponent>(args.Part))
-        {
-            return;
-        }
+        if (!HasComp<RMCSurgeryLaserScalpelClampChanceEffectComponent>(step))
+            return false;
 
-        AddComp<CMBleedersClampedComponent>(args.Part);
+        if (HasComp<CMBleedersClampedComponent>(part))
+            return true;
+
+        if (!TryGetLaserScalpelClampChance(tools, out var chance) ||
+            chance <= 0f ||
+            !_random.Prob(chance))
+            return false;
+
+        AddComp<CMBleedersClampedComponent>(part);
+        return true;
     }
 
     private void ApplyComplicationDamage(EntityUid body, EntityUid part, int? bleedDamage, DamageSpecifier? directDamage)

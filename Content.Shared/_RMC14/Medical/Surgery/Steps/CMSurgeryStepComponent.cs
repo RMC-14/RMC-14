@@ -16,6 +16,9 @@ public sealed partial class CMSurgeryStepComponent : Component
     [DataField, AutoNetworkedField]
     public int Skill = 1;
 
+    [DataField, AutoNetworkedField]
+    public bool IgnoreSurface;
+
     [DataField]
     public EntProtoId<CMSurgeryStepComponent>? ValidationStep;
 

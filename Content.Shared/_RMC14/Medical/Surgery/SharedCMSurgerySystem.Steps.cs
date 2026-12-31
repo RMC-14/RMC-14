@@ -1,4 +1,4 @@
-﻿using Content.Shared._RMC14.Medical.Surgery.Conditions;
+using Content.Shared._RMC14.Medical.Surgery.Conditions;
 using Content.Shared._RMC14.Medical.Surgery.Steps;
 using Content.Shared._RMC14.Medical.Surgery.Tools;
 using Content.Shared._RMC14.Xenonids.Parasite;
@@ -14,20 +14,6 @@ namespace Content.Shared._RMC14.Medical.Surgery;
 
 public abstract partial class SharedCMSurgerySystem
 {
-    private static readonly Dictionary<Type, EntProtoId<RMCSurgeryToolComponent>> RecommendedToolPrototypes = new()
-    {
-        [typeof(RMCSurgeryToolRetractorComponent)] = "CMRetractor",
-        [typeof(RMCSurgeryToolHemostatComponent)] = "CMHemostat",
-        [typeof(RMCSurgeryToolCauteryComponent)] = "CMCautery",
-        [typeof(RMCSurgeryToolDrillComponent)] = "CMSurgicalDrill",
-        [typeof(RMCSurgeryToolScalpelComponent)] = "CMScalpel",
-        [typeof(RMCSurgeryToolBoneSawComponent)] = "CMCircularSaw",
-        [typeof(RMCSurgeryToolBoneGelComponent)] = "CMBoneGel",
-        [typeof(RMCSurgeryToolScalpelManagerComponent)] = "CMScalpelManager",
-        [typeof(RMCSurgeryToolLaserScalpelComponent)] = "CMScalpelLaserAdvanced",
-        [typeof(RMCSurgeryToolPictSystemComponent)] = "CMScalpelPICT",
-    };
-
     private void InitializeSteps()
     {
         SubscribeLocalEvent<CMSurgeryStepComponent, CMSurgeryStepEvent>(OnToolStep);
@@ -178,7 +164,7 @@ public abstract partial class SharedCMSurgerySystem
                 if (!TryFindToolForCapability(args.Tools, requiredType, out var withComp))
                 {
                     args.Invalid = StepInvalidReason.MissingTool;
-                    args.Popup = $"You need {GetToolPopupName(requiredType)} to perform this step!";
+                    args.Popup = $"You need {GetToolPopupName(requiredKind.Component)} to perform this step!";
 
                     return;
                 }
@@ -233,8 +219,9 @@ public abstract partial class SharedCMSurgerySystem
                 ? currentStepComp.Tool.Values.Select(required => required.Component.GetType()).ToArray()
                 : Array.Empty<Type>();
 
-        var successChance = GetStepSuccessChance(body, user, validTools, requiredKinds, args.Step);
-        var durationMultiplier = GetStepDurationMultiplier(body, user, validTools, requiredKinds, args.Step);
+        var ignoreSurface = TryComp(step, out CMSurgeryStepComponent? surfaceStepComp) && surfaceStepComp.IgnoreSurface;
+        var successChance = GetStepSuccessChance(body, user, validTools, requiredKinds, args.Step, ignoreSurface);
+        var durationMultiplier = GetStepDurationMultiplier(body, user, validTools, requiredKinds, args.Step, ignoreSurface);
 
         if (_net.IsServer)
         {
@@ -393,10 +380,10 @@ public abstract partial class SharedCMSurgerySystem
         return false;
     }
 
-    private string GetToolPopupName(Type capabilityType)
+    private string GetToolPopupName(IComponent requiredKind)
     {
-        if (RecommendedToolPrototypes.TryGetValue(capabilityType, out var prototypeId) &&
-            _prototypes.TryIndex<EntityPrototype>(prototypeId, out var prototype))
+        if (requiredKind is RMCSurgeryToolCapabilityComponent capability &&
+            _prototypes.TryIndex<EntityPrototype>(capability.RecommendedToolPrototype, out var prototype))
         {
             return $"the {prototype.Name}";
         }

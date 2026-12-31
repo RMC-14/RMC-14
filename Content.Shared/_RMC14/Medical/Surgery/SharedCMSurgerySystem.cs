@@ -31,21 +31,21 @@ namespace Content.Shared._RMC14.Medical.Surgery;
 
 public abstract partial class SharedCMSurgerySystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedBodySystem _body = default!;
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly RotateToFaceSystem _rotateToFace = default!;
-    [Dependency] private readonly SkillsSystem _skills = default!;
-    [Dependency] private readonly StandingStateSystem _standing = default!;
-    [Dependency] private readonly SharedStackSystem _stacks = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedBodySystem _body = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private RotateToFaceSystem _rotateToFace = default!;
+    [Dependency] private SkillsSystem _skills = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private SharedStackSystem _stacks = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly Dictionary<EntProtoId, EntityUid> _surgeries = new();
     private static readonly EntProtoId<SkillDefinitionComponent> SurgerySkill = "RMCSkillSurgery";
@@ -118,7 +118,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
                     requiredTypes.Add(registration.Type);
             }
 
-            foreach (var tool in GetTools(args.User))
+            foreach (var tool in validTools ?? throw new InvalidOperationException("A valid surgery step did not provide its validated tools."))
             {
                 if (!TryGetToolType(tool, args.Step, requiredTypes, out _) ||
                     !TryComp(tool, out RMCSurgeryToolComponent? toolComp) ||
@@ -272,9 +272,11 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         EntityUid user,
         List<EntityUid>? tools,
         IReadOnlyCollection<Type> requiredKinds,
-        EntProtoId step)
+        EntProtoId step,
+        bool ignoreSurface)
     {
-        var totalPenalty = GetToolSuitabilityScore(tools, requiredKinds, step) + GetSurfaceSuitabilityScore(body) + GetSkillCompensationScore(user);
+        var surfacePenalty = ignoreSurface ? 0 : GetSurfaceSuitabilityScore(body);
+        var totalPenalty = GetToolSuitabilityScore(tools, requiredKinds, step) + surfacePenalty + GetSkillCompensationScore(user);
         var failureChance = GetFailureChance(totalPenalty);
         return 1f - failureChance;
     }
@@ -283,10 +285,11 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         EntityUid user,
         List<EntityUid>? tools,
         IReadOnlyCollection<Type> requiredKinds,
-        EntProtoId step)
+        EntProtoId step,
+        bool ignoreSurface)
     {
         var toolMultiplier = GetToolSpeedMultiplier(tools, requiredKinds, step);
-        var surfaceMultiplier = GetSurfaceSpeedMultiplier(body);
+        var surfaceMultiplier = ignoreSurface ? 1f : GetSurfaceSpeedMultiplier(body);
         var skillMultiplier = GetSkillSpeedMultiplier(user);
         return toolMultiplier * surfaceMultiplier * skillMultiplier;
     }

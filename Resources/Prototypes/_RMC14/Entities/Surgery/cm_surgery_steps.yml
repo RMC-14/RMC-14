@@ -50,6 +50,7 @@
   name: Cut with a scalpel
   components:
   - type: CMSurgeryStep
+    ignoreSurface: true
     tool:
     - type: RMCSurgeryToolScalpel
     replacementSteps:
@@ -271,6 +272,7 @@
   name: Close incision
   components:
   - type: CMSurgeryStep
+    ignoreSurface: true
     tool:
     - type: RMCSurgeryToolCautery
     startSound:
@@ -297,6 +299,7 @@
   name: Cut exoskeleton carapace
   components:
   - type: CMSurgeryStep
+    ignoreSurface: true
     skill: 2
     tool:
     - type: RMCSurgeryToolBoneSaw
@@ -314,6 +317,7 @@
   name: Pry exoskeleton open
   components:
   - type: CMSurgeryStep
+    ignoreSurface: true
     skill: 2
     tool:
     - type: RMCSurgeryToolRetractor
@@ -333,6 +337,7 @@
   name: Sever organ connections
   components:
   - type: CMSurgeryStep
+    ignoreSurface: true
     skill: 2
     tool:
     - type: RMCSurgeryToolScalpel
@@ -352,6 +357,7 @@
   name: Remove xenonid organ
   components:
   - type: CMSurgeryStep
+    ignoreSurface: true
     skill: 2
     tool:
     - type: RMCSurgeryToolHemostat
@@ -370,6 +376,7 @@
   name: Open incision with an Incision Management System
   components:
   - type: CMSurgeryStep
+    ignoreSurface: true
     skill: 1
     validationStep: CMSurgeryStepOpenIncisionScalpel
     tool:
@@ -398,7 +405,8 @@
   name: Open incision with a Laser Scalpel
   components:
   - type: CMSurgeryStep
-    skill: 2
+    ignoreSurface: true
+    skill: 1
     validationStep: CMSurgeryStepOpenIncisionScalpel
     tool:
     - type: RMCSurgeryToolLaserScalpel
@@ -414,6 +422,7 @@
   - type: RMCSurgeryLaserScalpelClampChanceEffect
   - type: CMSurgeryStepEmoteEffect
   - type: RMCSurgeryComplicationEffects
+    successBleedDamage: 10
     failureDirectDamage:
       types:
         Blunt: 7.5
@@ -457,8 +466,6 @@
       path: /Audio/_RMC14/Medical/Surgery/cautery1.ogg
     endSound:
       path: /Audio/_RMC14/Medical/Surgery/cautery2.ogg
-    bodyRemove:
-    - type: VictimInfected
   - type: Sprite
     sprite: _RMC14/Objects/Medical/Surgery/scalpel.rsi
     state: pict_system
