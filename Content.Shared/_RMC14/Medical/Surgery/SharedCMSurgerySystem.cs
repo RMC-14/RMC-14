@@ -269,28 +269,28 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     }
 
     protected float GetStepSuccessChance(EntityUid body,
-        EntityUid user,
         List<EntityUid>? tools,
         IReadOnlyCollection<Type> requiredKinds,
         EntProtoId step,
-        bool ignoreSurface)
+        bool ignoreSurface,
+        int skillCompensation)
     {
         var surfacePenalty = ignoreSurface ? 0 : GetSurfaceSuitabilityScore(body);
-        var totalPenalty = GetToolSuitabilityScore(tools, requiredKinds, step) + surfacePenalty + GetSkillCompensationScore(user);
+        var totalPenalty = GetToolSuitabilityScore(tools, requiredKinds, step) + surfacePenalty + skillCompensation;
         var failureChance = GetFailureChance(totalPenalty);
         return 1f - failureChance;
     }
 
     protected float GetStepDurationMultiplier(EntityUid body,
-        EntityUid user,
         List<EntityUid>? tools,
         IReadOnlyCollection<Type> requiredKinds,
         EntProtoId step,
-        bool ignoreSurface)
+        bool ignoreSurface,
+        float skillMultiplier,
+        float defaultToolSpeedMultiplier)
     {
-        var toolMultiplier = GetToolSpeedMultiplier(tools, requiredKinds, step);
+        var toolMultiplier = GetToolSpeedMultiplier(tools, requiredKinds, step, defaultToolSpeedMultiplier);
         var surfaceMultiplier = ignoreSurface ? 1f : GetSurfaceSpeedMultiplier(body);
-        var skillMultiplier = GetSkillSpeedMultiplier(user);
         return toolMultiplier * surfaceMultiplier * skillMultiplier;
     }
 
@@ -305,35 +305,27 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         };
     }
 
-    private int GetSkillCompensationScore(EntityUid user)
+    private CMSurgerySkillComponent GetSurgerySkillProfile()
     {
-        if (!TryComp(user, out SkillsComponent? skills))
-            return 0;
-
-        Entity<SkillsComponent?> userSkills = (user, skills);
-        var skillLevel = _skills.GetSkill(userSkills, SurgerySkill);
-        return skillLevel switch
+        if (_prototypes.TryIndex<EntityPrototype>(SurgerySkill, out var prototype) &&
+            prototype.TryGetComponent<CMSurgerySkillComponent>(out var skill, _compFactory))
         {
-            >= 3 => 3,
-            2 => 1,
-            _ => 0,
-        };
+            return skill;
+        }
+
+        throw new InvalidOperationException($"Surgery skill prototype {SurgerySkill} is missing {nameof(CMSurgerySkillComponent)}.");
     }
 
-    private float GetSkillSpeedMultiplier(EntityUid user)
+    private static CMSurgerySkillLevelModifier GetSurgerySkillLevelModifier(CMSurgerySkillComponent skill, int level)
     {
-        if (!TryComp(user, out SkillsComponent? skills))
-            return 1f;
-
-        Entity<SkillsComponent?> userSkills = (user, skills);
-        var skillLevel = _skills.GetSkill(userSkills, SurgerySkill);
-        return skillLevel switch
+        CMSurgerySkillLevelModifier? selected = null;
+        foreach (var modifier in skill.Levels)
         {
-            <= 0 => 1f,
-            1 => 1.2f,
-            2 => 1f,
-            _ => 0.6f,
-        };
+            if (modifier.Level <= level && (selected == null || modifier.Level > selected.Value.Level))
+                selected = modifier;
+        }
+
+        return selected ?? throw new InvalidOperationException($"Surgery skill prototype has no modifier for level {level}.");
     }
 
     private int GetSurfaceSuitabilityScore(EntityUid body)
@@ -383,10 +375,14 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         return 0;
     }
 
-    private float GetToolSpeedMultiplier(List<EntityUid>? tools, IReadOnlyCollection<Type> requiredKinds, EntProtoId step)
+    private float GetToolSpeedMultiplier(
+        List<EntityUid>? tools,
+        IReadOnlyCollection<Type> requiredKinds,
+        EntProtoId step,
+        float defaultToolSpeedMultiplier)
     {
         if (tools == null)
-            return 1.8f;
+            return defaultToolSpeedMultiplier;
 
         foreach (var tool in tools)
         {
@@ -394,7 +390,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
                 return speedMultiplier;
         }
 
-        return 1.8f;
+        return defaultToolSpeedMultiplier;
     }
 
     private bool TryGetToolType(
