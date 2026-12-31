@@ -98,5 +98,6 @@ public sealed partial class DropshipUtilitySystem : EntitySystem
     public void ResetActivationCooldown(Entity<DropshipUtilityComponent> ent)
     {
         ent.Comp.NextActivateAt = _timing.CurTime + ent.Comp.ActivateDelay;
+        Dirty(ent);
     }
 }

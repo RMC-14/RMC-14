@@ -1139,7 +1139,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
-        TrySelectTarget(ent, target.Value);
+        SelectTarget(ent, target.Value);
     }
 
     private void OnWeaponsMedevacSelect(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsMedevacSelectMsg args)
@@ -1151,8 +1151,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             return;
         }
 
-        if (TrySelectTarget(ent, target.Value))
-            _popup.PopupClient("You move your dropship above the selected stretcher's beacon. You can now manually activate the medevac system to hoist the patient up.", args.Actor);
+        SelectTarget(ent, target.Value);
     }
 
     private void OnWeaponsFultonSelect(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsFultonSelectMsg args)
@@ -1552,13 +1551,12 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         args.AddModifier(ent.Comp.Abbreviation);
     }
 
-    private bool TrySelectTarget(Entity<DropshipTerminalWeaponsComponent> ent, EntityUid target)
+    private void SelectTarget(Entity<DropshipTerminalWeaponsComponent> ent, EntityUid target)
     {
         if (!_dropship.TryGetGridDropship(ent, out var dropship) || _fireMission.HasActiveFireMission(dropship))
-            return false;
+            return;
 
         SetTerminalTargets(ent, GetNetEntity(target), target);
-        return true;
     }
 
     public bool TrySetCameraTarget(EntityUid terminal, EntityUid? newTarget)

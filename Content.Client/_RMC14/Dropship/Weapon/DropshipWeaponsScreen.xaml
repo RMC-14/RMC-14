@@ -52,7 +52,12 @@
                         <BoxContainer Name="RecoveryPanel" Access="Public" Orientation="Vertical" SeparationOverride="21">
                             <Label Name="RecoveryRange" Access="Public" Align="Center" FontColorOverride="#00B83E" />
                             <GridContainer Name="RecoveryGrid" Access="Public" Columns="2" HorizontalAlignment="Center" HSeparationOverride="16" VSeparationOverride="4" />
-                            <RichTextLabel Name="RecoveryPrompt" Access="Public" HorizontalAlignment="Center" MaxWidth="456" />
+                            <RichTextLabel Name="RecoveryPrompt" Access="Public" Text="{Loc 'rmc-dropship-weapons-recover'}" ModulateSelfOverride="#00FF36"
+                                           HorizontalAlignment="Center" MaxWidth="456" />
+                            <BoxContainer Name="HoistStatus" Access="Public" Orientation="Vertical" SeparationOverride="8" Visible="False">
+                                <BoxContainer Name="HoistModules" Access="Public" Orientation="Vertical" HorizontalAlignment="Center" SeparationOverride="4" />
+                                <Label Name="HoistWarning" Access="Public" Text="{Loc 'rmc-dropship-weapons-fire-not-flying'}" Align="Center" FontColorOverride="#FFD483" Visible="False" />
+                            </BoxContainer>
                         </BoxContainer>
                         <GridContainer Name="DeployerStats" Access="Public" Columns="2" HorizontalAlignment="Center" HSeparationOverride="19" VSeparationOverride="5">
                             <Label Text="{Loc 'rmc-dropship-equipment-deployer-condition-label'}" FontColorOverride="#00B83E" />

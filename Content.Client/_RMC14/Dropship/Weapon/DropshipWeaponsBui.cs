@@ -13,9 +13,11 @@ using Content.Shared._RMC14.Dropship.Utility.Components;
 using Content.Shared._RMC14.Dropship.Utility.Systems;
 using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.Medical.MedevacStretcher;
 using Content.Shared._RMC14.ParaDrop;
 using Content.Shared._RMC14.PayloadDeployment.Components;
 using Content.Shared._RMC14.TacticalMap;
+using Content.Shared.Buckle.Components;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface.Controls;
@@ -47,7 +49,8 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
     private readonly Dictionary<EntProtoId<DropshipWeaponComponent>, int> _ammoCapacities = new();
     private readonly List<(DropshipWeaponPointLocation? Location, NetEntity Id)> _weaponPoints = new(4);
     private readonly List<WeaponMount> _mounts = new(4);
-    private readonly List<NetEntity> _utilities = new(3);
+    private readonly List<(float Row, float Column, NetEntity Id)> _utilityPoints = new(3);
+    private readonly List<NetEntity> _hoisting = new(3);
     private readonly List<NetEntity> _electronics = new(2);
     private readonly List<TargetEnt> _visibleTargets = new(TargetsPerPage);
     private bool _targetSelectionLocked;
@@ -156,8 +159,7 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
         Window.OffsetLeftButton.Disabled = Window.OffsetRightButton.Disabled = locked;
         Window.ResetOffsetButton.Disabled = locked;
 
-        var equipment = first.State == Equip || second.State == Equip;
-        var changed = (NeedsWeapons(first.State) || NeedsWeapons(second.State)) && ReadMounts(equipment);
+        var changed = ReadMounts(first.State, second.State);
         var hovered = Window.Panel.UserInterfaceManager.CurrentlyHovered as DropshipWeaponsButton;
         var oldToolTip = hovered?.ToolTip;
 
@@ -175,6 +177,8 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
 
             if (selection.State == Equip)
                 SetEquipment(firstScreen, screen, selection.Weapon, !readoutsOnly || changed);
+            else if (selection.State == Medevac)
+                SetMedevacStatus(screen, selection.MedevacPage, terminal);
             else if (selection.State is Spotlight or EquipmentDeployer or Launch or Paradrop)
                 SetUtility(firstScreen, screen, selection, terminal);
             else if (selection.State == Cams)
@@ -407,10 +411,16 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
         public bool HasAmmo => Ammo is { RoundsPerShot: > 0 } ammo && ammo.Rounds >= ammo.RoundsPerShot;
     }
 
-    private bool ReadMounts(bool equipment)
+    private bool ReadMounts(DropshipTerminalWeaponsScreen first, DropshipTerminalWeaponsScreen second)
     {
+        var weapons = NeedsWeapons(first) || NeedsWeapons(second);
+        var equipment = first == Equip || second == Equip;
+        var utilities = equipment || first == Medevac || second == Medevac;
+        if (!weapons && !utilities)
+            return false;
+
         _weaponPoints.Clear();
-        _utilities.Clear();
+        _utilityPoints.Clear();
         _electronics.Clear();
         if (!_system.TryGetGridDropship(Owner, out var dropship))
         {
@@ -421,26 +431,29 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
 
         foreach (var point in dropship.Comp.AttachmentPoints)
         {
-            if (equipment)
+            if (utilities && EntMan.TryGetComponent(point, out DropshipUtilityPointComponent? slot))
             {
-                if (EntMan.TryGetComponent(point, out DropshipUtilityPointComponent? slot) &&
-                    _system.TryGetAttachmentContained(point, slot.UtilitySlotId, out var item))
-                    _utilities.Add(EntMan.GetNetEntity(item));
-
-                if (EntMan.TryGetComponent(point, out DropshipElectronicSystemPointComponent? electronic) &&
-                    _system.TryGetAttachmentContained(point, electronic.ContainerId, out var system) &&
-                    EntMan.HasComponent<DropshipSpotlightComponent>(system))
-                    _electronics.Add(EntMan.GetNetEntity(system));
+                var position = EntMan.GetComponent<TransformComponent>(point).LocalPosition;
+                var id = _system.TryGetAttachmentContained(point, slot.UtilitySlotId, out var item) ? EntMan.GetNetEntity(item) : NetEntity.Invalid;
+                _utilityPoints.Add((-position.Y, position.X, id));
             }
 
-            if (EntMan.TryGetComponent(point, out DropshipWeaponPointComponent? mount) &&
+            if (equipment && EntMan.TryGetComponent(point, out DropshipElectronicSystemPointComponent? electronic) &&
+                _system.TryGetAttachmentContained(point, electronic.ContainerId, out var system) &&
+                EntMan.HasComponent<DropshipSpotlightComponent>(system))
+                _electronics.Add(EntMan.GetNetEntity(system));
+
+            if (weapons && EntMan.TryGetComponent(point, out DropshipWeaponPointComponent? mount) &&
                 _system.TryGetAttachmentContained(point, mount.WeaponContainerSlotId, out var weapon))
                 _weaponPoints.Add((mount.Location, EntMan.GetNetEntity(weapon)));
         }
 
         // AttachmentPoints is a HashSet so the order can differ between clients
+        _utilityPoints.Sort();
+        if (!weapons)
+            return false;
+
         _weaponPoints.Sort();
-        _utilities.Sort();
         _electronics.Sort();
 
         var changed = false;
@@ -1012,11 +1025,11 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
 
     private void SetEquipment(bool first, DropshipWeaponsScreen screen, NetEntity? selected, bool updateWeapons)
     {
-        SetEquipmentKey(first, screen.LeftRow.Three, _utilities, 0);
-        SetEquipmentKey(first, screen.LeftRow.Four, _utilities, 1);
-        SetEquipmentKey(first, screen.LeftRow.Five, _utilities, 2);
-        SetEquipmentKey(first, screen.RightRow.Three, _electronics, 0);
-        SetEquipmentKey(first, screen.RightRow.Four, _electronics, 1);
+        SetEquipmentKey(first, screen.LeftRow.Three, _utilityPoints.ElementAtOrDefault(0).Id);
+        SetEquipmentKey(first, screen.LeftRow.Four, _utilityPoints.ElementAtOrDefault(1).Id);
+        SetEquipmentKey(first, screen.LeftRow.Five, _utilityPoints.ElementAtOrDefault(2).Id);
+        SetEquipmentKey(first, screen.RightRow.Three, _electronics.ElementAtOrDefault(0));
+        SetEquipmentKey(first, screen.RightRow.Four, _electronics.ElementAtOrDefault(1));
         if (!updateWeapons)
             return;
 
@@ -1058,9 +1071,9 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
         }
     }
 
-    private void SetEquipmentKey(bool first, DropshipWeaponsButton key, List<NetEntity> equipment, int index)
+    private void SetEquipmentKey(bool first, DropshipWeaponsButton key, NetEntity id)
     {
-        if (index >= equipment.Count)
+        if (!id.Valid)
         {
             if (key.BoundEntity != null)
                 key.SetData(null);
@@ -1068,7 +1081,6 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
             return;
         }
 
-        var id = equipment[index];
         if (key.BoundEntity == id)
             return;
 
@@ -1100,7 +1112,10 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
         var start = page * TargetsPerPage;
         var selected = terminal.Target;
         screen.ReadoutTitle.Text = Loc.GetString(medevac ? "rmc-dropship-medevac-system-screen-text" : "rmc-dropship-fulton-system-screen-text");
-        screen.RecoveryGrid.Visible = screen.RecoveryPrompt.Visible = targets.Count > 0;
+        screen.RecoveryGrid.Visible = targets.Count > 0;
+        screen.RecoveryPrompt.Visible = !medevac && targets.Count > 0;
+        screen.HoistStatus.Visible = medevac;
+
         screen.RecoveryRange.Visible = targets.Count == 0 || targets.Count > TargetsPerPage;
         if (screen.RecoveryRange.Visible)
             screen.RecoveryRange.Text = targets.Count == 0 ? Loc.GetString("rmc-dropship-weapons-none") : PageRange(start, targets.Count, TargetsPerPage);
@@ -1128,17 +1143,54 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
         }
 
         screen.LeftRow.SetData(Entry(0), Entry(1), Entry(2), Entry(3), Entry(4));
-        if (screen.RecoveryPrompt.Visible)
-        {
-            var prompt = medevac && targets.Find(t => t.Id == selected) is { Name: { } patient }
-                ? Loc.GetString("rmc-dropship-weapons-hoist", ("patient", patient))
-                : Loc.GetString(medevac ? "rmc-dropship-weapons-choose-patient" : "rmc-dropship-weapons-recover");
-            screen.RecoveryPrompt.SetMessage(prompt, DropshipWeaponsStyle.BodyText);
-        }
 
         var list = medevac ? DropshipWeaponsList.Medevac : DropshipWeaponsList.Fulton;
         var lastPage = Math.Max(0, targets.Count - 1) / TargetsPerPage;
         screen.RightRow.SetData(PageButton(first, list, page, lastPage, true), five: PageButton(first, list, page, lastPage, false));
+    }
+
+    private void SetMedevacStatus(DropshipWeaponsScreen screen, int page, DropshipTerminalWeaponsComponent terminal)
+    {
+        _hoisting.Clear();
+        var ready = false;
+        var modules = screen.HoistModules;
+        while (modules.ChildCount < _utilityPoints.Count)
+        {
+            modules.AddChild(new DropshipMedevacEntry(modules.ChildCount + 1));
+        }
+
+        for (var i = 0; i < modules.ChildCount; i++)
+        {
+            var row = (DropshipMedevacEntry) modules.GetChild(i);
+            if (!_utilityPoints.TryGetValue(i, out var point) ||
+                !EntMan.TryGetEntity(point.Id, out var item) ||
+                !EntMan.TryGetComponent(item, out MedevacComponent? medevac) ||
+                !EntMan.TryGetComponent(item, out DropshipUtilityComponent? utility))
+            {
+                row.Visible = false;
+                continue;
+            }
+
+            row.Visible = true;
+            var seconds = SecondsLeft(utility.NextActivateAt);
+            row.SetStatus(medevac.Target != null, seconds);
+            if (medevac.Target is { } target)
+                _hoisting.Add(target);
+            else if (seconds == 0)
+                ready = true;
+        }
+
+        var stretchers = terminal.Medevacs;
+        var start = page * TargetsPerPage;
+        for (var slot = 0; slot < TargetsPerPage && start + slot < stretchers.Count; slot++)
+        {
+            screen.SetHoisting(slot, _hoisting.Contains(stretchers[start + slot].Id));
+        }
+
+        screen.HoistWarning.Visible = ready && !_weaponSystem.CasDebug && terminal.Target is { } selected && !_hoisting.Contains(selected) &&
+            _system.TryGetGridDropship(Owner, out var dropship) && !_system.IsInFlight(dropship.AsNullable()) &&
+            EntMan.TryGetEntity(selected, out var stretcher) && EntMan.HasComponent<MedevacStretcherComponent>(stretcher) &&
+            EntMan.TryGetComponent(stretcher, out StrapComponent? strap) && strap.BuckledEntities.Count > 0;
     }
 
     private void SetUtility(bool first, DropshipWeaponsScreen screen, Screen selection, DropshipTerminalWeaponsComponent terminal)

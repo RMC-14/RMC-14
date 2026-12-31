@@ -1,0 +1,7 @@
+<controls:DropshipMedevacEntry
+    xmlns="https://spacestation14.io"
+    xmlns:controls="clr-namespace:Content.Client._RMC14.Dropship.Weapon"
+    SeparationOverride="16">
+    <Label Name="Module" MinWidth="84" FontColorOverride="#00B83E" />
+    <Label Name="Status" MinWidth="140" StyleClasses="ConsoleText" />
+</controls:DropshipMedevacEntry>

@@ -140,8 +140,10 @@ rmc-dropship-paradrop-failed = Your harness got stuck and is preventing you from
 
 rmc-dropship-medevac-system-screen-text = RMU-4M MEDEVAC SYSTEM
 rmc-dropship-fulton-system-screen-text = RMU-19 FULTON RECOVERY SYSTEM
-rmc-dropship-weapons-hoist = {$patient} selected. Activate the hoist.
-rmc-dropship-weapons-choose-patient = Select a stretcher
+rmc-dropship-weapons-hoisting = HOISTING
+rmc-dropship-weapons-medevac-module = Module {$number}:
+rmc-dropship-weapons-hoist-ready = READY
+rmc-dropship-weapons-hoist-cooldown = COOLDOWN ({$seconds}s)
 rmc-dropship-weapons-recover = Select a load to recover it immediately.
 
 rmc-dropship-locked = This bird is now ours for the next {$minutes} minutes.

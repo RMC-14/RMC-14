@@ -14,7 +14,7 @@ namespace Content.Client._RMC14.Dropship.Weapon;
 [GenerateTypedNameReferences]
 public sealed partial class DropshipWeaponsScreen : Control
 {
-    private readonly List<(Label Number, Label Name)> _recoveryRows = new();
+    private readonly List<(Label Number, BoxContainer Entry, Label Name, Label Hoisting)> _recoveryRows = new();
 
     public int SignalJumpPage { get; set; }
     public (string? Reason, Color Color)? LastFireStatus { get; set; }
@@ -57,21 +57,37 @@ public sealed partial class DropshipWeaponsScreen : Control
         {
             var key = new Label { FontColorOverride = DropshipWeaponsStyle.Green };
             key.AddStyleClass(StyleNano.StyleClassConsoleSubHeading);
-            var value = new Label { MaxWidth = 390, RectClipContent = true };
+            var entry = new BoxContainer { SeparationOverride = 8 };
+            var value = new Label { RectClipContent = true };
+            var hoisting = new Label { Text = Loc.GetString("rmc-dropship-weapons-hoisting"), FontColorOverride = DropshipWeaponsStyle.Green };
+            hoisting.AddStyleClass(StyleNano.StyleClassConsoleText);
+            entry.AddChild(value);
+            entry.AddChild(hoisting);
             RecoveryGrid.AddChild(key);
-            RecoveryGrid.AddChild(value);
-            _recoveryRows.Add((key, value));
+            RecoveryGrid.AddChild(entry);
+            _recoveryRows.Add((key, entry, value, hoisting));
         }
 
         var row = _recoveryRows[slot];
-        row.Number.Visible = row.Name.Visible = number != null;
+        row.Number.Visible = row.Entry.Visible = number != null;
         row.Number.Text = number;
         row.Name.Text = name;
+        SetHoisting(slot, false);
         row.Name.FontColorOverride = selected ? DropshipWeaponsStyle.Green : DropshipWeaponsStyle.BodyText;
         if (selected)
             row.Name.AddStyleClass(StyleNano.StyleClassConsoleSubHeading);
         else
             row.Name.RemoveStyleClass(StyleNano.StyleClassConsoleSubHeading);
+    }
+
+    public void SetHoisting(int slot, bool hoisting)
+    {
+        var row = _recoveryRows[slot];
+        if (row.Hoisting.Visible == hoisting)
+            return;
+
+        row.Hoisting.Visible = hoisting;
+        row.Name.MaxWidth = hoisting ? 300 : 390;
     }
 
     private sealed class TerminalBackground : StyleBox
