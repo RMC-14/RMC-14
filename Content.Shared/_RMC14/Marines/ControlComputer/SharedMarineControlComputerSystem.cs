@@ -352,7 +352,7 @@ public abstract partial class SharedMarineControlComputerSystem : EntitySystem
             overlay: ent.Comp.ShipAnnouncementOverlay
         );
 
-        _core.CreateARESLog(ent, LogCat, (string)$"{Name(user)} sent a Warship Announcement: {args.Message}");
+        _core.CreateARESLog(ent, LogCat, Loc.GetString("rmc-ares-log-warship-announcement", ("user", Name(user)), ("message", args.Message)));
     }
 
     private void OnComputerMapInit(Entity<MarineControlComputerComponent> ent, ref MapInitEvent args)

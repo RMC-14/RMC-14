@@ -144,7 +144,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
                 RaiseNetworkEvent(new LarvaQueueOfferEvent
                 {
                     TargetEntity = pending.TargetLarva.HasValue ? GetNetEntity(pending.TargetLarva.Value) : null,
-                    TargetEntityName = pending.TargetLarva.HasValue ? Name(pending.TargetLarva.Value) : "Burrowed Larva",
+                    TargetEntityName = pending.TargetLarva.HasValue ? Name(pending.TargetLarva.Value) : Loc.GetString("rmc-larva-queue-burrowed-larva"),
                     ExpiresAt = pending.ExpiresAt,
                     HiveName = Name(pending.Hive),
                     OfferType = pending.Tier,
@@ -196,7 +196,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
 
         if (TryRemoveFromQueue(session, hive))
         {
-            _popup.PopupEntity("You have been removed from the queue.", actorEntity.Value, actorEntity.Value);
+            _popup.PopupEntity(Loc.GetString("rmc-larva-queue-removed"), actorEntity.Value, actorEntity.Value);
             return;
         }
 
@@ -211,7 +211,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
             Queue.GetOrNew(hive).AddLast(session);
             var position = GetQueuePosition(session, hive);
             _popup.PopupEntity(
-                $"You have been added to the queue at position {position}.",
+                Loc.GetString("rmc-larva-queue-added", ("position", position)),
                 actorEntity.Value, actorEntity.Value);
 
             TryOfferToQueue(hiveUid.Value);
@@ -220,9 +220,11 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         {
             PreQueue.GetOrNew(hive).Add(session, joinTime);
             var timeLeft = TimeSpan.FromSeconds(joinTime) - _gameTiming.CurTime;
-            var msg = deathCausedDelay ? $"You died too recently, and will be added to the queue in {timeLeft.TotalSeconds:F0} seconds."
-                : $"Joining is disabled until 15 minutes into the round. You will be added to the queue in {timeLeft.TotalSeconds:F0} seconds.";
-            _popup.PopupEntity(msg, actorEntity.Value, actorEntity.Value);
+            var message = deathCausedDelay
+                ? "rmc-larva-queue-died-recently"
+                : "rmc-larva-queue-roundstart-delay";
+            _popup.PopupEntity(Loc.GetString(message, ("seconds", timeLeft.TotalSeconds.ToString("F0"))),
+                actorEntity.Value, actorEntity.Value);
         }
     }
 
@@ -381,7 +383,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
         RaiseNetworkEvent(new LarvaQueueOfferEvent
         {
             TargetEntity = targetLarva.HasValue ? GetNetEntity(targetLarva.Value) : null,
-            TargetEntityName = targetLarva.HasValue ? Name(targetLarva.Value) : "Burrowed Larva",
+            TargetEntityName = targetLarva.HasValue ? Name(targetLarva.Value) : Loc.GetString("rmc-larva-queue-burrowed-larva"),
             ExpiresAt = expiresAt,
             HiveName = Name(hive),
             OfferType = tier,
@@ -542,7 +544,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
             if (_player.TryGetSessionById(userId, out var session) && session.AttachedEntity != null)
             {
                 _popup.PopupEntity(
-                    $"You are now in position {pos} of the larva queue for ({Name(hive)}).",
+                    Loc.GetString("rmc-larva-queue-position-update", ("position", pos), ("hive", Name(hive))),
                     session.AttachedEntity.Value,
                     session.AttachedEntity.Value);
             }
@@ -723,7 +725,7 @@ public sealed partial class LarvaQueueSystem : EntitySystem
                 {
                     var pos = GetQueuePosition(userId, hive);
                     _popup.PopupEntity(
-                        $"You have been added to the queue at position {pos}.",
+                        Loc.GetString("rmc-larva-queue-added", ("position", pos)),
                         session.AttachedEntity.Value, session.AttachedEntity.Value);
                 }
             }
