@@ -64,7 +64,7 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
 
     private TimeSpan _upgradeCooldown = TimeSpan.FromSeconds(0.1f);
     private TimeSpan _lastUpgradeAttempt = TimeSpan.Zero;
-    private bool _wasMouseDown;
+    private bool _waitForMouseRelease;
 
     public override void Initialize()
     {
@@ -73,7 +73,7 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
         UpdatesOutsidePrediction = true;
 
         CommandBinds.Builder
-            .Bind(EngineKeyFunctions.Use, new PointerInputCmdHandler(HandleUse, outsidePrediction: true))
+            .BindBefore(EngineKeyFunctions.Use, new PointerInputCmdHandler(HandleUse, outsidePrediction: true))
             .Bind(EngineKeyFunctions.UseSecondary, new PointerInputCmdHandler(HandleRightClick, outsidePrediction: true))
             .Register<XenoConstructionGhostSystem>();
     }
@@ -92,6 +92,16 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
         var player = _playerManager.LocalEntity;
         if (player == null || !TryComp(player.Value, out XenoConstructionComponent? construction))
             return false;
+
+        // Queen in ovi: clicking during a resin build cancels it
+        if (HasComp<XenoAttachedOvipositorComponent>(player.Value) && GetUpgradeableStructureUnderMouse() == null &&
+        GetConstructionState(player.Value).isActive && TryComp(player.Value, out DoAfterComponent? doAfters) &&
+        doAfters.DoAfters.Values.Any(d => !d.Cancelled && !d.Completed && d.Args.Event is XenoSecreteStructureDoAfterEvent))
+        {
+            _waitForMouseRelease = true;
+            RaisePredictiveEvent(new XenoSecreteStructureCancelEvent());
+            return true;
+        }
 
         if (construction.OrderConstructionTargeting && construction.OrderConstructionChoice != null)
         {
@@ -148,13 +158,11 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
         var hasQueenBuildingBoost = HasComp<QueenBuildingBoostComponent>(player.Value);
 
         var isMouseDown = _inputManager.IsKeyDown(Keyboard.Key.MouseLeft);
-        var mouseJustPressed = isMouseDown && !_wasMouseDown;
-        _wasMouseDown = isMouseDown;
-        var isOvi = HasComp<XenoAttachedOvipositorComponent>(player.Value);
         var upgradeUnderMouse = hasQueenBuildingBoost ? GetUpgradeableStructureUnderMouse() : null;
 
-        if ((isOvi ? mouseJustPressed : isMouseDown) && /*Only queen really needs it + to prevent you from being
-        locked out of building if your mouse always double clicks for some reason*/
+        _waitForMouseRelease &= isMouseDown;
+
+        if (isMouseDown && !_waitForMouseRelease &&
             isConstructionActive &&
             _uiManager.CurrentlyHovered is IViewportControl &&
             !string.IsNullOrEmpty(buildChoice) &&
