@@ -145,11 +145,19 @@ public sealed class DropshipTerminalWeaponsSetPageMsg(bool first, DropshipWeapon
 }
 
 [Serializable, NetSerializable]
-public sealed class DropshipTerminalWeaponsFilterMsg(bool first, DropshipTargetSource? source, string? search = null) : BoundUserInterfaceMessage
+public sealed class DropshipTerminalWeaponsFilterMsg(bool first, DropshipTargetSource? source, string? search = null, bool showHidden = false) : BoundUserInterfaceMessage
 {
     public readonly bool First = first;
     public readonly DropshipTargetSource? Source = source;
     public readonly string? Search = search;
+    public readonly bool ShowHidden = showHidden;
+}
+
+[Serializable, NetSerializable]
+public sealed class DropshipTerminalWeaponsHideTargetMsg(NetEntity target, bool hide) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity Target = target;
+    public readonly bool Hide = hide;
 }
 
 [Serializable, NetSerializable]

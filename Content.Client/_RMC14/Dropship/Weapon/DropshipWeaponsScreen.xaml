@@ -92,8 +92,9 @@
                         </BoxContainer>
                         <BoxContainer Margin="0 8 0 0" SeparationOverride="2">
                             <Label Text="{Loc 'rmc-dropship-weapons-selected'}" MinWidth="128" FontColorOverride="#00B83E" />
-                            <Label Name="SelectedTarget" Access="Public" StyleClasses="ConsoleHeading" FontColorOverride="#00E94E"
-                                   HorizontalExpand="True" ClipText="True" />
+                            <Label Name="SelectedTarget" Access="Public" StyleClasses="ConsoleHeading" FontColorOverride="#00E94E" RectClipContent="True" />
+                            <Label Name="TargetHidden" Access="Public" Text="{Loc 'rmc-dropship-weapons-hidden'}" StyleClasses="ConsoleText"
+                                   FontColorOverride="#00B83E" Margin="8 0 0 0" Visible="False" />
                         </BoxContainer>
                         <BoxContainer Name="StrikeInfo" Access="Public" Orientation="Vertical" Margin="0 14 0 0" SeparationOverride="10">
                             <BoxContainer SeparationOverride="14">

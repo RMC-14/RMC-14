@@ -35,6 +35,9 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
     public HashSet<NetEntity> UnreadTargets = new();
 
     [DataField, AutoNetworkedField]
+    public HashSet<NetEntity> HiddenTargets = new();
+
+    [DataField, AutoNetworkedField]
     public List<TargetEnt> Medevacs = new();
 
     [DataField, AutoNetworkedField]
@@ -117,6 +120,7 @@ public sealed partial class DropshipTerminalWeaponsComponent : Component
         int? ViewingMissionId,
         NetEntity? EditorWeapon,
         DropshipTargetSource? Filter = null,
+        bool ShowHidden = false,
         string? Search = null,
         int TargetPage = 0,
         int SearchPage = 0,

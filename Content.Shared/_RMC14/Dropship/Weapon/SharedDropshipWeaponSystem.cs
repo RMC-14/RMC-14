@@ -178,6 +178,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
                 subs.Event<DropshipTerminalWeaponsResetOffsetMsg>(OnWeaponsResetOffset);
                 subs.Event<DropshipTerminalWeaponsSetPageMsg>(OnSetPage);
                 subs.Event<DropshipTerminalWeaponsFilterMsg>(OnFilterTargets);
+                subs.Event<DropshipTerminalWeaponsHideTargetMsg>(OnHideTarget);
                 subs.Event<DropshipTerminalWeaponsTargetsSelectMsg>(OnWeaponsTargetsSelect);
                 subs.Event<DropshipTerminalWeaponsMedevacSelectMsg>(OnWeaponsMedevacSelect);
                 subs.Event<DropshipTerminalWeaponsFultonSelectMsg>(OnWeaponsFultonSelect);
@@ -348,6 +349,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
         ent.Comp.Targets.Clear();
         ent.Comp.UnreadTargets.Clear();
+        ent.Comp.HiddenTargets.Clear();
         ent.Comp.Medevacs.Clear();
         ent.Comp.Fultons.Clear();
         var targets = EntityQueryEnumerator<DropshipTargetComponent>();
@@ -510,7 +512,11 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             // The medevac or Fulton component may already be gone
             var removedSignal = terminal.Targets.RemoveAll(t => t.Id == netUid) > 0;
             if (removedSignal)
+            {
                 DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.Targets));
+                if (terminal.HiddenTargets.Remove(netUid))
+                    DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.HiddenTargets));
+            }
             else if (terminal.Medevacs.RemoveAll(t => t.Id == netUid) > 0)
                 DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.Medevacs));
             else if (terminal.Fultons.RemoveAll(t => t.Id == netUid) > 0)
@@ -518,11 +524,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             else
                 continue;
 
-            if (ClampPages(terminal, ref terminal.ScreenOne))
-                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.ScreenOne));
-            if (ClampPages(terminal, ref terminal.ScreenTwo))
-                DirtyField(uid, terminal, nameof(DropshipTerminalWeaponsComponent.ScreenTwo));
-
+            ClampPages((uid, terminal));
             if (removedSignal)
                 UpdateUnreadTargets((uid, terminal), removed: netUid);
         }
@@ -975,12 +977,30 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         if (args.Search == null)
         {
             screen.Filter = args.Source;
+            screen.ShowHidden = args.ShowHidden && ent.Comp.HiddenTargets.Count > 0;
             screen.TargetPage = 0;
         }
 
         screen.Search = string.IsNullOrEmpty(args.Search) ? null : args.Search;
         screen.SearchPage = 0;
         DirtyScreen(ent, args.First);
+    }
+
+    private void OnHideTarget(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsHideTargetMsg args)
+    {
+        var target = args.Target;
+        if (!ent.Comp.Targets.Any(t => t.Id == target))
+            return;
+
+        var hidden = ent.Comp.HiddenTargets;
+        var changed = args.Hide ? hidden.Add(target) : hidden.Remove(target);
+        if (!changed)
+            return;
+
+        DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.HiddenTargets));
+        ClampPages(ent);
+        UpdateUnreadTargets(ent, removed: target);
+        RefreshWeaponsUI(ent);
     }
 
     private void DirtyScreen(Entity<DropshipTerminalWeaponsComponent> ent, bool first)
@@ -1022,7 +1042,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
 
         void MarkPageRead(Screen screen)
         {
-            if (unread.Count == 0 || !ShowsSignals(screen.State))
+            if (unread.Count == 0 || !ShowsSignals(screen.State) || (screen.ShowHidden && screen.Search == null))
                 return;
 
             var search = NormalizeSearch(screen.Search);
@@ -1031,7 +1051,7 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
             var index = 0;
             foreach (var target in ent.Comp.Targets)
             {
-                if (!MatchesTarget(target, screen.Filter, search))
+                if (!MatchesTarget(target, screen, search, ent.Comp.HiddenTargets.Contains(target.Id)))
                     continue;
 
                 if (index++ < start)
@@ -1044,18 +1064,29 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         }
     }
 
+    private void ClampPages(Entity<DropshipTerminalWeaponsComponent> ent)
+    {
+        if (ClampPages(ent.Comp, ref ent.Comp.ScreenOne))
+            DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.ScreenOne));
+        if (ClampPages(ent.Comp, ref ent.Comp.ScreenTwo))
+            DirtyField(ent.Owner, ent.Comp, nameof(DropshipTerminalWeaponsComponent.ScreenTwo));
+    }
+
     private static bool ClampPages(DropshipTerminalWeaponsComponent terminal, ref Screen screen)
     {
         var previous = screen;
+        if (terminal.HiddenTargets.Count == 0)
+            screen.ShowHidden = false;
+
         if (screen.TargetPage > 0)
         {
-            var count = screen.Filter == null ? terminal.Targets.Count : CountTargets(terminal.Targets, screen.Filter, null);
+            var count = CountTargets(terminal, screen, null);
             screen.TargetPage = Math.Min(screen.TargetPage, Math.Max(0, count - 1) / TargetsPerPage);
         }
 
         if (screen.SearchPage > 0)
         {
-            var count = CountTargets(terminal.Targets, null, screen.Search);
+            var count = CountTargets(terminal, screen, screen.Search);
             screen.SearchPage = Math.Min(screen.SearchPage, Math.Max(0, count - 1) / TargetsPerPage);
         }
 
@@ -1066,13 +1097,18 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         return screen != previous;
     }
 
-    private static int CountTargets(List<TargetEnt> targets, DropshipTargetSource? filter, string? search)
+    private static int CountTargets(DropshipTerminalWeaponsComponent terminal, Screen screen, string? search)
     {
+        if (search == null && screen.ShowHidden)
+            return terminal.HiddenTargets.Count;
+        if (search == null && screen.Filter == null)
+            return terminal.Targets.Count - terminal.HiddenTargets.Count;
+
         search = NormalizeSearch(search);
         var count = 0;
-        foreach (var target in targets)
+        foreach (var target in terminal.Targets)
         {
-            if (MatchesTarget(target, filter, search))
+            if (MatchesTarget(target, screen, search, terminal.HiddenTargets.Contains(target.Id)))
                 count++;
         }
 
@@ -1084,12 +1120,14 @@ public abstract partial class SharedDropshipWeaponSystem : EntitySystem
         return search?.Trim().Replace("-", "");
     }
 
-    public static bool MatchesTarget(TargetEnt target, DropshipTargetSource? filter, string? search)
+    public static bool MatchesTarget(TargetEnt target, Screen screen, string? search, bool hidden)
     {
-        if (search == null)
-            return filter == null || target.Source == filter;
+        if (search != null)
+            return target.Name.Replace("-", "").Contains(search, StringComparison.OrdinalIgnoreCase);
+        if (screen.ShowHidden)
+            return hidden;
 
-        return target.Name.Replace("-", "").Contains(search, StringComparison.OrdinalIgnoreCase);
+        return !hidden && (screen.Filter == null || target.Source == screen.Filter);
     }
 
     private void OnWeaponsTargetsSelect(Entity<DropshipTerminalWeaponsComponent> ent, ref DropshipTerminalWeaponsTargetsSelectMsg args)

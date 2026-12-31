@@ -12,5 +12,6 @@ public readonly record struct DropshipWeaponsButtonData(
     bool Disabled = false,
     int? MissionId = null,
     Color? DetailColor = null,
-    string? ActionId = null
+    string? ActionId = null,
+    Action? OnRightClick = null
 );

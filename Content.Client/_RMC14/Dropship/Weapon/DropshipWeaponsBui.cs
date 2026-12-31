@@ -740,7 +740,9 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
 
     private void SetStrike(DropshipWeaponsScreen screen, DropshipTerminalWeaponsComponent terminal, Screen selection)
     {
+        var hiddenTargets = terminal.HiddenTargets;
         screen.SelectedTarget.Text = SignalCaption(FindSignal(terminal, terminal.Target));
+        screen.TargetHidden.Visible = terminal.Target is { } target && hiddenTargets.Contains(target);
         screen.WeaponStats.Visible = false;
         screen.MissionStats.Visible = false;
         screen.StrikeInfo.Visible = false;
@@ -1342,33 +1344,43 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
         DropshipWeaponsStyle.UpdateScreenButton(screen.ClearSearch);
 
         var search = SharedDropshipWeaponSystem.NormalizeSearch(selection.Search);
-        var filter = search == null ? selection.Filter : null;
+        var showHidden = selection.ShowHidden && search == null;
+        var showSources = search == null && !selection.ShowHidden;
         var page = selection.Search == null ? selection.TargetPage : selection.SearchPage;
         var start = page * TargetsPerPage;
         var lasers = 0;
         var flares = 0;
         var flags = 0;
         var count = 0;
+        var hiddenTargets = terminal.HiddenTargets;
         var unreadTargets = terminal.UnreadTargets;
         var unreadCount = 0;
         int? firstUnreadPage = null;
+        NetEntity? selected = null;
         _visibleTargets.Clear();
         foreach (var target in terminal.Targets)
         {
-            switch (target.Source)
+            if (target.Id == terminal.Target)
+                selected = target.Id;
+
+            var hidden = hiddenTargets.Contains(target.Id);
+            if (!hidden)
             {
-                case DropshipTargetSource.Laser:
-                    lasers++;
-                    break;
-                case DropshipTargetSource.Flare:
-                    flares++;
-                    break;
-                case DropshipTargetSource.Jima:
-                    flags++;
-                    break;
+                switch (target.Source)
+                {
+                    case DropshipTargetSource.Laser:
+                        lasers++;
+                        break;
+                    case DropshipTargetSource.Flare:
+                        flares++;
+                        break;
+                    case DropshipTargetSource.Jima:
+                        flags++;
+                        break;
+                }
             }
 
-            if (!SharedDropshipWeaponSystem.MatchesTarget(target, filter, search))
+            if (!SharedDropshipWeaponSystem.MatchesTarget(target, selection, search, hidden))
                 continue;
 
             if (count >= start && _visibleTargets.Count < TargetsPerPage)
@@ -1382,11 +1394,20 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
             count++;
         }
 
-        SetFilterButton(screen.AllSignals, Loc.GetString("rmc-dropship-weapons-all"), terminal.Targets.Count, filter == null);
-        SetFilterButton(screen.Lasers, SourceName(DropshipTargetSource.Laser), lasers, filter == DropshipTargetSource.Laser);
-        SetFilterButton(screen.Flares, SourceName(DropshipTargetSource.Flare), flares, filter == DropshipTargetSource.Flare);
-        SetFilterButton(screen.Flags, SourceName(DropshipTargetSource.Jima), flags, filter == DropshipTargetSource.Jima);
-        SetPageRange(screen.TargetRange, start, count, TargetsPerPage, true);
+        var visible = terminal.Targets.Count - hiddenTargets.Count;
+        SetFilterButton(screen.AllSignals, Loc.GetString("rmc-dropship-weapons-all"), visible, showSources && selection.Filter == null);
+        SetFilterButton(screen.Lasers, SourceName(DropshipTargetSource.Laser), lasers, showSources && selection.Filter == DropshipTargetSource.Laser);
+        SetFilterButton(screen.Flares, SourceName(DropshipTargetSource.Flare), flares, showSources && selection.Filter == DropshipTargetSource.Flare);
+        SetFilterButton(screen.Flags, SourceName(DropshipTargetSource.Jima), flags, showSources && selection.Filter == DropshipTargetSource.Jima);
+
+        if (showHidden)
+        {
+            var title = Loc.GetString("rmc-dropship-weapons-hidden-signals");
+            screen.TargetRange.Visible = true;
+            screen.TargetRange.Text = count > TargetsPerPage ? $"{title}  {PageRange(start, count, TargetsPerPage)}" : title;
+        }
+        else
+            SetPageRange(screen.TargetRange, start, count, TargetsPerPage, true);
 
         var lastTargetPage = Math.Max(0, count - 1) / TargetsPerPage;
         screen.SignalJumpPage = firstUnreadPage ?? lastTargetPage;
@@ -1395,16 +1416,42 @@ public sealed partial class DropshipWeaponsBui : RMCPopOutBui<DropshipWeaponsWin
             ? Loc.GetString("rmc-dropship-weapons-new", ("count", unreadCount))
             : Loc.GetString("rmc-dropship-weapons-latest");
 
+        if (selected is { } id)
+        {
+            var hide = !hiddenTargets.Contains(id);
+            var button = ButtonAction(hide ? "hide" : "restore", _ => SendPredictedMessage(new DropshipTerminalWeaponsHideTargetMsg(id, hide)), id);
+            screen.BottomRow.Three.SetData(button with { Disabled = _targetSelectionLocked });
+        }
+
+        var hiddenButton = ButtonAction("hidden", _ => SendPredictedMessage(new DropshipTerminalWeaponsFilterMsg(first, selection.Filter, showHidden: !showHidden)));
+        var hasHidden = hiddenTargets.Count > 0;
+        screen.BottomRow.Four.SetData(hiddenButton with
+        {
+            Detail = hiddenTargets.Count.ToString(),
+            DetailColor = hasHidden ? null : DropshipWeaponsStyle.KeyDisabledText,
+            Disabled = !hasHidden,
+            Selected = showHidden,
+        });
+
         var direct = selection.State == StrikeWeapon || selection.State != StrikeFireMission && selection.FireMissionId == null;
         DropshipWeaponsButtonData? TargetButton(int index)
         {
             if (!_visibleTargets.TryGetValue(index, out var entry))
                 return null;
 
-            var tip = GetTargetStatus(entry, direct, out var color);
+            var status = GetTargetStatus(entry, direct, out var color);
+            var tip = status;
+            var hidden = hiddenTargets.Contains(entry.Id);
+            if (hidden && search != null)
+            {
+                var hiddenLabel = Loc.GetString("rmc-dropship-weapons-hidden");
+                tip = status == null ? hiddenLabel : $"{status}\n{hiddenLabel}";
+            }
+
             return new DropshipWeaponsButtonData(entry.Name, _ => SendPredictedMessage(new DropshipTerminalWeaponsTargetsSelectMsg(entry.Id)),
                 entry.Id, SourceName(entry.Source), tip, terminal.Target == entry.Id, _targetSelectionLocked,
-                DetailColor: tip != null ? color : null);
+                DetailColor: status != null ? color : null,
+                OnRightClick: () => SendPredictedMessage(new DropshipTerminalWeaponsHideTargetMsg(entry.Id, !hidden)));
         }
 
         screen.RightRow.SetData(TargetButton(0), TargetButton(1), TargetButton(2), TargetButton(3), TargetButton(4));
