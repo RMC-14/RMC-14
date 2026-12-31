@@ -7,7 +7,7 @@
   ranks:
     RMCRankTSEPAChiefInspector:
     - !type:RoleTimeRequirement
-      role: RMCSurvivorCommandingOfficer
+      role: RMCJobSurvivorCO
       time: 252000 # 70 hours
     RMCRankTSEPAInspector: []
   startingGear: RMCGearSurvivorShivasInspector
