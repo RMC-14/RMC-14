@@ -1,7 +1,7 @@
 ﻿- type: entity
   id: RMCElevatorDoorBroken
   name: broken elevator door
-  description: completely broken, the elevator is not going to work.
+  description: Completely broken. Getting into this elevator is not going to work.
   placement:
     mode: SnapgridCenter
   components:

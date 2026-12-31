@@ -1,0 +1,5 @@
+- type: rank
+  id: RMCRankTSEAdministrator
+  name: Colonial Administrator
+  prefix: Administrator
+  paygrade: TSECA # TSE Colonial Administration

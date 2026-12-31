@@ -177,6 +177,39 @@
 
 - type: entity
   parent: RMCWeaponRifleL90A2
+  id: RMCWeaponRifleL90A2Survivor
+  suffix: Survivor
+  components:
+  - type: GunDamageModifier
+    multiplier: 1 # 6 more damage per shot than M54C
+  - type: RMCSelectiveFire
+    scatterWielded: 14
+    scatterUnwielded: 24
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        startingAttachable: RMCTantoA
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentSuppressor
+          - RMCM5Bayonet
+          - RMCAttachmentRecoilCompensator
+          - RMCAttachmentExtendedCompensator
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentL90GL
+          - RMCAttachmentL90UBS
+
+- type: entity
+  parent: RMCWeaponRifleL90A2
   id: RMCWeaponRifleL91SWS
   name: L91 SWS
   description: The L91 Support Weapon System features a significantly longer and heavier barrel than the L90. While this makes it more unwieldy, the added length, weight, and durability enable accurate and sustained fire from a stationary position. Chambered in 7x43mm.
@@ -509,6 +542,30 @@
           - RMCAttachmentL90GL
           - RMCAttachmentL90UBS
           - RMCAttachmentL90UBF
+
+- type: entity # Survivor version with SSG45 firerate
+  parent: RMCWeaponRifleL90A2Survivor
+  id: RMCWeaponRifleL90A2SurvivorFilled
+  suffix: Survivor, Filled
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: RMCMagazineRifleL90
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazineRifleL90
+          - RMCMagazineRifleL90AP
+          - RMCMagazineRifleL90HEAP
+          - RMCMagazineRifleL90Incendiary
+          - RMCMagazineRifleL90Drum
+          - RMCMagazineRifleL90DrumAP
+          - RMCMagazineRifleL90DrumHEAP
+          - RMCMagazineRifleL90DrumIncendiary
 
 - type: entity
   parent: RMCWeaponRifleL91SWS

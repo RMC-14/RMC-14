@@ -435,6 +435,17 @@
       amount: 6
     - id: RMCWeaponPistolL54
 
+- type: entity
+  parent: RMCBeltHolsterPistolTSE
+  id: RMCBeltHolsterPistolTSEFilledL54CustomSurvivor
+  suffix: TSE, Filled, L54 Custom, Survivor
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazinePistolL54
+      amount: 6
+    - id: RMCWeaponPistolL54CustomAltSurvivor
+
 # MP Belt
 - type: entity
   parent: CMBeltSecurityMP

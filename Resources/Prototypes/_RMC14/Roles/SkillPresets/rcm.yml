@@ -76,7 +76,7 @@
       RMCSkillLeadership: 1
       RMCSkillPilot: 1
       RMCSkillIntel: 1
-      
+
 - type: entity
   parent: RMCSkillPresetRoyalRifleman
   id: RMCSkillPresetRoyalLieutenant
@@ -121,3 +121,105 @@
     skills:
       RMCSkillSmartGun: 1
       RMCSkillExecution: 1
+
+# Survivor Skills
+
+# Shivas RCM Survivors, based heavily off Paramarine and SPP Surv skills
+- type: entity
+  id: RMCSkillPresetSurvivorRCMBase
+  name: Royal Crown Marine Rifleman
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillCqc: 2
+      RMCSkillConstruction: 1
+      RMCSkillFirearms: 2
+      RMCSkillFireman: 2
+      RMCSkillEndurance: 2
+      RMCSkillEngineer: 1
+      RMCSkillMeleeWeapons: 1
+      RMCSkillJtac: 1
+      RMCSkillMedical: 1
+      RMCSkillVehicles: 1
+
+- type: entity
+  parent: RMCSkillPresetSurvivorRCMBase
+  id: RMCSkillPresetSurvivorRCMMarksman
+  name: Royal Crown Marine Marksman
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillJtac: 2
+      RMCSkillSpecialistWeapons: 1
+
+- type: entity
+  parent: RMCSkillPresetSurvivorRCMBase
+  id: RMCSkillPresetSurvivorRCMEngineer
+  name: Royal Crown Marine Engineer
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillConstruction: 2
+      RMCSkillEngineer: 3
+      RMCSkillPowerLoader: 2
+      RMCSkillVehicles: 2
+
+- type: entity
+  parent: RMCSkillPresetSurvivorRCMBase
+  id: RMCSkillPresetSurvivorRCMMedic
+  name: Royal Crown Marine Medic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillFireman: 3
+      RMCSkillMedical: 3
+      RMCSkillSurgery: 2
+
+- type: entity
+  parent: RMCSkillPresetSurvivorRCMBase
+  id: RMCSkillPresetSurvivorRCMSquadLeader
+  name: Royal Crown Marine Squad Leader
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillFireman: 3
+      RMCSkillEngineer: 2
+      RMCSkillJtac: 2
+      RMCSkillLeadership: 1
+      RMCSkillPilot: 1
+      RMCSkillIntel: 1
+      RMCSkillMedical: 2
+      RMCSkillEndurance: 3
+      RMCSkillConstruction: 2
+      RMCSkillSurgery: 1
+
+- type: entity
+  parent: RMCSkillPresetSurvivorRCMBase
+  id: RMCSkillPresetSurvivorRCMCommander
+  name: Royal Crown Marine Commander
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillCqc: 2
+      RMCSkillConstruction: 2
+      RMCSkillFirearms: 1
+      RMCSkillFireman: 2
+      RMCSkillEndurance: 2
+      RMCSkillEngineer: 2
+      RMCSkillExecution: 1
+      RMCSkillIntel: 2
+      RMCSkillJtac: 3
+      RMCSkillLeadership: 3
+      RMCSkillMedical: 2
+      RMCSkillNavigations: 1
+      RMCSkillOverwatch: 1
+      RMCSkillPolice: 2
+      RMCSkillPowerLoader: 2
+      RMCSkillSurgery: 1
+      RMCSkillVehicles: 2

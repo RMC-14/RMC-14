@@ -87,7 +87,7 @@
 - type: entity
   parent: RMCSpawnerCorpse
   id: RMCSpawnerCorpseSecurityShiva
-  name: Corpse Spawner - Shiva Security Officer
+  name: Corpse Spawner - Shiva TSEPA Constable
   suffix: RMC14, Burst
   components:
   - type: CorpseSpawner
@@ -100,6 +100,14 @@
   components:
   - type: CorpseSpawner
     spawn: RMCCorpseLiaisonShiva
+
+- type: entity
+  parent: RMCSpawnerCorpse
+  id: RMCSpawnerCorpseGoonShiva
+  name: Corpse Spawner - Shiva Goon
+  components:
+  - type: CorpseSpawner
+    spawn: RMCCorpseGoonShiva
 
 - type: entity
   parent: RMCSpawnerCorpse

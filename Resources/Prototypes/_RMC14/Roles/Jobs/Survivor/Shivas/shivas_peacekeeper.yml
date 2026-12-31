@@ -4,20 +4,56 @@
   name: cm-job-name-survivor-un-peacekeeper
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorShivasILRCPeacekeeper
+  hasIcon: true
+  icon: RMCJobIconShivasILRCPeacekeeper
   spawnMenuRoleName: ILRC Peacekeeper (Shivas Survivor)
+  ranks:
+    RMCRankILRCPeacekeeperSenior:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 252000 # 70 hours
+    RMCRankILRCPeacekeeper:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 36000 # 10 hours
+    RMCRankILRCPeacekeeperJunior: []
   camouflageStartingGear: null
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorPeacekeeper
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetSecurity
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: JobPrefix
+      prefix: rmc-job-prefix-survivor-shivas-peacekeeper
+    - type: NpcFactionMember
+      factions:
+      - Bureau # do not make a separate faction just for 1 survivor variant, functionally they are ICB
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: _RMC14/Interface/map_blips/Other/ilrc.rsi
+        state: ilrc
+  useLoadoutOfJob: CMSurvivorSecurity # for inheritance
 
 - type: startingGear
   parent: RMCGearSurvivorSecurity
   id: RMCGearSurvivorShivasILRCPeacekeeper
   equipment:
-    head: RMCHeadUshanka
+    head: RMCHeadBeretILRC
     mask: CMMaskCoif
-    outerClothing: RMCCoatSnowSurvivorSecurity
+    eyes: RMCGlassesSecurityBlue
+    ears: RMCHeadsetDistressBureauDamaged
+    id: RMCIDCardDogtagILRC
+    outerClothing: RMCCoatSnowSurvivorNavyILRC
     gloves: RMCHandsVeteran
     shoes: RMCBootsPMC
     jumpsuit: RMCJumpsuitRiotControl
-
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -30,3 +66,10 @@
     layers:
     - sprite: _RMC14/Markers/landmarks.rsi
       state: surv
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconShivasILRCPeacekeeper
+  icon:
+    sprite: _RMC14/Interface/job_icons/Misc/other.rsi
+    state: ilrc_peacekeeper

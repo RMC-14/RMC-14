@@ -168,7 +168,7 @@
 - type: entity
   parent: RMCAreaShivaInteriorTelecomm
   id: RMCAreaShivaInteriorTelecommLz1Biceps
-  name: Shiva's Snowball - Fort Biceps Communications Relay
+  name: Shiva's Snowball - Fort Biceps Telecomms
   components:
   - type: Sprite
     sprite: _RMC14/Areas/areas_shiva.rsi
@@ -179,7 +179,7 @@
 - type: entity
   parent: RMCAreaShivaInteriorTelecomm
   id: RMCAreaShivaInteriorTelecommLz1Flight
-  name: Shiva's Snowball - LZ1 Aerodrome Communications Relay
+  name: Shiva's Snowball - LZ1 Corporate Hangar Communications Relay
   components:
   - type: Area
     minimapColor: '#EBE5E5E3'
@@ -193,7 +193,7 @@
 - type: entity
   parent: RMCAreaShivaInteriorTelecomm
   id: RMCAreaShivaInteriorTelecommLz2Research
-  name: Shiva's Snowball - Argentinian Communications Relay
+  name: Shiva's Snowball - Cargo Substation Communications Relay
   components:
   - type: Area
     minimapColor: '#EBE5E5E3'
@@ -220,7 +220,7 @@
 - type: entity
   parent: RMCAreaShivaExterior
   id: RMCAreaShivaExteriorLz1Valley
-  name: Shiva's Snowball - Landing Valley
+  name: Shiva's Snowball - Corporate Landing Zone
   components:
   - type: Sprite
     state: landing_valley
@@ -232,7 +232,7 @@
 - type: entity
   parent: RMCAreaShivaExterior
   id: RMCAreaShivaExteriorLz2Fortress
-  name: Shiva's Snowball - Landing Bulwark
+  name: Shiva's Snowball - Cargo Bay
   components:
   - type: Sprite
     state: lz2_fortress
@@ -242,12 +242,14 @@
     minimapColor: '#EBE5E5E3'
 
 - type: entity
-  parent: RMCAreaShivaExterior
-  id: RMCAreaShivaExteriorValley
-  name: Shiva's Snowball - Storage Bunker Valley
+  parent: RMCAreaShivaInteriorCaves
+  id: RMCAreaShivaInteriorEasternCaves
+  name: Shiva's Snowball - Eastern Caves
   components:
   - type: Sprite
     state: junkyard1
+  - type: Area
+    minimapColor: '#2D1342EE'
 
 - type: entity
   parent: RMCAreaShivaExterior
@@ -266,25 +268,35 @@
     state: junkyard2
 
 - type: entity
+  parent: RMCAreaShivaInterior
+  id: RMCAreaShivaInteriorPrimarySubstation
+  name: Shiva's Snowball - Primary Substation Interior
+  components:
+  - type: Sprite
+    state: hangars0
+  - type: Area
+    minimapColor: '#C19504E7'
+
+- type: entity
   parent: RMCAreaShivaExterior
-  id: RMCAreaShivaExteriorJunkyard
-  name: Shiva's Snowball - Junkyard
+  id: RMCAreaShivaExteriorPrimarySubstation
+  name: Shiva's Snowball - Primary Substation Exterior
   components:
   - type: Sprite
     state: junkyard0
 
 - type: entity
-  parent: RMCAreaShivaExteriorJunkyard
-  id: RMCAreaShivaExteriorJunkyardFortbiceps
+  parent: RMCAreaShivaExteriorPrimarySubstation
+  id: RMCAreaShivaExteriorFortBiceps
   name: Shiva's Snowball - Fort Biceps
   components:
   - type: Sprite
     state: junkyard1
 
 - type: entity
-  parent: RMCAreaShivaExteriorJunkyard
-  id: RMCAreaShivaExteriorJunkyardCpBar
-  name: Shiva's Snowball - Bar Grounds
+  parent: RMCAreaShivaExteriorPrimarySubstation
+  id: RMCAreaShivaExteriorSouthGrounds
+  name: Shiva's Snowball - Southern Colony Grounds
   components:
   - type: Sprite
     state: bar0
@@ -292,7 +304,7 @@
 - type: entity
   parent: RMCAreaShivaExterior
   id: RMCAreaShivaExteriorCpSResearch
-  name: Shiva's Snowball - Research Hab Exterior
+  name: Shiva's Snowball - Lab Exterior
   components:
   - type: Sprite
     state: junkyard1
@@ -342,6 +354,8 @@
   components:
   - type: Sprite
     state: caves1
+  - type: Area
+    minimapColor: '#2D1342EE'
 
 - type: entity
   parent: RMCAreaShivaInteriorCaves
@@ -359,11 +373,11 @@
   - type: Sprite
     state: caves3
   - type: Area
-    minimapColor: '#EBE5E5E3'
-    linkedLz: dropship_lz2
+    minimapColor: '#2D1342EE'
+    linkedLz: dropship_lz1, dropship_lz2
 
 - type: entity
-  parent: RMCAreaShivaInteriorCaves
+  parent: RMCAreaShivaExterior
   id: RMCAreaShivaInteriorCavesCpCamp
   name: Shiva's Snowball - Cave Camp
   components:
@@ -375,7 +389,7 @@
 - type: entity
   parent: RMCAreaShivaInteriorCaves
   id: RMCAreaShivaInteriorCavesResearchCaves
-  name: Shiva's Snowball - South Research Hab Caves
+  name: Shiva's Snowball - South Lab Caves
   components:
   - type: Sprite
     state: caves2
@@ -384,11 +398,13 @@
 
 - type: entity
   parent: RMCAreaShivaInteriorCaves
-  id: RMCAreaShivaInteriorCavesMedsecengCaves
-  name: Shiva's Snowball - South Med-Sec-Eng Complex Caves
+  id: RMCAreaShivaInteriorCavesNorthCaves
+  name: Shiva's Snowball - North Caves
   components:
   - type: Sprite
     state: caves3
+  - type: Area
+    minimapColor: '#2D1342EE'
 
 - type: entity
   parent: RMCAreaShivaInterior
@@ -410,8 +426,88 @@
 
 - type: entity
   parent: RMCAreaShivaInteriorColony
-  id: RMCAreaShivaInteriorColonyBotany
-  name: Shiva's Snowball - MegaStruct(TM) Botanical Dorms
+  id: RMCAreaShivaInteriorColonyHospital
+  name: Shiva's Snowball - Aurora General Hospital
+  components:
+  - type: Sprite
+    state: res1
+  - type: Area
+    minimapColor: '#3DBF75EE'
+
+- type: entity
+  parent: RMCAreaShivaInteriorColony
+  id: RMCAreaShivaInteriorColonyMarshals
+  name: Shiva's Snowball - Marshals Office
+  components:
+  - type: Sprite
+    state: res2
+  - type: Area
+    minimapColor: '#A22D2DEE'
+
+- type: entity
+  parent: RMCAreaShivaInteriorColony
+  id: RMCAreaShivaInteriorStoreSec
+  name: Shiva's Snowball - Store & Security Checkpoint
+  components:
+  - type: Sprite
+    state: res2
+  - type: Area
+    minimapColor: '#132242EE'
+
+- type: entity
+  parent: RMCAreaShivaInteriorColony
+  id: RMCAreaShivaInteriorColonyCentral
+  name: Shiva's Snowball - Residential Structure
+  components:
+  - type: Sprite
+    state: res4
+  - type: Area
+    minimapColor: '#132242EE'
+
+- type: entity
+  parent: RMCAreaShivaInteriorColony
+  id: RMCAreaShivaInteriorChapelMorgue
+  name: Shiva's Snowball - Chapel & Morgue
+  components:
+  - type: Sprite
+    state: res0
+  - type: Area
+    minimapColor: '#132242EE'
+
+- type: entity
+  parent: RMCAreaShivaInteriorColony
+  id: RMCAreaShivaInteriorApartments
+  name: Shiva's Snowball - Apartments
+  components:
+  - type: Sprite
+    state: res2
+  - type: Area
+    minimapColor: '#132242EE'
+
+- type: entity
+  parent: RMCAreaShivaInteriorCaves
+  id: RMCAreaShivaInteriorColonyLabMessHall
+  name: Shiva's Snowball - Lab Mess Hall
+  components:
+  - type: Sprite
+    state: res2
+  - type: Area
+    minimapColor: '#812DA2EE'
+
+- type: entity
+  parent: RMCAreaShivaInteriorCaves
+  id: RMCAreaShivaInteriorColonyLabEntrance
+  name: Shiva's Snowball - Lab Entrance
+  components:
+  - type: Sprite
+    state: res0
+  - type: Area
+    minimapColor: '#812DA2EE'
+
+- type: entity
+  parent: RMCAreaShivaInteriorCaves
+  id: RMCAreaShivaInteriorColonyLabXenobiology
+  name: Shiva's Snowball - Lab Xenobiology Sector
   components:
   - type: Sprite
     state: res1
@@ -419,46 +515,34 @@
     minimapColor: '#812DA2EE'
 
 - type: entity
-  parent: RMCAreaShivaInteriorColony
-  id: RMCAreaShivaInteriorColonySAdmin
-  name: Shiva's Snowball - MegaStruct(TM) Crisis Center
-  components:
-  - type: Sprite
-    state: res2
-
-- type: entity
-  parent: RMCAreaShivaInteriorColony
-  id: RMCAreaShivaInteriorColonyNAdmin
-  name: Shiva's Snowball - MegaStruct(TM) Administration
-  components:
-  - type: Sprite
-    state: res3
-  - type: Area
-    minimapColor: '#2D3FA2EE'
-
-- type: entity
-  parent: RMCAreaShivaInteriorColony
-  id: RMCAreaShivaInteriorColonyCentral
-  name: Shiva's Snowball - MegaStruct(TM) Residential Life
+  parent: RMCAreaShivaInteriorCaves
+  id: RMCAreaShivaInteriorColonyLabGlaciology
+  name: Shiva's Snowball - Lab Glaciology Sector
   components:
   - type: Sprite
     state: res4
+  - type: Area
+    minimapColor: '#812DA2EE'
 
 - type: entity
   parent: RMCAreaShivaInteriorColony
-  id: RMCAreaShivaInteriorColonyResearchHab
-  name: Shiva's Snowball - Research Hab Interior
-  components:
-  - type: Sprite
-    state: res2
-
-- type: entity
-  parent: RMCAreaShivaInteriorColony
-  id: RMCAreaShivaInteriorColonyMedseceng
-  name: Shiva's Snowball - Colony MegaStruct(TM) Med-Sec-Eng Segment
+  id: RMCAreaShivaInteriorColonyAuxSubstation
+  name: Shiva's Snowball - Auxiliary Substation
   components:
   - type: Sprite
     state: res0
+  - type: Area
+    minimapColor: '#C19504E7'
+
+- type: entity
+  parent: RMCAreaShivaInterior
+  id: RMCAreaShivaInteriorOffices
+  name: Shiva's Snowball - Colony Offices
+  components:
+  - type: Sprite
+    state: hangars0
+  - type: Area
+    minimapColor: '#132242EE'
 
 - type: entity
   parent: RMCAreaShivaInteriorColony
@@ -482,12 +566,24 @@
 - type: entity
   parent: RMCAreaShivaInterior
   id: RMCAreaShivaInteriorAerodrome
-  name: Shiva's Snowball - Aerodrome
+  name: Shiva's Snowball - Corporate Hangar
   components:
   - type: Sprite
     state: hangars0
   - type: Area
     linkedLz: dropship_lz1
+    minimapColor: '#2D3FA2EE'
+
+- type: entity
+  parent: RMCAreaShivaInterior
+  id: RMCAreaShivaInteriorLZ1Buildings
+  name: Shiva's Snowball - Corporate Landing Zone Buildings
+  components:
+  - type: Sprite
+    state: hangars1
+  - type: Area
+    linkedLz: dropship_lz1
+    minimapColor: '#EBE5E5E3'
 
 - type: entity
   parent: RMCAreaShivaInterior
@@ -496,6 +592,28 @@
   components:
   - type: Sprite
     state: hangars0
+  - type: Area
+    minimapColor: '#5A4501E7'
+
+- type: entity
+  parent: RMCAreaShivaInterior
+  id: RMCAreaShivaInteriorConnector
+  name: Shiva's Snowball - Connector
+  components:
+  - type: Sprite
+    state: hangars1
+  - type: Area
+    minimapColor: '#EBE5E5E3'
+
+- type: entity
+  parent: RMCAreaShivaInterior
+  id: RMCAreaShivaInteriorTSEPA
+  name: Shiva's Snowball - TSEPA Records & Enforcement
+  components:
+  - type: Sprite
+    state: hangars1
+  - type: Area
+    minimapColor: '#A22D2DEE'
 
 - type: entity
   parent: RMCAreaShivaInterior
@@ -508,39 +626,42 @@
 - type: entity
   parent: RMCAreaShivaInterior
   id: RMCAreaShivaInteriorWarehouse
-  name: Shiva's Snowball - Blue Warehouse
+  name: Shiva's Snowball - Warehouse
   components:
   - type: Sprite
     state: hangars1
   - type: Area
     linkedLz: dropship_lz1
+    minimapColor: '#C19504E7'
 
 - type: entity
-  parent: RMCAreaShivaInteriorWarehouse
+  parent: RMCAreaShivaInteriorCaves
   id: RMCAreaShivaInteriorWarehouseCaves
-  name: Shiva's Snowball - Blue Warehouse Ice Cave
+  name: Shiva's Snowball - South Caves
   components:
   - type: Sprite
     state: caves1
+  - type: Area
+    minimapColor: '#2D1342EE'
 
 - type: entity
-  parent: RMCAreaShivaInterior
-  id: RMCAreaShivaInteriorValleyHuts
-  name: Shiva's Snowball - Valley Bunker 1
+  parent: RMCAreaShivaExterior
+  id: RMCAreaShivaExteriorLabValley
+  name: Shiva's Snowball - Lab Valley
   components:
   - type: Sprite
     state: hangars1
 
 - type: entity
-  parent: RMCAreaShivaInteriorValleyHuts
-  id: RMCAreaShivaInteriorValleyHutsNo2
-  name: Shiva's Snowball - Valley Bunker 2
+  parent: RMCAreaShivaExteriorLabValley
+  id: RMCAreaShivaInteriorValleySensors
+  name: Shiva's Snowball - Weather Tower
   components:
   - type: Sprite
     state: hangars2
 
 - type: entity
-  parent: RMCAreaShivaInteriorValleyHuts
+  parent: RMCAreaShivaExteriorLabValley
   id: RMCAreaShivaInteriorValleyHutsDisposals
   name: Shiva's Snowball - Valley Disposals
   components:
@@ -550,29 +671,34 @@
 - type: entity
   parent: RMCAreaShivaInterior
   id: RMCAreaShivaInteriorGarage
-  name: Shiva's Snowball - Cargo Tug Repair Station
+  name: Shiva's Snowball - Self-Storage Facility
   components:
   - type: Sprite
     state: hangars2
+  - type: Area
+    minimapColor: '#C19504E7'
 
 - type: entity
   parent: RMCAreaShivaInterior
   id: RMCAreaShivaInteriorLz2Habs
-  name: Shiva's Snowball - Argentinian Research Headquarters
+  name: Shiva's Snowball - Cargo Terminal
   components:
   - type: Sprite
     state: bar1
   - type: Area
     landingZone: true
     linkedLz: dropship_lz2
+    minimapColor: '#EBE5E5E3'
 
 - type: entity
   parent: RMCAreaShivaInterior
   id: RMCAreaShivaInteriorAuxPower
-  name: Shiva's Snowball - Auxiliary Generator Station
+  name: Shiva's Snowball - Cargo Substation
   components:
   - type: Sprite
     state: hangars0
+  - type: Area
+    minimapColor: '#C19504E7'
 
 - type: entity
   parent: RMCAreaShivaInteriorColony

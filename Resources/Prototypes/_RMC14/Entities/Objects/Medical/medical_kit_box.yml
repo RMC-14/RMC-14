@@ -46,5 +46,15 @@
     materialComposition:
       RMCPlastic: 1000
 
+- type: entity
+  parent: CMMedicalUpgradeKit
+  id: CMMedicalUpgradeKitFilledCommando
+  suffix: Filled, Commando
+  components:
+  - type: StorageFill # todo: randomization (35% probability to spawn 1-4 trauma, and 35% to spawn 1-4 burn)
+    contents:
+    - id: CMUpgradedTraumaKit10
+    - id: CMUpgradedBurnKit10
+
 - type: Tag
   id: CMMedicalUpgradeKit

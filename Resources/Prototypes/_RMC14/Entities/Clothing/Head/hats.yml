@@ -200,6 +200,16 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/beret_hos.rsi
 
+- type: entity
+  parent: RMCHeadBeretOfficerHos
+  id: RMCHeadBeretILRC
+  name: peacekeeper beret
+  description: A navy-blue beret with the ILRC insignia emblazoned on the front. Involved in peace across the galaxy.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_ilrc.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_ilrc.rsi
 
 # Caps
 - type: entity

@@ -97,14 +97,14 @@
   description: A corporate holo-badge. It's a unique Corporate orange and white.
   components:
   - type: IdCard
-    jobTitle: rmc-job-name-survivor-corpse-colonial-division-manager
+    jobTitle: rmc-job-name-corp-exec-div-man
   - type: Sprite
     state: corporate_liaison
   - type: ItemIFF
     factions:
     - FactionWeYa
     - FactionMarine
-    
+
 - type: entity
   parent: CMIDCardLanyard
   id: RMCIDCardFireProtectionSpecialistCorpse

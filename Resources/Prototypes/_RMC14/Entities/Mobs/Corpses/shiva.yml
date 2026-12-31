@@ -231,7 +231,7 @@
     back: CMSatchelSecureStandard
     head: RMCHeadUshanka
     jumpsuit: CMJumpsuitLiaisonIvy
-    outerClothing: RMCCoatSnowSurvivorNavy
+    outerClothing: RMCCoatSnowLiaisonSurvivor
     shoes: CMBootsBlackFilled
     id: RMCIDCardColonialDivisionManager
     mask: CMMaskCoif
@@ -265,7 +265,7 @@
     back:
     - RMCRadioHandheldColonyOff
 
-# Security
+# Security (TSEPA)
 - type: randomHumanoidSettings
   parent: RMCCorpse
   id: RMCCorpseSecurityShiva
@@ -274,28 +274,32 @@
     prototypes: [ RMCGearCorpseSecurityShiva ]
   - type: VictimBurst
   - type: Rank
-    rank: RMCRankCivilianOfficer
+    rank: RMCRankTSEPAConstable
+  - type: NpcFactionMember
+    factions:
+    - TSE
+    - Civilian
+  - type: Marine
+    icon:
+      sprite: _RMC14/Interface/job_icons/TSE/TSEPA.rsi
+      state: tse_paconstable
 
 - type: startingGear
   id: RMCGearCorpseSecurityShiva
   equipment:
-    jumpsuit: RMCJumpsuitCivilianSecurity
-    back: CMSatchelSecurity
-    eyes: CMGlassesSecurity
-    id: CMIDCardColonistSecurity
-    ears: CMHeadsetColony
-    belt: CMBeltSecurityMPFilled
-    gloves: RMCHandsBlack
+    jumpsuit: RMCJumpsuitTSEPA
+    back: RMCSatchelTSEPA
+    eyes: RMCGlassesSecurityBlue
+    id: RMCIDCardTSEPASurvivor
+    ears: RMCHeadsetDistressTSE
+    belt: RMCBeltHolsterPistolTSEFilledL54
+    gloves: RMCHandsCombat
     mask: CMMaskCoif
-    shoes: CMBootsBlackFilled
-    head: RMCHeadUshanka
-    outerClothing: RMCCoatSnowSurvivorSecurity
-  storage:
-    back:
-    - RMCM5Bayonet
-    - RMCRadioHandheldColonyOff
+    shoes: RMCShoesSnow
+    head: RMCHeadCapTSEPAPeaked
+    outerClothing: RMCCoatSnowSurvivorTSEPA
 
-# Miner
+# Miner (Unused)
 - type: randomHumanoidSettings
   parent: RMCCorpse
   id: RMCCorpseMinerShiva
@@ -375,3 +379,21 @@
   id: RMCGearCorpseLiaisonWhiteShiva
   equipment:
     jumpsuit: CMJumpsuitLiaisonCorporateFormal
+
+# We-Ya Goon
+- type: randomHumanoidSettings
+  parent: RMCCorpse
+  id: RMCCorpseGoonShiva
+  components:
+  - type: Loadout
+    prototypes: [ RMCGearCorpseGoonShiva ]
+  - type: VictimBurst
+  - type: Rank
+    rank: RMCRankCivilianOfficer
+
+- type: startingGear
+  parent: RMCGearCorpseWeYaGoon
+  id: RMCGearCorpseGoonShiva
+  equipment:
+    jumpsuit: RMCJumpsuitVeteranPMCShivas
+    outerClothing: RMCCoatSnowSurvivorCorporate

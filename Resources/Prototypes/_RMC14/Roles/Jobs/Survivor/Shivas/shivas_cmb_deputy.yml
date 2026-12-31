@@ -5,13 +5,79 @@
   startingGear: RMCGearSurvivorShivasCMBDeputy
   spawnMenuRoleName: CMB Deputy (Shivas Survivor)
   camouflageStartingGear: null
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorMarshal
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - Bureau
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetShivasCMBDeputy
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: deputy
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: background_cmb
+    - type: JobPrefix
+      prefix: rmc-job-prefix-bureau-deputy
+
+- type: entity # based off cmb gun loot spawner
+  parent: RMCSurvivorPresetCivilian
+  id: RMCSurvivorPresetShivasCMBDeputy
+  name: shivas cmb deputy preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons:
+    - [ RMCBeltMarinePCAC5, RMCWeaponSMGPCAC5A4 ]
+    - [ RMCBeltMarinePCAC5, RMCWeaponSMGPCAC5A4 ]
+    - [ RMCBeltMarinePCAC5, RMCMagazineSMGPCAC5 ]
+    - [ RMCBeltMarinePCAC5, RMCWeaponSMGPCAC5A4 ]
+    - [ RMCBeltMarinePCAC5, RMCMagazineSMGPCAC5 ] # 10% for A5
+    - [ RMCBeltMarinePCAC5, RMCMagazineSMGPCAC5 ]
+    - [ CMBeltMarineBuckshot, RMCWeaponShotgunM12 ]
+    - [ CMBeltMarineBuckshot, RMCWeaponShotgunM12 ]
+    - [ CMBeltMarineBuckshot, RMCWeaponShotgunM12 ]
+    - [ CMBeltMarineBuckshot, RMCWeaponShotgunM12 ]
+    - [ CMBeltMarineBuckshot, RMCWeaponShotgunM12 ]
+    - [ CMBeltMarineBuckshot, RMCWeaponShotgunM3717 ] # 5% for M37
+    - [ RMCBeltMarineCR16, RMCWeaponRifleCR16 ]
+    - [ RMCBeltMarineCR16, RMCWeaponRifleCR16 ]
+    - [ RMCBeltMarineCR16, RMCWeaponRifleCR16 ]
+    - [ RMCBeltMarineCR16, RMCWeaponRifleCR16 ]
+    - [ RMCBeltMarineCR16, RMCWeaponRifleCR16 ]
+    - [ RMCBeltHolsterRevolverSpearheadFill ]
+    - [ RMCBeltHolsterRevolverSpearheadFill ]
+    - [ RMCBeltHolsterRevolverSpearheadFill ]
+    primaryWeaponChance: 1
 
 - type: startingGear
   parent: RMCGearSurvivorCMBDeputy
   id: RMCGearSurvivorShivasCMBDeputy
   equipment:
-    head: RMCHeadUshanka
+    head: CMHeadBeretCMB
     mask: CMMaskCoif
     outerClothing: RMCCoatSnowSurvivorCMBDeputy
     gloves: RMCHandsVeteran
     shoes: RMCBootsPMC
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasCMBDeputy
+  name: survivor shivas cmb deputy spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasCMBDeputy
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv

@@ -61,3 +61,15 @@
     factions:
     - FactionTSE
     - FactionSurvivor
+  - type: PresetIdCard
+    job: RMCSurvivorShivasConstable
+
+- type: entity
+  parent: RMCIDCardTSEPAGold
+  id: RMCIDCardTSEPAGoldSurvivor
+  suffix: Survivor
+  components:
+  - type: ItemIFF
+    factions:
+    - FactionTSE
+    - FactionSurvivor

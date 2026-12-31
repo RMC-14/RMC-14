@@ -136,3 +136,14 @@
 #    - id: #TODO ultrazine autoinjector EMPTY
     - id: CMInaprovalineAutoInjector
     - id: CMEpinephrineAutoInjector
+
+- type: entity
+  parent: RMCSyringeCase
+  id: RMCSyringeCaseFilledCommando
+  suffix: Filled, Commando
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMInaprovalineAutoInjector
+#  /obj/item/reagent_container/hypospray/autoinjector/ultrazine/empty
+#  /obj/item/reagent_container/hypospray/autoinjector/adrenaline

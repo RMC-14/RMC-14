@@ -1,0 +1,46 @@
+- type: job
+  parent: CMSurvivorDoctor
+  id: RMCSurvivorShivasEMT
+  name: rmc-job-name-survivor-shivas-emt
+  playTimeTracker: CMJobSurvivorDoctor
+  startingGear: RMCGearSurvivorShivasEMT
+  spawnMenuRoleName: Emergency Medical Technician (Shivas Survivor)
+  camouflageStartingGear: null
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorParamedic
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetDoctor
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+  useLoadoutOfJob: CMSurvivorDoctor # for inheritance
+
+- type: startingGear
+  parent: RMCGearSurvivorDoctor
+  id: RMCGearSurvivorShivasEMT
+  equipment:
+    head: RMCHeadUshanka
+    mask: CMMaskCoif
+    outerClothing: RMCCoatSnowSurvivorGreen
+    gloves: CMHandsLatex
+    shoes: RMCShoesSnow
+    jumpsuit: RMCJumpsuitEMTGreen
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasEMT
+  name: survivor shivas emt spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasEMT
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv

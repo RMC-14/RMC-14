@@ -2,7 +2,6 @@
   parent: CMSurvivorEngineer
   id: RMCSurvivorShivasEngineer
   name: rmc-job-name-survivor-shivas-engineer
-  playTimeTracker: CMJobSurvivorEngineer
   startingGear: RMCGearSurvivorShivasEngineer
   spawnMenuRoleName: Engineer (Shivas Survivor)
   camouflageStartingGear: null

@@ -85,3 +85,14 @@
     - id: CMRetractor
     - id: CMSurgicalLine
     - id: CMSynthGraft
+
+- type: entity
+  parent: CMSurgicalCase
+  id: RMCSurgicalCaseFilledCommandoElite
+  suffix: Filled, Commando, Elite
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMSynthGraft
+    - id: CMSurgicalLine
+#  /obj/item/stack/medical/splint/nano(src, rand(1,2))

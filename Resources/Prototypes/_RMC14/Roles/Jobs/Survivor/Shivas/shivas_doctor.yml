@@ -14,9 +14,9 @@
     head: RMCHeadUshanka
     mask: CMMaskCoif
     outerClothing: RMCCoatSnowSurvivorGreen
-    gloves: CMHandsWhite
+    gloves: CMHandsLatex
     shoes: RMCShoesSnow
-    jumpsuit: CMScrubsGreen
+    jumpsuit: CMScrubsBlue
 
 - type: entity
   parent: CMSpawnPointJobBase

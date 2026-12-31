@@ -7,6 +7,39 @@
   spawnMenuRoleName: Corporate Liaison (Shivas Survivor)
   camouflageStartingGear: null
   icon: "CMJobIconLiaison"
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetSurvivor
+    - type: EquipSurvivorPreset
+      preset: RMCSkillPresetCorporateSurvivor
+    - type: MarineOrders
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
+        state: cl
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+        state: background_goon
+  useLoadoutOfJob: CMSurvivorCorporate # for inheritance
 
 - type: startingGear
   parent: RMCGearSurvivorCorporate
@@ -14,15 +47,15 @@
   equipment:
     head: RMCHeadUshanka
     mask: CMMaskCoif
-    outerClothing: RMCCoatSnowSurvivorNavy
+    outerClothing: RMCCoatSnowLiaisonSurvivor
     gloves: CMHandsWhite
     shoes: RMCShoesSnow
-    jumpsuit: CMJumpsuitLiaisonCorporateFormal
+    jumpsuit: RMCJumpsuitLiaisonExpensiveSuitJacket
 
 - type: entity
   parent: CMSpawnPointJobBase
   id: RMCSpawnPointSurvivorShivasCorporateLiaison
-  name: survivor shivas coporate liaison spawn point
+  name: survivor shivas corporate liaison spawn point
   components:
   - type: SpawnPoint
     job_id: RMCSurvivorShivasCorporateLiaison

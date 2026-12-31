@@ -71,12 +71,48 @@
   parent: RMCWeaponPistolL54Custom
   id: RMCWeaponPistolL54CustomAlt
   suffix: Alt
-  description: The standard-issue semi-automatic sidearm of the TSEPA and various military forces within the Three Sun Empire, chambered in 9x20mm. Functionally comparable to the UNMC’s M1984 service pistol, this particular example has been heavily customized—featuring a dark special-alloy finish, extended barrel with an integrated compensator, and precision-tuned internals, as well as an auto-eject feature. These modifications push its performance well beyond standard service specifications
+  description: The standard-issue semi-automatic sidearm of the TSEPA and various military forces within the Three Sun Empire, chambered in 9x20mm. Functionally comparable to the UNMC’s M1984 service pistol, this particular example has been heavily customized—featuring a dark special-alloy finish, extended barrel with an integrated compensator, and precision-tuned internals, as well as an auto-eject feature. These modifications push its performance well beyond standard service specifications.
   components:
     - type: Sprite
       sprite: _RMC14/Objects/Weapons/Guns/Pistols/l54_custom_alt.rsi
     - type: Clothing
       sprite: _RMC14/Objects/Weapons/Guns/Pistols/l54_custom_alt.rsi
+
+- type: entity # takes regular L54 magazines and can airshot
+  parent: RMCWeaponPistolL54CustomAlt
+  id: RMCWeaponPistolL54CustomAltSurvivor
+  suffix: Alt, Survivor
+  description: |-
+    The standard-issue semi-automatic sidearm of the TSEPA and various military forces within the Three Sun Empire, chambered in 9x20mm.
+
+    Functionally comparable to the UNMC’s M1984 service pistol, this particular example has been heavily customized—featuring a dark special-alloy finish, extended barrel with an integrated compensator, and precision-tuned internals, as well as an auto-eject feature. These modifications push its performance well beyond standard service specifications.
+
+    This one has been kitbashed out of spare parts to take standard-issue 9x20 L54 magazines. Looks like the TSE didn't ship its' proprietary magazines to this colony.
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mk80_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/gun_mk80_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazinePistolL54
+        startingItem: RMCMagazinePistolL54
+  - type: RMCAirShot
+    preparationTime: 1.5
+    requiresCombat: true
+    doAfterBreakOnMove: false
+    ignoreRoof: true
+    shakeAmount: 5
+    requiredSkills:
+      RMCSkillEndurance: 3
+  - type: Gun
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_mk80.ogg
+      params:
+        pitch: 0.9
 
 - type: entity
   parent: CMBaseMagazinePistol

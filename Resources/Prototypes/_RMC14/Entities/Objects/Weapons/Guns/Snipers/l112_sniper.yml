@@ -3,7 +3,7 @@
   id: RMCL112SniperRifle
   name: L112A2 designated marksman rifle
   suffix: PVE, Filled, Royal
-  description: The L112A2 DMR, a more modular variation on the A1 model. This one foregoes the integral suppressor in favor of a threaded barrel, and features an attachment rail to install foregrips.
+  description: The L112A2 DMR, a more modular variation of the A1 model. This one foregoes the integral suppressor in favor of a threaded barrel, and features an attachment rail to install foregrips.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Snipers/l112.rsi
@@ -27,7 +27,7 @@
   - type: Gun
     shotsPerBurst: 1
     soundGunshot:
-      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_type88.ogg
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_l112.ogg
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
@@ -109,6 +109,14 @@
 
 - type: entity
   parent: RMCL112SniperRifle
+  id: RMCL112SniperRiflePVP
+  suffix: PVP, Filled, Royal
+  components:
+  - type: GunDamageModifier
+    multiplier: 1.5 # 60 dmg per shot, 120 with aimed // pretty gimped stats imo but i will keep an eye on this to see if it needs buffs or not - kleiner
+
+- type: entity
+  parent: RMCL112SniperRifle
   id: RMCL112SniperRifleSuppressed
   name: L112A1 designated marksman rifle
   suffix: Filled, Royal, PVE, Suppressed
@@ -147,7 +155,7 @@
 - type: entity
   parent: RMCL112SniperRifle
   id: RMCL112SniperRifleSH
-  suffix: Filled HESH, Royal, PVE 
+  suffix: Filled HESH, Royal, PVE
   components:
   - type: ItemSlots
     slots:

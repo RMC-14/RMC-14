@@ -103,5 +103,13 @@
     - null
     - null
 
+- type: entity
+  parent: RMCWeaponRevolverMkX
+  id: RMCWeaponRevolverMkXPVP
+  suffix: PVP, RCM, CO, Filled
+  components:
+  - type: RMCSelectiveFire
+    baseFireRate: 1.1
+
 - type: Tag
   id: RMCWeaponRevolverMkX

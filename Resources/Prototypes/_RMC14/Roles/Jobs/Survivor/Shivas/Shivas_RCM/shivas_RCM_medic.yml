@@ -1,0 +1,77 @@
+- type: job
+  parent: RMCSurvivorShivasRCMBase
+  id: RMCSurvivorShivasRCMMedicalTechnician
+  name: rmc-job-name-rcm-medic
+  icon: RMCJobIconRoyalMedic
+  camouflageStartingGear: null
+  spawnMenuRoleName: Royal Crown Marines Medical Technician (Shivas Special Survivor)
+  startingGear: RMCGearSurvivorShivasRCMMedicalTechnician
+  ranks:
+    RMCRankTSELanceCorporal: [ ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: English
+      defaultLanguage: English
+    - type: NpcFactionMember
+      factions:
+      - RoyalMarines
+      - TSE
+      - Civilian
+    - type: RMCSurvivor
+    - type: RMCAllowSuitStorage
+    - type: IntelRescueSurvivorObjective
+    - type: MotionDetectorTracked
+    - type: Skills
+      preset: RMCSkillPresetSurvivorRCMMedic
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
+        state: rmc_medic
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_twe
+    - type: AssignSquad
+      squad: SquadRoyalMarines
+    - type: JobPrefix
+      prefix: rmc-job-prefix-survivor-shivas-rcm-medtech
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetShivasRCM
+  hidden: true
+  useLoadoutOfJob: CMSurvivor
+
+- type: startingGear
+  parent: RMCGearSurvivorShivasRCMBase
+  id: RMCGearSurvivorShivasRCMMedicalTechnician
+  equipment:
+    belt: RMCMedicalL75RCMFillPara
+    back: RMCBackpackRCMMedicPVP
+    gloves: CMHandsLatex
+    eyes: RMCGlassesMedicalHUDGlasses
+  storage:
+    belt:
+    - CMDefibrillator
+    outerClothing:
+    - RMCTacticalPrybar
+    - RMCRadioHandheldColony
+    back:
+    - RMCMagazineRifleL90
+    - RMCMagazineRifleL90
+    - CMFireExtinguisherPortable
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasRCMMedicalTechnician
+  name: shivas royal medic survivor spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasRCMMedicalTechnician
+  - type: Sprite
+    state: surv_tse

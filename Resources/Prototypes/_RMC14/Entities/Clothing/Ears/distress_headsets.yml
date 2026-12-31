@@ -461,6 +461,29 @@
     - type: GrantSquadLeaderTracker
       defaultMode: ParaTeamLeader
 
+# Shivas RCM survivor insert
+# TODO RMC14: trackers - I would not code them with a gun to my head and they seem to break randomly
+- type: entity
+  parent: RMCHeadsetIconsPara
+  id: RMCHeadsetSurvivorShivasRCM
+  name: royal marine headset
+  description: A sleek headset used by the Royal Crown Marines. Low profile enough to fit under any headgear.
+  suffix: Survivor
+  components:
+  - type: GrantTacticalMap
+    grantMap: false
+    factions: [UNMC]
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/headsets.rsi
+    state: vai_headset
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - CMEncryptionKeyColony
+  - type: RMCHeadset
+    channels:
+    - RoyalMarine
+
 #for UNMC personnel
 - type: entity
   parent: RMCHeadsetMarine
@@ -548,3 +571,26 @@
   components:
   - type: RMCHeadset
     radioTextIncrease: 2
+
+# For Shiva's TSE survs
+
+- type: entity
+  parent: RMCHeadsetIconsTSE
+  id: RMCHeadsetDistressTSE
+  name: TSE headset
+  suffix: Survivor
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - RMCEncryptionKeyTSE
+      - CMEncryptionKeyColony
+
+- type: entity
+  parent: RMCHeadsetDistressTSE
+  id: RMCHeadsetDistressTSEPAInspector
+  name: TSEPA inspector headset
+  suffix: Survivor
+  components:
+  - type: RMCHeadset
+    radioTextIncrease: 3

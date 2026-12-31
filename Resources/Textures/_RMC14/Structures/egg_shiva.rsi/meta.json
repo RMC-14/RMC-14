@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Made by CatAndHats (github) using sprites taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/8d0e113dfafcc590812ff4d55bc002b9b93ece67/icons/turf/ice.dmi and https://github.com/cmss13-devs/cmss13/blob/20db6e3fc344d59ed9502ee7626d9fea89674713/icons/mob/xenos/effects.dmi, pallet based on original sprite by Drazamuffin (github)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "frozen_egg"
+    },
+    {
+      "name": "frozen_egg_pallet"
+    },
+    {
+      "name": "frozen_egg_opened"
+    },
+    {
+      "name": "frozen_egg_opened_pallet"
+    },
+    {
+      "name": "ice"
+    },
+    {
+      "name": "half_ice"
+    },
+    {
+      "name": "pallet"
+    },
+    {
+      "name": "egg"
+    },
+    {
+      "name": "egg_open"
+    }
+  ]
+}

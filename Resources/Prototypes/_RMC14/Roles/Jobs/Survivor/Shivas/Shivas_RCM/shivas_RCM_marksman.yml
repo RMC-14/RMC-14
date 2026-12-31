@@ -1,0 +1,73 @@
+- type: job
+  parent: RMCSurvivorShivasRCMBase
+  id: RMCSurvivorShivasRCMMarksman
+  name: rmc-job-name-rcm-marksman
+  icon: "RMCJobIconRoyalMarinesMarksman"
+  camouflageStartingGear: null
+  spawnMenuRoleName: Royal Crown Marines Marksman (Shivas Special Survivor)
+  startingGear: RMCGearSurvivorShivasRCMMarksman
+  ranks:
+    RMCRankTSELanceCorporal: [ ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: English
+      defaultLanguage: English
+    - type: NpcFactionMember
+      factions:
+      - RoyalMarines
+      - TSE
+      - Civilian
+    - type: RMCSurvivor
+    - type: RMCAllowSuitStorage
+    - type: IntelRescueSurvivorObjective
+    - type: SniperWhitelist
+    - type: MotionDetectorTracked
+    - type: Skills
+      preset: RMCSkillPresetSurvivorRCMMarksman
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
+        state: rmc_marksman
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_twe
+    - type: AssignSquad
+      squad: SquadRoyalMarines
+    - type: JobPrefix
+      prefix: rmc-job-prefix-rcm-marksman
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetShivasRCM
+  hidden: true
+  useLoadoutOfJob: CMSurvivor
+
+- type: startingGear
+  parent: RMCGearSurvivorShivasRCMBase
+  id: RMCGearSurvivorShivasRCMMarksman
+  equipment:
+    suitstorage: RMCL112SniperRiflePVP
+  storage:
+    belt:
+    - RMCMagazineSniperL112
+    - RMCMagazineSniperL112
+    - RMCMagazineSniperL112
+    outerClothing:
+    - RMCTacticalPrybar
+    - RMCRadioHandheldColony
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasRCMMarksman
+  name: shivas royal marksman survivor spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasRCMMarksman
+  - type: Sprite
+    state: surv_tse

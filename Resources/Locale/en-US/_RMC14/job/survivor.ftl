@@ -470,60 +470,22 @@ rmc-job-prefix-survivor-solaris-corporate-supervisor = Supervisor
 
 # Shivas Survivor Variants
 
-rmc-job-name-survivor-shivas-liaison = Shivas Corporate Liaison
-rmc-job-name-survivor-shivas-doctor = Shivas Doctor
-rmc-job-name-survivor-shivas-researcher = Shivas Researcher
-rmc-job-name-survivor-shivas-engineer = Shivas Engineer
+rmc-job-name-survivor-shivas-liaison = We-Ya Corporate Liaison
+rmc-job-name-survivor-shivas-tse-administrator = TSE Administrator
+rmc-job-name-survivor-shivas-cargo-tech = Cargo Technician
+rmc-job-name-survivor-shivas-doctor = Aurora Hospital Doctor
+rmc-job-name-survivor-shivas-nurse = Aurora Hospital Nurse
+rmc-job-name-survivor-shivas-emt = Aurora Hospital EMT
+rmc-job-name-survivor-shivas-researcher = Climate Researcher
+rmc-job-name-survivor-shivas-glaciologist = Glaciologist
+rmc-job-name-survivor-shivas-xenobiologist = Xenobiologist
+rmc-job-name-survivor-shivas-engineer = Substation Engineer
+rmc-job-name-survivor-shivas-tsepa-synth = TSEPA Support Synthetic
+rmc-job-prefix-survivor-shivas-peacekeeper = ILRC PK
 
-# Panic Room (Shivas Snowball)
-
-rmc-job-greeting-shivas-assistant-manager = You are an Assistant Operations Manager of Weston-Yamada!
-
-  You were placed in charge of Weston-Yamada's involvement and operations on the colony. Most of your security detail broke off to attempt control efforts by their lonesome and signal distress, and you have not heard from any of them since. In the meantime, you, your bodyguard, and your staff have been taking shelter in the panic room in hopes of waiting out the infestation.
-
-  It has been weeks. Supplies are running out. None of you are sure how much longer you can last. The shutters occasionally tremble as freakish claws crawl under them in an attempt to pry them open, but to no avail. You have no idea how long it will be until they succeed.
-
-  You must survive and find a way to contact Weston-Yamada.
-
-  You are [bold][color=#ce1e1e][font size=14]not aware[/font][/color][/bold] of the marines nor their intentions.
-
-  You are [bold][color=#51A16C][font size=14]aware[/font][/color][/bold] of the xenonid threat.
-
-  You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
-
-rmc-job-greeting-shivas-commando = You are a Weston-Yamada Commando!
-
-  You were assigned to the protection of the Assistant Operations Manager and their cohort during the outbreak. Your team broke off to attempt control efforts by their lonesome and signal distress, and you have not heard from any of them since. In the meantime, you and your charge have been taking shelter in the panic room in hopes of waiting out the infestation.
-
-  It has been weeks. Supplies are running out. None of you are sure how much longer you can last. The shutters occasionally tremble as freakish claws crawl under them in an attempt to pry them open, but to no avail. You have no idea how long it will be until they succeed.
-
-  You must survive and find a way to contact Weston-Yamada.
-
-  You are [bold][color=#ce1e1e][font size=14]not aware[/font][/color][/bold] of the marines nor their intentions.
-
-  You are [bold][color=#51A16C][font size=14]aware[/font][/color][/bold] of the xenonid threat.
-
-  You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
-
-rmc-job-greeting-shivas-panic-room-colonist = You are a Weston-Yamada employee of Shiva's Snowball!
-
-  You are an employee of Weston-Yamada working on the colony. Your supervisor ushered you and your peers into the panic room as the outbreak began, lowering the shutters once everyone was inside. You have been taking shelter in the panic room in hopes of waiting out the infestation.
-
-  It has been weeks. Supplies are running out. None of you are sure how much longer you can last. The shutters occasionally tremble as freakish claws crawl under them in an attempt to pry them open, but to no avail. You have no idea how long it will be until they succeed.
-
-  You must survive and find a way to contact Weston-Yamada.
-
-  You are [bold][color=#ce1e1e][font size=14]not aware[/font][/color][/bold] of the marines nor their intentions.
-
-  You are [bold][color=#51A16C][font size=14]aware[/font][/color][/bold] of the xenonid threat.
-
-  You are [bold][color=#51A16C][font size=16]NON-HOSTILE to the UNMC![/font][/color][/bold]
-
-rmc-job-description-survivor-shivas-panic-room = You are the last remaining members of the Weston-Yamada Corporation on the colony. You must survive and find a way to contact Weston-Yamada.
-
-rmc-job-name-survivor-shivas-weya-commando = Weston-Yamada Commando
-rmc-job-name-survivor-shivas-assman = Assistant Operations Manager
-rmc-job-name-survivor-corpse-colonial-division-manager = Colonial Division Manager
+rmc-job-name-survivor-shivas-rcm-commander = Outpost Commander
+rmc-job-prefix-survivor-shivas-rcm-engineer = ENG
+rmc-job-prefix-survivor-shivas-rcm-medtech = MEDTECH
 
 # Tyrargo Rift Survivor Variants
 

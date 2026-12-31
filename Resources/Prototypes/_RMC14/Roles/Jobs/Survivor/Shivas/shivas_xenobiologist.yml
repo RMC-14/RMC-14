@@ -1,0 +1,18 @@
+- type: job
+  parent: RMCSurvivorShivasResearcher
+  id: RMCSurvivorShivasXenobiologist
+  name: rmc-job-name-survivor-shivas-xenobiologist
+  spawnMenuRoleName: Xenobiologist (Shivas Survivor)
+  camouflageStartingGear: null
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasXenobiologist
+  name: survivor shivas xenobiologist spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasXenobiologist
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv

@@ -1,0 +1,73 @@
+- type: job
+  parent: RMCSurvivorShivasRCMBase
+  id: RMCSurvivorShivasRCMAssaultEngineer
+  name: rmc-job-name-para-engineer
+  icon: "RMCJobIconRoyalBreacher"
+  camouflageStartingGear: null
+  startingGear: RMCGearSurvivorShivasRCMEngineer
+  ranks:
+    RMCRankTSELanceCorporal: [ ]
+  spawnMenuRoleName: Royal Crown Marines Assault Engineer (Shivas Special Survivor)
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: English
+      defaultLanguage: English
+    - type: NpcFactionMember
+      factions:
+      - RoyalMarines
+      - TSE
+      - Civilian
+    - type: RMCSurvivor
+    - type: RMCAllowSuitStorage
+    - type: IntelRescueSurvivorObjective
+    - type: MotionDetectorTracked
+    - type: Skills
+      preset: RMCSkillPresetSurvivorRCMEngineer
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
+        state: rmc_breacher
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_twe
+    - type: AssignSquad
+      squad: SquadRoyalMarines
+    - type: JobPrefix
+      prefix: rmc-job-prefix-survivor-shivas-rcm-enginee
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetShivasRCM
+  hidden: true
+  useLoadoutOfJob: CMSurvivor
+
+- type: startingGear
+  parent: RMCGearSurvivorShivasRCMBase
+  id: RMCGearSurvivorShivasRCMEngineer
+  equipment:
+    belt: RMCBeltUtilityRCMFilled
+    back: RMCSatchelLightpackWelder
+    eyes: RMCWeldingGoggles
+  storage:
+    outerClothing:
+    - RMCTacticalPrybar
+    - RMCRadioHandheldColony
+    back:
+    - RMCMagazineRifleL90
+    - RMCMagazineRifleL90
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasRCMAssaultEngineer
+  name: shivas royal engineer survivor spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasRCMAssaultEngineer
+  - type: Sprite
+    state: surv_tse

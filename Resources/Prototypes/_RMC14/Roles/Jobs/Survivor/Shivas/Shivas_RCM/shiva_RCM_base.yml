@@ -1,0 +1,75 @@
+- type: job
+  parent: RMCSurvivorMilitary
+  id: RMCSurvivorShivasRCMBase
+  name: rmc-job-name-rcm-commando
+  ranks:
+    RMCRankTSEMarine: [ ]
+  supervisors: cm-job-supervisors-royal-tl
+  icon: RMCJobIconRoyalCommando
+  accessGroups:
+    - Colonist
+  joinNotifyCrew: false
+  startingGear: RMCGearSurvivorShivasRCMBase
+  hasIcon: true
+  greeting: rmc-job-greeting-para # todo
+  playTimeTracker: RMCJobSurvivorMilitary
+  spawnMenuRoleName: Royal Crown Marine (Shivas Special Survivor)
+  camouflageStartingGear: null
+  abstract: true
+  hidden: true
+
+- type: startingGear
+  id: RMCGearSurvivorShivasRCMBaseNoGun
+  equipment:
+    jumpsuit: RMCJumpsuitMarineRoyalDropPouch
+    gloves: RMCHandsVeteranRoyalMarine
+    shoes: RMCBootsRoyalFilled
+    mask: RMCMaskCoifPMC
+    id: RMCIDRoyalMarinesSurvivor
+    ears: RMCHeadsetSurvivorShivasRCM
+    back: RMCBackpackRCMSmallPVP15Slots
+    pocket1: RMCPouchFirstAidRCMFill
+    pocket2: RMCPouchFlareL96Filled
+    outerClothing: RMCCoatSnowSurvivorRCM
+  storage:
+    outerClothing:
+    - RMCTacticalPrybar
+    - RMCRadioHandheldColony
+    back:
+    - RMCHeadRoyalHelmet
+
+- type: startingGear
+  parent: RMCGearSurvivorShivasRCMBaseNoGun
+  id: RMCGearSurvivorShivasRCMBase
+  equipment:
+    belt: RMCBeltRCM
+    suitstorage: RMCWeaponRifleL90A2SurvivorFilled
+  storage:
+    outerClothing:
+    - RMCTacticalPrybar
+    - RMCRadioHandheldColony
+    belt:
+    - RMCMagazineRifleL90
+    - RMCMagazineRifleL90
+    back:
+    - RMCHeadRoyalHelmet
+
+- type: entity
+  id: RMCSurvivorPresetShivasRCM
+  name: shivas royal survivor preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset # 2/4 chance for nades
+    randomGear:
+    - [ CMPacketGrenadeIncendiaryRCMFilled, RMCPackFlareL96 ]
+    - [ CMPacketGrenadeHighExplosiveRCMFilled, RMCPackFlareL96 ]
+    - [ RMCPackFlareL96 ]
+    - [ RMCPackFlareL96 ]
+    randomStartingGear:
+      eyes:
+      - RMCGogglesBallisticRCM
+      - RMCGogglesTintedBallisticRCM
+      head:
+      - RMCHeadBoonieRoyal
+      - RMCHeadCapRoyal
+      - RMCHeadRoyalBeanie

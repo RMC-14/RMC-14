@@ -74,3 +74,13 @@
     factions:
     - FactionMarine
     - FactionSurvivor
+
+- type: entity
+  parent: CMIDCardStandardDogtag
+  id: RMCIDCardDogtagILRC
+  name: ILRC peacekeeper dogtags
+  components:
+  - type: ItemIFF
+    factions:
+    - FactionMarine
+    - FactionSurvivor

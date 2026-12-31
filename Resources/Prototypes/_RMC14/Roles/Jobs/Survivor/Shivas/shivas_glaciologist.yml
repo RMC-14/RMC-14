@@ -1,0 +1,18 @@
+- type: job
+  parent: RMCSurvivorShivasResearcher
+  id: RMCSurvivorShivasGlaciologist
+  name: rmc-job-name-survivor-shivas-glaciologist
+  spawnMenuRoleName: Glaciologist (Shivas Survivor)
+  camouflageStartingGear: null
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasGlaciologist
+  name: survivor shivas glaciologist spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasGlaciologist
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv

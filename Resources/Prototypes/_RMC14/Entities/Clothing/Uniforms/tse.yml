@@ -1,3 +1,17 @@
+# TSE
+
+- type: entity
+  parent: RMCArmoredUniformBase
+  id: RMCJumpsuitTSE
+  name: representative's fine suit
+  description: A stiff, stylish blue suit commonly worn by representatives of the Three Suns Empire. Expertly crafted to make you look as important as possible.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/TSE/Civilian/representative.rsi
+  - type: Tag
+    tags:
+    - RMCUniformTSE
+
 # TSEPA
 
 - type: entity

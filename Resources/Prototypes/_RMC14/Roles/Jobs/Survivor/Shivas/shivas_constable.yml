@@ -1,0 +1,94 @@
+- type: job
+  parent: CMSurvivorSecurity
+  id: RMCSurvivorShivasConstable
+  name: rmc-job-name-tsepa-constable
+  description: rmc-job-description-survivor
+  ranks:
+    RMCRankTSEPASergeant:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 630000 # 175 hours
+    RMCRankTSEPASeniorConstable:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 252000 # 70 hours
+    RMCRankTSEPAConstable: []
+  camouflageStartingGear: null
+  startingGear: RMCGearSurvivorShivasConstable
+  accessGroups:
+  - ColonistAllAccessNoArmory
+  - ColonistTSEPA
+  spawnMenuRoleName: TSEPA Constable (Shivas Survivor)
+  icon: "RMCJobIconTSEPAConstable"
+  hasIcon: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorMarshal
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetShivasConstable
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - TSE
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/TSEPA.rsi
+        state: tsepa_constable
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_tsepa
+    - type: JobPrefix
+      prefix: rmc-job-prefix-tsepa-constable
+    - type: RMCAllowSuitStorage
+  useLoadoutOfJob: CMSurvivorSecurity # for inheritance
+
+- type: startingGear
+  parent: RMCGearSurvivorBase
+  id: RMCGearSurvivorShivasConstable
+  equipment:
+    eyes: RMCGlassesSecurityBlue
+    jumpsuit: RMCJumpsuitTSEPA
+    belt: RMCBeltHolsterPistolTSEFilledL54
+    outerClothing: RMCCoatSnowSurvivorTSEPA
+    shoes: RMCShoesSnow
+    mask: CMMaskCoif
+    id: RMCIDCardTSEPASurvivor
+    back: RMCSatchelTSEPA
+    ears: RMCHeadsetDistressTSE
+    gloves: RMCHandsCombat
+  storage:
+    back:
+    - CMSheetMetal20
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasConstable
+  name: survivor shivas constable spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasConstable
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv
+
+- type: entity # based off hybrisa preset
+  parent: RMCSurvivorPresetSecurity
+  id: RMCSurvivorPresetShivasConstable
+  name: survivor shivas tsepa constable preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons: [ ]
+    randomOutfits:
+    - [ RMCHeadCapTSEPAPeaked, RMCPouchMagazineFilledPCAC5, RMCWeaponSMGPCAC5A4 ]
+    - [ RMCHeadCapTSEPAPeaked, RMCPouchMagazineFilledPCAC5, RMCWeaponSMGPCAC5A4 ]
+    - [ RMCHeadCapTSEPAPeaked, RMCPouchShotgunFilledPolicing, RMCWeaponShotgunM12, RMCExplosiveBreachingChargeRubberTSEPA ]
+    - [ RMCHeadCapTSEPAPeaked, RMCPouchMagazineFilledPCAC5, RMCWeaponSMGPCAC5A4 ]
+    - [ RMCHeadCapTSEPAPeakedGoldSilver, RMCPouchShotgunFilledPolicing, RMCWeaponShotgunM12 ]
+    - [ RMCHeadCapTSEPAPeakedGold, RMCPouchShotgunFilledPolicing ]

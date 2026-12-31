@@ -162,7 +162,7 @@
 
 - type: entity
   id: RMCPlanetShiva
-  name: Shivas Snowball
+  name: LV-631 Shiva's Snowball
   components:
   - type: RMCPlanetMapPrototype
     map: /Maps/_RMC14/shiva.yml
@@ -174,44 +174,46 @@
     smallHostVariants:
     - RMCMobSmallHostYiren
     nightmareScenarios:
-    - scenarioName: panic_room_hold
-      scenarioProbability: 0.15
-    - scenarioName: none # 85% chance of regular surv. Reduce to 75% (0.75) once CLF survs are in.
-      scenarioProbability: 0.85
-    survivorJobVariants: # Civ survivor is default one
+#    - scenarioName: rcm_outpost
+#      scenarioProbability: 0.28 // none: 0.72
+    - scenarioName: none # Reduce once CLF survs are in.
+      scenarioProbability: 1
+    survivorJobs:
+    - RMCSurvivorCommandingOfficer: 1
+    - CMSurvivorEngineer: 4
+    - CMSurvivorSecurity: 2
+    - CMSurvivorDoctor: 3
+    - CMSurvivorScientist: 2
+    - CMSurvivorCorporate: 2
+    - CMSurvivor: 2
+#   - RMCSyntheticColony: 1
+    survivorJobVariants:
+      RMCSurvivorCommandingOfficer:
+      - RMCSurvivorShivasInspector: 1
       CMSurvivorCorporate:
-      - RMCSurvivorShivasCorporateLiaison: -1
+      - RMCSurvivorShivasCorporateLiaison: 1
+      - RMCSurvivorShivasTSEAdministrator: 1
       CMSurvivorDoctor:
-      - RMCSurvivorShivasDoctor: -1
+      - RMCSurvivorShivasDoctor: 1
+      - RMCSurvivorShivasNurse: 1
+      - RMCSurvivorShivasEMT: 1
       CMSurvivorEngineer:
-      - RMCSurvivorShivasEngineer: -1
+      - RMCSurvivorShivasGoonEngineer: 1
+      - RMCSurvivorShivasEngineer: 2
+      - RMCSurvivorShivasCargoTechnician: 2
       CMSurvivorSecurity:
-      - RMCSurvivorShivasCMBDeputy: -1
-      - RMCSurvivorShivasILRCPeacekeeper: -1
+      - RMCSurvivorShivasGoon: 1
+      - RMCSurvivorShivasConstable: 1
+      - RMCSurvivorShivasILRCPeacekeeper: 1
+      - RMCSurvivorShivasCMBDeputy: 1
       CMSurvivorScientist:
-      - RMCSurvivorShivasResearcher: -1
-    survivorJobScenarios:
-      panic_room_hold:
-      - CMSurvivorSecurity: 1
+      - RMCSurvivorShivasResearcher: 1
+      - RMCSurvivorShivasGlaciologist: 1
+      - RMCSurvivorShivasXenobiologist: 1
+      CMSurvivor:
       - CMSurvivor: 2
-      - CMSurvivorCorporate: 1
-      - CMSurvivorDoctor: 2
-      - CMSurvivorEngineer: 2
-      - CMSurvivorScientist: 2
-    survivorJobVariantScenarios:
-      panic_room_hold:
-        CMSurvivorSecurity:
-        - RMCSurvivorPMCCommandoShivas: 1
-        CMSurvivorCorporate:
-        - RMCSurvivorAssistantManager: 1
-        CMSurvivorDoctor:
-        - RMCSurvivorShivasPanicRoomDoctor: 2
-        CMSurvivorEngineer:
-        - RMCSurvivorShivasPanicRoomEngineer: 2
-        CMSurvivorScientist:
-        - RMCSurvivorShivasPanicRoomResearcher: 2
-        CMSurvivor:
-        - RMCSurvivorShivasPanicRoomCivilian: 2
+#     RMCSyntheticColony:
+#     - RMCSyntheticColonyShivasTSEPA: 1 # TODO RMC14: PR 10937
 
 - type: entity
   id: RMCPlanetFiorina
