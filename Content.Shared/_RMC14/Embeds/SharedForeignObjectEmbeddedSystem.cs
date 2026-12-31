@@ -10,9 +10,12 @@ using Content.Shared._RMC14.Medical.Surgery.Tools;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Pulling;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Standing;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
@@ -40,6 +43,9 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
     [Dependency] private readonly IConfigurationManager _config = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly StandingStateSystem _standing = default!;
+    [Dependency] private readonly RMCPullingSystem _rmcPulling = default!;
 
     public override void Initialize()
     {
@@ -65,7 +71,13 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
 
         var requiredKinds = new[] { typeof(RMCSurgeryToolScalpelComponent) };
         var validTools = new List<EntityUid> { held.Value };
-        var durationMultiplier = _surgery.GetStepDurationMultiplier(ent.Owner, ent.Owner, validTools, requiredKinds, SelfExtractionStep);
+        var (_, durationMultiplier) = _surgery.GetStepModifiers(
+            ent.Owner,
+            ent.Owner,
+            validTools,
+            requiredKinds,
+            SelfExtractionStep,
+            false);
 
         var selected = entries[_random.Next(entries.Length)];
         var doAfter = new DoAfterArgs(
@@ -197,6 +209,9 @@ public abstract partial class SharedForeignObjectEmbeddedSystem : EntitySystem
             return false;
 
         if (TryComp<BuckleComponent>(uid, out var buckle) && buckle.Buckled)
+            return false;
+
+        if (_mobState.IsDead(uid) || _standing.IsDown(uid) || _rmcPulling.IsBeingPulled(uid, out _))
             return false;
 
         return true;
