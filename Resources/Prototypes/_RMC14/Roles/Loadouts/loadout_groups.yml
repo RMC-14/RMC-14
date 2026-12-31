@@ -795,14 +795,19 @@
   - SynthUniformRMC
   - SynthUniformOutdatedRMC
   - SynthJumpsuitPristineRMC
+  - SynthUniformNVRMC
   - SynthUniformMarineRMC
+  - SynthUniformMarineNVRMC
   - SynthUniformMarineHMRMC
+  - SynthUniformMarineNVHMRMC
   - SynthUniformMarineCTRMC
+  - SynthUniformMarineNVCTRMC
   - SynthUniformServiceRMC
   - SynthUniformLightBlueScrubsRMC
   - SynthUniformGreyScrubsRMC
   - SynthUniformBlackScrubsRMC
   - SynthUniformMTRMC
+  - SynthUniformNVMTRMC
   - SynthUniformBlackSuitRMC
   - SynthUniformBlueSuitRMC
 
