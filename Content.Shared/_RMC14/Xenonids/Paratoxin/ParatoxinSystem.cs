@@ -129,8 +129,11 @@ public sealed partial class ParatoxinSystem : EntitySystem
 
     private void OnParatoxinSlashesGetTailStabEffect(Entity<ParatoxinCoatedSlashesComponent> xeno, ref RMCGetTailStabEffectEvent args)
     {
-        if (xeno.Comp.NumberOfSlashes > 0 && _xeno.CanAbilityAttackTarget(xeno, args.Target))
-            args.Effect = xeno.Comp.TailEffect;
+        if (!(xeno.Comp.NumberOfSlashes > 0) || !_xeno.CanAbilityAttackTarget(xeno, args.Target))
+            return;
+
+        args.Effect = xeno.Comp.TailEffect;
+        args.Tail = xeno.Comp.TailTelegraph;
     }
 
     private void OnCatalyticTailStab(Entity<CatalyticTailStabComponent> xeno, ref XenoAfterTailStabEvent args)

@@ -43,4 +43,7 @@ public sealed partial class XenoActiveCripplingStrikeComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId? TailEffect;
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId? TailTelegraph;
 }

@@ -222,6 +222,7 @@
     auraColor: "#522020"
     slashEffect: RMCWeaponArcXenoApprehend
     tailEffect: null
+    tailTelegraph: null
     damageMult: 1
     speed: 1.2
   - type: XenoRage

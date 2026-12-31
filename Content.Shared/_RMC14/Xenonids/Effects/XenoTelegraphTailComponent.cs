@@ -13,6 +13,9 @@ public sealed partial class XenoTelegraphTailComponent : Component
     public SpriteSpecifier.Rsi Tip = default!;
 
     [DataField]
+    public Color? Tint;
+
+    [DataField]
     public TimeSpan ExtendTime = TimeSpan.FromSeconds(0.09);
 
     [DataField]

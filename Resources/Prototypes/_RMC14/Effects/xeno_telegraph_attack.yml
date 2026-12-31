@@ -138,6 +138,38 @@
     - HideContextMenu
 
 - type: entity
+  parent: RMCEffectXenoTelegraphPierce
+  id: RMCEffectXenoTelegraphPierceToxicSlash
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphTail
+    tint: "#D9F500"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPierce
+  id: RMCEffectXenoTelegraphPierceCripplingStrike
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphTail
+    tint: "#00F5DB"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPierce
+  id: RMCEffectXenoTelegraphPierceAcid
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphTail
+    tint: "#7DFF4A"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPierce
+  id: RMCEffectXenoTelegraphPierceNeuro
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphTail
+    tint: "#FFBF58"
+
+- type: entity
   parent: RMCEffectXenoTelegraphAttackBase
   id: RMCEffectXenoTelegraphPraetorianDash
   categories: [ HideSpawnMenu ]

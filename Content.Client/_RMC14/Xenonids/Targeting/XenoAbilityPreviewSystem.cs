@@ -2,6 +2,7 @@ using Content.Client._RMC14.Actions;
 using Content.Client._RMC14.Xenonids.Stab;
 using Content.Client.Actions;
 using Content.Client.UserInterface.Systems.Actions;
+using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Stealth;
 using Content.Shared._RMC14.Xenonids.Abduct;
@@ -16,16 +17,19 @@ using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.ResinSurge;
 using Content.Shared._RMC14.Xenonids.Spray;
 using Content.Shared._RMC14.Xenonids.Stab;
+using Content.Shared._RMC14.Xenonids.TailJab;
 using Content.Shared._RMC14.Xenonids.Tail_Lash;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.FixedPoint;
+using Content.Shared.Interaction;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Xenonids.Targeting;
@@ -36,6 +40,7 @@ public sealed partial class XenoAbilityPreviewSystem : EntitySystem
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IInputManager _input = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private IOverlayManager _overlay = default!;
     [Dependency] private XenoPlasmaSystem _plasma = default!;
     [Dependency] private IPlayerManager _player = default!;
@@ -48,7 +53,7 @@ public sealed partial class XenoAbilityPreviewSystem : EntitySystem
     public static readonly Color UnreadyColor = Color.FromHex("#A6A6A6");
 
     public bool Ready { get; private set; } = true;
-    public EntityUid? TailStabTarget { get; private set; }
+    public EntProtoId? TailEffect { get; private set; }
 
     public override void Initialize()
     {
@@ -70,7 +75,7 @@ public sealed partial class XenoAbilityPreviewSystem : EntitySystem
     {
         base.FrameUpdate(frameTime);
 
-        TailStabTarget = null;
+        TailEffect = null;
         Ready = true;
         UpdatePreview();
     }
@@ -83,8 +88,17 @@ public sealed partial class XenoAbilityPreviewSystem : EntitySystem
             return;
         }
 
-        if (_ui.GetUIController<ActionUIController>().SelectingTargetFor is not { } action ||
-            !TryComp(action, out WorldTargetActionComponent? worldTarget) ||
+        if (_ui.GetUIController<ActionUIController>().SelectingTargetFor is not { } action)
+            return;
+
+        if (TryComp(action, out EntityTargetActionComponent? entityTarget) &&
+            entityTarget.Event is XenoTailJabActionEvent tailJab)
+        {
+            Ready = HasTailJabTarget(player, (action, entityTarget)) && IsReady(player, action, tailJab);
+            return;
+        }
+
+        if (!TryComp(action, out WorldTargetActionComponent? worldTarget) ||
             worldTarget.Event is not { } ev)
         {
             return;
@@ -117,19 +131,40 @@ public sealed partial class XenoAbilityPreviewSystem : EntitySystem
             return;
         }
 
-        if (_rmcActions.GetActionTarget(stab, action.Owner, mouse) is not { } target ||
-            HasComp<EntityActiveInvisibleComponent>(target) ||
-            !TryComp(action, out EntityTargetActionComponent? entityTarget) ||
-            !_actions.ValidateEntityTarget(stab, target, (action, entityTarget)) ||
-            !_tailStab.CanHit(stab, target, _tailStab.GetStats(stab, ev.UseAltTailStab)))
+        var stats = _tailStab.GetStats(stab, ev.UseAltTailStab);
+        if (!TryComp(action, out EntityTargetActionComponent? entityTarget) ||
+            GetVisibleTarget(stab, (action, entityTarget), mouse) is not { } target ||
+            !_tailStab.CanHit(stab, target, stats))
         {
             return;
         }
 
-        TailStabTarget = target;
+        TailEffect = _tailStab.GetEffects(stab, target, stats).Tail;
     }
 
-    private bool IsReady(EntityUid player, EntityUid actionId, WorldTargetActionEvent ev)
+    private bool HasTailJabTarget(EntityUid player, Entity<EntityTargetActionComponent> action)
+    {
+        var mouse = _eye.PixelToMap(_input.MouseScreenPosition);
+        if (mouse.MapId == MapId.Nullspace || GetVisibleTarget(player, action, mouse) is not { } target)
+            return false;
+
+        return !TryComp(action, out ActionInRangeUnobstructedComponent? unobstructed) ||
+               _interaction.InRangeUnobstructed(player, target, unobstructed.Range);
+    }
+
+    private EntityUid? GetVisibleTarget(EntityUid player, Entity<EntityTargetActionComponent> action, MapCoordinates mouse)
+    {
+        if (_rmcActions.GetActionTarget(player, action.Owner, mouse) is not { } target ||
+            HasComp<EntityActiveInvisibleComponent>(target) ||
+            !_actions.ValidateEntityTarget(player, target, action))
+        {
+            return null;
+        }
+
+        return target;
+    }
+
+    private bool IsReady(EntityUid player, EntityUid actionId, BaseActionEvent ev)
     {
         if (_actions.GetAction(actionId) is not { } action || !_actions.ValidAction(action))
             return false;
@@ -148,7 +183,7 @@ public sealed partial class XenoAbilityPreviewSystem : EntitySystem
         return cost <= FixedPoint2.Zero || _plasma.HasPlasmaPopup(player, cost, doPopup: false);
     }
 
-    private FixedPoint2 GetPlasmaCost(EntityUid player, WorldTargetActionEvent ev)
+    private FixedPoint2 GetPlasmaCost(EntityUid player, BaseActionEvent ev)
     {
         return ev switch
         {

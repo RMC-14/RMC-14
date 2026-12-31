@@ -136,6 +136,7 @@
   - type: XenoChargeSpit
   - type: XenoScatteredSpit
   - type: XenoTailStab
+    telegraphEffect: RMCEffectXenoTelegraphPierceAcid
     inject:
       RMCMolecularAcid: 2
   - type: XenoEvolution

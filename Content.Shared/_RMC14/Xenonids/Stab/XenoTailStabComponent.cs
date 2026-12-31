@@ -67,4 +67,7 @@ public sealed partial class XenoTailStabComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphPierce";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId? NeuroTelegraphEffect;
 }

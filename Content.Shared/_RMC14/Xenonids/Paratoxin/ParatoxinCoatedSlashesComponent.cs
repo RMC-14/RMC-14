@@ -20,4 +20,7 @@ public sealed partial class ParatoxinCoatedSlashesComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId TailEffect = "RMCEffectTailHitToxicSlash";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TailTelegraph = "RMCEffectXenoTelegraphPierceToxicSlash";
 }

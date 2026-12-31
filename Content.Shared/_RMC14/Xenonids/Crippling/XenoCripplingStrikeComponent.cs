@@ -50,4 +50,7 @@ public sealed partial class XenoCripplingStrikeComponent : Component
 
     [DataField, AutoNetworkedField]
     public EntProtoId? TailEffect = "RMCEffectTailHitCripplingStrike";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId? TailTelegraph = "RMCEffectXenoTelegraphPierceCripplingStrike";
 }

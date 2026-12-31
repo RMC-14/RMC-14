@@ -22,6 +22,7 @@ using Content.Shared._RMC14.Xenonids.Pierce;
 using Content.Shared._RMC14.Xenonids.ResinSurge;
 using Content.Shared._RMC14.Xenonids.Spray;
 using Content.Shared._RMC14.Xenonids.Stab;
+using Content.Shared._RMC14.Xenonids.TailJab;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Actions.Components;
 using Content.Shared.Maps;
@@ -87,7 +88,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private static readonly ProtoId<TagPrototype> SpreaderIgnoreTag = "SpreaderIgnore";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
 
-    private const string UnreadyShader = "RMCXenoTelegraphUnready";
     private const float OutlineAlpha = 0.8f;
     private const float OutlineThickness = 0.1f;
     private const int BombardDefaultRadius = 3;
@@ -118,6 +118,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly EntityQuery<ActionsComponent> _actionsQ;
     private readonly EntityQuery<AlmayerComponent> _almayerQ;
     private readonly EntityQuery<BlockXenoConstructionComponent> _blockXenoConstructionQ;
+    private readonly EntityQuery<EntityTargetActionComponent> _entityTargetQ;
     private readonly EntityQuery<TargetActionComponent> _targetActionQ;
     private readonly EntityQuery<WorldTargetActionComponent> _worldTargetQ;
     private readonly EntityQuery<XenoSprayAcidComponent> _sprayQ;
@@ -134,6 +135,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly EntityQuery<XenoScissorCutComponent> _scissorsQ;
     private readonly EntityQuery<XenoHighGallopComponent> _highGallopQ;
     private readonly EntityQuery<XenoTailLashComponent> _tailLashQ;
+    private readonly EntityQuery<XenoTailJabComponent> _tailJabQ;
     private readonly EntityQuery<XenoTailStabComponent> _tailStabQ;
     private readonly EntityQuery<XenoFlurryComponent> _flurryQ;
     private readonly EntityQuery<XenoLeapComponent> _leapQ;
@@ -180,6 +182,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _actionsQ = ents.GetEntityQuery<ActionsComponent>();
         _almayerQ = ents.GetEntityQuery<AlmayerComponent>();
         _blockXenoConstructionQ = ents.GetEntityQuery<BlockXenoConstructionComponent>();
+        _entityTargetQ = ents.GetEntityQuery<EntityTargetActionComponent>();
         _targetActionQ = ents.GetEntityQuery<TargetActionComponent>();
         _worldTargetQ = ents.GetEntityQuery<WorldTargetActionComponent>();
         _sprayQ = ents.GetEntityQuery<XenoSprayAcidComponent>();
@@ -196,6 +199,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _scissorsQ = ents.GetEntityQuery<XenoScissorCutComponent>();
         _highGallopQ = ents.GetEntityQuery<XenoHighGallopComponent>();
         _tailLashQ = ents.GetEntityQuery<XenoTailLashComponent>();
+        _tailJabQ = ents.GetEntityQuery<XenoTailJabComponent>();
         _tailStabQ = ents.GetEntityQuery<XenoTailStabComponent>();
         _flurryQ = ents.GetEntityQuery<XenoFlurryComponent>();
         _leapQ = ents.GetEntityQuery<XenoLeapComponent>();
@@ -239,6 +243,19 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
         if (originMap.MapId != mousePos.MapId)
             return;
+
+        if (_entityTargetQ.TryComp(action, out var entityTarget) &&
+            entityTarget.Event is XenoTailJabActionEvent)
+        {
+            if (args.Space == OverlaySpace.WorldSpaceBelowFOV &&
+                _tailJabQ.TryComp(player.Value, out var tailJab) &&
+                _targetActionQ.TryComp(action, out var targetAction))
+            {
+                DrawTailJab(args, originMap, mousePos, tailJab, targetAction.Range);
+            }
+
+            return;
+        }
 
         if (!_worldTargetQ.TryComp(action, out var worldTarget) || worldTarget.Event == null)
             return;
@@ -484,10 +501,19 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         if (!_tailStab.GetStats(stab, ev.UseAltTailStab).ShowTail)
             return;
 
-        var end = _preview.TailStabTarget is { } target && _xformQ.HasComp(target)
-            ? _transform.GetMapCoordinates(target)
-            : _tailStab.GetMissEnd(stab, originMap, mousePos);
-        DrawTail(args, originMap, end, stab.Comp.TelegraphEffect);
+        var end = _tailStab.GetMissEnd(stab, originMap, mousePos);
+        DrawTail(args, originMap, end, _preview.TailEffect ?? _tailStab.GetTail(stab));
+    }
+
+    private void DrawTailJab(
+        in OverlayDrawArgs args,
+        MapCoordinates originMap,
+        MapCoordinates mousePos,
+        XenoTailJabComponent tailJab,
+        float range)
+    {
+        var end = new MapCoordinates(ClampToRange(originMap, mousePos, range), originMap.MapId);
+        DrawTail(args, originMap, end, tailJab.TelegraphEffect);
     }
 
     private void DrawTail(in OverlayDrawArgs args, MapCoordinates start, MapCoordinates end, EntProtoId effect)
@@ -500,12 +526,12 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             return;
         }
 
-        if (!_preview.Ready)
-            args.WorldHandle.UseShader(_prototypes.Index<ShaderPrototype>(UnreadyShader).Instance());
+        if (!_preview.Ready || tail.Tint != null)
+            args.WorldHandle.UseShader(_prototypes.Index<ShaderPrototype>(XenoOverlayDrawing.GreyscaleShader).Instance());
 
         var segment = _sprite.GetState(tail.Segment).GetFrame(RsiDirection.South, 0);
         var tip = _sprite.GetState(tail.Tip).GetFrame(RsiDirection.South, 0);
-        XenoOverlayDrawing.DrawTail(args.WorldHandle, start.Position, delta.ToWorldAngle(), delta.Length(), segment, tip);
+        XenoOverlayDrawing.DrawTail(args.WorldHandle, start.Position, delta.ToWorldAngle(), delta.Length(), segment, tip, _preview.Ready ? tail.Tint : null);
         args.WorldHandle.UseShader(null);
     }
 
@@ -956,7 +982,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _sprite.SetColor(sprite.AsNullable(), Color.White.WithAlpha(sprite.Comp.Color.A));
         for (var i = 0; i < sprite.Comp.AllLayers.Count(); i++)
         {
-            sprite.Comp.LayerSetShader(i, UnreadyShader);
+            sprite.Comp.LayerSetShader(i, XenoOverlayDrawing.GreyscaleShader);
         }
     }
 

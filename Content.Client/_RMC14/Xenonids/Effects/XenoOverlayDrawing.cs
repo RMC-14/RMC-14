@@ -5,6 +5,7 @@ namespace Content.Client._RMC14.Xenonids.Effects;
 
 public static class XenoOverlayDrawing
 {
+    public const string GreyscaleShader = "RMCXenoTelegraphUnready";
     public const float CircleThickness = 0.05f;
     private const float CircleDashLength = 0.5f;
     private const float CircleGapLength = 0.3f;

@@ -68,6 +68,7 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
             return;
 
         stab.Comp.InjectNeuro = !stab.Comp.InjectNeuro;
+        Dirty(stab);
     }
 
 
@@ -114,7 +115,7 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
             RaiseLocalEvent(stab, missEvent);
 
             if (stabStats.ShowTail)
-                SpawnTail(stab, GetMissEnd(stab, userCoords, targetCoords));
+                _xenoEffect.SpawnTail(stab, GetMissEnd(stab, userCoords, targetCoords), GetTail(stab));
 
             if (TryComp<XenoFishingComponent>(stab, out var fisher))
                 _fishing.DoXenoFish((stab.Owner, fisher), args.Target, out fishingCatch);
@@ -130,8 +131,7 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
             args.Handled = true;
 
             var hit = args.Entity.Value;
-            var effectEv = new RMCGetTailStabEffectEvent(hit, stabStats.HitAnimationId);
-            RaiseLocalEvent(stab, ref effectEv);
+            var effects = GetEffects(stab, hit, stabStats);
 
             var hitEvent = new MeleeHitEvent(new List<EntityUid>{hit}, stab, stab, damage, null);
             RaiseLocalEvent(stab, hitEvent);
@@ -164,12 +164,12 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
                     _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { hit }, filter);
                 }
 
-                var hitEffect = hit == args.Entity.Value || _xeno.CanAbilityAttackTarget(stab, hit)
-                    ? effectEv.Effect
-                    : stabStats.HitAnimationId;
+                var (hitEffect, tailEffect) = hit == args.Entity.Value || _xeno.CanAbilityAttackTarget(stab, hit)
+                    ? (effects.Effect, effects.Tail)
+                    : (stabStats.HitAnimationId, GetTail(stab));
 
                 if (stabStats.ShowTail)
-                    SpawnTail(stab, _transform.GetMapCoordinates(hit));
+                    _xenoEffect.SpawnTail(stab, _transform.GetMapCoordinates(hit), tailEffect);
 
                 _xenoEffect.SpawnAttached(stab, hit, hitEffect);
 
@@ -266,9 +266,18 @@ public abstract partial class SharedXenoTailStabSystem : EntitySystem
         RaiseLocalEvent(stab, ref attackEv);
     }
 
-    private void SpawnTail(Entity<XenoTailStabComponent> stab, MapCoordinates target)
+    public EntProtoId GetTail(Entity<XenoTailStabComponent> stab)
     {
-        _xenoEffect.SpawnTail(stab, target, stab.Comp.TelegraphEffect);
+        return stab.Comp.InjectNeuro && stab.Comp.NeuroTelegraphEffect is { } neuro
+            ? neuro
+            : stab.Comp.TelegraphEffect;
+    }
+
+    public RMCGetTailStabEffectEvent GetEffects(Entity<XenoTailStabComponent> stab, EntityUid target, TailStabStats stats)
+    {
+        var ev = new RMCGetTailStabEffectEvent(target, stats.HitAnimationId, GetTail(stab));
+        RaiseLocalEvent(stab, ref ev);
+        return ev;
     }
 
     public MapCoordinates GetMissEnd(Entity<XenoTailStabComponent> stab, MapCoordinates origin, MapCoordinates target)

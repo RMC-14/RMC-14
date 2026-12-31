@@ -88,6 +88,8 @@
   - type: XenoGasToggle
   - type: XenoTailStab
     toggle: true
+    telegraphEffect: RMCEffectXenoTelegraphPierceAcid
+    neuroTelegraphEffect: RMCEffectXenoTelegraphPierceNeuro
     inject:
       RMCMolecularAcid: 6
     tailDamage:

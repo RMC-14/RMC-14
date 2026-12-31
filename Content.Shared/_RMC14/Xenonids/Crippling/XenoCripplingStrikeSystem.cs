@@ -71,6 +71,7 @@ public sealed partial class XenoCripplingStrikeSystem : EntitySystem
         active.PreventTackle = xeno.Comp.PreventTackle;
         active.SlashEffect = xeno.Comp.SlashEffect;
         active.TailEffect = xeno.Comp.TailEffect;
+        active.TailTelegraph = xeno.Comp.TailTelegraph;
 
         Dirty(xeno, active);
 
@@ -163,11 +164,11 @@ public sealed partial class XenoCripplingStrikeSystem : EntitySystem
 
     private void OnActiveCripplingGetTailStabEffect(Entity<XenoActiveCripplingStrikeComponent> xeno, ref RMCGetTailStabEffectEvent args)
     {
-        if (!xeno.Comp.NextSlashBuffed || xeno.Comp.TailEffect is not { } effect)
+        if (!xeno.Comp.NextSlashBuffed || !_xeno.CanAbilityAttackTarget(xeno, args.Target))
             return;
 
-        if (_xeno.CanAbilityAttackTarget(xeno, args.Target))
-            args.Effect = effect;
+        args.Effect = xeno.Comp.TailEffect ?? args.Effect;
+        args.Tail = xeno.Comp.TailTelegraph ?? args.Tail;
     }
 
     private void OnBlockDisarmResetEvent(Entity<XenoActiveCripplingStrikeComponent> xeno, ref BlockDisarmResetEvent ev)
