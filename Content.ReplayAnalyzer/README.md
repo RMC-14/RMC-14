@@ -70,19 +70,20 @@ icons and colors come from the `Resources` folder in your localhost. use `--reso
 | `replays` | replay names and metadata |
 | `movement` | positions over time |
 | `entities` | name, prototype, faction, state changes |
-| `players` | who was controlling what, and when |
+| `players` | who was controlling what and when |
 | `messages` | chat and other events as json |
 | `components` | deaths, squads, jobs (or everything with `--all-components`) |
 | `grids` | the grids people were on |
 
 ## where stuff is
 
-    Program.cs          downloads, builds, starts the worker
+    Program.cs          downloads, builds, and starts the worker
     Worker/             reads the replay and writes the database
     replay_viewer.py    im not explaining this to you bro it views the replay
     data.py             loads stuff from the database
     follow.py           follow mode
     icons.py            job icons and colors
+    cache/              game and engine DLLs
 
 ## stuff to know
 
