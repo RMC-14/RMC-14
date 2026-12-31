@@ -175,7 +175,8 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
             }
         }
 
-        _xenoEffect.SpawnEffects(xeno, telegraphs);
+        // server can stop the leap without the client predicting it
+        _xenoEffect.SpawnConfirmedEffects(xeno, telegraphs);
     }
 
     private bool IsValidVictim(EntityUid victim, EntityUid caster)

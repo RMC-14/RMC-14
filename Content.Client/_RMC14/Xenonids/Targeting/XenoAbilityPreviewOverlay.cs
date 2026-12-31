@@ -960,7 +960,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             // nullspace templates for RenderSprite, kept until the overlay is removed
             uid = _ents.Spawn(effect, MapCoordinates.Nullspace);
             _ents.RemoveComponent<TimedDespawnComponent>(uid);
-            _ents.RemoveComponent<XenoEffectFadeComponent>(uid);
             _effectSprites[key] = uid;
 
             if (edges != XenoTelegraphPerimeterEdges.None && _spriteQ.TryComp(uid, out var perimeter))

@@ -29,7 +29,10 @@ public sealed partial class XenoEffectSystem : EntitySystem
 
     public const float TargetRadius = 0.35f;
 
+    private static readonly TimeSpan ConfirmWindow = TimeSpan.FromSeconds(2);
+
     private readonly List<MapCoordinates> _cells = new();
+    private TimeSpan? _lastConfirmPredicted;
 
     public override void Initialize()
     {
@@ -49,7 +52,15 @@ public sealed partial class XenoEffectSystem : EntitySystem
 
     private void OnEffects(XenoEffectsEvent ev)
     {
-        SpawnLocal(GetEntity(ev.User), ev.Effects, ev.WindupTick);
+        var user = GetEntity(ev.User);
+        if (ev.Confirm &&
+            _player.LocalEntity == user &&
+            _timing.RealTime < _lastConfirmPredicted + ConfirmWindow)
+        {
+            return;
+        }
+
+        SpawnLocal(user, ev.Effects, ev.WindupTick);
     }
 
     private void OnStopWindupEffects(XenoStopWindupEffectsEvent ev)
@@ -61,7 +72,7 @@ public sealed partial class XenoEffectSystem : EntitySystem
             DeleteWindupEffects((user, windup));
     }
 
-    public List<TileRef> GetCircleArea(EntityUid origin, float range, bool unobstructed = false)
+    public List<TileRef> GetCircleArea(EntityUid origin, float range)
     {
         var area = new List<TileRef>();
         if (!TryGetCenter(origin, out var grid, out var center))
@@ -84,9 +95,6 @@ public sealed partial class XenoEffectSystem : EntitySystem
                 if (!_map.TryGetTileRef(grid, grid.Comp, indices, out var tile) || tile.Tile.IsEmpty)
                     continue;
 
-                if (unobstructed && !_interaction.InRangeUnobstructed(origin, _turf.GetTileCenter(tile), reach))
-                    continue;
-
                 area.Add(tile);
             }
         }
@@ -102,6 +110,11 @@ public sealed partial class XenoEffectSystem : EntitySystem
     public void SpawnEffects(EntityUid user, List<XenoEffect> effects, bool predicted = true)
     {
         RaiseEffects(user, effects, predicted);
+    }
+
+    public void SpawnConfirmedEffects(EntityUid user, List<XenoEffect> effects)
+    {
+        RaiseEffects(user, effects, confirm: true);
     }
 
     public void SpawnAttached(EntityUid user, EntityUid target, EntProtoId effect, bool predicted = true)
@@ -252,7 +265,7 @@ public sealed partial class XenoEffectSystem : EntitySystem
             DeleteWindupEffects((user, windup));
     }
 
-    private void RaiseEffects(EntityUid user, List<XenoEffect> effects, bool predicted = true, bool windup = false)
+    private void RaiseEffects(EntityUid user, List<XenoEffect> effects, bool predicted = true, bool windup = false, bool confirm = false)
     {
         if (effects.Count == 0)
             return;
@@ -260,9 +273,13 @@ public sealed partial class XenoEffectSystem : EntitySystem
         GameTick? windupTick = windup ? _timing.CurTick : null;
         if (_net.IsClient)
         {
-            if (predicted && CanPredict(user))
-                SpawnLocal(user, effects, windupTick);
+            if (!predicted || !CanPredict(user))
+                return;
 
+            if (confirm)
+                _lastConfirmPredicted = _timing.RealTime;
+
+            SpawnLocal(user, effects, windupTick);
             return;
         }
 
@@ -270,10 +287,10 @@ public sealed partial class XenoEffectSystem : EntitySystem
             EnsureComp<XenoWindupEffectsComponent>(user).StartTick = tick;
 
         var filter = Filter.Pvs(user, entityManager: EntityManager);
-        if (predicted)
+        if (predicted && !confirm)
             filter.RemoveWhereAttachedEntity(e => e == user);
 
-        RaiseNetworkEvent(new XenoEffectsEvent(GetNetEntity(user), effects, windupTick), filter);
+        RaiseNetworkEvent(new XenoEffectsEvent(GetNetEntity(user), effects, windupTick, confirm), filter);
     }
 
     public bool CanPredict(EntityUid user)
