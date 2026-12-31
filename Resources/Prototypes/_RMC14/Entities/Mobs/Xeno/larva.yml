@@ -103,10 +103,10 @@
       3: rmc-xeno-elder-larva
       4: rmc-xeno-ancient-larva
       5: rmc-xeno-prime-larva
-      6: rmc-xeno-prime-larva
-      7: rmc-xeno-prime-larva
-      8: rmc-xeno-prime-larva
-      9: rmc-xeno-prime-larva
+      6: rmc-xeno-apex-larva
+      7: rmc-xeno-amethyst-larva
+      8: rmc-xeno-emerald-larva
+      9: rmc-xeno-prismatic-larva
   - type: FixedIdentity
     name: cm-job-name-xeno-larva
   - type: VentCrawler
