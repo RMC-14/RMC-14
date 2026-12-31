@@ -2296,7 +2296,10 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
     }
     private void OnXenoStructureAttempt(Entity<XenoConstructionComponent> xeno,ref DoAfterAttemptEvent<XenoSecreteStructureDoAfterEvent> args)
     {
-        if (_net.IsServer && _xenoWeeds.GetWeedsOnFloor(GetCoordinates(args.Event.Coordinates)) == null)
+        if (_net.IsClient)
+        return;
+
+        if (_xenoWeeds.GetWeedsOnFloor(GetCoordinates(args.Event.Coordinates)) == null)
         {
             args.Cancel(); //No weeds on the floor, cancels building
         }
