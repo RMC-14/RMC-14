@@ -14,6 +14,7 @@ a replay can only be deserialized by the same build that serialized it. the tool
 
 # THIS PROGRAM ARBITRARLY DOWNLOADS AND EXECUTES CODE ON YOUR COMPUTER. DO NOT FEED IT REPLAYS FROM SERVERS YOU DO NOT TRUST. EXERCISE BASIC INTERNET SAFETY. DO NOT BE STUPID.
 
+also, repeatedly clearing your DLL cache and deleting your replay db WILL chew through your storage space if you do not clean out your recycle bin. i crashed my computer doing this like a moron. don't be like me
 
 ## importing a replay
 
