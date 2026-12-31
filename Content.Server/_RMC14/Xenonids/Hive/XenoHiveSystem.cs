@@ -24,15 +24,20 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Timing;
 using IConfigurationManager = Robust.Shared.Configuration.IConfigurationManager;
+using Content.Shared._RMC14.Rules;
+using Content.Server._RMC14.Rules.DistressSignal;
+using System.Linq;
 
 namespace Content.Server._RMC14.Xenonids.Hive;
 
 public sealed partial class XenoHiveSystem : SharedXenoHiveSystem
 {
     [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private CMDistressSignalRuleSystem _distressSignal = default!;
     [Dependency] private IComponentFactory _compFactory = default!;
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private XenoHiveSystem _hive = default!;
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -56,6 +61,7 @@ public sealed partial class XenoHiveSystem : SharedXenoHiveSystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<RoundstartPlayersSpawnedEvent>(OnRoundstartPlayersSpawned);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete);
 
         SubscribeLocalEvent<HijackBurrowedSurgeComponent, ComponentStartup>(OnBurrowedSurgeStartup);
@@ -70,6 +76,31 @@ public sealed partial class XenoHiveSystem : SharedXenoHiveSystem
         Subs.CVar(_config, RMCCVars.RMCLateJoinsPerBurrowedAdjustment, v => _lateJoinsPerBurrowedAdjustment = v, true);
         Subs.CVar(_config, RMCCVars.RMCLateJoinsPerBurrowedMinimum, v => _lateJoinsPerBurrowedMinimum = v, true);
         Subs.CVar(_config, RMCCVars.CMMarinesPerXeno, v => _marinesPerXeno = v, true);
+    }
+
+    public void OnRoundstartPlayersSpawned(RoundstartPlayersSpawnedEvent ev)
+    {
+        if (!_distressSignal.TryGetActiveRule(out var rule))
+            return;
+
+        var playerWeights = _distressSignal.GetRoleWeights(ev.ProcessedPlayers);
+        var (xenoCount, remainder) = _distressSignal.GetRoundstartXenoCount(playerWeights);
+
+        // Give xenos burrowed larva for every missing xeno.
+        var xenoAssignment = ev.JobAssignments[rule.XenoSelectableJob][0];
+        var assignedXenos = xenoAssignment.AssignedPlayers.Count;
+
+        _hive.ChangeBurrowedLarva(xenoCount - assignedXenos);
+
+        // Add any remainder marine weight to the late join counter for each hive
+        var hives = EntityQueryEnumerator<HiveComponent>();
+        while (hives.MoveNext(out var uid, out var hive))
+        {
+            if (!hive.LateJoinGainLarva)
+                continue;
+
+            hive.LateJoinMarines = remainder;
+        }
     }
 
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)

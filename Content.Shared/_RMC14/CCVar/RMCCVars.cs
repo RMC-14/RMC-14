@@ -322,14 +322,23 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<float> RMCPowerLoadMultiplier =
         CVarDef.Create("rmc.power_load_multiplier", 0.01f, CVar.REPLICATED | CVar.SERVER);
 
-    public static readonly CVarDef<int> RMCMarinesPerSurvivor =
-        CVarDef.Create("rmc.marines_per_survivor", 16, CVar.REPLICATED | CVar.SERVER);
+    public static readonly CVarDef<float> RMCMarinesPerSurvivor =
+        CVarDef.Create("rmc.marines_per_survivor", 8f, CVar.SERVERONLY | CVar.SERVER);
 
     public static readonly CVarDef<int> RMCSurvivorsMinimum =
-        CVarDef.Create("rmc.survivors_minimum", 2, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("rmc.survivors_minimum", 2, CVar.SERVERONLY | CVar.SERVER);
 
     public static readonly CVarDef<int> RMCSurvivorsMaximum =
-        CVarDef.Create("rmc.survivors_maximum", 7, CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("rmc.survivors_maximum", 7, CVar.SERVERONLY | CVar.SERVER);
+
+    /// <summary>
+    /// Correlates the surv ratio to the autobalanced CVar CMMarinesPerXeno.
+    /// 0 means the surv ratio is the same regardless of CMMarinesPerXeno.
+    /// 1 means the surv ratio is increased by the same autobalance factor as CMMarinesPerXeno.
+    /// Intermediate values change how strongly the autobalance affects the surv ratio.
+    /// </summary>
+    public static readonly CVarDef<float> RMCSurvivorsAutobalanceFactor =
+        CVarDef.Create("rmc.survivors_autobalance_factor", 1f, CVar.SERVERONLY | CVar.SERVER);
 
     public static readonly CVarDef<int> RMCVehicleRoundstartThresholdPlayers =
         CVarDef.Create("rmc.vehicle_roundstart_threshold_players", 200, CVar.REPLICATED | CVar.SERVER);
