@@ -374,7 +374,7 @@ public abstract partial class SharedCMSurgerySystem
         foreach (var tool in tools)
         {
             if (HasComp<RMCSurgeryToolComponent>(tool) &&
-                EntityManager.TryGetComponent(tool, requiredType, out var capability) &&
+                TryComp(tool, requiredType, out var capability) &&
                 capability is RMCSurgeryToolCapabilityComponent &&
                 (capability is not RMCSurgeryToolCauteryComponent { RequiresHot: true } || IsHot(tool)))
             {

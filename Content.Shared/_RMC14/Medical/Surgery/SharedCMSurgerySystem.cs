@@ -221,7 +221,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     protected EntProtoId NormalizeSurgeryStepForValidation(EntProtoId stepId)
     {
         if (_prototypes.TryIndex<EntityPrototype>(stepId, out var prototype) &&
-            prototype.TryGetComponent<CMSurgeryStepComponent>(out var step, _compFactory) &&
+            prototype.TryComp<CMSurgeryStepComponent>(out var step, _compFactory) &&
             step.ValidationStep is { } validationStep)
         {
             return validationStep;
@@ -337,7 +337,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     private CMSurgerySkillComponent GetSurgerySkillProfile()
     {
         if (_prototypes.TryIndex<EntityPrototype>(SurgerySkill, out var prototype) &&
-            prototype.TryGetComponent<CMSurgerySkillComponent>(out var skill, _compFactory))
+            prototype.TryComp<CMSurgerySkillComponent>(out var skill, _compFactory))
         {
             return skill;
         }
@@ -382,7 +382,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     private RMCSurgerySurfaceProfileComponent GetSurfaceProfile(EntProtoId<RMCSurgerySurfaceProfileComponent> profile)
     {
         if (_prototypes.TryIndex<EntityPrototype>(profile, out var prototype) &&
-            prototype.TryGetComponent<RMCSurgerySurfaceProfileComponent>(out var profileComponent, _compFactory))
+            prototype.TryComp<RMCSurgerySurfaceProfileComponent>(out var profileComponent, _compFactory))
         {
             return profileComponent;
         }
@@ -436,7 +436,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
 
         foreach (var requiredKind in requiredKinds)
         {
-            if (!EntityManager.TryGetComponent(tool, requiredKind, out var component) ||
+            if (!TryComp(tool, requiredKind, out var component) ||
                 component is not RMCSurgeryToolCapabilityComponent capability)
                 continue;
 
@@ -498,7 +498,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     private RMCSurgeryToolQualityComponent GetToolQuality(EntProtoId<RMCSurgeryToolQualityComponent> quality)
     {
         if (_prototypes.TryIndex<EntityPrototype>(quality, out var prototype) &&
-            prototype.TryGetComponent<RMCSurgeryToolQualityComponent>(out var qualityComponent, _compFactory))
+            prototype.TryComp<RMCSurgeryToolQualityComponent>(out var qualityComponent, _compFactory))
         {
             return qualityComponent;
         }

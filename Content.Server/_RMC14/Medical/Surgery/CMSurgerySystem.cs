@@ -199,7 +199,7 @@ public sealed partial class CMSurgerySystem : SharedCMSurgerySystem
         var splashAffectsBody = effects.SplashAffectsBody;
 
         if (splashDecalSpawner is { } spawner)
-            Spawn(spawner, xform.Coordinates);
+            SpawnAttachedTo(spawner, xform.Coordinates);
 
         _audio.PlayPvs(effects.SplashSound, body);
 
