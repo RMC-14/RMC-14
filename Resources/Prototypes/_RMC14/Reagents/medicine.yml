@@ -159,7 +159,8 @@
       - !type:Oxygenating
         level: 6
 
-# TODO RMC14 PROPERTY_PAINKILLING = 0.75
+# TODO implement opiate receptor deficency
+# TODO CMEpinephrine should deal liver and brain damage over 20u
 - type: reagent
   parent: [ CMReagentMedicine, Epinephrine ]
   id: CMEpinephrine
@@ -172,6 +173,8 @@
     Medicine:
       metabolismRate: 0.2
       effects:
+      - !type:Painkilling
+        level: 0.75
       - !type:Electrogenetic
         level: 2
       - !type:Intravenous
@@ -191,7 +194,7 @@
           types:
             Asphyxiation: 1.5
 
-# TODO RMC14 other effects (heart damage) (pain)
+# TODO heart damage over 100u
 # TODO RMC14 allow breathing in crit
 - type: reagent
   parent: [ CMReagentMedicine, Inaprovaline ]
@@ -412,6 +415,53 @@
           conditions:
             - !type:ReagentThreshold
               min: 5
+
+- type: reagent
+  parent: CMReagentMedicine
+  id: RMCParacetamol
+  name: reagent-name-rmcparacetamol
+  desc: reagent-desc-rmcparacetamol
+  physicalDesc: reagent-physical-desc-soothing
+  flavor: medicine
+  color: "#C855DC"
+  overdose: 60
+  criticalOverdose: 100
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.03
+      effects:
+      - !type:Painkilling
+        level: 1
+
+- type: reagent
+  parent: [ CMReagentMedicine, RMCParacetamol ]
+  id: RMCTramadol
+  name: reagent-name-rmctramadol
+  desc: reagent-desc-rmctramadol
+  color: "#d7c7e0"
+  overdose: 30
+  criticalOverdose: 50
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.03
+      effects:
+      - !type:Painkilling
+        level: 2.5
+
+- type: reagent
+  parent: [ CMReagentMedicine, RMCParacetamol ]
+  id: RMCOxycodone
+  name: reagent-name-rmcoxycodone
+  desc: reagent-desc-rmcoxycodone
+  color: "#1cc282"
+  overdose: 20
+  criticalOverdose: 30
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.05
+      effects:
+      - !type:Painkilling
+        level: 4
 
 - type: reagent
   parent: [ CMReagentMedicine, Lipozine ]

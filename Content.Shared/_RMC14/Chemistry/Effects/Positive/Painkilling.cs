@@ -1,5 +1,4 @@
 using Content.Shared.Damage;
-using Content.Shared.Damage.Prototypes;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
 using Content.Shared.StatusEffectNew;
@@ -11,32 +10,35 @@ namespace Content.Shared._RMC14.Chemistry.Effects.Positive;
 
 public sealed partial class Painkilling : RMCChemicalEffect
 {
-    private static readonly ProtoId<DamageTypePrototype> PoisonType = "Poison";
-    private static readonly ProtoId<DamageTypePrototype> AsphyxiationType = "Asphyxiation";
+    private const float PAIN_REDUCTION_MULT = 40;
 
     private static readonly EntProtoId<StatusEffectComponent> SeeingRainbows = "StatusEffectSeeingRainbow";
+
+    public override string Abbreviation => "PNK";
 
     protected override string ReagentEffectGuidebookText(IPrototypeManager prototype, IEntitySystemManager entSys)
     {
         return Loc.GetString("reagent-effect-guidebook-painkilling",
-            ("pain", ActualPotency * 40),
+            ("pain", Potency * PAIN_REDUCTION_MULT),
             ("toxin", PotencyPerSecond),
-            ("hall-seconds", ActualPotency * 2));
+            ("hall-seconds", Potency * 2));
     }
 
     // TODO: opiate receptor deficiency
     protected override void Tick(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var painSystem = args.EntityManager.EntitySysManager.GetEntitySystem<PainSystem>();
-        if (args.EntityManager.TryGetComponent(args.TargetEntity, out PainComponent? pain))
-            painSystem.AddPainModifier((args.TargetEntity, pain), TimeSpan.FromSeconds(args.Scale.Float()), ActualPotency * 40, PainModifierType.PainReduction);
+        if (TryComp<PainComponent>(args, out var painComp))
+        {
+            var painSystem = System<PainSystem>(args);
+            painSystem.AddPainModifier((args.TargetEntity, painComp), TimeSpan.FromSeconds(args.Scale.Float()), Potency * PAIN_REDUCTION_MULT, PainModifierType.PainReduction);
+        }
     }
 
     // TODO: opiate receptor deficiency
     protected override void TickOverdose(DamageableSystem damageable, FixedPoint2 potency, EntityEffectReagentArgs args)
     {
-        var status = args.EntityManager.System<SharedStatusEffectsSystem>();
-        status.TrySetStatusEffectDuration(args.TargetEntity, SeeingRainbows, TimeSpan.FromSeconds(ActualPotency * 2));
+        var status = System<SharedStatusEffectsSystem>(args);
+        status.TrySetStatusEffectDuration(args.TargetEntity, SeeingRainbows, TimeSpan.FromSeconds(Potency * 2));
 
         var damage = new DamageSpecifier();
         damage.DamageDict[PoisonType] = potency * 2; // potency * delta_time at 13, delta_time cancels the effect that ticks at 13 are 2 times slower than at 14

@@ -139,7 +139,7 @@ public sealed partial class PainComponent : Component
 }
 
 [DataRecord]
-public record struct PainLevel
+public partial record struct PainLevel
 {
     [DataField]
     public FixedPoint2 Threshold;

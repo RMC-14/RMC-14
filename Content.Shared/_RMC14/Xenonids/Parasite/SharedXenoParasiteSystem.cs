@@ -85,6 +85,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private SharedRottingSystem _rotting = default!;
     [Dependency] private TagSystem _tagSystem = default!;
+    [Dependency] private PainSystem _pain = default!;
     [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private RMCUnrevivableSystem _unrevivable = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
