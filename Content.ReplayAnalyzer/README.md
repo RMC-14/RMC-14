@@ -2,14 +2,14 @@
 
 ## what you need
 
-- .net 10 sdk (or 9 if you're using this on replays that were compiled on dotnet 9) (i have no idea if this will work with newer versions)
+- .net 10 sdk (and 9 if you're using this on replays that were compiled on dotnet 9) (i have no idea if this will work with newer versions)
 - python 3 with numpy, pyqtgraph, pyqt6 (or pyside6) and pyyaml
 - matplotlib if you want to put a map image behind it
 - ffmpeg if you want to export videos
 
 ## heads up
 
-a replay can only be deserialized by the same build that serialized it, so the first time you import one, the tool downloads the matching engine (robust-builds.cdn.spacestation14.com) and game dlls (cdn.rouny-ss14.com), builds against them, and runs the worker.
+a replay can only be deserialized by the same build that serialized it. the tool downloads the matching engine  and game dlls, builds against them, and runs the worker. DLLs are cached in `Content.ReplayAnalyzer/cache/`.
 
 
 
@@ -22,16 +22,15 @@ run this from the repo root:
 
     dotnet run --project Content.ReplayAnalyzer path/to/replay.zip
 
-first run for a new build takes a while, after that it skips the download and build.
 
 options:
 
 | option | what it does |
 |---|---|
 | `--db file` | which database to write to (default `replays.db`) |
-| `--interval 2` | how often positions get saved (1s default) |
-| `--force` | import a replay again |
-| `--no-raw` | don't save any component data. no squad colors, death markers, or  ob icons |
+| `--interval` | how often positions get saved (1s default) |
+| `--force` | force a re-import |
+| `--no-raw` | don't save any component data |
 | `--all-components` | save every component update. takes about 1~2 GB |
 | `--ignore-hash` | try anyway if the type hash doesn't match. this WILL break literally everything |
 
@@ -49,12 +48,12 @@ controls:
 - scroll, or `+` and `-`: zoom
 - drag: move around
 - `F`: fit everything on screen
-- `Ctrl+F`: search by character, player, squad or prototype. enter jumps there
-- double click someone: follow them, even through new bodies and onto other grids
+- `Ctrl+F`: search by character, player, squad or prototype
+- double click: follow someone even through new bodies and onto other grids
 - esc: stop following
 - hover over a dot to see who it is
 
-"export video" saves an mp4 starting from wherever the timeline is at whatever speed and zoom you have set.
+"export video" saves an mp4 starting from wherever the play head is at whatever speed and zoom you have set.
 
 to overlay a map image:
 
