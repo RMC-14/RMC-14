@@ -268,7 +268,36 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         return false;
     }
 
-    protected float GetStepSuccessChance(EntityUid body,
+    public CMSurgeryStepModifiers GetStepModifiers(
+        EntityUid body,
+        EntityUid user,
+        List<EntityUid>? tools,
+        IReadOnlyCollection<Type> requiredKinds,
+        EntProtoId step,
+        bool ignoreSurface)
+    {
+        var surgerySkill = GetSurgerySkillProfile();
+        var skillModifier = GetSurgerySkillLevelModifier(surgerySkill, _skills.GetSkill(user, SurgerySkill));
+        var successChance = GetStepSuccessChance(
+            body,
+            tools,
+            requiredKinds,
+            step,
+            ignoreSurface,
+            skillModifier.SuccessCompensation);
+        var durationMultiplier = GetStepDurationMultiplier(
+            body,
+            tools,
+            requiredKinds,
+            step,
+            ignoreSurface,
+            skillModifier.SpeedMultiplier,
+            surgerySkill.DefaultToolSpeedMultiplier);
+
+        return new CMSurgeryStepModifiers(successChance, durationMultiplier);
+    }
+
+    private float GetStepSuccessChance(EntityUid body,
         List<EntityUid>? tools,
         IReadOnlyCollection<Type> requiredKinds,
         EntProtoId step,
@@ -281,7 +310,7 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
         return 1f - failureChance;
     }
 
-    protected float GetStepDurationMultiplier(EntityUid body,
+    private float GetStepDurationMultiplier(EntityUid body,
         List<EntityUid>? tools,
         IReadOnlyCollection<Type> requiredKinds,
         EntProtoId step,
@@ -491,3 +520,5 @@ public abstract partial class SharedCMSurgerySystem : EntitySystem
     {
     }
 }
+
+public readonly record struct CMSurgeryStepModifiers(float SuccessChance, float DurationMultiplier);

@@ -220,17 +220,15 @@ public abstract partial class SharedCMSurgerySystem
                 : Array.Empty<Type>();
 
         var ignoreSurface = TryComp(step, out CMSurgeryStepComponent? surfaceStepComp) && surfaceStepComp.IgnoreSurface;
-        var surgerySkill = GetSurgerySkillProfile();
-        var skillModifier = GetSurgerySkillLevelModifier(surgerySkill, _skills.GetSkill(user, SurgerySkill));
-        var successChance = GetStepSuccessChance(body, validTools, requiredKinds, args.Step, ignoreSurface, skillModifier.SuccessCompensation);
-        var durationMultiplier = GetStepDurationMultiplier(
+        var modifiers = GetStepModifiers(
             body,
+            user,
             validTools,
             requiredKinds,
             args.Step,
-            ignoreSurface,
-            skillModifier.SpeedMultiplier,
-            surgerySkill.DefaultToolSpeedMultiplier);
+            ignoreSurface);
+        var successChance = modifiers.SuccessChance;
+        var durationMultiplier = modifiers.DurationMultiplier;
 
         if (_net.IsServer)
         {
