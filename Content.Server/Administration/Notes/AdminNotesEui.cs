@@ -123,6 +123,14 @@ public sealed partial class AdminNotesEui : BaseEui
         if (note.Player != NotedPlayer)
             return;
 
+        // RMC14 Only see what they created if they dont have ViewNotes perm
+        if (!_notesMan.CanView(Player))
+        {
+            ReloadNotes();
+            return;
+        }
+        // RMC14
+
         Notes[(note.Id, note.NoteType)] = note;
         StateDirty();
     }
@@ -131,6 +139,14 @@ public sealed partial class AdminNotesEui : BaseEui
     {
         if (note.Player != NotedPlayer)
             return;
+
+        // RMC14
+        if (!_notesMan.CanView(Player))
+        {
+            ReloadNotes();
+            return;
+        }
+        // RMC14
 
         Notes.Remove((note.Id, note.NoteType));
         StateDirty();
@@ -141,11 +157,22 @@ public sealed partial class AdminNotesEui : BaseEui
         var locatedPlayer = await _locator.LookupIdAsync((NetUserId) NotedPlayer);
         NotedPlayerName = locatedPlayer?.Username ?? string.Empty;
         HasConnectedBefore = locatedPlayer?.LastAddress is not null;
+        // RMC14
+        var canView = _notesMan.CanView(Player);
         Notes = (from note in await _notesMan.GetAllAdminRemarks(NotedPlayer)
+                 where canView || note.CreatedBy?.UserId == Player.UserId
                  select note.ToShared())
             .ToDictionary(sharedNote => (sharedNote.Id, sharedNote.NoteType));
+        // RMC14
         StateDirty();
     }
+
+    // RMC14
+    private async void ReloadNotes()
+    {
+        await LoadFromDb();
+    }
+    // RMC14
 
     private void OnPermsChanged(AdminPermsChangedEventArgs args)
     {
@@ -154,13 +181,15 @@ public sealed partial class AdminNotesEui : BaseEui
             return;
         }
 
-        if (!_notesMan.CanView(Player))
+        // RMC14
+        if (!_notesMan.CanView(Player) && !_notesMan.CanCreate(Player))
         {
             Close();
         }
         else
         {
-            StateDirty();
+            ReloadNotes();
         }
+        // RMC14
     }
 }

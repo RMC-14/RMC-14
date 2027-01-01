@@ -85,7 +85,7 @@
         ViewNotes = 1 << 13,
 
         /// <summary>
-        ///     Lets you create, edit and delete admin notes.
+        ///     RMC14 lets you create notes, requires ViewNotes to edit/Del or view other notes.
         /// </summary>
         EditNotes = 1 << 14,
 
@@ -155,5 +155,10 @@
         ///     Segmented Ban and Unban for finer permission control. Anyone with +UNBAN should have +BAN.
         /// </summary>
         Unban = 1ul << 34,
+
+        /// <summary>
+        ///     Flag for login gate to RMC14.Admin.
+        /// </summary>
+        WebAdmin = 1ul << 35,
     }
 }

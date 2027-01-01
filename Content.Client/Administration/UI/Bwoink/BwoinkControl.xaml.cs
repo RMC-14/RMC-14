@@ -231,7 +231,7 @@ namespace Content.Client.Administration.UI.Bwoink
             Bans.Visible = _adminManager.HasFlag(AdminFlags.Ban);
             Bans.Disabled = !Bans.Visible || disabled;
 
-            Notes.Visible = _adminManager.HasFlag(AdminFlags.ViewNotes);
+            Notes.Visible = _adminManager.CanCommand("adminnotes"); // RMC14
             Notes.Disabled = !Notes.Visible || disabled;
 
             Ban.Visible = _adminManager.HasFlag(AdminFlags.Ban);
