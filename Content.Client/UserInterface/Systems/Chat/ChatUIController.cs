@@ -179,7 +179,9 @@ public sealed partial class ChatUIController : UIController
     private readonly Dictionary<ChatChannel, int> _unreadMessages = new();
 
     // TODO add a cap for this for non-replays
-    public readonly List<(GameTick Tick, ChatMessage Msg)> History = new();
+    // RMC14
+    public readonly List<(GameTick Tick, ChatHistoryEntry Entry)> History = new();
+    // RMC14
 
     // Maintains which channels a client should be able to filter (for showing in the chatbox)
     // and select (for attempting to send on).
@@ -203,10 +205,9 @@ public sealed partial class ChatUIController : UIController
     public event Action<ChatChannel>? FilterableChannelsChanged;
     public event Action<ChatSelectChannel>? SelectableChannelsChanged;
     public event Action<ChatChannel, int?>? UnreadMessageCountsUpdated;
-    public event Action<ChatMessage>? MessageAdded;
-
-    private readonly List<MsgDeleteChatMessagesBy> _deleteMessages = new();
-    private int? _deletingHistoryIndex;
+    // RMC14
+    public event Action<ChatHistoryEntry>? MessageAdded;
+    // RMC14
 
     public override void Initialize()
     {
@@ -735,37 +736,11 @@ public sealed partial class ChatUIController : UIController
 
         try
         {
-            var time = _timing.CurTime;
-            if (_deletingHistoryIndex != null)
-            {
-                for (var i = _deletingHistoryIndex.Value; i >= 0; i--)
-                {
-                    if (i >= History.Count)
-                        continue;
-
-                    // This will delete messages from an entity even if different players were the author.
-                    // Usages of the erase admin verb should be rare enough that this does not matter.
-                    // Otherwise the client would need to know that one entity has multiple author players,
-                    // or the server would need to track when and which entities a player sent messages as.
-                    var (_, h) = History[i];
-                    if (_deleteMessages.Any(msg => h.SenderKey == msg.Key || msg.Entities.Contains(h.SenderEntity)))
-                        History.RemoveAt(i);
-
-                    if (_timing.CurTime > time + TimeSpan.FromMilliseconds(8.33))
-                    {
-                        _deletingHistoryIndex = i;
-                        return;
-                    }
-                }
-
-                _deleteMessages.Clear();
-                _deletingHistoryIndex = null;
-                Repopulate();
-            }
+            UpdateChatErase(); // RMC14
         }
         catch (Exception e)
         {
-            Logger.Error($"Error deleting chat history:\n{e}");
+            _sawmill.Error($"Error updating chat history:\n{e}"); // RMC14
         }
     }
 
@@ -932,7 +907,10 @@ public sealed partial class ChatUIController : UIController
         {
             var locWarning = Loc.GetString("chat-manager-max-message-length",
                 ("maxMessageLength", MaxMessageLength));
-            box.AddLine(locWarning, Color.Orange, default, locWarning, ChatChannel.Server, true);
+            // RMC14
+            var warning = new ChatMessage(ChatChannel.Server, locWarning, locWarning, default, senderKey: null, colorOverride: Color.Orange);
+            box.AddLine(CreateHistoryEntry(warning));
+            // RMC14
             return;
         }
 
@@ -1079,8 +1057,11 @@ public sealed partial class ChatUIController : UIController
         // Log all incoming chat to repopulate when filter is un-toggled
         if (!msg.HideChat)
         {
-            History.Add((_timing.CurTick, msg));
-            MessageAdded?.Invoke(msg);
+            // RMC14
+            var entry = CreateHistoryEntry(msg);
+            History.Add((_timing.CurTick, entry));
+            MessageAdded?.Invoke(entry);
+            // RMC14
 
             if (!msg.Read)
             {
@@ -1132,8 +1113,9 @@ public sealed partial class ChatUIController : UIController
 
     public void OnDeleteChatMessagesBy(MsgDeleteChatMessagesBy msg)
     {
-        _deleteMessages.Add(msg);
-        _deletingHistoryIndex = History.Count - 1;
+        // RMC14
+        _eraseRequests.Add((msg, _lastMessageId));
+        // RMC14
     }
 
     public void RegisterChat(ChatBox chat)
@@ -1244,6 +1226,7 @@ public sealed partial class ChatUIController : UIController
 
     public void Repopulate()
     {
+        _eraseQueue.Clear(); // RMC14
         foreach (var chat in _chats)
         {
             chat.Repopulate();

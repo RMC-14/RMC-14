@@ -1,10 +1,7 @@
-﻿using Content.Client.UserInterface.Systems.Chat.Widgets;
-using Content.Shared._RMC14.CCVar;
+﻿using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Chat;
 using Content.Shared.Chat;
-using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
-using Robust.Shared.Utility;
 
 namespace Content.Client._RMC14.Chat;
 
@@ -12,70 +9,40 @@ public sealed partial class RMCChatSystem : SharedRMCChatSystem
 {
     [Dependency] private IConfigurationManager _config = default!;
 
-    private bool _repeatEnabled;
     private int _repeatHistory;
+
+    public bool RepeatEnabled { get; private set; }
 
     public override void Initialize()
     {
         base.Initialize();
 
-        Subs.CVar(_config, RMCCVars.RMCChatRepeatEnabled, v => _repeatEnabled = v, true);
+        Subs.CVar(_config, RMCCVars.RMCChatRepeatEnabled, v => RepeatEnabled = v, true);
         Subs.CVar(_config, RMCCVars.RMCChatRepeatHistory, v => _repeatHistory = v, true);
     }
 
-    public bool TryRepetition(
-        ChatBox chat,
-        OutputPanel contents,
-        FormattedMessage message,
-        NetEntity sender,
-        string unwrapped,
-        ChatChannel channel,
-        bool repeatCheckSender,
-        string? languageIcon)
+    public bool TryFindRepetition(List<ChatRow> rows, long repeatCutoff, ChatMessage message, out int index)
     {
-        if (!_repeatEnabled)
+        var start = _repeatHistory > 0 ? Math.Max(0, rows.Count - _repeatHistory) : 0;
+        for (index = start; index < rows.Count; index++)
         {
-            chat.RepeatQueue.Clear();
-            return false;
-        }
-
-        var repeated = false;
-        foreach (var old in chat.RepeatQueue)
-        {
-            if (!old.Message.Equals(unwrapped) ||
-                old.Channel != channel ||
-                old.LanguageIcon != languageIcon)
+            var first = rows[index].First;
+            var old = first.Msg;
+            if (first.Id <= repeatCutoff ||
+                !old.Message.Equals(message.Message) ||
+                old.Channel != message.Channel ||
+                old.LanguageIcon != message.LanguageIcon)
             {
                 continue;
             }
 
-            if (repeatCheckSender &&
-                !old.SenderEntity.Equals(sender))
-            {
+            if (message.RepeatCheckSender && old.SenderEntity != message.SenderEntity)
                 continue;
-            }
 
-            old.Count++;
-            var copy = new FormattedMessage(old.FormattedMessage);
-            copy.AddMarkupPermissive($" [color=red]x{old.Count}[/color]");
-
-            contents.SetMessage(old.Index, copy, tagsAllowed: null);
-            repeated = true;
-            break;
+            return true;
         }
 
-        if (!repeated)
-        {
-            chat.RepeatQueue.Enqueue(new RepeatedMessage(contents.EntryCount, message, sender, unwrapped, channel, languageIcon));
-            if (_repeatHistory > 0)
-            {
-                while (chat.RepeatQueue.Count > _repeatHistory)
-                {
-                    chat.RepeatQueue.Dequeue();
-                }
-            }
-        }
-
-        return repeated;
+        index = -1;
+        return false;
     }
 }
