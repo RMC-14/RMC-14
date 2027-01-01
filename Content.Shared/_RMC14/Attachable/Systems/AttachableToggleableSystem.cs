@@ -15,9 +15,8 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Light;
-using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Systems;
+using Content.Shared.Movement.Events;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Timing;
@@ -27,7 +26,6 @@ using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Whitelist;
 using Content.Shared.Wieldable.Components;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
@@ -38,18 +36,19 @@ namespace Content.Shared._RMC14.Attachable.Systems;
 public sealed partial class AttachableToggleableSystem : EntitySystem
 {
     [Dependency] private ActionContainerSystem _actionContainerSystem = default!;
+    [Dependency] private AttachableHolderSystem _attachableHolderSystem = default!;
     [Dependency] private EntityWhitelistSystem _entityWhitelistSystem = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
     [Dependency] private MetaDataSystem _metaDataSystem = default!;
     [Dependency] private SharedActionsSystem _actionsSystem = default!;
-    [Dependency] private AttachableHolderSystem _attachableHolderSystem = default!;
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
     [Dependency] private SharedHandsSystem _handsSystem = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private UseDelaySystem _useDelaySystem = default!;
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private INetManager _net = default!;
 
     private const string AttachableToggleUseDelayId = "RMCAttachableToggle";
 
@@ -58,6 +57,7 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
 
     public override void Initialize()
     {
+        SubscribeLocalEvent<AttachableToggleableComponent, ComponentShutdown>(OnToggleableShutdown);
         SubscribeLocalEvent<AttachableToggleableComponent, ActivateInWorldEvent>(OnActivateInWorld,
             after: new[] { typeof(CMGunSystem) });
         SubscribeLocalEvent<AttachableToggleableComponent, AttachableAlteredEvent>(OnAttachableAltered,
@@ -83,7 +83,7 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
         SubscribeLocalEvent<AttachableToggleableComponent, DroppedEvent>(OnDropped);
         SubscribeLocalEvent<AttachableToggleableComponent, AttachableRelayedEvent<DroppedEvent>>(OnDropped);
 
-        SubscribeLocalEvent<AttachableMovementLockedComponent, MoveInputEvent>(OnAttachableMovementLockedMoveInput);
+        SubscribeLocalEvent<AttachableUserLocksComponent, MoveInputEvent>(OnMoveInput);
 
         SubscribeLocalEvent<AttachableToggleableSimpleActivateComponent, AttachableAlteredEvent>(OnAttachableAltered,
             after: new[] { typeof(AttachableModifiersSystem) });
@@ -114,12 +114,12 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
                 }
 
                 attachable.Comp.Attached = false;
-                attachable.Comp.Active = false;
-                Dirty(attachable);
+                SetActive(attachable, active: false);
                 break;
 
             case AttachableAlteredType.Attached:
                 attachable.Comp.Attached = true;
+                Dirty(attachable);
                 break;
 
             case AttachableAlteredType.Unwielded:
@@ -251,14 +251,12 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
 
     private void OnGunShot(Entity<AttachableToggleableComponent> attachable, ref AttachableRelayedEvent<GunShotEvent> args)
     {
-        CheckUserBreakOnRotate(args.Args.User);
-        CheckUserBreakOnFullRotate(args.Args.User, args.Args.FromCoordinates, args.Args.ToCoordinates);
+        CheckShotLocks(ref args.Args);
     }
 
     private void OnGunShot(Entity<AttachableToggleableComponent> attachable, ref GunShotEvent args)
     {
-        CheckUserBreakOnRotate(args.User);
-        CheckUserBreakOnFullRotate(args.User, args.FromCoordinates, args.ToCoordinates);
+        CheckShotLocks(ref args);
     }
 
     private void OnAttemptShoot(Entity<AttachableGunPreventShootComponent> gun, ref AttemptShootEvent args)
@@ -345,87 +343,61 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
         Toggle(attachable, args.Args.User);
     }
 
-    private void OnAttachableMovementLockedMoveInput(Entity<AttachableMovementLockedComponent> user, ref MoveInputEvent args)
+    private void OnMoveInput(Entity<AttachableUserLocksComponent> user, ref MoveInputEvent args)
     {
         if (!args.HasDirectionalMovement)
             return;
 
-        for (var i = user.Comp.AttachableList.Count - 1; i >= 0; i--)
+        for (var i = user.Comp.Attachables.Count - 1; i >= 0; i--)
         {
-            var attachableUid = user.Comp.AttachableList[i];
-            if (!TryComp(attachableUid, out AttachableToggleableComponent? toggleableComponent) ||
-                !toggleableComponent.Active ||
-                !toggleableComponent.BreakOnMove)
-            {
+            var attachableUid = user.Comp.Attachables[i];
+            if (!TryComp(attachableUid, out AttachableToggleableComponent? toggleableComponent))
                 continue;
-            }
+
+            if (toggleableComponent.LockedUser != user.Owner || !toggleableComponent.Active)
+                continue;
+
+            if (!toggleableComponent.BreakOnMove)
+                continue;
 
             Toggle((attachableUid, toggleableComponent), user.Owner, toggleableComponent.DoInterrupt);
         }
     }
 
-    private void CheckUserBreakOnRotate(Entity<AttachableDirectionLockedComponent?> user)
+    private void CheckShotLocks(ref GunShotEvent args)
     {
-        if (user.Comp == null)
-        {
-            if (!TryComp(user.Owner, out AttachableDirectionLockedComponent? lockedComponent))
-                return;
-
-            user.Comp = lockedComponent;
-        }
-
-        if (Transform(user.Owner).LocalRotation.GetCardinalDir() == user.Comp.LockedDirection)
+        if (!TryComp(args.User, out AttachableUserLocksComponent? locks))
             return;
 
-        for (var i = user.Comp.AttachableList.Count - 1; i >= 0; i--)
-        {
-            var attachableUid = user.Comp.AttachableList[i];
-            if (!TryComp(attachableUid, out AttachableToggleableComponent? toggleableComponent) ||
-                !toggleableComponent.Active ||
-                !toggleableComponent.BreakOnRotate)
-            {
-                continue;
-            }
+        var userTransform = Transform(args.User);
+        var facing = userTransform.LocalRotation.GetCardinalDir();
 
-            Toggle((attachableUid, toggleableComponent), user.Owner, toggleableComponent.DoInterrupt);
+        for (var i = locks.Attachables.Count - 1; i >= 0; i--)
+        {
+            var attachableUid = locks.Attachables[i];
+            if (!TryComp(attachableUid, out AttachableToggleableComponent? toggleableComponent))
+                continue;
+
+            if (toggleableComponent.LockedUser != args.User || !toggleableComponent.Active)
+                continue;
+
+            if (toggleableComponent.LockedDirection is not { } direction)
+                continue;
+
+            if (toggleableComponent.BreakOnRotate && facing != direction ||
+                toggleableComponent.BreakOnFullRotate && !IsForwardShot(userTransform.ParentUid, direction, ref args))
+            {
+                Toggle((attachableUid, toggleableComponent), args.User, toggleableComponent.DoInterrupt);
+            }
         }
     }
 
-    private void CheckUserBreakOnFullRotate(Entity<AttachableSideLockedComponent?> user, EntityCoordinates playerPos, EntityCoordinates targetPos)
+    private bool IsForwardShot(EntityUid parent, Direction direction, ref GunShotEvent args)
     {
-        if (user.Comp == null)
-        {
-            if (!TryComp(user.Owner, out AttachableSideLockedComponent? lockedComponent))
-                return;
-
-            user.Comp = lockedComponent;
-        }
-
-        if (user.Comp.LockedDirection == null)
-            return;
-
-        var initialAngle = user.Comp.LockedDirection.Value.ToAngle();
-        var playerMapPos = _transformSystem.ToMapCoordinates(playerPos);
-        var targetMapPos = _transformSystem.ToMapCoordinates(targetPos);
-        var currentAngle = (targetMapPos.Position - playerMapPos.Position).ToWorldAngle();
-
-        var differenceFromLockedAngle = (currentAngle.Degrees - initialAngle.Degrees + 180 + 360) % 360 - 180;
-
-        if (differenceFromLockedAngle > -90 && differenceFromLockedAngle < 90)
-            return;
-
-        for (var i = user.Comp.AttachableList.Count - 1; i >= 0; i--)
-        {
-            var attachableUid = user.Comp.AttachableList[i];
-            if (!TryComp(attachableUid, out AttachableToggleableComponent? toggleableComponent) ||
-                !toggleableComponent.Active ||
-                !toggleableComponent.BreakOnFullRotate)
-            {
-                continue;
-            }
-
-            Toggle((attachableUid, toggleableComponent), user.Owner, toggleableComponent.DoInterrupt);
-        }
+        // Convert both shot positions to the user's parent coordinates to match the saved direction.
+        var from = _transformSystem.WithEntityId(args.FromCoordinates, parent);
+        var to = _transformSystem.WithEntityId(args.ToCoordinates, parent);
+        return Vector2.Dot(to.Position - from.Position, direction.ToVec()) > 0;
     }
 #endregion
 
@@ -435,7 +407,10 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
         if (HasComp<XenoComponent>(args.User))
             return;
 
-        if (!CanStartToggleDoAfter(attachable, ref args))
+        if (_useDelaySystem.IsDelayed(attachable.Owner, AttachableToggleUseDelayId))
+            return;
+
+        if (!CanToggle(attachable, args.Holder, args.User))
             return;
 
         var popupText = Loc.GetString(attachable.Comp.Active ? attachable.Comp.DeactivatePopupText : attachable.Comp.ActivatePopupText, ("attachable", attachable.Owner));
@@ -452,59 +427,53 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
             NeedHand = attachable.Comp.DoAfterNeedHand,
             BreakOnMove = attachable.Comp.DoAfterBreakOnMove
         });
-
-        Dirty(attachable);
     }
 
-    private bool CanStartToggleDoAfter(Entity<AttachableToggleableComponent> attachable, ref AttachableToggleStartedEvent args, bool silent = false)
+    private bool CanToggle(Entity<AttachableToggleableComponent> attachable, EntityUid holder, EntityUid user, bool silent = false)
     {
-        if (TryComp(attachable.Owner, out UseDelayComponent? useDelayComponent) &&
-            _useDelaySystem.IsDelayed((attachable.Owner, useDelayComponent), AttachableToggleUseDelayId))
-        {
-            return false;
-        }
+        _attachableHolderSystem.TryGetUser(attachable.Owner, out var holderUser);
 
-        _attachableHolderSystem.TryGetUser(attachable.Owner, out var userUid);
-
-        if (attachable.Comp.HeldOnlyActivate && !attachable.Comp.Active && (userUid == null || !_handsSystem.IsHolding(userUid.Value, args.Holder, out _)))
+        if (!attachable.Comp.Active && attachable.Comp.HeldOnlyActivate &&
+            (holderUser is not { } uid || !_handsSystem.IsHolding(uid, holder)))
         {
             if (!silent)
                 _popupSystem.PopupClient(
-                    Loc.GetString("rmc-attachable-activation-fail-not-held", ("holder", args.Holder), ("attachable", attachable)),
-                    args.User,
-                    args.User);
+                    Loc.GetString("rmc-attachable-activation-fail-not-held", ("holder", holder), ("attachable", attachable)),
+                    user,
+                    user);
             return false;
         }
 
-        if (attachable.Comp.UserOnly && userUid != args.User)
+        if (attachable.Comp.UserOnly && holderUser != user)
         {
             if (!silent)
                 _popupSystem.PopupClient(
-                    Loc.GetString("rmc-attachable-activation-fail-not-owned", ("holder", args.Holder), ("attachable", attachable)),
-                    args.User,
-                    args.User);
+                    Loc.GetString("rmc-attachable-activation-fail-not-owned", ("holder", holder), ("attachable", attachable)),
+                    user,
+                    user);
             return false;
         }
 
-        if (!attachable.Comp.Active && attachable.Comp.WieldedOnly && (!TryComp(args.Holder, out WieldableComponent? wieldableComponent) || !wieldableComponent.Wielded))
+        if (!attachable.Comp.Active && attachable.Comp.WieldedOnly &&
+            (!TryComp(holder, out WieldableComponent? wieldableComponent) || !wieldableComponent.Wielded))
         {
             if (!silent)
                 _popupSystem.PopupClient(
-                    Loc.GetString("rmc-attachable-activation-fail-not-wielded", ("holder", args.Holder), ("attachable", attachable)),
-                    args.User,
-                    args.User);
+                    Loc.GetString("rmc-attachable-activation-fail-not-wielded", ("holder", holder), ("attachable", attachable)),
+                    user,
+                    user);
             return false;
         }
 
         if (!attachable.Comp.Active &&
             attachable.Comp.InstantToggle == AttachableInstantToggleConditions.Brace &&
-            HasComp<VehicleRideSurfaceRiderComponent>(args.User))
+            HasComp<VehicleRideSurfaceRiderComponent>(user))
         {
             if (!silent)
                 _popupSystem.PopupClient(
                     Loc.GetString("rmc-attachable-activation-fail-on-vehicle", ("attachable", attachable)),
-                    args.User,
-                    args.User);
+                    user,
+                    user);
             return false;
         }
 
@@ -587,53 +556,78 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
         if (args.Cancelled || args.Handled)
             return;
 
-        if (args.Target is not { } target || args.Used is not { } used)
+        if (args.Target != attachable.Owner)
             return;
 
-        if (!HasComp<AttachableToggleableComponent>(target))
+        if (args.Used is not { } used || !TryComp(used, out AttachableHolderComponent? holderComponent))
             return;
 
-        if (!TryComp(args.Used, out AttachableHolderComponent? holderComponent))
-            return;
-
-        if (!attachable.Comp.Active &&
-            TryComp<InputMoverComponent>(args.User, out var input) &&
-            (input.HeldMoveButtons & MoveButtons.AnyDirection) != MoveButtons.None &&
-            !attachable.Comp.ActivateOnMove)
+        if (!_attachableHolderSystem.TryGetAttachable((used, holderComponent), args.SlotId, out var current) ||
+            current.Owner != attachable.Owner)
         {
             return;
+        }
+
+        if (!attachable.Comp.Active)
+        {
+            if (!CanToggle(attachable, used, args.User, silent: true))
+                return;
+
+            if (!attachable.Comp.ActivateOnMove && TryComp<InputMoverComponent>(args.User, out var input) && input.HasDirectionalMovement)
+                return;
         }
 
         FinishToggle(attachable, (used, holderComponent), args.SlotId, args.User, args.PopupText);
         args.Handled = true;
-        Dirty(attachable);
     }
 
-    private void RemoveUnusedLocks(Entity<AttachableToggleableComponent> attachable, EntityUid? userUid)
+    private void OnToggleableShutdown(Entity<AttachableToggleableComponent> attachable, ref ComponentShutdown args)
     {
-        if (userUid == null)
+        if (!_timing.ApplyingState)
+            RemoveLocks(attachable);
+    }
+
+    private void RemoveLocks(Entity<AttachableToggleableComponent> attachable)
+    {
+        if (attachable.Comp.LockedUser is not { } user)
             return;
 
-        if (attachable.Comp.BreakOnMove && TryComp<AttachableMovementLockedComponent>(userUid.Value, out var movementLockedComponent))
+        attachable.Comp.LockedUser = null;
+        attachable.Comp.LockedDirection = null;
+
+        if (TerminatingOrDeleted(user) || !TryComp(user, out AttachableUserLocksComponent? locks))
+            return;
+
+        if (!locks.Attachables.Remove(attachable.Owner))
+            return;
+
+        if (locks.Attachables.Count == 0)
+            RemCompDeferred<AttachableUserLocksComponent>(user);
+        else
+            Dirty(user, locks);
+    }
+
+    private void SetActive(Entity<AttachableToggleableComponent> attachable, bool active, EntityUid? user = null)
+    {
+        RemoveLocks(attachable);
+        attachable.Comp.Active = active;
+
+        var locksDirection = attachable.Comp.BreakOnRotate || attachable.Comp.BreakOnFullRotate;
+        if (active && user is { } uid && (attachable.Comp.BreakOnMove || locksDirection))
         {
-            movementLockedComponent.AttachableList.Remove(attachable.Owner);
-            if (movementLockedComponent.AttachableList.Count == 0)
-                RemCompDeferred<AttachableMovementLockedComponent>(userUid.Value);
+            attachable.Comp.LockedUser = uid;
+            if (locksDirection)
+                attachable.Comp.LockedDirection = Transform(uid).LocalRotation.GetCardinalDir();
+
+            var locks = EnsureComp<AttachableUserLocksComponent>(uid);
+            if (!locks.Attachables.Contains(attachable.Owner))
+            {
+                locks.Attachables.Add(attachable.Owner);
+                Dirty(uid, locks);
+            }
         }
 
-        if (attachable.Comp.BreakOnRotate && TryComp<AttachableDirectionLockedComponent>(userUid.Value, out var directionLockedComponent))
-        {
-            directionLockedComponent.AttachableList.Remove(attachable.Owner);
-            if (directionLockedComponent.AttachableList.Count == 0)
-                RemCompDeferred<AttachableDirectionLockedComponent>(userUid.Value);
-        }
-
-        if (attachable.Comp.BreakOnFullRotate && TryComp<AttachableSideLockedComponent>(userUid.Value, out var sideLockedComponent))
-        {
-            sideLockedComponent.AttachableList.Remove(attachable.Owner);
-            if (sideLockedComponent.AttachableList.Count == 0)
-                RemCompDeferred<AttachableSideLockedComponent>(userUid.Value);
-        }
+        Dirty(attachable);
     }
 
     private void FinishToggle(
@@ -644,7 +638,7 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
         string popupText,
         bool interrupted = false)
     {
-        attachable.Comp.Active = !attachable.Comp.Active;
+        SetActive(attachable, !attachable.Comp.Active, userUid);
 
         var mode = attachable.Comp.Active
             ? AttachableAlteredType.Activated
@@ -672,50 +666,22 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
             if (attachable.Comp.SupercedeHolder && holder.Comp.SupercedingAttachable == attachable.Owner)
                 _attachableHolderSystem.SetSupercedingAttachable(holder, null);
 
-            RemoveUnusedLocks(attachable, userUid);
-
             return;
-        }
-
-        if (attachable.Comp.BreakOnMove && userUid != null)
-        {
-            var movementLockedComponent = EnsureComp<AttachableMovementLockedComponent>(userUid.Value);
-            movementLockedComponent.AttachableList.Add(attachable.Owner);
-        }
-
-        if (attachable.Comp.BreakOnRotate && userUid != null)
-        {
-            var directionLockedComponent = EnsureComp<AttachableDirectionLockedComponent>(userUid.Value);
-            directionLockedComponent.AttachableList.Add(attachable.Owner);
-
-            if (directionLockedComponent.LockedDirection == null)
-                directionLockedComponent.LockedDirection = Transform(userUid.Value).LocalRotation.GetCardinalDir();
-        }
-
-        if (attachable.Comp.BreakOnFullRotate && userUid != null)
-        {
-            var sideLockedComponent = EnsureComp<AttachableSideLockedComponent>(userUid.Value);
-            sideLockedComponent.AttachableList.Add(attachable.Owner);
-
-            if (sideLockedComponent.LockedDirection == null)
-                sideLockedComponent.LockedDirection = Transform(userUid.Value).LocalRotation.GetCardinalDir();
         }
 
         if (!attachable.Comp.SupercedeHolder)
             return;
 
-        if (holder.Comp.SupercedingAttachable != null &&
-            TryComp(holder.Comp.SupercedingAttachable, out AttachableToggleableComponent? toggleableComponent))
+        if (holder.Comp.SupercedingAttachable is { } previous &&
+            TryComp(previous, out AttachableToggleableComponent? toggleableComponent))
         {
-            toggleableComponent.Active = false;
+            SetActive((previous, toggleableComponent), active: false);
             ev = new AttachableAlteredEvent(holder.Owner, AttachableAlteredType.Deactivated);
-            RaiseLocalEvent(holder.Comp.SupercedingAttachable.Value, ref ev);
+            RaiseLocalEvent(previous, ref ev);
 
-            if (_attachableHolderSystem.TryGetSlotId(holder.Owner, attachable.Owner, out var deactivatedSlot))
+            if (_attachableHolderSystem.TryGetSlotId(holder.Owner, previous, out var deactivatedSlot))
             {
-                holderEv = new AttachableHolderAttachablesAlteredEvent(holder.Comp.SupercedingAttachable.Value,
-                    deactivatedSlot,
-                    AttachableAlteredType.Deactivated);
+                holderEv = new AttachableHolderAttachablesAlteredEvent(previous, deactivatedSlot, AttachableAlteredType.Deactivated);
                 RaiseLocalEvent(holder.Owner, ref holderEv);
             }
         }
@@ -743,7 +709,6 @@ public sealed partial class AttachableToggleableSystem : EntitySystem
             user,
             Loc.GetString(attachable.Comp.Active ? attachable.Comp.DeactivatePopupText : attachable.Comp.ActivatePopupText, ("attachable", attachable.Owner)),
             interrupted);
-        Dirty(attachable);
     }
 #endregion
 

@@ -5,12 +5,8 @@ namespace Content.Shared._RMC14.Attachable.Components;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 [Access(typeof(AttachableToggleableSystem))]
-public sealed partial class AttachableDirectionLockedComponent : Component
+public sealed partial class AttachableUserLocksComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public List<EntityUid> AttachableList = new();
-
-    [DataField, AutoNetworkedField]
-    public Direction? LockedDirection;
+    public List<EntityUid> Attachables = new();
 }
-
