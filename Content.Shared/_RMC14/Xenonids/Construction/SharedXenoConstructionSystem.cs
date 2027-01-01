@@ -137,6 +137,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         SubscribeLocalEvent<XenoConstructionComponent, XenoSecreteStructureActionEvent>(OnXenoSecreteStructureAction);
         SubscribeLocalEvent<XenoConstructionComponent, XenoSecreteStructureDoAfterEvent>(OnXenoSecreteStructureDoAfter);
+        SubscribeLocalEvent<XenoConstructionComponent, DoAfterAttemptEvent<XenoSecreteStructureDoAfterEvent>>(OnXenoSecreteStructureDoAfterAttempt);
 
         SubscribeLocalEvent<XenoConstructionComponent, XenoOrderConstructionActionEvent>(OnXenoOrderConstructionAction);
         SubscribeLocalEvent<XenoConstructionComponent, XenoOrderConstructionDoAfterEvent>(OnXenoOrderConstructionDoAfter);
@@ -162,6 +163,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         SubscribeNetworkEvent<XenoOrderConstructionClickEvent>(OnXenoOrderConstructionClick);
         SubscribeNetworkEvent<XenoOrderConstructionCancelEvent>(OnXenoOrderConstructionCancel);
+        SubscribeAllEvent<XenoSecreteStructureCancelEvent>(OnXenoSecreteStructureCancel);
 
         SubscribeLocalEvent<XenoConstructComponent, MapInitEvent>(OnXenoConstructMapInit);
         SubscribeLocalEvent<XenoConstructComponent, EntityTerminatingEvent>(OnXenoConstructRemoved);
@@ -248,6 +250,21 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         }
 
         CancelOrderConstructionTargeting((user, construction));
+    }
+
+    private void OnXenoSecreteStructureCancel(XenoSecreteStructureCancelEvent ev, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } user ||
+            !TryComp(user, out DoAfterComponent? doAfters))
+        {
+            return;
+        }
+
+        foreach (var (id, doAfter) in doAfters.DoAfters)
+        {
+            if (doAfter.Args.Event is XenoSecreteStructureDoAfterEvent)
+                _doAfter.Cancel(user, id, doAfters);
+        }
     }
 
     private void OnXenoStructureDestruction(Entity<XenoAnnounceStructureDestructionComponent> ent, ref DestructionEventArgs args)
@@ -559,7 +576,8 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         {
             BreakOnMove = true,
             RootEntity = true,
-            CancelDuplicate = false
+            CancelDuplicate = false,
+            AttemptFrequency = AttemptFrequency.EveryTick,
         };
 
         if (!_doAfter.TryStartDoAfter(doAfter))
@@ -581,6 +599,16 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             _actions.SetToggled(xeno.Comp.ConfirmOrderConstructionAction, false);
 
         Dirty(xeno);
+    }
+
+    private void OnXenoSecreteStructureDoAfterAttempt(Entity<XenoConstructionComponent> xeno, ref DoAfterAttemptEvent<XenoSecreteStructureDoAfterEvent> args)
+    {
+        if (_net.IsClient || args.Cancelled)
+            return;
+
+        // No weeds on the floor, cancels building
+        if (_xenoWeeds.GetWeedsOnFloor(GetCoordinates(args.Event.Coordinates)) == null)
+            args.Cancel();
     }
 
     private void OnXenoSecreteStructureDoAfter(Entity<XenoConstructionComponent> xeno, ref XenoSecreteStructureDoAfterEvent args)

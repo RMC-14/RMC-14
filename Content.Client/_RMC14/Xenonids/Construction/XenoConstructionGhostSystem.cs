@@ -27,6 +27,7 @@ using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Client.UserInterface;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
@@ -63,6 +64,7 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
 
     private TimeSpan _upgradeCooldown = TimeSpan.FromSeconds(0.1f);
     private TimeSpan _lastUpgradeAttempt = TimeSpan.Zero;
+    private bool _waitForMouseRelease;
 
     public override void Initialize()
     {
@@ -71,7 +73,8 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
         UpdatesOutsidePrediction = true;
 
         CommandBinds.Builder
-            .Bind(EngineKeyFunctions.Use, new PointerInputCmdHandler(HandleUse, outsidePrediction: true))
+            .BindBefore(EngineKeyFunctions.Use, new PointerInputCmdHandler(HandleUse, outsidePrediction: true),
+                typeof(ActionUIController))
             .Bind(EngineKeyFunctions.UseSecondary, new PointerInputCmdHandler(HandleRightClick, outsidePrediction: true))
             .Register<XenoConstructionGhostSystem>();
     }
@@ -90,6 +93,18 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
         var player = _playerManager.LocalEntity;
         if (player == null || !TryComp(player.Value, out XenoConstructionComponent? construction))
             return false;
+
+        // Queen in ovi: clicking during a resin build cancels it
+        if (_timing.IsFirstTimePredicted &&
+            HasComp<XenoAttachedOvipositorComponent>(player.Value) &&
+            GetConstructionState(player.Value).isActive &&
+            IsSecretingStructure(player.Value) &&
+            GetUpgradeableStructureUnderMouse() == null)
+        {
+            _waitForMouseRelease = true;
+            RaisePredictiveEvent(new XenoSecreteStructureCancelEvent());
+            return true;
+        }
 
         if (construction.OrderConstructionTargeting && construction.OrderConstructionChoice != null)
         {
@@ -148,8 +163,12 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
         var isMouseDown = _inputManager.IsKeyDown(Keyboard.Key.MouseLeft);
         var upgradeUnderMouse = hasQueenBuildingBoost ? GetUpgradeableStructureUnderMouse() : null;
 
+        _waitForMouseRelease &= isMouseDown;
+
         if (isMouseDown &&
+            !_waitForMouseRelease &&
             isConstructionActive &&
+            _uiManager.CurrentlyHovered is IViewportControl &&
             !string.IsNullOrEmpty(buildChoice) &&
             (!isBuilding || upgradeUnderMouse != null) &&
             TryComp(player.Value, out XenoConstructionComponent? construction) &&
@@ -293,6 +312,17 @@ public sealed partial class XenoConstructionGhostSystem : EntitySystem
 
         return doAfter.DoAfters.Values.Any(activeDoAfter =>
             activeDoAfter.Args.Event is XenoSecreteStructureDoAfterEvent or XenoOrderConstructionDoAfterEvent);
+    }
+
+    private bool IsSecretingStructure(EntityUid player)
+    {
+        if (!TryComp(player, out DoAfterComponent? doAfter))
+            return false;
+
+        return doAfter.DoAfters.Values.Any(activeDoAfter =>
+            !activeDoAfter.Cancelled &&
+            !activeDoAfter.Completed &&
+            activeDoAfter.Args.Event is XenoSecreteStructureDoAfterEvent);
     }
 
     private void CreateGhost(EntityUid player, string structurePrototype)
