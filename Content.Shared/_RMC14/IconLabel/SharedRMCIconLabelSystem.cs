@@ -16,7 +16,7 @@ public abstract partial class SharedRMCIconLabelSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private TagSystem _tag = default!;
 
-    private static readonly ProtoId<TagPrototype> PillCanisterTag = "PillCanister";
+    private static readonly HashSet<ProtoId<TagPrototype>> WhitelistTags = ["PillCanister", "RMCMiniTank"];
 
     public override void Initialize()
     {
@@ -31,7 +31,7 @@ public abstract partial class SharedRMCIconLabelSystem : EntitySystem
             return;
         if (HasComp<XenoComponent>(args.User))
             return;
-        if (!_tag.HasTag(ent, PillCanisterTag))
+        if (!_tag.HasAnyTag(ent, WhitelistTags))
             return;
 
         var user = args.User;
