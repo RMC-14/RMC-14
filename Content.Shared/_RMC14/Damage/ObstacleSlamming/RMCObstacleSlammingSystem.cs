@@ -61,10 +61,10 @@ public sealed partial class RMCObstacleSlammingSystem : EntitySystem
         if (HasComp<RMCObstacleSlamCauserImmuneComponent>(obstacle))
             return;
 
-        if (!TryComp<PhysicsComponent>(user, out var body) || !TryComp<PhysicsComponent>(obstacle, out var bodyObstacle))
+        if (!TryComp<PhysicsComponent>(user, out var body))
             return;
 
-        if (!body.Hard || !bodyObstacle.Hard)
+        if (!_physics.IsCurrentlyHardCollidable((user, null, body), obstacle))
             return;
 
         if (!_size.TryGetSize(user, out var size))
