@@ -30,6 +30,7 @@
       types:
         Blunt: 0
     hidden: true
+  - type: MeleeTargetNoIFF # RMC14
   - type: PhysicalComposition
     materialComposition:
       Cloth: 100

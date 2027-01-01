@@ -85,6 +85,7 @@
   - type: RMCStaminaDamageOnHit
     requiresWield: true
     damage: 17
+  - type: MeleeTargetNoIFF
 
 - type: entity
   parent: CMChair

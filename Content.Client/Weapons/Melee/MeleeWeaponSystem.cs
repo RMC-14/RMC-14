@@ -142,7 +142,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
                     break;
 
                 case AltFireAttackType.Disarm:
-                    ClientDisarm(entity, mousePos, coordinates, weapon);
+                    ClientDisarm(entity, mousePos, coordinates, weaponUid, weapon); // RMC14 added weaponUid
                     break;
             }
 
@@ -155,7 +155,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             // If it's an unarmed attack then do a disarm
             if (weapon.AltDisarm && weaponUid == entity)
             {
-                ClientDisarm(entity, mousePos, coordinates, weapon);
+                ClientDisarm(entity, mousePos, coordinates, weaponUid, weapon); // RMC14 added weaponUid
                 return;
             }
 
@@ -215,14 +215,14 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         RaisePredictiveEvent(new HeavyAttackEvent(GetNetEntity(meleeUid), entities.GetRange(0, Math.Min(MaxTargets, entities.Count)), GetNetCoordinates(coordinates)));
     }
 
-    private void ClientDisarm(EntityUid attacker, MapCoordinates mousePos, EntityCoordinates coordinates, MeleeWeaponComponent meleeComponent)
+    private void ClientDisarm(EntityUid attacker, MapCoordinates mousePos, EntityCoordinates coordinates, EntityUid weaponUid, MeleeWeaponComponent meleeComponent) // RMC14 added weaponUid
     {
         EntityUid? target = null;
 
         // RMC14 start
         //if (_stateManager.CurrentState is GameplayStateBase screen)
         //    target = screen.GetClickedEntity(mousePos);
-        target = _rmcMeleeWeapon.GetAttackTarget(attacker, mousePos, true, meleeComponent);
+        target = _rmcMeleeWeapon.GetAttackTarget(attacker, mousePos, true, (weaponUid, meleeComponent));
         // RMC14 end
 
         var attackerPos = TransformSystem.GetMapCoordinates(attacker);
@@ -245,7 +245,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // RMC14 start
         //if (_stateManager.CurrentState is GameplayStateBase screen)
         //    target = screen.GetClickedEntity(mousePos);
-        target = _rmcMeleeWeapon.GetAttackTarget(attacker, mousePos, false, meleeComponent);
+        target = _rmcMeleeWeapon.GetAttackTarget(attacker, mousePos, false, (weaponUid, meleeComponent));
         // RMC14 end
 
         // RMC14

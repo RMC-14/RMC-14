@@ -12,6 +12,7 @@
     damage: 8 #Stam damage values seem a bit higher than regular damage because of the decay, etc
     # This needs to be moved to boxinggloves
     #knockdownSound: /Audio/Weapons/boxingbell.ogg
+  - type: MeleeTargetNoIFF # RMC14
   - type: MeleeWeapon
     attackRate: 1.5
     damage:

@@ -15,7 +15,7 @@ namespace Content.Shared._RMC14.Weapons.Melee;
 [ByRefEvent]
 public record struct CheckMeleeTargetEvent(
     in EntityUid Target,
-    in MeleeWeaponComponent? Weapon,
+    in Entity<MeleeWeaponComponent>? Weapon,
     in bool Disarm,
     bool Skip = false,
     bool Defer = false);

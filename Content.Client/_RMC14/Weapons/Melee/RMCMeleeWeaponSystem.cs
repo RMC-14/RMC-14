@@ -62,7 +62,7 @@ public sealed partial class RMCMeleeWeaponSystem : SharedRMCMeleeWeaponSystem
     }
 
 
-    public EntityUid? GetAttackTarget(EntityUid attacker, MapCoordinates mousePos, bool disarm, MeleeWeaponComponent? weapon = null)
+    public EntityUid? GetAttackTarget(EntityUid attacker, MapCoordinates mousePos, bool disarm, Entity<MeleeWeaponComponent>? weapon = null)
     {
         if (_stateManager.CurrentState is not GameplayStateBase screen)
             return null;
