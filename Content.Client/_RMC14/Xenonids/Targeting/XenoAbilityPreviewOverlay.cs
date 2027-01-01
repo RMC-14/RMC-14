@@ -45,6 +45,8 @@ using System.Numerics;
 using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared._RMC14.Xenonids.Headbutt;
 using Content.Shared._RMC14.Xenonids.Charge;
+using Content.Shared._RMC14.Xenonids.ForTheHive;
+using Content.Shared._RMC14.Xenonids.Energy;
 
 namespace Content.Client._RMC14.Xenonids.Targeting;
 
@@ -71,6 +73,8 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private static readonly Color LeapOutlineColor = new Color(1f, 0.5f, 0f);
     private static readonly Color ChargeOutlineColor = new Color(0.18f, 0.42f, 1f);
     private static readonly Color HeadbuttOutlineColor = new Color(0.18f, 0.75f, 1f);
+    private static readonly Color ForTheHiveAcidOutlineColor = new Color(0.6f, 0.8f, 0f);
+    private static readonly Color ForTheHiveBurnOutlineColor = new Color(0.3f, 0.7f, 0f);
 
     private static readonly ProtoId<TagPrototype> AirlockTag = "Airlock";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
@@ -95,6 +99,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly SpriteSystem _sprite;
     private readonly TagSystem _tags;
     private readonly TurfSystem _turf;
+    private readonly SharedXenoForTheHiveSystem _forTheHive;
     private readonly EntityQuery<ActionsComponent> _actionsQ;
     private readonly EntityQuery<AlmayerComponent> _almayerQ;
     private readonly EntityQuery<BlockXenoConstructionComponent> _blockXenoConstructionQ;
@@ -117,6 +122,8 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly EntityQuery<XenoFlurryComponent> _flurryQ;
     private readonly EntityQuery<XenoLeapComponent> _leapQ;
     private readonly EntityQuery<XenoChargeComponent> _chargeQ;
+    private readonly EntityQuery<XenoEnergyComponent> _energyQ;
+    private readonly EntityQuery<ForTheHiveComponent> _forTheHiveQ;
     private readonly EntityQuery<TransformComponent> _xformQ;
 
     private Box2Rotated? _lastWorldBounds;
@@ -140,6 +147,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _tags = ents.System<TagSystem>();
         _transform = ents.System<SharedTransformSystem>();
         _turf = ents.System<TurfSystem>();
+        _forTheHive = ents.System<SharedXenoForTheHiveSystem>();
         _actionsQ = ents.GetEntityQuery<ActionsComponent>();
         _almayerQ = ents.GetEntityQuery<AlmayerComponent>();
         _blockXenoConstructionQ = ents.GetEntityQuery<BlockXenoConstructionComponent>();
@@ -162,6 +170,8 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _flurryQ = ents.GetEntityQuery<XenoFlurryComponent>();
         _leapQ = ents.GetEntityQuery<XenoLeapComponent>();
         _chargeQ = ents.GetEntityQuery<XenoChargeComponent>();
+        _energyQ = ents.GetEntityQuery<XenoEnergyComponent>();
+        _forTheHiveQ = ents.GetEntityQuery<ForTheHiveComponent>();
         _xformQ = ents.GetEntityQuery<TransformComponent>();
     }
 
@@ -303,6 +313,12 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
             case XenoDigTunnelActionEvent tunnelEvent:
                 DrawTunnelableTiles(args, originMap, tunnelEvent);
+                break;
+
+            case XenoForTheHiveActionEvent forTheHiveEvent:
+                if (!_energyQ.TryComp(player.Value, out var energy) || !_forTheHiveQ.TryComp(player.Value, out var forTheHive))
+                    return;
+                DrawForTheHiveRange(args, player.Value, xform, originMap, mousePos, energy, forTheHive);
                 break;
         }
     }
@@ -762,6 +778,25 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     {
         var color = ChargeOutlineColor.WithAlpha(OutlineAlpha);
         DrawBorderFromCircleRadius(args, xform.Coordinates.Position, charge.Range, color);
+    }
+
+    private void DrawForTheHiveRange(
+    in OverlayDrawArgs args,
+    EntityUid player,
+    TransformComponent xform,
+    MapCoordinates originMap,
+    MapCoordinates mousePos,
+    XenoEnergyComponent energy,
+    ForTheHiveComponent forTheHive)
+    {
+        // Burn then acid range
+        var color = ForTheHiveBurnOutlineColor.WithAlpha(OutlineAlpha);
+        var range = _forTheHive.GetForTheHiveRange(energy, forTheHive.BurnRangeRatio);
+        DrawBorderFromCircleRadius(args, xform.Coordinates.Position, range, color);
+
+        color = ForTheHiveAcidOutlineColor.WithAlpha(OutlineAlpha);
+        range = _forTheHive.GetForTheHiveRange(energy, forTheHive.AcidRangeRatio);
+        DrawBorderFromCircleRadius(args, xform.Coordinates.Position, range, color);
     }
 
     private void DrawLinePreview(
