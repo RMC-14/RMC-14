@@ -2,7 +2,7 @@
     xmlns="https://spacestation14.io"
     xmlns:tunnel="clr-namespace:Content.Client._RMC14.Xenonids.Construction.Tunnel"
     xmlns:controls="clr-namespace:Content.Client._RMC14.TacticalMap.Controls"
-    Orientation="Vertical" SetWidth="220" Margin="4 4 0 4" SeparationOverride="4">
+    Orientation="Vertical" SetWidth="220" VerticalExpand="True" Margin="4 4 0 4" SeparationOverride="4">
     <controls:TacticalMapSection Title="{Loc xeno-ui-tunnel-section-tunnels}" VerticalExpand="True">
         <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
             <BoxContainer Name="TunnelList" Orientation="Vertical" SeparationOverride="2" HorizontalExpand="True" />
