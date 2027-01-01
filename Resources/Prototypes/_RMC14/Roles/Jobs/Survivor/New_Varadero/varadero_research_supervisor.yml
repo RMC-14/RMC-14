@@ -1,0 +1,72 @@
+- type: job
+  parent: CMSurvivorCorporate
+  id: RMCSurvivorNewVaraderoResearchSupervisor
+  name: rmc-job-name-survivor-new-varadero-research-supervisor
+  startingGear: RMCGearSurvivorNewVaraderoResearchSupervisor
+  spawnMenuRoleName: New Varadero Research Supervisor (NV Survivor)
+  ranks:
+    RMCRankWeYaResearchSupervisor: []
+  greeting: rmc-job-greeting-varadero
+  hasIcon: false
+  accessGroups:
+  - Colony
+  - ColonistCorporate
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - UNMC
+      - Civilian
+      - WeYa
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+    - type: JobPrefix
+      prefix: rmc-job-prefix-survivor-new-varadero-research-supervisor
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
+        state: exec_super
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+        state: background_pmc
+    - type: Language
+      spokenLanguages:
+      - Spanish
+      - English
+      understoodLanguages:
+      - Spanish
+      - English
+      currentLanguage: English
+      defaultLanguage: English
+    - type: EquipSurvivorPreset
+      preset: RMCGearSurvivorPresetNewVaraderoResearchSupervisor
+    - type: Skills
+      preset: RMCSkillPresetSurvivor
+  useLoadoutOfJob: CMSurvivorCorporate # for inheritance
+
+- type: startingGear
+  parent: RMCGearSurvivorCorporate
+  id: RMCGearSurvivorNewVaraderoResearchSupervisor
+  equipment:
+    jumpsuit: RMCJumpsuitLiaisonExpensiveSuitBrown
+    back: CMSatchelLiaisonSecure
+    id: RMCIDCardColonistScientist
+    outerClothing: RMCLabcoat
+    shoes: CMBootsUrbanFilled
+    gloves: RMCHandsVeteran
+    ears: RMCHeadsetDistressWeYa
+  storage:
+    back:
+    - CMSheetMetal20
+    - CMClipboard
+    - CMPenClicky
+    - RMCBusinessCardHolderFilled
+
+- type: entity
+  parent: RMCGearSurvivorPresetUNMC
+  id: RMCGearSurvivorPresetNewVaraderoResearchSupervisor
+  name: varadero research supervisor preset # TODO RMC14: research notes
+  categories: [ HideSpawnMenu ]

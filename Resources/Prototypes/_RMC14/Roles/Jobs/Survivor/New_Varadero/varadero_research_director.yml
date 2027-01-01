@@ -1,5 +1,5 @@
 - type: job
-  parent: CMSurvivorCorporate
+  parent: CMSurvivorScientist
   id: RMCSurvivorNewVaraderoResearchDirector
   name: rmc-job-name-survivor-new-varadero-rd
   startingGear: RMCGearSurvivorNewVaraderoResearchDirector
@@ -15,6 +15,7 @@
   accessGroups:
   - Colony
   - ColonistCorporate
+  - ColonistMedical
   special:
   - !type:AddComponentSpecial
     components:
@@ -49,7 +50,7 @@
       defaultLanguage: English
     - type: EquipSurvivorPreset
       preset: RMCSurvivorPresetNVResearchDirector
-  useLoadoutOfJob: CMSurvivorCorporate # for inheritance
+  useLoadoutOfJob: CMSurvivorScientist # for inheritance
 
 - type: startingGear
   id: RMCGearSurvivorNewVaraderoResearchDirector
@@ -89,3 +90,13 @@
   id: RMCSurvivorPresetNVResearchDirector
   name: varadero research director preset # TODO RMC14: research notes
   categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomGearOther:
+    -
+      - [ RMCMotionDetector ]
+      - [ RMCGrenadeCustomMetalFoam ]
+      - [ RMCGrenadeCustomWeedkiller ]
+      - [ RMCThermalTarpV2Folded ]
+    -
+      - [ CMSheetMetal20 ]

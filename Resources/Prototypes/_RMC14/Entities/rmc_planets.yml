@@ -420,8 +420,8 @@
       - RMCSurvivorHybrisaTMCCMiner: -1
       - RMCSurvivorNewVaraderoRadioOperator: -1
       CMSurvivorCorporate:
-      - RMCSurvivorNewVaraderoResearchDirector: 1
       - RMCSurvivorNewVaraderoUNRepresentative: 1
+      - RMCSurvivorNewVaraderoResearchSupervisor: 1
       CMSurvivorDoctor:
       - CMSurvivorMedicalTechnician: 3
       - RMCSurvivorAirportFirefighter: 3
@@ -433,6 +433,7 @@
       - RMCSurvivorUNMCRifleman: 2
       - RMCSurvivorUNMCVeteranRifleman: 2
       CMSurvivorScientist:
+      - RMCSurvivorNewVaraderoResearchDirector: 1
       - RMCSurvivorNewVaraderoXenoarchaeologist: 2
       - RMCSurvivorNewVaraderoXenobiologist: 2
       - RMCSurvivorNewVaraderoResearcher: 2

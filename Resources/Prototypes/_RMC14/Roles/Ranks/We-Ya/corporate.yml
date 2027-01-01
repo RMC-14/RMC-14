@@ -114,3 +114,11 @@
   name: Administrative Synthetic
   prefix: Adm. Syn.
   paygrade: WYS3
+
+# Research and Development
+- type: rank
+  id: RMCRankWeYaResearchSupervisor
+  name: Research Supervisor
+  prefix: Research Spvsr.
+  paygrade: WYC6
+  jobIcon: CMJobIconExecSuper
