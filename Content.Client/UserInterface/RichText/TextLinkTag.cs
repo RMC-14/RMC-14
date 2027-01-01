@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using JetBrains.Annotations;
-using Content.Client._RMC14.UserInterface;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.RichText;
@@ -27,7 +26,6 @@ namespace Content.Client.UserInterface.RichText;
 public sealed partial class TextLinkTag : IMarkupTagHandler
 {
     [Dependency] private IEntityManager _entity = default!;
-    [Dependency] private MarkupTagManager _markupTags = default!;
     [Dependency] private IUserInterfaceManager _ui = default!;
 
     public string Name => "textlink";
@@ -36,8 +34,6 @@ public sealed partial class TextLinkTag : IMarkupTagHandler
     private const string LinkAttributeName = "link";
     private const string ColorOverrideAttributeName = "color"; // DefaultLinkColor override
     private const string UseEntityNameColorAttributeName = "entitynamecolor"; // entity links only: opt into per-entity name coloring
-    private const string FontAttributeName = "font"; // RMC14 entity links only: font prototype, defaults to bold
-    private const string FullNameAttributeName = "fullname"; // RMC14 entity links only: name for name color when some link is split by chat highlights
 
     private delegate bool TryResolveLink(MarkupNode node, out LinkData data);
     private readonly (string AttributeName, TryResolveLink Resolver)[] _resolvers; // for parsing link to correct resolver
@@ -94,17 +90,7 @@ public sealed partial class TextLinkTag : IMarkupTagHandler
         var linkColor = linkData.Color ?? ResolveColorOverride(node) ?? DefaultLinkColor;
         var linkLabel = new TextLinkLabel() { Text = text, LinkString = linkData.LinkString, LinkEntity = linkData.LinkEntity, LinkColor = linkColor };
 
-        // RMC14
-        if (linkData.LinkEntity is not null)
-        {
-            var font = node.Attributes.TryGetValue(FontAttributeName, out var fontParam) &&
-                       fontParam.TryGetString(out var fontId)
-                ? fontId
-                : BoldTag.BoldFont;
-
-            var fontTag = new MarkupNode("font", new MarkupParameter(font), node.Attributes);
-            linkLabel.FontOverride = _markupTags.ResolveFont(linkLabel, fontTag);
-        }
+        ApplyRMCAttributes(node, linkData.LinkEntity, linkLabel); // RMC14
 
         // Must be runnable from a pre-connected context!
         linkLabel.UpdateLabelProperties(_entity.SystemOrNull<SharedChatSystem>()); // RMC14
