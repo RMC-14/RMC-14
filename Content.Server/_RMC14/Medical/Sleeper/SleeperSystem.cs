@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Body;
 using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Medical.Sleeper;
 using Content.Shared._RMC14.Mobs;
+using Content.Shared._RMC14.Power;
 using Content.Shared._RMC14.Temperature;
 using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.Components;
@@ -27,6 +28,7 @@ public sealed partial class SleeperSystem : SharedSleeperSystem
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private MobThresholdSystem _mobThreshold = default!;
+    [Dependency] private SharedRMCPowerSystem _power = default!;
     [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
     [Dependency] private RMCPulseSystem _rmcPulse = default!;
     [Dependency] private RMCReagentSystem _rmcReagent = default!;
@@ -289,6 +291,7 @@ public sealed partial class SleeperSystem : SharedSleeperSystem
         var sleepers = EntityQueryEnumerator<SleeperComponent>();
         while (sleepers.MoveNext(out var uid, out var sleeper))
         {
+            _power.SetPowerMode(uid, sleeper.Occupant != null ? RMCPowerMode.Active : RMCPowerMode.Idle);
             if (sleeper.Occupant == null)
                 continue;
 
@@ -301,7 +304,7 @@ public sealed partial class SleeperSystem : SharedSleeperSystem
                 continue;
             }
 
-            if (!sleeper.IsFiltering)
+            if (!sleeper.IsFiltering || !_power.IsPowered(uid))
                 continue;
 
             if (time < sleeper.NextDialysisTick)

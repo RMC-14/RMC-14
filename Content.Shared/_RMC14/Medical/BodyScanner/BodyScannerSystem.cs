@@ -1,4 +1,5 @@
 using Content.Shared._RMC14.Movement;
+using Content.Shared._RMC14.Power;
 using Content.Shared._RMC14.RMCMedicalRecords;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Damage;
@@ -22,6 +23,7 @@ public sealed partial class BodyScannerSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedRMCPowerSystem _power = default!;
     [Dependency] private SharedRMCMedicalRecordsSystem _rmcMedicalRecords = default!;
     [Dependency] private RMCMovementSystem _rmcMovement = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -88,6 +90,7 @@ public sealed partial class BodyScannerSystem : EntitySystem
             return;
 
         scanner.Comp.Occupant = args.Entity;
+        _power.SetPowerMode(scanner.Owner, RMCPowerMode.Active);
         if (_net.IsServer)
             _audio.PlayPvs(scanner.Comp.InsertSound, scanner);
         Dirty(scanner);
@@ -105,6 +108,7 @@ public sealed partial class BodyScannerSystem : EntitySystem
         if (scanner.Comp.Occupant == args.Entity)
         {
             scanner.Comp.Occupant = null;
+            _power.SetPowerMode(scanner.Owner, RMCPowerMode.Idle);
             Dirty(scanner);
         }
 
@@ -140,6 +144,12 @@ public sealed partial class BodyScannerSystem : EntitySystem
 
         if (!TryGetLinkedScanner(console, out var scanner))
             return;
+
+        if (!_power.IsPowered(console) || !_power.IsPowered(scanner))
+        {
+            _popup.PopupClient(Loc.GetString("rmc-machines-unpowered"), console, args.User, PopupType.SmallCaution);
+            return;
+        }
 
         if (scanner.Comp.Occupant is not { } occupant || TerminatingOrDeleted(occupant))
         {

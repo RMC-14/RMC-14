@@ -17,6 +17,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Item;
 using Content.Shared.Movement.Events;
 using Content.Shared.Popups;
+using Content.Shared._RMC14.Power; // RMC14
 using Content.Shared.Power;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Throwing;
@@ -52,6 +53,7 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
     [Dependency] protected SharedContainerSystem Containers = default!;
     [Dependency] protected SharedJointSystem Joints = default!;
     [Dependency] private SharedPowerReceiverSystem _power = default!;
+    [Dependency] private SharedRMCPowerSystem _rmcPower = default!; // RMC14
     [Dependency] private SharedDisposalTubeSystem _disposalTubeSystem = default!;
     [Dependency] private SharedPopupSystem _popupSystem = default!;
     [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
@@ -542,6 +544,8 @@ public abstract partial class SharedDisposalUnitSystem : EntitySystem
             return;
 
         component.State = state;
+        _rmcPower.SetPowerMode(uid,
+            state == DisposalsPressureState.Ready ? RMCPowerMode.Idle : RMCPowerMode.Active); // RMC14
         UpdateVisualState(uid, component);
         Dirty(uid, component, metadata);
 

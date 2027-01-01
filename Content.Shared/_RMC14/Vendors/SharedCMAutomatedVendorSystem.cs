@@ -14,6 +14,7 @@ using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Marines.Squads;
 using Content.Shared._RMC14.Medical.IV;
 using Content.Shared._RMC14.Medical.Refill;
+using Content.Shared._RMC14.Power;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Scaling;
 using Content.Shared._RMC14.TacticalMap;
@@ -91,6 +92,7 @@ public abstract partial class SharedCMAutomatedVendorSystem : EntitySystem
     [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private SharedRMCHolidaySystem _rmcHoliday = default!;
     [Dependency] private RMCPlanetSystem _rmcPlanet = default!;
+    [Dependency] private SharedRMCPowerSystem _rmcPower = default!;
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
     [Dependency] private SquadSystem _squads = default!;
@@ -836,6 +838,8 @@ public abstract partial class SharedCMAutomatedVendorSystem : EntitySystem
 
     private void AfterVend(EntityUid spawn, EntityUid player, EntityUid vendor, Vector2 offset, bool vended = false, SlotFlags? replaceSlot = null)
     {
+        _rmcPower.AddOneOffEnergy(vendor, Comp<CMAutomatedVendorComponent>(vendor).VendEnergy);
+
         var recently = EnsureComp<RMCRecentlyVendedComponent>(spawn);
         var anchored = _rmcMap.GetAnchoredEntitiesEnumerator(spawn);
         while (anchored.MoveNext(out var uid))
