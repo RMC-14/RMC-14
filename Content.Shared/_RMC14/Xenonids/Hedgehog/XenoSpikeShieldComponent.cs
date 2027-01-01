@@ -10,19 +10,13 @@ namespace Content.Shared._RMC14.Xenonids.Hedgehog;
 public sealed partial class XenoSpikeShieldComponent : Component
 {
     [DataField, AutoNetworkedField]
-    public TimeSpan ShieldDuration = TimeSpan.FromSeconds(2);
+    public TimeSpan ShieldDuration = TimeSpan.FromSeconds(2.5);
 
     [DataField, AutoNetworkedField]
     public TimeSpan? ShieldExpireAt;
 
     [DataField, AutoNetworkedField]
     public int ShardCost = 150;
-
-    [DataField, AutoNetworkedField]
-    public TimeSpan Cooldown = TimeSpan.FromSeconds(11);
-
-    [DataField, AutoNetworkedField]
-    public TimeSpan CooldownExpireAt;
 
     [DataField, AutoNetworkedField]
     public DamageSpecifier SpikeDamage = new();
