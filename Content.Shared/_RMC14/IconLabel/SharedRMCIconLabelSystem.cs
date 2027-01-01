@@ -16,7 +16,7 @@ public abstract partial class SharedRMCIconLabelSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private TagSystem _tag = default!;
 
-    private static readonly HashSet<ProtoId<TagPrototype>> WhitelistTags = ["PillCanister", "RMCMiniTank"];
+    private static readonly HashSet<ProtoId<TagPrototype>> WhitelistTags = ["PillCanister", "RMCMiniTank", "Hypospray"];
 
     public override void Initialize()
     {
