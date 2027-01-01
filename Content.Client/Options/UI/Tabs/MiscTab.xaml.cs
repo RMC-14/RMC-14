@@ -45,6 +45,7 @@ public sealed partial class MiscTab : Control
         {
             new((int) NightVisionState.Off, Loc.GetString("rmc-ui-xeno-night-vision-default-off")),
             new((int) NightVisionState.Half, Loc.GetString("rmc-ui-xeno-night-vision-default-half")),
+            new((int) NightVisionState.ThreeQuarters, Loc.GetString("rmc-ui-xeno-night-vision-default-threequarters")),
             new((int) NightVisionState.Full, Loc.GetString("rmc-ui-xeno-night-vision-default-full")),
         };
 
