@@ -57,7 +57,7 @@ public sealed partial class DropshipDestinationComponent : Component
     /// Whether the shuttle should automatically recall from this destination.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public bool AutoRecall;
+    public DropshipDestinationKind Kind;
 
     /// <summary>
     /// Tile radius used to find landing lights associated with this destination.
@@ -70,4 +70,11 @@ public sealed partial class DropshipDestinationComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public EntityUid? ArrivalSoundEntity;
+}
+
+public enum DropshipDestinationKind
+{
+    Auto,
+    Hangar,
+    LandingZone,
 }
