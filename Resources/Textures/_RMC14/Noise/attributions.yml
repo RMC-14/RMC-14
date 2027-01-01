@@ -1,4 +1,4 @@
 - files: ["perlin_noise.png"]
-  license: "`CC0-1.0`"
+  license: "CC0-1.0"
   copyright: "Computer generated noise texture, script at source"
   source: "https://github.com/space-wizards/space-station-14/commit/1f24878cf6d5e7d7cdcaeabfffa67fcd0ec25103"
