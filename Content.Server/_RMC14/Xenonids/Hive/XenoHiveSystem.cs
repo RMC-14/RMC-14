@@ -87,7 +87,7 @@ public sealed partial class XenoHiveSystem : SharedXenoHiveSystem
             return;
         }
 
-        var time = _timing.CurTime;
+        var time = _gameTicker.RoundDuration();
         var lateJoinsPer = _marinesPerXeno;
         if (time >= _lateJoinsPerBurrowedAdjustmentThreshold)
             lateJoinsPer += _lateJoinsPerBurrowedAdjustment;

@@ -93,6 +93,7 @@ public sealed partial class CMDistressSignalRuleSystem
 
         var marineQuery = AllEntityQuery<MarineComponent, MindContainerComponent>();
         var marineCount = 0;
+        var squadMarineCount = 0;
         var marineTotalRoleWeight = 0.0f;
         while (marineQuery.MoveNext(out var marineUid, out _, out var mindContainer))
         {
@@ -106,6 +107,9 @@ public sealed partial class CMDistressSignalRuleSystem
 
                 if (mindRole.JobPrototype == null || !_prototypes.TryIndex(mindRole.JobPrototype, out var proto))
                     continue;
+
+                if (proto.HasSquad)
+                    squadMarineCount += 1;
 
                 marineCount += 1;
                 marineTotalRoleWeight += proto.RoleWeight;
@@ -137,15 +141,23 @@ public sealed partial class CMDistressSignalRuleSystem
             _hive.ChangeBurrowedLarvaDebt(xenoCount - desiredXenoCount);
         }
 
+        var unassignedCount = ev.Profiles.Keys.Count(id => !GameTicker.UserHasJoinedGame(id));
+        var actualRatio = xenoCount == 0 ? "N/A" : (marineTotalRoleWeight / xenoCount).ToString("F2");
+
         Log.Info($"""
             Round start player spawning info:
+              Readied count:      {GameTicker.ReadyPlayerCount()}
+              Unassigned players: {unassignedCount}
               Marine count:       {marineCount}
+              Squad marines:      {squadMarineCount}
               Marine role weight: {marineTotalRoleWeight:F2}
               Xeno count:         {xenoCount}
               Desired xeno count: {desiredXenoCount}
-              Burrowed amount:    {desiredXenoCount - xenoCount}
+              Burrowed amount:    {Math.Max(0, desiredXenoCount - xenoCount)}
+              Larva debt added:   {Math.Max(0, xenoCount - desiredXenoCount)}
               CMMarinesPerXeno:   {_marinesPerXeno:F2}
-              Actual ratio:       {marineTotalRoleWeight / desiredXenoCount:F2}
+              Actual ratio:       {actualRatio}
+              Ratio with debt:    {marineTotalRoleWeight / desiredXenoCount:F2}
             """);
     }
 
