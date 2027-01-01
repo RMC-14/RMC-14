@@ -117,23 +117,21 @@ public sealed partial class CMDistressSignalRuleSystem
         if (!ev.Profiles.TryGetValue(id, out var profile))
             return;
 
+        var highestPriority = profile.JobPriorities.GetValueOrDefault(job, JobPriority.Never);
         if (comp.SurvivorJobOverrides != null)
         {
             foreach (var (originalJob, overrideJob) in comp.SurvivorJobOverrides)
             {
-                if (profile.JobPriorities.TryGetValue(originalJob, out var overridePrio) &&
-                    overridePrio > JobPriority.Never && overrideJob == job)
-                {
-                    players[(int)overridePrio].Add(id);
-                    return;
-                }
+                if (overrideJob != job)
+                    continue;
+
+                if (profile.JobPriorities.TryGetValue(originalJob, out var priority) && priority > highestPriority)
+                    highestPriority = priority;
             }
         }
 
-        if (profile.JobPriorities.TryGetValue(job, out var prio) && prio > JobPriority.Never)
-        {
-            players[(int)prio].Add(id);
-        }
+        if (highestPriority > JobPriority.Never)
+            players[(int)highestPriority].Add(id);
     }
 
     private void SpawnSurvivorsFromCandidates(
