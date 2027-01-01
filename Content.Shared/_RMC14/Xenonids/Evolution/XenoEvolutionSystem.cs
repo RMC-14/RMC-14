@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Xenonids.Banish;
 using Content.Shared._RMC14.Xenonids.Egg;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.JoinXeno;
+using Content.Shared._RMC14.Xenonids.ManageHive.Boons;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
@@ -117,6 +118,7 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
 
         SubscribeLocalEvent<XenoOvipositorChangedEvent>(OnOvipositorChanged);
 
+        SubscribeLocalEvent<HiveBoonActivateAdaptabilityEvent>(OnBoonAdaptability);
         SubscribeLocalEvent<XenoRaffleCandidateComponent, MobStateChangedEvent>(OnRaffleCandidateMobStateChanged);
 
         Subs.BuiEvents<XenoEvolutionComponent>(XenoEvolutionUIKey.Key,
@@ -359,6 +361,34 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
     private void OnGranterEvolved(Entity<XenoEvolutionGranterComponent> ent, ref NewXenoEvolvedEvent args)
     {
         _xenoAnnounce.AnnounceSameHive(ent.Owner, Loc.GetString("rmc-new-queen"));
+    }
+
+    private void OnBoonAdaptability(HiveBoonActivateAdaptabilityEvent ev)
+    {
+        if (!TryComp(ev.Boon, out HiveBoonAdaptabilityComponent? boon))
+            return;
+
+        var xenos = EntityQueryEnumerator<XenoComponent, XenoEvolutionComponent>();
+        while (xenos.MoveNext(out var uid, out var xeno, out var comp))
+        {
+            if (_mobState.IsDead(uid) ||
+                !_xenoHive.FromSameHive(uid, ev.Boon) ||
+                !boon.Castes.TryGetValue(xeno.Tier, out var castes))
+            {
+                continue;
+            }
+
+            var self = Prototype(uid)?.ID;
+            foreach (var id in castes)
+            {
+                if (id.Id != self && !comp.EvolvesToWithoutPoints.Contains(id))
+                    comp.EvolvesToWithoutPoints.Add(id);
+            }
+
+            Dirty(uid, comp);
+        }
+
+        _xenoAnnounce.AnnounceSameHiveDefaultSound(ev.Boon, "The Queen has loosened our forms. We may take the shape of another of our rank!");
     }
 
     private void OnOvipositorChanged(ref XenoOvipositorChangedEvent ev)
@@ -1952,6 +1982,10 @@ public sealed partial class XenoEvolutionSystem : EntitySystem
                 _xenoHive.AnnounceNeedsOvipositorToSameHive(uid);
             }
         }
+
+        var ignoreGranter = EntityQueryEnumerator<EvolutionIgnoreGranterComponent>();
+        if (ignoreGranter.MoveNext(out _))
+            hasGranter = true;
 
         var evoBonus = FixedPoint2.Zero;
         var bonuses = EntityQueryEnumerator<EvolutionBonusComponent>();
