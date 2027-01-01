@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Areas;
+using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.TacticalMap;
@@ -48,6 +49,7 @@ public sealed partial class XenoTunnelSystem : EntitySystem
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private AreaSystem _area = default!;
+    [Dependency] private RMCC4DisarmableSystem _c4Disarm = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
@@ -641,6 +643,10 @@ public sealed partial class XenoTunnelSystem : EntitySystem
         {
             return;
         }
+
+        _c4Disarm.TryStartContainedMultitoolDisarm(xenoTunnel.Owner, ref args);
+        if (args.Handled)
+            return;
 
         var tool = args.Used;
         if (TryComp(tool, out XenoTunnelFillerComponent? tunnelFillerComp))
