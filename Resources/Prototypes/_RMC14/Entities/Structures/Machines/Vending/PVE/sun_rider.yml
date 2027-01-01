@@ -93,7 +93,7 @@
         amount: 15
       - id: RMCSatchelWelderChestrig
         amount: 15
-    - name: Restricted Backpack
+    - name: Limited Backpack
       entries:
       - id: RMCBackpackRTO
         amount: 1
@@ -111,7 +111,7 @@
         amount: 5
       - id: RMCBeltUtilityGeneral
         amount: 5
-    - name: Restricted Belts
+    - name: Limited Belts
       entries:
       - id: RMCScabbardShotgunWaist
         amount: 1
@@ -130,7 +130,7 @@
         amount: 15
       - id: RMCPouchPistol
         amount: 15
-    - name: Restricted Pouches
+    - name: Limited Pouches
       entries:
       - id: RMCPouchConstruction
         amount: 1

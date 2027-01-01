@@ -53,13 +53,13 @@
         points: 5
       - id: RMCMagazinePistolSU6
         points: 10
-    - name: Restricted Firearms
+    - name: Limited Firearms
       entries:
       - id: RMCGunCasePistolMK80
         points: 15
       - id: RMCGunCasePistolSmart
         points: 15
-    - name: Restricted Gear
+    - name: Limited Gear
       entries:
       - id: CMBeltUtilityCombatFilled
         points: 15

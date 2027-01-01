@@ -68,7 +68,7 @@
         amount: 15
       - id: RMCSatchelSPPWelder
         amount: 15
-    - name: Restricted Backpack
+    - name: Limited Backpack
       entries:
       - id: RMCBackpackRTOSPP
         amount: 1
@@ -101,7 +101,7 @@
         amount: 15
       - id: RMCPouchPistol
         amount: 15
-    - name: Restricted Pouches
+    - name: Limited Pouches
       entries:
       - id: RMCPouchConstruction
         amount: 1

@@ -244,7 +244,7 @@
         amount: 15
       - id: RMCScabbardShotgun
         amount: 5
-    - name: Restricted Backpacks
+    - name: Limited Backpacks
       entries:
       - id: CMBackpackWelder
         amount: 1
@@ -303,7 +303,7 @@
         amount: 15
       - id: RMCPouchPistol
         amount: 15
-    - name: Restricted Pouches
+    - name: Limited Pouches
       entries:
       - id: RMCPouchConstruction
         amount: 1
@@ -430,7 +430,7 @@
         amount: 2
       - id: RMCMagazinePistolM1984AP
         amount: 2
-    - name: Restricted Firearm Ammunition
+    - name: Limited Firearm Ammunition
       entries:
       - id: CMMagazinePistolMK80
         amount: 6

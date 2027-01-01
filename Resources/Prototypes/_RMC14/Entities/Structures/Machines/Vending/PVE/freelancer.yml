@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: ColMarTechSurplus
   id: RMCFreelancerSurplusPVE
   name: freelancer clothing rack
@@ -120,7 +120,7 @@
         amount: 15
       - id: RMCSatchelLightpack
         amount: 15
-    - name: Restricted Backpack
+    - name: Limited Backpack
       entries:
       - id: RMCBackpackRTO
         amount: 1
@@ -153,7 +153,7 @@
         amount: 15
       - id: RMCPouchPistol
         amount: 15
-    - name: Restricted Pouches
+    - name: Limited Pouches
       entries:
       - id: RMCPouchConstruction
         amount: 1
