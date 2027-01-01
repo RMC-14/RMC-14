@@ -94,6 +94,10 @@ public sealed partial class TacticalMapControl
         if (!CrtOverlay)
             DrawGrid(handle, rect, scale);
 
+        var showCoordinateGrid = TryGetCoordinateGridLayout(rect, out var gridLayout, out var gridCellSize);
+        if (showCoordinateGrid)
+            DrawCoordinateGrid(handle, rect, gridLayout, gridCellSize);
+
         DrawStrokes(handle);
         _tool?.DrawPreview(this, handle);
         DrawTrails(handle);
@@ -107,6 +111,9 @@ public sealed partial class TacticalMapControl
         DrawWatched(handle, time);
         DrawMortarMarker(handle, time);
         DrawInfoText(handle);
+        if (showCoordinateGrid)
+            DrawCoordinateHeaders(handle, rect, gridLayout, gridCellSize);
+
         DrawBlipTooltip(handle, time);
     }
 

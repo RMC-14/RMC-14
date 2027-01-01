@@ -112,6 +112,7 @@ public sealed partial class TacticalMapView : Control
         ToolPanel.ToolChanged += OnToolChanged;
         ToolPanel.ColorChanged += OnColorChanged;
         ToolPanel.ThicknessChanged += OnThicknessChanged;
+        ToolPanel.CoordinateGridChanged += OnCoordinateGridChanged;
 
         OverlayPanel.OverlaysChanged += overlays => Map.Overlays = overlays;
 
@@ -306,6 +307,8 @@ public sealed partial class TacticalMapView : Control
 
         Map.SetDraft(draft);
         ToolPanel.SetDrawTargets(_layers, drawTarget);
+        var grid = draft?.CoordinateGrid ?? drawLayer?.CoordinateGrid ?? TacticalMapCoordinateGrid.Default;
+        ToolPanel.SetCoordinateGrid(drawLayer is { CanPublishCoordinateGrid: true }, grid, Map.MapSize);
         UpdateModeLabel();
         UpdatePanels();
     }
@@ -364,6 +367,12 @@ public sealed partial class TacticalMapView : Control
     {
         if (_drawing)
             UpdatePanels();
+    }
+
+    private void OnCoordinateGridChanged(TacticalMapCoordinateGrid grid)
+    {
+        if (_drawLayer is { CanPublishCoordinateGrid: true })
+            Map.SetCoordinateGridDraft(grid);
     }
 
     private void OnToolChanged(TacticalMapToolKind kind)
