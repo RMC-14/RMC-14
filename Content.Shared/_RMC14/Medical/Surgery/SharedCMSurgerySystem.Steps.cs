@@ -207,7 +207,7 @@ public abstract partial class SharedCMSurgerySystem
             PredictedSpawnAtPosition(ent.Comp.DeadLarvaItem, coords);
         }
 
-        RemCompDeferred<VictimInfectedComponent>(args.Body);
+        RemComp<VictimInfectedComponent>(args.Body);
     }
 
     private void OnRemoveLarvaCheck(Entity<RMCSurgeryStepLarvaEffectComponent> ent, ref CMSurgeryStepCompleteCheckEvent args)
