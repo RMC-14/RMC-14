@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: BaseItem
   id: XenoEgg
   name: egg
@@ -64,6 +64,7 @@
       - !type:BurnBodyBehavior { }
   - type: XenoFriendly
   - type: StepTrigger
+    ignoreWeightless: true
     requiredTriggeredSpeed: 0
     intersectRatio: 0.5
   - type: RMCNightVisionVisible

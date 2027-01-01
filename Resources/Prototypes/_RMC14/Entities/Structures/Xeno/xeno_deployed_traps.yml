@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   id: XenoTrapperTrap
   name: xeno trap
   description: A resin trap laid by a Sapper.
@@ -56,6 +56,7 @@
       behaviors:
       - !type:BurnBodyBehavior { }
   - type: StepTrigger
+    ignoreWeightless: true
     requiredTriggeredSpeed: 0
     intersectRatio: 0.1
     stepOn: true

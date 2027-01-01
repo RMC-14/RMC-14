@@ -36,6 +36,7 @@
     enabled: false
   - type: Appearance
   - type: StepTrigger
+    ignoreWeightless: true
     requiredTriggeredSpeed: 0
     intersectRatio: 0.5
   - type: Destructible
