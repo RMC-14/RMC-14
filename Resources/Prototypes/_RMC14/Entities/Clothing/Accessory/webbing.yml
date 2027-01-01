@@ -949,17 +949,17 @@
 
 - type: entity
   parent: CMWebbingBrown
-  id: RMCWebbingQYJ72
-  suffix: Filled, QYJ-72
+  id: RMCWebbingType88
+  suffix: Filled, Type 88
   components:
   - type: StorageFill
     contents:
-    - id: RMCMagazineLMGQYJ72
+    - id: RMCMagazineSniperType88
       amount: 5
   - type: IgnoreContentsSize
     items:
       tags:
-      - RMCMagazineLMGQYJ72
+      - RMCMagazineSniperType88
   - type: Webbing
     components:
     - type: Storage
@@ -977,7 +977,7 @@
         - PillCanister
         - CMSurgicalCase
         - RMCSyringeCase
-        - RMCMagazineLMGQYJ72
+        - RMCMagazineSniperType88
     - type: FixedItemSizeStorage
     - type: RMCStorageEjectHand
       state: Open
@@ -1053,6 +1053,26 @@
   - type: StorageFill
     contents:
     - id: CMShellShotgunBuckshot
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingCLFIncendiarySlug
+  suffix: Filled, Incendiary Slug
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMShellShotgunIncendiary
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
+  id: RMCWebbingCLFFlechette
+  suffix: Filled, Flechette
+  components:
+  - type: StorageFill
+    contents:
+    - id: CMShellShotgunFlechette
       amount: 3
 
 - type: entity

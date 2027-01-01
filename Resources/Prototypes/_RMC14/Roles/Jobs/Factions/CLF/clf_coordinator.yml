@@ -1,0 +1,133 @@
+﻿- type: job
+  parent: CMJobBase
+  id: RMCCLFCoordinator
+  name: rmc-clf-coordinator
+  description: rmc-ghost-role-information-clf-description
+  playTimeTracker: CMJobCLFCoordinator
+  ranks:
+    RMCRankCLFRebel: [ ]
+  startingGear: RMCGearCLFCoordinator
+  icon: RMCJobIconCLFCoordinator
+  joinNotifyCrew: false
+  access: [ CMAccessERT ]
+  spawnMenuRoleName: CLF Coordinator
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      skills:
+        RMCSkillCqc: 2
+        RMCSkillFirearms: 1
+        RMCSkillPolice: 2
+        RMCSkillMeleeWeapons: 1
+        RMCSkillOverwatch: 1
+        RMCSkillFireman: 2
+        RMCSkillConstruction: 2
+        RMCSkillEngineer: 2
+        RMCSkillMedical: 2
+        RMCSkillSurgery: 1
+        RMCSkillVehicles: 2
+        RMCSkillEndurance: 2
+        RMCSkillJtac: 1
+    - type: NpcFactionMember
+      factions:
+      - CLF
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: Japanese
+      defaultLanguage: Japanese
+    - type: JobPrefix
+      prefix: rmc-job-prefix-clf-coordinator
+    - type: SquadLeader
+      icon:
+        sprite: _RMC14/Interface/job_icons/CLF.rsi
+        state: clf_cr
+    - type: RMCPointing
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+        state: clf_cr
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+        state: background_clf
+  hidden: true
+
+- type: entity
+  id: RMCRandomHumanoidCLFCoordinator
+  name: clf ghost role coordinator
+  suffix: Spawner, Player, Whitlisted COs
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Armbands/clf_armband.rsi
+    state: icon
+  - type: RandomHumanoidSpawner
+    settings: RMCCLFCoordinator
+
+- type: randomHumanoidSettings
+  parent: RMCEventHumanoid
+  id: RMCCLFCoordinator
+  components:
+  - type: GhostRole
+    name: rmc-ghost-role-clf-coordinator
+    description: rmc-ghost-role-information-clf-description
+    rules: rmc-ghost-role-information-clf-rules
+    reregister: false
+    job: RMCCLFCoordinator
+    raffle:
+      settings: short
+    requirements:
+    - !type:RoleTimeRequirement
+      role: CMJobCommandingOfficer # Only real way to make it a WLed role, to my knowledge
+      time: 18000 # 5 Hours
+  - type: GhostRoleApplySpecial
+    squad: SquadCLF
+
+- type: startingGear
+  id: RMCGearCLFCoordinator
+  equipment:
+    head: RMCHeadCLFHoodBrown
+    mask: RMCMaskRiot
+    ears: RMCHeadsetDistressCLF
+    ears2: CMPen
+    neck: RMCtornCLFflag
+    jumpsuit: RMCJumpsuitCLFWebbingFP9000
+    outerClothing: RMCCoatCLFFullArmor
+    gloves: CMHandsBrown
+    shoes: RMCBootsSPPFilled
+    back: RMCSatchelLightpack
+    suitstorage: RMCWeaponSMGFP9000
+    id: RMCIDCardCLFCoordinator
+    belt: RMCScabbardDragonKatanaFilled
+    pocket1: RMCPouchSurvivalFill
+    pocket2: RMCPouchFirstAidERTFill
+  storage:
+    back:
+    - RMCMRECLF
+    - CMAdvFirstAidKitFilled
+    - CMHealthAnalyzer
+    - CMPaper
+    - RMCMotionDetector
+    - RMCBinoculars
+    - RMCGrenadeMolotov
+    - RMCMagazineSMGFP9000
+    - RMCMagazineSMGFP9000
+    - CMPen
+    outerClothing:
+    - RMCMagazineSMGFP9000
+    - RMCMagazineSMGFP9000
+    - RMCMagazineSMGFP9000
+
+- type: playTimeTracker
+  id: CMJobCLFCoordinator
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconCLFCoordinator
+  icon:
+    sprite: _RMC14/Interface/job_icons/CLF.rsi
+    state: clf_cr

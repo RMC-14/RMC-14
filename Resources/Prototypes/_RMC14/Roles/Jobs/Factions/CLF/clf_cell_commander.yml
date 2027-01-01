@@ -9,6 +9,7 @@
   startingGear: RMCGearCLFCellCommander
   icon: RMCJobIconCLFCellCommander
   joinNotifyCrew: false
+  access: [ CMAccessERT ]
   spawnMenuRoleName: CLF Cell Commander
   special:
   - !type:AddComponentSpecial
@@ -84,13 +85,15 @@
 - type: startingGear
   id: RMCGearCLFCellCommander
   equipment:
-    head: RMCArmorHelmetMercenaryMiner
-    mask: RMCCombatUtilityKnifeB
+    head: RMCHeadBeretCLF
+    neck: RMCtornCLFflag
+    mask: RMCMaskRiot
+    eyes: CMGlassesM42ScoutSight
     ears: RMCHeadsetDistressCLF
     jumpsuit: RMCJumpsuitCLFSoldier
-    outerClothing: RMCCoatMilitiaHarness
-    gloves: CMHandsBlackMarine
-    shoes: RMCShoesCombat
+    outerClothing: RMCCoatCLFFullArmorHarness
+    gloves: RMCHandsSwat
+    shoes: RMCShoesSwat
     suitstorage: RMCSmartGunCLF
     id: RMCIDCardCLFCellCommander # TODO RMC14
     belt: RMCBeltSmartGunOperatorPistolCLF
@@ -98,6 +101,7 @@
     pocket2: RMCPouchFirstAidInjectors
   storage:
     outerClothing:
+    - RMCSpeedLoaderMatebaHighImpact
     - RMCSpeedLoaderMatebaHighImpact
     - RMCSpeedLoaderMatebaHighImpact
 

@@ -70,11 +70,7 @@
     mask: RMCCombatUtilityKnifeA
     ears: RMCHeadsetDistressCLF
     eyes: RMCGlassesMedicalHUDGlasses
-    head: CMHeadBandRed
     jumpsuit: RMCJumpsuitCLFWebbingSurgical
-    outerClothing: RMCCoatMilitiaVest
-    gloves: CMHandsBlackMarine
-    shoes: RMCShoesBrown
     id: RMCIDCardCLFMedic
     belt: CMBeltMedicalFilled
     back: RMCSatchelLightpack
@@ -84,6 +80,7 @@
     - RMCGrenadeIED
     - CMAdvFirstAidKitFilled
     - CMAdvFirstAidKitFilled
+    - CMPortableSurgicalBedSpawnFolded
     - RMCPacketGrenadeSmokeFilled
     - RMCMRECLF
     - CMSynthGraft

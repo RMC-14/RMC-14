@@ -239,3 +239,21 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/headband/rebel.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/headband/rebel.rsi
+
+- type: entity
+  parent: CMHeadBandRed
+  id: RMCHeadBandRambo
+  name: headband
+  description: It flutters in the face of the wind, defiant and unrestrained, like the man who wears it.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/headband/rambo.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/headband/rambo.rsi
+  - type: HelmetAccessory
+    rsi:
+      sprite: _RMC14/Objects/Clothing/Head/Hats/headband/rambo.rsi
+      state: helmet
+    hatRsi:
+      sprite: _RMC14/Objects/Clothing/Head/Hats/headband/rambo.rsi
+      state: hat
