@@ -59,7 +59,7 @@
     jumpsuit: RMCJumpsuitLiaisonManager
     shoes: RMCShoesLaceupDress
     head: RMCHeadCapManager
-    pocket1: RMCPouchSurvivalBlackFilled
+    pocket1: RMCPouchSurvivalBlackFilledWeYa
     pocket2: RMCPouchFirstAidPMCFill
     # TODO RMC14: research_notes/grant
 

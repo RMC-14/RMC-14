@@ -70,7 +70,7 @@
     outerClothing: CMArmorM4PMCLeader
     back: RMCSatchelPMC
     belt: RMCM77BeltPMCFilledNearEmpty
-    pocket1: RMCPouchSurvivalBlackFilled
+    pocket1: RMCPouchSurvivalBlackFilledWeYa
     pocket2: RMCPouchFirstAidPMCFill
     # eyes: # TODO RMC14: SensorMate HUD
   storage:

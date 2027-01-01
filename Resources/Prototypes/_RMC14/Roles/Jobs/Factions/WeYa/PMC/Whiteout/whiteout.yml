@@ -125,9 +125,9 @@
     - RMCExplosivePlastic
     - RMCExplosiveBreachingCharge
     - RMCExplosiveBreachingCharge
-    - CMCrowbar # TODO RMC14 - Tactical Crowbar
+    - RMCTacticalPrybar
     # TODO RMC14 - Nanopaste
-    # TODO RMC14 - Whiteout Medkit
+    - RMCEliteRepairAidKitWhiteoutFilled
     - RMCTankFlamerFL3Whiteout
     - RMCTankFlamerFL3Whiteout
     outerClothing:

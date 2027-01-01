@@ -473,6 +473,21 @@
     sprite: _RMC14/Objects/Clothing/Pouches/survivalpouch_black.rsi
 
 - type: entity
+  parent: RMCPouchSurvivalBlackFilled
+  id: RMCPouchSurvivalBlackFilledWeYa
+  suffix: Filled, WeYa
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCFlashlightCombat
+    - id: RMCTacticalPrybar
+    - id: CMPacketPillsTricordrazine
+    - id: CMGauze10
+    - id: RMCRadioHandheldColony
+    - id: RMCM5Bayonet # RMC14 TODO: WeYa knife
+      # 5 splints
+
+- type: entity
   parent: RMCPouchSurvivalSynth
   id: RMCPouchSurvivalSynthFill
   suffix: Filled

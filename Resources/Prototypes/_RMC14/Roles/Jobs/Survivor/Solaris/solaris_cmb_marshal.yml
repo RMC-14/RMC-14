@@ -54,7 +54,7 @@
     gloves: RMCHandsVeteran # TODO RMC14: swat gloves
     shoes: CMBootsBlackFilled
     ears: RMCHeadsetDistressBureauDamaged
-    pocket1: RMCPouchSurvivalFill # TODO RMC14: wy survival pouch
+    pocket1: RMCPouchSurvivalBlackFilledWeYa
     pocket2: RMCPouchFirstAidInjectors
 
 - type: entity

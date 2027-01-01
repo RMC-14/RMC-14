@@ -64,7 +64,7 @@
     outerClothing: CMArmorM4PMCCommandoSurvivorFilled
     gloves: RMCHandsVeteranPMCCommandoSurvivor
     suitstorage: RMCWeaponRifleM54CWhiteCommandoSurvivor
-    pocket1: RMCPouchSurvivalBlackFilled
+    pocket1: RMCPouchSurvivalBlackFilledWeYa
     pocket2: RMCPouchFirstAidPMCFill
     back: RMCSatchelPMCCommandoFilled
 
@@ -78,41 +78,39 @@
     - id: RMCMREWeYaPMC
 
 - type: entity
-  parent: CMFirstAidKit
-  id: CMFirstAidKitFilledCommando
-  suffix: Filled, Commando
+  parent: RMCEliteFirstAidKit
+  id: RMCEliteFirstAidKitCommandoLootedFilled
+  suffix: Filled, Commando, Looted
   components:
-  - type: StorageFill
+  - type: StorageFill # TODO RMC14: nano splint
     contents:
-    - id: RMCSyringeCaseFilledCommando
-    - id: RMCSurgicalCaseFilledCommandoElite
-    - id: CMRollerBedSpawnFolded
     - id: CMMedicalUpgradeKitFilledCommando
-#  /obj/item/stack/medical/splint/nano(src, rand(1,2))
-  - type: Sprite
-    layers:
-    - state: advfirstaid
-    - state: kit_empty
-      map: [ "openLayer" ]
-      visible: false
-  - type: Item
-    heldPrefix: advfirstaid
+      amount: 2
+    - id: CMBloodPackFull
+    - id: RMCSyringeCaseFilledCommandoLooted
+    - id: RMCEliteSurgicalCaseCommandoLooted
+    - id: CMRollerBedSpawnFolded
 
 - type: entity
-  parent: CMSurgicalCase
-  id: RMCSurgicalCaseFilledCommandoElite
-  suffix: Filled, Commando, Elite
+  parent: RMCEliteSurgicalCase
+  id: RMCEliteSurgicalCaseCommandoLooted
+  suffix: Filled, Commando, Looted
   components:
   - type: StorageFill
     contents:
-    - id: CMSynthGraft
+    - id: CMScalpel
+      prob: 0.65
+    - id: CMHemostat
+      prob: 0.65
+    - id: CMRetractor
+      prob: 0.65
     - id: CMSurgicalLine
-#  /obj/item/stack/medical/splint/nano(src, rand(1,2))
+    - id: CMSynthGraft
 
 - type: entity
   parent: RMCSyringeCase
-  id: RMCSyringeCaseFilledCommando
-  suffix: Filled, Commando
+  id: RMCSyringeCaseFilledCommandoLooted
+  suffix: Filled, Commando, Looted
   components:
   - type: StorageFill
     contents:
@@ -152,8 +150,8 @@
     - id: CMWEYAFlask
     - id: RMCZippo
     - id: RMCCigarettePackWeYaGold
-    - id: CMDefibrillator # TODO: Low charge (?)
-    - id: CMFirstAidKitFilledCommando
+    - id: CMDefibrillator # TODO: Low charge (1 out of 15 charges)
+    - id: RMCEliteFirstAidKitCommandoLootedFilled
 
 - type: jobIcon
   parent: CMJobIconBase

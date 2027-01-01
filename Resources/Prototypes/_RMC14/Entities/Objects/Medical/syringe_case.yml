@@ -117,8 +117,8 @@
 
 - type: entity
   parent: RMCSyringeCase
-  id: RMCSyringeCaseFilledCommandoERT
-  suffix: Filled, Commando ERT
+  id: RMCSyringeCaseFilledCommando
+  suffix: Filled, Commando
   components:
   - type: StorageFill
     contents:

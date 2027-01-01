@@ -55,6 +55,7 @@
     head: ArmorHelmetPMCCorporate
     belt: RMCM77BeltPMCFilledNearEmpty
     suitstorage: RMCWeaponRifleSSG45NoLockStripped
+    pocket1: RMCPouchSurvivalBlackFilledWeYa
   storage:
     back:
     - CMStunbaton

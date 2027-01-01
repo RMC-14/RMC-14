@@ -54,6 +54,7 @@
     eyes: RMCGlassesMedicalHUDGlasses
     head: ArmorHelmetPMCCorporateMedic
     suitstorage: RMCWeaponSMGM63WhiteNoLock
+    pocket1: RMCPouchSurvivalBlackFilledWeYa
   storage:
     back:
     - CMStunbaton
