@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobSquadBase
   id: CMPVEHospitalCorpsman
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-unmc
   name: cm-job-name-hospital-corpsman
   description: cm-job-description-hospital-corpsman
   playTimeTracker: CMJobPVEHospitalCorpsman

@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: CMRoyalMarinesTroopSargePVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-rcm
   name: rmc-job-name-rcm-pve-troop-sergeant
   description: rmc-ghost-role-information-rcm-description
   playTimeTracker: RMCJobRoyalTroopSargePVE

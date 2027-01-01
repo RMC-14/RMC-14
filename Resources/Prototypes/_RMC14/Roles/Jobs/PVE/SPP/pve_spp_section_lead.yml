@@ -1,6 +1,7 @@
 - type: job
   parent: CMJobBase
   id: RMCSPPSectionLeadPVE
+  firstDeploymentAssignment: rmc-announcement-first-deployment-assignment-pve-spp
   name: rmc-job-name-spp-sectionsergeant
   description: rmc-job-description-spp-sectionsergeant
   playTimeTracker: RMCJobSPPSectionLeadPVE
