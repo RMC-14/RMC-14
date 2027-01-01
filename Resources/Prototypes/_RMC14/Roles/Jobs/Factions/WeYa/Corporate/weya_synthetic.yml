@@ -25,6 +25,13 @@
       prefix: rmc-job-prefix-synth
     - type: RMCTrackable
     - type: Synth
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/other.rsi
+        state: weya_syn
+        background:
+          sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+          state: background_goon
   hasIcon: false
   hidden: true
 

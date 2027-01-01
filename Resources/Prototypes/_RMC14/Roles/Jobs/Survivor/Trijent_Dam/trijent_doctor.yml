@@ -18,6 +18,13 @@
     - type: RMCAllowSuitStorage
     - type: EquipSurvivorPreset
       preset: RMCGearSurvivorPresetTrijentDoctor
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/survivor.rsi
+        state: surv
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+        state: background_civillian
   useLoadoutOfJob: CMSurvivorDoctor # for inheritance
 
 - type: startingGear

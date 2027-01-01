@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from https://github.com/cmss13-devs/cmss13/blob/37ba15f07f9da061afad2b71587defebe90853b5/icons/ui_icons/map_blips.dmi, hc_cl turned into halcyon by @IceNoobXD (Github)",
+  "size": {
+    "x": 7,
+    "y": 7
+  },
+  "states": [
+    {
+      "name": "hc_cl"
+    },
+    {
+      "name": "background_hc_management"
+    }
+  ]
+}
+

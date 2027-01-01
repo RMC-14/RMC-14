@@ -179,7 +179,7 @@
       - CMEncryptionKeyColony
 
 - type: entity
-  parent: RMCHeadsetIconsSPP
+  parent: [RMCHeadsetIconsSPP, CMHeadsetColony]
   id: RMCHeadsetDistressSPP
   name: SPP colony headset
   components:

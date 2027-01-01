@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Created by @IceNoobXD (Github)",
+  "size": {
+    "x": 7,
+    "y": 7
+  },
+  "states": [
+    {
+      "name": "spetsnaz_med"
+    },
+    {
+      "name": "spetsnaz_plt"
+    },
+    {
+      "name": "spetsnaz_pvt"
+    },
+    {
+      "name": "spetsnaz_sapper"
+    },
+    {
+      "name": "spetsnaz_sl"
+    },
+    {
+      "name": "spetsnaz_spec"
+    },
+    {
+      "name": "spetsnaz_synth"
+    }
+  ]
+}
+

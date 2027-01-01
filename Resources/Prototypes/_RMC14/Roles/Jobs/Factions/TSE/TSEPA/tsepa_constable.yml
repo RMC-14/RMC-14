@@ -22,6 +22,13 @@
       - TSE
     - type: JobPrefix
       prefix: rmc-job-prefix-tsepa-constable
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
+        state: rmc_teamleader
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_tsepa
   hidden: true
 
 - type: startingGear

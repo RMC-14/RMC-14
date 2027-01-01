@@ -29,6 +29,10 @@
     - type: GrenadeSpecWhitelist
     - type: JobPrefix
       prefix: rmc-job-prefix-hefa-grandmaster
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/Other/other.rsi
+        state: hefa
   hasIcon: false
   hidden: true
 

@@ -35,6 +35,13 @@
     - type: SquadArmorWearer
     - type: JobPrefix
       prefix: rmc-job-prefix-spp-rifleman
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+        state: spp_pvt
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+        state: background_spp
   hidden: true
 
 - type: job
@@ -66,6 +73,13 @@
       prefix: rmc-job-prefix-spp-rifleman
     - type: EquipEntityPreset
       preset: RMCSurvivorPresetSPPRiflemanDouble
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+        state: spp_pvt
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+        state: background_spp
   hidden: true
 
 - type: job

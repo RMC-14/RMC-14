@@ -32,6 +32,13 @@
       prefix: rmc-job-prefix-clf-engineer
     - type: EquipEntityPreset
       preset: RMCEntityPresetCLFEngineer
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+        state: clf_engi
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+        state: background_clf
   hidden: true
 
 - type: entity

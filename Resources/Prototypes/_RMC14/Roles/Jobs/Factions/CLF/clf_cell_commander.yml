@@ -49,6 +49,13 @@
         state: clf_cellcom
     - type: RMCPointing
     - type: MarineOrders
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+        state: deputy
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+        state: background_clf
   hidden: true
 
 - type: entity
