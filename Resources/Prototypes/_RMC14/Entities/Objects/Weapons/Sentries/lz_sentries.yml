@@ -69,8 +69,8 @@
 - type: entity
   parent: RMCBaseTurret
   id: RMCTurretGaussSpaceborne
-  name: UN-577 spaceborne gauss turret
-  description: A fully-automated defence turret with mid-range targeting capabilities. Armed with a modified M32-S Autocannon and an internal belt feed.
+  name: UH-46 Heavy Sentry Gun
+  description: A large weapons system platform designed to deploy multiple types of automated defense systems.
   components:
   - type: Fixtures
     fixtures:
@@ -79,6 +79,13 @@
           !type:PhysShapeCircle
           radius: 0.45
         density: 60
+  - type: Sprite
+    sprite: _RMC14/Objects/Weapons/Sentries/heavy_sentry.rsi
+    granularLayersRendering: true
+    layers:
+    - state: turret_base
+      renderingStrategy: NoRotation
+    - state: turret
   - type: PointLight
     radius: 40
     energy: 10.0
