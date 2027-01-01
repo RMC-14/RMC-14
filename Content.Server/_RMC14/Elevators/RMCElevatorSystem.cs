@@ -88,10 +88,14 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
     {
         var elevator = EnsureComp<RMCElevatorComponent>(args.grid);
 
+        if (HasComp<RMCElevatorIdSpawnerOverrideComponent>(ent))
+            OverrideElevatorId(ent.Comp.ElevatorId, (args.grid, elevator));
+
         elevator.CurrentDestination = ent;
         Dirty(args.grid, elevator);
 
         RefreshUI(ent.Comp.ElevatorId, true);
+        SetDestinationDoors((args.grid, elevator), ent);
     }
 
     protected override bool Fly(Entity<RMCElevatorComponent> ent, EntityUid destination, EntityUid? user)
@@ -301,6 +305,12 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
         }
     }
 
+    private void OverrideElevatorId(string newId, Entity<RMCElevatorComponent> elevator)
+    {
+        elevator.Comp.ElevatorId = newId;
+        Dirty(elevator);
+    }
+
     public override void Update(float frameTime)
     {
         if (_linkElevatorDoors.Count == 0 && _linkElevatorPanels.Count == 0)
@@ -308,12 +318,29 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
 
         foreach (var panel in _linkElevatorPanels)
         {
+            if (panel.Comp.CopyParentGridElevatorId)
+            {
+                var grid = _transform.GetGrid(panel.Owner);
+                if (grid != null && TryComp<RMCElevatorComponent>(grid, out var elevator))
+                {
+                    panel.Comp.ElevatorId = elevator.ElevatorId;
+                    Dirty(panel);
+                }
+            }
             TryLink(panel);
         }
 
         foreach (var door in _linkElevatorDoors)
         {
             TryLink(door);
+        }
+
+        //Reset doors
+        var elevators = EntityQueryEnumerator<RMCElevatorComponent>();
+
+        while (elevators.MoveNext(out var uid, out var comp))
+        {
+            SetDestinationDoors((uid, comp), HasComp<FTLComponent>(uid) ? null : comp.CurrentDestination);
         }
 
         _linkElevatorPanels.Clear();
