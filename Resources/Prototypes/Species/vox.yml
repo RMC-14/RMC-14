@@ -1,11 +1,11 @@
 - type: species
   id: Vox
   name: species-name-vox
-  roundStart: false # sad
-  prototype: CMMobVox
+  roundStart: true
+  prototype: RMCMobVox
   sprites: MobVoxSprites
   markingLimits: MobVoxMarkingLimits
-  dollPrototype: MobVoxDummy
+  dollPrototype: RMCMobVoxDummy
   skinColoration: VoxFeathers
   defaultSkinTone: "#6c741d"
   maleFirstNames: NamesVox
@@ -62,10 +62,12 @@
       defaultMarkings: [ VoxLLegScales, VoxRLegScales, VoxRFootScales, VoxLFootScales ]
     UndergarmentTop:
       points: 1
-      required: false
+      required: true
+      defaultMarkings: [ RMCUndershirtStandard ]
     UndergarmentBottom:
       points: 1
-      required: false
+      required: true
+      defaultMarkings: [ RMCUnderwearBoxersBlue ]
     Chest:
       points: 2
       required: false
