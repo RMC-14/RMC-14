@@ -34,8 +34,6 @@
           !type:PhysShapeCircle
           radius: 1.5
         hard: false
-        layer:
-        - Opaque
         mask:
         - MobLayer
   - type: CollisionWake

@@ -17,8 +17,6 @@
           !type:PhysShapeAabb
           bounds: "-0.25,-1.5,0.25,0"
         hard: false
-        layer:
-        - Opaque
         mask:
         - MobLayer
       hitbox:
