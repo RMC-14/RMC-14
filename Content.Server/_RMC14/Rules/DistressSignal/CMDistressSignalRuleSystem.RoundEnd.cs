@@ -1,20 +1,22 @@
-using System.Linq;
 using Content.Server.GameTicking;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._RMC14.Armor.Ghillie;
 using Content.Shared._RMC14.Armor.ThermalCloak;
 using Content.Shared._RMC14.CCVar;
 using Content.Shared._RMC14.Dropship;
+using Content.Shared._RMC14.Hijack;
 using Content.Shared._RMC14.Light;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Synth;
+using Content.Shared._RMC14.TacticalMap;
 using Content.Shared._RMC14.Thunderdome;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Evolution;
 using Content.Shared._RMC14.Xenonids.LastStand;
 using Content.Shared._RMC14.Xenonids.Parasite;
 using Content.Shared.CCVar;
+using Content.Shared.Coordinates;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Mobs;
@@ -22,6 +24,8 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Preferences;
 using Robust.Shared.Audio;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
+using System.Linq;
 
 namespace Content.Server._RMC14.Rules.DistressSignal;
 
@@ -29,7 +33,7 @@ public sealed partial class CMDistressSignalRuleSystem
 {
     private const int LastMarineEquipmentCooldownHours = 2;
 
-    private const int XenoLastStandMinNumber = 1;
+    private readonly EntProtoId XenoSensorsProto = "RMCHijackXenoSensorTower";
 
     /// <summary>
     /// Performs all round end condition checks including hijack status, faction live counts,
@@ -62,6 +66,7 @@ public sealed partial class CMDistressSignalRuleSystem
         if (TryResolveRoundEnd(distress, xenosAlive, marinesAlive))
             return;
 
+        CheckIfXenosGetSensors(distress);
         ApplyLastMarineEffects(time);
         CheckQueenDeath(distress);
         CheckLastXenoAlive();
@@ -100,9 +105,13 @@ public sealed partial class CMDistressSignalRuleSystem
     private bool CheckAliveXenos(CMDistressSignalRuleComponent distress, TimeSpan time)
     {
         var xenos = EntityQueryEnumerator<ActorComponent, XenoComponent, MobStateComponent, TransformComponent>();
+        _xenoList.Clear();
         while (xenos.MoveNext(out var xenoId, out _, out var xeno, out var mobState, out var xform))
         {
             if (!xeno.ContributesToVictory)
+                continue;
+
+            if (!_hive.IsMember(xenoId, distress.Hive))
                 continue;
 
             if (HasComp<ThunderdomeMapComponent>(xform.MapUid) ||
@@ -115,10 +124,10 @@ public sealed partial class CMDistressSignalRuleSystem
                  !distress.Hijack ||
                  _almayerMaps.Contains(xform.MapID)))
             {
-                return true;
+                _xenoList.Add(xenoId);
             }
         }
-        return false;
+        return _xenoList.Count > 0;
     }
 
     private bool CheckAliveMarines(CMDistressSignalRuleComponent distress, TimeSpan time)
@@ -151,9 +160,6 @@ public sealed partial class CMDistressSignalRuleSystem
             {
                 _marineList.Add(marineId);
             }
-
-            if (_marineList.Count >= 2)
-                break;
         }
         return _marineList.Count > 0;
     }
@@ -453,22 +459,37 @@ public sealed partial class CMDistressSignalRuleSystem
 
     private void CheckLastXenoAlive()
     {
-        //TODO RMC14 check main hive only
-        var xenoCount = _xenoEvolution.GetLiving<XenoComponent>(x => x.Comp.CountedInSlots);
-
-        if (xenoCount > XenoLastStandMinNumber)
+        if (_xenoList.Count != 1)
             return;
 
-        var xenos = EntityQueryEnumerator<ActorComponent, XenoLastStandableComponent, MobStateComponent, TransformComponent>();
-        while (xenos.MoveNext(out var xenoId, out _, out var xeno, out var mobState, out var xform))
+        var xeno = _xenoList.Last();
+        EnsureComp<XenoLastStandComponent>(xeno);
+    }
+
+    private void CheckIfXenosGetSensors(CMDistressSignalRuleComponent distress)
+    {
+        if (!distress.Hijack || distress.SpawnedXenoHijackSensors || _marineList.Count >= _xenoList.Count * _hijackRevealTacmapXenoMult)
+            return;
+
+        distress.SpawnedXenoHijackSensors = true;
+
+        var spawnerQuery = EntityQueryEnumerator<RMCHijackXenoSensorsSpawnpointComponent>();
+        while (spawnerQuery.MoveNext(out var uid, out var spawner))
         {
-            if (HasComp<ThunderdomeMapComponent>(xform.MapUid))
+            SpawnAtPosition(XenoSensorsProto, uid.ToCoordinates());
+        }
+
+        _xenoAnnounce.AnnounceQueenMother(distress.Hive, Loc.GetString("rmc-hijack-tacmap-reveal"));
+
+        var xenoTacMapQuery = EntityQueryEnumerator<XenoComponent, TacticalMapUserComponent>();
+
+        // TODO RMC14 should be inherent to the hive to persit on evos etc
+        while (xenoTacMapQuery.MoveNext(out var uid, out _, out var tacmap))
+        {
+            if (_mobState.IsDead(uid) || !_hive.IsMember(uid, distress.Hive))
                 continue;
 
-            if (_mobState.IsDead(xenoId))
-                continue;
-
-            EnsureComp<XenoLastStandComponent>(xenoId);
+            EnsureComp<TacMapLiveUpdateComponent>(uid);
         }
     }
 }

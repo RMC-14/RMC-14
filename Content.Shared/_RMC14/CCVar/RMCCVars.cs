@@ -837,4 +837,7 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<bool> RMCEnableIgnitionSourceSystemUpdate =
         CVarDef.Create("rmc.enable_ignition_source_system_update", false, CVar.SERVER | CVar.REPLICATED);
+
+    public static readonly CVarDef<float> RMCHijackRevealTacMapXenoMult =
+        CVarDef.Create("rmc.hijack_reveal_tacmap_xeno_mult", 0.8f, CVar.REPLICATED | CVar.SERVER);
 }

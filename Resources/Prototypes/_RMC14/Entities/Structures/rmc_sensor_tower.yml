@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   id: RMCSensorTower
   name: experimental sensor tower
   description: A tower with a lot of delicate sensors made to track weather conditions. This one has been adjusted to track biosignatures.
@@ -77,3 +77,36 @@
   components:
   - type: Sprite
     offset: 0.25,2
+
+- type: entity
+  id: RMCHijackXenoSensorTower
+  name: Hijack sensor tower
+  description: You shouldn't see this!
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: SensorTower
+    state: On
+    breakChance: 0
+    revealFrom:
+    - UNMC
+    - SPP
+    - Halcyon
+    - CLF
+    - WeYa
+    - AEGIS
+    - Civilian
+    - RoyalMarines
+    - Bureau
+    - TSE
+    - Provost
+    - HEFA
+    revealTo:
+    - RMCXeno
+  - type: Tag
+    tags:
+    - HideContextMenu
