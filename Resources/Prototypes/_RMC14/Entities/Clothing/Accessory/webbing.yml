@@ -1127,6 +1127,16 @@
 
 - type: entity
   parent: CMWebbing
+  id: RMCWebbingType19
+  suffix: Filled, Type-19
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSMGType19
+      amount: 3
+
+- type: entity
+  parent: CMWebbing
   id: RMCWebbingType64
   suffix: Filled, Type 64
   components:

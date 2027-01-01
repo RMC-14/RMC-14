@@ -727,7 +727,7 @@
   suffix: Webbing, Type-19
   components:
   - type: WebbingClothing
-    startingWebbing: RMCMagazineSMGType19
+    startingWebbing: RMCWebbingType19
 
 - type: entity
   parent: RMCJumpsuitCLFSoldier
