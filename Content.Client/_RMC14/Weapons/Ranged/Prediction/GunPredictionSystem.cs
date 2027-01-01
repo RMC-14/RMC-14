@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using Content.Client.Projectiles;
 using Content.Shared._RMC14.Weapons.Ranged.Prediction;
 using Content.Shared.Projectiles;
@@ -6,11 +6,11 @@ using Content.Shared.Weapons.Ranged.Events;
 using Robust.Client.GameObjects;
 using Robust.Client.Physics;
 using Robust.Client.Player;
+using Robust.Client.Timing;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Timing;
 
 namespace Content.Client._RMC14.Weapons.Ranged.Prediction;
 
@@ -20,7 +20,7 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private ProjectileSystem _projectile = default!;
     [Dependency] private SpriteSystem _sprite = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IClientGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
     private EntityQuery<IgnorePredictionHideComponent> _ignorePredictionHideQuery;
@@ -102,7 +102,7 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
         var netEnt = GetNetEntity(args.OtherEntity);
         var pos = _transform.GetMapCoordinates(args.OtherEntity);
         var hit = new HashSet<(NetEntity, MapCoordinates)> { (netEnt, pos) };
-        var ev = new PredictedProjectileHitEvent(ent.Owner.Id, hit);
+        var ev = new PredictedProjectileHitEvent(ent.Owner.Id, hit, _timing.LastRealTick);
         RaiseNetworkEvent(ev);
 
         _projectile.ProjectileCollide((ent, projectile, physics), args.OtherEntity);
@@ -155,7 +155,7 @@ public sealed partial class GunPredictionSystem : SharedGunPredictionSystem
             if (hit.Count == 0)
                 continue;
 
-            var ev = new PredictedProjectileHitEvent(uid.Id, hit);
+            var ev = new PredictedProjectileHitEvent(uid.Id, hit, _timing.LastRealTick);
             RaiseNetworkEvent(ev);
 
             _projectile.ProjectileCollide((uid, projectile, physics), contacts.First());
