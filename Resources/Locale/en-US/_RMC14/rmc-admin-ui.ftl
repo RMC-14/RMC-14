@@ -21,3 +21,4 @@ rmc-ui-ert-requests = ERT Requests
 rmc-ui-rejuvenate-nearby-marines = Rejuvenate all nearby marines
 rmc-ui-chat-bans = Chat Bans
 rmc-ui-delay-round-end = Delay round end
+rmc-ui-give-commendation = Give Commendation
