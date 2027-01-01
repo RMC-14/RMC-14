@@ -225,13 +225,13 @@ public abstract partial class SharedRMCMeleeWeaponSystem : EntitySystem
         Dirty(weaponUid, weapon);
     }
 
-    public void DoLunge(EntityUid user, EntityUid target)
+    public void DoLunge(EntityUid user, EntityUid target, bool predicted = true)
     {
         var userXform = Transform(user);
         var targetPos = _transform.GetWorldPosition(target);
         var localPos = Vector2.Transform(targetPos, _transform.GetInvWorldMatrix(userXform));
         localPos = userXform.LocalRotation.RotateVec(localPos);
-        _melee.DoLunge(user, target, Angle.Zero, localPos, null);
+        _melee.DoLunge(user, target, Angle.Zero, localPos, null, predicted);
     }
 
     /// <summary>

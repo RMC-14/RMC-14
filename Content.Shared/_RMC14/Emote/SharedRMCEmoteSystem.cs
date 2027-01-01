@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Coordinates;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Movement.Events;
 using Content.Shared.Popups;
@@ -11,7 +12,6 @@ using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
-using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -26,7 +26,7 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
     [Dependency] private RotateToFaceSystem _rotate = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _melee = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] protected SharedPopupSystem _popup = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
@@ -174,33 +174,13 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
 
     public void AttemptEmote(Entity<RMCHandEmotesComponent> ent, Entity<RMCHandEmotesComponent> target, RMCHandsEmoteState state)
     {
-        var effect = state switch
+        var (effect, popup, popupSelf) = state switch
         {
-            RMCHandsEmoteState.Fistbump => ent.Comp.FistBumpEffect,
-            RMCHandsEmoteState.Highfive => ent.Comp.HighFiveEffect,
-            RMCHandsEmoteState.Tailswipe => ent.Comp.TailSwipeEffect,
-            RMCHandsEmoteState.Hug => ent.Comp.HugEffect,
-            RMCHandsEmoteState.Handshake => ent.Comp.HandshakeEffect,
-            _ => throw new ArgumentOutOfRangeException()
-        };
-
-        var popup = state switch
-        {
-            RMCHandsEmoteState.Fistbump => Loc.GetString("rmc-hands-emotes-fistbump-attempt", ("ent", ent), ("target", target)),
-            RMCHandsEmoteState.Highfive => Loc.GetString("rmc-hands-emotes-highfive-attempt", ("ent", ent), ("target", target)),
-            RMCHandsEmoteState.Tailswipe => Loc.GetString("rmc-hands-emotes-tailswipe-attempt", ("ent", ent), ("target", target)),
-            RMCHandsEmoteState.Hug => Loc.GetString("rmc-hands-emotes-hug-attempt", ("ent", ent), ("target", target)),
-            RMCHandsEmoteState.Handshake => Loc.GetString("rmc-hands-emotes-handshake-attempt", ("ent", ent), ("target", target)),
-            _ => throw new ArgumentOutOfRangeException()
-        };
-
-        var popupSelf = state switch
-        {
-            RMCHandsEmoteState.Fistbump => Loc.GetString("rmc-hands-emotes-fistbump-attempt-self", ("ent", ent), ("target", target)),
-            RMCHandsEmoteState.Highfive => Loc.GetString("rmc-hands-emotes-highfive-attempt-self", ("ent", ent), ("target", target)),
-            RMCHandsEmoteState.Tailswipe => Loc.GetString("rmc-hands-emotes-tailswipe-attempt-self", ("ent", ent), ("target", target)),
-            RMCHandsEmoteState.Hug => Loc.GetString("rmc-hands-emotes-hug-attempt-self", ("ent", ent), ("target", target)),
-            RMCHandsEmoteState.Handshake => Loc.GetString("rmc-hands-emotes-handshake-attempt-self", ("ent", ent), ("target", target)),
+            RMCHandsEmoteState.Fistbump => (ent.Comp.FistBumpEffect, "rmc-hands-emotes-fistbump-attempt", "rmc-hands-emotes-fistbump-attempt-self"),
+            RMCHandsEmoteState.Highfive => (ent.Comp.HighFiveEffect, "rmc-hands-emotes-highfive-attempt", "rmc-hands-emotes-highfive-attempt-self"),
+            RMCHandsEmoteState.Tailswipe => (ent.Comp.TailSwipeEffect, "rmc-hands-emotes-tailswipe-attempt", "rmc-hands-emotes-tailswipe-attempt-self"),
+            RMCHandsEmoteState.Hug => (ent.Comp.HugEffect, "rmc-hands-emotes-hug-attempt", "rmc-hands-emotes-hug-attempt-self"),
+            RMCHandsEmoteState.Handshake => (ent.Comp.HandshakeEffect, "rmc-hands-emotes-handshake-attempt", "rmc-hands-emotes-handshake-attempt-self"),
             _ => throw new ArgumentOutOfRangeException()
         };
 
@@ -210,9 +190,15 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
         ent.Comp.State = state;
 
         if (_net.IsServer)
+        {
             ent.Comp.SpawnedEffect = SpawnAttachedTo(effect, ent.Owner.ToCoordinates());
+            PopupHandEmoteOthers(ent, target, popup, attempt: true);
+        }
+        else if (_timing.IsFirstTimePredicted)
+        {
+            PopupHandEmoteSelf(ent, target, popupSelf);
+        }
 
-        _popup.PopupPredicted(popupSelf, popup, ent.Owner, ent.Owner, PopupType.Medium);
         Dirty(ent);
     }
 
@@ -231,73 +217,52 @@ public abstract partial class SharedRMCEmoteSystem : EntitySystem
 
     public void PerformEmote(Entity<RMCHandEmotesComponent> ent, Entity<RMCHandEmotesComponent> target)
     {
-        if (!_timing.IsFirstTimePredicted)
-            return;
-
         var uid = ent.Owner;
         var targetUid = target.Owner;
 
         var state = ent.Comp.State;
 
-        var sound = state switch
+        var (sound, popup, popupSelf) = state switch
         {
-            RMCHandsEmoteState.Fistbump => ent.Comp.FistBumpSound,
-            RMCHandsEmoteState.Highfive => ent.Comp.HighFiveSound,
-            RMCHandsEmoteState.Hug => ent.Comp.HugSound,
-            RMCHandsEmoteState.Handshake => ent.Comp.HandshakeSound,
-            RMCHandsEmoteState.Tailswipe => ent.Comp.TailSwipeSound,
+            RMCHandsEmoteState.Fistbump => (ent.Comp.FistBumpSound, "rmc-hands-emotes-fistbump", "rmc-hands-emotes-fistbump-self"),
+            RMCHandsEmoteState.Highfive => (ent.Comp.HighFiveSound, "rmc-hands-emotes-highfive", "rmc-hands-emotes-highfive-self"),
+            RMCHandsEmoteState.Hug => (ent.Comp.HugSound, "rmc-hands-emotes-hug", "rmc-hands-emotes-hug-self"),
+            RMCHandsEmoteState.Handshake => (ent.Comp.HandshakeSound, "rmc-hands-emotes-handshake", "rmc-hands-emotes-handshake-self"),
+            RMCHandsEmoteState.Tailswipe => (ent.Comp.TailSwipeSound, "rmc-hands-emotes-tailswipe", "rmc-hands-emotes-tailswipe-self"),
             _ => throw new ArgumentOutOfRangeException()
         };
 
-        var popup = state switch
+        if (_timing.IsFirstTimePredicted)
         {
-            RMCHandsEmoteState.Fistbump => Loc.GetString("rmc-hands-emotes-fistbump", ("ent", uid), ("target", targetUid)),
-            RMCHandsEmoteState.Highfive => Loc.GetString("rmc-hands-emotes-highfive", ("ent", uid), ("target", targetUid)),
-            RMCHandsEmoteState.Hug => Loc.GetString("rmc-hands-emotes-hug", ("ent", uid), ("target", targetUid)),
-            RMCHandsEmoteState.Handshake => Loc.GetString("rmc-hands-emotes-handshake", ("ent", uid), ("target", targetUid)),
-            RMCHandsEmoteState.Tailswipe => Loc.GetString("rmc-hands-emotes-tailswipe", ("ent", uid), ("target", targetUid)),
-            _ => throw new ArgumentOutOfRangeException()
-        };
+            if (_net.IsClient)
+                PopupHandEmoteSelf(targetUid, uid, popupSelf);
 
-        var popupSelf = state switch
-        {
-            RMCHandsEmoteState.Fistbump => Loc.GetString("rmc-hands-emotes-fistbump-self", ("ent", uid), ("target", targetUid)),
-            RMCHandsEmoteState.Highfive => Loc.GetString("rmc-hands-emotes-highfive-self", ("ent", uid), ("target", targetUid)),
-            RMCHandsEmoteState.Hug => Loc.GetString("rmc-hands-emotes-hug-self", ("ent", uid), ("target", targetUid)),
-            RMCHandsEmoteState.Handshake => Loc.GetString("rmc-hands-emotes-handshake-self", ("ent", uid), ("target", targetUid)),
-            RMCHandsEmoteState.Tailswipe => Loc.GetString("rmc-hands-emotes-tailswipe-self", ("ent", uid), ("target", targetUid)),
-            _ => throw new ArgumentOutOfRangeException()
-        };
-
-        var popupSelfTarget = state switch
-        {
-            RMCHandsEmoteState.Fistbump => Loc.GetString("rmc-hands-emotes-fistbump-self", ("ent", targetUid), ("target", uid)),
-            RMCHandsEmoteState.Highfive => Loc.GetString("rmc-hands-emotes-highfive-self", ("ent", targetUid), ("target", uid)),
-            RMCHandsEmoteState.Hug => Loc.GetString("rmc-hands-emotes-hug-self", ("ent", targetUid), ("target", uid)),
-            RMCHandsEmoteState.Handshake => Loc.GetString("rmc-hands-emotes-handshake-self", ("ent", targetUid), ("target", uid)),
-            RMCHandsEmoteState.Tailswipe => Loc.GetString("rmc-hands-emotes-tailswipe-self", ("ent", targetUid), ("target", uid)),
-            _ => throw new ArgumentOutOfRangeException()
-        };
-
-        _popup.PopupClient(popupSelf, uid, uid, PopupType.Medium);
-        _popup.PopupClient(popupSelfTarget, targetUid, targetUid, PopupType.Medium);
-
-        _melee.DoLunge(targetUid, uid);
+            _melee.DoLunge(targetUid, uid);
+        }
 
         _rotate.TryFaceCoordinates(uid, _transform.GetMapCoordinates(targetUid).Position);
         _rotate.TryFaceCoordinates(targetUid, _transform.GetMapCoordinates(uid).Position);
 
         if (_net.IsServer)
         {
-            var others = Filter.PvsExcept(uid).RemovePlayerByAttachedEntity(targetUid);
-            _popup.PopupEntity(popup, uid, others, true);
-
+            PopupHandEmoteSelf(uid, targetUid, popupSelf);
+            PopupHandEmoteOthers(uid, targetUid, popup, attempt: false);
             _audio.PlayPvs(sound, uid);
-            _melee.DoLunge(uid, targetUid);
+            _melee.DoLunge(uid, targetUid, predicted: false);
         }
 
         CancelHandEmotes(ent);
         CancelHandEmotes(target);
+    }
+
+    private void PopupHandEmoteSelf(EntityUid user, EntityUid target, LocId message)
+    {
+        var popup = Loc.GetString(message, ("ent", user), ("target", Identity.Name(target, EntityManager, user)));
+        _popup.PopupEntity(popup, user, user, PopupType.Medium);
+    }
+
+    protected virtual void PopupHandEmoteOthers(EntityUid user, EntityUid target, LocId message, bool attempt)
+    {
     }
 
     public override void Update(float frameTime)

@@ -500,17 +500,18 @@ public sealed partial class ChatSystem : SharedChatSystem
 
         // get the entity's apparent name (if no override provided).
         var ent = Identity.Entity(source, EntityManager);
-        string name = FormattedMessage.EscapeText(nameOverride ?? Name(ent));
+        // RMC14
+        var rawName = nameOverride ?? Name(ent);
+        var name = FormattedMessage.EscapeText(rawName);
 
-        // Emotes use Identity.Name, since it doesn't actually involve your voice at all.
-        var wrappedMessage = Loc.GetString("chat-manager-entity-me-wrap-message",
-            ("entityName", GetEmoteNameLink(nameOverride ?? Name(ent), source, ChatChannel.Emotes)), // RMC14
-            ("entity", ent),
-            ("message", FormattedMessage.RemoveMarkupOrThrow(action)));
+        // Emotes use the entity's apparent identity since they don't involve its voice.
+        var emote = new EmoteMessage(ent, FormattedMessage.RemoveMarkupOrThrow(action));
+        var wrappedMessage = WrapEmoteMessage(source, rawName, emote);
+        // RMC14
 
         if (checkEmote)
             TryEmoteChatInput(source, action);
-        SendInVoiceRange(ChatChannel.Emotes, action, wrappedMessage, source, range, author);
+        SendInVoiceRange(ChatChannel.Emotes, action, wrappedMessage, source, range, author, emote); // RMC14
         if (!hideLog)
             if (name != Name(source))
                 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {ToPrettyString(source):user} as {name}: {action}");
@@ -652,7 +653,7 @@ public sealed partial class ChatSystem : SharedChatSystem
     /// <summary>
     ///     Sends a chat message to the given players in range of the source entity.
     /// </summary>
-    private void SendInVoiceRange(ChatChannel channel, string message, string wrappedMessage, EntityUid source, ChatTransmitRange range, NetUserId? author = null)
+    private void SendInVoiceRange(ChatChannel channel, string message, string wrappedMessage, EntityUid source, ChatTransmitRange range, NetUserId? author = null, EmoteMessage? emote = null) // RMC14
     {
         foreach (var (session, data) in GetRecipients(source, channel, VoiceRange)) // RMC14
         {
@@ -662,6 +663,11 @@ public sealed partial class ChatSystem : SharedChatSystem
 
             var entHideChat = entRange == MessageRangeCheckResult.HideChat; // RMC14 ear deafness
             var ev = new ChatMessageOverrideInVoiceRangeEvent(session, channel, source, message, wrappedMessage, entHideChat);
+
+            // RMC14
+            if (emote is { } emoteData && GetFixedSpeakerName(source, session.AttachedEntity) is { } fixedName)
+                ev.WrappedMessage = WrapEmoteMessage(source, fixedName, emoteData);
+            // RMC14
 
             if (session.AttachedEntity != null)
                 RaiseLocalEvent(session.AttachedEntity.Value, ref ev);
