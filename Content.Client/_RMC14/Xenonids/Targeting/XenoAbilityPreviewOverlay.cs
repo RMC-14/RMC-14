@@ -91,6 +91,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private const float OutlineAlpha = 0.8f;
     private const float OutlineThickness = 0.1f;
     private const int BombardDefaultRadius = 3;
+    private const float AcidMineFrameTime = 0.25f;
 
     private readonly IEntityManager _ents;
     private readonly IInputManager _input;
@@ -1077,8 +1078,14 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
             return;
         }
 
-        if (GetAcidBlastTelegraph(acidMine.Empowered ? acidMine.EmpoweredBlastProto : acidMine.BlastProto) is not { } telegraph)
+        if (GetAcidBlastTelegraph(acidMine.Empowered ? acidMine.EmpoweredBlastProto : acidMine.BlastProto) is not { } telegraph ||
+            !TryGetEffectSprite(telegraph, out var sprite))
+        {
             return;
+        }
+
+        _sprite.LayerSetAutoAnimated(sprite.AsNullable(), 0, false);
+        _sprite.LayerSetAnimationTime(sprite.AsNullable(), 0, AcidMineFrameTime);
 
         var rotation = _transform.GetWorldRotation(center.GridUid);
         foreach (var tile in tiles)
