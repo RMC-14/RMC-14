@@ -81,6 +81,7 @@ public sealed partial class HardpointSystem : EntitySystem
         SubscribeLocalEvent<HardpointSlotsComponent, EntInsertedIntoContainerMessage>(OnInserted);
         SubscribeLocalEvent<HardpointSlotsComponent, EntRemovedFromContainerMessage>(OnRemoved);
         SubscribeLocalEvent<HardpointSlotsComponent, VehicleCanRunEvent>(OnVehicleCanRun);
+        SubscribeLocalEvent<HardpointSlotsComponent, BeforeDamageChangedEvent>(OnVehicleBeforeDamageChanged);
         SubscribeLocalEvent<HardpointSlotsComponent, DamageModifyEvent>(OnVehicleDamageModify);
         SubscribeLocalEvent<HardpointSlotsComponent, ExplosionReceivedEvent>(OnVehicleExplosionReceived);
         SubscribeLocalEvent<HardpointIntegrityComponent, ComponentInit>(OnHardpointIntegrityInit);
@@ -558,14 +559,16 @@ public sealed partial class HardpointSystem : EntitySystem
         _vehicles.RefreshCanRun((uid, vehicle));
     }
 
+    private void OnVehicleBeforeDamageChanged(Entity<HardpointSlotsComponent> ent, ref BeforeDamageChangedEvent args)
+    {
+        if (HasComp<VehicleDamageMultiplierComponent>(args.Origin))
+            args.Damage = NormalizeBruteToSlash(args.Damage);
+    }
+
     private void OnVehicleDamageModify(Entity<HardpointSlotsComponent> ent, ref DamageModifyEvent args)
     {
         if (_net.IsClient)
             return;
-
-        // All xeno damage (brute) gets converted to slash damage
-        if (args.Origin != null && HasComp<VehicleDamageMultiplierComponent>(args.Origin.Value))
-            args.Damage = NormalizeBruteToSlash(args.Damage);
 
         var incomingMultiplier = GetVehicleIncomingDamageMultiplier(args.Origin, args.Tool);
         if (incomingMultiplier > 1f)

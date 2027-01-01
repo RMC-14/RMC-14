@@ -143,12 +143,11 @@
     - name: humvee (arc)
       vehicle: VehicleHumveeARC
       hardpoints:
-      - VehicleHumveeTurret
-      - VehicleHumveeARCCannon
+      - VehicleHumveeARCTurret
       - VehicleHumveeLauncher
       - VehicleHumveeSnowplow
       - VehicleHumveeOverlight
-      - VehicleHumveeHatch
+      # - VehicleHumveeHatch
       - VehicleHumveeWheel
   - type: PointLight
     radius: 1.5

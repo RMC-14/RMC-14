@@ -197,6 +197,7 @@ namespace Content.Shared.Damage
 
             var before = new BeforeDamageChangedEvent(damage, origin, tool); //RMC14, added a parameter
             RaiseLocalEvent(uid.Value, ref before);
+            damage = before.Damage; //RMC14
 
             if (before.Cancelled)
                 return null;

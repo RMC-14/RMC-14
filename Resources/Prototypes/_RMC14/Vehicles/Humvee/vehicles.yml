@@ -316,6 +316,7 @@
     damageContainer: StructuralMarine
     damageModifierSet: VehicleFrameARC # ARC damage modifier
   - type: HardpointIntegrity
+    integrity: 800
     maxIntegrity: 800
     bypassEntryOnZero: true
   - type: VehicleDeployable
