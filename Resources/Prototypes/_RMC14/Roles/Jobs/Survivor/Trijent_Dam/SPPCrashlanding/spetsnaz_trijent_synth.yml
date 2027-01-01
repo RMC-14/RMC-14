@@ -27,6 +27,13 @@
       prefix: rmc-job-prefix-trijent-spetsnaz-synth
     - type: RMCSurvivor
     - type: Synth
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/spetsnaz.rsi
+        state: spetsnaz_synth
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+        state: background_spp
   hidden: true
 
 - type: startingGear

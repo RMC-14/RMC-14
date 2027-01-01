@@ -36,6 +36,13 @@
     - type: SquadArmorWearer
     - type: JobPrefix
       prefix: rmc-job-prefix-spp-medic
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+        state: spp_med
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+        state: background_spp
   hidden: true
 
 - type: entity

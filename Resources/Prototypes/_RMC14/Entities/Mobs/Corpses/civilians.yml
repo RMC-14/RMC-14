@@ -282,6 +282,13 @@
     icon:
       sprite: _RMC14/Interface/job_icons/We-Ya/liaison_ranks.rsi
       state: hudsquad_liaison
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
+      state: cl
+    background:      
+      sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+      state: background_goon
 
 - type: startingGear
   id: RMCGearCorpseLiaison
@@ -429,6 +436,13 @@
     factions:
     - Bureau
     - Civilian
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/military_police.rsi
+      state: mp
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+      state: background_cmb
 
 - type: randomHumanoidSettings
   parent: RMCCorpseUnitedNationsRiotOfficer
@@ -497,6 +511,13 @@
     icon:
       sprite: _RMC14/Interface/job_icons/We-Ya/liaison_ranks.rsi
       state: weya_execsuper
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
+      state: exec_super
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+      state: background_goon
 
 - type: startingGear
   id: RMCGearCorpseWeYaManager # TODO lockable satchel and random research notes
@@ -522,6 +543,13 @@
   components:
   - type: Loadout
     prototypes: [ RMCGearCorpseCLFMAR, RMCGearCorpseCLFM12, RMCGearCorpseCLFM16, RMCGearCorpseCLFMP5 ]
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+      state: clf_mil
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+      state: background_clf
 
 - type: startingGear
   id: RMCGearCorpseCLFBase

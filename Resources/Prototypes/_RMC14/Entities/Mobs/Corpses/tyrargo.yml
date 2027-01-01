@@ -7,6 +7,13 @@
     prototypes: [ RMCGearCorpseTyrargoTrooper ]
   - type: Rank
     rank: RMCRankPrivateFirstClass
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+     state: private # Should be us_trooper
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      state: background_unmc
 
 - type: startingGear
   id: RMCGearCorpseTyrargoTrooper
@@ -37,6 +44,13 @@
     prototypes: [ RMCGearCorpseTyrargoMedic ]
   - type: Rank
     rank: RMCRankLanceCorporal
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+     state: medic # Should probably be us_med_tech
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi 
+      state: background_unmc
 
 - type: startingGear
   id: RMCGearCorpseTyrargoMedic

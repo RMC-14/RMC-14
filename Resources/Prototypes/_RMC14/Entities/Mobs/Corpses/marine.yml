@@ -7,6 +7,13 @@
     prototypes: [ RMCGearCorpseUNMCMarineUnarmed ]
   - type: Rank
     rank: RMCRankPrivateFirstClass
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+     state: private
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      state: background_unmc
 
 - type: startingGear
   id: RMCGearCorpseUNMCMarineUnarmed
@@ -27,6 +34,13 @@
     prototypes: [ RMCGearCorpseUNMCMarine1, RMCGearCorpseUNMCMarine2, RMCGearCorpseUNMCMarine3, RMCGearCorpseUNMCMarine4 ] # TODO RMC14: Better randomization
   - type: Rank
     rank: RMCRankPrivateFirstClass
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+     state: private
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      state: background_unmc
 
 - type: startingGear
   id: RMCGearCorpseBaseUNMCMarine
@@ -114,6 +128,13 @@
     prototypes: [ RMCGearCorpseUNMCMedic1, RMCGearCorpseUNMCMedic2, RMCGearCorpseUNMCMedic3, RMCGearCorpseUNMCMedic4 ] # TODO RMC14: Better randomization than this
   - type: Rank
     rank: RMCRankLanceCorporal
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+     state: medic
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      state: background_unmc
 
 - type: startingGear
   id: RMCGearCorpseUNMCMedicBase
@@ -176,6 +197,13 @@
     prototypes: [ RMCGearCorpseUNMCMedicalTechnician1, RMCGearCorpseUNMCMedicalTechnician2, RMCGearCorpseUNMCMedicalTechnician3, RMCGearCorpseUNMCMedicalTechnician4 ] # TODO RMC14: Better randomization
   - type: Rank
     rank: RMCRankSergeant
+  - type: TacticalMapIcon
+    icon:
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/medical.rsi
+      state: field_doctor
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      state: background_unmc
 
 - type: startingGear
   id: RMCGearCorpseUNMCMedicalTechnicianBase
@@ -242,6 +270,13 @@
     prototypes: [ RMCGearCorpseUNMCVeteranRifleman ]
   - type: Rank
     rank: RMCRankLanceCorporal
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+     state: private
+    background:
+      sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+      state: background_unmc
 
 - type: startingGear
   id: RMCGearCorpseUNMCVeteranRifleman
@@ -265,6 +300,13 @@
     prototypes: [ RMCGearCorpseUNMCPilot ]
   - type: Rank
     rank: RMCRankSecondLT
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/other.rsi
+     state: wy_pilot
+    background:
+     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+     state: background_unmc
 
 - type: startingGear
   id: RMCGearCorpseUNMCPilot
@@ -287,6 +329,13 @@
     prototypes: [ RMCGearCorpseUNMCCrewman1, RMCGearCorpseUNMCCrewman2, RMCGearCorpseUNMCCrewman3, RMCGearCorpseUNMCCrewman4 ]
   - type: Rank
     rank: RMCRankCorporal
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/marine.rsi
+     state: engi
+    background:
+     sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
+     state: background_unmc
 
 - type: startingGear
   id: RMCGearCorpseUNMCCrewmanBase

@@ -32,6 +32,13 @@
       preset: RMCSurvivorPresetSPPSpetsnaz
     - type: RMCSurvivor
     - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/spetsnaz.rsi
+        state: spetsnaz_pvt
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+        state: background_spp
   hidden: true
 
 - type: entity

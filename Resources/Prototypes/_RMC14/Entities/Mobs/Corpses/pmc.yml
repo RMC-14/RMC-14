@@ -20,6 +20,13 @@
     icon:
       sprite: _RMC14/Interface/job_icons/We-Ya/pmc.rsi
       state: pmc_gun
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/pmc.rsi
+     state: pmc_gun
+    background:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+     state: background_pmc
 
 - type: startingGear
   id: RMCGearCorpseWeYaPMCStandard
@@ -66,6 +73,13 @@
     icon:
       sprite: _RMC14/Interface/job_icons/We-Ya/goon.rsi
       state: weya_goon_standard
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/goon.rsi
+     state: goon_standard
+    background:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+     state: background_goon
 
 - type: startingGear
   id: RMCGearCorpseWeYaGoon
@@ -122,6 +136,13 @@
     icon:
       sprite: _RMC14/Interface/job_icons/We-Ya/goon.rsi
       state: weya_goon_lead
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/goon.rsi
+     state: goon_leader
+    background:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+     state: background_goon
 
 - type: randomHumanoidSettings
   parent: RMCCorpseWeYaGoonLead

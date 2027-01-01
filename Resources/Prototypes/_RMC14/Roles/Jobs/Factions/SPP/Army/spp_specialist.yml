@@ -39,6 +39,13 @@
       prefix: rmc-job-prefix-spp-specialist
     - type: EquipEntityPreset
       preset: RMCSurvivorPresetSPPSpecialistSidearm
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+        state: spp_spec
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+        state: background_spp
   hidden: true
 
 - type: job

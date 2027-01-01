@@ -46,6 +46,13 @@
       prefix: rmc-job-prefix-spp-leader
     - type: EquipEntityPreset
       preset: RMCSurvivorPresetSPPLeaderSidearm
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+        state: spp_sl
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+        state: background_spp
   hidden: true
 
 - type: entity

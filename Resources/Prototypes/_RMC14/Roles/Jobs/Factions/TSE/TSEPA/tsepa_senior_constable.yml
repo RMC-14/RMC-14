@@ -23,6 +23,13 @@
     - type: JobPrefix
       prefix: rmc-job-prefix-tsepa-senior-constable
     - type: RMCTrackable
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
+        state: rmc_lieutenant
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_tsepa
   hidden: true
 
 - type: startingGear

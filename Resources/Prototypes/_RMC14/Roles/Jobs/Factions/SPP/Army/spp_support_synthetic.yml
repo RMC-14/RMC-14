@@ -31,6 +31,13 @@
     - type: JobPrefix
       prefix: rmc-job-prefix-spp-synth
     - type: Synth
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+        state: spp_synth
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+        state: background_spp
   hidden: true
 
 - type: startingGear

@@ -1,7 +1,8 @@
 # Other
 - type: entity
   parent: CMHeadset
-  id: CMHeadsetColony
+  id: RMCHeadsetColonyBase
+  abstract: true
   name: colony headset
   description: A standard headset used by colonists.
   components:
@@ -9,6 +10,14 @@
     containers:
       key_slots:
       - CMEncryptionKeyColony
+
+- type: entity
+  parent: RMCHeadsetColonyBase
+  id: CMHeadsetColony
+  components:
+  - type: GrantTacticalMap
+    grantMap: false
+    factions: [ UNMC ]
 
 - type: entity
   parent: RMCHeadsetIcons
@@ -24,7 +33,7 @@
 
 # For CLF
 - type: entity
-  parent: [RMCHeadsetIconsCLF, CMHeadsetColony]
+  parent: [RMCHeadsetIconsCLF, RMCHeadsetColonyBase]
   id: RMCHeadsetDistressCLF
   name: CLF headset
   description: A special headset used by small groups of trained operatives. Or terrorists.
@@ -501,6 +510,9 @@
   components:
   - type: ReceiveAnnouncements
     factions: [ SPP ]
+  - type: GrantTacticalMap
+    grantMap: true
+    factions: [ SPP ]
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi
     state: sptz_headset
@@ -531,6 +543,9 @@
   description: A special headset used by the SPP Group 'B' Spetsnaz Recon Unit.
   components:
   - type: ReceiveAnnouncements
+    factions: [ SPP ]
+  - type: GrantTacticalMap
+    grantMap: true
     factions: [ SPP ]
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/headsets.rsi

@@ -57,6 +57,13 @@
     - type: RMCPointing
     - type: JobPrefix
       prefix: rmc-job-prefix-spp-commando-leader
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/standard.rsi
+        state: spp_comsl
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/SPP/backgrounds.rsi
+        state: background_spp
   hidden: true
 
 - type: entity

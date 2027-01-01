@@ -32,6 +32,13 @@
       prefix: rmc-job-prefix-clf-soldier
     - type: EquipEntityPreset
       preset: RMCEntityPresetCLFWeapon
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+        state: clf_mil
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+        state: background_clf
   hidden: true
 
 - type: entity

@@ -16,6 +16,13 @@
     factions:
     - Bureau
     - Civilian
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+     state: deputy
+    background:
+     sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
+     state: background_cmb
 
 - type: startingGear
   id: RMCGearCorpseDeputyShiva
@@ -223,6 +230,13 @@
     icon:
       sprite: _RMC14/Interface/job_icons/We-Ya/liaison_ranks.rsi
       state: weya_divman
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
+     state: div_man
+    background:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+     state: background_goon
 
 - type: startingGear
   id: RMCGearCorpseWeYaDivManagerShiva
@@ -339,6 +353,13 @@
     icon:
       sprite: _RMC14/Interface/job_icons/We-Ya/liaison_ranks.rsi
       state: hudsquad_liaison
+  - type: TacticalMapIcon
+    icon:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/liaison_ranks.rsi
+     state: cl
+    background:
+     sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+     state: background_goon
 
 - type: startingGear
   id: RMCGearCorpseLiaisonShiva

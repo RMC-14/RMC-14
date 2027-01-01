@@ -39,6 +39,13 @@
       prefix: rmc-job-prefix-clf-specialist
     - type: EquipEntityPreset
       preset: RMCEntityPresetCLFSpecialist
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+        state: clf_spec
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/CLF.rsi
+        state: background_clf
   hidden: true
 
 - type: entity
