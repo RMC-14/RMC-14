@@ -162,6 +162,9 @@ public sealed partial class GridVehicleMoverComponent : Component
     [DataField, AutoNetworkedField]
     public float TurnInPlaceMaxSpeed = 0.35f;
 
+    [DataField, AutoNetworkedField]
+    public float TurnDeceleration;
+
     /// <summary>
     /// maximum local nudge distance when finding room to turn
     /// </summary>

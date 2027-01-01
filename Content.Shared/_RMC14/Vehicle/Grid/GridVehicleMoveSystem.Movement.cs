@@ -201,7 +201,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
                 mover.CurrentSpeed = 0f;
                 return turned;
             }
-            else if (TryApplyFacing(uid, mover, grid, gridComp, inputDir, startDelay: true, blockAfterTurn: false, allowMoveClearance: true))
+            else if (TryApplyFacing(uid, mover, grid, gridComp, inputDir, startDelay: true, blockAfterTurn: mover.TurnDeceleration > 0f, allowMoveClearance: true))
             {
             }
             else if (MathF.Abs(mover.CurrentSpeed) <= MinVehicleSpeed)
@@ -231,7 +231,18 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
         }
 
         var profile = GetDriveProfile(uid, mover);
-        var speedResult = hasInput
+        var turnBraking = mover.TurnDeceleration > 0f && mover.InPlaceTurnBlockUntil > _timing.CurTime;
+        var speedResult = turnBraking
+            ? new GridVehicleMotionSimulator.DriveSpeedResult(
+                GridVehicleMotionSimulator.StepIdleSpeed(
+                    mover.CurrentSpeed,
+                    hasInput && !reversing
+                        ? mover.TurnDeceleration
+                        : MathF.Max(mover.TurnDeceleration, mover.Deceleration),
+                    frameTime),
+                false,
+                false)
+            : hasInput
             ? GridVehicleMotionSimulator.StepDriveSpeed(
                 mover.CurrentSpeed,
                 profile,
