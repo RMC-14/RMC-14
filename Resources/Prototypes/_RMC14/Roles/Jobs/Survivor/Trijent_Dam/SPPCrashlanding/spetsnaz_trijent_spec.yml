@@ -55,6 +55,6 @@
   suffix: Trjient
   components:
   - type: SpawnPoint
-    job_id: RMCSurvivorSPPSpetsnazSpec
+    job_id: RMCSurvivorSPPSpetsnazTrijentSpec
   - type: Sprite
     state: surv_spp
