@@ -162,6 +162,10 @@ public sealed partial class XenoEggRoleSystem : EntitySystem
             return false;
         }
 
+        // If the player previously successfully infected someone, they bypass the parasite maximum and the timer check entirely
+        if (HasComp<InfectionSuccessComponent>(user))
+            return true;
+
         // Limit the amount of player controlled parasites.
         var livingParasites = _evolutionSystem.GetLiving<XenoComponent>(x => x.Comp.Role == _parasiteJob && TryComp<ActorComponent>(x, out var actor) && actor.PlayerSession != null);
         var livingXenos = _evolutionSystem.GetLiving<XenoComponent>(x => x.Comp.CountedInSlots);
@@ -171,10 +175,6 @@ public sealed partial class XenoEggRoleSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("rmc-xeno-egg-ghost-too-many"), user, user, PopupType.MediumCaution);
             return false;
         }
-
-        // If the player previously successfully infected someone, they bypass the timer check entirely
-        if (HasComp<InfectionSuccessComponent>(user))
-            return true;
 
         var timeSinceDeath = _gameTiming.RealTime.Subtract(ghostComp.TimeOfDeath);
 
