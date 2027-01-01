@@ -51,7 +51,7 @@
       params:
         volume: -6
     impactEffects:
-    - RMCEffectExplosionParticle
+    - RMCEffectGauImpact
 
 - type: entity
   parent: RMCDropshipAttachmentAmmoGAU
@@ -96,6 +96,29 @@
     randomRotation: true
 
 - type: entity
+  id: RMCEffectGauImpact
+  name: explosion
+  components:
+  - type: Transform
+    anchored: true
+  - type: TimedDespawn
+    lifetime: 0.3
+  - type: PointLight
+    radius: 2
+    energy: 2.5
+    color: "#FF9A3C"
+    netsync: false
+  - type: LightFade
+    duration: 0.25
+  - type: RMCScorchEffectOnSpawn
+    probability: 0.5
+    tileLimit: 4
+    scatter: true
+    randomRotation: true
+  - type: ParticleExplosionOnSpawn
+    particles: RMCExplosionParticlesGau
+
+- type: entity
   abstract: true
   parent: RMCDropshipAttachmentAmmo
   id: RMCDropshipAttachmentAmmoRocket
@@ -121,6 +144,7 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFalling
     rounds: 1
     maxRounds: 1
     roundsPerShot: 1
@@ -161,6 +185,7 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFallingKeeper
     ammoType: keeper
     travelTime: 2
     explosion:
@@ -181,6 +206,7 @@
   - type: DropshipFabricatorPrintable
     cost: 500
   - type: DropshipAmmo # TODO RMC14 not usable in fire mission, only direct bombardment
+    fallEffect: RMCDropshipRocketFallingNapalm
     ammoType: napalm
     travelTime: 6
     explosion:
@@ -205,6 +231,7 @@
   - type: DropshipFabricatorPrintable
     cost: 200
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFallingHarpoon
     ammoType: harpoon
     travelTime: 5
     explosion:
@@ -225,6 +252,7 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFallingThermobaric
     ammoType: thermobaric
     travelTime: 5
     implosion:
@@ -252,6 +280,7 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    fallEffect: RMCDropshipRocketFallingBanshee
     ammoType: banshee
     travelTime: 6
     explosion:
@@ -276,6 +305,7 @@
   - type: DropshipFabricatorPrintable
     cost: 300
   - type: DropshipAmmo
+    fallEffect: RMCDropshipMiniRocketFalling
     rounds: 6
     maxRounds: 6
     roundsPerShot: 1
@@ -316,6 +346,7 @@
   - type: DropshipFabricatorPrintable
     cost: 500
   - type: DropshipAmmo
+    fallEffect: RMCDropshipMiniRocketFallingIncendiary
     ammoType: minirocket_inc
     fire:
       type: RMCTileFireMiniMike

@@ -32,6 +32,15 @@ public sealed partial class ExplosionSystem
             tileLists,
             component.SpaceMatrix,
             component.SpaceTileSize);
+
+        // RMC14
+        if (args.State is ExplosionVisualsState rmcState)
+        {
+            rmcState.RMCStartTime = component.RMCStartTime;
+            rmcState.RMCParticlesOverride = component.RMCParticlesOverride?.Id;
+            rmcState.RMCDirection = component.RMCDirection;
+        }
+        // RMC14
     }
 
     /// <summary>

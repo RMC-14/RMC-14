@@ -97,4 +97,10 @@ public sealed partial class AmmoInFlightComponent : Component
 
     [DataField, AutoNetworkedField]
     public RMCFire? Fire;
+
+    [DataField]
+    public EntProtoId? FallEffect;
+
+    [DataField]
+    public TimeSpan FallAt;
 }

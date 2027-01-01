@@ -3,6 +3,11 @@
   id: RMCBaseWeaponLauncher
   abstract: true
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCRocketBackblast
+    - RMCRocketBackblastFlash
+    reverse: true
   - type: GuideHelp
     guides:
     - RMCGuideRoleSpecDemo
@@ -174,6 +179,10 @@
       falloff: 10
   - type: DeleteOnTrigger
   - type: IgnoreSwiftSteps
+  - type: ParticleEmitter
+    effects:
+    - RMCRocketExhaust
+    - RMCRocketSmokeTrail
 
 - type: entity
   parent: RMCBaseProjectileRocket84mm
@@ -204,7 +213,6 @@
         armorPiercing: 100
         isAtEpicenter: true
   - type: CMExplosionEffect
-  - type: RMCScorchEffect
   - type: PointLight
     radius: 3.5
     color: orange
@@ -274,6 +282,11 @@
     intensitySlope: 5
     totalIntensity: 35
     maxTileBreak: 0
+  - type: RMCExplosionParticlesOverride
+    particles: RMCExplosionParticlesGrenade
+  - type: CMExplosionEffect
+    minShrapnel: 2
+    maxShrapnel: 5
   - type: RMCKnockOutOnCollide # Hardcoded 6 second stun, different from explosions.
     paralyzeTime: 6
   - type: IgnorePredictionHide

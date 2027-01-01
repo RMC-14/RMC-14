@@ -20,6 +20,7 @@ using Content.Shared._RMC14.Dropship.Utility.Components;
 using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.Particles;
 using Content.Shared._RMC14.Rules;
 using Content.Shared._RMC14.Xenonids;
 using Content.Shared._RMC14.Xenonids.Announce;
@@ -40,10 +41,12 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._RMC14.Dropship;
@@ -61,6 +64,7 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
     [Dependency] private GameTicker _gameTicker = default!;
     [Dependency] private MarineAnnounceSystem _marineAnnounce = default!;
     [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private RMCParticleEffectSystem _particleEffects = default!;
     [Dependency] private PhysicsSystem _physics = default!;
     [Dependency] private PointLightSystem _pointLight = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -425,6 +429,18 @@ public sealed partial class DropshipSystem : SharedDropshipSystem
             {
                 ent.Comp.ArrivalSoundEntity = audio.Value.Entity;
                 Dirty(ent);
+            }
+
+            var dustTime = ftl.StateTime.End - _timing.CurTime - dropship.LandingDustCutoff;
+            if (dropship.LandingDust is { } landingDust && dustTime > TimeSpan.Zero)
+            {
+                var coords = _transform.GetMapCoordinates(destination);
+                float? radius = null;
+                if (TryComp(ent.Comp.Ship, out MapGridComponent? shipGrid))
+                    radius = Math.Max(shipGrid.LocalAABB.Width, shipGrid.LocalAABB.Height) * dropship.LandingDustRadiusPerTile;
+
+                var dustEv = new RMCParticleEffectEvent([landingDust], coords, duration: dustTime, radius: radius);
+                _particleEffects.PlayPvs(dustEv);
             }
         }
 

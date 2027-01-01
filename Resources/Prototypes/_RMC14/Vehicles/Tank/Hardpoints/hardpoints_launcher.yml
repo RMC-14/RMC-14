@@ -67,6 +67,9 @@
   name: tank grenade launcher
   description: A tank-mounted grenade launcher hardpoint.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCGrenadeLauncherMuzzleSmoke
   - type: Sprite
     state: glauncher
   - type: HardpointItem
@@ -140,6 +143,10 @@
   name: tank TOW launcher
   description: A tank-mounted TOW launcher hardpoint.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCAutocannonMuzzleFlash
+    - RMCLauncherMuzzleSmoke
   - type: Sprite
     state: tow_launcher
   - type: HardpointItem
@@ -210,6 +217,9 @@
   name: M56 cupola
   description: A cupola-mounted weapon hardpoint.
   components:
+  - type: ParticleOnMuzzleFlash
+    effects:
+    - RMCGunFiringSmoke
   - type: Sprite
     state: m56_cupola
   - type: HardpointItem
