@@ -190,6 +190,16 @@
   alert: SquadTrackerCommandingOfficer
 
 - type: trackerMode
+  id: SunRidersSectionSergeant
+  job: RMCSurvivorSunRidersSectionSergeant
+  alert: SquadTrackerSunRiders
+
+- type: trackerMode
+  id: SunRidersPlatCo
+  job: RMCSurvivorSunRidersPlatCo
+  alert: SquadTrackerCommandingOfficer
+
+- type: trackerMode
   id: RCMPVESectionLead
   job: CMRoyalMarinesSectionLeaderPVE
   alert: SquadTrackerRCMPVESectionLead

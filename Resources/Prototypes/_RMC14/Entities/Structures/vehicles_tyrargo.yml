@@ -313,6 +313,7 @@
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_tank.rsi
     state: turret_broken
+    drawdepth: Mobs
 
 - type: entity
   parent: RMCPropTyrargoVehicleBase
@@ -324,6 +325,7 @@
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_tank.rsi
     state: glauncher_broken
+    drawdepth: Mobs
 
 - type: entity
   parent: RMCPropTyrargoVehicleBase
@@ -335,3 +337,4 @@
   - type: Sprite
     sprite: _RMC14/Structures/Tyrargo_Vehicles/tyrargo_tank.rsi
     state: ltb_broken
+    drawdepth: Mobs

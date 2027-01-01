@@ -1,0 +1,92 @@
+- type: job
+  parent: RMCSurvivorSunRidersBase
+  id: RMCSurvivorSunRidersSectionSergeant
+  name: rmc-job-name-sr-section-sergeant
+  icon: "RMCJobIconSurvivorSunRidersSectionSergeant"
+  spawnMenuRoleName: Sun Riders Section Sergeant (Kutjevo Special Survivor)
+  ranks:
+    RMCRankStaffSergeant: []
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSunRidersSectionSergeant
+    - type: MarineOrders
+    - type: SquadLeader
+      icon:
+        sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+        state: hudsquad_sr_ssgt
+    - type: RMCPointing
+    - type: InnateCommandSpeech
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        state: leader
+    - type: IntelRescueSurvivorObjective
+    - type: AssignSquad
+      whitelist:
+        tags:
+        - RMCSquadSunRidersPVP
+    - type: EquipSurvivorPreset
+      preset: RMCEntityPresetSunRiderSectionSergeant
+    - type: RMCTrackable
+    - type: RMCAwardRecommendation
+  startingGear: RMCGearSunRidersSectionSergeant
+  hidden: true
+
+- type: startingGear
+  id: RMCGearSunRidersSectionSergeant
+  equipment:
+    jumpsuit: RMCJumpsuitSurvivorMarineDropPouchAlt
+    eyes: RMCWeldingGoggles
+    back: RMCBackpackRTOFilledSurvivor
+    shoes: CMBootsBrownFilled
+    outerClothing: CMArmorB12Damaged
+    id: CMIDCardStandardDogtag
+    belt: RMCBeltPistolSunRidersFilled
+    ears: RMCHeadsetSunRidersPVP
+    pocket1: RMCPouchFirstAidInjectors
+    pocket2: RMCPouchFirstAidSplintsGauzeOintment
+    suitstorage: RMCFlashlight
+    gloves: CMHandsBrown
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMSpawnPointSunRidersSectionSergeant
+  name: sun riders section sergeant spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorSunRidersSectionSergeant
+  - type: Sprite
+    state: leader_spawn
+
+- type: entity
+  id: RMCEntityPresetSunRiderSectionSergeantNoPrimary
+  name: sun riders section sergeant no primary survivor preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomOutfits:
+    - [ RMCHeadDurag ]
+    - [ CMHeadCapOfficer ]
+    - [ RMCHeadBeanie ]
+    - [ CMHeadBandTan ]
+
+- type: entity
+  parent: RMCEntityPresetSunRiderSectionSergeantNoPrimary
+  id: RMCEntityPresetSunRiderSectionSergeant
+  name: sun riders section sergeant survivor preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    primaryWeapons:
+    - [ RMCWeaponRifleM54CMK1, CMMagazineRifleM54CMK1, CMMagazineRifleM54CMK1 ]
+    - [ RMCWeaponRifleM54CMK1, CMMagazineRifleM54CMK1AP, CMMagazineRifleM54CMK1 ]
+    primaryWeaponChance: 1
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSunRidersSectionSergeant
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+    state: hudsquad_sr_ssgt

@@ -1,0 +1,77 @@
+- type: job
+  parent: RMCSurvivorSunRidersBase
+  id: RMCSurvivorSunRidersPilot
+  name: rmc-job-name-sr-pilot
+  icon: "RMCJobIconSurvivorSunRidersPilot"
+  ranks:
+    RMCRankCorporal: []
+  greeting: rmc-job-greeting-sr-pilot
+  spawnMenuRoleName: Sun Riders Dropship Pilot (Kutjevo Special Survivor)
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: RMCAllowSuitStorage
+    - type: Skills
+      preset: RMCSkillPresetSunRidersPilot
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        state: pilot
+    - type: IntelRescueSurvivorObjective
+    - type: AssignSquad
+      whitelist:
+        tags:
+        - RMCSquadSunRidersPVP
+    - type: EquipSurvivorPreset
+      preset: RMCEntityPresetSunRidersPilot
+  startingGear: RMCGearSunRidersPilot
+  hidden: true
+
+- type: startingGear
+  id: RMCGearSunRidersPilot
+  inhand:
+  - RMCFlareM94BP
+  equipment:
+    jumpsuit: RMCJumpsuitPilotAlt
+    back: RMCParachute
+    shoes: CMBootsBrownFilled
+    outerClothing: RMCCoatPilotSurvivorFilled
+    id: CMIDCardStandardDogtag
+    gloves: CMHandsBrown
+    ears: RMCHeadsetSunRidersPVP
+    pocket1: RMCPouchFlareM94BPFilled
+    pocket2: RMCPouchFirstAidSplintsGauzeOintment
+
+- type: entity
+  id: RMCEntityPresetSunRidersPilot
+  name: sun riders pilot preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomOutfits:
+    - [ CMArmorHelmetM30PSP, RMCMaskScarfTanDown ]
+    - [ CMArmorHelmetM30PSP, RMCMaskTornScarfDesert ]
+    randomWeapon:
+    - [ RMCHolsterSMGPouchFilledExtended ]
+    - [ RMCHolsterSMGPouchFilledExtended ]
+    - [ RMCHolsterSMGPouchFilledExtendedAlt ]
+    - [ RMCHolsterSMGPouchFilledExtendedAlt ]
+    - [ RMCHolsterSMGPouchFilledExtendedAlt ]
+    tryEquipRandomWeapon: true
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: CMSpawnPointSunRidersPilot
+  name: sun riders pilot spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorSunRidersPilot
+  - type: Sprite
+    state: po_spawn
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSunRidersPilot
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+    state: hudsquad_sr_po

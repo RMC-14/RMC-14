@@ -1,0 +1,78 @@
+- type: job
+  parent: RMCSurvivorSunRidersBase
+  id: RMCSurvivorSunRidersSynth
+  name: rmc-job-name-survivor-varadero-synth
+  playTimeTracker: RMCJobSyntheticColony
+  ranks:
+    RMCRankChiefWarrantOfficer:
+    - !type:RoleTimeRequirement
+      role: RMCJobSyntheticColony
+      time: 270000 # 75 hours
+    RMCRankWarrantOfficer: [ ]
+  supervisors: rmc-job-supervisors-commander
+  accessGroups:
+  - Colony
+  startingGear: RMCGearSunRidersSynthetic
+  spawnMenuRoleName: Sun Riders Support Synthetic (Kutjevo Special Survivor)
+  roleWeight: 0.25
+  icon: "RMCJobIconSurvivorSunRidersSynth"
+  whitelisted: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Language
+      preset: RMCLanguagePresetSynth
+    - type: LanguageLearning
+      preset: RMCLanguageLearningPresetSynthColonist
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips.rsi
+        state: synth
+    - type: IntelRescueSurvivorObjective
+    - type: AssignSquad
+      whitelist:
+        tags:
+        - RMCSquadSunRidersPVP
+    - type: JobPrefix
+      prefix: rmc-job-prefix-synth
+    - type: Synth
+  hidden: true
+
+- type: startingGear
+  id: RMCGearSunRidersSynthetic
+  equipment:
+    id: RMCIDCardSynth
+    back: CMSatchelFillColonySynthetic
+    jumpsuit: RMCJumpsuitSurvivorMarineDropPouchAlt
+    outerClothing: CMArmorM3VLSynthDesert
+    gloves: RMCHandsBrownMarine
+    shoes: CMBootsBrown
+    ears: RMCHeadsetForecon
+    head: RMCHeadBeanieTan
+    mask: RMCMaskScarfTan
+    pocket1: RMCPouchToolsFill
+    pocket2: RMCPouchSurvivalSynthFill
+  inhand:
+  - RMCMotionDetector
+  - CMFirstAidKitFilled
+  storage:
+    back:
+    - RMCSynthResetKey
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSunRidersSynth
+  name: sun riders support synthetic spawn point
+  suffix: survivor
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorForeconSynth
+  - type: Sprite
+    state: syn_spawn
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconSurvivorSunRidersSynth
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/sunriders.rsi
+    state: hudsquad_sr_synth
