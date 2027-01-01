@@ -25,8 +25,8 @@ public sealed partial class RMCLobbyUIController : UIController, IOnSystemChange
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<BurrowedLarvaChangedEvent>(OnBurrowedLarvaChanged);
         SubscribeLocalEvent<FaxResponderStatusChangedEvent>(OnFaxResponderStatusChanged);
+        SubscribeNetworkEvent<LarvaQueueStatusEvent>(OnLarvaQueueStatus);
     }
 
     public void OnSystemLoaded(FaxResponderSystem system)
@@ -41,21 +41,21 @@ public sealed partial class RMCLobbyUIController : UIController, IOnSystemChange
 
     // Xeno
 
-    private void OnBurrowedLarvaChanged(ref BurrowedLarvaChangedEvent ev)
+    private void OnLarvaQueueStatus(LarvaQueueStatusEvent ev, EntitySessionEventArgs args)
     {
         if (_joinXenoWindow is not { IsOpen: true })
             return;
 
-        RefreshXenoWindow(ev.Larva);
+        RefreshXenoWindow(ev.QueueLength, ev.AvailableXenos);
     }
 
     public void OpenJoinXenoWindow()
     {
         var system = EntityManager.System<JoinXenoSystem>();
-        RefreshXenoWindow(system.ClientBurrowedLarva);
+        RefreshXenoWindow(system.ClientQueueLength, system.ClientAvailableXenos);
     }
 
-    private void RefreshXenoWindow(int larva)
+    private void RefreshXenoWindow(int queueLength, int availableXenos)
     {
         var system = EntityManager.System<JoinXenoSystem>();
         if (_joinXenoWindow == null || _joinXenoWindow.Disposed)
@@ -71,13 +71,17 @@ public sealed partial class RMCLobbyUIController : UIController, IOnSystemChange
             _joinXenoWindow.OpenCentered();
         }
 
-        if (larva == 0)
+        if (queueLength >= availableXenos)
         {
-            _joinXenoWindow.Label.Text = Loc.GetString("rmc-lobby-no-burrowed-larva");
+            _joinXenoWindow.Label.Text = Loc.GetString("rmc-lobby-larva-queue-status-wait",
+                ("queuepos", queueLength + 1),
+                ("available", availableXenos));
         }
         else
         {
-            _joinXenoWindow.Label.Text = Loc.GetString("rmc-lobby-burrowed-larva-available");
+            _joinXenoWindow.Label.Text = Loc.GetString("rmc-lobby-larva-queue-status-no-wait",
+                ("queuepos", queueLength + 1),
+                ("available", availableXenos));
         }
 
         system.RequestBurrowedLarvaStatus();

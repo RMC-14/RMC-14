@@ -1,6 +1,10 @@
 rmc-lobby-join-xeno = Join Xeno
-rmc-lobby-no-burrowed-larva = [color=orange]No burrowed larva are available.[/color]
-rmc-lobby-burrowed-larva-available = The hive has burrowed larva available.
+rmc-lobby-larva-queue-status-wait = [color=orange]You will have to wait for a body.[/color]
+    Xeno bodies available: [bold]{$available}[/bold]
+    Your queue position will be: [bold]{$queuepos}[/bold]
+rmc-lobby-larva-queue-status-no-wait = [color=green]There is a body available for you.[/color]
+    Xeno bodies available: [bold]{$available}[/bold]
+    Your queue position will be: [bold]{$queuepos}[/bold]
 rmc-lobby-enter-larva-queue = Join Larva Queue
 
 rmc-lobby-join-fax-responder = Fax Responder
