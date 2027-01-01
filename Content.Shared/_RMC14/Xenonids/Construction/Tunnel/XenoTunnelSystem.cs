@@ -193,7 +193,7 @@ public sealed partial class XenoTunnelSystem : EntitySystem
         return false;
     }
 
-    public bool TryPlaceTunnel(EntityUid associatedHiveEnt, string? name, EntityCoordinates buildLocation, [NotNullWhen(true)] out EntityUid? tunnelEnt)
+    public bool TryPlaceTunnel(EntityUid associatedHiveEnt, string? name, EntityCoordinates buildLocation, [NotNullWhen(true)] out EntityUid? tunnelEnt, string? tunnelProto = null)
     {
         tunnelEnt = null;
         if (!TryComp(associatedHiveEnt, out HiveComponent? hiveComp))
@@ -215,7 +215,7 @@ public sealed partial class XenoTunnelSystem : EntitySystem
         if (tunnels.ContainsKey(name))
             return false;
 
-        var newTunnel = SpawnAttachedTo(TunnelPrototypeId, buildLocation);
+        var newTunnel = SpawnAttachedTo(tunnelProto == null ? TunnelPrototypeId : tunnelProto, buildLocation);
         tunnelEnt = newTunnel;
 
         _hive.SetHive(newTunnel, associatedHiveEnt);
