@@ -11,14 +11,12 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
-using Robust.Client.Utility;
 using Robust.Shared.Localization;
 using Robust.Shared.Maths;
 using Robust.Shared.Input;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Graphics.RSI;
 
 namespace Content.Client._RMC14.Vehicle.Ui;
 
@@ -29,8 +27,7 @@ public sealed partial class HardpointMenu : FancyWindow
     private readonly IEntityManager _entManager = IoCManager.Resolve<IEntityManager>();
     public EntityUid? VehicleEntity;
     private bool _vehicleIconSet;
-    private float _vehicleSpin;
-    private const float VehicleSpinSpeed = MathF.Tau / 6f;
+    private const Direction VehicleIconDirection = Direction.East;
     private const float PixelsPerMeter = 32f;
     private readonly List<PreviewOverlay> _previewOverlays = new();
 
@@ -69,6 +66,8 @@ public sealed partial class HardpointMenu : FancyWindow
     {
         RobustXamlLoader.Load(this);
         OnClose += ClearPreviewOverlays;
+
+        VehicleIcon.OverrideDirection = VehicleIconDirection;
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -76,22 +75,6 @@ public sealed partial class HardpointMenu : FancyWindow
         base.FrameUpdate(args);
 
         TrySetVehicleIcon();
-        SpinVehicleIcon(args.DeltaSeconds);
-    }
-
-    private void SpinVehicleIcon(float frameTime)
-    {
-        if (!_vehicleIconSet || VehicleEntity == null || !_entManager.EntityExists(VehicleEntity.Value))
-            return;
-
-        _vehicleSpin += frameTime * VehicleSpinSpeed;
-
-        if (_vehicleSpin > MathF.Tau)
-            _vehicleSpin -= MathF.Tau;
-
-        var dir = new Angle(_vehicleSpin).GetDir();
-        VehicleIcon.OverrideDirection = dir;
-        UpdatePreviewOffsets(dir);
     }
 
     private void TrySetVehicleIcon()
@@ -103,8 +86,6 @@ public sealed partial class HardpointMenu : FancyWindow
             return;
 
         VehicleIcon.SetEntity(vehicle);
-        VehicleIcon.OverrideDirection = Direction.South;
-        _vehicleSpin = 0f;
         _vehicleIconSet = true;
     }
 
@@ -405,7 +386,7 @@ public sealed partial class HardpointMenu : FancyWindow
             });
         }
 
-        UpdatePreviewOffsets(VehicleIcon.OverrideDirection ?? Direction.South);
+        UpdatePreviewOffsets();
     }
 
     private bool TryGetOverlaySpec(EntityUid item, string fallbackRsi, out string rsi, out string state)
@@ -454,7 +435,7 @@ public sealed partial class HardpointMenu : FancyWindow
         return new PreviewOffset(a.Base + b.Base, useDirectional, north, east, south, west);
     }
 
-    private void UpdatePreviewOffsets(Direction dir)
+    private void UpdatePreviewOffsets()
     {
         if (_previewOverlays.Count == 0)
             return;
@@ -463,7 +444,7 @@ public sealed partial class HardpointMenu : FancyWindow
 
         foreach (var overlay in _previewOverlays)
         {
-            var effectiveDir = GetEffectiveDirection(dir, overlay.DirectionCount);
+            var effectiveDir = overlay.DirectionCount <= 1 ? Direction.South : VehicleIconDirection;
             overlay.View.OverrideDirection = effectiveDir;
             var offsetPixels = GetOffsetPixels(overlay.Offset, effectiveDir);
             var offsetMeters = offsetPixels / PixelsPerMeter;
@@ -476,40 +457,12 @@ public sealed partial class HardpointMenu : FancyWindow
         if (!offset.UseDirectional)
             return offset.Base;
 
-        var angle = dir.ToAngle();
-        var normalized = angle.Theta % MathF.Tau;
-        if (normalized < 0f)
-            normalized += MathF.Tau;
-
-        var segment = MathHelper.PiOver2;
-        var index = (int) Math.Floor(normalized / segment) & 3;
-        var t = (float) ((normalized - index * segment) / segment);
-
-        var current = offset.Base + GetDirectionalOffset(offset, index);
-        var next = offset.Base + GetDirectionalOffset(offset, (index + 1) & 3);
-        return Vector2.Lerp(current, next, t);
-    }
-
-    private static Direction GetEffectiveDirection(Direction dir, int directionCount)
-    {
-        if (directionCount <= 1)
-            return Direction.South;
-
-        if (directionCount <= 4)
-            return dir.Convert(RsiDirectionType.Dir4).Convert();
-
-        return dir;
-    }
-
-    private static Vector2 GetDirectionalOffset(PreviewOffset offset, int index)
-    {
-        return index switch
+        return offset.Base + dir switch
         {
-            0 => offset.South,
-            1 => offset.East,
-            2 => offset.North,
-            3 => offset.West,
-            _ => Vector2.Zero
+            Direction.North => offset.North,
+            Direction.East => offset.East,
+            Direction.West => offset.West,
+            _ => offset.South,
         };
     }
 

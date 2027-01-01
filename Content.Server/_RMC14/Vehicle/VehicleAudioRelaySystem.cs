@@ -36,6 +36,13 @@ public sealed partial class VehicleAudioRelaySystem : EntitySystem
         if (maxDistance <= 0f)
             maxDistance = AudioParams.Default.MaxDistance;
 
+        if (_transform.GetMap(ent.Owner) is { } soundMapUid &&
+            TryComp(soundMapUid, out VehicleInteriorLinkComponent? interiorLink))
+        {
+            RelayInteriorToOutsideViewers(interiorLink.Vehicle, comp, args.NewPosition, maxDistance);
+            return;
+        }
+
         var links = EntityQueryEnumerator<VehicleInteriorLinkComponent>();
         while (links.MoveNext(out _, out var link))
         {
@@ -57,6 +64,55 @@ public sealed partial class VehicleAudioRelaySystem : EntitySystem
 
             RelayToOccupants(interior, comp, distance, maxDistance);
         }
+    }
+
+    private void RelayInteriorToOutsideViewers(EntityUid vehicle, AudioComponent source, EntityCoordinates position, float maxDistance)
+    {
+        if (Deleted(vehicle) || !TryComp(vehicle, out VehicleInteriorComponent? interior))
+            return;
+
+        if (interior.Passengers.Count == 0 && interior.Xenos.Count == 0)
+            return;
+
+        var soundPosition = _transform.ToMapCoordinates(position);
+        var specifier = new ResolvedPathSpecifier(source.FileName);
+
+        foreach (var occupant in interior.Passengers)
+        {
+            RelayInteriorToOccupant(occupant, source, specifier, soundPosition, maxDistance);
+        }
+
+        foreach (var occupant in interior.Xenos)
+        {
+            RelayInteriorToOccupant(occupant, source, specifier, soundPosition, maxDistance);
+        }
+    }
+
+    private void RelayInteriorToOccupant(
+        EntityUid occupant,
+        AudioComponent source,
+        ResolvedSoundSpecifier specifier,
+        MapCoordinates soundPosition,
+        float maxDistance)
+    {
+        if (TerminatingOrDeleted(occupant) ||
+            !IsListeningOutside(occupant) ||
+            !TryComp(occupant, out ActorComponent? actor))
+        {
+            return;
+        }
+
+        var occupantPosition = _transform.GetMapCoordinates(occupant);
+        if (occupantPosition.MapId != soundPosition.MapId)
+            return;
+
+        var distance = (occupantPosition.Position - soundPosition.Position).Length();
+        if (distance > maxDistance)
+            return;
+
+        var falloff = Math.Clamp(distance / maxDistance, 0f, 1f) * MaxFalloffDb;
+        var sourceParams = source.Params;
+        _audio.PlayGlobal(specifier, actor.PlayerSession, sourceParams.WithVolume(sourceParams.Volume + falloff));
     }
 
     private void RelayToOccupants(VehicleInteriorComponent interior, AudioComponent source, float distance, float maxDistance)

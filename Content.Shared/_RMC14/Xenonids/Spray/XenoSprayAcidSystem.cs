@@ -221,7 +221,8 @@ public sealed partial class XenoSprayAcidSystem : EntitySystem
                 splatter.Xeno = uid;
                 Dirty(spawned, splatter);
 
-                TryAcidVehicleWheels(spawned);
+                // TODO RMC14: spray acid wheel damage disabled for now, come back to it later
+                // TryAcidVehicleWheels(spawned);
 
                 if (_xenoSprayAcidQuery.TryComp(uid, out var xenoSprayAcid))
                 {

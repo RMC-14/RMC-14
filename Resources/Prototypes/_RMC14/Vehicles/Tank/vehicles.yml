@@ -89,9 +89,6 @@
     layers:
     - map: [ base ]
       state: tank_base
-    - map: [ armor ]
-      state: ARMOR
-      visible: false
     - map: [ primary ]
       state: tank_turret_0
       visible: false
@@ -103,6 +100,9 @@
       visible: false
     - map: [ rmc-wheels ]
       state: wheels_1
+    - map: [ armor ]
+      state: ARMOR
+      visible: false
   - type: PointLight
     enabled: false
     radius: 12
@@ -247,9 +247,6 @@
     layers:
     - map: [ base ]
       state: tank_base
-    - map: [ armor ]
-      state: ARMOR
-      visible: false
     - map: [ primary ]
       state: tank_turret_0
       visible: false
@@ -261,6 +258,9 @@
       visible: false
     - map: [ rmc-wheels ]
       state: wheels_1
+    - map: [ armor ]
+      state: ARMOR
+      visible: false
   - type: ItemSlots
     slots:
       armor:
