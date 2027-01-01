@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Entrenching;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Pulling;
+using Content.Shared._RMC14.Vehicle;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.HiveLeader;
 using Content.Shared._RMC14.Xenonids.Plasma;
@@ -573,6 +574,8 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
             DamageSpecifier damage;
             if (HasComp<BarricadeComponent>(target))
                 damage = defaults.BarricadeDamagePerStage;
+            else if (HasComp<VehicleWheelSlotsComponent>(target))
+                damage = defaults.VehicleDamagePerStage;
             else if (HasComp<MobStateComponent>(target))
                 damage = defaults.DamagePerStage;
             else

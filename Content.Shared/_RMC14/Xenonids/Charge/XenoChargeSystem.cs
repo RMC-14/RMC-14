@@ -43,7 +43,6 @@ public sealed partial class XenoChargeSystem : EntitySystem
     [Dependency] private SharedDestructibleSystem _destruct = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private GridVehicleMoverSystem _gridVehicleMover = default!;
-    [Dependency] private HardpointSystem _hardpoints = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -218,7 +217,7 @@ public sealed partial class XenoChargeSystem : EntitySystem
         if (_net.IsServer)
             _audio.PlayPvs(xeno.Comp.Sound, xeno);
 
-        var structDamage = xeno.Comp.Damage;
+        var structDamage = isVehicle ? xeno.Comp.VehicleDamage : xeno.Comp.Damage;
 
         if (crush != null)
         {
@@ -226,23 +225,13 @@ public sealed partial class XenoChargeSystem : EntitySystem
                 structDamage = crush.SetDamage;
         }
 
-        DamageSpecifier? damage;
-        if (isVehicle)
-        {
-            damage = _hardpoints.DamageHardpoint(targetId, targetId, xeno.Comp.VehicleDamage.GetTotal().Float())
-                ? xeno.Comp.VehicleDamage
-                : null;
-        }
-        else
-        {
-            //var finalDamage = _xeno.TryApplyXenoSlashDamageMultiplier(targetId, structDamage);
-            damage = _damageable.TryChangeDamage(
-                targetId,
-                structDamage,
-                origin: xeno,
-                tool: xeno,
-                shouldIgnoreClawLogic: true);
-        }
+        //var finalDamage = _xeno.TryApplyXenoSlashDamageMultiplier(targetId, structDamage);
+        var damage = _damageable.TryChangeDamage(
+            targetId,
+            structDamage,
+            origin: xeno,
+            tool: xeno,
+            shouldIgnoreClawLogic: true);
 
         if (_net.IsServer && isVehicle)
         {

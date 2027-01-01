@@ -21,6 +21,9 @@ public sealed partial class XenoToggleChargingDefaultCollideComponent : Componen
     public DamageSpecifier StructureDamagePerStage = new();  // CM13: momentum * 40
 
     [DataField, AutoNetworkedField]
+    public DamageSpecifier VehicleDamagePerStage = new();
+
+    [DataField, AutoNetworkedField]
     public int StageLoss = 1;
 
     [DataField, AutoNetworkedField]

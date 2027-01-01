@@ -226,6 +226,9 @@
       types:
         Blunt: 40
         Structural: 40
+    vehicleDamagePerStage:
+      types:
+        Blunt: 30
     maxStageDamageMultiplier: 1.0
     sound:
       path: /Audio/_RMC14/Effects/metal_crash.ogg
