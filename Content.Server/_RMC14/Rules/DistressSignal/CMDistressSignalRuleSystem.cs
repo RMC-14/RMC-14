@@ -157,6 +157,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
     [Dependency] private LarvaQueueSystem _larvaQueue = default!;
     [Dependency] private PvsOverrideSystem _pvs = default!;
 
+    private float _roundstartXenoEstimateFactor;
     private float _marinesPerXeno;
     private bool _autoBalance;
     private float _autoBalanceStep;
@@ -284,6 +285,7 @@ public sealed partial class CMDistressSignalRuleSystem : GameRuleSystem<CMDistre
         SubscribeLocalEvent<XenoComponent, ComponentInit>(OnXenoComponentInit);
         SubscribeLocalEvent<HiveMemberComponent, HiveChangedEvent>(OnHiveChanged);
 
+        Subs.CVar(_config, RMCCVars.RMCRoundstartXenoEstimateFactor, v => _roundstartXenoEstimateFactor = Math.Clamp(v, 0.1f, 1.0f), true);
         Subs.CVar(_config, RMCCVars.CMMarinesPerXeno, v => _marinesPerXeno = v, true);
         Subs.CVar(_config, RMCCVars.RMCAutoBalance, v => _autoBalance = v, true);
         Subs.CVar(_config, RMCCVars.RMCAutoBalanceStep, v => _autoBalanceStep = v, true);
