@@ -1,0 +1,115 @@
+﻿- type: entity
+  parent: CMGuidebookActionXenoBase
+  id: RMCGuidebookActionXenoRegurgitate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: regurgitate
+
+## Gardener
+- type: entity
+  parent: CMGuidebookActionXenoBase
+  id: RMCGuidebookActionXenoFruitChoose
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: gardener_plant_pick
+
+- type: entity
+  parent: CMGuidebookActionXenoBase
+  id: RMCGuidebookActionXenoFruitPlant
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: gardener_plant
+
+- type: entity
+  parent: CMGuidebookActionXenoBase
+  id: RMCGuidebookActionXenoPlantWeedsHardy
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: plant_gardener_weeds
+
+- type: entity
+  parent: CMGuidebookActionXenoBase
+  id: RMCGuidebookActionXenoResinSurge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: gardener_resin_surge
+
+### Gardener Fruits
+- type: entity
+  parent: BaseItem
+  id: XenoFruitGreaterRipe
+  name: greater resin fruit
+  description: A strange green-ish fruit-looking thing.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Xenos/xeno_fruit.rsi
+    layers:
+    - state: fruit_greater
+      map: [ "enum.XenoFruitLayers.Base" ]
+
+- type: entity
+  parent: XenoFruitGreaterRipe
+  id: XenoFruitUnstableRipe
+  name: unstable resin fruit
+  description: A strange turquoise fruit-looking thing.
+  components:
+  - type: Sprite
+    layers:
+    - state: fruit_unstable
+      map: [ "enum.XenoFruitLayers.Base" ]
+
+- type: entity
+  parent: XenoFruitGreaterRipe
+  id: XenoFruitSporeRipe
+  name: spore resin fruit
+  description: A strange mushroom-looking thing, with small orange glowing sacs, bobbing on the weird stalks.
+  components:
+  - type: Sprite
+    layers:
+    - state: fruit_spore
+      map: [ "enum.XenoFruitLayers.Base" ]
+
+- type: entity
+  parent: XenoFruitGreaterRipe
+  id: XenoFruitSpeedRipe
+  name: alacrit resin fruit
+  description: AA strange purple-ish fruit-looking thing.
+  components:
+  - type: Sprite
+    layers:
+    - state: fruit_speed
+      map: [ "enum.XenoFruitLayers.Base" ]
+
+- type: entity
+  parent: XenoFruitGreaterRipe
+  id: XenoFruitPlasmaRipe
+  name: cruor resin fruit
+  description: A strange blue-ish fruit-looking thing.
+  components:
+  - type: Sprite
+    layers:
+    - state: fruit_plasma
+      map: [ "enum.XenoFruitLayers.Base" ]
+
+## Healer
+- type: entity
+  parent: CMGuidebookActionXenoBase
+  id: RMCGuidebookActionXenoApplySalve
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: apply_salve
+
+- type: entity
+  parent: CMGuidebookActionXenoBase
+  id: RMCGuidebookActionXenoSacrifice
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: screech
