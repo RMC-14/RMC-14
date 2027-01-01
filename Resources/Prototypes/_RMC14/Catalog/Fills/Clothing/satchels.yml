@@ -65,6 +65,21 @@
     - id: RMCRadioHandheldColony
 
 - type: entity
+  parent: RMCSatchelMarineForeconSurvivorFill
+  id: RMCBackpackRTOBrokenMarineForeconSurvivorFill
+  suffix: FORECON, Filled
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Back/Backpacks/Marines/rto/broken.rsi
+    layers:
+    - state: icon
+      map: [ "base" ]
+    - state: open
+      map: [ "openLayer" ]
+    - state: closed
+      map: [ "closedLayer" ]
+
+- type: entity
   parent: RMCSatchelMarineLogisticsBig
   id: RMCSatchelMarineLogisticsBigForeconSurvivorFill
   suffix: FORECON Support Tech, Filled
