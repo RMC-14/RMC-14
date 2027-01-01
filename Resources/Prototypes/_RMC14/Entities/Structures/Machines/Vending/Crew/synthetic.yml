@@ -17,7 +17,6 @@
       takeAll: CMStandard
       entries:
       - id: RMCSynthResetKey
-      - id: RMCHeadsetSynth
     - name: Webbing
       choices: { CMAccessories: 1 }
       entries:
