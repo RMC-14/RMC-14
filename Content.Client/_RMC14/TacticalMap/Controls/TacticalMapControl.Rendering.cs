@@ -100,10 +100,11 @@ public sealed partial class TacticalMapControl
         DrawLabels(handle);
         DrawRoute(handle, time);
         DrawStructures(handle, time);
-        DrawBlips(handle, time);
+        DrawBlips(handle, time, false);
         DrawDeaths(handle);
         DrawRouteTarget(handle, time);
         DrawSelf(handle, time);
+        DrawBlips(handle, time, true);
         DrawWatched(handle, time);
         DrawMortarMarker(handle, time);
         DrawInfoText(handle);
@@ -620,12 +621,13 @@ public sealed partial class TacticalMapControl
         }
     }
 
-    private void DrawBlips(DrawingHandleScreen handle, TimeSpan time)
+    private void DrawBlips(DrawingHandleScreen handle, TimeSpan time, bool aboveSelf)
     {
+        var selfPriority = SelfDrawPriority;
         for (var i = 0; i < _blips.Count; i++)
         {
             var view = _blips[i];
-            if (IsStructureBlip(view.Blip))
+            if (IsStructureBlip(view.Blip) || view.Blip.DrawPriority > selfPriority != aboveSelf)
                 continue;
 
             // DrawSelf handles it when we have our own position, otherwise ping the feed copy

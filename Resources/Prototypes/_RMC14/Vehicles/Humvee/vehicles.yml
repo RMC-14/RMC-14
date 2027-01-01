@@ -159,6 +159,7 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips_large.rsi
       state: humvee
+    drawPriority: 1
 
 - type: entity
   parent: VehicleHumveeBase

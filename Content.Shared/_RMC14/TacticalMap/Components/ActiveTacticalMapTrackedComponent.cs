@@ -46,6 +46,9 @@ public sealed partial class ActiveTacticalMapTrackedComponent : Component
     public float RoofRange;
 
     [ViewVariables]
+    public int DrawPriority;
+
+    [ViewVariables]
     public HashSet<EntityUid> Channels = new();
 
     [ViewVariables]

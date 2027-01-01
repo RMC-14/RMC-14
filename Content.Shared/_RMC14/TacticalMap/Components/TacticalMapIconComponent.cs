@@ -15,4 +15,8 @@ public sealed partial class TacticalMapIconComponent : Component
 
     [DataField, AutoNetworkedField]
     public float Opacity = 1f;
+
+    // higher draws on top of lower
+    [DataField, AutoNetworkedField]
+    public int DrawPriority;
 }

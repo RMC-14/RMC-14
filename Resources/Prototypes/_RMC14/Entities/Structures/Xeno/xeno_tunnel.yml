@@ -27,6 +27,7 @@
     icon:
       sprite: /Textures/_RMC14/Interface/map_blips/Xeno/structures.rsi
       state: xenotunnel
+    drawPriority: 1
   - type: TacticalMapAlwaysVisible
   - type: UserInterface
     interfaces:

@@ -37,9 +37,13 @@ public sealed partial class TacticalMapSystem
         string Name,
         string? Role,
         TacticalMapTileFlags RoofBlocked,
-        float RoofRange);
+        float RoofRange,
+        int DrawPriority);
 
     private HashSet<EntityUid> _dirtyTracked = new();
+
+    // positioned through something else that moves without them getting a move event (vehuicles)
+    private readonly HashSet<EntityUid> _redirectedTracked = new();
     private const string EmptyJobIconState = "empty";
 
     private static readonly SpriteSpecifier.Rsi UnknownIcon = new(new ResPath("/Textures/_RMC14/Interface/map_blips/Other/other.rsi"), "unknown");
@@ -129,6 +133,7 @@ public sealed partial class TacticalMapSystem
     {
         RemoveFromChannels(ent);
         _dirtyTracked.Remove(ent);
+        _redirectedTracked.Remove(ent);
     }
 
     private void OnRoofingChanged(ref RoofingEntityChangedEvent args)
@@ -170,7 +175,13 @@ public sealed partial class TacticalMapSystem
             return;
 
         var ent = new Entity<ActiveTacticalMapTrackedComponent>(uid, comp);
-        if (!TryGetTrackedPosition(ent, out var map, out var indices))
+        var found = TryGetTrackedPosition(ent, out var map, out var indices, out var redirected);
+        if (redirected)
+            _redirectedTracked.Add(uid);
+        else
+            _redirectedTracked.Remove(uid);
+
+        if (!found)
         {
             RemoveFromChannels(ent);
             comp.Map = null;
@@ -231,13 +242,15 @@ public sealed partial class TacticalMapSystem
             comp.Name,
             comp.Role,
             comp.RoofBlocked,
-            comp.RoofRange);
+            comp.RoofRange,
+            comp.DrawPriority);
     }
 
-    private bool TryGetTrackedPosition(EntityUid uid, out Entity<TacticalMapComponent> map, out Vector2i indices)
+    private bool TryGetTrackedPosition(EntityUid uid, out Entity<TacticalMapComponent> map, out Vector2i indices, out bool redirected)
     {
         map = default;
         indices = default;
+        redirected = false;
 
         var target = uid;
         var xform = Transform(uid);
@@ -247,10 +260,11 @@ public sealed partial class TacticalMapSystem
         {
             var ev = new TacticalMapGetTrackedPositionEvent();
             RaiseLocalEvent(uid, ref ev);
-            if (ev.Target is { } redirected && redirected != uid)
+            if (ev.Target is { } redirectedUid && redirectedUid != uid)
             {
-                target = redirected;
-                xform = Transform(redirected);
+                target = redirectedUid;
+                xform = Transform(redirectedUid);
+                redirected = true;
             }
         }
 
@@ -281,6 +295,7 @@ public sealed partial class TacticalMapSystem
         comp.Role = appearance.Role;
         comp.RoofBlocked = appearance.RoofBlocked;
         comp.RoofRange = appearance.RoofRange;
+        comp.DrawPriority = appearance.DrawPriority;
     }
 
     private Appearance GetAppearance(EntityUid ent)
@@ -288,11 +303,13 @@ public sealed partial class TacticalMapSystem
         SpriteSpecifier.Rsi? icon = null;
         SpriteSpecifier.Rsi? background = null;
         var opacity = 1f;
+        var drawPriority = 0;
         if (TryComp(ent, out TacticalMapIconComponent? iconComp))
         {
             icon = iconComp.Icon;
             background = iconComp.Background;
             opacity = iconComp.Opacity;
+            drawPriority = iconComp.DrawPriority;
         }
 
         if (TryComp(ent, out MapBlipIconOverrideComponent? iconOverride) && iconOverride.Icon != null)
@@ -339,7 +356,7 @@ public sealed partial class TacticalMapSystem
         }
 
         var role = HasComp<XenoComponent>(ent) ? null : GetRoleName(ent);
-        return new Appearance(icon, background, color, opacity, flags, start, end, Name(ent), role, roofBlocked, roofRange);
+        return new Appearance(icon, background, color, opacity, flags, start, end, Name(ent), role, roofBlocked, roofRange, drawPriority);
     }
 
     // yes it not pretty
@@ -378,7 +395,7 @@ public sealed partial class TacticalMapSystem
         if (TryComp(uid, out TacticalMapTrackedComponent? tracked) && !tracked.TrackDead && _mobState.IsDead(uid))
             return false;
 
-        if (!TryGetTrackedPosition(uid, out var map, out var indices))
+        if (!TryGetTrackedPosition(uid, out var map, out var indices, out _))
             return false;
 
         mapId = map;
@@ -408,7 +425,8 @@ public sealed partial class TacticalMapSystem
             appearance.Name,
             appearance.Role,
             appearance.RoofBlocked,
-            appearance.RoofRange);
+            appearance.RoofRange,
+            appearance.DrawPriority);
         return true;
     }
 

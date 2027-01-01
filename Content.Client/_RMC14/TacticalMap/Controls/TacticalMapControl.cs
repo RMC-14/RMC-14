@@ -176,6 +176,12 @@ public sealed partial class TacticalMapControl : Control
     {
         _blips.Clear();
         _blips.AddRange(blips);
+        if (_blips.Exists(static b => b.Blip.DrawPriority != 0))
+        {
+            _blips.Clear();
+            _blips.AddRange(blips.OrderBy(static b => b.Blip.DrawPriority));
+        }
+
         _structureBlips.Clear();
         _roofsBuffer.Clear();
         for (var i = 0; i < _blips.Count; i++)
@@ -337,16 +343,18 @@ public sealed partial class TacticalMapControl : Control
 
         var half = GetBlipSize() / 2f;
 
-        // self is drawn from the user component, so check it first & skip its feed copy
-        if (_selfIndices is { } selfIndices && _selfBlip is { } selfBlip && IsOver(pixel, selfIndices, half))
-        {
-            found = selfBlip with { Indices = selfIndices };
-            return true;
-        }
-
+        // self is drawn from the user component, so check it at its priority & skip its feed copy
+        var selfChecked = false;
         for (var i = _blips.Count - 1; i >= 0; i--)
         {
             var view = _blips[i];
+            if (!selfChecked && view.Blip.DrawPriority <= SelfDrawPriority)
+            {
+                selfChecked = true;
+                if (TryHoverSelf(pixel, half, out found))
+                    return true;
+            }
+
             if (_selfIndices != null && view.Entity == _selfEntity)
                 continue;
 
@@ -357,7 +365,19 @@ public sealed partial class TacticalMapControl : Control
             return true;
         }
 
-        return false;
+        return !selfChecked && TryHoverSelf(pixel, half, out found);
+    }
+
+    private int SelfDrawPriority => _selfBlip?.DrawPriority ?? 0;
+
+    private bool TryHoverSelf(Vector2 pixel, float half, out TacticalMapBlip found)
+    {
+        found = default;
+        if (_selfIndices is not { } selfIndices || _selfBlip is not { } selfBlip || !IsOver(pixel, selfIndices, half))
+            return false;
+
+        found = selfBlip with { Indices = selfIndices };
+        return true;
     }
 
     private bool IsOver(Vector2 pixel, Vector2i indices, float half)
