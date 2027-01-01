@@ -27,6 +27,10 @@
     blacklist:
       components:
       - Xeno
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideRoleCombatTechnician
 
 - type: entity
   name: emergency toolbox

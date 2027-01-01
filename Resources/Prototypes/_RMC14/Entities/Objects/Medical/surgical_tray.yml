@@ -29,10 +29,11 @@
       - CMSynthGraft
       components:
       - CMSurgeryTool
-# TODO Should also be able to have PICT FixOVein and Nanopaste
+  # TODO RMC14 Should also be able to have PICT FixOVein and Nanopaste
   - type: PhysicalComposition
     materialComposition:
       RMCPlastic: 3000
+  # TODO RMC14 RMCGuidebookSurgery GuideHelp
 
 - type: entity
   parent: RMCSurgicalTrayEmpty

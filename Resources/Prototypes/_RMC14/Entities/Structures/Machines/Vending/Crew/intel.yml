@@ -133,6 +133,10 @@
       entries:
       - id: CMHeadsetIntel
       - id: CMMRE
+    - name: Job Guide
+      entries:
+      - id: RMCGuidebookIntel
+        recommended: true
     - name: Gloves
       choices: { CMHands: 1 }
       entries:
@@ -367,3 +371,6 @@
     - id: CMPamphletIntel
     - id: RMCIntelDetector
     - id: RMCPouchDocument
+  - type: GuideHelp
+    guides:
+    - RMCIntel

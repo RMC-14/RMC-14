@@ -50,6 +50,9 @@
     - RMCOrbitalCannonWarheadCluster
     - RMCOrbitalCannonWarheadIncendiary
     - RMCOrbitalCannonWarheadAegis
+  - type: GuideHelp
+    guides:
+    - RMCGuideOB
 
 - type: entity
   id: RMCOrbitalCannonFuel
@@ -89,6 +92,9 @@
     whitelist:
       components:
       - Xeno
+  - type: GuideHelp
+    guides:
+    - RMCGuideOB
 
 - type: entity
   abstract: true
@@ -129,6 +135,9 @@
     whitelist:
       components:
       - Xeno
+  - type: GuideHelp
+    guides:
+    - RMCGuideOB
 
 - type: entity
   parent: RMCOrbitalCannonWarheadBase
@@ -358,6 +367,9 @@
     blacklist:
       components:
       - Xeno
+  - type: GuideHelp
+    guides:
+    - RMCGuideOB
 
 - type: entity
   parent: CMSeatBase
@@ -504,3 +516,6 @@
   - type: OrbitalCannonTray
   - type: WallMount
     arc: 175
+  - type: GuideHelp
+    guides:
+    - RMCGuideOB

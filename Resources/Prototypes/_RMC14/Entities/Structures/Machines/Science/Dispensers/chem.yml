@@ -111,6 +111,10 @@
           tags:
           - GlassBeaker
           - ChemDispensable
+  - type: GuideHelp
+    guides:
+    - RMCGuideChemicals
+    - RMCMedical
 
 - type: entity
   parent: RMCChemDispenserBase

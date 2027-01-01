@@ -1,0 +1,48 @@
+<Document>
+  # Fission Mailed: How to Operate a Blockbuster
+  ## The Nuclear Explosive
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCNuke"/>
+  </Box>
+
+  Hello and thank you for choosing the Nuclear Regulatory Comission archive for your nuclear information needs. Today's crash course will deal with the operation of a 'Blockbuster' Large Atomic Fission Demolition Device (ELAFDD), designed and manufactured with the purpose of allowing UNMC patrol vessels to carry and utilize atomic ordnance without having the capabilities of remotely launching them.
+
+  - The device requires to be placed in an fixed position. This is accomplished using a button on the interface which  allows for the deployment and anchoring of the device into place. If this is done, to unbolt it, you must utilize the same button you used to anchor.
+  - If you wish or need to move the device to any other designated detonation zone at any point in time before the detonation timer begins, you need to firstly cancel decryption, and then toggle off the anchoring of the device, move it, and re-anchor, not forgetting to restart decryption.
+  - The device requires decryption through an dial-up connection which is then transmitted by radio back to the receiving vessel, make sure all telecommunication towers available on the designated detonation zone are operating with no problems.
+  <Box>
+    <GuideEntityEmbed Entity="RMCCommunicationsTower" Caption="Communication tower 1"/>
+    <GuideEntityEmbed Entity="RMCCommunicationsTower" Caption="Communication tower 2"/>
+  </Box>
+
+  ## Step by step guide to your demolition
+  - Make sure you have proper access to the device's panel.
+  - Place the nuclear device in the designated detonation zone.
+  <ColorBox Color="#323b46" OutlineColor="#3c78b0">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      <Box> [head=3][bold][color=#3c78b0]Important information[/color][/bold][/head] </Box>
+      The device will not be able to operate if placed less than 1 tile away from any walls.
+    </Box>
+  </ColorBox>
+  - Extend and anchor the nuclear device through its interface.
+  - Turn the safety of the nuclear device off through its interface.
+  - Make sure all communication towers in the designated detonation zone are funtional. [bold]Unexpected communication loss may result in data loss.[/bold]
+  - Start the decryption sequence of the nuclear device off through its interface.
+  <ColorBox Color="#323b46" OutlineColor="#3c78b0">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      <Box> [head=3][bold][color=#3c78b0]Important information[/color][/bold][/head] </Box>
+      The typical decryption time is 10 minutes however this can increase if any data loss occurs.
+    </Box>
+  </ColorBox>
+
+  - After the decryption has been completed the detonation timer of the nuclear device can be started through its interface.
+
+  <ColorBox Color="#3d1f1f" OutlineColor="#a83232">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      <Box> [head=2][bold][color=#ff6b6b]DANGER![/color][/bold][/head] </Box>
+        Once the detonation has started the device cannot be deactivated or moved!
+        [bold]The device will detonate 3 minutes from detonation start![/bold]
+    </Box>
+  </ColorBox>
+</Document>

@@ -220,6 +220,11 @@
       - EntrenchingTool
       - LightReplacer
   - type: FixedItemSizeStorage
+  - type: GuideHelp
+    guides:
+    - RMCGuideRoleCombatTechnician
+    - RMCGuideRoleMaintenanceTechnician
+    - RMCGuideCommunicationsTowers
 
 - type: entity
   parent: CMBeltUtility

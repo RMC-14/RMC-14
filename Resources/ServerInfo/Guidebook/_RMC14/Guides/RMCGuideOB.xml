@@ -1,0 +1,56 @@
+<Document>
+  # Guide to the UNMC Orbital Bombardment System
+  ## Step by step instructions:
+  - Load a warhead in the Orbital Cannon Tray, [bold]an Powerloader is required.[/bold]
+  <Box>
+    <GuideEntityEmbed Entity="RMCOrbitalCannonWarheadExplosive" Caption="High Explosive warhead"/>
+    <GuideEntityEmbed Entity="RMCOrbitalCannonWarheadCluster" Caption="Cluster warhead"/>
+    <GuideEntityEmbed Entity="RMCOrbitalCannonWarheadIncendiary" Caption="Incendiary warhead"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="RMCMechPowerLoader" Caption="Powerloader"/>
+    <GuideEntityEmbed Entity="RMCOrbitalCannonTray" Caption="Orbital Cannon Tray"/>
+  </Box>
+  - Load the required amount of solid fuel in the Orbital Cannon Tray, [bold]make sure to check the Orbital Cannon Console for the amount of fuel required.[/bold]
+  <Box>
+    <GuideEntityEmbed Entity="RMCOrbitalCannonFuel" Caption="Solid Fuel"/>
+    <GuideEntityEmbed Entity="RMCOrbitalCannonComputer" Caption="Orbital Cannon Console"/>
+  </Box>
+  <ColorBox Color="#3d1f1f" OutlineColor="#a83232">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      <Box> [head=2][bold][color=#ff6b6b]DANGER![/color][/bold][/head] </Box>
+      The amount of fuel loaded must match the amount specified in the orbital cannon console for the specific warhead loaded.
+
+      [bold]Misfueling the cannon will result in significant deviation from the intended impact location![/bold]
+    </Box>
+  </ColorBox>
+  - Open the Orbital Cannon Console's interface.
+  - Load the Tray into the Cannon.
+  - Chamber the Tray's content into the cannon barrel, [bold]this cannot be undone![/bold]
+  <ColorBox Color="#3a3320" OutlineColor="#b08d3c">
+    <Box Orientation="Vertical" HorizontalAlignment="Center" Margin="6">
+      <Box> [head=3][bold][color=#ddb24d]WARNING![/color][/bold][/head] </Box>
+      Chambering the tray cannot be undone! The Orbital Cannon must be fired to empty the tray.
+
+      [bold]Check with one of your superiors before chambering the tray![/bold]
+      <Box>
+        <GuideEntityEmbed Entity="RMCGuidebookRoleCE"/>
+        <GuideEntityEmbed Entity="RMCGuidebookRoleXO"/>
+      </Box>
+    </Box>
+  </ColorBox>
+  - The CIC staff can now fire the Orbital Cannon from any overwatch console.
+  - After firing, unload the Tray from the Orbital Cannon.
+  - Inspect the Tray to make sure it is empty and operational
+
+  ## Troubleshooting:
+  - If you've loaded a tray with an incorrect payload, you can still unload the tray's payload as long as it hasn't been chambered.
+  - If an incorrect payload is chambered, it can only be removed by firing it.
+  - If the Orbital Cannon Console has no power, check the Weapon Control Room's APC.
+  - If the Orbital Cannon Console is broken, contact UNMC High Command for a replacement.
+  - In case of direct damage to the Orbital Cannon itself, do not attempt to use or repair the cannon.
+  - In case of hull breach or fire, make sure to remove the Cannon's payload and move it to a safe location.
+  - If the Orbital Tray jams, apply lubricant to the conveyor belt.
+  - If a cable of the Orbital Cannon System is severed, contact UNMC High Command for a replacement.
+  - If the Cannon's cable connector breaks, turn off the Orbital Cannon Console and contact UNMC High Command for a replacement.
+</Document>

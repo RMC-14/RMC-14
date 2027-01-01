@@ -75,3 +75,13 @@
 - type: playTimeTracker
   id: CMJobCargoTech
   isHumanoid: true
+
+- type: entity
+  parent: CMGuidebookRole
+  id: RMCGuidebookRoleRT
+  name: The Requisitions Technician
+  description: The Requisitions Technician.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: cargo_tech

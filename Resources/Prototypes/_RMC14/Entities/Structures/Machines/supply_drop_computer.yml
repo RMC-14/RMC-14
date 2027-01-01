@@ -35,6 +35,9 @@
     blacklist:
       components:
       - Xeno
+  - type: GuideHelp
+    guides:
+    - RMCRequisitions
 
 - type: entity
   abstract: true

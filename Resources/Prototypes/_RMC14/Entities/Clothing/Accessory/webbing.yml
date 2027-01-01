@@ -770,6 +770,11 @@
       damageCoefficient: 0
       worn: false
     - type: StoreAfterFailedInteract
+    - type: GuideHelp
+      guides:
+      - RMCGuideRoleCombatTechnician
+      - RMCGuideRoleMaintenanceTechnician
+      - RMCGuideCommunicationsTowers
 
 - type: entity
   parent: RMCToolWebbingSmall

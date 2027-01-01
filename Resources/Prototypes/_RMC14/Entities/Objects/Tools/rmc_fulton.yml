@@ -25,6 +25,9 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: RMCFulton
+  - type: GuideHelp
+    guides:
+    - RMCIntel
 
 - type: entity
   parent: RMCFulton

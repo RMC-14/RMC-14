@@ -254,6 +254,10 @@
       - id: RMCScabbardMacheteFilled
       - id: CMSatchelMarine
         recommended: true
+    - name: Job Guide
+      entries:
+      - id: RMCGuidebookSL
+        recommended: true
     - name: Belt
       choices: { CMBelt: 1 }
       entries:
