@@ -134,17 +134,17 @@
   - RMCAccessTSEPABrig
   - RMCAccessTSEPAInspector
 
-# Survivor Synth Access
+# Survivor Synth Access, changed to just have synth access and colony AA
 - type: accessGroup
-  id: ColonistSynthShipside
+  id: ColonistSynth
   tags:
-  - CMAccessCMO
-  - CMAccessMedical
-  - CMAccessResearch
-  - CMAccessChemistry
-  - CMAccessMaint
-  - CMAccessEngineering
-  - CMAccessCE
-  - CMAccessOT
   - RMCAccessSynth
-  - RMCAccessDatabase
+  - CMAccessColonyPublic
+  - CMAccessColonyLogistics
+  - CMAccessColonyEngineering
+  - CMAccessColonyResearch
+  - CMAccessColonyBrig
+  - CMAccessColonyMedbay
+  - CMAccessColonyCommand
+  - CMAccessColonyChem
+  - CMAccessColonyArmory

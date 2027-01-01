@@ -4,6 +4,8 @@
   name: rmc-job-name-pmc-synth
   ranks:
     RMCRankWeYaPMCSynthetic: [ ]
+  accessGroups:
+  - ColonistSynth
   startingGear: RMCGearPMCSyntheticSurvivor
   icon: "RMCJobIconPMCSynthetic"
   playTimeTracker: RMCJobSyntheticColony

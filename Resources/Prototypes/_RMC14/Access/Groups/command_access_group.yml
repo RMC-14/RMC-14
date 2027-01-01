@@ -213,4 +213,45 @@
   tags:
   - RMCAccessSynth
   - RMCAccessDatabase
+  - CMAccessAlpha # Squad prep access
+  - CMAccessArmory # MP weapon vault
+  - CMAccessASO # auxiliary support officer
+  - CMAccessBravo # Squad prep access
+  - CMAccessBrig # MP Access
+  - CMAccessCE # chief engineer
+  - CMAccessCharlie # Squad prep access
+  - CMAccessCMO # chief medical officer
+  - CMAccessCMP # chief MP
+  - CMAccessCO # commanding officer
+  - RMCAccessCommand # all command level doors, including bridge. May need to be split.
+  - CMAccessCrewman # access for dropship maintenance doors
+  - CMAccessChemistry # access for chem doors and chem machines
+  - CMAccessDelta # Squad prep access
+  - CMAccessDropship # access to open dropship doors
+  - CMAccessEngineering # ship-side engineering
+  - CMAccessCombatTechPrep # combat technician
+  - CMAccessFTLPrep # fireteam leader
+  - CMAccessKitchen # chef access
+  - CMAccessMaint # maints
+  - CMAccessMarinePrep # access to the basic areas of marine prep, where marines exit cryo and get food.
+  - CMAccessMedical # the medical department locked doors, like surgery rooms and the supply closet
+  - RMCAccessMorgue # morgue access
+  - CMAccessMedPrep # hospital corpsman
+  - CMAccessOT # ordnance tech
+  - CMAccessPilot # dropship pilot door access
+  - CMAccessPress # correspondent access
+  - CMAccessQM # Logistics Officer
+  - CMAccessRequisitions # (cargo)
+  - CMAccessResearch # research access
+  - CMAccessSEA # senior enlisted
+  - CMAccessSmartPrep # smart gun operator
+  - CMAccessSpecPrep # weapons specialist
+  - CMAccessSquadLeaderPrep # squad leader access
+  - CMAccessMarineRifleman # this access is used for the basic vendor, which only the rifleman can use.
+  - RMCAccessTSEPAInspector # tsepa inspector
+  - RMCAccessTSEPABrig # tsepa brig / senior constables
+  - RMCAccessTSEPA # tsepa
+  - RMCAccessFieldDoctor
   - RMCAccessSeniorCommand
+  - RMCAccessLogs
+  - RMCAccessVehicleCrew

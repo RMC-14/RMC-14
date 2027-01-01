@@ -123,6 +123,7 @@
         startingItem: RMCM5Bayonet
   - type: CMItemSlots
     startingItem: RMCM5Bayonet
+  - type: CMHolster
 
 # Orange
 - type: entity

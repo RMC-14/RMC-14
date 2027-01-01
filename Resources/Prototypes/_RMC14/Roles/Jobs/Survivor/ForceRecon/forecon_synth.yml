@@ -12,8 +12,7 @@
     RMCRankWarrantOfficer: [ ]
   supervisors: rmc-job-supervisors-commander
   accessGroups:
-  - Colony # ACCESS_LIST_COLONIAL_ALL
-  - ColonistSynthShipside # All medbay + engineering + synth accesses
+  - ColonistSynth
   startingGear: RMCGearForeconSynthetic
   spawnMenuRoleName: FORECON Synthetic (Survivor)
   icon: "RMCJobIconReconSynthetic"

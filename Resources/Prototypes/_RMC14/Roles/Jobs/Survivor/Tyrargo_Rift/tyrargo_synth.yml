@@ -7,8 +7,7 @@
     RMCRankFirstSergeant: []
   supervisors: rmc-job-supervisors-commander
   accessGroups:
-  - ColonistEngi
-  - Synth
+  - ColonistSynth
   startingGear: RMCGearTyrargoSynthetic
   spawnMenuRoleName: UNMC Synthetic (Tyrargo Rift Survivor)
   roleWeight: 0.25

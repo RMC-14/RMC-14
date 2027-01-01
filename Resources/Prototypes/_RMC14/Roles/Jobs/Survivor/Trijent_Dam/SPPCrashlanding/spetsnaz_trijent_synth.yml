@@ -6,6 +6,8 @@
   ranks:
     RMCRankSPPWarrantOfficer: []
   icon: "RMCJobIconSPPSpetsnazSynth"
+  accessGroups:
+  - ColonistSynth
   spawnMenuRoleName: SPP Spetsnaz D/SRU Synthetic (Trijent Special Survivor)
   playTimeTracker: RMCJobSyntheticColony
   special:

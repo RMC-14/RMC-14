@@ -4,6 +4,8 @@
   name: rmc-job-name-para-synth
   ranks:
     RMCRankTSEWarrantOfficer2: [ ]
+  accessGroups:
+  - ColonistSynth
   startingGear: RMCGearParaSupportSynthetic
   icon: RMCJobIconParaSupportSynthetic
   playTimeTracker: RMCJobSyntheticColony
@@ -48,7 +50,6 @@
     pocket1: RMCPouchSurvivalSynthFill
     pocket2: RMCPouchElectronics
     outerClothing: RMCArmorParaSynthVestFill
-    suitstorage: RMCFlashlight
 
 - type: entity
   parent: CMSpawnPointJobBase
