@@ -122,6 +122,9 @@ rmc-ui-akimbo-mode-both = Fire both
 rmc-ui-akimbo-mode-alternate = Alternate hands
 rmc-ui-akimbo-mode-keep = Keep active hand
 rmc-night-vision-mode-verb = Set night vision: {$mode}
+rmc-ui-entity-menu = Right-click menu grouping
+rmc-ui-entity-menu-0 = Disabled
+rmc-ui-entity-menu-1 = Enabled
 
 rmc-area-info = {$area}{$restrictions}
 rmc-tacmap-alert-ceiling-level-0 = [color=green]✓[/color] All actions allowed
