@@ -306,6 +306,8 @@
   components:
   - type: Sprite
     state: yellow
+  - type: Area
+    xenoHiveSetupRestriction: null
 
 - type: entity
   parent: RMCAreaLv522OutdoorsColonyStreets
@@ -1065,6 +1067,7 @@
   - type: Sprite
     state: unknown
   - type: Area
+    xenoHiveSetupRestriction: null
     CAS: false
     fulton: false
     lasing: false
