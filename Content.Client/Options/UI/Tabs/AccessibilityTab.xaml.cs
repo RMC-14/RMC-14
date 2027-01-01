@@ -33,6 +33,7 @@ public sealed partial class AccessibilityTab : Control
         Control.AddOptionCheckBox(RMCCVars.RMCRepeatingFoodDoAfter, RMCRepeatingFoodDoAfterCheckBox); // RMC14
         Control.AddOptionCheckBox(RMCCVars.RMCChatSquadColorMode, RMCChatSquadColorModeCheckBox); // RMC14
         RMCAnnouncementOptions.Register(Control); // RMC14
+        RMCPopupDeluxeOptions.Register(Control); // RMC14
         // RMC14
         var crtTheme = Control.AddOptionCheckBox(RMCCVars.RMCCrtThemeEnabled, RMCCrtThemeEnabledCheckBox);
         Control.AddOptionCheckBox(RMCCVars.RMCCrtEffectsEnabled, RMCCrtEffectsEnabledCheckBox);

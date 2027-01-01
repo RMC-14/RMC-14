@@ -1,13 +1,32 @@
-using Content.Shared._RMC14.Stealth;
-using Content.Shared._RMC14.Xenonids.Invisibility;
+using Content.Shared._RMC14.Popups;
+using Content.Shared.Popups;
+using Robust.Shared.Player;
 
 namespace Content.Server._RMC14.Popups;
 
-public sealed class RMCPopupSystem : EntitySystem
+public sealed class RMCPopupSystem : SharedRMCPopupSystem
 {
-    public bool ShouldPopup(EntityUid recipient)
+    protected override void ShowTarget(
+        string? message,
+        EntityUid target,
+        EntityUid? user,
+        PopupType type,
+        bool cursor)
     {
-        // Don't show popups to others while invisible.
-        return !HasComp<EntityActiveInvisibleComponent>(recipient);
+        // they already saw it if they predicted it
+        if (message == null || target == user)
+            return;
+
+        RaiseNetworkEvent(new RMCPopupDeluxeEvent(message, type, cursor), target);
+    }
+
+    protected override void ShowOthers(string? message, EntityUid target, EntityUid? user, PopupType type)
+    {
+        if (message == null || !ShouldPopup(target))
+            return;
+
+        var filter = Filter.Pvs(target, entityManager: EntityManager)
+            .RemoveWhereAttachedEntity(ent => ent == target || ent == user);
+        RaiseNetworkEvent(new RMCPopupDeluxeOthersEvent(message, type, GetNetEntity(target)), filter);
     }
 }

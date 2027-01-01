@@ -1,7 +1,8 @@
 <Control xmlns="https://spacestation14.io"
          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
          xmlns:ui="clr-namespace:Content.Client.Options.UI"
-         xmlns:announce="clr-namespace:Content.Client._RMC14.Announce">
+         xmlns:announce="clr-namespace:Content.Client._RMC14.Announce"
+         xmlns:popups="clr-namespace:Content.Client._RMC14.Popups">
     <BoxContainer Orientation="Vertical">
         <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
             <BoxContainer Orientation="Vertical" Margin="8">
@@ -14,6 +15,7 @@
                 <CheckBox Name="RMCCrtThemeEnabledCheckBox" Text="{Loc 'rmc-ui-options-crt-theme'}" />
                 <CheckBox Name="RMCCrtEffectsEnabledCheckBox" Text="{Loc 'rmc-ui-options-crt-effects'}" />
                 <announce:RMCAnnouncementOptions Name="RMCAnnouncementOptions" />
+                <popups:RMCPopupDeluxeOptions Name="RMCPopupDeluxeOptions" />
                 <!-- RMC14 -->
                 <ui:OptionDropDown Name="RMCNightVisionColorDropDown" Title="{Loc 'rmc-ui-options-night-vision-color'}" />
                 <CheckBox Name="RMCTacMapXenoClickWatchCheckBox" Text="{Loc 'rmc-ui-options-tacmap-xeno-click-watch'}" />
