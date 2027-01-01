@@ -8,12 +8,16 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/pizza.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/pizza.rsi
-
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    internalDamage: 0
+    
 # Correspondent
 - type: entity
   parent: RMCMarineUniformBase
   id: RMCJumpsuitCorrespondent
-  name: correspodent uniform
+  name: correspondent uniform
   description: Standard-issue correspodents's uniform.
   components:
   - type: Sprite
@@ -62,7 +66,11 @@
   - type: Foldable
     unfoldVerbText: rmc-sleeves-verb-unfold
     foldVerbText: rmc-sleeves-verb-fold
-
+  - type: CMArmor
+    coverage:
+    - Torso
+    - Legs
+    
 - type: entity
   parent: RMCMarineUniformBase
   id: RMCJumpsuitDutchBandolier
@@ -292,7 +300,13 @@
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Athletic/shorts_red.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Athletic/shorts_red.rsi
+    sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/varadero_shorts.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    internalDamage: 0
+    coverage:
+    - Abdomen
 
 - type: entity
   parent: RMCJumpsuitRedShorts
@@ -375,6 +389,10 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/chaplain_uniform.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/chaplain_uniform.rsi
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    internalDamage: 0
 
 - type: entity
   parent: RMCJumpsuitCivilian
@@ -386,6 +404,9 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/virologists_jumpsuit.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/virologists_jumpsuit.rsi
+  - type: CMArmor
+    bio: 15
+    internalDamage: 10
 
 - type: entity
   parent: RMCJumpsuitCivilian
@@ -397,6 +418,9 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/scientist_jumpsuit.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/scientist_jumpsuit.rsi
+  - type: CMArmor
+    bio: 15
+    internalDamage: 10
 
 - type: entity
   parent: RMCJumpsuitCivilian
@@ -441,6 +465,14 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/weyamart.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/weyamart.rsi
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCUniformBase
@@ -452,6 +484,15 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/sanitation.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/sanitation.rsi
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    bio: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCUniformBase
@@ -463,6 +504,14 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/pizza_galaxy.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/pizza_galaxy.rsi
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCUniformBase
@@ -474,6 +523,14 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/daily_grind.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/daily_grind.rsi
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCUniformBase
@@ -485,6 +542,15 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/tartarus_mining.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/tartarus_mining.rsi
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    bio: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCJumpsuitCivilian
@@ -496,6 +562,13 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/doctor.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/doctor.rsi
+  - type: CMArmor
+    bio: 15
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCUniformBase
@@ -507,6 +580,14 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/emt.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Civilian/emt.rsi
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCJumpsuitEMT
@@ -594,6 +675,12 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/janitor.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/janitor.rsi
+  - type: CMArmor
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCUniformBase
@@ -605,6 +692,15 @@
     sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/engineer_worker.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Uniforms/Survivor/engineer_worker.rsi
+  - type: CMArmor
+    bullet: 10
+    melee: 10
+    bio: 10
+    internalDamage: 10
+    coverage:
+    - Torso
+    - Arms
+    - Legs
 
 - type: entity
   parent: RMCJumpsuitCivilianEngineerWorker
@@ -632,6 +728,10 @@
     startingAccessories:
     - RMCCLFArmband
     - RMCPatchCLF
+  - type: CMArmor
+    bullet: 0
+    melee: 0
+    internalDamage: 0
 
 - type: entity
   parent: RMCJumpsuitCLFSoldier

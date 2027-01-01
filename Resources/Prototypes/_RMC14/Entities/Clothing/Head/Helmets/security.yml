@@ -12,15 +12,17 @@
   - type: CMArmor
     melee: 30
     bullet: 10
+    internalDamage: 25
     # armor_laser = 10
     # armor_energy = 10
-    # armor_internaldamage = 25
+    coverage:
+    - Head
   - type: CMHardArmor
 
 - type: entity
   parent: ArmorHelmetRiot
   id: ArmorHelmetRiotOld
-  description: BA scarred riot helmet covered in cobwebs. It still protects your ears.
+  description: A scarred riot helmet covered in cobwebs. It still protects your ears.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Helmets/old_riot.rsi
@@ -45,6 +47,8 @@
   - type: CMArmor
     melee: 20
     bullet: 15
+    internalDamage: 20
     # armor_laser = 10
     # armor_energy = 10
-    # armor_internaldamage = 20
+    coverage:
+    - Head

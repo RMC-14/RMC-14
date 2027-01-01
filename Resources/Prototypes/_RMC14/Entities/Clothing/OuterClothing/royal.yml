@@ -8,6 +8,12 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Royal/light.rsi
+  - type: CMArmor
+    melee: 20
+    bullet: 20
+    bio: 20
+    explosionArmor: 15
+    internalDamage: 20
 
 - type: entity
   parent: RMCArmorRoyal
@@ -17,9 +23,8 @@
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Royal/light.rsi
   - type: CMArmor
-    bullet: 25 # CLOTHING_ARMOR_MEDIUMHIGH
-    bio: 20
-    explosionArmor: 20 # CLOTHING_ARMOR_MEDIUM
+    bullet: 25
+    explosionArmor: 20
   - type: RMCArmorSpeedTier
     speedTier: light
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_LIGHT
@@ -36,6 +41,9 @@
   - type: Storage
     grid:
     - 0,0,13,1 # 7 slots
+  - type: CMArmor
+    bullet: 25
+    explosionArmor: 20
 
 - type: entity
   parent: RMCArmorRoyal
@@ -69,6 +77,7 @@
     bullet: 35 # CLOTHING_ARMOR_HIGHPLUS (bullet)
     explosionArmor: 35 # CLOTHING_ARMOR_HIGHPLUS
     bio: 20 # CLOTHING_ARMOR_MEDIUM
+    internalDamage: 25
   - type: RMCArmorSpeedTier
     speedTier: heavy
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_LOWHEAVY
@@ -167,6 +176,9 @@
     melee: 15
     bullet: 20 # CLOTHING_ARMOR_MEDIUMHIGH
     explosionArmor: 15 # CLOTHING_ARMOR_MEDIUM
+    internalDamage: 20
+    coverage:
+    - Chest
   - type: RMCArmorSpeedTier
     speedTier: light
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_SUPER_LIGHT
@@ -188,6 +200,7 @@
       bullet: 0 # CLOTHING_ARMOR_NONE
       bio: 0 # CLOTHING_ARMOR_NONE
       explosionArmor: 0 # CLOTHING_ARMOR_NONE
+      internalDamage: 0
     - type: Storage
       grid:
         - 0,0,7,1 # 4 slots

@@ -16,6 +16,7 @@
     bio: 10
     explosionArmor: 25
     # armor_energy = 30
+    internalDamage: 20
   - type: RMCEarProtection
 
 - type: entity
@@ -36,9 +37,10 @@
     sprite: _RMC14/Objects/Clothing/Head/Helmets/CMB/cmb_helmet.rsi # TODO RMC14: Sprites
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Helmets/CMB/cmb_helmet.rsi # TODO RMC14: Sprites
-  - type: CMArmor # TODO RMC14: armor_internaldamage = CLOTHING_ARMOR_MEDIUMHIGH
+  - type: CMArmor
     bullet: 30
     bio: 30
+    internalDamage: 25
   - type: IntegratedVisors
     visorsToAdd:
     - RMCVisorNightVision
@@ -61,3 +63,11 @@
     sprite: _RMC14/Objects/Clothing/Head/Hats/beret_cmb.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/beret_cmb.rsi
+  - type: CMArmor
+    melee: 15
+    bullet: 15
+    bio: 10
+    explosionArmor: 15
+    internalDamage: 15
+    coverage:
+    - Head

@@ -13,6 +13,7 @@
     bullet: 20
     bio: 20
     explosionArmor: 20
+    internalDamage: 20
   - type: RMCArmorSpeedTier
     speedTier: light
   - type: ClothingSpeedModifier
@@ -73,6 +74,7 @@
   - type: CMArmor
     melee: 25
     bio: 25
+    internalDamage: 25
   - type: RMCArmorSpeedTier
     speedTier: medium
   - type: ClothingSpeedModifier

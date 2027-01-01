@@ -947,6 +947,12 @@
     - HeadTop
     - HeadSide
     - Snout
+  - type: CMArmor
+    bio: 30
+    # armor_rad = 50
+    internalDamage: 10
+    coverage:
+    - Head
 
 - type: entity
   parent: RMCHeadRadiationHood
@@ -963,6 +969,9 @@
     melee: 25
     bullet: 15
     explosionArmor: 10
+    internalDamage: 15
+    coverage:
+    - Head
     #rad: 50
 
 - type: entity
@@ -980,6 +989,9 @@
     bullet: 15
     bio: 10
     explosionArmor: 15
+    internalDamage: 15
+    coverage:
+    - Head
 
 # Durag
 - type: entity
@@ -1234,7 +1246,9 @@
     bullet: 15
     bio: 15
     explosionArmor: 10
-    # TODO 15 internal damage armor
+    internalDamage: 15
+    coverage:
+    - Head
     # TODO give cold protection
 
 # Chaplain

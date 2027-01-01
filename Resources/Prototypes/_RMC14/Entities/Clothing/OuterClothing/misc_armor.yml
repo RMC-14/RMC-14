@@ -11,6 +11,7 @@
     bullet: 10
     bio: 15
     explosionArmor: 10
+    internalDamage: 10
 
 - type: entity
   parent: RMCArmorTMCC

@@ -56,7 +56,7 @@
       bio: 10
       explosionArmor: 20
       # armor_energy = 15
-      # armor_internaldamage = 10
+      internalDamage: 10
 
 - type: entity
   parent: RMCHeadRoyalHelmet
@@ -159,10 +159,12 @@
     bullet: 20
     bio: 10
     explosionArmor: 20
+    internalDamage: 10
+    coverage:
+    - Head
     # armor_laser = 15
     # armor_energy = 15
     # armor_rad = 10
-    # armor_internaldamage = 10
 
 - type: entity
   parent: RMCHeadRoyalBeret
@@ -214,7 +216,7 @@
   - type: CMArmor
     melee: 25
     explosionArmor: 20
-    # armor_internaldamage = 30
+    internalDamage: 30
   - type: CycleableVisor
     containers:
     - rmc_visor_one

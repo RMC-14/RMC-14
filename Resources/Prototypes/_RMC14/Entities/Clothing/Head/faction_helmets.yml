@@ -104,7 +104,9 @@
     explosionArmor: 10
     # armor_laser = 10
     # armor_rad = 15
-    # armor_internaldamage = 10
+    internalDamage: 10
+    coverage:
+    - Head
 
 - type: entity
   parent: RMCArmorHelmetSkullcap
@@ -137,7 +139,7 @@
     explosionArmor: 20
     # armor_energy = 15
     # armor_rad = 20
-    # armor_internaldamage = 35
+    internalDamage: 35
 
 - type: entity
   parent: RMCArmorHelmetMercenary
@@ -150,7 +152,7 @@
     bullet: 55
     explosionArmor: 35
     # armor_rad = 20
-    # armor_internaldamage = 45
+    internalDamage: 45
 
 - type: entity
   parent: RMCArmorHelmetMercenary
@@ -211,9 +213,9 @@
     melee: 40
     bullet: 40
     bio: 30
-    explosionArmor: 70
+    explosionArmor: 100
     # armor_rad = 30
-    # armor_internaldamage = 30
+    internalDamage: 30
   - type: IgnoreContentsSize
     items:
       components:
