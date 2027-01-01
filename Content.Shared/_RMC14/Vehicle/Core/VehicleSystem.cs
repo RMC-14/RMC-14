@@ -180,7 +180,8 @@ public sealed partial class VehicleSystem : EntitySystem
 
         var interior = EnsureComp<VehicleInteriorComponent>(ent.Owner);
 
-        if (!interior.EntryLocks.Add(entryIndex))
+        if (interior.EntryLocks.TryGetValue(entryIndex, out var lockDoAfter) &&
+            _doAfter.IsRunning(lockDoAfter))
         {
             _popup.PopupEntity(Loc.GetString("rmc-vehicle-enter-busy"), args.User, args.User);
             return;
@@ -193,11 +194,10 @@ public sealed partial class VehicleSystem : EntitySystem
             NeedHand = false,
         };
 
-        if (!_doAfter.TryStartDoAfter(doAfter))
-        {
-            interior.EntryLocks.Remove(entryIndex);
+        if (!_doAfter.TryStartDoAfter(doAfter, out var doAfterId))
             return;
-        }
+
+        interior.EntryLocks[entryIndex] = doAfterId.Value;
 
         if (CanBypassLockWithDestroyedFrame(ent.Owner, args.User))
             _audio.PlayPvs(XenoFrameBreachSound, ent.Owner);
@@ -611,8 +611,12 @@ public sealed partial class VehicleSystem : EntitySystem
 
     private void OnVehicleEnterDoAfter(Entity<VehicleEnterComponent> ent, ref VehicleEnterDoAfterEvent args)
     {
-        if (TryComp(ent.Owner, out VehicleInteriorComponent? interior))
+        if (TryComp(ent.Owner, out VehicleInteriorComponent? interior) &&
+            interior.EntryLocks.TryGetValue(args.EntryIndex, out var lockDoAfter) &&
+            lockDoAfter == args.DoAfter.Id)
+        {
             interior.EntryLocks.Remove(args.EntryIndex);
+        }
 
         if (args.Cancelled || args.Handled)
             return;
