@@ -36,6 +36,34 @@ public static class XenoOverlayDrawing
         }
     }
 
+    public static void DrawDashedPath(DrawingHandleWorld handle, IReadOnlyList<Vector2> points, Color color, float thickness = CircleThickness)
+    {
+        var phase = 0f;
+        for (var i = 1; i < points.Count; i++)
+        {
+            phase = DrawDashedLine(handle, points[i - 1], points[i], color, thickness, phase);
+        }
+    }
+
+    public static float DrawDashedLine(DrawingHandleWorld handle, Vector2 from, Vector2 to, Color color, float thickness = CircleThickness, float phase = 0f)
+    {
+        var length = Vector2.Distance(from, to);
+        if (length <= 0.001f)
+            return phase;
+
+        var direction = (to - from) / length;
+        var step = CircleDashLength + CircleGapLength;
+        for (var start = -phase; start < length; start += step)
+        {
+            var near = Math.Max(0f, start);
+            var far = Math.Min(length, start + CircleDashLength);
+            if (far > near)
+                DrawSegment(handle, from + direction * near, from + direction * far, color, thickness);
+        }
+
+        return (phase + length) % step;
+    }
+
     public static void DrawTail(
         DrawingHandleWorld handle,
         Vector2 start,

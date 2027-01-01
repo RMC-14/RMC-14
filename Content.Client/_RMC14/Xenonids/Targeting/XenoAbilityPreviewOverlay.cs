@@ -8,21 +8,41 @@ using Content.Shared._RMC14.Line;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Projectiles;
 using Content.Shared._RMC14.Smoke;
+using Content.Shared._RMC14.Tether;
 using Content.Shared._RMC14.Xenonids.Abduct;
 using Content.Shared._RMC14.Xenonids.AcidMine;
 using Content.Shared._RMC14.Xenonids.Bombard;
 using Content.Shared._RMC14.Xenonids.Burrow;
+using Content.Shared._RMC14.Xenonids.Cleave;
 using Content.Shared._RMC14.Xenonids.Construction;
+using Content.Shared._RMC14.Xenonids.Construction.Events;
 using Content.Shared._RMC14.Xenonids.Construction.Tunnel;
 using Content.Shared._RMC14.Xenonids.DeployTraps;
+using Content.Shared._RMC14.Xenonids.Destroy;
+using Content.Shared._RMC14.Xenonids.Dislocate;
 using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Empower;
+using Content.Shared._RMC14.Xenonids.Energy;
+using Content.Shared._RMC14.Xenonids.Fling;
 using Content.Shared._RMC14.Xenonids.Fruit.Components;
+using Content.Shared._RMC14.Xenonids.Headbutt;
+using Content.Shared._RMC14.Xenonids.Heal;
+using Content.Shared._RMC14.Xenonids.Lunge;
 using Content.Shared._RMC14.Xenonids.Pierce;
+using Content.Shared._RMC14.Xenonids.Projectile.Bone;
+using Content.Shared._RMC14.Xenonids.Projectile.Parasite;
+using Content.Shared._RMC14.Xenonids.Projectile.Spit.Ball;
+using Content.Shared._RMC14.Xenonids.Projectile.Spit.Dissolver;
+using Content.Shared._RMC14.Xenonids.Projectile.Spit.Scattered;
+using Content.Shared._RMC14.Xenonids.Projectile.Spit.Shotgun;
+using Content.Shared._RMC14.Xenonids.Punch;
 using Content.Shared._RMC14.Xenonids.ResinSurge;
+using Content.Shared._RMC14.Xenonids.Retrieve;
 using Content.Shared._RMC14.Xenonids.Spray;
 using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared._RMC14.Xenonids.TailJab;
+using Content.Shared._RMC14.Xenonids.TailSeize;
+using Content.Shared._RMC14.Xenonids.Tumble;
 using Content.Shared._RMC14.Xenonids.Weeds;
 using Content.Shared.Actions.Components;
 using Content.Shared.Maps;
@@ -41,7 +61,6 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
-using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 using Content.Shared._RMC14.Xenonids.ScissorCut;
@@ -64,8 +83,14 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private static readonly Color TunnelAllowedFillColor = Color.Green.WithAlpha(0.25f);
     private static readonly Color TunnelAllowedOutlineColor = Color.Green.WithAlpha(0.5f);
     private static readonly Color RangeCircleColor = Color.FromHex("#D7001D");
+    private static readonly Color UnreadyHookColor = new Color(4f, 4f, 4f);
+
+    private static readonly Color AcidColor = Color.FromHex("#7DFF4A");
+    private static readonly Color SpikeColor = Color.FromHex("#D79600");
 
     private static readonly EntProtoId InvalidPerimeter = "RMCEffectXenoTelegraphPerimeterRed";
+    private static readonly EntProtoId DestroyPerimeter = "RMCEffectXenoTelegraphPerimeterBrown";
+    private static readonly EntProtoId WeedsPerimeter = "RMCEffectXenoTelegraphPerimeterGreen";
 
     private static readonly (Vector2i Offset, XenoTelegraphPerimeterEdges Edge)[] Cardinals =
     {
@@ -88,6 +113,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private static readonly ProtoId<TagPrototype> SpreaderIgnoreTag = "SpreaderIgnore";
     private static readonly ProtoId<TagPrototype> StructureTag = "Structure";
 
+    private const float PreviewAlpha = 0.6f;
     private const float OutlineAlpha = 0.8f;
     private const float OutlineThickness = 0.1f;
     private const int BombardDefaultRadius = 3;
@@ -107,7 +133,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly XenoDeployTrapsSystem _deployTraps;
     private readonly LineSystem _line;
     private readonly SharedMapSystem _mapSystem;
-    private readonly SharedPhysicsSystem _physics;
     private readonly SharedXenoResinSurgeSystem _resinSurge;
     private readonly SharedTransformSystem _transform;
     private readonly SpriteSystem _sprite;
@@ -142,6 +167,9 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
     private readonly EntityQuery<XenoLeapComponent> _leapQ;
     private readonly EntityQuery<XenoChargeComponent> _chargeQ;
     private readonly EntityQuery<XenoSuperEmpoweredComponent> _superEmpoweredQ;
+    private readonly EntityQuery<XenoActionEnergyComponent> _actionEnergyQ;
+    private readonly EntityQuery<XenoHealComponent> _healQ;
+    private readonly EntityQuery<XenoLungeComponent> _lungeQ;
     private readonly EntityQuery<FixturesComponent> _fixturesQ;
     private readonly EntityQuery<PhysicsComponent> _physicsQ;
     private readonly EntityQuery<SpriteComponent> _spriteQ;
@@ -172,7 +200,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _deployTraps = ents.System<XenoDeployTrapsSystem>();
         _line = ents.System<LineSystem>();
         _mapSystem = ents.System<SharedMapSystem>();
-        _physics = ents.System<SharedPhysicsSystem>();
         _resinSurge = ents.System<SharedXenoResinSurgeSystem>();
         _sprite = ents.System<SpriteSystem>();
         _tags = ents.System<TagSystem>();
@@ -206,6 +233,9 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         _leapQ = ents.GetEntityQuery<XenoLeapComponent>();
         _chargeQ = ents.GetEntityQuery<XenoChargeComponent>();
         _superEmpoweredQ = ents.GetEntityQuery<XenoSuperEmpoweredComponent>();
+        _actionEnergyQ = ents.GetEntityQuery<XenoActionEnergyComponent>();
+        _healQ = ents.GetEntityQuery<XenoHealComponent>();
+        _lungeQ = ents.GetEntityQuery<XenoLungeComponent>();
         _fixturesQ = ents.GetEntityQuery<FixturesComponent>();
         _physicsQ = ents.GetEntityQuery<PhysicsComponent>();
         _spriteQ = ents.GetEntityQuery<SpriteComponent>();
@@ -217,6 +247,14 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         if (!_config.GetCVar(RMCCVars.RMCXenoAbilityPreviews))
             return;
 
+        var modulate = args.WorldHandle.Modulate;
+        args.WorldHandle.Modulate = modulate.WithAlpha(modulate.A * PreviewAlpha);
+        DrawPreview(args);
+        args.WorldHandle.Modulate = modulate;
+    }
+
+    private void DrawPreview(in OverlayDrawArgs args)
+    {
         var player = _player.LocalEntity;
         if (player == null)
             return;
@@ -236,7 +274,12 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         }
 
         if (actionController.SelectingTargetFor is not { } action)
+        {
+            if (args.Space == OverlaySpace.WorldSpaceBelowFOV && originMap.MapId == args.MapId)
+                DrawUntargeted(args, originMap);
+
             return;
+        }
 
         var mousePos = _eye.PixelToMap(_input.MouseScreenPosition);
         if (mousePos.MapId == MapId.Nullspace)
@@ -244,6 +287,31 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
         if (originMap.MapId != mousePos.MapId)
             return;
+
+        if (_entityTargetQ.TryComp(action, out var throwTarget) &&
+            throwTarget.Event
+                is XenoFlingActionEvent
+                or XenoPunchActionEvent
+                or XenoCleaveActionEvent
+                or XenoHeadbuttActionEvent
+                or XenoDislocateActionEvent)
+        {
+            if (args.Space == OverlaySpace.WorldSpaceBelowFOV)
+            {
+                DrawCircles(args, RangeCircleColor);
+                DrawThrows(args);
+            }
+
+            return;
+        }
+
+        if (throwTarget?.Event is XenoRetrieveActionEvent)
+        {
+            if (args.Space == OverlaySpace.WorldSpaceBelowFOV)
+                DrawRetrieve(args);
+
+            return;
+        }
 
         if (_entityTargetQ.TryComp(action, out var entityTarget) &&
             entityTarget.Event is XenoTailJabActionEvent)
@@ -290,7 +358,7 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
                 if (!_bombardQ.TryComp(player.Value, out var bombard))
                     return;
 
-                DrawBombard(args, player.Value, originMap, mousePos, bombard);
+                DrawBombard(args, originMap, bombard);
                 break;
             case XenoResinSurgeActionEvent:
                 if (!_resinSurgeQ.TryComp(player.Value, out var resinSurge))
@@ -329,6 +397,49 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
                 if (!_tailStabQ.TryComp(player.Value, out var stab))
                     return;
                 DrawTailStab(args, (player.Value, stab), originMap, mousePos, tailStab);
+                break;
+
+            case XenoTailSeizeActionEvent:
+                DrawTailSeize(args, originMap);
+                break;
+
+            case XenoAcidBallActionEvent:
+            case XenoAcidShotgunActionEvent:
+            case XenoDissolverBombardActionEvent:
+                DrawProjectile(args, originMap, AcidColor);
+                break;
+
+            case XenoBoneChipsActionEvent:
+                DrawProjectile(args, originMap, SpikeColor);
+                break;
+
+            case XenoScatteredSpitActionEvent:
+                DrawProjectile(args, originMap, _actionEnergyQ.HasComp(action) ? SpikeColor : AcidColor);
+                break;
+
+            case XenoDestroyActionEvent:
+                DrawLocation(args, mousePos, 1, DestroyPerimeter);
+                break;
+
+            case XenoExpandWeedsActionEvent:
+                DrawLocation(args, mousePos, 0, WeedsPerimeter);
+                break;
+
+            case XenoHealActionEvent:
+                if (!_healQ.TryComp(player.Value, out var heal))
+                    return;
+                DrawBorderFromCircleRadius(args, mousePos.Position, heal.Radius, AcidColor.WithAlpha(OutlineAlpha));
+                break;
+
+            case XenoLungeActionEvent:
+                if (!_lungeQ.TryComp(player.Value, out var lunge))
+                    return;
+                DrawBorderFromCircleRadius(args, originMap.Position, lunge.Range, RangeCircleColor.WithAlpha(OutlineAlpha));
+                break;
+
+            case XenoTumbleActionEvent:
+            case XenoThrowParasiteActionEvent:
+                DrawThrows(args);
                 break;
 
             case XenoScissorCutActionEvent:
@@ -517,6 +628,135 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         DrawTail(args, originMap, end, tailJab.TelegraphEffect);
     }
 
+    private void DrawTailSeize(in OverlayDrawArgs args, MapCoordinates originMap)
+    {
+        if (_preview.Flight is not { } flight)
+            return;
+
+        DrawHook(args, originMap.Position, flight.Direction, flight.Length, flight.Projectile);
+        DrawBlocker(args, flight.Blocker);
+    }
+
+    private void DrawProjectile(in OverlayDrawArgs args, MapCoordinates originMap, Color color)
+    {
+        var outline = GetColor(color.WithAlpha(OutlineAlpha));
+        XenoOverlayDrawing.DrawDashedPath(args.WorldHandle, _preview.Spread, outline);
+
+        if (_preview.Flight is not { } flight)
+            return;
+
+        var end = originMap.Position + flight.Direction * flight.Distance;
+        XenoOverlayDrawing.DrawDashedLine(args.WorldHandle, originMap.Position, end, outline);
+        DrawAimMarker(args, end, TintedAimMarker, color);
+        DrawBlocker(args, flight.Blocker);
+    }
+
+    private void DrawThrows(in OverlayDrawArgs args)
+    {
+        var color = GetColor(RangeCircleColor.WithAlpha(OutlineAlpha));
+        foreach (var path in _preview.Throws)
+        {
+            XenoOverlayDrawing.DrawDashedLine(args.WorldHandle, path.Start, path.End, color);
+            DrawAimMarker(args, path.End);
+            DrawBlocker(args, path.Blocker);
+        }
+    }
+
+    private void DrawRetrieve(in OverlayDrawArgs args)
+    {
+        foreach (var path in _preview.Throws)
+        {
+            XenoOverlayDrawing.DrawDashedLine(args.WorldHandle, path.Start, path.End, GetColor(AcidColor.WithAlpha(OutlineAlpha)));
+        }
+    }
+
+    private void DrawUntargeted(in OverlayDrawArgs args, MapCoordinates originMap)
+    {
+        DrawCircles(args, RangeCircleColor);
+
+        if (_preview.DeadZone.Count > 0)
+            DrawBarrage(args);
+        else
+            XenoOverlayDrawing.DrawDashedPath(args.WorldHandle, _preview.Spread, GetColor(SpikeColor.WithAlpha(OutlineAlpha)));
+
+        if (_preview.Area.Count == 0 || !TryGetTileIndices(originMap, out var tile))
+            return;
+
+        _tiles.Clear();
+        foreach (var offset in _preview.Area)
+        {
+            _tiles.Add(tile.Indices + offset);
+        }
+
+        DrawPerimeterEffects(args, tile.GridUid, tile.Grid, _tiles, WeedsPerimeter);
+    }
+
+    private void DrawCircles(in OverlayDrawArgs args, Color color)
+    {
+        foreach (var (center, radius) in _preview.Circles)
+        {
+            DrawBorderFromCircleRadius(args, center, radius, color.WithAlpha(OutlineAlpha));
+        }
+    }
+
+    private void DrawBarrage(in OverlayDrawArgs args)
+    {
+        var spread = _preview.Spread;
+        var deadZone = _preview.DeadZone;
+        XenoOverlayDrawing.DrawDashedPath(args.WorldHandle, deadZone, BlockerOutlineColor.WithAlpha(OutlineAlpha));
+
+        var color = GetColor(AcidColor.WithAlpha(OutlineAlpha));
+        var phase = 0f;
+        for (var i = 1; i < spread.Count; i++)
+        {
+            // walls can cut the cone off inside the dead zone
+            if (spread[i - 1] != deadZone[i - 1] || spread[i] != deadZone[i])
+                phase = XenoOverlayDrawing.DrawDashedLine(args.WorldHandle, spread[i - 1], spread[i], color, phase: phase);
+        }
+    }
+
+    private void DrawLocation(in OverlayDrawArgs args, MapCoordinates mousePos, int radius, EntProtoId perimeter)
+    {
+        if (!TryGetTileIndices(mousePos, out var tile))
+            return;
+
+        var effect = _preview.ValidLocation ? perimeter : InvalidPerimeter;
+        DrawPerimeterEffects(args, tile.GridUid, tile.Grid, GetSquareTiles(tile.Indices, radius), effect);
+    }
+
+    private void DrawBlocker(in OverlayDrawArgs args, EntityUid? blocker)
+    {
+        if (blocker != null && TryGetEntityTile(blocker.Value, out var tile))
+            DrawTileMarker(args.WorldHandle, tile, BlockerOutlineColor.WithAlpha(OutlineAlpha));
+    }
+
+    private void DrawHook(in OverlayDrawArgs args, Vector2 start, Vector2 direction, float length, EntityPrototype projectile)
+    {
+        var handle = args.WorldHandle;
+        var rotation = direction.ToWorldAngle();
+        Color? color = null;
+        if (!_preview.Ready)
+        {
+            handle.UseShader(_prototypes.Index<ShaderPrototype>(XenoOverlayDrawing.GreyscaleShader).Instance());
+            color = UnreadyHookColor;
+        }
+
+        length = Math.Max(length - 0.5f, 0f);
+        var end = start + direction * length;
+        var hook = _sprite.GetPrototypeIcon(projectile).TextureFor(Direction.South);
+        handle.DrawTextureRect(hook, new Box2Rotated(Box2.CenteredAround(end, Vector2.One), rotation, end), color);
+
+        if (projectile.TryComp<RMCTetherComponent>(out var tether, _componentFactory))
+        {
+            var middle = start + direction * length / 2f;
+            var box = Box2.CenteredAround(middle, new Vector2(tether.TetherWidth * 2f, length));
+            var texture = _sprite.GetState(new SpriteSpecifier.Rsi(tether.RsiPath, tether.TetherState)).GetFrame(RsiDirection.South, 0);
+            handle.DrawTextureRect(texture, new Box2Rotated(box, rotation, middle), color);
+        }
+
+        handle.UseShader(null);
+    }
+
     private void DrawTail(in OverlayDrawArgs args, MapCoordinates start, MapCoordinates end, EntProtoId effect)
     {
         var delta = end.Position - start.Position;
@@ -538,29 +778,18 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
 
     private void DrawBombard(
         in OverlayDrawArgs args,
-        EntityUid player,
         MapCoordinates originMap,
-        MapCoordinates mousePos,
         XenoBombardComponent bombard)
     {
-        var direction = mousePos.Position - originMap.Position;
-        if (direction.Length() > bombard.Range)
-            mousePos = originMap.Offset(direction.Normalized() * bombard.Range);
+        if (_preview.Flight is not { } flight)
+            return;
 
         var radius = GetBombardRadius(bombard.Projectile);
-        var impact = mousePos;
-        var collisionMask = GetProjectileCollisionMask(bombard.Projectile);
-        if (TryGetProjectileImpact(originMap, mousePos, collisionMask, player, out var hitEntity, out var hitCoordinates))
-        {
-            impact = hitCoordinates;
-        }
+        var impact = originMap.Offset(flight.Direction * flight.Distance);
+        if (flight.Blocker != null)
+            impact = AdjustProjectileImpact(bombard.Projectile, originMap, impact);
 
-        impact = AdjustProjectileImpact(bombard.Projectile, originMap, impact);
-
-        if (hitEntity != null && TryGetEntityTile(hitEntity.Value, out var blockerInfo))
-        {
-            DrawTileMarker(args.WorldHandle, blockerInfo, BlockerOutlineColor.WithAlpha(OutlineAlpha));
-        }
+        DrawBlocker(args, flight.Blocker);
 
         var perimeterId = GetBombardPerimeter(bombard);
         var color = TryGetEffectSprite(perimeterId, out var perimeter) ? perimeter.Comp.Color : Color.White;
@@ -868,6 +1097,13 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         var leapRange = leap.Range;
         var range = leapRange.Float();
         DrawBorderFromCircleRadius(args, originMap.Position, range, color);
+        if (_preview.Throws.Count > 0)
+        {
+            DrawThrows(args);
+            DrawCircles(args, AcidColor);
+            return;
+        }
+
         DrawAimMarker(args, ClampToRange(originMap, mousePos, range));
     }
 
@@ -1217,29 +1453,11 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         return BombardDefaultRadius;
     }
 
-    private int GetProjectileCollisionMask(EntProtoId projectile)
-    {
-        if (_prototypes.TryIndex<EntityPrototype>(projectile, out var projectileProto) &&
-            projectileProto.TryComp<FixturesComponent>(out var fixtures, _componentFactory))
-        {
-            var mask = 0;
-            foreach (var fixture in fixtures.Fixtures.Values)
-            {
-                mask |= fixture.CollisionMask;
-            }
-
-            if (mask != 0)
-                return mask;
-        }
-
-        return (int)(CollisionGroup.Impassable | CollisionGroup.BulletImpassable | CollisionGroup.XenoProjectileImpassable);
-    }
-
     private MapCoordinates AdjustProjectileImpact(EntProtoId projectile, MapCoordinates origin, MapCoordinates impact)
     {
         if (_prototypes.TryIndex<EntityPrototype>(projectile, out var projectileProto) &&
             projectileProto.TryComp<SpawnOnTerminateComponent>(out var spawn, _componentFactory) &&
-            spawn.SpawnOffset > 0)
+            spawn.SpawnOffset != 0f)
         {
             var delta = impact.Position - origin.Position;
             if (delta.LengthSquared() > 0f)
@@ -1247,33 +1465,6 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         }
 
         return impact;
-    }
-
-    private bool TryGetProjectileImpact(
-        MapCoordinates origin,
-        MapCoordinates target,
-        int collisionMask,
-        EntityUid? ignored,
-        out EntityUid? hitEntity,
-        out MapCoordinates hitCoordinates)
-    {
-        hitEntity = null;
-        hitCoordinates = target;
-
-        var direction = target.Position - origin.Position;
-        var distance = direction.Length();
-        if (distance <= 0f)
-            return false;
-
-        var ray = new CollisionRay(origin.Position, direction / distance, collisionMask);
-        foreach (var result in _physics.IntersectRay(origin.MapId, ray, distance, ignored, returnOnFirstHit: true))
-        {
-            hitEntity = result.HitEntity;
-            hitCoordinates = new MapCoordinates(result.HitPos, origin.MapId);
-            return true;
-        }
-
-        return false;
     }
 
     private static void DrawEdge(DrawingHandleWorld handle, Vector2 from, Vector2 to, Color color)
