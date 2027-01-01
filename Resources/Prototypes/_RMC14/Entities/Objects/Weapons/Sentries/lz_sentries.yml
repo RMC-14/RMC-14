@@ -98,6 +98,7 @@
     selectedMode: FullAuto
     availableModes:
     - FullAuto
+    soundGunshot: /Audio/_RMC14/Vehicle/weapons/autocannon_fire.ogg
   - type: InteractionPopup
     interactDelay: 0.2
     successChance: 0.8
