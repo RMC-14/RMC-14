@@ -64,6 +64,7 @@
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
         state: background_twe
+    - type: SeeNewPlayers
   hidden: true
 
 - type: startingGear
