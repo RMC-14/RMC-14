@@ -72,11 +72,14 @@
           tags:
           - CMMagazineRifleM54C
           - CMMagazineRifleM54CAP
+          - RMCMagazineRifleM54CIncendiary
           - CMMagazineRifleM54CExt
+          - RMCMagazineRifleM54CWP
           - CMMagazineRifleM54CMK1
           - CMMagazineRifleM54CMK1AP
-          - RMCMagazineRifleM54CIncendiary
+          - RMCMagazineRifleM54CMK1HEAP
           - RMCMagazineRifleM54CMK1Incendiary
+          - RMCMagazineRifleM54CMK1WP
         startingItem: CMMagazineRifleM54CMK1AP
   - type: GunDamageModifier
     multiplier: 1.1
