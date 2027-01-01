@@ -1,7 +1,7 @@
 using Content.Shared._RMC14.Armor;
-using System.Numerics;
 using Content.Shared._RMC14.BlurredVision;
 using Content.Shared._RMC14.Deafness;
+using Content.Shared._RMC14.Shields;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.Acid;
@@ -16,6 +16,7 @@ using Content.Shared.Explosion.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.Flash.Components;
 using Content.Shared.Inventory;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Projectiles;
 using Content.Shared.Standing;
 using Content.Shared.StatusEffect;
@@ -30,6 +31,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using System.Numerics;
 
 namespace Content.Shared._RMC14.Explosion;
 
@@ -52,6 +54,7 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
     [Dependency] private SharedDeafnessSystem _deafness = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private MobThresholdSystem _mobThreshold = default!;
 
     private static readonly ProtoId<DamageTypePrototype> StructuralDamage = "Structural";
     private static readonly ProtoId<StatusEffectPrototype> FlashedKey = "Flashed";
@@ -277,6 +280,20 @@ public abstract partial class SharedRMCExplosionSystem : EntitySystem
             return;
 
         if (_net.IsClient)
+            return;
+
+        // ent needs to be able to die to be gibbed
+        if (!_mobThreshold.TryGetDeadThreshold(ent, out var deadThreshold) || !TryComp<DamageableComponent>(ent, out var damageable))
+            return;
+
+        // if ent has shields deal with it here
+        FixedPoint2 currentShields = 0;
+        if (TryComp<XenoShieldComponent>(ent, out var shieldComp))
+            foreach (XenoShield shield in shieldComp.Shields)
+                currentShields += shield.ShieldAmount;
+
+        // if the explosion doesn't do enough damage to kill the ent, we shouldn't gib it
+        if (total < deadThreshold.Value + currentShields - damageable.TotalDamage)
             return;
 
         if (!TerminatingOrDeleted(ent))
