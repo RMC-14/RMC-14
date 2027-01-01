@@ -228,6 +228,15 @@
   job: RMCSurvivorSPPSpetsnazTrijentSL
   alert: SquadTrackerSpetsnaz
 
+- type: trackerMode
+  id: UNMCVaraderoCommander
+  job: RMCSurvivorCommanderNewVaradero
+  alert: SquadTrackerCommandingOfficer
+
+- type: trackerMode
+  id: UNMCVaraderoSectionSergeant
+  job: RMCSurvivorUNMCSectionSergeant
+
 # Humanoid component trackers
 
 - type: trackerMode

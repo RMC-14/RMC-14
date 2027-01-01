@@ -1,8 +1,8 @@
 - type: job
-  parent: CMSurvivorSecurity
+  parent: CMSurvivor
   id: RMCSurvivorUNMCRifleman
   name: cm-job-name-rifleman
-  playTimeTracker: CMJobSurvivorSecurity
+  playTimeTracker: CMJobSurvivor
   startingGear: RMCGearSurvivorUNMCRifleman
   greeting: rmc-job-greeting-varadero
   ranks:
