@@ -151,7 +151,7 @@
   parent: RMCArmbandBase
   id: RMCCLFArmband
   name: CLF armband
-  description: A crudely sewn armband. It's dyed in the colors of the Colonial Liberation Front.
+  description: A crudely sewn armband. It's dyed in the colors of the Colony Liberation Front.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Accessory/Armbands/clf_armband.rsi

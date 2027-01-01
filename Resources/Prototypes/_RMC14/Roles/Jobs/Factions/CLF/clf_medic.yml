@@ -72,7 +72,7 @@
     eyes: RMCGlassesMedicalHUDGlasses
     head: CMHeadBandRed
     jumpsuit: RMCJumpsuitCLFWebbingSurgical
-    outerClothing: RMCCoatMilitiaVest
+    outerClothing: RMCCoatCLFVest
     gloves: CMHandsBlackMarine
     shoes: RMCShoesBrown
     id: RMCIDCardCLFMedic

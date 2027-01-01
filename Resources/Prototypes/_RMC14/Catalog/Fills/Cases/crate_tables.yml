@@ -17,8 +17,8 @@
     - !type:AllSelector # CLF
       children:
       - id: RMCJumpsuitCLFSoldier
-      - id: RMCCoatMilitia
-      - id: RMCHeadMilitiaHood
+      - id: RMCCoatCLF
+      - id: RMCHeadCLFHood
       - id: RMCHandsVeteran
       - id: RMCSatchelLightpack5Slot
     - !type:AllSelector # SPP
