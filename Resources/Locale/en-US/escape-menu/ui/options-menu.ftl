@@ -39,8 +39,14 @@ ui-options-restart-sounds = Round Restart Sounds
 ui-options-event-music = Event Music
 ui-options-admin-sounds = Play Admin Sounds
 ui-options-bwoink-sound = Play AHelp Notification Sound
+ui-options-audio-device = Output device:
+ui-options-audio-device-default = System default
 ui-options-audio-hrtf = Enable HRTF Audio Processing (Requires Restart)
 ui-options-volume-label = Volume
+
+# RMC14
+ui-options-audio-device-unavailable = Unavailable device
+# RMC14
 
 ## Graphics menu
 
