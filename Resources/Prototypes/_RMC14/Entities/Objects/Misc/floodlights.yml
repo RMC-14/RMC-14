@@ -110,7 +110,7 @@
     enabled: true
     radius: 7
     netsync: false
-    offset: "0,0.5"
+    offset: "0,0.49"
     color: "#ECFFFF"
     lightMask: RMCQuadCone
   - type: Destructible
