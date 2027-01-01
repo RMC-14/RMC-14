@@ -348,7 +348,7 @@
   - type: StorageFill
     contents:
     - id: RMCSentryMiniSPP
-    - id: RMCMagazineSentry
+    - id: RMCMagazineSentrySPP
     - id: RMCSentryLaptop
 
 - type: entity

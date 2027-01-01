@@ -106,6 +106,22 @@
 
 - type: entity
   parent: RMCBaseBulletSentryFireProjectile
+  id: RMCBulletSentryFireProjectileGreen
+  name: flaming ball green
+  description: Huh? You shouldn't be able to see this...
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: IgniteOnProjectileHit
+    burnColor: "#00dd00"
+    intensity: 15
+    duration: 50
+  - type: DirectionalTileFireOnTrigger
+    spawn: RMCTileFireGreen
+    range: 1
+    offsetForward: true
+
+- type: entity
+  parent: RMCBaseBulletSentryFireProjectile
   id: RMCBulletSentryFireProjectileBlue
   name: flaming ball blue
   description: Huh? You shouldn't be able to see this...
@@ -144,6 +160,9 @@
 
 - type: Tag
   id: RMCBulletSentryFireProjectileBlue
+
+- type: Tag
+  id: RMCBulletSentryFireProjectileGreen
 
 - type: Tag
   id: RMCBulletSentryFireProjectileSmoke
