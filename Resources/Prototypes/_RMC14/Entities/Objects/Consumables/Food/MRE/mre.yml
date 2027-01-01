@@ -147,8 +147,6 @@
       orGroup: main
     - id: RMCMREComponentSpaghettiChunksWeya
       orGroup: main
-#    - id: RMCMREComponentWYGrilledChickenBreast
-#      orGroup: main
     # side
     - id: RMCFoodSnackCheeseburgerPackaged
       orGroup: side
@@ -180,12 +178,76 @@
 
 - type: entity
   parent: CMMRE
-  id: RMCMREWeYaPMC # TODO RMC14 - Custom Contents
+  id: RMCMREWeYaPMC
   name: PMC CFR ration
   description: A Combat Field Ration. Uses similar to UNMC MRE format, but utilizes expensive preserving materials and methods and not less expensive foods, not much different from going to a restaurant. Eating better worlds.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Consumable/Food/mre_weya_pmc.rsi
+    sprite: _RMC14/Objects/Consumable/Food/weya_mre/mre_weya_pmc.rsi
+  - type: Storage
+    grid:
+    - 0,0,13,1
+    maxItemSize: Small
+    whitelist:
+      components:
+      - MREItem
+  - type: StorageFill
+    contents:
+    # entree
+    - id: RMCCFRMainComponentBakedFish
+      orGroup: main
+    - id: RMCCFRMainComponentSmokyRibs
+      orGroup: main
+    - id: RMCCFRMainComponentHam
+      orGroup: main
+    - id: RMCCFRMainComponentBeefsteak
+      orGroup: main
+    # side
+    - id: RMCCFRSideComponentCracker
+      orGroup: side
+    - id: RMCCFRSideComponentRiceOnigiri
+      orGroup: side
+    - id: RMCCFRSideComponentRisotto
+      orGroup: side #TODO: TSE Nigiri Sushi & Tomato chips
+    # snack
+    - id: RMCCFRSnackComponentPretzels
+      orGroup: snack
+    - id: RMCCFRSnackComponentPeanuts
+      orGroup: snack #TODO: TSE Almonds
+    # dessert
+    - id: RMCCFRDessertComponentEclair
+      orGroup: dessert
+    - id: RMCCFRDessertComponentStrawberryCake
+      orGroup: dessert
+    - id: RMCCFRDessertComponentCherryPie
+      orGroup: dessert
+    - id: RMCCFRDessertComponentChocolateCroissant
+      orGroup: dessert
+    - id: RMCCFRDessertComponentWhiteChocolate
+      orGroup: dessert
+    # drink
+    - id: RMCDrinkWEYABugJuice
+      orGroup: drink
+    - id: RMCDrinkWEYACocoMilk
+      orGroup: drink
+    - id: RMCDrinkWEYASoylent
+      orGroup: drink
+    - id: CMDrinkWEYAWaterBottle30
+      orGroup: drink
+    # Cigarette
+    - id: RMCCigarettePackWeYaGoldMini
+      orGroup: CigPack
+      prob: 0.90
+    - id: RMCCigarettePackExecutiveSelectMini
+      orGroup: CigPack
+      prob: 0.10
+    # Matchbook
+    - id: CMExecutiveSelectMatchbook
+      orGroup: matchbook
+      prob: 0.10
+    - id: CMExecutiveWEYAMatchbook
+      orGroup: matchbook
+      prob: 0.90
 
 - type: entity
   parent: CMMRE

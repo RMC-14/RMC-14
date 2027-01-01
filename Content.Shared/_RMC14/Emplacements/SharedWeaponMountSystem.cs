@@ -120,7 +120,7 @@ public abstract partial class SharedWeaponMountSystem : EntitySystem
         SubscribeLocalEvent<WeaponMountComponent, RMCCheckTileFreeEvent>(OnCheckTileFree);
         SubscribeLocalEvent<WeaponMountComponent, GetIFFGunUserEvent>(OnGetGunUser);
         SubscribeLocalEvent<WeaponMountComponent, InteractHandEvent>(OnInteractHand, before: new[] { typeof(SharedBuckleSystem) });
-        SubscribeLocalEvent<WeaponMountComponent, XenoToggleChargingCollideEvent>(OnChargeCollide);
+        SubscribeLocalEvent<WeaponMountComponent, XenoToggleChargingCollideEvent>(OnChargeCollide, after: [typeof(XenoToggleChargingSystem)]);
 
         // Relayed events
         SubscribeLocalEvent<WeaponMountComponent, MountableWeaponRelayedEvent<OverheatedEvent>>(OnWeaponOverheated);

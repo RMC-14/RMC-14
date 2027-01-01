@@ -88,3 +88,12 @@
   copyright: "Taken from cmss13"
   source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/weapons/surv_flamer_ignite.ogg"
 
+- files: ["rmcdmr_reload.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/4c906dab3db5a5b5c8b78e392607e74c726c5c2e/sound/weapons/handling/rmcdmr_reload.ogg"
+
+- files: ["rmcdmr_unload.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "Taken from cmss13"
+  source: "https://github.com/cmss13-devs/cmss13/blob/4c906dab3db5a5b5c8b78e392607e74c726c5c2e/sound/weapons/handling/rmcdmr_unload.ogg"

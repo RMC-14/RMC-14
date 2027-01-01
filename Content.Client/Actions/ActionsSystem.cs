@@ -405,18 +405,18 @@ namespace Content.Client.Actions
             if (args.Handled)
                 return;
 
-            if (args.Input.EntityUid is not { Valid: true } entity)
-            {
-                EntityManager.RaisePredictiveEvent(new RMCMissedTargetActionEvent(EntityManager.GetNetEntity(ent))); // RMC14
-                args.Handled = true; // RMC14
-                return;
-            }
-
             // let world target component handle it
             var (uid, comp) = ent;
             if (comp.Event is not {} ev)
             {
                 DebugTools.Assert(HasComp<WorldTargetActionComponent>(ent), $"Action {ToPrettyString(ent)} requires WorldTargetActionComponent for entity-world targeting");
+                return;
+            }
+
+            if (args.Input.EntityUid is not { Valid: true } entity)
+            {
+                EntityManager.RaisePredictiveEvent(new RMCMissedTargetActionEvent(EntityManager.GetNetEntity(ent))); // RMC14
+                args.Handled = true; // RMC14
                 return;
             }
 

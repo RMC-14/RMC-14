@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: [StorageTank, StructureWheeled]
   id: RMCTankReagentEmpty
   name: reagent tank
@@ -42,6 +42,10 @@
   - type: DetailedExaminableSolution
     solution: tank
   - type: RMCToggleableSolutionTransfer
+    solution: tank
+  - type: DrawableSolution
+    solution: tank
+  - type: InjectableSolution
     solution: tank
   - type: SolutionContainerManager
     solutions:

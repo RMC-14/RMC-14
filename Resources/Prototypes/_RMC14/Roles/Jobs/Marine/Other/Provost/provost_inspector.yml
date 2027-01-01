@@ -4,6 +4,7 @@
   name: rmc-job-name-corp-provost-inspector
   description: rmc-job-description-inspector
   whitelisted: true
+  allowLowestRank: true
   playTimeTracker: CMJobProvostInspector
   requirements:
   - !type:DepartmentTimeRequirement
@@ -58,6 +59,7 @@
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/UNMC/backgrounds.rsi
         state: background_mp
+    - type: RMCAwardRecommendation
 
 - type: entity
   parent: CMSpawnPointJobBase

@@ -47,6 +47,11 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<float> CMBleedTimeMultiplier =
         CVarDef.Create("rmc.bleed_time_multiplier", 1f, CVar.REPLICATED | CVar.SERVER);
 
+    // When calculating an estimate for roundstart xeno spawns, the factor to apply to the estimate,
+    // in an attempt to get closer to the intended amount of roundstart xenos to spawn.
+    public static readonly CVarDef<float> RMCRoundstartXenoEstimateFactor =
+        CVarDef.Create("rmc.roundstart_xeno_estimate_factor", 0.5f, CVar.SERVER | CVar.SERVERONLY);
+
     public static readonly CVarDef<float> CMMarinesPerXeno =
         CVarDef.Create("rmc.marines_per_xeno", 4.5f, CVar.SERVER | CVar.SERVERONLY);
 
@@ -549,6 +554,9 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<int> RMCXenoEarlyEvoPointBoostBeforeMinutes =
         CVarDef.Create("rmc.evolution_early_evo_point_boost_minutes", 15, CVar.REPLICATED | CVar.SERVER);
 
+    public static readonly CVarDef<float> RMCXenoPrioritySlotFraction =
+        CVarDef.Create("rmc.xeno_priority_slot_fraction", 0.4f, CVar.REPLICATED | CVar.SERVER);
+
     public static readonly CVarDef<bool> RMCDamageYourself =
         CVarDef.Create("rmc.damage_yourself", false, CVar.ARCHIVE | CVar.CLIENT | CVar.REPLICATED);
 
@@ -660,6 +668,9 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<bool> RMCLobbyStartPaused =
         CVarDef.Create("rmc.lobby_start_paused", false, CVar.REPLICATED | CVar.SERVER);
+
+    public static readonly CVarDef<bool> RMCChatRepeatEnabled =
+        CVarDef.Create("rmc.chat_repeat_enabled", true, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<int> RMCChatRepeatHistory =
         CVarDef.Create("rmc.chat_repeat_history", 5, CVar.REPLICATED | CVar.SERVER);

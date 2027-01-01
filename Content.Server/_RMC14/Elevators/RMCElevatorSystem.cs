@@ -9,13 +9,11 @@ using Content.Shared._RMC14.Evacuation;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Doors.Components;
+using Content.Shared.GameTicking;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
 using Content.Shared.Timing;
-using Microsoft.CodeAnalysis;
 using Robust.Server.GameObjects;
-using Robust.Shared.Configuration;
-using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using System.Numerics;
@@ -34,6 +32,8 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
     private EntityQuery<DoorComponent> _doorQuery;
     private EntityQuery<DoorBoltComponent> _doorBoltsQuery;
     private EntityQuery<RMCElevatorDoorComponent> _elevatorDoorQuery;
+    private readonly HashSet<Entity<RMCElevatorDestinationDoorComponent>> _linkElevatorDoors = new();
+    private readonly HashSet<Entity<RMCElevatorPanelComponent>> _linkElevatorPanels = new();
 
     public override void Initialize()
     {
@@ -42,6 +42,8 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
         _doorQuery = GetEntityQuery<DoorComponent>();
         _doorBoltsQuery = GetEntityQuery<DoorBoltComponent>();
         _elevatorDoorQuery = GetEntityQuery<RMCElevatorDoorComponent>();
+
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
 
         SubscribeLocalEvent<RMCElevatorPanelComponent, MapInitEvent>(OnPanelMapInit);
         SubscribeLocalEvent<RMCElevatorDestinationDoorComponent, MapInitEvent>(OnDestDoorMapInit);
@@ -57,14 +59,20 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
         SubscribeLocalEvent<RMCElevatorComponent, FTLUpdatedEvent>(OnRefreshUpdate);
     }
 
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
+    {
+        _linkElevatorDoors.Clear();
+        _linkElevatorPanels.Clear();
+    }
+
     private void OnPanelMapInit(Entity<RMCElevatorPanelComponent> ent, ref MapInitEvent args)
     {
-        TryLink(ent);
+        _linkElevatorPanels.Add(ent);
     }
 
     private void OnDestDoorMapInit(Entity<RMCElevatorDestinationDoorComponent> ent, ref MapInitEvent args)
     {
-        TryLink(ent);
+        _linkElevatorDoors.Add(ent);
     }
 
     private void OnElevatorMapInit(Entity<RMCElevatorComponent> ent, ref MapInitEvent args)
@@ -291,5 +299,24 @@ public sealed partial class RMCElevatorSystem : SharedRMCElevatorSystem
             //_door.TrySetBoltDown((ent, bolts), false);
             _door.TryOpen(ent, door);
         }
+    }
+
+    public override void Update(float frameTime)
+    {
+        if (_linkElevatorDoors.Count == 0 && _linkElevatorPanels.Count == 0)
+            return;
+
+        foreach (var panel in _linkElevatorPanels)
+        {
+            TryLink(panel);
+        }
+
+        foreach (var door in _linkElevatorDoors)
+        {
+            TryLink(door);
+        }
+
+        _linkElevatorPanels.Clear();
+        _linkElevatorDoors.Clear();
     }
 }

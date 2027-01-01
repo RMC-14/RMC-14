@@ -118,6 +118,47 @@
     flavors:
     - Risotto
 
+# PMC
+- type: entity
+  abstract: true
+  parent: CMMRESideComponentBase
+  id: RMCMRESideComponentPMC
+  description: A CFR side component. Contains a side, to be eaten alongside the main.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Food/weya_mre/weya_mre_components
+    state: side
+
+- type: entity
+  parent: RMCMRESideComponentPMC
+  id: RMCCFRSideComponentCracker
+  name: CFR component (cracker)
+  description: A CFR side component. Contains a side, to be eaten alongside the main. This one is a cracker.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: CMMREFoodCracker
+
+- type: entity
+  parent: RMCMRESideComponentPMC
+  id: RMCCFRSideComponentRiceOnigiri
+  name: CFR component (rice onigiri)
+  description: A CFR side component. Contains a side, to be eaten alongside the main. This one is rice onigiri.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: CMMREFoodRiceOnigiri
+
+- type: entity
+  parent: RMCMRESideComponentPMC
+  id: RMCCFRSideComponentRisotto
+  name: CFR component (risotto)
+  description: A CFR side component. Contains a side, to be eaten alongside the main. This one is risotto.
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: CMMREFoodRisotto
+
 # Flavors
 - type: flavor
   id: Cracker

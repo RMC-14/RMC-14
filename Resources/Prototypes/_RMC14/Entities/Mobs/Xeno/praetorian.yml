@@ -64,6 +64,7 @@
       groups:
         Brute: 48
   - type: Tackle
+    max: 5
     chance: 0.45
   - type: Fixtures
     fixtures:

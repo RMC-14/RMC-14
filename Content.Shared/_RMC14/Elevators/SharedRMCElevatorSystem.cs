@@ -14,6 +14,7 @@ public abstract partial class SharedRMCElevatorSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] protected IGameTiming _timing = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -145,6 +146,7 @@ public abstract partial class SharedRMCElevatorSystem : EntitySystem
             return false;
 
         ent.Comp.LinkedDestination = GetDestination(ent.Comp.ElevatorId, ent.Comp.LinkCode);
+        Dirty(ent);
 
         return ent.Comp.LinkedDestination != null;
     }
@@ -155,6 +157,7 @@ public abstract partial class SharedRMCElevatorSystem : EntitySystem
             return false;
 
         ent.Comp.LinkedDestination = GetDestination(ent.Comp.ElevatorId, ent.Comp.LinkCode);
+        Dirty(ent);
 
         return ent.Comp.LinkedDestination != null;
     }

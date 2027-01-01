@@ -13,6 +13,8 @@
   - Colony
   - RMCWeYa
   spawnMenuRoleName: WEYA PMC Team Lead (PVE)
+  greeting: rmc-job-greeting-pve-pmc
+  supervisors: rmc-job-supervisors-pmc-force-leader
   special:
   - !type:AddComponentSpecial
     components:

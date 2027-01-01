@@ -96,5 +96,44 @@
     tags:
     - RMCWeaponRifleKP71K
 
+- type: entity
+  parent: RMCWeaponRifleKP71K
+  id: RMCWeaponRifleKP71KRifleman
+  suffix: Rifleman
+  components:
+  - type: AttachableHolder
+    slots:
+      rmc-aslot-barrel:
+        whitelist:
+          tags:
+          - RMCAttachmentBarrelCharger
+          - RMCAttachmentExtendedBarrel
+          - RMCAttachmentSuppressor
+          - RMCAttachmentExtendedCompensator
+          - RMCM5Bayonet
+          - RMCAttachmentBarrelCharger
+        startingAttachable: RMCCombatUtilityKnifeA
+      rmc-aslot-rail:
+        whitelist:
+          tags:
+          - RMCAttachmentRailFlashlight
+          - RMCAttachmentMagneticHarness
+          - RMCAttachmentS5RedDotSight
+          - RMCAttachmentS6ReflexSight
+          - RMCAttachmentS84xTelescopicScope
+          - RMCAttachmentS42xTelescopicMiniscope
+        random:
+        - RMCAttachmentS6ReflexSight
+        - RMCAttachmentRailFlashlight
+      rmc-aslot-underbarrel:
+        whitelist:
+          tags:
+          - RMCAttachmentFlashlightGrip
+          - RMCAttachmentVerticalGrip
+          - RMCAttachmentUnderbarrelExtinguisher
+          - RMCAttachmentBurstFireAssembly
+        random:
+        - RMCAttachmentVerticalGrip
+
 - type: Tag
   id: RMCWeaponRifleKP71K

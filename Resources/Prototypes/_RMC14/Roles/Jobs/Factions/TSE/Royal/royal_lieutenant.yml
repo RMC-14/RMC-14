@@ -10,7 +10,7 @@
   icon: "RMCJobIconRoyalLieutenant"
   joinNotifyCrew: false
   supervisors: cm-job-supervisors-royal-captain
-  spawnMenuRoleName: RCM Lieutenant
+  spawnMenuRoleName: Royal Crown Marines Lieutenant
   special:
   - !type:AddComponentSpecial
     components:

@@ -13,7 +13,7 @@
   accessGroups:
   - Colonist
   - HospitalCorpsman
-  spawnMenuRoleName: SPP Specialist
+  spawnMenuRoleName: SPP Specialist (Machinegunner)
   special:
   - !type:AddComponentSpecial
     components:
@@ -32,33 +32,26 @@
       currentLanguage: Russian
       defaultLanguage: Russian
     - type: Skills
-      skills:
-        RMCSkillCqc: 1
-        RMCSkillConstruction: 1
-        RMCSkillEndurance: 2
-        RMCSkillEngineer: 1
-        RMCSkillFirearms: 1
-        RMCSkillFireman: 1
-        RMCSkillJtac: 1
-        RMCSkillMeleeWeapons: 1
-        RMCSkillSpecialistWeapons: 1
+      preset: RMCSkillPresetSPPSpecialist
     - type: SquadArmorWearer
     - type: SPPSpecWhitelist
     - type: JobPrefix
       prefix: rmc-job-prefix-spp-specialist
+    - type: EquipEntityPreset
+      preset: RMCSurvivorPresetSPPSpecialistSidearm
   hidden: true
 
 - type: job
   parent: RMCSPPSpecialist
   id: RMCSPPSpecialistShotgun
   startingGear: RMCGearSPPSpecialistShotgun
-  spawnMenuRoleName: SPP Specialist
+  spawnMenuRoleName: SPP Specialist (Shotgun)
   hidden: true
 
 - type: entity
   id: RMCRandomHumanoidSPPSpecialistHostile
   name: spp ghost role specialist
-  suffix: Spawner, Player, Hostile
+  suffix: Spawner, Player, Hostile, Machinegunner
   components:
   - type: Sprite
     sprite: _RMC14/Markers/landmarks.rsi
@@ -69,7 +62,7 @@
 - type: entity
   id: RMCRandomHumanoidSPPSpecialistFriendly
   name: spp ghost role specialist
-  suffix: Spawner, Player, Friendly
+  suffix: Spawner, Player, Friendly, Machinegunner
   components:
   - type: Sprite
     sprite: _RMC14/Markers/landmarks.rsi
@@ -168,31 +161,49 @@
     squad: SquadSPP
 
 - type: startingGear
-  id: RMCGearSPPSpecialist
+  id: RMCGearSPPSpecialistBase
   equipment:
     head: ArmorHelmetSPPHeavy
     ears: RMCHeadsetSPP
     jumpsuit: CMJumpsuitSPP
-    outerClothing: RMCArmorSPPHeavySpecialist
     gloves: RMCHandsVeteranSPP
     shoes: RMCBootsSPPFilled
-    suitstorage: RMCWeaponLMGQYJ72
     id: RMCIDSPP
-    belt: RMCBeltHolsterPistolSPPT73
     back: RMCSatchelSPPRifleman
-    pocket1: RMCPouchAutoinjectorFill
+    pocket1: RMCPouchFirstAidERTFill
     pocket2: RMCPouchExplosiveFilledC4SPP
-  storage:
-    back:
-    - RMCMotionDetector
 
 - type: startingGear
-  parent: RMCGearSPPSpecialist
+  parent: RMCGearSPPSpecialistBase
+  id: RMCGearSPPSpecialist
+  equipment:
+    outerClothing: RMCArmorSPPHeavySpecialist  # TODO RMC14: Starts with subdermal armor implant
+    suitstorage: RMCWeaponLMGQYJ72
+    belt: RMCBeltHolsterPistolSPPT73
+
+- type: startingGear
+  parent: RMCGearSPPSpecialistBase
   id: RMCGearSPPSpecialistShotgun
   equipment:
-    suitstorage: RMCWeaponShotgunType23
-    belt: RMCBeltHolsterPistolSPPT73
-    pocket1: RMCPouchShotgunLargeBuckshot
+    jumpsuit: RMCJumpsuitSPPWebbingSpecialist
+    suitstorage: RMCWeaponShotgunType23Specialist
+    outerClothing: RMCArmorSPPHeavy # TODO RMC14: Starts with subdermal armor implant
+  storage:
+    outerClothing:
+    - RMCShellShotgunIncendiaryHeavyBuckshot
+    - RMCShellShotgunIncendiaryHeavyBuckshot
+    - RMCShellShotgunIncendiaryHeavyBuckshot
+
+- type: entity
+  id: RMCSurvivorPresetSPPSpecialistSidearm
+  name: spp specialist sidearm preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomStartingGear:
+      belt:
+      - RMCBeltHolsterPistolSPPT73
+      - RMCBeltHolsterPistolSPPNP92
 
 - type: playTimeTracker
   id: CMJobSPPSpecialist

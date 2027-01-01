@@ -12,6 +12,8 @@
   accessGroups:
   - FTL
   spawnMenuRoleName: FORECON Assistant Squad Lead (PVE)
+  greeting: rmc-job-greeting-pve-unmc-forecon
+  supervisors: cm-job-supervisors-sl
   special:
   - !type:AddComponentSpecial
     components:

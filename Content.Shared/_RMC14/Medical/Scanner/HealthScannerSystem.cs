@@ -184,7 +184,7 @@ public sealed partial class HealthScannerSystem : EntitySystem
             return;
         }
 
-        if (!_rmcHands.TryGetHolder(scanner, out var user) || !_interact.InRangeAndAccessible(user, scanner.Comp.Target.Value))
+        if (!_rmcHands.TryGetHolder(scanner, out var user) || !_interact.InRangeUnobstructed(user, scanner.Comp.Target.Value))
             return;
 
         var state = GetScanState(target, scanner.Comp.DetailLevel);

@@ -9,6 +9,7 @@
     prototypes: [ RMCGearTrainingDummy ]
   - type: FixedIdentity
     name: cm-chatsan-replacement-synthetic
+  - type: ZombieImmune
   - type: RMCTrainingDummy
     removeComponents:
     - type: CanEnterCryostorage

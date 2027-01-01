@@ -12,6 +12,8 @@
   accessGroups:
   - FTL
   spawnMenuRoleName: SPP Squad Lead (PVE)
+  greeting: rmc-job-greeting-pve-spp
+  supervisors: cm-job-supervisors-secserg
   special:
   - !type:AddComponentSpecial
     components:

@@ -10,7 +10,7 @@
   icon: "RMCJobIconRoyalTeamlead"
   joinNotifyCrew: false
   supervisors: cm-job-supervisors-royal-lieutenant
-  spawnMenuRoleName: RCM Team Leader
+  spawnMenuRoleName: Royal Crown Marines Team Leader
   access: [ CMAccessERT ]
   special:
   - !type:AddComponentSpecial
@@ -82,7 +82,7 @@
     shoes: RMCBootsRoyalFilled
     suitstorage: RMCWeaponRifleL24
     id: RMCIDRoyalMarinesTeamlead
-    belt: RMCBeltHolsterPistolRCML54
+    belt: RMCBeltHolsterPistolRCML189
     back: RMCBackpackRCMSmallPVPTeamlead
     pocket1: RMCPouchToolsFilledRCM
     pocket2: RMCPouchMedkitFillRoyal

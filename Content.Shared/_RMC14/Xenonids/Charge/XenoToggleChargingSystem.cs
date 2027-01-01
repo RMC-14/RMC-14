@@ -102,10 +102,6 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
         SubscribeLocalEvent<XenoToggleChargingParalyzeComponent, XenoToggleChargingCollideEvent>(
             OnChargingParalyzeCollide);
 
-        SubscribeLocalEvent<XenoToggleChargingStopComponent, XenoToggleChargingCollideEvent>(OnChargingStopCollide);
-
-        SubscribeLocalEvent<HiveLeaderComponent, XenoToggleChargingCollideEvent>(OnLeaderCollide);
-
         Subs.CVar(_config, CCVars.RelativeMovement, v => _relativeMovement = v, true);
 
         UpdatesAfter.Add(typeof(SharedPhysicsSystem));
@@ -117,7 +113,8 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
         args.Handled = true;
 
         var ent = args.Charger;
-        if (ent.Comp.Stage < damage.Comp.MinimumStage)
+        var stage = args.ImpactStage;
+        if (stage < damage.Comp.MinimumStage)
             return;
 
         if (_net.IsServer)
@@ -150,15 +147,14 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
                 );
             }
 
-            var stage = ent.Comp.Stage;
             if (damage.Comp.StageMultipliers != null &&
                 damage.Comp.StageMultipliers.TryGetValue(stage, out var stageMult))
             {
-                stage = stageMult * stageMult;
+                stage *= stageMult;
             }
             else if (damage.Comp.DefaultMultiplier != 0)
             {
-                stage = damage.Comp.DefaultMultiplier * damage.Comp.DefaultMultiplier;
+                stage *= damage.Comp.DefaultMultiplier;
             }
             else if (stage < damage.Comp.MinimumStage)
             {
@@ -166,7 +162,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
             }
 
             if (damage.Comp.Damage != null)
-                _damageable.TryChangeDamage(damage, damage.Comp.Damage * stage, damageable: damageable, shouldIgnoreClawLogic: true);
+                _damageable.TryChangeDamage(damage, damage.Comp.Damage * stage, damageable: damageable, shouldIgnoreClawLogic: true, origin: args.Charger, tool: args.Charger);
 
             if (damage.Comp.ArmorPiercingDamage != null)
             {
@@ -175,7 +171,9 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
                     damage.Comp.ArmorPiercingDamage * stage,
                     damageable: damageable,
                     armorPiercing: damage.Comp.ArmorPiercing,
-                    shouldIgnoreClawLogic: true
+                    shouldIgnoreClawLogic: true,
+                    origin: args.Charger,
+                    tool: args.Charger
                 );
             }
 
@@ -184,7 +182,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
             {
                 var bluntDamage = new DamageSpecifier();
                 bluntDamage.DamageDict[_blunt] = destroyed.Value * damage.Comp.PercentageDamage * stage;
-                _damageable.TryChangeDamage(damage, bluntDamage, damageable: damageable, shouldIgnoreClawLogic: true);
+                _damageable.TryChangeDamage(damage, bluntDamage, damageable: damageable, shouldIgnoreClawLogic: true, origin: args.Charger, tool: args.Charger);
             }
         }
 
@@ -221,8 +219,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
             return;
         }
 
-        if (!ent.Comp.Enabled ||
-            args.Charger.Comp.Stage == 0)
+        if (!ent.Comp.Enabled || args.ImpactStage == 0)
         {
             ResetStage(args.Charger);
             return;
@@ -244,7 +241,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
         var diff = perpendicular.ToVec().Normalized();
 
         _throwing.TryThrow(ent, diff, compensateFriction: true);
-        IncrementStages(args.Charger, -1);
+        IncrementStages(args.Charger, -ent.Comp.StageLoss);
 
         if (_net.IsServer)
         {
@@ -273,7 +270,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
     {
         args.Handled = true;
 
-        var stage = args.Charger.Comp.Stage;
+        var stage = args.ImpactStage;
         if (stage <= 0)
             return;
 
@@ -285,20 +282,6 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
             : ent.Comp.Duration;
         _stun.TryParalyze(ent, duration, false);
     }
-
-    private void OnChargingStopCollide(Entity<XenoToggleChargingStopComponent> ent,
-        ref XenoToggleChargingCollideEvent args)
-    {
-        args.Handled = true;
-        ResetStage(args.Charger);
-    }
-
-    private void OnLeaderCollide(Entity<HiveLeaderComponent> ent, ref XenoToggleChargingCollideEvent args)
-    {
-        args.Handled = true;
-        ResetStage(args.Charger);
-    }
-
 
     private void OnXenoToggleChargingAction(Entity<XenoToggleChargingComponent> ent,
         ref XenoToggleChargingActionEvent args)
@@ -598,7 +581,7 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
             var popupString = Loc.GetString("rmc-xeno-charge-smashes", ("xeno", crusher), ("target", target));
             var popupFallbackLocation = Transform(target).Coordinates;
 
-            _damageable.TryChangeDamage(target, damage * stage * mult, shouldIgnoreClawLogic: true);
+            _damageable.TryChangeDamage(target, damage * stage * mult, shouldIgnoreClawLogic: true, origin: crusher, tool: crusher);
 
             // Target may have been deleted by the damage call
             if (!TerminatingOrDeleted(target))
@@ -633,7 +616,11 @@ public sealed partial class XenoToggleChargingSystem : EntitySystem
                     continue;
                 }
 
-                var ev = new XenoToggleChargingCollideEvent(hit.Crusher);
+                var stopsCharge = HasComp<XenoToggleChargingStopComponent>(hit.Target) || HasComp<HiveLeaderComponent>(hit.Target);
+                if (stopsCharge)
+                    ResetStage(hit.Crusher);
+
+                var ev = new XenoToggleChargingCollideEvent(hit.Crusher, hit.Crusher.Comp.Stage, Handled: stopsCharge);
                 RaiseLocalEvent(hit.Target, ref ev);
 
                 if (!ev.Handled)
