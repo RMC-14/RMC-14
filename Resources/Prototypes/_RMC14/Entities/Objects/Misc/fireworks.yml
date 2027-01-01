@@ -1,0 +1,168 @@
+# Normal firework
+- type: entity
+  parent: BaseItem
+  id: Firework
+  name: firework
+  description: Perfect for a celebration!
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/firework.rsi
+    layers:
+    - state: icon
+      map: ["enum.ConstructionVisuals.Layer"]
+    - state: icon_base
+      map: ["FireworkBase"]
+    - state: icon_stripe
+      map: ["FireworkStripe"]
+  - type: PointLight
+    enabled: false
+    radius: 1.5
+    energy: 1
+    color: "#FF8C00"
+  - type: RandomSprite
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.ConstructionVisuals.Layer:
+          Primed: { state: primed }
+          Unprimed: { state: streak }
+        FireworkBase:
+          Primed: { state: primed_base }
+        FireworkStripe:
+          Primed: { state: primed_stripe }
+  - type: RMCFireworkMotion
+    launchOnIgnition: true
+    primingDelay: 3
+    flightDuration: 3
+    fadeDuration: 0.5
+    maxForwardSpeed: 40
+    forwardAcceleration: 40
+    maxTurnSpeed: 10
+    turnResponse: 10
+    targetDirectionDeviation: 25
+    frozenVisualWobbleAmplitude: 0.5
+    visualWobbleInterval: 0.0333333
+    visualWobbleFrequency: 35
+    visualWobbleVerticalFrequencyMultiplier: 1.3
+    weldEffectOffset: 0, -0.375
+    burstLightDuration: 1
+    burstLightRadius: 8
+    burstLightEnergy: 9
+  - type: CMExplosionEffect
+    explosion: null
+    shrapnelEffects:
+    - CMExplosionEffectShrapnel1
+    - CMExplosionEffectShrapnel2
+    minShrapnel: 5
+    maxShrapnel: 12
+    shrapnelSpeed: 50
+
+# Admeme firework it's literally just A FLYING GRENADE
+- type: entity
+  abstract: true
+  parent: GrenadeBase
+  id: FireworkBase
+  name: firework
+  description: Firework Admeme entity
+  components:
+  - type: Explosive
+    explosionType: RMC
+  - type: ExplosionResistance
+    damageCoefficient: 0
+  - type: OnUseTimerTrigger
+    delay: 8
+    beepSound:
+      collection: RMCFireworkFuse
+      params:
+        variation: 0.05
+    initialBeepDelay: 0
+    beepInterval: 10
+    doPopup: false
+  - type: IgnorePredictionHide
+  - type: Clothing
+    slots:
+    - suitStorage
+  - type: Destructible
+    thresholds: []
+  - type: ChangeItemSizeOnTimerTrigger
+  - type: CancelUseWithCloak
+  - type: FixedIdentity
+    name: cm-chatsan-replacement-grenade
+    whitelist:
+      components:
+      - Xeno
+  - type: RMCThrowCooldown
+    duration: 0.5
+
+- type: entity
+  parent:
+  - FireworkBase
+  - RMCM40DPTags
+  id: Firework(Evil)
+  name: firework
+  description: Perfect for a celebration!
+  suffix: Admeme
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Misc/firework.rsi
+    layers:
+    - state: icon
+      map: ["enum.ConstructionVisuals.Layer"]
+    - state: icon_base
+      map: ["FireworkBase"]
+    - state: icon_stripe
+      map: ["FireworkStripe"]
+  - type: PointLight
+    enabled: false
+    radius: 1.5
+    energy: 1
+    color: "#FF8C00"
+  - type: RandomSprite
+  - type: Physics
+    angularDamping: 0.02
+  - type: GenericVisualizer
+    visuals:
+      enum.ConstructionVisuals.Key:
+        enum.ConstructionVisuals.Layer:
+          icon: { state: icon }
+          streak: { state: streak }
+      enum.Trigger.TriggerVisuals.VisualState:
+        enum.ConstructionVisuals.Layer:
+          Primed: { state: primed }
+          # Unprimed: <Use state determined by enum.ConstructionVisuals.Key>
+        FireworkBase:
+          Primed: { state: primed_base }
+        FireworkStripe:
+          Primed: { state: primed_stripe }
+  - type: RMCFireworkMotion
+    primingDelay: 3
+    misfireChance: 0.1
+    reuseChance: 0.5
+    minDelayedExplosion: 4
+    maxDelayedExplosion: 10
+    maxForwardSpeed: 30
+    forwardAcceleration: 10
+    minTurnSpeed: 4
+    maxTurnSpeed: 10
+    turnChangeMinDelay: 0.4
+    turnChangeMaxDelay: 1
+    weldEffectOffset: 0, -0.375
+    burstLightDuration: 1
+    burstLightRadius: 8
+    burstLightEnergy: 9
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    maxIntensity: 10
+    intensitySlope: 4.99
+    totalIntensity: 148
+    canCreateVacuum: false
+  - type: CMExplosionEffect
+    explosion: null
+    shrapnelEffects:
+    - CMExplosionEffectShrapnel1
+    - CMExplosionEffectShrapnel2
+    minShrapnel: 5
+    maxShrapnel: 12
+    shrapnelSpeed: 50
+  - type: RMCScorchEffect
