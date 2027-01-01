@@ -12,6 +12,15 @@
     tags:
     - RMCUniformTSE
 
+- type: entity
+  parent: RMCJumpsuitTSEPA
+  id: RMCJumpsuitTSEPAWarm
+  suffix: Warm
+  description: A short-sleeved olive-green button-up shirt with matching trousers and black webbing straps; a standard TSEPA warm weather patrol uniform, issued for use in hotter climates across the Zephyron Sector, inspired by historic colonial policing attire for a practical yet sharp look.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/TSE/TSEPA/warm.rsi
+
 # Royal
 - type: entity
   parent: [RMCJumpsuitTSEPA, RMCAlternateFoldableUniformBase]

@@ -1,0 +1,730 @@
+meta:
+  format: 7
+  category: Grid
+  engineVersion: 297.0.1
+  forkId: ""
+  forkVersion: ""
+  time: 12/08/2026 21:49:53
+  entityCount: 117
+maps: []
+grids:
+- 1
+orphans:
+- 1
+nullspace: []
+tilemap:
+  0: Space
+  198: CMFloorPlating
+  2: RMCFloorAsphaltSunBleached
+  4: RMCFloorAsphaltTile
+  1: RMCFloorCementSunBleached18
+  3: RMCFloorUnderplatingNoWeeds
+entities:
+- proto: ""
+  entities:
+  - uid: 1
+    components:
+    - type: MetaData
+      name: grid
+    - type: Transform
+      parent: invalid
+    - type: MapGrid
+      chunks:
+        0,0:
+          ind: 0,0
+          tiles: AQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAADAAAAAAAAAwAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAMAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAgAAAAAAAAIAAAAAAAADAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAAAAAAAAAAMAAAAAAAADAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAwAAAAAAAAMAAAAAAAADAAAAAAAAAgAAAAAAAAIAAAAAAAACAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAwAAAAAAAAIAAAAAAAACAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAEAAAAAAAABAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+        1,0:
+          ind: 1,0
+          tiles: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+          version: 7
+    - type: Broadphase
+    - type: Physics
+      linearDamping: 0.05
+      fixedRotation: False
+      bodyType: Dynamic
+      bodyStatus: InAir
+      angularDamping: 0.05
+    - type: Fixtures
+      fixtures: {}
+    - type: OccluderTree
+    - type: SpreaderGrid
+    - type: Shuttle
+      dampingModifier: 0.25
+    - type: GridPathfinding
+    - type: Gravity
+      gravityShakeSound: !type:SoundPathSpecifier
+        path: /Audio/Effects/alert.ogg
+    - type: DecalGrid
+      chunkCollection:
+        version: 2
+        nodes:
+        - node:
+            id: RMCDecalBloodTrail1
+            color: '#FFFFFFFF'
+            cleanable: True
+          decals:
+            1: 4.9777327,1.5252275
+            2: 4.9881496,2.0255752
+    - type: GridAtmosphere
+      version: 2
+      data:
+        chunkSize: 4
+    - type: GasTileOverlay
+    - type: RadiationGridResistance
+    - type: ChunkContainer
+      chunkEntities: []
+    - type: ImplicitRoof
+- proto: CMWarningCone
+  entities:
+  - uid: 70
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.7249303,0.6885958
+  - uid: 71
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5582635,3.7219524
+  - uid: 72
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.8082635,5.6816473
+  - uid: 73
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.672847,7.6413417
+  - uid: 74
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.56868,7.620494
+  - uid: 75
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.530191,5.566984
+  - uid: 76
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.663908,2.679562
+  - uid: 77
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.622241,0.8136823
+- proto: DisposalPipe
+  entities:
+  - uid: 104
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 0.5,0.5
+  - uid: 105
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 1.5,0.5
+  - uid: 106
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,0.5
+  - uid: 107
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,0.5
+  - uid: 108
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 4.5,0.5
+  - uid: 109
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 5.5,0.5
+  - uid: 110
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 9.5,0.5
+  - uid: 111
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 10.5,0.5
+  - uid: 112
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 11.5,0.5
+  - uid: 113
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 13.5,0.5
+- proto: RMCBarricadeHybrisaPlasticRoadBarrierBlue
+  entities:
+  - uid: 40
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,2.5
+  - uid: 49
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,0.5
+  - uid: 50
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,1.5
+  - uid: 51
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,2.5
+  - uid: 52
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,3.5
+  - uid: 53
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,4.5
+  - uid: 54
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,6.5
+  - uid: 55
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,6.5
+  - uid: 56
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,7.5
+  - uid: 57
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,7.5
+  - uid: 59
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,6.5
+  - uid: 60
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 12.5,4.5
+  - uid: 61
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 12.5,3.5
+  - uid: 62
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 13.5,1.5
+  - uid: 63
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 13.5,2.5
+  - uid: 64
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: 13.5,0.5
+- proto: RMCBasePropCasing11
+  entities:
+  - uid: 92
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.3690224,3.2014036
+  - uid: 93
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.4627724,3.451578
+  - uid: 94
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.4940224,2.648937
+  - uid: 95
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.7127724,2.211133
+  - uid: 96
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.764856,1.2417097
+  - uid: 97
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.6294394,0.4703405
+  - uid: 98
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.858606,1.7212095
+  - uid: 99
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.473189,3.4620016
+  - uid: 100
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.264856,5.359153
+  - uid: 101
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.556522,6.6204457
+- proto: RMCDecalSpawnerBloodSplatters
+  entities:
+  - uid: 80
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,1.5
+  - uid: 114
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,6.5
+  - uid: 115
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,6.5
+  - uid: 116
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,2.5
+  - uid: 117
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,2.5
+- proto: RMCDecalSpawnerXenoSplatters
+  entities:
+  - uid: 58
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,3.5
+  - uid: 65
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,5.5
+  - uid: 66
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,7.5
+  - uid: 68
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,2.5
+  - uid: 69
+    components:
+    - type: Transform
+      parent: 1
+      pos: 16.5,3.5
+  - uid: 86
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,6.5
+- proto: RMCEntityDesertWaterDeep
+  entities:
+  - uid: 2
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,4.5
+  - uid: 3
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,3.5
+  - uid: 4
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+  - uid: 5
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,4.5
+  - uid: 6
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,2.5
+  - uid: 7
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,3.5
+  - uid: 8
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,3.5
+  - uid: 9
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,3.5
+  - uid: 10
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,3.5
+  - uid: 11
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,1.5
+  - uid: 12
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,1.5
+  - uid: 13
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,1.5
+  - uid: 14
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,2.5
+  - uid: 15
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,3.5
+  - uid: 16
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,2.5
+  - uid: 17
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,1.5
+- proto: RMCEntityDesertWaterShallow
+  entities:
+  - uid: 20
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,2.5
+- proto: RMCEntityDesertWaterShallowEdge
+  entities:
+  - uid: 18
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 14.5,2.5
+- proto: RMCGrate
+  entities:
+  - uid: 21
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,3.5
+  - uid: 22
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,4.5
+  - uid: 23
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,4.5
+  - uid: 24
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,4.5
+  - uid: 25
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,3.5
+  - uid: 26
+    components:
+    - type: Transform
+      parent: 1
+      pos: 2.5,2.5
+  - uid: 27
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.5,3.5
+  - uid: 28
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,3.5
+  - uid: 29
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,3.5
+  - uid: 30
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,1.5
+  - uid: 31
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5,1.5
+  - uid: 32
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,4.5
+  - uid: 33
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,3.5
+  - uid: 34
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,2.5
+  - uid: 35
+    components:
+    - type: Transform
+      parent: 1
+      pos: 12.5,1.5
+  - uid: 36
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,2.5
+  - uid: 37
+    components:
+    - type: Transform
+      parent: 1
+      pos: 13.5,1.5
+  - uid: 38
+    components:
+    - type: Transform
+      parent: 1
+      pos: 14.5,2.5
+  - uid: 39
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,2.5
+- proto: RMCHeadFedoraGrey
+  entities:
+  - uid: 82
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.331844,1.7212095
+- proto: RMCMagazinePistolHoldout
+  entities:
+  - uid: 81
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.790178,2.409187
+- proto: RMCMagazinePistolL54
+  entities:
+  - uid: 89
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.618249,3.472426
+  - uid: 90
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5140824,5.5467834
+  - uid: 91
+    components:
+    - type: Transform
+      parent: 1
+      pos: 6.4106894,3.5558171
+- proto: RMCParasiteProp
+  entities:
+  - uid: 83
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.550594,1.3563726
+  - uid: 85
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.585862,5.4946637
+- proto: RMCPropVehicleMonoSupronCop
+  entities:
+  - uid: 41
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,5.5
+  - uid: 42
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,1.5
+- proto: RMCPropVehicleMonoSupronCopFlipped
+  entities:
+  - uid: 19
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.5,4.5
+- proto: RMCPropVehicleMonoSupronRedDestroyedFlipped
+  entities:
+  - uid: 43
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,3.5
+- proto: RMCSecureCase
+  entities:
+  - uid: 78
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,3.5
+- proto: RMCSecureCaseDouble
+  entities:
+  - uid: 67
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,4.5
+- proto: RMCSpawnerCorpseColonist
+  entities:
+  - uid: 44
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,2.5
+- proto: RMCSpawnerCorpseTrijentConstable
+  entities:
+  - uid: 45
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.5,6.5
+  - uid: 46
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,1.5
+  - uid: 47
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.5,6.5
+  - uid: 48
+    components:
+    - type: Transform
+      parent: 1
+      pos: 11.5,2.5
+- proto: RMCSpawnerRandomGunCMB
+  entities:
+  - uid: 102
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,1.5
+  - uid: 103
+    components:
+    - type: Transform
+      parent: 1
+      pos: 7.5,1.5
+- proto: RMCTelescopicBaton
+  entities:
+  - uid: 84
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.575445,2.5863938
+- proto: RMCWeaponPistolHoldout
+  entities:
+  - uid: 79
+    components:
+    - type: Transform
+      parent: 1
+      pos: 10.5,2.5
+- proto: RMCWeaponPistolL54
+  entities:
+  - uid: 87
+    components:
+    - type: Transform
+      parent: 1
+      pos: 4.493249,3.660056
+  - uid: 88
+    components:
+    - type: Transform
+      parent: 1
+      pos: 3.4515824,6.5162067
+...
