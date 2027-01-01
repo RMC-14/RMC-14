@@ -17,18 +17,20 @@
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
     - type: EquipSurvivorPreset
-      preset: RMCGearSurvivorPresetKutjevoDoctor
+      preset: RMCSurvivorPresetKutjevoDoctor
   useLoadoutOfJob: CMSurvivorDoctor # for inheritance
 
 - type: startingGear
-  parent: RMCGearSurvivorDoctor
   id: RMCGearSurvivorKutjevoDoctor
   equipment:
     eyes: RMCGlassesMedicalHUDGlasses
-    head: RMCArmorHelmetPMCKutjevoMedical
-    mask: RMCMaskKutjevoRespirator
-    jumpsuit: RMCJumpsuitKutjevoDrysuit
     shoes: RMCShoesJackboots
+    ears: CMHeadsetColony
+    outerClothing: RMCLabcoat
+    gloves: CMHandsLatex
+    back: CMSatchelMedical
+    id: CMIDCardColonistDoctor
+    pocket1: RMCPouchSurvivalFill
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -43,7 +45,7 @@
       state: surv
 
 - type: entity
-  parent: RMCSurvivorPresetDoctor
-  id: RMCGearSurvivorPresetKutjevoDoctor
+  parent: [RMCSurvivorPresetDoctor, RMCSurvivorPresetKutjevoOutfit]
+  id: RMCSurvivorPresetKutjevoDoctor
   name: kutjevo doctor colonist preset
   categories: [ HideSpawnMenu ]

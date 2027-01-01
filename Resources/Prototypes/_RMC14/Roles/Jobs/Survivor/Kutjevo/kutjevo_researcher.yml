@@ -6,18 +6,33 @@
   spawnMenuRoleName: Kutjevo Researcher (Kutjevo Survivor)
   accessGroups:
   - ColonistMedical
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorResearcher
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetKutjevoResearcher
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
   useLoadoutOfJob: CMSurvivorScientist # for inheritance
 
 - type: startingGear
-  parent: RMCGearSurvivorScientist
   id: RMCGearSurvivorKutjevoResearcher
   equipment:
-    head: ArmorHelmetPMCKutjevo
-    mask: RMCMaskKutjevoRespirator
-    jumpsuit: RMCJumpsuitKutjevoDrysuit
     outerClothing: RMCLabcoat
     shoes: RMCShoesLaceupBrown
     back: RMCSatchelChemistryFill
+    eyes: RMCGlassesReagentHUDGlasses
+    gloves: CMHandsLatex
+    id: RMCIDCardColonistScientist
+    pocket1: RMCPouchSurvivalFill
+    pocket2: RMCPouchMedicalFill
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -32,7 +47,7 @@
       state: surv
 
 - type: entity
-  parent: RMCSurvivorPresetScientist
+  parent: [RMCSurvivorPresetScientist, RMCSurvivorPresetKutjevoOutfit]
   id: RMCSurvivorPresetKutjevoResearcher
   name: kutjevo researcher colonist preset # TODO RMC14 random research notes
   categories: [ HideSpawnMenu ]

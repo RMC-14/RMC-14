@@ -17,18 +17,21 @@
     - type: IntelRescueSurvivorObjective
     - type: RMCAllowSuitStorage
     - type: EquipSurvivorPreset
-      preset: RMCGearSurvivorPresetKutjevoTrucker
+      preset: RMCSurvivorPresetKutjevoTrucker
   useLoadoutOfJob: CMSurvivor # for inheritance
 
 - type: startingGear
-  parent: RMCGearSurvivorTrucker
   id: RMCGearSurvivorKutjevoTrucker
   equipment:
-    eyes: RMCGogglesKutjevo
-    head: ArmorHelmetPMCKutjevo
-    mask: RMCMaskKutjevoRespirator
-    gloves: CMHandsLightBrown
-    jumpsuit: RMCJumpsuitKutjevoJumper
+    gloves: CMHandsInsulated
+    shoes: RMCShoesJackboots
+    ears: CMHeadsetColony
+    back: CMSatchelEngineerSurvivorFill
+    id: CMIDCardColonist
+    pocket1: RMCPouchSurvivalFill
+    pocket2: RMCPouchToolsFill
+  inhand:
+  - RMCVanWheel
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -43,7 +46,7 @@
       state: surv
 
 - type: entity
-  parent: RMCSurvivorPresetTrucker
-  id: RMCGearSurvivorPresetKutjevoTrucker
-  name: Kutjevo trucker colonist preset
+  parent: [RMCSurvivorPresetTrucker, RMCSurvivorPresetKutjevoOutfit]
+  id: RMCSurvivorPresetKutjevoTrucker
+  name: kutjevo trucker colonist preset
   categories: [ HideSpawnMenu ]

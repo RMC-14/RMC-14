@@ -4,19 +4,31 @@
   name: rmc-job-name-survivor-kutjevo-chaplain
   startingGear: RMCGearSurvivorKutjevoChaplain
   spawnMenuRoleName: Chaplain (Kutjevo Survivor)
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorChaplain
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetKutjevoChaplain
+    - type: MarineOrders
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+  useLoadoutOfJob: CMSurvivor # for inheritance
 
 - type: startingGear
-  parent: RMCGearSurvivorEquipped
+  parent: RMCGearSurvivor
   id: RMCGearSurvivorKutjevoChaplain
   equipment:
-    eyes: RMCGogglesKutjevo
-    head: ArmorHelmetPMCKutjevo
-    mask: RMCMaskKutjevoRespirator
-    back: CMSatchelFillSurvivorPriest
     shoes: RMCShoesJackboots
     gloves: RMCHandsBlack
-    jumpsuit: RMCJumpsuitKutjevoJumper
-    outerClothing: RMCClothingHolidayRobes
+    outerClothing: RMCClothingPriestRobes
+    back: CMSatchelFillSurvivorPriest
 
 - type: entity
   parent: CMSpawnPointJobBase
@@ -31,7 +43,7 @@
       state: surv
 
 - type: entity
-  parent: [RMCSurvivorPresetCivilianRareItem, RMCSurvivorPresetCivilian]
-  id: RMCGearSurvivorPresetKutjevoChaplain
+  parent: [RMCSurvivorPresetCivilianRareItem, RMCSurvivorPresetCivilian, RMCSurvivorPresetKutjevoOutfit]
+  id: RMCSurvivorPresetKutjevoChaplain
   name: kutjevo chaplain preset
   categories: [ HideSpawnMenu ]

@@ -2,7 +2,7 @@
   parent: CMSurvivorCorporate
   id: RMCSurvivorKutjevoCorporate
   name: rmc-job-name-survivor-kutjevo-corporate
-  spawnMenuRoleName: Kutjevo Corporation Liaison (Kutjevo Survivor)
+  spawnMenuRoleName: Kutjevo Corporate Liaison (Kutjevo Survivor)
   startingGear: RMCGearSurvivorKutjevoCorporate
   icon: "CMJobIconLiaison"
 
@@ -11,7 +11,7 @@
   id: RMCGearSurvivorKutjevoCorporate
   equipment:
     eyes: RMCGogglesKutjevo
-    head: RMCArmorHelmetPMCKutjevoSecurity
+    head: ArmorHelmetPMCKutjevo
     mask: RMCMaskKutjevoRespirator
     shoes: RMCBootsCorporate
     jumpsuit: RMCJumpsuitLiaisonOrange
