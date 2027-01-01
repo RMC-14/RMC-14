@@ -4,6 +4,7 @@ role-timer-engineering-roles = any engineering roles
 role-timer-dropship-roles = any dropship roles
 role-timer-dropship-pilot-roles = any dropship pilot roles
 role-timer-corporate-roles = any corporate roles
+role-timer-liaison-correspondent-roles = Corporate Liaison or Correspondent
 role-timer-survivor-roles = any survivor roles
 role-time-whitelist-roles = any whitelisted role
 
