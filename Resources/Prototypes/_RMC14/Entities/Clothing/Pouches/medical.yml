@@ -36,7 +36,7 @@
   id: RMCPouchMedicalSocFill
   suffix: Filled
   components:
-  - type: StorageFill # todo rmc14 autoinjectors oxycodone
+  - type: StorageFill
     contents:
     - id: CMHealthAnalyzer
       # splint
@@ -44,7 +44,7 @@
     - id: CMBurnKit10
     - id: CMKelotaneAutoInjector
     - id: CMBicaridineAutoInjector
-    #- id: CMOxycodoneAutoInjector
+    - id: RMCOxycodoneAutoInjector
     - id: CMEmergencyAutoInjector
     - id: CMEmergencyAutoInjector
 
@@ -69,9 +69,8 @@
       amount: 2
     - id: CMBurnKit10
       amount: 2
-    # todo rmc14 autoinjectors oxycodone x2
-#    - id: CMOxycodoneAutoInjector
-#      amount: 2
+    - id: RMCOxycodoneAutoInjector
+      amount: 2
     - id: CMEmergencyAutoInjector
       amount: 1
 

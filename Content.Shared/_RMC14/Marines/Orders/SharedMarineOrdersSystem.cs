@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Evasion;
 using Content.Shared._RMC14.Marines.Skills;
+using Content.Shared._RMC14.Medical.Pain;
 using Content.Shared.Actions;
 using Content.Shared.Damage;
 using Content.Shared.Inventory;
@@ -20,6 +21,7 @@ public abstract partial class SharedMarineOrdersSystem : EntitySystem
     [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private PainSystem _pain = default!;
 
     private readonly HashSet<Entity<MarineComponent>> _receivers = new();
 
@@ -191,6 +193,9 @@ public abstract partial class SharedMarineOrdersSystem : EntitySystem
 
         comp.Received.Add((multiplier, time + duration));
         comp.Received.Sort((a, b) => a.CompareTo(b));
+
+        if (comp is HoldOrderComponent hold && TryComp<PainComponent>(receiver, out var pain))
+            _pain.AddPainModifier((receiver, pain), duration, hold.PainModifier * multiplier, PainModifierType.PainReduction);
 
         _movementSpeed.RefreshMovementSpeedModifiers(receiver);
         _evasionSystem.RefreshEvasionModifiers(receiver);

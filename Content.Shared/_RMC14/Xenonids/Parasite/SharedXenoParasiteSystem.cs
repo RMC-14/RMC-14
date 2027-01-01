@@ -57,6 +57,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
+using Content.Shared._RMC14.Medical.Pain;
 
 namespace Content.Shared._RMC14.Xenonids.Parasite;
 
@@ -84,6 +85,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
     [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private SharedRottingSystem _rotting = default!;
     [Dependency] private TagSystem _tagSystem = default!;
+    [Dependency] private PainSystem _pain = default!;
     [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private RMCUnrevivableSystem _unrevivable = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
@@ -378,7 +380,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (TryComp(ent, out FixturesComponent? fixtures))
         {
             var fixture = fixtures.Fixtures.First();
-            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask | (int) LeapCollisionGroup);
+            _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask | (int)LeapCollisionGroup);
         }
     }
 
@@ -389,7 +391,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
         if (TryComp(ent, out FixturesComponent? fixtures))
         {
             var fixture = fixtures.Fixtures.First();
-            if ((fixture.Value.CollisionMask & (int) CollisionGroup.AirlockLayer) == 0)
+            if ((fixture.Value.CollisionMask & (int)CollisionGroup.AirlockLayer) == 0)
                 return;
 
             _physics.SetCollisionMask(ent, fixture.Key, fixture.Value, fixture.Value.CollisionMask & ~(int)LeapCollisionGroup);
@@ -808,6 +810,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
 
                 var knockdownTime = infected.BaseKnockdownTime * 75;
                 InfectionShakes(uid, infected, knockdownTime, infected.JitterTime, false);
+                _pain.AddPainModifier(uid, knockdownTime, infected.StrongChestBurstPain, PainModifierType.PainIncrease);
                 infected.DidBurstWarning = true;
 
                 continue;
@@ -834,6 +837,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                 {
                     var message = Loc.GetString("rmc-xeno-infection-majorpain-" + _random.Pick(new List<string> { "chest", "breathing", "heart" }));
                     _popup.PopupEntity(message, uid, uid, PopupType.SmallCaution);
+                    _pain.AddPainModifier(uid, infected.BaseKnockdownTime * 4, infected.WeakChestBurstPain, PainModifierType.PainIncrease);
                     if (_random.Prob(0.5f))
                     {
                         var ev = new VictimInfectedEmoteEvent(infected.ScreamId);
@@ -842,7 +846,10 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                 }
 
                 if (_random.Prob(infected.ShakesChance * frameTime))
+                {
                     InfectionShakes(uid, infected, infected.BaseKnockdownTime * 4, infected.JitterTime * 4);
+                    _pain.AddPainModifier(uid, infected.BaseKnockdownTime * 4, infected.WeakChestBurstPain, PainModifierType.PainIncrease);
+                }
             }
             else if (stage >= infected.MiddlingSymptomsStart)
             {
@@ -866,7 +873,10 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                 }
 
                 if (_random.Prob(infected.ShakesChance * 5 / 6 * frameTime))
+                {
                     InfectionShakes(uid, infected, infected.BaseKnockdownTime * 2, infected.JitterTime * 2);
+                    _pain.AddPainModifier(uid, infected.BaseKnockdownTime * 2, infected.WeakChestBurstPain, PainModifierType.PainIncrease);
+                }
             }
             else if (stage >= infected.InitialSymptomsStart)
             {
@@ -877,7 +887,10 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                 }
 
                 if (_random.Prob((infected.ShakesChance * 2 / 3) * frameTime))
+                {
                     InfectionShakes(uid, infected, infected.BaseKnockdownTime, infected.JitterTime);
+                    _pain.AddPainModifier(uid, infected.BaseKnockdownTime, infected.WeakChestBurstPain, PainModifierType.PainIncrease);
+                }
             }
         }
     }
@@ -976,7 +989,7 @@ public abstract partial class SharedXenoParasiteSystem : EntitySystem
                 foreach (var other in others)
                 {
                     if (other.AttachedEntity is not { } otherEnt)
-                    continue;
+                        continue;
 
                     if (otherEnt != spawnedLarva) // not visible to the larva
                     {

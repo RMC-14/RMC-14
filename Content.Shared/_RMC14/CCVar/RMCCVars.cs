@@ -553,7 +553,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.damage_yourself", false, CVar.ARCHIVE | CVar.CLIENT | CVar.REPLICATED);
 
     public static readonly CVarDef<int> RMCAkimboMode =
-        CVarDef.Create("rmc.akimbo_mode", (int) GunAkimboMode.FireBoth, CVar.ARCHIVE | CVar.CLIENT | CVar.REPLICATED);
+        CVarDef.Create("rmc.akimbo_mode", (int)GunAkimboMode.FireBoth, CVar.ARCHIVE | CVar.CLIENT | CVar.REPLICATED);
 
     public static readonly CVarDef<float> RMCOverwatchMaxProcessTimeMilliseconds =
         CVarDef.Create("rmc.overwatch_max_process_time_milliseconds", 1f, CVar.REPLICATED | CVar.SERVER);
@@ -679,7 +679,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.marine_equipment_previews", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<int> RMCNightVisionColor =
-        CVarDef.Create("rmc.night_vision_color", (int) NightVisionColor.Green, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("rmc.night_vision_color", (int)NightVisionColor.Green, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<bool> RMCTacticalMapXenoClickWatch =
         CVarDef.Create("rmc.tactical_map_xeno_click_watch", true, CVar.CLIENTONLY | CVar.ARCHIVE);
@@ -688,7 +688,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.tactical_map_ghost_click_teleport", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<int> RMCXenoDefaultNightVision =
-        CVarDef.Create("rmc.xeno_default_night_vision", (int) NightVisionState.Half, CVar.CLIENT | CVar.ARCHIVE | CVar.REPLICATED);
+        CVarDef.Create("rmc.xeno_default_night_vision", (int)NightVisionState.Half, CVar.CLIENT | CVar.ARCHIVE | CVar.REPLICATED);
 
     public static readonly CVarDef<int> RMCLagCompensationMilliseconds =
         CVarDef.Create("rmc.lag_compensation_milliseconds", 750, CVar.REPLICATED | CVar.SERVER);
@@ -783,7 +783,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.gm_request_enabled", false, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<int> RMCGMRequestMaxLength =
-        CVarDef.Create("rmc.gm_request_max_length", 300,  CVar.REPLICATED | CVar.SERVER);
+        CVarDef.Create("rmc.gm_request_max_length", 300, CVar.REPLICATED | CVar.SERVER);
 
     public static readonly CVarDef<int> RMCGMRequestCooldownSeconds =
         CVarDef.Create("rmc.gm_request_cooldown_seconds", 10, CVar.REPLICATED | CVar.SERVER);
@@ -792,7 +792,7 @@ public sealed partial class RMCCVars : CVars
         CVarDef.Create("rmc.gm_request_sound", "/Audio/_RMC14/Effects/Admin/gmrequest.ogg", CVar.ARCHIVE | CVar.CLIENT | CVar.REPLICATED);
 
     public static readonly CVarDef<bool> RMCGMRequestSoundMuted =
-        CVarDef.Create("rmc.gm_request_sound_muted", false,  CVar.ARCHIVE | CVar.CLIENT | CVar.REPLICATED);
+        CVarDef.Create("rmc.gm_request_sound_muted", false, CVar.ARCHIVE | CVar.CLIENT | CVar.REPLICATED);
 
     /// <summary>
     ///     if players can join as a fax responder from the lobby
@@ -817,6 +817,9 @@ public sealed partial class RMCCVars : CVars
 
     public static readonly CVarDef<float> BurrowedLarvaFallbackInvincibilityTimeSeconds =
         CVarDef.Create("rmc.burrowed_larva_fallback_invincibility_time_seconds", 5f, CVar.REPLICATED | CVar.SERVER);
+
+    public static readonly CVarDef<bool> RMCPainEnabled =
+        CVarDef.Create("rmc.pain_enabled", true, CVar.ARCHIVE | CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     /// How many entities to damage/delete per tick after nukemap/scuttle.

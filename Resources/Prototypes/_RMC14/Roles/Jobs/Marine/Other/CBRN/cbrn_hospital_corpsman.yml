@@ -135,14 +135,14 @@
     - CMUpgradedBurnKit10
     - CMEpinephrineAutoInjector
     - CMDexalinPlusAutoInjector
-    # RMC TODO: oxycodone autoinjector
+    - RMCOxycodoneAutoInjector
     - CMPillCanisterBicaridine
     - CMPillCanisterDexalin
     - CMPillCanisterDylovene
     - CMPillCanisterKelotane
     - CMPillCanisterInaprovaline
-    # RMC TODO: Tramadol pill bottle
-    # RMC TODO: Oxycodone pill bottle
+    - RMCPillCanisterTramadol
+    - RMCPillCanisterOxycodone
     # RMC TODO: Peridaxon pill bottle
     # RMC TODO: nano splints
     - CMHealthAnalyzer

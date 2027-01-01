@@ -62,10 +62,11 @@
     - CMUpgradedBurnKit10
     - CMUpgradedBurnKit10
     # - RMCSplint
-    # - RMCHyposprayOxycodone
+    - RMCOxycodoneAutoInjector
     - CMPillCanisterBicaridine
     - CMPillCanisterKelotane
     - CMPillCanisterInaprovaline
+    - RMCPillCanisterTramadol
 
 - type: entity
   parent: CMSpawnPointJobBase
