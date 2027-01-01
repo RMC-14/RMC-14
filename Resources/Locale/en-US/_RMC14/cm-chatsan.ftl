@@ -379,6 +379,17 @@ cm-chatsan-word-rats = rats
 cm-chatsan-word-mice = mice
 cm-chatsan-replacement-rats = squeaking creature
 
+rmc-chatsan-word-rabbit = rabbit
+rmc-chatsan-word-bunny = bunny
+rmc-chatsan-word-bnuy = bnuy
+rmc-chatsan-replacement-rabbit = fluffy creature
+
+rmc-chatsan-word-rabbits = rabbits
+rmc-chatsan-word-bunnies = bunnies
+rmc-chatsan-word-bunnys = bunnys
+rmc-chatsan-word-bnuys = bnuys
+rmc-chatsan-replacement-rabbits = fluffy creatures
+
 cm-chatsan-word-monkey = monkey
 cm-chatsan-word-monke = monke
 cm-chatsan-word-kobold = kobold

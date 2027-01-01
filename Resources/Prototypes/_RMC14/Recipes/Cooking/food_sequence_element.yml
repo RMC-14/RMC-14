@@ -17,3 +17,23 @@
     state: produce
   tags:
   - Fruit
+
+- type: foodSequenceElement
+  id: RMCFoodRabbitCooked
+  name: rmc-food-sequence-content-rabbit
+  sprites:
+  - sprite: _RMC14/Objects/Consumable/Food/meat.rsi
+    state: rmccookedrabbit
+  tags:
+  - Cooked
+  - Meat
+
+- type: foodSequenceElement
+  id: RMCRabbitBurger
+  name: rmc-food-sequence-burger-content-rabbit
+  sprites:
+  - sprite: _RMC14/Objects/Consumable/Food/meat.rsi
+    state: rmccookedrabbit
+  tags:
+  - Cooked
+  - Meat

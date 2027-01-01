@@ -836,3 +836,36 @@
         reagents:
         - ReagentId: Nutriment
           Quantity: 30
+
+- type: entity
+  parent: RMCFoodBowlBase
+  id: RMCFoodRabbitStew
+  name: rabbit stew
+  description: A hearty, fragrant stew with tender rabbit meat. Full of flavor!
+  components:
+  - type: FlavorProfile
+    flavors:
+    - meaty
+    - tomato
+    - carrot
+  - type: Sprite
+    sprite: Objects/Consumable/Food/bowl.rsi
+    layers:
+    - state: bowl
+    - state: monkeydelight
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 40
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 5
+        - ReagentId: Protein
+          Quantity: 20
+        - ReagentId: Vitamin
+          Quantity: 15
+  - type: Tag
+    tags:
+    - Meat
+    - Fruit
+    - Soup
