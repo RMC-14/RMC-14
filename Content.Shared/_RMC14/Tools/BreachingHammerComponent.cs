@@ -33,9 +33,6 @@ public sealed partial class BreachingHammerComponent : Component
     public EntProtoId WallResult = "CMGirder";
 
     [DataField, AutoNetworkedField ]
-    public EntProtoId ReinforcedWallResult = "CMGirderReinforced";
-
-    [DataField, AutoNetworkedField ]
     public EntProtoId GirderResult = "RMCGirderDamaged";
 
     [DataField, AutoNetworkedField ]
