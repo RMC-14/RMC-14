@@ -64,3 +64,21 @@ focus-order-callout-1-swat = AOR is hot, clear to engage!!
 focus-order-callout-2-swat = Dial in targets, weapons hot!!
 focus-order-callout-3-swat = Weapons cleared hot, engage!!
 focus-order-callout-4-swat = Lock and load, weapons cleared hot!!
+
+move-order-callout-1-corp = Time is money; don't waste it!!
+move-order-callout-2-corp = We're on a tight schedule!!
+move-order-callout-3-corp = Get moving, ASAP!!
+move-order-callout-4-corp = Show me a go-getter attitude!!
+move-order-callout-5-corp = Move the needle and get going!!
+
+hold-order-callout-1-corp = Lock it down!!
+hold-order-callout-2-corp = I want eyes open, people!!
+hold-order-callout-3-corp = Focus on the bigger picture!!
+hold-order-callout-4-corp = Slacking isn't tolerated, stay alert!!
+hold-order-callout-5-corp = Pivot to defences!!
+
+focus-order-callout-1-corp = Liquidate them!!
+focus-order-callout-2-corp = Show me what you're paid for!!
+focus-order-callout-3-corp = Sunset the bastards!!
+focus-order-callout-4-corp = I want ruthless efficency!!
+focus-order-callout-4-corp = Synergize and execute!!
