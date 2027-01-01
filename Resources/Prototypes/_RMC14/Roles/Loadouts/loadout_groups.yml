@@ -434,6 +434,7 @@
   - SquadArmbandRMC
   - PatchPeaceRMC
   - FieldMedicPatchRMC
+  - PatchAEGIS
   - PDTLKitRMC
 
 - type: loadoutGroup
@@ -927,6 +928,8 @@
   # - PatchCLFRMC # RMC14 - Disabled intentionally to reduce admin burden.
   - PatchHalcyon
   - PatchNovaris
+  - PatchAvant
+  - PatchAEGIS
   - HeadCowboyHatLightRMC
   - HeadCowboyHatDarkRMC
   - HeadBandRebelRMC
