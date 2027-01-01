@@ -54,7 +54,7 @@
 - type: startingGear
   id: RMCGearSurvivorUNMCSynthetic
   equipment:
-    id: RMCIDCardSynth
+    id: RMCIDCardUNSurvSynth
     back: RMCBackpackNV
     jumpsuit: RMCJumpsuitMarineNVSynth
     shoes: CMBootsUrbanFilled

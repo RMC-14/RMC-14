@@ -29,7 +29,7 @@
   parent: RMCGearSyntheticColonistBase
   id: RMCGearSyntheticColonistHybrisaCivilian
   inhand:
-    - RMCFireAxe # todo maintenance jack
+    - RMCMaintenanceJack
 
 - type: entity
   id: RMCSurvivorPresetHybrisaSynthCivilian
@@ -53,4 +53,4 @@
     # Teacher
     - [ RMCHipsterGlasses, RMCJumpsuitCivilianBrown, RMCSatchelNorm, CMSparePDTLBattleBuddyKit, RMCCoatBomber, CMHealthAnalyzer, RMCSprayBottleSpaceCleaner, RMCCrayonBox, RMCFoodSnackChipsPepper, CMBootsBlackFilled ]
     # Bartender
-    - [ RMCSatchelBlackBartenderSynthFill, CMHandsBlackMarine, RMCCigarette, CMBootsBlackFilled, RMCCoatWaistcoat, ClothingUniformJumpsuitDetectiveGrey, ClothingHeadHatBowlerHat ]
+    - [ RMCSatchelBlackBartenderSynthFill, CMHandsBlackMarine, RMCCigarette, CMBootsBlackFilled, RMCCoatWaistcoat, RMCJumpsuitGreySuitPants, ClothingHeadHatBowlerHat ]
