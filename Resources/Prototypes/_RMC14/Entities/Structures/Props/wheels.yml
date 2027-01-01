@@ -1,0 +1,21 @@
+- type: entity
+  parent: RMCPropBaseUnbreakable
+  id: RMCPropAPCWheels
+  suffix: Prop, Unbreakable
+  name: APC wheel
+  description: A reinforced APC wheel.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/hardpoints/apc.rsi
+    state: tires
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer

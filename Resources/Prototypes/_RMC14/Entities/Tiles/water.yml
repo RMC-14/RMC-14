@@ -133,3 +133,17 @@
   components:
   - type: Sprite
     drawdepth: LowFloors
+
+- type: entity
+  parent: CMFloorShallowWaterEntity
+  id: RMCFloorShallowWaterEntityfuelspill
+  components:
+  - type: Sprite
+    color: "#ffd7ac"
+  
+- type: entity
+  parent: CMFloorShallowWaterEntity
+  id: RMCFloorShallowWaterEntityfuelspilldeep
+  components:
+  - type: Sprite
+    color: "#ff8f5b"

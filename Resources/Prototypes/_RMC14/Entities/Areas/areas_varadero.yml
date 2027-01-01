@@ -297,6 +297,17 @@
 
 - type: entity
   parent: RMCAreaVaraderoInterior
+  id: RMCAreaVaraderoInteriorBeachBarBack
+  name: New Varadero - Beach Bar
+  components:
+  - type: Sprite
+    state: varadero4
+  - type: Area
+    linkedLz: dropship_lz1, dropship_lz2
+    minimapColor: '#2B5B2BEE'
+
+- type: entity
+  parent: RMCAreaVaraderoInterior
   id: RMCAreaVaraderoInteriorDockControl
   name: New Varadero - Dock Control
   components:

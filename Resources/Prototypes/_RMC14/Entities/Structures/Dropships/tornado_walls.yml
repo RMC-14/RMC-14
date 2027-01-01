@@ -48,8 +48,6 @@
     state: 3
   - type: Icon
     state: 3
-  - type: Occluder
-    enabled: false
 
 - type: entity
   parent: RMCBaseTornadoWall
@@ -89,6 +87,28 @@
     state: 6
   - type: Occluder
     enabled: false
+
+- type: entity
+  parent: RMCBaseTornadoWall
+  id: RMCTornadoTailRight7
+  name: engine
+  suffix: left
+  components:
+  - type: Sprite
+    state: 7
+  - type: Icon
+    state: 7
+
+- type: entity
+  parent: RMCBaseTornadoWall
+  id: RMCTornadoTailRight8
+  name: engine
+  suffix: Right
+  components:
+  - type: Sprite
+    state: 8
+  - type: Icon
+    state: 8
 
 # Engine -----
 - type: entity
@@ -584,6 +604,36 @@
 
 - type: entity
   parent: RMCBaseTornadoWall
+  id: RMCTornadoWallStandard105
+  suffix: 105
+  components:
+  - type: Sprite
+    state: 105
+  - type: Icon
+    state: 105
+
+- type: entity
+  parent: RMCBaseTornadoWall
+  id: RMCTornadoWallStandard106
+  suffix: 106
+  components:
+  - type: Sprite
+    state: 106
+  - type: Icon
+    state: 106
+
+- type: entity
+  parent: RMCBaseTornadoWall
+  id: RMCTornadoWallStandard107
+  suffix: 107
+  components:
+  - type: Sprite
+    state: 107
+  - type: Icon
+    state: 107
+
+- type: entity
+  parent: RMCBaseTornadoWall
   id: RMCTornadoWallStandard95
   suffix: 95
   components:
@@ -603,6 +653,30 @@
     state: 99
   - type: Icon
     state: 99
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: RMCBaseTornadoWall
+  id: RMCTornadoWallStandard103
+  suffix: 103
+  components:
+  - type: Sprite
+    state: 103
+  - type: Icon
+    state: 103
+  - type: Occluder
+    enabled: false
+
+- type: entity
+  parent: RMCBaseTornadoWall
+  id: RMCTornadoWallStandard104
+  suffix: 104
+  components:
+  - type: Sprite
+    state: 104
+  - type: Icon
+    state: 104
   - type: Occluder
     enabled: false
 

@@ -42,3 +42,36 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Flags/unmc_flag.rsi
+
+# Planted
+- type: entity
+  abstract: true
+  parent: RMCFlagCarriableBase
+  id: RMCFlagPlantedBase
+  suffix: Planted
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Sprite
+    layers:
+    - state: deploy
+      map: [ "base" ]
+      offset: 0, -0.5
+
+- type: entity
+  parent: [ RMCFlagPlantedBase, RMCFlagCarriableUN ]
+  id: RMCFlagPlantedUN
+  name: UN flag
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Flags/un_flag.rsi
+
+- type: entity
+  parent: [ RMCFlagPlantedBase, RMCFlagCarriableUNMC ]
+  id: RMCFlagPlantedUNMC
+  name: UNMC flag
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Flags/unmc_flag.rsi

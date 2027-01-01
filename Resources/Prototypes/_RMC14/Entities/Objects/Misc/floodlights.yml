@@ -302,6 +302,8 @@
 - type: entity
   parent: LandingZoneLightBase
   id: LandingZoneLightStanding
+  placement:
+    mode: PlaceFree
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Misc/Lights/landinglight.rsi
@@ -319,6 +321,8 @@
     radius: 4
     softness: 1
     enabled: false
+  - type: Transform
+    anchored: false
 
 # Engineer Ship Light
 
