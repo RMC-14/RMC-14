@@ -25,6 +25,9 @@ rmc-boon-pylon-destroyed-announcement-marine = [color=#CECECE][font size=16][bol
 
     Energy build up around communication relay at {$area} halted.[/font][/color]
 
+rmc-boon-king-vote-title = Choose a sister
+rmc-boon-king-vote-message = The two sisters most favored by the hive have an equal chance to become King.
+
 rmc-boon-king-announcement-marine = [color=#CECECE][font size=16][bold]ARES v3.2 Biological Scanner[/bold][/font][/color][color=red][font size=16]
 
     ALERT.

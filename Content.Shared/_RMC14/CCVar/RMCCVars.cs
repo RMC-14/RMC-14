@@ -47,6 +47,11 @@ public sealed partial class RMCCVars : CVars
     public static readonly CVarDef<float> CMBleedTimeMultiplier =
         CVarDef.Create("rmc.bleed_time_multiplier", 1f, CVar.REPLICATED | CVar.SERVER);
 
+    // When calculating an estimate for roundstart xeno spawns, the factor to apply to the estimate,
+    // in an attempt to get closer to the intended amount of roundstart xenos to spawn.
+    public static readonly CVarDef<float> RMCRoundstartXenoEstimateFactor =
+        CVarDef.Create("rmc.roundstart_xeno_estimate_factor", 0.5f, CVar.SERVER | CVar.SERVERONLY);
+
     public static readonly CVarDef<float> CMMarinesPerXeno =
         CVarDef.Create("rmc.marines_per_xeno", 4.5f, CVar.SERVER | CVar.SERVERONLY);
 

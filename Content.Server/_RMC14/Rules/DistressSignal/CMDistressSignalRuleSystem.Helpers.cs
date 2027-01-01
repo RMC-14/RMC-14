@@ -395,7 +395,7 @@ public sealed partial class CMDistressSignalRuleSystem
         // TODO RMC14 although the CVar is MarinesPerXeno, it includes survivors in the calculation.
         // This is parity behavior but CVar name is misleading. Consider changing the logic to match or
         // renaming the CVar if this behavior is desirable.
-        return (int)Math.Floor(Math.Max(1, readyupCount / (_marinesPerXeno + 1)));
+        return (int)Math.Floor(Math.Max(1, readyupCount * _roundstartXenoEstimateFactor / (_marinesPerXeno + 1)));
     }
 
     /// <summary>
