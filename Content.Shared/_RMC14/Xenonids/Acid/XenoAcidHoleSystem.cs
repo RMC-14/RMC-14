@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Barricade;
 using Content.Shared._RMC14.Barricade.Components;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Entrenching;
+using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Repairable;
@@ -18,16 +19,19 @@ using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.Components;
+using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
-using Content.Shared.Tools.Components;
+using Content.Shared.Throwing;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -35,6 +39,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
 namespace Content.Shared._RMC14.Xenonids.Acid;
 
@@ -43,16 +48,22 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedRMCExplosionSystem _explosion = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private OccluderSystem _occluder = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private RMCPullingSystem _pulling = default!;
     [Dependency] private RMCRepairableSystem _repairable = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
     [Dependency] private RMCMapSystem _rmcMap = default!;
     [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private XenoClawsSystem _xenoClaws = default!;
@@ -64,8 +75,8 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
     private EntityQuery<XenoComponent> _xenoQuery;
     private EntityQuery<XenoAcidHoleWallComponent> _holeWallQuery;
 
-    private static readonly ProtoId<StackPrototype> PlasteelStack = "CMPlasteel";
     private static readonly ProtoId<TagPrototype> WallTag = "Wall";
+    private static readonly ProtoId<TagPrototype> GrenadeTag = "Grenade";
     private static readonly EntProtoId DamagedGirderPrototype = "RMCGirderDamaged";
     private const CollisionGroup HoleBlockMask = CollisionGroup.Impassable |
                                                  CollisionGroup.HighImpassable |
@@ -86,9 +97,10 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
 
         SubscribeLocalEvent<XenoAcidHoleComponent, ActivateInWorldEvent>(OnHoleActivateInWorld);
         SubscribeLocalEvent<XenoAcidHoleComponent, XenoAcidHoleCrawlDoAfterEvent>(OnHoleCrawlDoAfter);
-        SubscribeLocalEvent<XenoAcidHoleComponent, InteractUsingEvent>(OnHoleInteractUsing, before: [typeof(XenoNestSystem)]);
+        SubscribeLocalEvent<XenoAcidHoleComponent, InteractUsingEvent>(OnHoleInteractUsing, before: [typeof(XenoNestSystem), typeof(RMCRepairableSystem)]);
         SubscribeLocalEvent<XenoAcidHoleComponent, XenoAcidHoleRepairDoAfterEvent>(OnHoleRepairDoAfter);
         SubscribeLocalEvent<XenoAcidHoleComponent, XenoAcidHoleBreakDoAfterEvent>(OnHoleBreakDoAfter);
+        SubscribeLocalEvent<XenoAcidHoleComponent, XenoAcidHoleThrowDoAfterEvent>(OnHoleThrowDoAfter);
         SubscribeLocalEvent<XenoAcidHoleComponent, GettingAttackedAttemptEvent>(OnHoleAttacked);
         SubscribeLocalEvent<XenoAcidHoleComponent, EntityTerminatingEvent>(OnHoleTerminating);
 
@@ -96,13 +108,12 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
         SubscribeLocalEvent<XenoAcidHoleWallComponent, DamageModifyEvent>(OnWallDamageModify);
         SubscribeLocalEvent<XenoAcidHoleWallComponent, GettingAttackedAttemptEvent>(OnWallAttacked);
         SubscribeLocalEvent<XenoAcidHoleWallComponent, ActivateInWorldEvent>(OnWallActivateInWorld);
-        SubscribeLocalEvent<XenoAcidHoleWallComponent, InteractUsingEvent>(OnWallInteractUsing, before: [typeof(XenoNestSystem)]);
-        SubscribeLocalEvent<XenoAcidHoleWallComponent, RMCRepairableTargetAttemptEvent>(OnWallRepairAttempt);
+        SubscribeLocalEvent<XenoAcidHoleWallComponent, InteractUsingEvent>(OnWallInteractUsing, before: [typeof(XenoNestSystem), typeof(RMCRepairableSystem)]);
         SubscribeLocalEvent<XenoAcidHoleWallComponent, EntityTerminatingEvent>(OnWallTerminating);
 
         SubscribeLocalEvent<XenoWallWeedsComponent, ActivateInWorldEvent>(OnWeededWallActivateInWorld);
         SubscribeLocalEvent<XenoWallWeedsComponent, InteractHandEvent>(OnWeededWallInteractHand, before: [typeof(XenoNestSystem)]);
-        SubscribeLocalEvent<XenoWallWeedsComponent, InteractUsingEvent>(OnWeededWallInteractUsing, before: [typeof(XenoNestSystem)]);
+        SubscribeLocalEvent<XenoWallWeedsComponent, InteractUsingEvent>(OnWeededWallInteractUsing, before: [typeof(XenoNestSystem), typeof(RMCRepairableSystem)]);
     }
 
     public bool HasActiveHole(EntityUid wall)
@@ -276,22 +287,28 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
         if (args.Handled)
             return;
 
+        if (TryComp<NailgunComponent>(args.Used, out var nailgun))
+        {
+            args.Handled = true;
+            TryStartRepair(args.User, (args.Used, nailgun), hole);
+            return;
+        }
+
+        if (!_xenoQuery.HasComp(args.User))
+        {
+            if (!TryGetHoleWall(hole, out var wall))
+                return;
+
+            var ev = new InteractUsingEvent(args.User, args.Used, wall.Owner, args.ClickLocation);
+            RaiseLocalEvent(wall.Owner, ev);
+            args.Handled = ev.Handled;
+            return;
+        }
+
         args.Handled = true;
 
         if (_net.IsClient)
             return;
-
-        if (HasComp<WelderComponent>(args.Used))
-        {
-            _popup.PopupEntity(Loc.GetString("rmc-acid-hole-repair-requires-nailgun"), hole.Owner, args.User, PopupType.MediumCaution);
-            return;
-        }
-
-        if (HasComp<NailgunComponent>(args.Used))
-        {
-            TryStartRepair(args.User, args.Used, hole);
-            return;
-        }
 
         if (TryStartBreak(args.User, hole))
             return;
@@ -301,48 +318,35 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
 
     private void OnHoleRepairDoAfter(Entity<XenoAcidHoleComponent> hole, ref XenoAcidHoleRepairDoAfterEvent args)
     {
-        if (args.Cancelled || args.Handled)
-            return;
-
-        if (args.Used is not { } used)
-            return;
-
-        if (!TryComp<NailgunComponent>(used, out var nailgun))
-            return;
-
-        if (!TryComp<HandsComponent>(args.User, out var hands))
-            return;
-
-        if (!_repairable.TryGetNailgunRepairStack((args.User, hands), hole.Comp.RepairMaterialCost, out var stackUid, out var stack, PlasteelStack))
+        if (args.Used is not { } used ||
+            !TryComp<NailgunComponent>(used, out var nailgun))
         {
-            _popup.PopupEntity(Loc.GetString("rmc-nailgun-lost-stack"), args.User, args.User, PopupType.SmallCaution);
             return;
         }
 
-        var ammoCountEv = new GetAmmoCountEvent();
-        RaiseLocalEvent(used, ref ammoCountEv);
-        if (ammoCountEv.Count < hole.Comp.RepairNailCost)
+        if (args.Cancelled)
         {
-            _popup.PopupEntity(Loc.GetString("rmc-nailgun-no-nails-message"), args.User, args.User, PopupType.SmallCaution);
+            _repairable.StopNailgunRepairSound((used, nailgun));
             return;
         }
 
-        if (!TryGetHoleWall(hole, out var wall))
-            return;
-
-        var repairValue = _repairable.GetNailgunRepairValue(wall.Owner, PlasteelStack);
-        if (repairValue <= 0)
+        if (args.Handled)
             return;
 
         args.Handled = true;
 
+        if (!CanRepairHole(args.User, used, hole, true, out var wall, out var stackUid, out var stack))
+            return;
+
+        if (args.SheetsLeft > 1)
+        {
+            StartRepairDoAfter(args.User, (used, nailgun), hole, wall, args.SheetsLeft - 1);
+            return;
+        }
+
         var selfMsg = Loc.GetString("rmc-nailgun-finish-self", ("material", stackUid), ("target", hole.Owner));
         var othersMsg = Loc.GetString("rmc-repairable-finish-others", ("user", args.User), ("material", stackUid), ("target", hole.Owner));
         _popup.PopupPredicted(selfMsg, othersMsg, args.User, args.User);
-        _audio.PlayPredicted(nailgun.RepairSound, wall.Owner, args.User);
-
-        if (_net.IsClient)
-            return;
 
         if (!_stack.Use(stackUid, hole.Comp.RepairMaterialCost, stack))
             return;
@@ -357,9 +361,16 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
                 QueueDel(bullet.Value);
         }
 
-        if (_damageableQuery.TryComp(wall, out var damageable))
+        _gun.UpdateAmmoCount(used);
+
+        if (_net.IsClient)
+            return;
+
+        if (_damageableQuery.TryComp(wall, out var damageable) &&
+            _receiverClawsQuery.TryComp(wall, out var receiver))
         {
-            var heal = -_rmcDamageable.DistributeTypesTotal(wall.Owner, FixedPoint2.New(repairValue));
+            var repairValue = FixedPoint2.New(receiver.MaxHealth * hole.Comp.RepairHealFraction);
+            var heal = -_rmcDamageable.DistributeTypesTotal(wall.Owner, repairValue);
             _damageable.TryChangeDamage(wall, heal, true, damageable: damageable);
         }
 
@@ -380,6 +391,48 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
         args.Handled = true;
 
         ReplaceWallWithDamagedGirder(wall);
+    }
+
+    private void OnHoleThrowDoAfter(Entity<XenoAcidHoleComponent> hole, ref XenoAcidHoleThrowDoAfterEvent args)
+    {
+        if (args.Cancelled || args.Handled)
+            return;
+
+        if (args.Used is not { } used || !_hands.IsHolding(args.User, used))
+            return;
+
+        if (!TryGetThrowTarget(args.User, hole, out var exitDirection, out var target))
+            return;
+
+        args.Handled = true;
+
+        _popup.PopupPredicted($"You throw {Name(used)} through {Name(hole)}",
+            $"{Name(args.User)} throws {Name(used)} through {Name(hole)}!",
+            args.User,
+            args.User,
+            PopupType.MediumCaution);
+
+        if (_net.IsClient)
+            return;
+
+        if (!_hands.TryDrop(args.User, used, checkActionBlocker: false, doDropInteraction: false))
+            return;
+
+        _transform.SetCoordinates(used, target);
+        _transform.AttachToGridOrMap(used);
+
+        var spread = (float) hole.Comp.ThrowSpread.Theta;
+        var rotation = new Angle(_random.NextFloat(-spread, spread));
+        var distance = _random.NextFloat(hole.Comp.ThrowMinDistance, hole.Comp.ThrowMaxDistance);
+        _throwing.TryThrow(used,
+            rotation.RotateVec(exitDirection.ToVec()) * distance,
+            hole.Comp.ThrowSpeed,
+            args.User,
+            pushbackRatio: 0,
+            recoil: false);
+
+        if (_tags.HasTag(used, GrenadeTag))
+            _explosion.StartTimerTrigger(used, args.User);
     }
 
     private void OnHoleAttacked(Entity<XenoAcidHoleComponent> hole, ref GettingAttackedAttemptEvent args)
@@ -723,22 +776,27 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
         if (!TryGetActiveHole(wall, out var hole))
             return;
 
+        if (TryComp<NailgunComponent>(args.Used, out var nailgun))
+        {
+            args.Handled = true;
+            TryStartRepair(args.User, (args.Used, nailgun), hole);
+            return;
+        }
+
+        if (CanThrowThroughHole(args.Used))
+        {
+            args.Handled = true;
+            TryStartThrow(args.User, args.Used, hole);
+            return;
+        }
+
+        if (!_xenoQuery.HasComp(args.User))
+            return;
+
         args.Handled = true;
 
         if (_net.IsClient)
             return;
-
-        if (HasComp<WelderComponent>(args.Used))
-        {
-            _popup.PopupEntity(Loc.GetString("rmc-acid-hole-repair-requires-nailgun"), wall.Owner, args.User, PopupType.MediumCaution);
-            return;
-        }
-
-        if (HasComp<NailgunComponent>(args.Used))
-        {
-            TryStartRepair(args.User, args.Used, hole);
-            return;
-        }
 
         if (TryStartBreak(args.User, hole))
             return;
@@ -783,17 +841,6 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
         var ev = new InteractUsingEvent(args.User, args.Used, wall.Owner, args.ClickLocation);
         RaiseLocalEvent(wall.Owner, ev);
         args.Handled = ev.Handled;
-    }
-
-    private void OnWallRepairAttempt(Entity<XenoAcidHoleWallComponent> wall, ref RMCRepairableTargetAttemptEvent args)
-    {
-        if (!HasActiveHole(wall.Owner))
-            return;
-
-        args.Cancelled = true;
-        args.Popup = _xenoQuery.HasComp(args.User)
-            ? Loc.GetString("rmc-acid-hole-repair-blocked")
-            : Loc.GetString("rmc-acid-hole-repair-requires-nailgun");
     }
 
     private bool TryGetWeededWallWithActiveHole(EntityUid weeds, out Entity<XenoAcidHoleWallComponent> wall)
@@ -901,27 +948,20 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
         return true;
     }
 
-    private void TryStartRepair(EntityUid user, EntityUid used, Entity<XenoAcidHoleComponent> hole)
+    private bool CanThrowThroughHole(EntityUid item)
     {
-        if (!TryComp<HandsComponent>(user, out var hands))
+        return _tags.HasTag(item, GrenadeTag) ||
+               HasComp<HandheldLightComponent>(item) ||
+               HasComp<ExpendableLightComponent>(item);
+    }
+
+    private void TryStartThrow(EntityUid user, EntityUid used, Entity<XenoAcidHoleComponent> hole)
+    {
+        if (!TryGetThrowTarget(user, hole, out _, out _))
             return;
 
-        if (!_repairable.TryGetNailgunRepairStack((user, hands), hole.Comp.RepairMaterialCost, out _, out _, PlasteelStack))
-        {
-            _popup.PopupEntity(Loc.GetString("rmc-nailgun-no-material-message", ("target", hole.Owner)), user, user, PopupType.SmallCaution);
-            return;
-        }
-
-        var ammoCountEv = new GetAmmoCountEvent();
-        RaiseLocalEvent(used, ref ammoCountEv);
-        if (ammoCountEv.Count < hole.Comp.RepairNailCost)
-        {
-            _popup.PopupEntity(Loc.GetString("rmc-nailgun-no-nails-message"), user, user, PopupType.SmallCaution);
-            return;
-        }
-
-        var ev = new XenoAcidHoleRepairDoAfterEvent();
-        var doAfter = new DoAfterArgs(EntityManager, user, hole.Comp.RepairDelay, ev, hole, used: used)
+        var ev = new XenoAcidHoleThrowDoAfterEvent();
+        var doAfter = new DoAfterArgs(EntityManager, user, hole.Comp.ThrowDelay, ev, hole, hole, used)
         {
             NeedHand = true,
             BreakOnMove = true,
@@ -932,10 +972,117 @@ public sealed partial class XenoAcidHoleSystem : EntitySystem
         };
 
         if (_doAfter.TryStartDoAfter(doAfter))
+            _popup.PopupClient($"You take the position to throw {Name(used)}.", user, user);
+    }
+
+    private bool TryGetThrowTarget(
+        EntityUid user,
+        Entity<XenoAcidHoleComponent> hole,
+        out Direction exitDirection,
+        out EntityCoordinates target)
+    {
+        exitDirection = default;
+        target = default;
+
+        if (!TryGetHoleWall(hole, out var wall) ||
+            !TryGetCrawlExitDirection(user, wall.Owner, hole.Comp.EntranceDirection, out exitDirection))
         {
-            var selfMsg = Loc.GetString("rmc-repairable-start-self", ("target", hole.Owner));
-            var othersMsg = Loc.GetString("rmc-repairable-start-others", ("user", user), ("target", hole.Owner));
-            _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+            return false;
         }
+
+        var wallCoords = _transform.GetMoverCoordinates(wall.Owner);
+        target = wallCoords.Offset(exitDirection.ToVec());
+        if (!_turf.TryGetTileRef(target, out _) || HasWallNeighbor(wallCoords, exitDirection))
+        {
+            _popup.PopupClient("This hole leads nowhere!", user, user, PopupType.SmallCaution);
+            return false;
+        }
+
+        return true;
+    }
+
+    private void TryStartRepair(EntityUid user, Entity<NailgunComponent> nailgun, Entity<XenoAcidHoleComponent> hole)
+    {
+        if (!CanRepairHole(user, nailgun, hole, false, out var wall, out _, out _))
+            return;
+
+        if (!StartRepairDoAfter(user, nailgun, hole, wall, hole.Comp.RepairMaterialCost))
+            return;
+
+        var selfMsg = Loc.GetString("rmc-repairable-start-self", ("target", hole.Owner));
+        var othersMsg = Loc.GetString("rmc-repairable-start-others", ("user", user), ("target", hole.Owner));
+        _popup.PopupPredicted(selfMsg, othersMsg, user, user);
+    }
+
+    private bool StartRepairDoAfter(
+        EntityUid user,
+        Entity<NailgunComponent> nailgun,
+        Entity<XenoAcidHoleComponent> hole,
+        Entity<XenoAcidHoleWallComponent> wall,
+        int sheetsLeft)
+    {
+        var ev = new XenoAcidHoleRepairDoAfterEvent(sheetsLeft);
+        var delay = TimeSpan.FromSeconds(nailgun.Comp.NailingSpeed);
+        var doAfter = new DoAfterArgs(EntityManager, user, delay, ev, hole, used: nailgun)
+        {
+            NeedHand = true,
+            BreakOnMove = true,
+            BreakOnDropItem = true,
+            BreakOnHandChange = true,
+            BlockDuplicate = true,
+            DuplicateCondition = DuplicateConditions.SameEvent
+        };
+
+        if (!_doAfter.TryStartDoAfter(doAfter))
+            return false;
+
+        _repairable.StartNailgunRepairSound(nailgun, wall, user);
+        return true;
+    }
+
+    private bool CanRepairHole(
+        EntityUid user,
+        EntityUid nailgun,
+        Entity<XenoAcidHoleComponent> hole,
+        bool started,
+        out Entity<XenoAcidHoleWallComponent> wall,
+        out EntityUid stackUid,
+        out StackComponent stack)
+    {
+        stackUid = default;
+        stack = default!;
+
+        if (!TryGetHoleWall(hole, out wall))
+            return false;
+
+        if (!TryComp<HandsComponent>(user, out var hands))
+            return false;
+
+        var cost = hole.Comp.RepairMaterialCost;
+        if (!_repairable.TryGetNailgunRepairStack((user, hands), 1, out stackUid, out stack) ||
+            _repairable.GetNailgunRepairValue(wall, stack.StackTypeId) <= 0)
+        {
+            var msg = started
+                ? Loc.GetString("rmc-nailgun-lost-stack")
+                : Loc.GetString("rmc-nailgun-no-material-message", ("target", hole.Owner));
+            _popup.PopupClient(msg, user, user, PopupType.SmallCaution);
+            return false;
+        }
+
+        if (stack.Count < cost)
+        {
+            _popup.PopupClient($"You need {cost} sheets of material to fix this!", user, user, PopupType.SmallCaution);
+            return false;
+        }
+
+        var ammoCountEv = new GetAmmoCountEvent();
+        RaiseLocalEvent(nailgun, ref ammoCountEv);
+        if (ammoCountEv.Count < hole.Comp.RepairNailCost)
+        {
+            _popup.PopupClient(Loc.GetString("rmc-nailgun-no-nails-message", ("amount", hole.Comp.RepairNailCost)), user, user, PopupType.SmallCaution);
+            return false;
+        }
+
+        return true;
     }
 }
