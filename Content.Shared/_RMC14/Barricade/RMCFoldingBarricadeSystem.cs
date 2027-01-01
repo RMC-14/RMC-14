@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Xenonids.Acid;
 using Content.Shared._RMC14.Xenonids.Spray;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.DragDrop;
 using Content.Shared.Examine;
@@ -24,6 +25,7 @@ using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._RMC14.Barricade;
@@ -45,9 +47,11 @@ public sealed partial class RMCFoldingBarricadeSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedToolSystem _tool = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private readonly IPrototypeManager _protoManager = default!;
 
     private const string PryingQuality = "Prying";
     private const string WeldingQuality = "Welding";
+    private readonly ProtoId<DamageTypePrototype> SlashDamage = "Slash";
 
     public override void Initialize()
     {
@@ -710,11 +714,11 @@ public sealed partial class RMCFoldingBarricadeSystem : EntitySystem
 
     private void ApplyStoredDamage(EntityUid target, float damage)
     {
-        damage = ClampDamage(damage, float.MaxValue);
-        if (damage <= 0 || !TryComp(target, out DamageableComponent? damageable))
+        if (damage <= 0 || !TryComp(target, out DamageableComponent? damageable)
+            || !_protoManager.TryIndex(SlashDamage, out var damageType))
             return;
 
-        var spec = _rmcDamageable.DistributeTypesTotal((target, damageable), FixedPoint2.New(damage));
+        var spec = new DamageSpecifier(damageType, FixedPoint2.New(damage));
         _damageable.TryChangeDamage(target, spec, true, false, damageable);
     }
 
