@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Linq;
 using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Bioscan;
@@ -60,6 +59,8 @@ public sealed partial class HiveBoonSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedXenoAnnounceSystem _xenoAnnounce = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+
+    private const int KingFinalistCount = 2;
 
     private static readonly EntProtoId<HiveBoonDefinitionComponent> KingBoonId = "RMCHiveBoonKing";
     private static readonly EntProtoId<HiveKingCocoonComponent> KingCocoonId = "RMCHiveCocoonKing";
@@ -366,9 +367,11 @@ public sealed partial class HiveBoonSystem : EntitySystem
                 canVoteList.Add(uid);
         }
 
+        var title = Loc.GetString("rmc-boon-king-vote-title");
+        var message = Loc.GetString("rmc-boon-king-vote-message");
         foreach (var uid in canVoteList)
         {
-            _dialog.OpenOptions(uid, "Choose a sister", options, "Vote for a sister you wish to become the King.");
+            _dialog.OpenOptions(uid, title, options, message);
         }
 
         EnsureVote(cocoon);
@@ -408,6 +411,27 @@ public sealed partial class HiveBoonSystem : EntitySystem
         }
 
         canBeKing = true;
+    }
+
+    private List<(NetUserId User, int Votes)> GetKingCandidateOrder(HiveKingVoteComponent vote)
+    {
+        var candidates = new List<(NetUserId User, int Votes)>(vote.Votes.Count);
+        foreach (var (user, votes) in vote.Votes)
+        {
+            candidates.Add((user, votes));
+        }
+
+        // Shuffle before sorting so vote order doesn't decide ties
+        _random.Shuffle(candidates);
+        candidates.Sort(static (a, b) => b.Votes.CompareTo(a.Votes));
+
+        if (candidates.Count < KingFinalistCount)
+            return candidates;
+
+        var winnerIndex = _random.Next(KingFinalistCount);
+        (candidates[0], candidates[winnerIndex]) = (candidates[winnerIndex], candidates[0]);
+
+        return candidates;
     }
 
     public Entity<HiveKingVoteComponent> EnsureVote(EntityUid xeno)
@@ -780,13 +804,8 @@ public sealed partial class HiveBoonSystem : EntitySystem
                 continue;
 
             var vote = EnsureVote(cocoonId);
-            var votes = new List<(NetUserId Id, int Votes)>();
-            foreach (var (user, userVotes) in vote.Comp.Votes)
-            {
-                votes.Add((user, userVotes));
-            }
+            var candidates = GetKingCandidateOrder(vote.Comp);
 
-            votes = votes.OrderByDescending(a => a.Votes).ToList();
             var king = SpawnAtPosition(cocoonComp.Spawn, cocoonId.ToCoordinates());
             _hive.SetSameHive(cocoonId, king);
             EnsureComp<HiveConstructionSuppressAnnouncementsComponent>(cocoonId);
@@ -800,7 +819,7 @@ public sealed partial class HiveBoonSystem : EntitySystem
 
             QueueDel(cocoonId);
 
-            foreach (var (user, _) in votes)
+            foreach (var (user, _) in candidates)
             {
                 _mind.ControlMob(user, king);
                 if (TryComp(king, out ActorComponent? actor) && actor.PlayerSession.UserId == user)
