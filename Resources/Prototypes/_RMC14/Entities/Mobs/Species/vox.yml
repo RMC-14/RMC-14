@@ -1,13 +1,213 @@
-# No base mob defined, nothing changed about basemob
-
-# Mob in the sandbox menu and used when a player spawns
 - type: entity
   save: false
-  name: Urist C.M McVox
-  parent: MobVox
-  id: CMMobVox
+  name: Uristititi R McVox
+  parent: [RMCMobVoxAppearance, RMCBaseMobSpeciesOrganic]
+  id: RMCMobVox
   suffix: RMC14
   components:
-  - type: Marine
+  - type: HumanoidAppearance
+    markingsDisplacement:
+      Hair:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: hair
+      UndergarmentTop:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: jumpsuit
+      UndergarmentBottom:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: jumpsuit
+  - type: Icon
+    sprite: Mobs/Species/Vox/parts.rsi
+    state: vox_m
+  - type: Speech
+    speechVerb: Vox
+    speechSounds: Vox
+  - type: TypingIndicator
+    proto: vox
+  - type: Vocal
+    sounds:
+      Male: RMCUnisexVox
+      Female: RMCUnisexVox
+      Unsexed: RMCUnisexVox
+  - type: FixedIdentity
+    name: cm-chatsan-word-replacement-vox
+# TODO RMC14 port tails and wagging
+  - type: MeleeWeapon
+    soundHit:
+      path: /Audio/Weapons/pierce.ogg # To not be confused with xeno sounds
+    animation: WeaponArcClaw
+  - type: DamageVisuals
+    damageOverlayGroups:
+      Brute:
+        sprite: Mobs/Effects/brute_damage.rsi
+        color: "#7a8bf2"
+      Burn:
+        sprite: Mobs/Effects/burn_damage.rsi
+
+- type: entity
+  parent: [RMCMobVoxAppearance, BaseSpeciesDummy]
+  id: RMCMobVoxDummy
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  id: RMCMobVoxAppearance
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HumanoidAppearance
+    species: Vox
+    hideLayersOnEquip:
+    - UndergarmentTop
+    - Snout
+    - HeadTop
+    - HeadSide
+    - Hair
+   # markingsDisplacement: TODO RMC14 fix error in lobby menu from non-default markings
+   #   Hair:
+   #     sizeMaps:
+   #       32:
+   #         sprite: _RMC14/Mobs/Vox/displacements.rsi
+   #         state: hair
+   #   UndergarmentTop:
+   #     sizeMaps:
+   #       32:
+   #         sprite: _RMC14/Mobs/Vox/displacements.rsi
+   #         state: jumpsuit
+   #   UndergarmentBottom:
+   #     sizeMaps:
+   #       32:
+   #         sprite: _RMC14/Mobs/Vox/displacements.rsi
+   #         state: jumpsuit
   - type: Inventory
     speciesId: vox
+    displacements:
+      jumpsuit:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: jumpsuit
+      eyes:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: eyes
+      gloves:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: hand
+      head:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: head
+      back:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: back
+      ears:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: ears
+      shoes:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: shoes
+      outerClothing:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: outerClothing
+      neck:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: neck
+      mask:
+        sizeMaps:
+          32:
+            sprite: _RMC14/Mobs/Vox/displacements.rsi
+            state: neck
+  - type: Hands
+    leftHandDisplacement:
+      sizeMaps:
+        32:
+          sprite: _RMC14/Mobs/Vox/displacements.rsi
+          state: hand_l
+    rightHandDisplacement:
+      sizeMaps:
+        32:
+          sprite: _RMC14/Mobs/Vox/displacements.rsi
+          state: hand_r
+  - type: Sprite
+    layers:
+    - map: [ "enum.HumanoidVisualLayers.Chest" ]
+    - map: [ "enum.HumanoidVisualLayers.Head" ]
+    - map: [ "enum.HumanoidVisualLayers.Snout" ]
+    - map: [ "enum.HumanoidVisualLayers.Eyes" ]
+    - map: [ "enum.HumanoidVisualLayers.RArm" ]
+    - map: [ "enum.HumanoidVisualLayers.LArm" ]
+    - map: [ "enum.HumanoidVisualLayers.RLeg" ]
+    - map: [ "enum.HumanoidVisualLayers.LLeg" ]
+    - map: [ "enum.HumanoidVisualLayers.UndergarmentBottom" ]
+    - map: [ "enum.HumanoidVisualLayers.UndergarmentTop" ]
+    - map: [ "jumpsuit" ]
+    - map: [ "enum.HumanoidVisualLayers.LFoot" ]
+    - map: [ "enum.HumanoidVisualLayers.RFoot" ]
+    - map: [ "enum.HumanoidVisualLayers.LHand" ]
+    - map: [ "enum.HumanoidVisualLayers.RHand" ]
+    - map: [ "gloves" ]
+    - map: [ "enum.SquadArmorLayers.Gloves" ]
+    - map: [ "shoes" ]
+    - map: [ "id" ] # RMC14 id slot
+    - map: [ "ears" ]
+    - map: [ "eyes" ]
+    - map: [ "outerClothing" ]
+    - map: [ "belt" ]
+    - map: [ "enum.SquadArmorLayers.Armor" ]
+    - map: [ "enum.WebbingVisualLayers.Base" ]
+    - map: [ "enum.UniformAccessoryLayer.Base" ]
+    - map: [ "enum.MedalVisualLayers.Base" ]
+    - map: [ "enum.MedalVisualLayers.Base1" ]
+    - map: [ "neck" ] # RMC14 neck slot
+    - map: [ "enum.HumanoidVisualLayers.Hair" ] 
+    - map: [ "back" ] # RMC14 back slot
+    - map: [ "enum.HumanoidVisualLayers.FacialHair" ]
+    - map: [ "enum.HumanoidVisualLayers.HeadSide" ]
+    - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
+    - map: [ "suitstorage" ]
+    - map: [ "enum.HumanoidVisualLayers.Tail" ]
+    - map: [ "mask" ]
+    - map: [ "head" ]
+    - map: [ "enum.SquadArmorLayers.Helmet" ]
+    - map: [ "enum.VisorVisualLayers.Base" ]
+    - map: [ "pocket1" ]
+    - map: [ "pocket2" ]
+    - map: [ "enum.HumanoidVisualLayers.Handcuffs" ]
+      color: "#ffffff"
+      sprite: Objects/Misc/handcuffs.rsi
+      state: body-overlay-2
+      visible: false
+    - map: [ "clownedon" ]
+      sprite: "Effects/creampie.rsi"
+      state: "creampie_vox"
+      visible: false
+    - map: [ "acided" ]
+    - map: [ "hooked" ]
+      sprite: "_RMC14/Effects/xeno_spray_acid.rsi"
+      state: hooked
+      visible: false
+    - map: [ "enum.ParatoxinVisualLayers.Base" ]
+      sprite: "_RMC14/Effects/paratoxin_effect.rsi"
+      visible: false
+    - map: [ "enum.NewPlayerLayers.Layer" ]
+      visible: false
