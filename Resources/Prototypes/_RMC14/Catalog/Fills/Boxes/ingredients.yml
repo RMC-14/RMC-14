@@ -370,5 +370,5 @@
   components:
   - type: StorageFill
     contents:
-    - id: FoodWhiteBeet
+    - id: RMCFoodWhiteBeet
       amount: 7

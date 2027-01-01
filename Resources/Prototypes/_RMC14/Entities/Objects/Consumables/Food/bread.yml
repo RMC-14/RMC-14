@@ -359,8 +359,8 @@
 
 - type: entity
   parent: RMCFoodBreadBase
-  id: RMCFoodBurgerJelly
-  name: jelly burger
+  id: RMCFoodSandwichJelly
+  name: jelly sandwich
   description: You wish you had some peanut butter to go with this...
   components:
   - type: FlavorProfile

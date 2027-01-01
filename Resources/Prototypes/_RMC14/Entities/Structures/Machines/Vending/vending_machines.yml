@@ -721,23 +721,23 @@
     EggplantSeeds: 3
     PotatoSeeds: 3
     SoybeanSeeds: 3
-    SunflowerSeeds: 2
+    RMCSunflowerSeeds: 2
     TomatoSeeds: 3
     WheatSeeds: 3
     OatSeeds: 3
     AppleSeeds: 3
     PoppySeeds: 3
     SugarcaneSeeds: 3
-    PeanutSeeds: 3
-    WhiteBeetSeeds: 3
+    RMCPeanutSeeds: 3
+    RMCWhiteBeetSeeds: 3
     WatermelonSeeds: 3
     LimeSeeds: 3
     LemonSeeds: 3
     OrangeSeeds: 3
     PineappleSeeds: 3
-    GrassSeeds: 3
+    RMCGrassSeeds: 3
     CocoaSeeds: 3
-    PlumpSeeds: 2
+    RMCPlumpSeeds: 2
     CabbageSeeds: 3
     GrapeSeeds: 3
     PumpkinSeeds: 3

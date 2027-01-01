@@ -73,6 +73,24 @@
 
 - type: entity
   parent: RMCFoodBakingBase
+  id: RMCFoodRawSpaghetti
+  name: raw spaghetti
+  description: A bundle of raw spaghetti.
+  components:
+  - type: Sprite
+    state: spagetti
+
+- type: entity
+  parent: RMCFoodBakingBase
+  id: RMCFoodRawSticks
+  name: raw sticks
+  description: Raw fries, not very tasty.
+  components:
+  - type: Sprite
+    state: rawsticks
+
+- type: entity
+  parent: RMCFoodBakingBase
   id: RMCFoodFlatbread
   name: flatbread
   description: Bland but filling.
