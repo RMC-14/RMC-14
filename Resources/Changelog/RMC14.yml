@@ -1,163 +1,5 @@
 AdminOnly: false
 Entries:
-- author: Thereisabear
-  changes:
-  - message: Added new and redesigned playtime icons for xenonids made by thefairykings.
-    type: Add
-  id: 199
-  time: '2026-11-08T11:46:24.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11068
-- author: Thereisabear
-  changes:
-  - message: Fixed expand weeds cooldown not reading from prototype (1s -> 0.5s). It no longer deselects on use by Vermidia.
-    type: Fix
-  id: 200
-  time: '2026-11-08T11:47:30.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10473
-- author: MidZik
-  changes:
-  - message: Using repeatable abilities, such as applying acid, on entities in a context menu will no longer close the context menu.
-    type: Add
-  id: 201
-  time: '2026-11-08T11:48:24.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10540
-- author: Thereisabear
-  changes:
-  - message: B8 Smartscope do-after from 0.8 -> 0.4
-    type: Fix
-  id: 202
-  time: '2026-11-08T11:49:04.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11069
-- author: Thereisabear
-  changes:
-  - message: Fixed being unable to return to a Foxtrot body if your Original body was wall nested and subsequently "freed" whilst you are a ghost.
-    type: Fix
-  id: 203
-  time: '2026-11-08T11:50:14.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10985
-- author: Thereisabear
-  changes:
-  - message: Scope attachments now only show its Action Bar button once attached to appropriate gun.
-    type: Tweak
-  - message: Fixed the popup text when trying to use unattached scopes.
-    type: Fix
-  - message: Fixed being able to toggle Flashlight rail and grip via the verb.
-    type: Fix
-  id: 204
-  time: '2026-11-08T11:55:10.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10471
-- author: IceNoobXD
-  changes:
-  - message: You can now click on yourself to perform a self-scan with the data detector, as it no longer pings if the user has intel on themselves!
-    type: Add
-  id: 205
-  time: '2026-11-09T05:09:57.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10524
-- author: CyberTropic
-  changes:
-  - message: Fixed barricade downgrading being instant instead of taking 0.5 seconds.
-    type: Fix
-  - message: Fixed barricade downgrading returning all of the upgrade material instead of only half.
-    type: Fix
-  id: 206
-  time: '2026-11-09T05:23:37.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10947
-- author: Vermidia
-  changes:
-  - message: Health analyzers no longer update continuously if you are too far from the scanned target, or if the user would require a doafter to use the analyzer.
-    type: Tweak
-  id: 207
-  time: '2026-11-09T05:42:32.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10568
-- author: kleinerstation13
-  changes:
-  - message: Removed the cooldown between taking flares out of a flare pouch
-    type: Tweak
-  id: 208
-  time: '2026-11-09T16:22:34.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10888
-- author: Vermidia
-  changes:
-  - message: Fixed reagents reacting in the stomach.
-    type: Fix
-  id: 209
-  time: '2026-11-09T16:45:08.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10912
-- author: MidZik
-  changes:
-  - message: Xenos who try to move while resting will now wake up.
-    type: Add
-  id: 210
-  time: '2026-11-09T21:43:14.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10770
-- author: Vermidia
-  changes:
-  - message: Fixed hijack deleting xenos/structures etc before the dropship goes into FTL. These now trigger once it enters FTL.
-    type: Fix
-  - message: Fixed the dropship xeno alert happening on dropship launch. It now happens when it arrives.
-    type: Fix
-  - message: Fixed dropship xeno alert saying "dropship Dropship [name]"
-    type: Fix
-  id: 211
-  time: '2026-11-09T21:43:49.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11076
-- author: SaloEater
-  changes:
-  - message: You can no longer zoom while rested as a xeno, zoom will automatically reenable when you are no longer resting.
-    type: Tweak
-  id: 212
-  time: '2026-11-09T22:10:30.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/9909
-- author: kleinerstation13, Ozehk
-  changes:
-  - message: Replaced all mentions of SPP SOF/Airborne with the SPP Spetsnaz Recon Unit.
-    type: Tweak
-  - message: Fixed SPP Airborne (Now SPP SRU) SL incorrectly spawning with an UL4 jacket instead of SPP medium armor, and SPP Airborne (Now SPP SRU) Specialist on Trijent incorrectly having all weapon specialist skills
-    type: Fix
-  - message: Fixed SPP Airborne (Now SPP SRU) on Trijent not using their parity skillsets
-    type: Fix
-  - message: Fixed SPP Heavy armor not having leap protection and being able to store QYJ mags
-    type: Fix
-  - message: Fixed the UL4 jacket not having a suit light
-    type: Fix
-  id: 213
-  time: '2026-11-09T22:41:17.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11016
-- author: Vermidia
-  changes:
-  - message: Fixed nutriment not showing up in the guidebook.
-    type: Fix
-  id: 214
-  time: '2026-11-12T15:18:07.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11096
-- author: RerBreab
-  changes:
-  - message: Opened lockers no longer block projectiles or xeno abilities.
-    type: Fix
-  id: 215
-  time: '2026-11-13T23:24:54.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10646
-- author: SharkSnake98
-  changes:
-  - message: Added an RMC Version of the ally pin, available in the loadout and rec-vend
-    type: Add
-  id: 216
-  time: '2026-11-15T04:38:55.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10456
-- author: noctyrn
-  changes:
-  - message: M2Cs and ML66Ds can be seen now in xeno vision.
-    type: Add
-  id: 217
-  time: '2026-11-15T05:41:43.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/11080
-- author: Vermidia
-  changes:
-  - message: Vanguard pierce + blitz no longer deselect on use.
-    type: Tweak
-  id: 218
-  time: '2026-11-15T15:47:49.0000000+00:00'
-  url: https://github.com/RMC-14/RMC-14/pull/10538
 - author: SharkSnake98
   changes:
   - message: Changed the sprite of the Fish & Chips
@@ -3992,5 +3834,153 @@ Entries:
   id: 698
   time: '2026-12-14T08:59:19.0000000+00:00'
   url: https://github.com/RMC-14/RMC-14/pull/11652
+- author: CatAndHats
+  changes:
+  - message: Fixed Despoiler not having correct playtime medal in the stats and not appearing in xenonid category
+    type: Fix
+  - message: Fixed Despoiler not counting towards Queen playtime unlock
+    type: Fix
+  id: 699
+  time: '2026-12-17T16:26:12.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11697
+- author: kleinerstation13
+  changes:
+  - message: Fixed CLF loadouts
+    type: Tweak
+  - message: Fixed incorrect MAR40 firerate
+    type: Fix
+  - message: Fixed QYJ bipod not adding firerate when bipodded
+    type: Fix
+  - message: Fixed CLF armor not respecting move order buffs
+    type: Fix
+  id: 700
+  time: '2026-12-19T02:46:32.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11644
+- author: RangerXVII
+  changes:
+  - message: Xenos can now destroy barrels, large crates, and racks in one hit.
+    type: Tweak
+  id: 701
+  time: '2026-12-19T05:35:47.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11722
+- author: SharkSnake98
+  changes:
+  - message: Changed the Trijent CMB to the TSEPA
+    type: Tweak
+  id: 702
+  time: '2026-12-19T16:51:03.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11563
+- author: kleinerstation13
+  changes:
+  - message: M54CE2 magazines now all refill from their corresponding ammo boxes
+    type: Fix
+  id: 703
+  time: '2026-12-20T23:09:24.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11729
+- author: Vermidia
+  changes:
+  - message: Fixed despoiler oozing wounds not extinguishing tile fires as much as its supposed to.
+    type: Fix
+  id: 704
+  time: '2026-12-21T21:15:36.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11704
+- author: Vermidia
+  changes:
+  - message: Fixed tail fountain range being shorter than tail stab range.
+    type: Fix
+  id: 705
+  time: '2026-12-21T21:17:53.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11679
+- author: IceNoobXD
+  changes:
+  - message: Fixed not being able to cut certain types of fences with the boot knife!
+    type: Fix
+  id: 706
+  time: '2026-12-21T21:24:41.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11690
+- author: Simon
+  changes:
+  - message: Fixed upstream cryo pod whitelist
+    type: Fix
+  id: 707
+  time: '2026-12-23T03:25:55.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11693
+- author: CatAndHats
+  changes:
+  - message: Provost Inspector can now recommend medals
+    type: Add
+  id: 708
+  time: '2026-12-23T16:15:51.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11763
+- author: IceNoobXD
+  changes:
+  - message: Shiva LZ2 scenario inserts now actually spawn!
+    type: Fix
+  id: 709
+  time: '2026-12-23T23:01:16.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11769
+- author: Dygon
+  changes:
+  - message: Fixed marines and xenonids sometimes becoming permanently immune to bleedout damage.
+    type: Fix
+  id: 710
+  time: '2026-12-26T10:09:35.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11780
+- author: Vermidia
+  changes:
+  - message: Fixed some bursting pipes not having a warning effect before burst.
+    type: Fix
+  id: 711
+  time: '2026-12-27T16:27:00.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11782
+- author: Vermidia
+  changes:
+  - message: Fixed larva surgery not spawning an embryo and not properly removing alive larva in patients.
+    type: Fix
+  id: 712
+  time: '2026-12-27T16:28:45.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11757
+- author: MidZik
+  changes:
+  - message: King's theme music volume is now tied to the hijack audio slider.
+    type: Tweak
+  id: 713
+  time: '2026-12-27T16:31:29.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11744
+- author: BreakpointDebug1234
+  changes:
+  - message: Whitelisted jobs can now have their lowest rank selected.
+    type: Add
+  id: 714
+  time: '2026-12-28T18:49:55.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11742
+- author: ffxivsidehoes
+  changes:
+  - message: Fixed prae max tackle being too high
+    type: Fix
+  id: 715
+  time: '2026-12-31T03:01:32.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11829
+- author: HenhenIII
+  changes:
+  - message: Girders should now layer under cades
+    type: Fix
+  id: 716
+  time: '2026-12-31T03:03:37.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11822
+- author: Dygon
+  changes:
+  - message: The King vote now ends with a 50/50 roll between first and second place.
+    type: Tweak
+  id: 717
+  time: '2026-12-31T14:17:01.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11812
+- author: MidZik
+  changes:
+  - message: Fixed way too many xenos spawning round start. Roundstart xeno counts will be much closer to their intended values.
+    type: Fix
+  id: 718
+  time: '2027-01-01T01:52:10.0000000+00:00'
+  url: https://github.com/RMC-14/RMC-14/pull/11839
 Name: RMC14
 Order: -1
