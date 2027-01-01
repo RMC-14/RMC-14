@@ -41,8 +41,8 @@
             state: para_teamleader_alt
         - type: TacticalMapIcon
           icon:
-            sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
-            state: rmc_teamleader
+            sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/PVE.rsi
+            state: rmc_teamleader_pve
           background:
             sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
             state: background_para
