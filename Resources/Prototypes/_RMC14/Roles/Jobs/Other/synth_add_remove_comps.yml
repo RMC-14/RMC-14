@@ -24,6 +24,12 @@
   - type: RMCBloodSplatterer
     bloodDecal: RMCDecalSpawnerSyntheticBloodSplatters
     bloodMinorDecal: RMCDecalSpawnerSyntheticBloodDrip
+  - type: RMCSpawnEntitiesOnGib
+    spawnOnParasiteBurst: true
+    entities:
+    - RMCDecalSpawnerSyntheticBloodSplatters
+    - RMCDecalSpawnerSyntheticBloodSplatters
+    - RMCDecalSpawnerGibsSynthetic
   - type: EyeProtection
   - type: WoundableUntreatable
   - type: Insulated

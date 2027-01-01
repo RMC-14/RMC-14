@@ -12,7 +12,7 @@ public sealed partial class RMCBloodSplattererComponent : Component
     public EntProtoId BloodDecal = new("RMCDecalSpawnerBloodSplash");
 
     [DataField]
-    public EntProtoId BloodMinorDecal = new ("RMCDecalSpawnerBloodDrip");
+    public EntProtoId BloodMinorDecal = new("RMCDecalSpawnerBloodDrip");
 
     [DataField]
     public EntProtoId VomitDecal = new("RMCDecalSpawnerVomitSplash");

@@ -50,6 +50,12 @@
     damageBleedModifiers: CMBloodlossHuman
   - type: Woundable
   - type: RMCBloodSplatterer
+  - type: RMCSpawnEntitiesOnGib
+    spawnOnParasiteBurst: true
+    entities:
+    - RMCDecalSpawnerBloodSplash
+    - RMCDecalSpawnerBloodSplash
+    - RMCDecalSpawnerGibsHumanoid
   - type: StatusEffects
     allowed:
     - Stun
