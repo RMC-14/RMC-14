@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-4.0",
+  "copyright": "Sprites by SharkSnake98 on GitHub",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "bird_milk"
+    },
+    {
+      "name": "biscuits_package"
+    },
+    {
+      "name": "biscuits_package_o"
+    },
+    {
+      "name": "dark_chocolate"
+    },
+    {
+      "name": "dried_fish"
+    },
+    {
+      "name": "rice_candies"
+    },
+    {
+      "name": "toffees"
+    }
+  ]
+}

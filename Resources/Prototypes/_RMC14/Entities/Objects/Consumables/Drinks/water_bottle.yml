@@ -106,3 +106,15 @@
       map: ["enum.OpenableVisuals.Layer"]
   - type: RMCLoreExaminable
     content: rmc-lore-examinable-soylent
+
+- type: entity
+  parent: CMDrinkWEYAWaterBottle30
+  id: RMCDrinkSPPWaterBottle
+  name: spp sparkling water
+  description: Water from the SPP.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Consumable/Drinks/spp_water.rsi
+    layers:
+    - state: icon
+      map: ["enum.OpenableVisuals.Layer"]
