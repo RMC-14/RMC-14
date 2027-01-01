@@ -17,6 +17,7 @@ rmc-guide-entry-marine-law-prisoner-rights = Prisoner Rights
 rmc-guide-entry-marine-law-appeals = Prisoner Rights, Appeals
 rmc-guide-entry-marine-law-specialcircumstances = Special Circumstances
 rmc-guide-entry-marine-law-synthetics = Synthetics
+rmc-guide-entry-marine-law-executive-bodyguard = Executive Bodyguards
 rmc-guide-entry-marine-law-special-provisions = Special Provisions
 rmc-guide-entry-marine-law-co-provisions = Commanding Officer Provisions
 rmc-guide-entry-marine-sop = Standard Operating Procedure
