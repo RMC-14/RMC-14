@@ -600,6 +600,31 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         }
 
         var hasBoost = _queenBoostQuery.HasComp(xeno.Owner);
+        var structureToSpawn = args.StructureId;
+
+        EntityPrototype? structureProto = null;
+
+        if (_prototype.TryIndex(structureToSpawn, out var tempStruct))
+            structureProto = tempStruct;
+
+        if (structureProto != null && structureProto.HasComp<DesignNodeComponent>(_compFactory))
+        {
+            var existingNodes = _rmcMap.GetAnchoredEntitiesEnumerator<DesignNodeComponent>(coordinates);
+            while (existingNodes.MoveNext(out var existingNodeUid))
+            {
+                if (!TryComp(existingNodeUid, out DesignNodeComponent? existingNodeComp))
+                    continue;
+
+                if (existingNodeComp.BoundXeno != xeno.Owner)
+                    return;
+
+                var deleteDesignNodePlasmaCost = hasBoost ? 0 : GetDeleteDesignNodePlasmaCost(xeno);
+
+                if (!DeleteDesignNode(xeno.Owner, existingNodeUid, existingNodeComp, deleteDesignNodePlasmaCost))
+                    return;
+            }
+        }
+
         if (!hasBoost &&
             _area.TryGetArea(GetCoordinates(args.Coordinates), out var area, out _) &&
             GetStructurePlasmaCost(args.StructureId) is { } baseCost)
@@ -607,8 +632,8 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             var cost = baseCost;
             if (area.Value.Comp.ResinConstructCount != 0 &&
                 !area.Value.Comp.Unweedable &&
-                _prototype.TryIndex(args.StructureId, out var structure) &&
-                structure.TryComp(out XenoConstructionPlasmaCostComponent? plasmaCost, _compFactory) &&
+                structureProto != null &&
+                structureProto.TryComp(out XenoConstructionPlasmaCostComponent? plasmaCost, _compFactory) &&
                 plasmaCost.ScalingCost)
             {
                 cost = GetDensityCost(area.Value, xeno, cost);
@@ -618,8 +643,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
             if (plasmaMult > 0f && plasmaMult != 1f)
                 cost = Math.Ceiling(cost.Float() * plasmaMult);
 
-            var deleteDesignNodePlasmaCost = GetDeleteDesignNodePlasmaCost(xeno);
-            if (!_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, cost + deleteDesignNodePlasmaCost))
+            if (!_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, cost))
                 return;
         }
 
@@ -627,7 +651,6 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
         if (_net.IsServer)
         {
-            var structureToSpawn = args.StructureId;
             structureToSpawn = ResolveDesignerDesignNodeChoice(xeno.Owner, structureToSpawn);
 
             if (hasBoost)
@@ -636,24 +659,6 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 if (_prototype.HasIndex(queenVariant))
                 {
                     structureToSpawn = queenVariant;
-                }
-            }
-
-            if (!hasBoost &&
-                _prototype.TryIndex(structureToSpawn, out var replacementProto) &&
-                replacementProto.HasComponent<DesignNodeComponent>())
-            {
-                using var existingNodes = _rmcMap.GetAnchoredEntitiesEnumerator<DesignNodeComponent>(coordinates);
-                while (existingNodes.MoveNext(out var existingNodeUid))
-                {
-                    if (!TryComp(existingNodeUid, out DesignNodeComponent? existingNodeComp))
-                        continue;
-
-                    if (existingNodeComp.BoundXeno != xeno.Owner)
-                        return;
-
-                    if (!DeleteDesignNode(xeno.Owner, existingNodeUid, existingNodeComp, 0))
-                        return;
                 }
             }
 
@@ -2139,7 +2144,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         }
 
         var snapped = target.SnapToGrid(EntityManager);
-        using var anchoredNodes = _rmcMap.GetAnchoredEntitiesEnumerator<DesignNodeComponent>(snapped);
+        var anchoredNodes = _rmcMap.GetAnchoredEntitiesEnumerator<DesignNodeComponent>(snapped);
         while (anchoredNodes.MoveNext(out var nodeUid))
         {
             if (!TryComp(nodeUid, out DesignNodeComponent? nodeComp))
