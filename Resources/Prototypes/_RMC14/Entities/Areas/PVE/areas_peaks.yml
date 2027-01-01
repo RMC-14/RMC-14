@@ -1,0 +1,122 @@
+﻿- type: entity
+  parent: RMCAreaShuttleDrop1
+  id: RMCAreaShuttleDrop1StarvingPeaks
+  name: Holzfäller Logging Camp - LZ1
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_shiva.rsi
+    state: shuttle
+  - type: Area
+    linkedLz: dropship_lz1
+    minimapColor: '#EBE5E5E3'
+    weatherEnabled: true
+    CAS: true
+    fulton: true
+    mortarPlacement: true
+    mortarFire: true
+    lasing: true
+    medevac: true
+    paradropping: true
+    OB: true
+    supplyDrop: true
+    landingZone: true
+
+- type: entity
+  parent: RMCAreaShuttleDrop1StarvingPeaks
+  id: RMCAreaShuttleDrop2StarvingPeaks
+  name: Union Regional Transportation Nexus - LZ2
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_shiva.rsi
+    state: shuttle2
+  - type: Area
+    linkedLz: dropship_lz2
+    minimapColor: '#EBE5E5E3'
+
+- type: entity
+  parent: RMCAreaBase
+  id: RMCAreaStarvingPeaksOutside
+  name: Starving Peaks - Outside
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_varadero.rsi
+    state: comms2
+  - type: Area
+    weatherEnabled: true
+    CAS: true
+    fulton: true
+    mortarPlacement: true
+    mortarFire: true
+    lasing: true
+    medevac: true
+    paradropping: true
+    OB: true
+    supplyDrop: true
+
+- type: entity
+  parent: RMCAreaStarvingPeaksOutside
+  id: RMCAreaStarvingPeaksRoadSystem
+  name: Starving Peaks - Road System
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_varadero.rsi
+    state: hall2
+  - type: Area
+    minimapColor: '#434544'
+    weatherEnabled: true
+
+- type: entity
+  parent: RMCAreaStarvingPeaksOutside
+  id: RMCAreaStarvingPeaksDirtRoad
+  name: Starving Peaks - Dirt Road
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/hybrisareas.rsi
+    state: hybrisa
+  - type: Area
+    minimapColor: '#964b00'
+    weatherEnabled: true
+
+- type: entity
+  parent: RMCAreaProtectionTwo
+  id: RMCAreaStarvingPeaksInside
+  name: Starving Peaks - Indoors
+  components:
+  - type: Sprite
+    sprite: _RMC14/Areas/areas_varadero.rsi
+    state: offices4
+  - type: Area
+    minimapColor: '#2f8f39'
+    weatherEnabled: false
+    lasing: false
+    mortarPlacement: false
+    mortarFire: true
+    medevac: false
+    paradropping: false
+    CAS: true
+    fulton: false
+    OB: true
+    supplyDrop: false
+
+- type: entity
+  parent: RMCAreaVaraderoInteriorOob
+  id: RMCAreaStarvingPeaksOob
+  name: Starving Peaks - Out Of Bounds
+  components:
+  - type: Sprite
+    state: oob
+  - type: Area
+    CAS: false
+    fulton: false
+    lasing: false
+    mortarPlacement: false
+    mortarFire: false
+    medevac: false
+    paradropping: false
+    OB: false
+    supplyDrop: false
+    resinAllowed: false
+    avoidBioscan: false
+    noTunnel: true
+    unweedable: true
+    weatherEnabled: false
