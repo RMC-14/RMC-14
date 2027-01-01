@@ -118,108 +118,6 @@
 
 - type: entity
   parent: RMCPatchFallingFalcons
-  id: RMCPatchFallingFalconsAlpha
-  suffix: Alpha
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_alpha_patch.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_alpha_patch.rsi
-      state: patch
-  - type: HelmetAccessory
-    rsi:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_alpha_patch.rsi
-      state: helmet
-
-- type: entity
-  parent: RMCPatchFallingFalcons
-  id: RMCPatchFallingFalconsBravo
-  suffix: Bravo
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_bravo_patch.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_bravo_patch.rsi
-      state: patch
-  - type: HelmetAccessory
-    rsi:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_bravo_patch.rsi
-      state: helmet
-
-- type: entity
-  parent: RMCPatchFallingFalcons
-  id: RMCPatchFallingFalconsCharlie
-  suffix: Charlie
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_charlie_patch.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_charlie_patch.rsi
-      state: patch
-  - type: HelmetAccessory
-    rsi:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_charlie_patch.rsi
-      state: helmet
-
-- type: entity
-  parent: RMCPatchFallingFalcons
-  id: RMCPatchFallingFalconsDelta
-  suffix: Delta
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_delta_patch.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_delta_patch.rsi
-      state: patch
-  - type: HelmetAccessory
-    rsi:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_delta_patch.rsi
-      state: helmet
-
-- type: entity
-  parent: RMCPatchFallingFalcons
-  id: RMCPatchFallingFalconsEcho
-  suffix: Echo
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_echo_patch.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_echo_patch.rsi
-      state: patch
-  - type: HelmetAccessory
-    rsi:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_echo_patch.rsi
-      state: helmet
-
-- type: entity
-  parent: RMCPatchFallingFalcons
-  id: RMCPatchFallingFalconsFoxtrot
-  suffix: Foxtrot
-  components:
-  - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_foxtrot_patch.rsi
-    state: icon
-  - type: UniformAccessory
-    playerSprite:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_foxtrot_patch.rsi
-      state: patch
-  - type: HelmetAccessory
-    rsi:
-      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_foxtrot_patch.rsi
-      state: helmet
-
-- type: entity
-  parent: RMCPatchFallingFalcons
   id: RMCPatchFallingFalconsSquad
   suffix: Squad, DO NOT MAP
   components:
@@ -242,6 +140,108 @@
       SquadDelta: RMCPatchFallingFalconsDelta
       SquadEcho: RMCPatchFallingFalconsEcho
       SquadFoxtrot: RMCPatchFallingFalconsFoxtrot
+
+- type: entity
+  parent: RMCPatchFallingFalconsSquad
+  id: RMCPatchFallingFalconsAlpha
+  suffix: Alpha
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_alpha_patch.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_alpha_patch.rsi
+      state: patch
+  - type: HelmetAccessory
+    rsi:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_alpha_patch.rsi
+      state: helmet
+
+- type: entity
+  parent: RMCPatchFallingFalconsSquad
+  id: RMCPatchFallingFalconsBravo
+  suffix: Bravo
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_bravo_patch.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_bravo_patch.rsi
+      state: patch
+  - type: HelmetAccessory
+    rsi:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_bravo_patch.rsi
+      state: helmet
+
+- type: entity
+  parent: RMCPatchFallingFalconsSquad
+  id: RMCPatchFallingFalconsCharlie
+  suffix: Charlie
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_charlie_patch.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_charlie_patch.rsi
+      state: patch
+  - type: HelmetAccessory
+    rsi:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_charlie_patch.rsi
+      state: helmet
+
+- type: entity
+  parent: RMCPatchFallingFalconsSquad
+  id: RMCPatchFallingFalconsDelta
+  suffix: Delta
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_delta_patch.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_delta_patch.rsi
+      state: patch
+  - type: HelmetAccessory
+    rsi:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_delta_patch.rsi
+      state: helmet
+
+- type: entity
+  parent: RMCPatchFallingFalconsSquad
+  id: RMCPatchFallingFalconsEcho
+  suffix: Echo
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_echo_patch.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_echo_patch.rsi
+      state: patch
+  - type: HelmetAccessory
+    rsi:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_echo_patch.rsi
+      state: helmet
+
+- type: entity
+  parent: RMCPatchFallingFalconsSquad
+  id: RMCPatchFallingFalconsFoxtrot
+  suffix: Foxtrot
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_foxtrot_patch.rsi
+    state: icon
+  - type: UniformAccessory
+    playerSprite:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_foxtrot_patch.rsi
+      state: patch
+  - type: HelmetAccessory
+    rsi:
+      sprite: _RMC14/Objects/Clothing/Accessory/Patches/UN/FallingFalcons/falcons_foxtrot_patch.rsi
+      state: helmet
 
 - type: entity
   parent: RMCPatchBase

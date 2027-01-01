@@ -15,12 +15,66 @@
     - RMCPatchMedic
   groupBy: "patch"
 
+# Armbands
 - type: loadout
   id: SquadArmbandRMC
   cost: 1
   storage:
     back:
     - RMCSquadArmband
+  groupBy: "armband"
+
+
+# Armbands colored
+- type: loadout
+  id: RedArmbandRMC
+  cost: 1
+  storage:
+    back:
+    - RMCRedArmband
+  groupBy: "armband"
+
+
+- type: loadout
+  id: YellowArmbandRMC
+  cost: 1
+  storage:
+    back:
+    - RMCYellowArmband
+  groupBy: "armband"
+
+- type: loadout
+  id: PurpleArmbandRMC
+  cost: 1
+  storage:
+    back:
+    - RMCPurpleArmband
+  groupBy: "armband"
+
+
+- type: loadout
+  id: BlueArmbandRMC
+  cost: 1
+  storage:
+    back:
+    - RMCBlueArmband
+  groupBy: "armband"
+
+- type: loadout
+  id: ForestGreenArmbandRMC
+  cost: 1
+  storage:
+    back:
+    - RMCForestGreenArmband
+  groupBy: "armband"
+
+- type: loadout
+  id: KhakiArmbandRMC
+  cost: 1
+  storage:
+    back:
+    - RMCKhakiArmband
+  groupBy: "armband"
 
 - type: loadout
   id: WatchCheapRMC
