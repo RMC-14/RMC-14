@@ -22,7 +22,7 @@ public sealed partial class XenoDespoilerAcidBarrageActionEvent : InstantActionE
     public Angle ScatterDegrees = Angle.FromDegrees(60f);
 
     [DataField]
-    public float ChargingSpeedMultiplier = 0.5f;
+    public float ChargingSpeedMultiplier = 0.8f;
 
     [DataField]
     public EntProtoId<XenoDespoilerAcidBarrageProjectileComponent> ProjectileId = "RMCProjectileDespoilerAcidShot";

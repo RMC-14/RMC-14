@@ -28,7 +28,7 @@ public sealed partial class XenoDespoilerBarrageChargeSpeedSystem : EntitySystem
         if (comp.LifeStage >= ComponentLifeStage.Stopping)
             return;
 
-        var mult = comp.SpeedMultiplier <= 0 ? 0.5f : comp.SpeedMultiplier;
+        var mult = comp.SpeedMultiplier;
         args.ModifySpeed(mult, mult);
     }
 }
