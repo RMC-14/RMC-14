@@ -131,7 +131,7 @@
   reactants:
     RMCFormaldehyde:
       amount: 1
-    FrostOil:
+    RMCFrostOil:
       amount: 1
   products:
     RMCParaformaldehyde: 1

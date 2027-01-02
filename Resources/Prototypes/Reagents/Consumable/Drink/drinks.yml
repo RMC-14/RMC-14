@@ -22,7 +22,7 @@
         reagent: Theobromine
         amount: 0.05
       - !type:AdjustReagent # RMC
-        reagent: FrostOil
+        reagent: RMCFrostOil # RMC14
         amount: -0.5
       - !type:MakeJittery # RMC
         amount: 2.5
@@ -151,7 +151,7 @@
         time: 2
         type: Remove
       - !type:AdjustReagent
-        reagent: FrostOil
+        reagent: RMCFrostOil # RMC14
         amount: -0.5
       - !type:MakeJittery
         amount: 2.5
@@ -452,7 +452,7 @@
         time: 2
         type: Remove
       - !type:AdjustReagent
-        reagent: FrostOil
+        reagent: RMCFrostOil # RMC14
         amount: -0.5
       - !type:MakeJittery
         amount: 2.5
