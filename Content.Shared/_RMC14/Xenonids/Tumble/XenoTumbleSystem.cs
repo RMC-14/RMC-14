@@ -80,7 +80,14 @@ public sealed partial class XenoTumbleSystem : EntitySystem
 
     public (Direction First, Direction Second) GetDirections(EntityUid xeno)
     {
-        return _transform.GetWorldRotation(xeno).GetCardinalDir().GetPerpendiculars();
+        var xform = Transform(xeno);
+        var rotation = _transform.GetWorldRotation(xform);
+
+        // fix client lerp
+        if (xform.NextRotation is { } next)
+            rotation += next - xform.LocalRotation;
+
+        return rotation.GetCardinalDir().GetPerpendiculars();
     }
 
     public bool TryGetDirection(EntityUid xeno, MapCoordinates target, out Direction direction)
