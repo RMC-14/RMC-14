@@ -101,8 +101,9 @@ public sealed partial class CMAutomatedVendorBui : BoundUserInterface
                     uiEntry.Texture.Textures = SpriteComponent.GetPrototypeTextures(entity, _resource)
                         .Select(o => o.Default)
                         .ToList();
-                    if (entity.TryGetComponent<SpriteComponent>("Sprite", out var entitySprites))
-                        uiEntry.Texture.Modulate = entitySprites.AllLayers.First().Color;
+                    if (entity.TryGetComponent<SpriteComponent>("Sprite", out var entitySprites) &&
+                        entitySprites.AllLayers.TryFirstOrDefault(out var firstLayer))
+                        uiEntry.Texture.Modulate = firstLayer.Color;
 
                     uiEntry.Panel.Button.Label.Text = entry.Name?.Replace("\\n", "\n") ?? entity.Name;
 
