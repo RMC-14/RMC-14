@@ -36,5 +36,8 @@ public sealed partial class XenoAltTailStabComponent : Component
     [DataField, AutoNetworkedField]
     public bool HitMobsOnly = true;
 
+    [DataField, AutoNetworkedField]
+    public bool ShowTail;
+
     //TODO RMC14 an option to only hit the chest (dancer tail lance parity)
 }

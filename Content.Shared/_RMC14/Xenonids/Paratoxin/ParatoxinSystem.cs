@@ -5,6 +5,7 @@ using Content.Shared._RMC14.Explosion;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Synth;
+using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids.Paratoxin.ParatoxinSlashes;
 using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared.Actions;
@@ -55,6 +56,8 @@ public sealed partial class ParatoxinSystem : EntitySystem
 
         SubscribeLocalEvent<ParatoxinCoatedSlashesComponent, MeleeHitEvent>(OnParatoxinSlashesHit);
         SubscribeLocalEvent<ParatoxinCoatedSlashesComponent, ComponentShutdown>(OnParatoxinSlashesExpire);
+        SubscribeLocalEvent<ParatoxinCoatedSlashesComponent, RMCMeleeUserGetAnimationEvent>(OnParatoxinSlashesGetAnimation);
+        SubscribeLocalEvent<ParatoxinCoatedSlashesComponent, RMCGetTailStabEffectEvent>(OnParatoxinSlashesGetTailStabEffect);
 
         SubscribeLocalEvent<CatalyticTailStabComponent, XenoAfterTailStabEvent>(OnCatalyticTailStab);
 
@@ -116,6 +119,21 @@ public sealed partial class ParatoxinSystem : EntitySystem
         {
             _actions.SetToggled(action.AsNullable(), false);
         }
+    }
+
+    private void OnParatoxinSlashesGetAnimation(Entity<ParatoxinCoatedSlashesComponent> xeno, ref RMCMeleeUserGetAnimationEvent args)
+    {
+        if (xeno.Comp.NumberOfSlashes > 0 && args.Target is { } target && _xeno.CanAbilityAttackTarget(xeno, target))
+            args.Animation = xeno.Comp.SlashEffect;
+    }
+
+    private void OnParatoxinSlashesGetTailStabEffect(Entity<ParatoxinCoatedSlashesComponent> xeno, ref RMCGetTailStabEffectEvent args)
+    {
+        if (!(xeno.Comp.NumberOfSlashes > 0) || !_xeno.CanAbilityAttackTarget(xeno, args.Target))
+            return;
+
+        args.Effect = xeno.Comp.TailEffect;
+        args.Tail = xeno.Comp.TailTelegraph;
     }
 
     private void OnCatalyticTailStab(Entity<CatalyticTailStabComponent> xeno, ref XenoAfterTailStabEvent args)

@@ -263,6 +263,8 @@
     lifetime: 10
   - type: XenoProjectile
     deleteOnFriendlyXeno: false
+  - type: XenoBombardPreview
+    perimeter: RMCEffectXenoTelegraphPerimeterGreen
   - type: SpawnOnTerminate
     spawn: RMCSmokeAcid
     popup: rmc-glob-land
@@ -313,6 +315,8 @@
     lifetime: 10
   - type: XenoProjectile
     deleteOnFriendlyXeno: false
+  - type: XenoBombardPreview
+    perimeter: RMCEffectXenoTelegraphPerimeterYellow
   - type: SpawnOnTerminate
     spawn: RMCSmokeNeurotoxin
     popup: rmc-glob-land
@@ -468,6 +472,8 @@
     fillPrototype: XenoAcidBallSpitProjectile
     capacity: 14
     directHit: false
+  - type: XenoProjectileBurstPreview
+    projectile: XenoAcidBallSpitProjectile
   - type: ProjectileMaxRange
     max: 5
     delete: false
@@ -660,6 +666,11 @@
     spreadAngle: 40
     directHitChance: 1.00
     projectileSpeed: 30
+  - type: XenoProjectileBurstPreview
+    projectile: XenoSpitProjectileDissolverAcidBlobSmall
+    spread: 30 # outermost shots of the 40 degree even spread
+    speed: 30
+    directHit: true
   - type: DeleteOnTrigger
 
 - type: entity

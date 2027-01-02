@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Damage.ObstacleSlamming;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Rotate;
 using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared.Coordinates;
@@ -32,6 +33,7 @@ public sealed partial class XenoTailJabSystem : EntitySystem
     [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     private const string WindowBonusDamageType = "Structural";
     private const int WindowDamageBonus = 100;
@@ -54,6 +56,8 @@ public sealed partial class XenoTailJabSystem : EntitySystem
         args.Handled = true;
 
         var target = args.Target;
+
+        _xenoEffect.SpawnTail(xeno, _transform.GetMapCoordinates(target), xeno.Comp.TelegraphEffect);
 
         //TODO RMC14 targets chest
         var damage = new DamageSpecifier(xeno.Comp.Damage);
@@ -78,9 +82,7 @@ public sealed partial class XenoTailJabSystem : EntitySystem
         var origin = _transform.GetMapCoordinates(xeno);
         _size.KnockBack(target, origin, xeno.Comp.ThrowRange, xeno.Comp.ThrowRange); // throw slightly for wall slam behaviour
 
-        var direction = _transform.GetWorldRotation(xeno).GetDir();
-        var angle = direction.ToAngle() - Angle.FromDegrees(180);
-        _rotate.RotateXeno(xeno, angle.GetDir());
+        _rotate.RotateAwayFrom(xeno, target);
 
         if (_net.IsClient)
             return;

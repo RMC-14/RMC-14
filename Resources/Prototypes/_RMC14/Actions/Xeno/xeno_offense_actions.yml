@@ -114,6 +114,7 @@
     checkCanAccess: false
   - type: EntityTargetAction
     targetCheckCanInteract: false
+    toggleOutline: false
   - type: WorldTargetAction
     event: !type:XenoTailStabEvent
   - type: XenoTailStabAction
@@ -322,7 +323,7 @@
       state: headbutt
     useDelay: 4
   - type: TargetAction
-    range: 3.5
+    range: 3.25
     deselectOnMiss: false
   - type: EntityTargetAction
     event: !type:XenoHeadbuttActionEvent

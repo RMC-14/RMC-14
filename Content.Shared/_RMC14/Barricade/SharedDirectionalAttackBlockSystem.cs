@@ -92,8 +92,7 @@ public abstract partial class SharedDirectionalAttackBlockSystem : EntitySystem
         if (!TryComp(args.OtherEntity, out RMCProjectileAccuracyComponent? accuracy) || accuracy.ShotFrom is not { } shotFrom)
             return;
 
-        var tiles = GetTileDistance(ent.Owner, shotFrom);
-        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy((args.OtherEntity, accuracy), tiles);
+        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy(accuracy, GetTileDistance(ent.Owner, shotFrom));
 
         var tick = _timing.CurTick.Value;
         var barricadeId = (long) barricadeNet.Id;
@@ -102,45 +101,43 @@ public abstract partial class SharedDirectionalAttackBlockSystem : EntitySystem
         if (isTarget && random.NextFloat(0, 100) < accuracyValue)
             return;
 
-        var facingVec = _transform.GetWorldRotation(ent.Owner).GetDir().ToVec();
         var velocity = _transform.GetWorldRotation(Transform(args.OtherEntity).ParentUid).RotateVec(args.OtherBody.LinearVelocity);
-        var alongFacing = Vector2.Dot(velocity, facingVec);
-        if (MathF.Abs(alongFacing) <= 0.001f * velocity.Length())
-        {
-            args.Cancelled = true;
-            MarkPassed(args.OtherEntity, barricadeNet);
-            return;
-        }
-
-        var facing = alongFacing < 0;
-
-        if (facing && interaction is { StoppedByCover: true })
-            return;
-
-        var distance = facing ? tiles - 1 : tiles;
-
-        if (!facing && distance > 3)
-        {
-            args.Cancelled = true;
-            MarkPassed(args.OtherEntity, barricadeNet);
-            return;
-        }
-
-        if (distance < 1)
-        {
-            args.Cancelled = true;
-            MarkPassed(args.OtherEntity, barricadeNet);
-            return;
-        }
-
-        var coverage = (float) ent.Comp.Coverage;
-        var hitChance = Math.Min(coverage, coverage * distance / 6f + 50f * (1f - accuracyValue / 100f));
+        var hitChance = GetCoverHitChance(ent, velocity, shotFrom, accuracy, interaction is { StoppedByCover: true });
 
         if (random.NextFloat(0, 100) >= hitChance)
         {
             args.Cancelled = true;
             MarkPassed(args.OtherEntity, barricadeNet);
         }
+    }
+
+    /// <summary>
+    ///     Get the chance, out of 100, that a projectile hits cover it was not aimed at.
+    /// </summary>
+    public float GetCoverHitChance(
+        Entity<ProjectileCoverComponent> cover,
+        Vector2 velocity,
+        EntityCoordinates shotFrom,
+        RMCProjectileAccuracyComponent accuracy,
+        bool stoppedByCover)
+    {
+        var facingVec = _transform.GetWorldRotation(cover.Owner).GetDir().ToVec();
+        var alongFacing = Vector2.Dot(velocity, facingVec);
+        if (MathF.Abs(alongFacing) <= 0.001f * velocity.Length())
+            return 0;
+
+        var facing = alongFacing < 0;
+        if (facing && stoppedByCover)
+            return 100;
+
+        var tiles = GetTileDistance(cover.Owner, shotFrom);
+        var distance = facing ? tiles - 1 : tiles;
+        if (distance < 1 || !facing && distance > 3)
+            return 0;
+
+        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy(accuracy, tiles);
+        var coverage = (float) cover.Comp.Coverage;
+        return Math.Min(coverage, coverage * distance / 6f + 50f * (1f - accuracyValue / 100f));
     }
 
     private int GetTileDistance(EntityUid barricade, EntityCoordinates shotFrom)

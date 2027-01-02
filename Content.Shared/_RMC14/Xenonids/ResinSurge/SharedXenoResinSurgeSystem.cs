@@ -46,6 +46,11 @@ public sealed partial class SharedXenoResinSurgeSystem : EntitySystem
         SubscribeLocalEvent<XenoResinSurgeComponent, ResinSurgeStickyResinDoafter>(OnResinSurgeDoAfter);
     }
 
+    public bool CanReach(Entity<XenoResinSurgeComponent> xeno, EntityCoordinates target)
+    {
+        return _examine.InRangeUnOccluded(xeno.Owner, target.SnapToGrid(EntityManager), xeno.Comp.Range);
+    }
+
     private void SurgeUnstableWall(Entity<XenoResinSurgeComponent> xeno, EntityCoordinates target)
     {
         if (!target.IsValid(EntityManager))
@@ -107,7 +112,7 @@ public sealed partial class SharedXenoResinSurgeSystem : EntitySystem
             !TryComp(gridId, out MapGridComponent? grid))
             return;
 
-        if (!_examine.InRangeUnOccluded(xeno.Owner, target, xeno.Comp.Range))
+        if (!CanReach(xeno, target))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-resin-surge-see-fail"), xeno, xeno);
             return;

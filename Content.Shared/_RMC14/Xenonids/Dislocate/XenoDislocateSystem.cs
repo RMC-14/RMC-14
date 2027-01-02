@@ -60,12 +60,7 @@ public sealed partial class XenoDislocateSystem : EntitySystem
         var targetId = args.Target;
         _rmcPulling.TryStopAllPullsFromAndOn(targetId);
 
-        var isDebuffed = HasComp<RMCSlowdownComponent>(targetId) ||
-                         HasComp<RMCSuperSlowdownComponent>(targetId) ||
-                         HasComp<RMCRootedComponent>(targetId) ||
-                         HasComp<StunnedComponent>(targetId) ||
-                         _standing.IsDown(targetId) ||
-                         HasComp<XenoRestingComponent>(targetId);
+        var isDebuffed = IsDebuffed(targetId);
 
         var damage = _damageable.TryChangeDamage(targetId, xeno.Comp.Damage, ignoreResistances: isDebuffed, origin: xeno, tool: xeno);
         if (damage?.GetTotal() > FixedPoint2.Zero)
@@ -93,6 +88,16 @@ public sealed partial class XenoDislocateSystem : EntitySystem
         }
 
         RefreshCooldowns(xeno);
+    }
+
+    public bool IsDebuffed(EntityUid target)
+    {
+        return HasComp<RMCSlowdownComponent>(target) ||
+               HasComp<RMCSuperSlowdownComponent>(target) ||
+               HasComp<RMCRootedComponent>(target) ||
+               HasComp<StunnedComponent>(target) ||
+               _standing.IsDown(target) ||
+               HasComp<XenoRestingComponent>(target);
     }
 
     private void RefreshCooldowns(Entity<XenoDislocateComponent> xeno)

@@ -61,4 +61,13 @@ public sealed partial class XenoTailStabComponent : Component
 
     [DataField]
     public float BonusDamageMult = 1.2f;
+
+    [DataField, AutoNetworkedField]
+    public bool ShowTail = true;
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphPierce";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId? NeuroTelegraphEffect;
 }

@@ -7,6 +7,7 @@ using Content.Shared.Actions.Components;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Client.State;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using static Robust.Shared.Input.Binding.PointerInputCmdHandler;
 
@@ -50,13 +51,16 @@ public sealed partial class RMCActionsSystem : SharedRMCActionsSystem
 
     public EntityUid? GetActionTarget(EntityUid user, Entity<ActionComponent?> action, in PointerInputCmdArgs args)
     {
+        return GetActionTarget(user, action, _eyeManager.ScreenToMap(args.ScreenCoordinates));
+    }
+
+    public EntityUid? GetActionTarget(EntityUid user, Entity<ActionComponent?> action, MapCoordinates coords)
+    {
         if (!Resolve(action, ref action.Comp))
             return null;
 
         if (_stateManager.CurrentState is not GameplayStateBase screen)
             return null;
-
-        var coords = _eyeManager.ScreenToMap(args.ScreenCoordinates);
 
         var clickables = screen.GetClickableEntities(coords);
 

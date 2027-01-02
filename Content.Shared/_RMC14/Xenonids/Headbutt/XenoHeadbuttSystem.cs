@@ -7,6 +7,7 @@ using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Xenonids.Animation;
 using Content.Shared._RMC14.Xenonids.Crest;
+using Content.Shared._RMC14.Xenonids.Dash;
 using Content.Shared._RMC14.Xenonids.Fortify;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
@@ -29,6 +30,7 @@ public sealed partial class XenoHeadbuttSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private XenoDashSmokeSystem _dashSmoke = default!;
     [Dependency] private RMCDeferredPhysicsSystem _deferredPhysics = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private INetManager _net = default!;
@@ -95,6 +97,9 @@ public sealed partial class XenoHeadbuttSystem : EntitySystem
             _physics.ResetDynamics(xeno, physics);
         }
 
+        if (crest is not { Lowered: true })
+            _dashSmoke.StartDash(xeno);
+
         _throwing.TryThrow(xeno, diff, doSpin: false);
     }
 
@@ -131,8 +136,7 @@ public sealed partial class XenoHeadbuttSystem : EntitySystem
             _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { targetId }, filter);
         }
 
-        var range = xeno.Comp.ThrowForce +
-           ((TryComp<XenoCrestComponent>(xeno, out var crest2) && crest2.Lowered) || (TryComp<XenoFortifyComponent>(xeno, out var fort) && fort.Fortified) ? xeno.Comp.CrestFortifiedThrowAdd : 0);
+        var range = GetThrowRange(xeno);
         _rmcPulling.TryStopAllPullsFromAndOn(targetId);
 
         StopHeadbutt(xeno);
@@ -144,6 +148,12 @@ public sealed partial class XenoHeadbuttSystem : EntitySystem
 
         if (_net.IsServer)
             SpawnAttachedTo(xeno.Comp.Effect, targetId.ToCoordinates());
+    }
+
+    public float GetThrowRange(Entity<XenoHeadbuttComponent> xeno)
+    {
+        return xeno.Comp.ThrowForce +
+           ((TryComp<XenoCrestComponent>(xeno, out var crest) && crest.Lowered) || (TryComp<XenoFortifyComponent>(xeno, out var fort) && fort.Fortified) ? xeno.Comp.CrestFortifiedThrowAdd : 0);
     }
 
     private void StopHeadbutt(EntityUid xeno)

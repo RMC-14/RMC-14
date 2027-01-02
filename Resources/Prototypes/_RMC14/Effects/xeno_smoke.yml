@@ -1,0 +1,58 @@
+- type: entity
+  id: RMCEffectXenoDashSmoke
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.6
+  - type: Sprite
+    drawdepth: BelowMobs
+    sprite: _RMC14/Effects/xeno_dash_smoke.rsi
+    noRot: true
+    state: smoke_dash
+  - type: EffectVisuals
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: RMCEffectXenoDashSmokeLarge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.8
+  - type: Sprite
+    drawdepth: BelowMobs
+    sprite: _RMC14/Effects/xeno_dash_smoke_large.rsi
+    noRot: true
+    state: smoke_dash
+  - type: EffectVisuals
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: RMCEffectSmokePlume
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.7
+  - type: Sprite
+    drawdepth: BelowMobs
+    sprite: _RMC14/Effects/smoke_plume.rsi
+    noRot: true
+    state: smoke_plume
+  - type: EffectVisuals
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: RMCEffectXenoAfterimage
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.3
+  - type: Sprite
+  - type: Tag
+    tags:
+    - HideContextMenu

@@ -1,6 +1,7 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Shields;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Sweep;
@@ -37,6 +38,7 @@ public sealed partial class XenoBlitzSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interact = default!;
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private SharedRMCLagCompensationSystem _rmcLagCompensation = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     public override void Initialize()
     {
@@ -101,6 +103,8 @@ public sealed partial class XenoBlitzSystem : EntitySystem
 
         EnsureComp<XenoSweepingComponent>(xeno);
 
+        _xenoEffect.SpawnCircle(xeno, null, xeno.Comp.TelegraphCircle, xeno.Comp.Range);
+
         var hits = 0;
 
         var session = CompOrNull<ActorComponent>(xeno)?.PlayerSession;
@@ -119,6 +123,8 @@ public sealed partial class XenoBlitzSystem : EntitySystem
                 continue;
 
             hits++;
+
+            _xenoEffect.SpawnAttached(xeno, hit, xeno.Comp.TelegraphEffect);
 
             var myDamage = _damage.TryChangeDamage(hit, _xeno.TryApplyXenoSlashDamageMultiplier(hit, xeno.Comp.Damage), origin: xeno, tool: xeno);
             if (myDamage?.GetTotal() > FixedPoint2.Zero)

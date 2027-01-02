@@ -1,0 +1,300 @@
+- type: entity
+  id: RMCEffectXenoTelegraphAttackBase
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.5
+  - type: Sprite
+    drawdepth: Effects
+    sprite: _RMC14/Effects/xeno_telegraph.rsi
+    noRot: true
+  - type: EffectVisuals
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  parent: RMCEffectXenoTelegraphAttackBase
+  id: RMCEffectXenoTelegraphRetrieve
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 2
+  - type: Sprite
+    layers:
+    - state: xeno_telegraph_retrieve_hook_anim
+
+- type: entity
+  parent: RMCEffectXenoTelegraphAttackBase
+  id: RMCEffectXenoTelegraphHighGallop
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.35
+  - type: Sprite
+    noRot: false
+    layers:
+    - state: xeno_telegraph_attack_border_brown
+    - state: xeno_telegraph_high_gallop_anim
+
+- type: entity
+  parent: RMCEffectXenoTelegraphHighGallop
+  id: RMCEffectXenoTelegraphTremorEmblem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: true
+    scale: 2, 2
+    layers:
+    - state: xeno_telegraph_high_gallop_anim
+
+- type: entity
+  parent: RMCEffectXenoTelegraphAttackBase
+  id: RMCEffectXenoTelegraphStompEmblem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.35
+  - type: Sprite
+    scale: 2, 2
+    layers:
+    - state: xeno_telegraph_stomp_anim
+
+- type: entity
+  parent: RMCEffectXenoTelegraphAttackBase
+  id: RMCEffectXenoTelegraphScissorCut
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.45
+  - type: Sprite
+    noRot: false
+    layers:
+    - state: xeno_telegraph_attack_border_red
+    - state: xeno_telegraph_scissor_cut_anim
+
+- type: entity
+  parent: RMCEffectXenoTelegraphScissorCut
+  id: RMCEffectXenoTelegraphScissorCutEmpowered
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: xeno_telegraph_attack_border_amber
+    - state: xeno_telegraph_scissor_cut_anim
+
+- type: entity
+  parent: RMCEffectXenoTelegraphAttackBase
+  id: RMCEffectXenoTelegraphEviscerate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.5
+  - type: Sprite
+    layers:
+    - state: xeno_telegraph_attack_border_red
+    - state: xeno_telegraph_eviscerate_anim
+
+- type: entity
+  parent: RMCEffectXenoTelegraphEviscerate
+  id: RMCEffectXenoTelegraphEviscerateEmblem
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    scale: 2, 2
+    layers:
+    - state: xeno_telegraph_eviscerate_anim
+
+- type: entity
+  parent: RMCEffectXenoTelegraphAttackBase
+  id: RMCEffectXenoTelegraphEmpower
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1
+  - type: Sprite
+    layers:
+    - state: xeno_telegraph_attack_border_red
+    - state: xeno_telegraph_empower_anim
+      cycle: true
+
+- type: entity
+  id: RMCEffectXenoTelegraphPierce
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.3
+  - type: XenoEffectFade
+  - type: XenoTelegraphTail
+    segment:
+      sprite: _RMC14/Effects/xeno_telegraph.rsi
+      state: xeno_telegraph_pierce_tail
+    tip:
+      sprite: _RMC14/Effects/xeno_telegraph.rsi
+      state: xeno_telegraph_pierce_anim
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPierce
+  id: RMCEffectXenoTelegraphPierceToxicSlash
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphTail
+    tint: "#D9F500"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPierce
+  id: RMCEffectXenoTelegraphPierceCripplingStrike
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphTail
+    tint: "#00F5DB"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPierce
+  id: RMCEffectXenoTelegraphPierceAcid
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphTail
+    tint: "#7DFF4A"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPierce
+  id: RMCEffectXenoTelegraphPierceNeuro
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphTail
+    tint: "#FFBF58"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphAttackBase
+  id: RMCEffectXenoTelegraphPraetorianDash
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.6
+  - type: Sprite
+    layers:
+    - state: xeno_telegraph_attack_border_red
+    - state: xeno_telegraph_prae_dash_anim
+      cycle: true
+
+- type: entity
+  parent: RMCEffectXenoTelegraphAttackBase
+  id: RMCEffectXenoTelegraphFlurry
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.4
+  - type: Sprite
+    noRot: false
+    layers:
+    - state: xeno_telegraph_attack_border_red
+    - state: xeno_telegraph_flurry_anim
+
+- type: entity
+  parent: RMCEffectXenoTelegraphAttackBase
+  id: RMCEffectXenoTelegraphAttackGreen
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: xeno_telegraph_attack_border_green
+
+- type: entity
+  id: RMCEffectXenoTelegraphPerimeterBase
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    sprite: _RMC14/Effects/xeno_telegraph_perimeter.rsi
+    layers:
+    - state: "0"
+      map: [ "enum.XenoTelegraphPerimeterLayers.Base" ]
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPerimeterBase
+  id: RMCEffectXenoTelegraphPerimeterBrown
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#D79600"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPerimeterBase
+  id: RMCEffectXenoTelegraphPerimeterRed
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#EB4210"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPerimeterBase
+  id: RMCEffectXenoTelegraphPerimeterGreen
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#7DFF4A"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphPerimeterBase
+  id: RMCEffectXenoTelegraphPerimeterYellow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#FFBF58"
+
+- type: entity
+  id: RMCEffectXenoTelegraphCircleBase
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.5
+  - type: XenoTelegraphCircle
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  parent: RMCEffectXenoTelegraphCircleBase
+  id: RMCEffectXenoTelegraphCircleRed
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphCircle
+    color: "#EB4210"
+
+- type: entity
+  parent: RMCEffectXenoTelegraphCircleRed
+  id: RMCEffectXenoTelegraphCircleRedWindup
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 2.5
+  - type: XenoTelegraphCircle
+    color: "#EB4210D9"
+    startAlpha: 0.25
+    rotationSpeed: 60
+    rotationEndSpeed: 240
+
+- type: entity
+  parent: RMCEffectXenoTelegraphCircleRed
+  id: RMCEffectXenoTelegraphCircleRedStrong
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphCircle
+    color: "#FF6A2A"
+    thickness: 0.1
+
+- type: entity
+  parent: RMCEffectXenoTelegraphCircleRedWindup
+  id: RMCEffectXenoTelegraphCircleRedStrongWindup
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: XenoTelegraphCircle
+    color: "#FF6A2AD9"
+    thickness: 0.1

@@ -23,6 +23,17 @@ public sealed partial class XenoAcidMineSystem : EntitySystem
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
 
+    // Trying a different LOS check to see if it feels better.
+    private static readonly Vector2[] LineOfSightOffsets =
+    {
+        new(0.5f, 0.5f),   // centre
+        new(0.2f, 0.2f),   // bottom-left
+        new(0.8f, 0.2f),   // bottom-right
+        new(0.2f, 0.8f),   // top-left
+        new(0.8f, 0.8f),   // top-right
+    };
+
+    public static IReadOnlyList<Vector2> TileLineOfSightOffsets => LineOfSightOffsets;
 
     public override void Initialize()
     {
@@ -35,39 +46,13 @@ public sealed partial class XenoAcidMineSystem : EntitySystem
             return;
 
         var targetMap = _transform.ToMapCoordinates(args.Target);
-        var origin = _transform.GetMapCoordinates(xeno.Owner);
-
-        // Trying a different LOS check to see if it feels better.
-        var offsets = new Vector2[]
-        {
-            new(0.5f, 0.5f),   // centre
-            new(0.2f, 0.2f),   // bottom-left
-            new(0.8f, 0.2f),   // bottom-right
-            new(0.2f, 0.8f),   // top-left
-            new(0.8f, 0.8f),   // top-right
-        };
-
-        var tileBase = new Vector2(targetMap.Position.Floored().X, targetMap.Position.Floored().Y);
-        var tileCenter = new MapCoordinates(tileBase + new Vector2(0.5f, 0.5f), targetMap.MapId);
-        if ((tileCenter.Position - origin.Position).LengthSquared() > xeno.Comp.Range * xeno.Comp.Range)
+        if (!IsInRange(xeno, targetMap))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-acid-mine-range-fail"), xeno, xeno);
             return;
         }
 
-        var hasLos = false;
-
-        foreach (var offset in offsets)
-        {
-            var point = new MapCoordinates(tileBase + offset, targetMap.MapId);
-            if (_interaction.InRangeUnobstructed(origin, point, xeno.Comp.Range, CollisionGroup.InteractImpassable,
-                    e => e == xeno.Owner || !Transform(e).Anchored))
-            {
-                hasLos = true;
-                break;
-            }
-        }
-        if (!hasLos)
+        if (!HasLineOfSight(xeno, targetMap))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-acid-mine-see-fail"), xeno, xeno);
             return;
@@ -108,6 +93,35 @@ public sealed partial class XenoAcidMineSystem : EntitySystem
         }
         UnEmpowerAcidMine(xeno);
         Dirty(xeno);
+    }
+
+    public bool IsInRange(Entity<XenoAcidMineComponent> xeno, MapCoordinates target)
+    {
+        return IsTileInRange(xeno, target, xeno.Comp.Range);
+    }
+
+    public bool IsTileInRange(EntityUid user, MapCoordinates target, float range)
+    {
+        var origin = _transform.GetMapCoordinates(user);
+        var tileCenter = (Vector2) target.Position.Floored() + new Vector2(0.5f, 0.5f);
+        return (tileCenter - origin.Position).LengthSquared() <= range * range;
+    }
+
+    public bool HasLineOfSight(Entity<XenoAcidMineComponent> xeno, MapCoordinates target)
+    {
+        var origin = _transform.GetMapCoordinates(xeno.Owner);
+        var tileBase = (Vector2) target.Position.Floored();
+        foreach (var offset in LineOfSightOffsets)
+        {
+            var point = new MapCoordinates(tileBase + offset, target.MapId);
+            if (_interaction.InRangeUnobstructed(origin, point, xeno.Comp.Range, CollisionGroup.InteractImpassable,
+                    e => e == xeno.Owner || !Transform(e).Anchored))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void UnEmpowerAcidMine(Entity<XenoAcidMineComponent> xeno)

@@ -204,10 +204,10 @@ public sealed partial class RMCProjectileSystem : EntitySystem
         return accuracy;
     }
 
-    public FixedPoint2 GetEffectiveAccuracy(Entity<RMCProjectileAccuracyComponent> projectile, float distance)
+    public FixedPoint2 GetEffectiveAccuracy(RMCProjectileAccuracyComponent comp, float distance)
     {
-        var accuracy = ApplyAccuracyFalloff(projectile.Comp, distance);
-        return accuracy > projectile.Comp.MinAccuracy ? accuracy : projectile.Comp.MinAccuracy;
+        var accuracy = ApplyAccuracyFalloff(comp, distance);
+        return accuracy > comp.MinAccuracy ? accuracy : comp.MinAccuracy;
     }
 
     private bool IsProjectileTargetFriendly(EntityUid projectile, EntityUid target)

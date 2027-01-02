@@ -2,6 +2,7 @@ using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Random;
 using Content.Shared._RMC14.Weapons.Melee;
 using Content.Shared._RMC14.Xenonids.Despoiler.Catalyze;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared._RMC14.Xenonids.Projectile.Spit;
@@ -32,6 +33,7 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
     [Dependency] private RMCPseudoRandomSystem _rmcPseudoRandom = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
     [Dependency] private XenoLeapSystem _xenoLeap = default!;
     [Dependency] private XenoSpitSystem _xenoSpit = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
@@ -40,6 +42,8 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedMeleeWeaponSystem _weapons = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _rmcweapons = default!;
+    public const float SplashRange = 1.5f;
+
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
 
     private readonly HashSet<Entity<MobStateComponent>> _hit = new();
@@ -132,7 +136,7 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
         var center = _xform.GetMoverCoordinates(xeno.Owner);
 
         _hit.Clear();
-        _lookup.GetEntitiesInRange(xeno.Owner.ToCoordinates(), 1.5f, _hit);
+        _lookup.GetEntitiesInRange(xeno.Owner.ToCoordinates(), SplashRange, _hit);
         bool hit = false;
         foreach (var ent in _hit)
         {
@@ -154,6 +158,7 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
             _audio.PlayPredicted(xeno.Comp.AcidDamageSound, xeno, xeno);
 
         var xoroshiro = _rmcPseudoRandom.GetXoroshiro64S(xeno);
+        var telegraphs = new List<XenoEffect>(8);
         for (var dx = -1; dx <= 1; dx++)
         {
             for (var dy = -1; dy <= 1; dy++)
@@ -162,8 +167,7 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
                     continue;
 
                 var tile = center.Offset(new Vector2(dx, dy));
-                var telegraph = PredictedSpawnAtPosition(xeno.Comp.TelegraphProto, tile);
-                _hive.SetSameHive(xeno.Owner, telegraph);
+                telegraphs.Add(new XenoEffect(xeno.Comp.TelegraphProto, GetNetCoordinates(tile)));
 
                 if (!_rmcPseudoRandom.Prob(ref xoroshiro, xeno.Comp.LingeringAcidChance))
                     continue;
@@ -172,9 +176,12 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
                 _hive.SetSameHive(xeno.Owner, puddle);
             }
         }
+
+        // server can stop the leap without the client predicting it
+        _xenoEffect.SpawnConfirmedEffects(xeno, telegraphs);
     }
 
-    private bool IsValidVictim(EntityUid victim, EntityUid caster)
+    public bool IsValidVictim(EntityUid victim, EntityUid caster)
     {
         return victim != caster &&
                HasComp<MobStateComponent>(victim) &&

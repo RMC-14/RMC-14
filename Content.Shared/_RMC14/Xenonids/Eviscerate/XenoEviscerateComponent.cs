@@ -44,4 +44,22 @@ public sealed partial class XenoEviscerateComponent : Component
 
     [DataField, AutoNetworkedField]
     public ProtoId<EmotePrototype> RoarEmote = "XenoRoar";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphEffect = "RMCEffectXenoTelegraphEviscerate";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphEmblem = "RMCEffectXenoTelegraphEviscerateEmblem";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphCircle = "RMCEffectXenoTelegraphCircleRed";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphWindupCircle = "RMCEffectXenoTelegraphCircleRedWindup";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphStrongCircle = "RMCEffectXenoTelegraphCircleRedStrong";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphStrongWindupCircle = "RMCEffectXenoTelegraphCircleRedStrongWindup";
 }

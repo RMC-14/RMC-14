@@ -58,7 +58,7 @@ public sealed partial class XenoEmpowerComponent : Component
     public Color SuperEmpowerColor = Color.FromHex("#D42C2CFF");
 
     [DataField]
-    public EntProtoId TargetEffect = "RMCEffectXenoTelegraphRedEmpower";
+    public EntProtoId TargetEffect = "RMCEffectXenoTelegraphEmpower";
 
     [DataField]
     public EntProtoId EmpowerEffect = "RMCEffectEmpower";
@@ -71,4 +71,13 @@ public sealed partial class XenoEmpowerComponent : Component
 
     [DataField, AutoNetworkedField]
     public DamageSpecifier LeapDamage = new();
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId Afterimage = "RMCEffectXenoAfterimage";
+
+    [DataField, AutoNetworkedField]
+    public float AfterimageAlpha = 0.78f;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan AfterimageFadeTime = TimeSpan.FromSeconds(0.3);
 }

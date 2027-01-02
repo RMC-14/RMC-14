@@ -44,7 +44,19 @@ public sealed partial class XenoStompComponent : Component
     public TimeSpan Delay = TimeSpan.Zero;
 
     [DataField, AutoNetworkedField]
-    public EntProtoId? SelfEffect;
+    public EntProtoId? TelegraphEmblem;
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TelegraphCircle = "RMCEffectXenoTelegraphCircleRed";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId Smoke = "RMCEffectSmokePlume";
+
+    [DataField, AutoNetworkedField]
+    public int MinSmoke = 5;
+
+    [DataField, AutoNetworkedField]
+    public int MaxSmoke = 8;
 
     // TODO RMC14 bang.ogg
     [DataField, AutoNetworkedField]

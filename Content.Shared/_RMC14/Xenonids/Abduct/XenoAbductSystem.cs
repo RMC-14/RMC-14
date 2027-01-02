@@ -5,11 +5,11 @@ using Content.Shared._RMC14.Line;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Hook;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
-using Content.Shared.Coordinates;
 using Content.Shared.DoAfter;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
@@ -46,6 +46,7 @@ public sealed partial class XenoAbductSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private XenoSystem _xeno = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     private readonly HashSet<EntityUid> _abductEnts = new();
 
@@ -63,7 +64,7 @@ public sealed partial class XenoAbductSystem : EntitySystem
         if (!_plasma.HasPlasmaPopup(xeno.Owner, xeno.Comp.Cost))
             return;
 
-        CleanUpTiles(xeno);
+        xeno.Comp.Tiles.Clear();
 
         var target = GetNetCoordinates(args.Target);
         var xenoCoords = _transform.GetMoverCoordinates(xeno);
@@ -94,13 +95,14 @@ public sealed partial class XenoAbductSystem : EntitySystem
         if (_doafter.TryStartDoAfter(doAfter))
         {
             _stun.TrySlowdown(xeno, xeno.Comp.DoafterTime, false, 0f, 0f);
+            _xenoEffect.SpawnWindup(xeno, tiles, xeno.Comp.Telegraph);
 
             if (_net.IsClient)
                 return;
 
             foreach (var tile in tiles)
             {
-                xeno.Comp.Tiles.Add(Spawn(xeno.Comp.Telegraph, tile.Coordinates));
+                xeno.Comp.Tiles.Add(_transform.ToCoordinates(xenoCoords.EntityId, tile.Coordinates));
             }
 
             if (xeno.Comp.Emote is { } emote)
@@ -110,10 +112,12 @@ public sealed partial class XenoAbductSystem : EntitySystem
 
     private void OnXenoAbductDoafter(Entity<XenoAbductComponent> xeno, ref XenoAbductDoAfterEvent args)
     {
+        _xenoEffect.StopWindup(xeno);
+
         if (args.Cancelled || args.Handled)
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-abduct-cancel"), xeno, xeno, PopupType.Medium);
-            CleanUpTiles(xeno);
+            xeno.Comp.Tiles.Clear();
 
             DoCooldown(xeno);
             _status.TryRemoveStatusEffect(xeno, "SlowedDown");
@@ -139,7 +143,7 @@ public sealed partial class XenoAbductSystem : EntitySystem
         foreach (var tile in xeno.Comp.Tiles)
         {
             _abductEnts.Clear();
-            _lookup.GetEntitiesInRange(tile.ToCoordinates(), xeno.Comp.TileRadius, _abductEnts);
+            _lookup.GetEntitiesInRange(tile, xeno.Comp.TileRadius, _abductEnts);
 
             foreach (var ent in _abductEnts)
             {
@@ -160,7 +164,7 @@ public sealed partial class XenoAbductSystem : EntitySystem
             }
         }
 
-        CleanUpTiles(xeno);
+        xeno.Comp.Tiles.Clear();
         //Pull em in
         string popupMsg = Loc.GetString("rmc-xeno-abduct-none");
         _audio.PlayPvs(xeno.Comp.Sound, xeno);
@@ -220,20 +224,6 @@ public sealed partial class XenoAbductSystem : EntitySystem
                 _size.KnockBack(ent, mapCoords, knockBackDistance, knockBackDistance, 10);
             }
         }
-    }
-
-    private void CleanUpTiles(Entity<XenoAbductComponent> xeno)
-    {
-        if (_net.IsClient)
-            return;
-
-        foreach (var til in xeno.Comp.Tiles)
-        {
-            QueueDel(til);
-        }
-
-        xeno.Comp.Tiles.Clear();
-        Dirty(xeno);
     }
 
     private void DoCooldown(Entity<XenoAbductComponent> xeno)

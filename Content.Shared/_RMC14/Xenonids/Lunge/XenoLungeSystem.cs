@@ -6,6 +6,7 @@ using Content.Shared._RMC14.Deferred;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Dash;
 using Content.Shared._RMC14.Xenonids.Leap;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Events;
@@ -26,6 +27,7 @@ namespace Content.Shared._RMC14.Xenonids.Lunge;
 public sealed partial class XenoLungeSystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private XenoDashSmokeSystem _dashSmoke = default!;
     [Dependency] private RMCDeferredPhysicsSystem _deferredPhysics = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
@@ -121,6 +123,7 @@ public sealed partial class XenoLungeSystem : EntitySystem
         Dirty(xeno);
 
         _rmcObstacleSlamming.MakeImmune(xeno, 0.5f);
+        _dashSmoke.StartDash(xeno);
         _throwing.TryThrow(xeno, diff, 30, animated: false);
 
         if (!_physicsQuery.TryGetComponent(xeno, out var physics))
@@ -190,12 +193,8 @@ public sealed partial class XenoLungeSystem : EntitySystem
         if (ev.Cancelled)
             return true;
 
-        if (!_xeno.CanAbilityAttackTarget(xeno, targetId) ||
-            (_size.TryGetSize(targetId, out var size) && size >= RMCSizes.Big) ||
-            (TryComp<XenoComponent>(targetId, out var xenoComp) && xenoComp.Tier >= 2)) //Fails if big or tier 2 or more
-        {
+        if (!CanGrab(xeno, targetId))
             return true;
-        }
 
         if (_net.IsServer)
         {
@@ -244,6 +243,18 @@ public sealed partial class XenoLungeSystem : EntitySystem
         return true;
 
         var player = IoCManager.Resolve<ISharedPlayerManager>().Sessions.Select(e => e.Ping).Order();
+    }
+
+    public bool CanGrab(EntityUid xeno, EntityUid target)
+    {
+        if (!_xeno.CanAbilityAttackTarget(xeno, target) ||
+            (_size.TryGetSize(target, out var size) && size >= RMCSizes.Big) ||
+            (TryComp<XenoComponent>(target, out var xenoComp) && xenoComp.Tier >= 2)) //Fails if big or tier 2 or more
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private void OnXenoLungeStunnedPullStopped(Entity<XenoLungeStunnedComponent> ent, ref PullStoppedMessage args)

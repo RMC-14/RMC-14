@@ -525,8 +525,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             switch (attack)
             {
                 case LightAttackEvent light:
+                    animation = _rmcMelee.GetUserLightAttackAnimation(user, target, weapon); // RMC14 before the attack, buffs are used up by the hit
                     DoLightAttack(user, light, weaponUid, weapon, session);
-                    animation = weapon.Animation;
                     range = _rmcMelee.GetUserLightAttackRange(user, target, weapon); // RMC14
                     break;
                 case DisarmAttackEvent disarm:
@@ -536,10 +536,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                     animation = DisarmEffect; // RMC14 change disarm effect
                     break;
                 case HeavyAttackEvent heavy:
+                    animation = _rmcMelee.GetUserHeavyAttackAnimation(user, heavy.Entities, weapon); // RMC14 before the attack, buffs are used up by the hit
                     if (!DoHeavyAttack(user, heavy, weaponUid, weapon, session))
                         return false;
 
-                    animation = weapon.WideAnimation;
                     break;
                 default:
                     throw new NotImplementedException();

@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Line;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.Coordinates;
@@ -39,62 +40,19 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private RMCPullingSystem _rmcPulling = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<XenoRetrieveComponent, XenoRetrieveActionEvent>(OnXenoRetrieveAction);
         SubscribeLocalEvent<XenoRetrieveComponent, XenoRetrieveDoAfterEvent>(OnXenoRetrieveDoAfter);
-        SubscribeLocalEvent<XenoRetrieveComponent, EntityTerminatingEvent>(OnXenoRetrieveTerminating);
     }
 
     private void OnXenoRetrieveAction(Entity<XenoRetrieveComponent> xeno, ref XenoRetrieveActionEvent args)
     {
         var target = args.Target;
-        if (!_hive.FromSameHive(xeno.Owner, target))
-        {
-            var msg = Loc.GetString("rmc-xeno-not-same-hive");
-            _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+        if (!CanRetrieve(xeno, target))
             return;
-        }
-
-        if (xeno.Owner == target)
-        {
-            var msg = Loc.GetString("rmc-xeno-retrieve-self");
-            _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
-
-        if (_mobState.IsDead(target))
-        {
-            _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-dead", ("target", target)), xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
-
-        if (Transform(target).Anchored)
-        {
-            var msg = Loc.GetString("rmc-xeno-retrieve-anchored");
-            _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
-
-        if (_rmcSize.TryGetSize(target, out var size) &&
-            size > xeno.Comp.SizeLimit &&
-            _mobState.IsAlive(target) &&
-            !HasComp<XenoRestingComponent>(target) &&
-            !_standing.IsDown(target) &&
-            !HasComp<XenoRestingComponent>(target))
-        {
-            var msg = Loc.GetString("rmc-xeno-retrieve-too-big", ("target", target));
-            _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
-
-        if (!_interaction.InRangeUnobstructed(xeno.Owner, target, xeno.Comp.Range, CollisionGroup.Impassable))
-        {
-            var msg = Loc.GetString("rmc-xeno-retrieve-blocked", ("target", target));
-            _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
 
         args.Handled = true;
         var ev = new XenoRetrieveDoAfterEvent(GetNetEntity(args.Action));
@@ -107,31 +65,75 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
 
         if (_doAfter.TryStartDoAfter(doAfter))
         {
-            foreach (var visual in xeno.Comp.Visuals)
-            {
-                QueueDel(visual);
-            }
-
-            xeno.Comp.Visuals.Clear();
-
-            foreach (var tile in _line.DrawLine(xeno.Owner.ToCoordinates(), target.ToCoordinates(), TimeSpan.Zero, xeno.Comp.Range, out _))
-            {
-                xeno.Comp.Visuals.Add(Spawn(xeno.Comp.Visual, tile.Coordinates));
-            }
+            var tiles = _line.DrawLine(xeno.Owner.ToCoordinates(), target.ToCoordinates(), TimeSpan.Zero, xeno.Comp.Range, out _);
+            _xenoEffect.SpawnWindup(xeno, tiles, xeno.Comp.Visual);
 
             if (xeno.Comp.Emote is { } emote)
                 _rmcEmote.TryEmoteWithChat(xeno, emote);
         }
     }
 
-    private void OnXenoRetrieveDoAfter(Entity<XenoRetrieveComponent> xeno, ref XenoRetrieveDoAfterEvent args)
+    public bool CanRetrieve(Entity<XenoRetrieveComponent> xeno, EntityUid target, bool popup = true)
     {
-        foreach (var visual in xeno.Comp.Visuals)
+        if (!_hive.FromSameHive(xeno.Owner, target))
         {
-            QueueDel(visual);
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-xeno-not-same-hive"), xeno, xeno, PopupType.SmallCaution);
+
+            return false;
         }
 
-        xeno.Comp.Visuals.Clear();
+        if (xeno.Owner == target)
+        {
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-self"), xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        if (_mobState.IsDead(target))
+        {
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-dead", ("target", target)), xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        if (Transform(target).Anchored)
+        {
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-anchored"), xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        if (_rmcSize.TryGetSize(target, out var size) &&
+            size > xeno.Comp.SizeLimit &&
+            _mobState.IsAlive(target) &&
+            !HasComp<XenoRestingComponent>(target) &&
+            !_standing.IsDown(target) &&
+            !HasComp<XenoRestingComponent>(target))
+        {
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-too-big", ("target", target)), xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        if (!_interaction.InRangeUnobstructed(xeno.Owner, target, xeno.Comp.Range, CollisionGroup.Impassable))
+        {
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-blocked", ("target", target)), xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private void OnXenoRetrieveDoAfter(Entity<XenoRetrieveComponent> xeno, ref XenoRetrieveDoAfterEvent args)
+    {
+        _xenoEffect.StopWindup(xeno);
 
         if (args.Handled || args.Cancelled || args.Target is not { } target)
             return;
@@ -198,17 +200,6 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
             }
         }
         _audio.PlayPredicted(xeno.Comp.Sound, xeno, xeno);
-    }
-
-    private void OnXenoRetrieveTerminating(Entity<XenoRetrieveComponent> ent, ref EntityTerminatingEvent args)
-    {
-        foreach (var visual in ent.Comp.Visuals)
-        {
-            if (!TerminatingOrDeleted(visual) && !EntityManager.IsQueuedForDeletion(visual))
-                QueueDel(visual);
-        }
-
-        ent.Comp.Visuals.Clear();
     }
 
     private void StopRetrieve(Entity<XenoBeingRetrievedComponent> retrieved)

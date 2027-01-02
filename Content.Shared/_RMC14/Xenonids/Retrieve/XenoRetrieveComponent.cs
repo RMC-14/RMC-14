@@ -34,8 +34,5 @@ public sealed partial class XenoRetrieveComponent : Component
     public ProtoId<EmotePrototype>? Emote = "XenoRoar";
 
     [DataField, AutoNetworkedField]
-    public EntProtoId Visual = "RMCEffectXenoTelegraphGreen";
-
-    [DataField, AutoNetworkedField]
-    public List<EntityUid> Visuals = new();
+    public EntProtoId Visual = "RMCEffectXenoTelegraphRetrieve";
 }

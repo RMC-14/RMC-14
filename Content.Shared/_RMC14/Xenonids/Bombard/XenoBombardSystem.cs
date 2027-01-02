@@ -28,6 +28,8 @@ public sealed partial class XenoBombardSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
 
+    public const float ProjectileSpeed = 7.5f;
+
     public override void Initialize()
     {
         SubscribeLocalEvent<XenoBombardComponent, XenoBombardActionEvent>(OnBombard);
@@ -113,7 +115,7 @@ public sealed partial class XenoBombardSystem : EntitySystem
 
         _rmcProjectile.SetMaxRange(projectile, direction.Length());
 
-        _gun.ShootProjectile(projectile, direction, Vector2.Zero, ent, ent, speed: 7.5f);
+        _gun.ShootProjectile(projectile, direction, Vector2.Zero, ent, ent, speed: ProjectileSpeed);
         _audio.PlayEntity(ent.Comp.ShootSound, ent, ent);
 
         _rmcActions.ActivateSharedCooldown(action, ent);

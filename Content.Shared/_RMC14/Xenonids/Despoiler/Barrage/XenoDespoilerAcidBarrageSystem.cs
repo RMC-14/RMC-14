@@ -142,7 +142,7 @@ public sealed partial class XenoDespoilerAcidBarrageSystem : EntitySystem
             _actions.SetToggled(id, false);
     }
 
-    private bool TryGetBarrageAction(EntityUid xeno,
+    public bool TryGetBarrageAction(EntityUid xeno,
         out Entity<ActionComponent> actionEnt,
         [NotNullWhen(true)] out XenoDespoilerAcidBarrageActionEvent? action)
     {

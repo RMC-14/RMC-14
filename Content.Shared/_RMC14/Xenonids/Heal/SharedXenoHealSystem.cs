@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Atmos;
 using Content.Shared._RMC14.Damage;
@@ -99,19 +100,7 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
 
         foreach (var xeno in _xenos)
         {
-            if (_mobState.IsDead(xeno) ||
-                _flammable.IsOnFire(xeno.Owner))
-            {
-                continue;
-            }
-
-            if (!_mobThreshold.TryGetIncapThreshold(xeno, out var threshold) ||
-                threshold <= FixedPoint2.Zero)
-            {
-                continue;
-            }
-
-            if (!_hive.FromSameHive(ent.Owner, xeno.Owner))
+            if (!CanHeal(ent, xeno, out var threshold))
                 continue;
 
             var heal = EnsureComp<XenoBeingHealedComponent>(xeno);
@@ -129,6 +118,16 @@ public abstract partial class SharedXenoHealSystem : EntitySystem
             if (_net.IsServer)
                 SpawnAttachedTo(ent.Comp.HealEffect, xeno.Owner.ToCoordinates());
         }
+    }
+
+    public bool CanHeal(EntityUid healer, EntityUid xeno, [NotNullWhen(true)] out FixedPoint2? threshold)
+    {
+        threshold = null;
+        return !_mobState.IsDead(xeno) &&
+               !_flammable.IsOnFire(xeno) &&
+               _mobThreshold.TryGetIncapThreshold(xeno, out threshold) &&
+               threshold > FixedPoint2.Zero &&
+               _hive.FromSameHive(healer, xeno);
     }
 
     private void OnXenoApplySalveAction(Entity<XenoComponent> ent, ref XenoApplySalveActionEvent args)

@@ -1,6 +1,7 @@
 using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Slow;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Plasma;
 using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.Actions;
@@ -26,6 +27,7 @@ public sealed partial class XenoStompSystem : EntitySystem
     [Dependency] private SharedColorFlashEffectSystem _colorFlash = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
     [Dependency] private XenoPlasmaSystem _xenoPlasma = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private EntityLookupSystem _entityLookup = default!;
@@ -98,6 +100,13 @@ public sealed partial class XenoStompSystem : EntitySystem
         if (_net.IsServer)
             _audio.PlayPvs(xeno.Comp.Sound, xeno);
 
+        if (xeno.Comp.TelegraphEmblem is { } emblem)
+        {
+            var area = _xenoEffect.GetCircleArea(xeno, xeno.Comp.Range);
+            _xenoEffect.SpawnCircle(xeno, emblem, xeno.Comp.TelegraphCircle, xeno.Comp.Range);
+            _xenoEffect.SpawnScattered(xeno, area, xeno.Comp.Smoke, xeno.Comp.MinSmoke, xeno.Comp.MaxSmoke);
+        }
+
         foreach (var receiver in _receivers)
         {
             if (!_xeno.CanAbilityAttackTarget(xeno, receiver))
@@ -130,8 +139,5 @@ public sealed partial class XenoStompSystem : EntitySystem
                     : xeno.Comp.ParalyzeTime, true);
             }
         }
-
-        if (_net.IsServer && xeno.Comp.SelfEffect is not null)
-            SpawnAttachedTo(xeno.Comp.SelfEffect, xeno.Owner.ToCoordinates());
     }
 }

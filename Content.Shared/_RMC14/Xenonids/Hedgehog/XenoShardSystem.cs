@@ -38,6 +38,8 @@ public sealed partial class XenoShardSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private XenoSystem _xeno = default!;
 
+    public const float ShedSpeed = 20f;
+
     public override void Initialize()
     {
         SubscribeLocalEvent<XenoShardComponent, DamageChangedEvent>(OnShardHitBy);
@@ -151,7 +153,7 @@ public sealed partial class XenoShardSystem : EntitySystem
             null,
             ent.Comp.ProjectileCount,
             new Angle(2 * Math.PI), // Full circle
-            20f,
+            ShedSpeed,
             projectileHitLimit: ent.Comp.ProjectileHitLimit
         );
 

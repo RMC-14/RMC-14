@@ -2,6 +2,7 @@ using Content.Shared._RMC14.Actions;
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Fishing;
 using Content.Shared._RMC14.Weapons.Melee;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Heal;
 using Content.Shared._RMC14.Xenonids.Stab;
 using Content.Shared.Coordinates;
@@ -10,7 +11,6 @@ using Content.Shared.Effects;
 using Content.Shared.Fishing;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
-using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
@@ -33,8 +33,7 @@ public sealed partial class XenoFlurrySystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _rmcMelee = default!;
-    [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
     [Dependency] private SharedXenoHealSystem _xenoHeal = default!;
     [Dependency] private SharedRMCFishingSystem _fishing = default!;
 
@@ -55,7 +54,7 @@ public sealed partial class XenoFlurrySystem : EntitySystem
 
         args.Handled = true;
 
-        if (_transform.GetGrid(args.Target) is not { } gridId || !TryComp(gridId, out MapGridComponent? grid))
+        if (_transform.GetGrid(args.Target) is not { } gridId || !HasComp<MapGridComponent>(gridId))
             return;
 
         var targetPos = _transform.ToWorldPosition(args.Target);
@@ -67,6 +66,8 @@ public sealed partial class XenoFlurrySystem : EntitySystem
 
         var map = Transform(xeno).MapID;
 
+        _xenoEffect.SpawnBox(xeno, xeno.Comp.TelegraphEffect, worldBox, map, xeno.Comp.Range + 0.5f);
+
         if (_net.IsClient)
             return;
 
@@ -74,14 +75,6 @@ public sealed partial class XenoFlurrySystem : EntitySystem
 
         _result.Clear();
         _entityLookup.GetEntitiesIntersecting(map, worldBox, _result, LookupFlags.Dynamic | LookupFlags.Static);
-
-        foreach (var tile in _map.GetTilesIntersecting(gridId, grid, worldBox))
-        {
-            if (!_interaction.InRangeUnobstructed(xeno.Owner, _turf.GetTileCenter(tile), xeno.Comp.Range + 0.5f))
-                continue;
-
-            SpawnAtPosition(xeno.Comp.TelegraphEffect, _turf.GetTileCenter(tile));
-        }
 
         if (_result.Count <= 0)
         {

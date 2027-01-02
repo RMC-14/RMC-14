@@ -47,10 +47,7 @@ public sealed partial class XenoCleaveSystem : EntitySystem
 
         if (args.Flings)
         {
-            var flingRange = buffed ? xeno.Comp.FlingDistanceBuffed : xeno.Comp.FlingDistance;
-
-            if (_sizeStun.TryGetSize(args.Target, out var size) && size >= RMCSizes.Big)
-                flingRange *= 0.1f; //Big Xenos get flung less
+            var flingRange = GetFlingRange(xeno, args.Target);
 
             _rmcPulling.TryStopAllPullsFromAndOn(args.Target);
 
@@ -76,5 +73,15 @@ public sealed partial class XenoCleaveSystem : EntitySystem
                 SpawnAttachedTo(xeno.Comp.RootEffect, args.Target.ToCoordinates());
             }
         }
+    }
+
+    public float GetFlingRange(Entity<XenoCleaveComponent> xeno, EntityUid target)
+    {
+        var flingRange = _vanguard.ShieldBuff(xeno) ? xeno.Comp.FlingDistanceBuffed : xeno.Comp.FlingDistance;
+
+        if (_sizeStun.TryGetSize(target, out var size) && size >= RMCSizes.Big)
+            flingRange *= 0.1f; //Big Xenos get flung less
+
+        return flingRange;
     }
 }

@@ -14,3 +14,23 @@
   - type: Tag
     tags:
     - HideContextMenu
+
+- type: entity
+  parent: RMCEffectTailHit
+  id: RMCEffectTailHitCripplingStrike
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: crippling_strike_tail
+      cycle: true
+
+- type: entity
+  parent: RMCEffectTailHit
+  id: RMCEffectTailHitToxicSlash
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: toxic_slash_tail
+      cycle: true

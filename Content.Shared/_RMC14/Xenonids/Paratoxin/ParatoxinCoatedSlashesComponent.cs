@@ -1,4 +1,5 @@
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Xenonids.Paratoxin;
 
@@ -13,4 +14,13 @@ public sealed partial class ParatoxinCoatedSlashesComponent : Component
 
     [DataField, AutoNetworkedField]
     public TimeSpan ExpiresAt;
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId SlashEffect = "RMCWeaponArcXenoToxicSlash";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TailEffect = "RMCEffectTailHitToxicSlash";
+
+    [DataField, AutoNetworkedField]
+    public EntProtoId TailTelegraph = "RMCEffectXenoTelegraphPierceToxicSlash";
 }

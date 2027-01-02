@@ -17,9 +17,19 @@ public sealed partial class XenoRotateSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
+    public void RotateAwayFrom(EntityUid uid, EntityUid target, TimeSpan? delay = null)
+    {
+        var away = _transform.GetWorldPosition(uid) - _transform.GetWorldPosition(target);
+        if (away.LengthSquared() <= 0.01f)
+            away = -_transform.GetWorldRotation(uid).ToWorldVec();
+
+        RotateXeno(uid, away.ToWorldAngle().GetDir(), delay);
+    }
+
     public void RotateXeno(EntityUid uid, Direction direction, TimeSpan? delay = null)
     {
         var rotationComp = EnsureComp<XenoRotateComponent>(uid);
+        rotationComp.OriginalDirection ??= _transform.GetWorldRotation(uid).GetDir();
         rotationComp.TargetDirection = direction;
         rotationComp.Delay = delay ?? rotationComp.Delay;
         Dirty(uid, rotationComp);
@@ -35,7 +45,6 @@ public sealed partial class XenoRotateSystem : EntitySystem
 
             if (rotate.FirstRotation)
             {
-                rotate.OriginalDirection = _transform.GetWorldRotation(xform).GetDir();
                 rotate.NextRotation = _timing.CurTime + rotate.Delay;
                 rotate.FirstRotation = false;
                 Dirty(uid, rotate);

@@ -4,6 +4,7 @@ using Content.Shared._RMC14.Map;
 using Content.Shared._RMC14.Deferred;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids.Dash;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Systems;
@@ -11,6 +12,7 @@ using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
@@ -22,6 +24,7 @@ public sealed partial class XenoTumbleSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private XenoDashSmokeSystem _dashSmoke = default!;
     [Dependency] private RMCDeferredPhysicsSystem _deferredPhysics = default!;
     [Dependency] private SharedXenoHiveSystem _hive = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -39,6 +42,8 @@ public sealed partial class XenoTumbleSystem : EntitySystem
 
     private EntityQuery<PhysicsComponent> _physicsQuery;
 
+    public const float TumbleSpeed = 30;
+
     public override void Initialize()
     {
         _physicsQuery = GetEntityQuery<PhysicsComponent>();
@@ -53,28 +58,13 @@ public sealed partial class XenoTumbleSystem : EntitySystem
         if (args.Handled)
             return;
 
-        var origin = _transform.GetMapCoordinates(xeno);
-        var target = _transform.ToMapCoordinates(args.Target);
-        var diff = target.Position - origin.Position;
-        diff = diff.Normalized() * xeno.Comp.Range;
-        var dir = diff.GetDir();
-        var perpendiculars = _transform.GetWorldRotation(xeno).GetCardinalDir().GetPerpendiculars();
-        Direction towards;
-        if (dir == perpendiculars.First)
-        {
-            towards = perpendiculars.First;
-        }
-        else if (dir == perpendiculars.Second)
-        {
-            towards = perpendiculars.Second;
-        }
-        else
+        if (!TryGetDirection(xeno, _transform.ToMapCoordinates(args.Target), out var towards))
         {
             _popup.PopupClient(Loc.GetString("rmc-xeno-tumble-not-perpendicular"), args.Target, xeno, PopupType.LargeCaution);
             return;
         }
 
-        diff = towards.ToVec() * xeno.Comp.Range;
+        var diff = towards.ToVec() * xeno.Comp.Range;
         args.Handled = true;
 
         _rmcPulling.TryStopAllPullsFromAndOn(xeno);
@@ -83,8 +73,29 @@ public sealed partial class XenoTumbleSystem : EntitySystem
         Dirty(xeno);
 
         _rmcObstacleSlamming.MakeImmune(xeno);
-        _throwing.TryThrow(xeno, diff, 30, animated: false);
+        _dashSmoke.StartDash(xeno);
+        _throwing.TryThrow(xeno, diff, TumbleSpeed, animated: false);
         _audio.PlayPredicted(xeno.Comp.Sound, xeno, xeno);
+    }
+
+    public (Direction First, Direction Second) GetDirections(EntityUid xeno)
+    {
+        var xform = Transform(xeno);
+        var rotation = _transform.GetWorldRotation(xform);
+
+        // fix client lerp
+        if (xform.NextRotation is { } next)
+            rotation += next - xform.LocalRotation;
+
+        return rotation.GetCardinalDir().GetPerpendiculars();
+    }
+
+    public bool TryGetDirection(EntityUid xeno, MapCoordinates target, out Direction direction)
+    {
+        var diff = target.Position - _transform.GetMapCoordinates(xeno).Position;
+        direction = diff.Normalized().GetDir();
+        var (first, second) = GetDirections(xeno);
+        return direction == first || direction == second;
     }
 
     private void OnXenoTumbleHit(Entity<XenoTumbleComponent> xeno, ref ThrowDoHitEvent args)

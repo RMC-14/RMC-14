@@ -1,5 +1,6 @@
 using Content.Shared._RMC14.Emote;
 using Content.Shared._RMC14.Pulling;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared._RMC14.Xenonids.Heal;
 using Content.Shared._RMC14.Xenonids.Rage;
 using Content.Shared._RMC14.Xenonids.Sweep;
@@ -33,6 +34,9 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
     [Dependency] private XenoRageSystem _rage = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRMCEmoteSystem _emote = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
+
+    private const float StrongRange = 1.5f;
 
     private readonly HashSet<Entity<MobStateComponent>> _hit = new();
 
@@ -69,6 +73,10 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
         {
             args.Handled = true;
 
+            var range = xeno.Comp.RangeAtRageLevels[listRage];
+            var circle = range > StrongRange ? xeno.Comp.TelegraphStrongWindupCircle : xeno.Comp.TelegraphWindupCircle;
+            _xenoEffect.SpawnWindupCircle(xeno, circle, range, windupTime);
+
             _stun.TrySlowdown(xeno, windupTime, false, 0f, 0f);
             _rage.IncrementRage(xeno.Owner, -1);
 
@@ -89,6 +97,8 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
 
     private void OnXenoEviscerateDoAfter(Entity<XenoEviscerateComponent> xeno, ref XenoEviscerateDoAfterEvent args)
     {
+        _xenoEffect.StopWindup(xeno);
+
         if (args.Cancelled)
             return;
 
@@ -101,8 +111,8 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
         var range = xeno.Comp.RangeAtRageLevels[args.Rage];
         var transform = Transform(xeno.Owner);
 
-        if (_net.IsClient) // todo prediction
-            return;
+        var circle = range > StrongRange ? xeno.Comp.TelegraphStrongCircle : xeno.Comp.TelegraphCircle;
+        _xenoEffect.SpawnCircle(xeno, xeno.Comp.TelegraphEmblem, circle, range);
 
         _hit.Clear();
         _entityLookup.GetEntitiesInRange(transform.Coordinates, range, _hit);
@@ -117,6 +127,11 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
             if (!_interact.InRangeUnobstructed(xeno.Owner, mob.Owner, range))
                 continue;
 
+            _xenoEffect.SpawnAttached(xeno, mob, xeno.Comp.TelegraphEffect);
+
+            if (_net.IsClient) // todo prediction
+                continue;
+
             _rmcPulling.TryStopAllPullsFromAndOn(mob);
 
             _damageable.TryChangeDamage(mob, _xeno.TryApplyXenoSlashDamageMultiplier(mob, damage), origin: xeno, tool: xeno);
@@ -124,7 +139,7 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
             var filter = Filter.Pvs(mob, entityManager: EntityManager);
             _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { mob }, filter);
 
-            if (range > 1.5f)
+            if (range > StrongRange)
             {
                 _audio.PlayPvs(xeno.Comp.RageHitSound, mob); // todo spawn gibs
                 _stun.TryParalyze(mob, xeno.Comp.StunTime, true);
@@ -136,6 +151,9 @@ public sealed partial class XenoEviscerateSystem : EntitySystem
 
             validTargets += 1;
         }
+
+        if (_net.IsClient) // todo prediction
+            return;
 
         var healAmount = Math.Clamp(validTargets * xeno.Comp.LifeStealPerMarine, 0, xeno.Comp.MaxLifeSteal);
         _xenoHeal.CreateHealStacks(xeno, healAmount, xeno.Comp.HealDelay, 1, xeno.Comp.HealDelay);

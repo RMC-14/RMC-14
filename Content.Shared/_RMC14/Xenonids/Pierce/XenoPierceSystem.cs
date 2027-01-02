@@ -4,13 +4,14 @@ using Content.Shared._RMC14.Line;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Shields;
 using Content.Shared._RMC14.Weapons.Melee;
-using Content.Shared._RMC14.Xenonids.ScissorCut;
+using Content.Shared._RMC14.Xenonids.Effects;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Effects;
 using Content.Shared.FixedPoint;
 using Content.Shared.Interaction;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -32,9 +33,10 @@ public sealed partial class XenoPierceSystem : EntitySystem
     [Dependency] private SharedRMCActionsSystem _rmcActions = default!;
     [Dependency] private LineSystem _line = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private XenoEffectSystem _xenoEffect = default!;
 
     private readonly HashSet<Entity<MarineComponent>> _pierceEnts = new();
-    private readonly HashSet<EntityUid> _hitAlready = new();
+    private readonly List<EntityUid> _targets = new();
 
     public override void Initialize()
     {
@@ -52,89 +54,98 @@ public sealed partial class XenoPierceSystem : EntitySystem
         if (_transform.GetGrid(args.Target) is not { } gridId || !HasComp<MapGridComponent>(gridId))
             return;
 
-        var target = args.Target;
-        var xenoCoords = _transform.GetMoverCoordinates(xeno);
-        if (!args.Target.TryDistance(EntityManager, xenoCoords, out var dis))
+        if (!args.Target.TryDistance(EntityManager, _transform.GetMoverCoordinates(xeno), out _))
             return;
 
-        if (dis > xeno.Comp.Range)
-        {
-            var direction = (args.Target.Position - xenoCoords.Position).Normalized();
-            var newTile = direction * xeno.Comp.Range.Float();
-            target = xenoCoords.WithPosition(xenoCoords.Position + newTile);
-        }
-
-        var tiles = _line.DrawLine(xenoCoords, target, TimeSpan.Zero, xeno.Comp.Range.Float(), out _, ignoreBarricades: true);
-
-        if (tiles.Count == 0)
+        var origin = _transform.GetMapCoordinates(xeno);
+        if (!GetTargets(xeno, _transform.ToMapCoordinates(args.Target), _targets, out var tailEnd))
             return;
 
         args.Handled = true;
 
-        _hitAlready.Clear();
-        var hits = 0;
-        EntityUid? hitEnt = null;
-
-        foreach (var tile in tiles)
+        var farthestHit = 0f;
+        foreach (var ent in _targets)
         {
-            _pierceEnts.Clear();
-            var entTile = Spawn(xeno.Comp.Blocker, tile.Coordinates);
-
-            // This won't get hostile xenos but this also doesn't currently hit non marines in can ability attack target
-            _lookup.GetEntitiesInRange(entTile.ToCoordinates(), 0.5f, _pierceEnts);
-
-            foreach (var ent in _pierceEnts)
+            var hitCoordinates = _transform.GetMapCoordinates(ent);
+            var hitDistance = (hitCoordinates.Position - origin.Position).Length();
+            if (hitDistance > farthestHit)
             {
-                if (!_interaction.InRangeUnobstructed(entTile, ent.Owner, xeno.Comp.Range.Float()))
-                    continue;
-
-                if (TryComp<DestroyOnXenoPierceScissorComponent>(ent, out var destroy))
-                {
-                    if (_net.IsServer)
-                    {
-                        SpawnAtPosition(destroy.SpawnPrototype, ent.Owner.ToCoordinates());
-                        QueueDel(ent);
-                    }
-                    _audio.PlayPredicted(destroy.Sound, ent, xeno);
-                    continue;
-                }
-
-                if (!_xeno.CanAbilityAttackTarget(xeno, ent))
-                    continue;
-
-                if (!_hitAlready.Add(ent))
-                    continue;
-
-                hits++;
-
-                var change = _damage.TryChangeDamage(ent, _xeno.TryApplyXenoSlashDamageMultiplier(ent, xeno.Comp.Damage), origin: xeno, armorPiercing: xeno.Comp.AP, tool: xeno);
-
-                if (change?.GetTotal() > FixedPoint2.Zero)
-                {
-                    var filter = Filter.Pvs(ent, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == xeno.Owner);
-                    _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { ent }, filter);
-                }
-
-                if (_net.IsServer)
-                    SpawnAttachedTo(xeno.Comp.AttackEffect, ent.Owner.ToCoordinates());
-
-                if (hitEnt is null)
-                    hitEnt = ent;
-
-                if (xeno.Comp.MaxTargets != null && hits >= xeno.Comp.MaxTargets)
-                    break;
+                farthestHit = hitDistance;
+                tailEnd = hitCoordinates;
             }
+
+            var change = _damage.TryChangeDamage(ent, _xeno.TryApplyXenoSlashDamageMultiplier(ent, xeno.Comp.Damage), origin: xeno, armorPiercing: xeno.Comp.AP, tool: xeno);
+
+            if (change?.GetTotal() > FixedPoint2.Zero)
+            {
+                var filter = Filter.Pvs(ent, entityManager: EntityManager).RemoveWhereAttachedEntity(o => o == xeno.Owner);
+                _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { ent }, filter);
+            }
+
+            if (_net.IsServer)
+                SpawnAttachedTo(xeno.Comp.AttackEffect, ent.ToCoordinates());
         }
+
+        _xenoEffect.SpawnTail(xeno, tailEnd, xeno.Comp.TelegraphEffect);
 
         _emote.TryEmoteWithChat(xeno, xeno.Comp.Emote, cooldown: xeno.Comp.EmoteCooldown);
 
-        if (hits > 0 && hitEnt != null)
-            _rmcMelee.DoLunge(xeno, hitEnt.Value);
+        if (_targets.Count > 0)
+            _rmcMelee.DoLunge(xeno, _targets[0]);
 
         if (_net.IsServer)
             _audio.PlayPvs(xeno.Comp.Sound, xeno);
 
-        if (hits >= xeno.Comp.RechargeTargetsRequired)
+        if (_targets.Count >= xeno.Comp.RechargeTargetsRequired)
             _vanguard.RegenShield(xeno);
+    }
+
+    private bool GetTargets(Entity<XenoPierceComponent> xeno, MapCoordinates aim, List<EntityUid> targets, out MapCoordinates end)
+    {
+        targets.Clear();
+        end = aim;
+
+        var start = _transform.GetMapCoordinates(xeno);
+        if (start.MapId != aim.MapId)
+            return false;
+
+        var range = xeno.Comp.Range.Float();
+        var delta = aim.Position - start.Position;
+        if (delta.Length() > range)
+            aim = start.Offset(delta.Normalized() * range);
+
+        var origin = _transform.GetMoverCoordinates(xeno);
+        var target = _transform.ToCoordinates(origin.EntityId, aim);
+        var tiles = _line.DrawLine(origin, target, TimeSpan.Zero, range, out var blocker, ignoreBarricades: true);
+        if (tiles.Count == 0)
+            return false;
+
+        end = _xenoEffect.GetLineEnd(start, aim, tiles, blocker);
+        foreach (var tile in tiles)
+        {
+            _pierceEnts.Clear();
+
+            // This won't get hostile xenos but this also doesn't currently hit non marines in can ability attack target
+            _lookup.GetEntitiesInRange(tile.Coordinates, 0.5f, _pierceEnts);
+
+            foreach (var ent in _pierceEnts)
+            {
+                if (!_interaction.InRangeUnobstructed(tile.Coordinates, ent.Owner, range))
+                    continue;
+
+                if (!_xeno.CanAbilityAttackTarget(xeno, ent))
+                    continue;
+
+                if (targets.Contains(ent))
+                    continue;
+
+                targets.Add(ent);
+
+                if (xeno.Comp.MaxTargets != null && targets.Count >= xeno.Comp.MaxTargets)
+                    break;
+            }
+        }
+
+        return true;
     }
 }
