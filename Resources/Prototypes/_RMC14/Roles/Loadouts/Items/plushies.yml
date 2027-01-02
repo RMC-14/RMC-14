@@ -75,3 +75,10 @@
   storage:
     back:
     - RMCPlushieGnarpGnarpAlt
+
+- type: loadout
+  id: PlushieSheepRMC
+  cost: 4
+  storage:
+   back:
+   - RMCPlushieSheep
