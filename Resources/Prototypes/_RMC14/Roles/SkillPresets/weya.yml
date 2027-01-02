@@ -67,3 +67,16 @@
       RMCSkillConstruction: 2
       RMCSkillEngineer: 2
       RMCSkillLeadership: 1
+
+# Shivas goon survs
+- type: entity
+  parent: RMCSkillPresetSurvivorGoon
+  id: RMCSkillPresetSurvivorGoonMedicShivas
+  name: Survivor Shivas Goon Medic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillMedical: 3
+      RMCSkillSurgery: 2
+      RMCSkillFirearms: 1

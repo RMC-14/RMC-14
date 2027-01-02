@@ -1174,6 +1174,17 @@
   - type: CMArmor
     melee: 20
 
+- type: entity # not in pmc file since it parents off snowcoat
+  parent: RMCCoatSnowSurvivorCorporate
+  id: RMCCoatSnowSurvivorCorporateMedic
+  name: M1 pattern winterized corporate medic security armor
+  description: A basic vest with a Weston-Yamada badge on the right breast, worn over a snow suit. This variant has a red badge, denoting the medical purpose of the wearer. At least in theory.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/corporate_medic.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/corporate_medic.rsi
+
 - type: entity
   parent: RMCCoatSnowSurvivor
   id: RMCCoatSnowSurvivorTSE

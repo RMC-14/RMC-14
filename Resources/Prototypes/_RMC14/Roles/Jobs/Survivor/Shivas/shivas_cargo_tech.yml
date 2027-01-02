@@ -15,8 +15,7 @@
     outerClothing: RMCCoatSnowSurvivorYellow
     shoes: RMCShoesSnow
     jumpsuit: RMCJumpsuitCivilianFrontier
-  inhand:
-  - RMCVanWheel
+    hands: RMCHandsBlack
 
 - type: entity
   parent: CMSpawnPointJobBase

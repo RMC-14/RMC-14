@@ -692,7 +692,7 @@
 - type: entity
   parent: RMCAreaShivaInterior
   id: RMCAreaShivaInteriorRCMOutpost
-  name: Shiva's Snowball - RCM  Outpost Hawker
+  name: Shiva's Snowball - RCM Outpost Hawker
   components:
   - type: Sprite
     state: hangars2

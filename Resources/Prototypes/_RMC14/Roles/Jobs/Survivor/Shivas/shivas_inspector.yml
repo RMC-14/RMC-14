@@ -1,5 +1,5 @@
 - type: job
-  parent: CMSurvivorSecurity
+  parent: RMCSurvivorCommandingOfficer
   id: RMCSurvivorShivasInspector
   name: rmc-job-name-tsepa-inspector
   description: rmc-job-description-survivor
@@ -58,7 +58,7 @@
     mask: CMMaskCoif
     head: RMCHeadCapTSEPAPeakedGold
     id: RMCIDCardTSEPAGoldSurvivor
-    back: RMCSatchelBlackSecure
+    back: RMCSatchelTSEPA
     ears: RMCHeadsetDistressTSEPAInspector
     pocket2: RMCPouchGeneralLargeFilledParaCO
     gloves: RMCHandsCombat

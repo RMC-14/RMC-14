@@ -543,7 +543,7 @@
           - RMCAttachmentL90UBS
           - RMCAttachmentL90UBF
 
-- type: entity # Survivor version with SSG45 firerate
+- type: entity
   parent: RMCWeaponRifleL90A2Survivor
   id: RMCWeaponRifleL90A2SurvivorFilled
   suffix: Survivor, Filled

@@ -1,0 +1,63 @@
+- type: job
+  parent: CMSurvivorDoctor
+  id: RMCSurvivorShivasGoonMedic
+  name: rmc-job-name-pmc-corporate-goon-medic
+  startingGear: RMCGearSurvivorShivasGoonMedic
+  spawnMenuRoleName: We-Ya Goon Medic (Shivas Survivor)
+  camouflageStartingGear: null
+  icon: RMCJobIconPMCGoonMedic
+  hasIcon: true
+  ranks:
+    RMCRankCivilianOfficer: []
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorGoonMedicShivas
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetNoGun
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - WeYa
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: _RMC14/Interface/map_blips/We-Ya/goon.rsi
+        state: goon_med
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/We-Ya/backgrounds.rsi
+        state: background_goon
+  useLoadoutOfJob: CMSurvivorDoctor # for inheritance
+
+- type: startingGear
+  parent: RMCGearSurvivorGoon
+  id: RMCGearSurvivorShivasGoonMedic
+  equipment:
+    head: ArmorHelmetPMCCorporateMedic
+    eyes: RMCGlassesMedicalHUDGlasses
+    jumpsuit: RMCJumpsuitVeteranPMCShivas
+    outerClothing: RMCCoatSnowSurvivorCorporateMedic
+    mask: CMMaskCoif
+    belt: RMCM77BeltPMCFilledNearEmpty
+    suitstorage: RMCWeaponSMGM63WhiteNoLock
+  storage:
+    back:
+    - CMFirstAidKitFilled
+    - CMMagazineSMGM63
+    - CMMagazineSMGM63
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasGoonMedic
+  name: survivor shivas goon medic spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasGoonMedic
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv

@@ -195,7 +195,7 @@
       - RMCSurvivorShivasTSEAdministrator: 1
       CMSurvivorDoctor:
       - RMCSurvivorShivasDoctor: 1
-      - RMCSurvivorShivasNurse: 1
+      - RMCSurvivorShivasGoonMedic: 1
       - RMCSurvivorShivasEMT: 1
       CMSurvivorEngineer:
       - RMCSurvivorShivasGoonEngineer: 1
