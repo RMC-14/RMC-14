@@ -46,3 +46,10 @@
   icon:
     sprite: _RMC14/Interface/job_icons/UNMC/auxiliary_support.rsi
     state: hudsquad_tc
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconMortarOperator
+  icon:
+    sprite: _RMC14/Interface/job_icons/UNMC/auxiliary_support.rsi
+    state: hudsquad_mo

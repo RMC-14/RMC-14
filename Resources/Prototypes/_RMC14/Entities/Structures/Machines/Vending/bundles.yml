@@ -368,3 +368,22 @@
     - RMCMagazineRifleSSG45
     - RMCMagazineRifleSSG45
     - RMCMagazineRifleSSG45
+
+- type: entity
+  parent: CMVendorBundleRiflemanApparel
+  id: RMCVendorBundleMortarOperator
+  name: essential mortar operator set
+  description: Contains a helmet, wrench, laser designator, mortar belt and backpack.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Devices/binoculars.rsi
+    layers:
+    - state: rangefinder
+    - state: laser_cas
+  - type: CMVendorBundle
+    bundle:
+    - ArmorHelmetM10
+    - CMWrench
+    - RMCLaserDesignator
+    - CMBeltMortar
+    - CMBackpackMortar

@@ -72,3 +72,13 @@
   - CMAccessDelta
   - CMAccessMarinePrep
   - RMCAccessVehicleCrew
+
+- type: accessGroup
+  id: MortarOperator
+  tags:
+  - CMAccessAlpha
+  - CMAccessBravo
+  - CMAccessCharlie
+  - CMAccessDelta
+  - CMAccessMarinePrep
+  - RMCAccessMortarOperator

@@ -34,9 +34,6 @@ cm-job-description-combat-tech = Build or remove fortifications. Establish and m
 cm-job-prefix-combat-tech = CT
 CMJobCombatTech = Combat Tech
 
-rmc-job-name-mortar-operator = Mortar Operator
-rmc-job-prefix-mortar-operator = MO
-
 rmc-job-name-loader = Loader
 rmc-job-prefix-loader = LDR
 

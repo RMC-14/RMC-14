@@ -19,6 +19,11 @@
   parent: RMCBaseMarineAccess
   name: Vehicle Bay
 
+#mortar
+- type: accessLevel
+  id: RMCAccessMortarOperator
+  parent: RMCBaseMarineAccess
+  name: rmc-job-name-mortar-operator
 
 #engineering
 - type: accessLevel

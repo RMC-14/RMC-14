@@ -88,6 +88,7 @@
     - RMCAccessFieldDoctor
     - CMAccessCE
     - RMCAccessVehicleCrew
+    - RMCAccessMortarOperator
     - RMCAccessEcho
     - RMCAccessFoxtrot
     accessGroups:
