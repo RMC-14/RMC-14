@@ -95,3 +95,13 @@
   license: "CC-BY-SA-3.0"
   copyright: "Taken from cmss13"
   source: "https://github.com/cmss13-devs/cmss13/blob/master/sound/ambience/strata/strata_blizzard.ogg"
+
+- files: ["tap-water.ogg"]
+  license: "CC-BY-3.0"
+  copyright: "Taken and modified from Tap Water.mp3 by Percy Duke from freesound.org"
+  source: "https://freesound.org/people/Percy%20Duke/sounds/23872/?"
+
+- files: ["static.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken and modified from static.wav by mrs4turn from freesound.org"
+  source: "https://freesound.org/people/mrs4turn/sounds/786065/"

@@ -362,3 +362,72 @@
   components:
   - type: Sprite
     offset: -0.07,0.45
+
+# Patthar's Bounty
+- type: entity
+  parent: RMCOverheadSignNeon
+  id: RMCOverheadSignNovaris
+  components:
+  - type: Sprite
+    layers:
+      - state: novarissign_1_on # Temporary until power works.
+      - state: novarissign_1_off
+        visible: false
+        map: [ "light" ]
+  - type: PointLight
+    color: "#16db4b"
+
+- type: entity
+  parent: RMCOverheadSignNeon
+  id: RMCOverheadSignBanerjees1
+  components:
+  - type: Sprite
+    offset: -0.25,0.5
+    layers:
+      - state: banerjees_sign_1_on # Temporary until power works.
+      - state: banerjees_sign_1_off
+        visible: false
+        map: [ "light" ]
+  - type: PointLight
+    color: "#c3c931"
+
+- type: entity
+  parent: RMCOverheadSignNeon
+  id: RMCOverheadSignBanerjees2
+  components:
+  - type: Sprite
+    layers:
+      - state: banerjees_sign_2_on # Temporary until power works.
+      - state: banerjees_sign_2_off
+        visible: false
+        map: [ "light" ]
+  - type: PointLight
+    color: "#27aaa7"
+
+- type: entity
+  parent: RMCOverheadSignNeon
+  id: RMCOverheadSignBanerjees3
+  components:
+  - type: Sprite
+    offset: -0.25,0.5
+    layers:
+      - state: banerjees_sign_3_on # Temporary until power works.
+      - state: banerjees_sign_3_off
+        visible: false
+        map: [ "light" ]
+  - type: PointLight
+    color: "#8a57b1"
+
+- type: entity
+  parent: RMCOverheadSignNeon
+  id: RMCOverheadSignBanerjees4
+  components:
+  - type: Sprite
+    offset: -0.25,0.5
+    layers:
+      - state: banerjees_sign_4_on # Temporary until power works.
+      - state: banerjees_sign_4_off
+        visible: false
+        map: [ "light" ]
+  - type: PointLight
+    color: "#cbcbcb"
