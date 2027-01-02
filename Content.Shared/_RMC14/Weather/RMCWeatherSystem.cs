@@ -413,7 +413,8 @@ public sealed partial class RMCWeatherSystem : EntitySystem
             || fromCoords.MapId == MapId.Nullspace)
             return false;
 
-        if (GetMapWeatherOverlayData(fromCoords.MapId) is not { } overlayData
+        if (GetWeatherStrength(fromCoords.MapId) <= 0.01f
+            || GetMapWeatherOverlayData(fromCoords.MapId) is not { } overlayData
             || !overlayData.OccludesAtMaxTint)
             return false;
 
@@ -647,7 +648,6 @@ public sealed partial class RMCWeatherSystem : EntitySystem
         ent.Comp.EffectCooldown = WeatherEffectInterval;
         ent.Comp.CleanCooldown = WeatherCleanInterval;
         ent.Comp.EventStartedAt = TimeSpan.Zero;
-        ent.Comp.CurrentDisplayData = null;
         Dirty(ent);
 
         if (hasEvent)
