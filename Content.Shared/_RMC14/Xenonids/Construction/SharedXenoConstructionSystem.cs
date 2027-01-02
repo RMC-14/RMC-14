@@ -344,6 +344,9 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
                 if (!_rmcMap.HasAnchoredEntityEnumerator(coordinates, out Entity<XenoWeedsComponent> adjacent, direction))
                     continue;
 
+                if (!adjacent.Comp.IsSource && adjacent.Comp.Source == null)
+                    continue;
+
                 _adjacentNodes.Add(adjacent);
 
                 if (!_xenoWeeds.CanSpreadWeedsPopup(grid, coordinates.Position, xeno, adjacent, false, true))
