@@ -23,6 +23,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     [Dependency] private IGameTiming _timing = default!;
 
     private static readonly ProtoId<ShaderPrototype> WeatherShader = "RMCWeatherPersonalOverlay";
+    private static readonly ProtoId<ShaderPrototype> PolarAccumulationShader = "RMCPolarAccumulation";
 
     private static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(0.1);
 
@@ -33,11 +34,13 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
 
     private readonly Texture _noiseTexture;
     private readonly ShaderInstance _shader;
+    private readonly ShaderInstance _polarAccumShader;
     private List<Entity<MapGridComponent>> _grids = new();
     private readonly Dictionary<(EntityUid Grid, Vector2i Index), float> _densityCache = new();
     private TimeSpan _cacheClearAt = TimeSpan.Zero;
     private IRenderTexture? _mask;
     private IRenderTexture? _maskBlurBuffer;
+    private IRenderTexture? _weatherAccumulation;
 
     private Vector2 _noise1Offset;
     private Vector2 _noise2Offset;
@@ -50,7 +53,10 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     // The mask is rendered at 1/MaskDownscale of the viewport size on each axis.
     private const int MaskDownscale = 4;
 
-    public float OccludedRainDensity = 1f; // rain density assumed inside FOV-occluded areas for tinting (0 = none, 1 = full)
+    // Polar rain map: one column per direction, one row per distance. PolarRows must match POLAR_ROWS in both shaders.
+    private const int PolarWidth = 512;
+    private const int PolarRows = 32;
+    private const float MaxRainTiles = 16f;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;
@@ -64,7 +70,8 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         _xform = _entMan.System<SharedTransformSystem>();
 
         _noiseTexture = _resourceCache.GetTexture("/Textures/_RMC14/Noise/perlin_noise.png");
-        _shader = _proto.Index<ShaderPrototype>(WeatherShader).InstanceUnique();
+        _shader = _proto.Index(WeatherShader).InstanceUnique();
+        _polarAccumShader = _proto.Index(PolarAccumulationShader).InstanceUnique();
 
         ZIndex = 3;
     }
@@ -123,6 +130,15 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
                 "rain-mask-blur-buffer");
         }
 
+        if (_weatherAccumulation == null)
+        {
+            _weatherAccumulation = _clyde.CreateRenderTarget(
+                new Vector2i(PolarWidth, PolarRows),
+                new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8),
+                new TextureSampleParameters { Filter = true, WrapMode = TextureWrapMode.Repeat },
+                "weather-accumulation");
+        }
+
         // Pass 1: Create a mask that represents how much "rain" is present at each pixel.
         // Tiles of rain draw white on the mask. White is drawn larger than the tile itself
         // but then blurred to reduce artifacting and sharp edges on tile borders.
@@ -150,7 +166,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
                     var key = (grid.Owner, tile.GridIndices);
                     if (!_densityCache.TryGetValue(key, out var density))
                     {
-                        density = GetRainDensity(grid, tile.GridIndices, mapId, gridWorld);
+                        density = GetRainDensity(grid, tile.GridIndices, mapId, gridWorld) * weatherStrength;
                         _densityCache[key] = density;
                     }
 
@@ -170,7 +186,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         if (MaskBlur > 0f)
             _clyde.BlurRenderTarget(viewport, _mask, _maskBlurBuffer!, eye, MaskBlur / MaskDownscale);
 
-        // Pass 2: Apply weather shader based both on the rain mask generated above, and the FOV texture.
+        // Pass 2: Accumulate weather into the accumulation texture
         var eyePos = eye.Position.Position;
         var eyeLocal = viewport.WorldToLocal(eyePos);
         var oneTileLocal = viewport.WorldToLocal(eyePos + Vector2.UnitX);
@@ -184,32 +200,64 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         var axisY = viewport.WorldToLocal(eyePos + Vector2.UnitY) - eyeLocal;
         axisX.Y = -axisX.Y; // local is y-down; the shader works y-up
         axisY.Y = -axisY.Y;
+        // World offset (tiles) -> screen offset (pixels). Used by pass 2 to walk a ray through the mask.
+        var worldToScreenX = new Vector2(axisX.X, axisY.X);
+        var worldToScreenY = new Vector2(axisX.Y, axisY.Y);
         var det = axisX.X * axisY.Y - axisX.Y * axisY.X;
         var invDet = MathF.Abs(det) > 0.000001f ? 1f / det : 0f;
         var screenToWorldX = new Vector2(axisY.Y, -axisY.X) * invDet;
         var screenToWorldY = new Vector2(-axisX.Y, axisX.X) * invDet;
 
+        // The polar map has to reach the farthest corner of the screen from the eye, plus a little margin.
+        var farX = MathF.Max(eyeLocal.X, size.X - eyeLocal.X);
+        var farY = MathF.Max(eyeLocal.Y, size.Y - eyeLocal.Y);
+        var maxDist = MathF.Sqrt(farX * farX + farY * farY) / MathF.Max(pixelsPerTile, 0.0001f) + 0.5f;
+
+        var fovDrawn = _light.Enabled && _light.DrawHardFov && viewport.Eye is { DrawFov: true, DrawLight: true };
+        var fovTarget = viewport.FovRenderTarget;
+
+        _polarAccumShader.SetParameter("mask", _mask.Texture);
+        _polarAccumShader.SetParameter("fovEnabled", fovDrawn ? 1f : 0f);
+        if (fovTarget != null)
+            _polarAccumShader.SetParameter("fovMask", fovTarget.Texture);
+        _polarAccumShader.SetParameter("eyeUV", eyeUv);
+        _polarAccumShader.SetParameter("viewSize", size);
+        _polarAccumShader.SetParameter("worldToScreenX", worldToScreenX);
+        _polarAccumShader.SetParameter("worldToScreenY", worldToScreenY);
+        _polarAccumShader.SetParameter("polarWidth", (float)PolarWidth);
+        _polarAccumShader.SetParameter("maxDist", maxDist);
+        _polarAccumShader.SetParameter("maxRainTiles", MaxRainTiles * weatherStrength);
+
+        handle.RenderInRenderTarget(_weatherAccumulation, () =>
+        {
+            handle.SetTransform(Matrix3x2.Identity);
+            handle.UseShader(_polarAccumShader);
+            handle.DrawRect(new Box2(Vector2.Zero, new Vector2(PolarWidth, PolarRows)), Color.White);
+            handle.UseShader(null);
+        }, Color.Black);
+
+        // Pass 3: Apply weather shader based on accumulated weather mask and the FOV texture.
         var dt = (float)_timing.FrameTime.TotalSeconds;
         AdvanceNoise(ref _noise1Offset, overlayData.NoiseLayer1, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
         AdvanceNoise(ref _noise2Offset, overlayData.NoiseLayer2, dt, pixelsPerTile, screenToWorldX, screenToWorldY);
 
-        var fovDrawn = _light.Enabled && _light.DrawHardFov && viewport.Eye is { DrawFov: true, DrawLight: true };
 
         _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
-        _shader.SetParameter("mask", _mask.Texture);
+        _shader.SetParameter("weatherMask", _weatherAccumulation.Texture);
+        _shader.SetParameter("weatherMaskWidth", (float)PolarWidth);
+        _shader.SetParameter("maxDist", maxDist);
+        _shader.SetParameter("maxRainTiles", MaxRainTiles * weatherStrength);
 
-        var fovTarget = viewport.FovRenderTarget;
         _shader.SetParameter("fovEnabled", fovDrawn ? 1f : 0f);
         if (fovTarget != null)
             _shader.SetParameter("fovMask", fovTarget.Texture);
+
         _shader.SetParameter("eyeUV", eyeUv);
         _shader.SetParameter("eyeWorld", eyePos);
         _shader.SetParameter("viewSize", size);
         _shader.SetParameter("pixelsPerTile", pixelsPerTile);
         _shader.SetParameter("screenToWorldX", screenToWorldX);
         _shader.SetParameter("screenToWorldY", screenToWorldY);
-
-        _shader.SetParameter("weatherStrength", weatherStrength);
 
         _shader.SetParameter("startObscurationTiles", overlayData.ObscurationStartDistance);
         _shader.SetParameter("fullObscurationTiles", overlayData.ObscurationMaxDistance);

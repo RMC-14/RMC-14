@@ -76,6 +76,11 @@
   path: "/Textures/_RMC14/Shaders/weather_personal_overlay.swsl"
 
 - type: shader
+  id: RMCPolarAccumulation
+  kind: source
+  path: "/Textures/_RMC14/Shaders/polar_accumulation.swsl"
+
+- type: shader
   id: RMCMarineAnnouncementGrid
   kind: source
   path: "/Textures/_RMC14/Shaders/marine_announce_grid.swsl"

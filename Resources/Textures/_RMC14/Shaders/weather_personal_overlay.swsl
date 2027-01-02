@@ -1,11 +1,13 @@
-// Obscures each pixel based on the total rain between the eye and that pixel.
+// Pass 3: applies the weather effect to the screen using the weather map built in pass 2.
 
 uniform sampler2D SCREEN_TEXTURE;
-uniform sampler2D mask;               // red = rain density (0..1) per tile, drawn in screen space
+uniform sampler2D weatherMask;        // pass 2: R = rain crossed, B = FOV-aware rain crossed
+uniform highp float weatherMaskWidth; // how wide the weather mask is
+uniform highp float maxDist;          // distance in tiles that the weather map's top row represents (same value as pass 2)
+uniform highp float maxRainTiles;     // rain total stored as 1.0 in the weather map (same value as pass 2)
 uniform highp vec2 eyeUV;             // eye position in 0..1 screen space
 uniform highp vec2 viewSize;          // viewport size in pixels
 uniform highp float pixelsPerTile;    // current on-screen size of one tile, in pixels
-uniform highp float weatherStrength;  // rain density assumed in FOV-occluded areas, so tint keeps building there (try 1.0)
 uniform highp float startObscurationTiles; // tiles of full-density rain before the effect begins
 uniform highp float fullObscurationTiles;  // tiles of full-density rain needed for max effect
 uniform highp float maxBlurPx;        // blur radius at full obscuration (try 8.0)
@@ -27,10 +29,9 @@ uniform highp vec2 eyeWorld;          // eye position in world space (tiles)
 uniform sampler2D fovMask;            // the viewport's FOV render target
 uniform highp float fovEnabled;       // 1 if fovMask is bound, 0 otherwise
 
-const highp int MARCH_STEPS = 8;
+const highp int POLAR_ROWS = 32;      // must match the weather mask's height
 const highp int BLUR_TAPS = 8;
-const highp float WOBBLE_FREQ = 4.0;          // radians per tile
-const highp float OCCLUDED_GATE_TILES = 1.0;  // tiles of real rain seen before the occluded-area tint is fully enabled
+const highp float WOBBLE_FREQ = 4.0;  // radians per tile
 
 const highp float PI = 3.14159265;
 const highp float FOV_MAP_OFFSET_Y = 0.25;  // 0.25 is for front-face FOV, which lets us treat walls as being obscured even if they're visible
@@ -53,52 +54,27 @@ void fragment() {
     // rotation; with an unrotated camera this is just deltaPx / pixelsPerTile.
     highp vec2 toPixel = vec2(dot(screenToWorldX, deltaPx), dot(screenToWorldY, deltaPx));
 
-    // Get distance to the nearest FOV occluder in this pixel's direction.
-    highp float occluderDist = 1000000.0; // effectively infinite when FOV data is unavailable
-    if (fovEnabled > 0.5) {
-        highp vec2 dir = toPixel + vec2(0.00001, 0.0); // avoids atan(0, 0)
-        highp float fovU = atan(dir.y, -dir.x) / (2.0 * PI) + 0.5;
-        occluderDist = zClydeShadowDepthUnpack(texture2D(fovMask, vec2(fovU, FOV_MAP_OFFSET_Y))).x + FOV_BIAS;
-    }
+    // Get weather data corresponding to this pixel.
+    highp vec2 dir = toPixel + vec2(0.00001, 0.0); // avoids atan(0, 0)
+    highp float lookupU = atan(dir.y, -dir.x) / (2.0 * PI) + 0.5;
+    highp float lookupV = (clamp(distTiles / maxDist, 0.0, 1.0) * float(POLAR_ROWS - 1) + 0.5) / float(POLAR_ROWS);
 
-    // Per-pixel jitter on the start offset hides banding from the fixed step count.
-    highp float jitter = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+    // Add jitter to smooth out some banding/hard edges
+    highp float jitterU = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+    highp float jitterV = fract(52.9829189 * fract(dot(FRAGCOORD.xy + vec2(17.0, 31.0), vec2(0.06711056, 0.00583715))));
+    jitterU = 5.0 * (jitterU - 0.5) / weatherMaskWidth;
+    jitterV = 0.5 * (jitterV - 0.5) / float(POLAR_ROWS);
+    highp float weatherU = lookupU + jitterU;
+    highp float weatherV = lookupV + jitterV;
+    weatherV = clamp(weatherV, 0.5 / float(POLAR_ROWS), (float(POLAR_ROWS) - 0.5) / float(POLAR_ROWS)); // prevent wrapping on V axis
 
-    // Accumulate rain
-    highp float tilesPerStep = distTiles / float(MARCH_STEPS);
-    highp float density = 0.0;        // sum of rain even hidden behind FOV
-    highp float visDensity = 0.0;     // sum of rain over visible steps only
-    highp float visCount = 0.0;       // number of steps before we get obstructed by FOV
-    highp float lastVisDensity = 0.0; // the last seen density (that wasn't obstructed by FOV)
-    for (highp int i = 0; i < MARCH_STEPS; i++) {
-        highp float t = (float(i) + jitter) / float(MARCH_STEPS);
-        highp float d = texture2D(mask, mix(eyeUV, uv, t)).r;
-        density += d;
+    highp vec2 weather = texture2D(weatherMask, vec2(weatherU, weatherV)).rb;
 
-        highp float vis = fovVisibility(t * distTiles, occluderDist);
-        lastVisDensity = lastVisDensity * (1 - vis) + d * vis;
-        visDensity += d * vis;
-        visCount += vis;
-    }
-    density *= weatherStrength;
-    visDensity *= weatherStrength;
-    highp float rainTiles = density * tilesPerStep;
-
-    // calculate roughly how much rain we see before we encountered a FOV obstruction
-    highp float visibleTiles = clamp(occluderDist, 0.0, distTiles);
-    highp float avgVisible = texture2D(mask, eyeUV).r; // use rain at eye position if obstruction blocked all march steps
-    if (visCount > 0.5) {
-        avgVisible = visDensity / visCount;
-    }
-    highp float seenTiles = avgVisible * visibleTiles;
-
-    // When we're outdoors in the rain, we need the tint to cover the FOV blocked areas so that
-    // it doesn't become obvious where the walls are, but when we're indoors we don't want tint
-    // to appear in FOV blocked areas as it gives away that there's weather (and it looks bad).
-    // To solve this, we treat FOV obscured areas as "raining" ONLY IF we saw some rain before the obstruction.
-    // We use a smoothstep gate to prevent pop in and sharp edges.
-    highp float gate = smoothstep(0.0, OCCLUDED_GATE_TILES, seenTiles);
-    highp float tintRainTiles = seenTiles + weatherStrength * gate * (distTiles - visibleTiles) * lastVisDensity;
+    // R counts all rain along the ray, even the part hidden behind the FOV edge. B is the FOV-aware version:
+    // it assumes rain behind the edge only if the last visible sample had some, so the tint doesn't give
+    // away weather (or the position of walls) indoors.
+    highp float rainTiles = weather.x * maxRainTiles;
+    highp float tintRainTiles = weather.y * maxRainTiles;
 
     highp float obscureStrength = smoothstep(startObscurationTiles, fullObscurationTiles, rainTiles);
 
@@ -145,6 +121,10 @@ void fragment() {
         // even if the FOV is drawn without tint, we tint the pixel black based on how much actual
         // weather was measured. We also respect the limit imposed by tint factor, so if the weather
         // doesn't completely obscure pixels, this black tint won't either.
+        highp float occluderDist = 1000000.0; // effectively infinite when FOV data is unavailable
+        if (fovEnabled > 0.5) {
+            occluderDist = zClydeShadowDepthUnpack(texture2D(fovMask, vec2(weatherU, FOV_MAP_OFFSET_Y))).x + FOV_BIAS;
+        }
         highp float behindFov = 1.0 - fovVisibility(distTiles, occluderDist);
         col = mix(col, vec3(0.0), min(obscureStrength, tintFactor) * behindFov);
 
