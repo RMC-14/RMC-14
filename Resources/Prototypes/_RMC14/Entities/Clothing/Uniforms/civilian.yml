@@ -103,9 +103,9 @@
   description: A washed out white shirt with a black tie and brown slacks.
   components:
   - type: Sprite
-    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/detective.rsi
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/detective_brown.rsi
   - type: Clothing
-    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/detective.rsi
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/detective_brown.rsi
 
 - type: entity
   parent: RMCJumpsuitDetective
