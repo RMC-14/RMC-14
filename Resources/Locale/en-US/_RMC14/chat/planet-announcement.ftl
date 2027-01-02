@@ -4,6 +4,8 @@ rmc-announcement-planet-solaris = Contact has been lost with the Weston-Yamada c
 
 rmc-announcement-planet-shiva = An automated distress signal has been received from the colony 'Shiva's Snowball', a multinational research facility on the planet Galileo 52 'Ifrit'. A response team from the UNS Almayer will be dispatched shortly to investigate.
 
+rmc-announcement-planet-shiva-1 = Geological shifts detected in the Western Caverns. Be advised that new routes may be accessible.
+
 rmc-announcement-planet-fiorina = An automated distress signal has been received from the 'Fiorina Science Annex' space station, a maximum-security prison and research facility jointly operated by Weston-Yamada and the United Nations. A response team from the UNS Almayer will be dispatched shortly to investigate.
 
 rmc-announcement-planet-trijent = An automated distress signal has been received from the 'Trijent Dam' facility, a Weston-Yamada colony on the planet LV-670 'Raijin'. A response team from the UNS Almayer will be dispatched shortly to investigate.

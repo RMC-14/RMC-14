@@ -21,6 +21,14 @@
     base: shiva_ice
 
 - type: entity
+  parent: RCMWallShivaIce
+  id: RMCWallShivaIce25
+  suffix: Temporary, 25 minutes
+  components:
+  - type: TimedDespawn
+    lifetime: 1500
+
+- type: entity
   parent: CMBaseWallInvincible
   id: RCMWallShivaInvincibleFab
   name: reinforced prefabricated structure wall

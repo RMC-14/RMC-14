@@ -171,6 +171,8 @@
       Liaison: RMCPaperWeYaLiaisonBriefingShivas
     announcements:
     - text: rmc-announcement-planet-shiva
+    - text: rmc-announcement-planet-shiva-1
+      delay: 1500 # 25 minutes // TODO RMC14: This should be announced to xenos as well
     smallHostVariants:
     - RMCMobSmallHostYiren
     nightmareScenarios:
