@@ -35,8 +35,6 @@
     tags:
     - PillPacket
   - type: IconLabel
-    textColor: White
-    storedOffset: -12, 12
   - type: InteractedBlacklist
     blacklist:
       components:

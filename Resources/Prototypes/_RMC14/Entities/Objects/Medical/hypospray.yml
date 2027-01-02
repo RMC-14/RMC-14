@@ -101,8 +101,7 @@
     materialComposition:
       RMCPlastic: 1250
   - type: IconLabel
-    textColor: White
-    storedOffset: -12, 12
+    editable: true
 
 - type: Tag
   id: Hypospray

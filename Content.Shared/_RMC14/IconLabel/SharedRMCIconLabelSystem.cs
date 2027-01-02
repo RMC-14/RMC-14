@@ -3,9 +3,7 @@ using Content.Shared._RMC14.Xenonids;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Popups;
-using Content.Shared.Tag;
 using Content.Shared.Verbs;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._RMC14.IconLabel;
@@ -14,9 +12,6 @@ public abstract partial class SharedRMCIconLabelSystem : EntitySystem
 {
     [Dependency] private ISharedAdminLogManager _adminLog = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private TagSystem _tag = default!;
-
-    private static readonly HashSet<ProtoId<TagPrototype>> WhitelistTags = ["PillCanister", "RMCMiniTank", "Hypospray"];
 
     public override void Initialize()
     {
@@ -27,11 +22,11 @@ public abstract partial class SharedRMCIconLabelSystem : EntitySystem
 
     private void OnSetIconLabelGetVerbs(Entity<IconLabelComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
     {
+        if (!ent.Comp.Editable)
+            return;
         if (!args.CanAccess || !args.CanInteract)
             return;
         if (HasComp<XenoComponent>(args.User))
-            return;
-        if (!_tag.HasAnyTag(ent, WhitelistTags))
             return;
 
         var user = args.User;

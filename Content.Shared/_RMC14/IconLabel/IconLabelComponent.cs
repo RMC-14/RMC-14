@@ -21,11 +21,14 @@ public sealed partial class IconLabelComponent : Component
     public int TextSize = 1;
 
     [DataField, AutoNetworkedField]
-    public string TextColor = "Black";
+    public string TextColor = "White";
 
     [DataField, AutoNetworkedField]
-    public Vector2i StoredOffset = new(0, 0);
+    public Vector2i StoredOffset = new(-12, 12);
 
     [DataField, AutoNetworkedField]
     public int LabelMaxSize = 3;
+
+    [DataField, AutoNetworkedField]
+    public bool Editable = false;
 }
