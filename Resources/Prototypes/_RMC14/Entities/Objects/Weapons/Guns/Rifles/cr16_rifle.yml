@@ -2,7 +2,7 @@
   parent: [ CMBaseWeaponRifle, RMCBaseWeaponMagazineVisuals ]
   id: RMCWeaponRifleCR16
   name: CR16 rifle
-  description: The Combat Rifle, Model 16 - an old but reliable design that still finds use across the colonies by security forces and rebels alike. Chambered in 5.56x45mm.
+  description: The Combat Rifle, Model 16 - an old but reliable design that still finds use across the colonies by security forces and rebels alike. Chambered in 5.56x45mm and accepts UNSTAC magazines.
   suffix: Filled
   components:
   - type: Sprite
@@ -143,7 +143,7 @@
   parent: RMCWeaponRifleCR16
   id: RMCWeaponRifleCR16A2 # RMC14 TODO: implement M203 incendiary impact, HE impact, and buckshot airburst grenades. And implement the impact nades /correctly/, they can't be thrown for effect in parity and need to be launched instead.
   name: CR16A2 grenadier rifle
-  description: A variant of the Combat Rifle, Model 16, offering an attached underbarrel grenade launcher designed to supplement a squad or section's firepower. Produced in limited numbers, and never caught traction. Chambered in 5.56x45mm.
+  description: A variant of the Combat Rifle, Model 16, offering an attached underbarrel grenade launcher designed to supplement a squad or section's firepower. Produced in limited numbers, and never caught traction. Chambered in 5.56x45mm and accepts UNSTAC magazines.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16a2.rsi
@@ -202,7 +202,7 @@
   parent: RMCWeaponRifleCR16
   id: RMCWeaponRifleCR16A5
   name: CR16A5 rifle
-  description: A modernised version of the Combat Rifle, Model 16, which sacrifices the iconic carry handle and reduces the length of the barrel for the sake of improved ergonomics. Chambered in 5.56x45mm.
+  description: A modernised version of the Combat Rifle, Model 16, which sacrifices the iconic carry handle and reduces the length of the barrel for the sake of improved ergonomics. Chambered in 5.56x45mm and accepts UNSTAC magazines.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16a5.rsi
@@ -225,7 +225,7 @@
   parent: RMCWeaponRifleCR16
   id: RMCWeaponRifleCR16Commando
   name: CR16C carbine
-  description: The CR16C "Commando" carbine, which differs from the standard Combat Rifle, Model 16, in featuring a collapsible stock, significantly reduced length, and a unique barrel moderator that reduces flash, sound, and muzzle climb. Chambered in 5.56x45mm.
+  description: The CR16C "Commando" carbine, which differs from the standard Combat Rifle, Model 16, in featuring a collapsible stock, significantly reduced length, and a unique barrel moderator that reduces flash, sound, and muzzle climb. Chambered in 5.56x45mm and accepts UNSTAC magazines.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16commando.rsi
@@ -302,7 +302,7 @@
   parent: RMCWeaponRifleCR16Commando
   id: RMCWeaponRifleCR16CommandoA2
   name: CR16CA2 carbine
-  description: The successor to CR16C "Commando" carbine, which abandons the integrated carry handle in favour of a short rail atop the receiver. Very few numbers were ever produced, and the fact you're seeing it at all is a small miracle. Chambered in 5.56x45mm.
+  description: The successor to CR16C "Commando" carbine, which abandons the integrated carry handle in favour of a short rail atop the receiver. Very few numbers were ever produced, and the fact you're seeing it at all is a small miracle. Chambered in 5.56x45mm and accepts UNSTAC magazines.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Weapons/Guns/Rifles/cr16commandoa2.rsi
@@ -346,8 +346,8 @@
 - type: entity
   parent: CMMagazineRifleBase
   id: RMCMagazineRifleCR16
-  name: "CR16 magazine (5.56x45mm)"
-  description: A twenty-round magazine of 5.56x45mm cartridges, machined to fit CR16-pattern rifles.
+  name: "UNSTAC magazine (5.56x45mm)"
+  description: A twenty-round magazine of 5.56x45mm cartridges, machined to fit rifles compliant with the United Nations Standardisation Accords.
   components:
   - type: Tag
     tags:
@@ -372,8 +372,8 @@
 - type: entity
   parent: RMCMagazineRifleCR16
   id: RMCMagazineRifleCR16Ext
-  name: "CR16 extended magazine (5.56x45mm)"
-  description: A thirty-round extended magazine of 5.56x45mm cartridges, machined to fit CR16-pattern rifles.
+  name: "UNSTAC extended magazine (5.56x45mm)"
+  description: A thirty-round extended magazine of 5.56x45mm cartridges, machined to fit rifles compliant with the United Nations Standardisation Accords.
   components:
   - type: Tag
     tags:
@@ -398,8 +398,8 @@
 - type: entity
   parent: RMCMagazineRifleCR16
   id: RMCMagazineRifleCR16AP
-  name: "CR16 AP magazine (5.56x45mm)"
-  description: A twenty-round magazine of armor-piercing 5.56x45mm cartridges, machined to fit CR16-pattern rifles.
+  name: "UNSTAC AP magazine (5.56x45mm)"
+  description: A twenty-round magazine of armor-piercing 5.56x45mm cartridges, machined to fit rifles compliant with the United Nations Standardisation Accords
   components:
   - type: Tag
     tags:

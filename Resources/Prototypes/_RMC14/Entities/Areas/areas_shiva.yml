@@ -645,6 +645,17 @@
     minimapColor: '#2D1342EE'
 
 - type: entity
+  parent: RMCAreaShivaInteriorCaves
+  id: RMCAreaShivaInteriorWarehouseCavesSouthWest
+  name: Shiva's Snowball - Southwest Caves
+  components:
+  - type: Sprite
+    state: caves4
+  - type: Area
+    linkedLz: dropship_lz1
+    minimapColor: '#2D1342EE'
+
+- type: entity
   parent: RMCAreaShivaExterior
   id: RMCAreaShivaExteriorLabValley
   name: Shiva's Snowball - Lab Valley
@@ -672,6 +683,16 @@
   parent: RMCAreaShivaInterior
   id: RMCAreaShivaInteriorGarage
   name: Shiva's Snowball - Self-Storage Facility
+  components:
+  - type: Sprite
+    state: hangars2
+  - type: Area
+    minimapColor: '#C19504E7'
+
+- type: entity
+  parent: RMCAreaShivaInterior
+  id: RMCAreaShivaInteriorRCMOutpost
+  name: Shiva's Snowball - RCM  Outpost Hawker
   components:
   - type: Sprite
     state: hangars2
