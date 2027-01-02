@@ -117,6 +117,7 @@ public sealed partial class XenoTunnelSystem : EntitySystem
         SubscribeLocalEvent<InXenoTunnelComponent, ComponentRemove>(OnOutTunnel);
         SubscribeLocalEvent<InXenoTunnelComponent, DropAttemptEvent>(OnTryDropInTunnel);
         SubscribeLocalEvent<InXenoTunnelComponent, MobStateChangedEvent>(OnDeathInTunnel);
+        SubscribeLocalEvent<InXenoTunnelComponent, HiveChangedEvent>(OnTunneledHiveChanged);
 
         Subs.BuiEvents<XenoTunnelComponent>(NameTunnelUI.Key,
             subs =>
@@ -370,6 +371,9 @@ public sealed partial class XenoTunnelSystem : EntitySystem
         if (_net.IsClient)
             return;
 
+        if (!CheckSameHivePopup(xenoTunnel, args.Actor, predicted: false))
+            return;
+
         var name = args.TunnelName;
         if (name.Length > 50)
             name = name[..50];
@@ -430,6 +434,9 @@ public sealed partial class XenoTunnelSystem : EntitySystem
             return;
 
         var enteringEntity = args.User;
+
+        if (!CheckSameHivePopup(xenoTunnel, enteringEntity))
+            return;
 
         if (_container.ContainsEntity(xenoTunnel.Owner, enteringEntity))
         {
@@ -498,6 +505,9 @@ public sealed partial class XenoTunnelSystem : EntitySystem
         var startingTunnel = GetEntity(args.Entity);
         var traversingXeno = args.Actor;
 
+        if (!CheckSameHivePopup(xenoTunnel, traversingXeno, predicted: false))
+            return;
+
         // If the xeno leaves the tunnel, prevent teleportation
         if (!_container.ContainsEntity(startingTunnel, traversingXeno))
             return;
@@ -533,8 +543,7 @@ public sealed partial class XenoTunnelSystem : EntitySystem
 
     private void OnAttemptMoveInTunnel(Entity<XenoTunnelComponent> xenoTunnel, ref ContainerRelayMovementEntityEvent args)
     {
-        _transform.PlaceNextTo(args.Entity, xenoTunnel.Owner);
-        RemCompDeferred<InXenoTunnelComponent>(args.Entity);
+        RemoveFromTunnel(args.Entity, xenoTunnel, true);
     }
 
     private void OnFinishEnterTunnel(Entity<XenoTunnelComponent> xenoTunnel, ref EnterXenoTunnelDoAfterEvent args)
@@ -543,6 +552,10 @@ public sealed partial class XenoTunnelSystem : EntitySystem
             return;
 
         var enteringEntity = args.User;
+
+        if (!CheckSameHivePopup(xenoTunnel, enteringEntity))
+            return;
+
         var mobContainer = _container.EnsureContainer<Container>(xenoTunnel, XenoTunnelComponent.ContainedMobsContainerId);
         if (mobContainer.Count >= xenoTunnel.Comp.MaxMobs)
         {
@@ -570,6 +583,9 @@ public sealed partial class XenoTunnelSystem : EntitySystem
         var traversingXeno = args.User;
         var startingTunnel = args.Used!.Value;
 
+        if (!CheckSameHivePopup(destinationXenoTunnel, traversingXeno))
+            return;
+
         // If the xeno leaves the tunnel, prevent teleportation
         if (!_container.ContainsEntity(startingTunnel, traversingXeno))
             return;
@@ -596,6 +612,9 @@ public sealed partial class XenoTunnelSystem : EntitySystem
             return;
 
         if (!HasComp<XenoComponent>(args.User))
+            return;
+
+        if (!CheckSameHivePopup(xenoTunnel, args.User, popup: false))
             return;
 
         var uid = args.User;
@@ -690,7 +709,8 @@ public sealed partial class XenoTunnelSystem : EntitySystem
             return;
 
         if (!HasComp<XenoComponent>(args.EntityUid) ||
-            !_mobState.IsAlive(args.EntityUid))
+            !_mobState.IsAlive(args.EntityUid) ||
+            !CheckSameHivePopup(xenoTunnel, args.EntityUid))
         {
             args.Cancel();
         }
@@ -705,7 +725,7 @@ public sealed partial class XenoTunnelSystem : EntitySystem
             return;
 
         if (!_mobState.IsAlive(args.Entity))
-            RemoveFromTunnel(args.Entity, xenoTunnel);
+            RemoveFromTunnel(args.Entity, xenoTunnel, true);
 
         EnsureComp<InXenoTunnelComponent>(args.Entity);
     }
@@ -765,6 +785,21 @@ public sealed partial class XenoTunnelSystem : EntitySystem
         RemoveFromTunnel(tunneledXeno, tunnel);
     }
 
+    private void OnTunneledHiveChanged(Entity<InXenoTunnelComponent> tunneledXeno, ref HiveChangedEvent args)
+    {
+        if (!_container.TryGetContainingContainer((tunneledXeno, null, null), out var mobContainer))
+            return;
+
+        var tunnel = mobContainer.Owner;
+        if (!TryComp(tunnel, out XenoTunnelComponent? tunnelComp))
+            return;
+
+        // TODO RMC14 no popup because banishment makes a big popup. if hive can change for other reasons
+        // revisit this, maybe add hive change reason to the args
+        if (!CheckSameHivePopup((tunnel, tunnelComp), tunneledXeno, popup: false))
+            RemoveFromTunnel(tunneledXeno, tunnel);
+    }
+
     private void OnRegurgitateInTunnel(Entity<InXenoTunnelComponent> tunneledXeno, ref RegurgitateEvent args)
     {
         var regurgitated = GetEntity(args.NetRegurgitated);
@@ -777,10 +812,12 @@ public sealed partial class XenoTunnelSystem : EntitySystem
         RemoveFromTunnel(regurgitated, tunnel);
     }
 
-    private void RemoveFromTunnel(EntityUid tunneledMob, EntityUid tunnel)
+    private void RemoveFromTunnel(EntityUid tunneledMob, EntityUid tunnel, bool predicted = false)
     {
         RemCompDeferred<InXenoTunnelComponent>(tunneledMob);
         _transform.DropNextTo(tunneledMob, tunnel);
+
+        _ui.CloseUi(tunnel, SelectDestinationTunnelUI.Key, tunneledMob, predicted);
     }
 
     private bool CanPlaceTunnelPopup(EntityUid user, EntityCoordinates coords)
@@ -864,7 +901,31 @@ public sealed partial class XenoTunnelSystem : EntitySystem
 
     private void OpenDestinationUI(Entity<XenoTunnelComponent> tunnel, EntityUid enteringEntity)
     {
+        if (!CheckSameHivePopup(tunnel, enteringEntity))
+            return;
+
         _ui.OpenUi(tunnel.Owner, SelectDestinationTunnelUI.Key, enteringEntity);
+    }
+
+    private bool CheckSameHivePopup(Entity<XenoTunnelComponent> tunnel,
+        EntityUid user,
+        bool predicted = true,
+        bool popup = true,
+        PopupType popupType = PopupType.SmallCaution)
+    {
+        if (!_hive.FromSameHive(tunnel.Owner, user))
+        {
+            if (popup)
+            {
+                if (predicted)
+                    _popup.PopupClient(Loc.GetString("rmc-xeno-construction-tunnel-xeno-wrong-hive-failure"), user, user, popupType);
+                else if (_net.IsServer)
+                    _popup.PopupEntity(Loc.GetString("rmc-xeno-construction-tunnel-xeno-wrong-hive-failure"), user, user, popupType);
+            }
+            return false;
+        }
+
+        return true;
     }
 }
 
