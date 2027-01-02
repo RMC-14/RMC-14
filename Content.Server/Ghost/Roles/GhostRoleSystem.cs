@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._RMC14.Ghost;
 using Content.Server._RMC14.Ghost.Roles;
 using Content.Server.Administration.Logs;
 using Content.Server.EUI;
@@ -7,6 +8,7 @@ using Content.Server.Ghost.Roles.Events;
 using Content.Server.Ghost.Roles.UI;
 using Content.Server.Mind.Commands;
 using Content.Server.Popups;
+using Content.Shared._RMC14.Ghost;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
@@ -52,6 +54,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private RMCJoinGhostSystem _joinGhost = default!; // RMC14
 
     private uint _nextRoleIdentifier;
     private bool _needsUpdateGhostRoleCount = true;
@@ -127,8 +130,11 @@ public sealed partial class GhostRoleSystem : EntitySystem
 
     public void OpenEui(ICommonSession session)
     {
-        if (session.AttachedEntity is not { Valid: true } attached ||
-            !HasComp<GhostComponent>(attached))
+        if (session.AttachedEntity is not { Valid: true } attached)
+            return;
+
+        // RMC14: Must be a ghost or someone with the action (ghost bar).
+        if (!HasComp<GhostComponent>(attached) && !HasComp<RMCJoinGhostComponent>(attached))
             return;
 
         if (_openUis.ContainsKey(session))
@@ -204,6 +210,9 @@ public sealed partial class GhostRoleSystem : EntitySystem
         {
             RaiseNetworkEvent(response, player.Channel);
         }
+
+        // RMC14: Also update it for the action (ghost bar).
+        _joinGhost.UpdateAll(response.AvailableGhostRoles);
     }
 
     /// <summary>
@@ -281,7 +290,11 @@ public sealed partial class GhostRoleSystem : EntitySystem
             return false;
 
         // can't win if you are no longer a ghost (e.g. if you returned to your body)
-        if (player.AttachedEntity == null || !HasComp<GhostComponent>(player.AttachedEntity))
+        if (player.AttachedEntity == null)
+            return false;
+
+        // RMC14: Must be a ghost or someone with the action (ghost bar).
+        if (!HasComp<GhostComponent>(player.AttachedEntity) && !HasComp<RMCJoinGhostComponent>(player.AttachedEntity))
             return false;
 
         if (Takeover(player, identifier, out moreAvailable))
@@ -551,7 +564,8 @@ public sealed partial class GhostRoleSystem : EntitySystem
         if (!_ghostRoles.TryGetValue(identifier, out var role))
             return;
 
-        if (player.AttachedEntity == null)
+        // RMC14: Check that it's a real ghost.
+        if (player.AttachedEntity == null || !HasComp<GhostComponent>(player.AttachedEntity))
             return;
 
         _followerSystem.StartFollowingEntity(player.AttachedEntity.Value, role);
