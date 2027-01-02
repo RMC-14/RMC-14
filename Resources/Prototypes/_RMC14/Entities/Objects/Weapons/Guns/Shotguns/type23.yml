@@ -30,11 +30,7 @@
     proto: RMCShellShotgunHeavyBuckshot #try it
     whitelist:
       tags: #Heavy shells
-      - RMCShellShotgunHeavyBuckshot
-      - RMCShellShotgunHeavySlugs
-      - RMCShellShotgunHeavyFlechette
-      - RMCShellShotgunIncendiaryHeavyBuckshot
-      - RMCShellShotgunHeavyBeanbag
+      - RMCShellShotgunHeavy
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 1
     accuracyMultiplierUnwielded: 0.5

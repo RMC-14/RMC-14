@@ -26,12 +26,7 @@
   - type: BallisticAmmoProvider
     whitelist:
       tags:
-      - RMCShellShotgunBuckshot
-      - RMCShellShotgunSlugs
-      - RMCShellShotgunFlechette
-      - RMCShellShotgunIncendiaryBuckshot
-      - RMCShellShotgunIncendiary
-      - RMCShellShotgunBeanbag
+      - RMCShellShotgunStandard
       - RMCShellShotgunL49B
     capacity: 5
     proto: null

@@ -22,7 +22,7 @@
     cycleable: true
     whitelist:
       tags:
-      - RMCShellShotgun
+      - RMCShellShotgunStandard
     capacity: 2
   - type: RMCSelectiveFire
     baseFireModes:

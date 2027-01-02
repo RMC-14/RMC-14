@@ -33,7 +33,7 @@
   - type: BallisticAmmoProvider
     cycleable: true
     whitelist:
-      tags:
+      tags: # Standard without buckshot variants.
       - RMCShellShotgunSlugs
       - RMCShellShotgunIncendiary
       - RMCShellShotgunBeanbag

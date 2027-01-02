@@ -27,12 +27,7 @@
     capacity: 10 # todo change to 9 when bullet chambering is added
     whitelist:
       tags:
-      - RMCShellShotgunBuckshot
-      - RMCShellShotgunSlugs
-      - RMCShellShotgunFlechette
-      - RMCShellShotgunIncendiaryBuckshot
-      - RMCShellShotgunIncendiary
-      - RMCShellShotgunBeanbag
+      - RMCShellShotgunStandard
   - type: RMCWeaponAccuracy
     accuracyMultiplier: 1.15
     accuracyMultiplierUnwielded: 0.5

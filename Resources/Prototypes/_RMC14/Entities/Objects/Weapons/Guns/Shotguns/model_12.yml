@@ -29,12 +29,7 @@
     proto: CMShellShotgunBuckshot
     whitelist:
       tags:
-      - RMCShellShotgunBuckshot
-      - RMCShellShotgunSlugs
-      - RMCShellShotgunFlechette
-      - RMCShellShotgunIncendiaryBuckshot
-      - RMCShellShotgunIncendiary
-      - RMCShellShotgunBeanbag
+      - RMCShellShotgunStandard
     capacity: 4
   - type: RMCDualTube
   - type: RMCWeaponAccuracy
