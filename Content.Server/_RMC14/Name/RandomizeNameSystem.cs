@@ -1,3 +1,4 @@
+using Content.Shared.DetailExaminable;
 using Content.Shared.Humanoid;
 using Content.Shared.Preferences;
 
@@ -22,6 +23,7 @@ public sealed partial class RandomizeNameSystem : EntitySystem
             _metaData.SetEntityName(ent, name);
         }
 
+        RemComp<DetailExaminableComponent>(ent);
         RemComp<RandomizeNameComponent>(ent);
     }
 }
