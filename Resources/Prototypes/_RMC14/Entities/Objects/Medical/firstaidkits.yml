@@ -141,6 +141,18 @@
 #    - id: CMMedicalSplint5
 
 - type: entity
+  parent: CMFirstAidKitFilled
+  id: RMCFirstAidKitResponseFilled
+  suffix: No-Skill Storage, Filled
+  description: It's an emergency medical kit containing basic medication and equipment. No training required to use. This one is simpler and requires no training to store.
+  components:
+  - type: Tag
+    tags: []
+  - type: RemoveComponents
+    components:
+    - type: StorageNestedOpenSkillRequired
+
+- type: entity
   parent: CMFirstAidKit
   id: CMFirstAidKitFilledRobust
   suffix: Filled, Robust

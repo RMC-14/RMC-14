@@ -30,6 +30,10 @@ rmc-ghost-role-clf-specialist = CLF Specialist (Hostile)
 rmc-clf-specialist = Specialist
 rmc-job-prefix-clf-specialist = SPC
 
+rmc-ghost-role-clf-coordinator = CLF Coordinator (Hostile)
+rmc-clf-coordinator = Coordinator
+rmc-job-prefix-clf-coordinator = CRDN
+
 rmc-ghost-role-clf-pve-commander = CLF Commander (PVE)
 rmc-job-name-clf-pve-commander = Commander
 rmc-job-prefix-clf-pve-commander = CMDR

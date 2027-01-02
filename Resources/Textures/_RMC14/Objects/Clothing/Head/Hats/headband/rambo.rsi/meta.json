@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "equipped_helmet taken from cmss13 at https://github.com/cmss13-devs/cmss13/blob/df8180ba9922eff6ceddf8c6e3980a1b1bad682a/icons/obj/items/clothing/halloween_clothes.dmi, icon, helmet and hat created by @IceNoobXD (Github)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "icon"
+    },
+    {
+      "name": "equipped-HELMET",
+      "directions": 4
+    },
+    {
+      "name": "helmet",
+      "directions": 4
+    },
+        {
+      "name": "hat",
+      "directions": 4
+    }
+  ]
+}

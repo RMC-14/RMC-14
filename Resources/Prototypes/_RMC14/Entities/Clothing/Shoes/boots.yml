@@ -102,8 +102,8 @@
         maxDistance: 0
 
 - type: entity
-  parent: CMBootsBlack
-  id: RMCShoesCombat
+  parent: RMCShoesSwat
+  id: RMCShoesCombat # Basically SWAT shoes combined with galoshes. TODO RMC14: Add No slips
   name: combat boots
   description: When you REALLY want to turn up the heat.
   components:
@@ -111,6 +111,25 @@
     sprite: _RMC14/Objects/Clothing/Shoes/Boots/swat.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Shoes/Boots/swat.rsi
+
+- type: entity
+  parent: CMBootsBlack
+  id: RMCShoesSwat
+  name: SWAT shoes
+  description: When you want to turn up the heat.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Shoes/Boots/swat.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Shoes/Boots/swat.rsi
+  - type: CMArmor
+    melee: 25
+    bullet: 25
+    bio: 30
+    explosionArmor: 15
+    # armor_laser = 10
+    # armor_energy = 10
+    # armor_internaldamage = 10
 
 # Brown Boots
 - type: entity
@@ -178,6 +197,26 @@
   parent: [RMCItemSlotM5Bayonet, CMBootsJungle]
   id: CMBootsJungleFilled
   suffix: Filled
+
+- type: entity
+  parent: [RMCItemSlotM5Bayonet, CMBootsJungle]
+  id: RMCBootsJungleFilledPistol
+  suffix: Filled, Pistol
+  components:
+  - type: ItemSlots
+    slots:
+      item:
+        name: cm-knife
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m42a2.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m42a2.ogg
+        whitelist:
+          tags:
+          - Knife
+          - Holdout
+          - Screwdriver
+          - RMCScalpel
+          - ThrowingKnife
+        startingItem: RMCWeaponPistolHoldout
 
 # Corporate
 - type: entity

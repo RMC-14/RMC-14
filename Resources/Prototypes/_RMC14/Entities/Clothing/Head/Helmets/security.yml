@@ -48,3 +48,26 @@
     # armor_laser = 10
     # armor_energy = 10
     # armor_internaldamage = 20
+
+# swat
+- type: entity
+  parent: [RMCHelmetBase, RMCFoldableHelmetBase]
+  id: RMCArmorHelmetSWAT
+  name: SWAT helmet
+  description: They're often used by highly trained Swat Members.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Helmets/swat.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Helmets/swat.rsi
+  - type: CMArmor
+    melee: 25
+    bullet: 25
+    bio: 20
+    explosionArmor: 20
+    # armor_laser = 20
+    # armor_energy = 20
+    # armor_internaldamage = 20
+    # armor_radiation = 20
+  - type: ParasiteResistance
+    maxCount: 1

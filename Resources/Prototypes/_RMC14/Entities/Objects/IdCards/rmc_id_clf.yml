@@ -57,6 +57,14 @@
 
 - type: entity
   parent: RMCIDCardCLFBase
+  id: RMCIDCardCLFCoordinator
+  name: clf coordinator's ID card
+  components:
+  - type: PresetIdCard
+    job: RMCCLFCoordinator
+
+- type: entity
+  parent: RMCIDCardCLFBase
   id: RMCIDCardCLFCommanderPVE
   name: clf commander's ID card
   components:

@@ -134,6 +134,37 @@
       - CMMagazineRifle
       - CMMagazineSmg
       - CMMagazineSniper
+      - RMCMagazineLMGM60
+
+- type: entity
+  parent: RMCCoatMilitia
+  id: RMCCoatCLFSpecType88
+  suffix: Type 88
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineSniperType88
+      amount: 2
+
+- type: entity
+  parent: RMCCoatMilitia
+  id: RMCCoatCLFSpecMar50LMG
+  suffix: Mar50 LMG
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineMar50LMG
+      amount: 2
+
+- type: entity
+  parent: RMCCoatMilitia
+  id: RMCCoatCLFSpecM60
+  suffix: M60
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCMagazineLMGM60
+      amount: 2
 
 - type: entity
   parent: RMCCoatMilitia
@@ -169,6 +200,28 @@
     sprite: _RMC14/Objects/Clothing/OuterClothing/Militia/hauberk.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Militia/hauberk.rsi
+
+- type: entity
+  parent: RMCCoatMilitiaBrace
+  id: RMCCoatCLFFullArmor
+  name: colony liberation front full armor
+  description: A rare privilege within the CLF, a set of somewhat full armor, created from boiled leather and more modern armor places, this one includes full set of armor for all limbs and full torso protection.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Militia/full.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Militia/full.rsi
+  - type: Storage
+    grid:
+    - 0,0,5,1 # 3 slots
+
+- type: entity
+  parent: RMCCoatCLFFullArmor
+  id: RMCCoatCLFFullArmorHarness
+  name: colony liberation front full armor harness
+  description: A rare privilege within the CLF, a set of somewhat full armor, created from boiled leather and more modern armor places, this one includes full set of armor for all limbs and full torso protection. This one is even further modified with parts of ML66A smartgunner harness, allowing the use of smartgun system electronics."
+  components:
+    - type: SmartGunArmor
 
 - type: entity
   parent: RMCCoatMilitia

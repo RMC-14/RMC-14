@@ -330,6 +330,21 @@
     size: Small
 
 - type: entity
+  parent: CMBaseMask
+  id: RMCMaskRiot # TODO RMC14: unique species sprites
+  name: riot mask
+  description: A mask of the colony riot control department, with red laser-shielding lenses for eye protection due to the somewhat frequent use of the RXF-M5 EVA by colony rioters. Riot gear is also often seen in the hands of CLF terrorists, due to large surpluses of it having been captured in colony rebellions.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Mask/riot_mask.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Mask/riot_mask.rsi
+    slots:
+    - Mask
+  - type: Item
+    size: Small
+
+- type: entity
   parent: [CMBaseMask, RMCHelmetGarbToggleableBase]
   id: RMCVisorSWAT
   name: TC2 CMB riot shield

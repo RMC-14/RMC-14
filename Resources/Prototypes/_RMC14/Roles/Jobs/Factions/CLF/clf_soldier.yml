@@ -31,7 +31,7 @@
     - type: JobPrefix
       prefix: rmc-job-prefix-clf-soldier
     - type: EquipEntityPreset
-      preset: RMCEntityPresetCLFWeapon
+      preset: RMCEntityPresetCLFSoldier
   hidden: true
 
 - type: entity
@@ -70,10 +70,27 @@
     mask: RMCCombatUtilityKnifeA
     ears: RMCHeadsetDistressCLF
     id: RMCIDCardCLFSoldier
-    belt: RMCM276ShotgunShellLoadingRigFill # TODO RMC14 'Random' fill?
+    belt: RMCM276ShotgunShellLoadingRigFillRandom
     back: RMCWeaponShotgunM12
     pocket1: RMCFlashlightCombat
     pocket2: RMCPouchFirstAidERTFill
+
+- type: entity
+  parent: RMCM276ShotgunShellLoadingRig
+  id: RMCM276ShotgunShellLoadingRigFillRandom
+  suffix: Filled, Random
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:GroupSelector
+        rolls: 14
+        children:
+        - id: CMShellShotgunSlugs
+        - id: CMShellShotgunBuckshot
+        - id: CMShellShotgunFlechette
+        - id: CMShellShotgunIncendiary
+        - id: CMShellShotgunIncendiaryBuckshot
+        - id: CMShellShotgunBeanbag
 
 - type: playTimeTracker
   id: CMJobCLFSoldier

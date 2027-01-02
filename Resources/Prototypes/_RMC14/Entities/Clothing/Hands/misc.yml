@@ -48,3 +48,26 @@
     bullet: 15
     explosionArmor: 10
     #rad: 50
+
+- type: entity
+  parent: CMHandsBlackMarine
+  id: RMCHandsSwat
+  name: SWAT Gloves
+  description: These tactical gloves are somewhat fire and impact-resistant.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/veteran.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/veteran.rsi
+
+- type: entity
+  parent: CMHandsBlackMarine
+  id: RMCHandsBotanicLeather
+  name: botanist's leather gloves
+  description: These leather gloves protect against thorns, barbs, prickles, spikes and other harmful objects of floral origin.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/botanic.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Hands/Gloves/botanic.rsi
+

@@ -91,27 +91,72 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/beret_freelancer.rsi
 
-# Rebel hood
+# CLF
 - type: entity
   parent: CMHeadBeret
   id: RMCHeadMilitiaHood
-  name: armored militia cowl
+  name: armored colony liberation front cowl
+  description: A large hood in service within some CLF cells, meant for obscurity on the frontier. Offers some head protection due to the study fibers utilized in production.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/hood_rebel.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/hood_rebel.rsi
+  - type: CMArmor
+    melee: 25
+    bullet: 15
+    bio: 20
+    explosionArmor: 10
+    # armor_laser = 10
+    # armor_energy = 10
+    # armor_internaldamage = 20
+    # armor_radiation = 10
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+    - Snout
+    - FacialHair
 
-# Bucket
+- type: entity
+  parent: RMCHeadMilitiaHood
+  id: RMCHeadCLFHoodBrown
+  description: A large hood in service within some CLF cells, modified for full obscurity on the frontier. Offers some head protection due to the study fibers utilized in production.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/hood_rebel_brown.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/hood_rebel_brown.rsi
+
 - type: entity
   parent: RMCHeadMilitiaHood
   id: RMCHeadMilitiaBucket
-  name: militia bucket
+  name: bucket
+  description: This metal bucket appears to have been modified with padding and chin-straps, plus an eye-slit carved into the front. Presumably, it is intended to be worn on the head, possibly for protection.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Head/Hats/bucket.rsi
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/Head/Hats/bucket.rsi
+
+- type: entity
+  parent: CMHeadBeret
+  id: RMCHeadBeretCLF
+  name: Colony Liberation Front beret
+  description: A repurposed captured police beret, with a CLF insignia mounted on place where police cockade would usually sit.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_clf.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Head/Hats/beret_clf.rsi
+  - type: CMArmor
+    melee: 15
+    bullet: 15
+    bio: 10
+    explosionArmor: 15
+    # armor_energy = 15
+    # armor_internaldamage = 15
 
 # General's cap
 - type: entity

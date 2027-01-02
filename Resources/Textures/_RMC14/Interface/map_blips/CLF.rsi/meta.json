@@ -30,6 +30,9 @@
     },
     {
       "name": "clf_synth"
+    },
+    {
+      "name": "clf_cr"
     }
   ]
 }

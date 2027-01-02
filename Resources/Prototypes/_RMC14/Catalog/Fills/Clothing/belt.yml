@@ -243,16 +243,42 @@
 
 - type: entity
   parent: RMCBeltSmartGunOperatorPistol
-  id: RMCBeltSmartGunOperatorPistolFilledCLFSpecialist
-  suffix: Filled, CLF Specialist
+  id: RMCBeltSmartGunOperatorPistolFilledCLFRandom
+  suffix: Filled, CLF, Random Sidearm
   components:
-  - type: StorageFill
-    contents:
-    - id: RMCMagazineSmartGun
-      amount: 2
-    - id: RMCMagazinePistolHandcannon
-      amount: 2
-    - id: RMCWeaponPistolHandcannon
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - !type:GroupSelector
+          children:
+          - !type:AllSelector
+            children:
+            - id: RMCWeaponRevolverZHNK72
+            - id: RMCSpeedLoaderZHNK72
+              amount: 2
+          - !type:AllSelector
+            children:
+            - id: RMCWeaponRevolverSpearhead
+            - id: RMCSpeedLoader357
+              amount: 2
+          - !type:AllSelector
+            children:
+            - id: CMWeaponPistolM1911
+            - id: CMMagazinePistolM1911
+              amount: 2
+          - !type:AllSelector
+            children:
+            - id: RMCWeaponPistolT73
+            - id: RMCMagazinePistolT73
+              amount: 2
+          - !type:AllSelector
+            children:
+            - id: RMCWeaponPistolHandcannon
+            - id: RMCMagazinePistolHandcannon
+              amount: 2
+        - id: RMCMagazineSmartGun
+          amount: 2
 
 - type: entity
   parent: RMCBeltSmartPistol

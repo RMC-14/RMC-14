@@ -651,11 +651,11 @@
 
 - type: entity
   parent: RMCJumpsuitCLFSoldier
-  id: RMCJumpsuitCLFWebbingQYJ72
-  suffix: Webbing, QYJ-72
+  id: RMCJumpsuitCLFWebbingType88
+  suffix: Webbing, Type 88
   components:
   - type: WebbingClothing
-    startingWebbing: RMCWebbingQYJ72
+    startingWebbing: RMCWebbingType88
 
 - type: entity
   parent: RMCJumpsuitCLFSoldier
@@ -672,6 +672,22 @@
   components:
   - type: WebbingClothing
     startingWebbing: RMCWebbingCLFBuckshot
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingIncendiarySlug
+  suffix: Webbing, Incendiary Slug
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingCLFIncendiarySlug
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingFlechette
+  suffix: Webbing, Flechette
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingCLFFlechette
 
 - type: entity
   parent: RMCJumpsuitCLFSoldier
@@ -704,6 +720,14 @@
   components:
   - type: WebbingClothing
     startingWebbing: RMCWebbingB92FS
+
+- type: entity
+  parent: RMCJumpsuitCLFSoldier
+  id: RMCJumpsuitCLFWebbingType19
+  suffix: Webbing, Type-19
+  components:
+  - type: WebbingClothing
+    startingWebbing: RMCWebbingType19
 
 - type: entity
   parent: RMCJumpsuitCLFSoldier
