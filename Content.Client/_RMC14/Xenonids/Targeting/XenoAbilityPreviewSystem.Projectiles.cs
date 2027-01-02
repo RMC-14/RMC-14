@@ -13,6 +13,7 @@ using Content.Shared._RMC14.Xenonids.TailSeize;
 using Content.Shared.Actions.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Standing;
 using Content.Shared.Weapons.Melee;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -26,6 +27,7 @@ public sealed partial class XenoAbilityPreviewSystem
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private XenoProjectilePreviewSystem _projectiles = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private XenoSystem _xeno = default!;
 
     private readonly HashSet<Entity<MobStateComponent>> _mobs = new();
@@ -197,19 +199,25 @@ public sealed partial class XenoAbilityPreviewSystem
     {
         _mobs.Clear();
         _lookup.GetEntitiesInRange(burst, MathF.Sqrt(0.5f), _mobs);
+        EntityUid? downed = null;
         foreach (var mob in _mobs)
         {
             var delta = _transform.GetMapCoordinates(mob).Position - burst.Position;
-            if (Math.Abs(delta.X) <= 0.5f &&
-                Math.Abs(delta.Y) <= 0.5f &&
-                !_mobState.IsDead(mob) &&
-                !HasComp<EntityActiveInvisibleComponent>(mob))
+            if (Math.Abs(delta.X) > 0.5f ||
+                Math.Abs(delta.Y) > 0.5f ||
+                _mobState.IsDead(mob) ||
+                HasComp<EntityActiveInvisibleComponent>(mob))
             {
-                return mob;
+                continue;
             }
+
+            if (!_standing.IsDown(mob))
+                return mob;
+
+            downed ??= mob;
         }
 
-        return null;
+        return downed;
     }
 
     private bool TryGetAim(

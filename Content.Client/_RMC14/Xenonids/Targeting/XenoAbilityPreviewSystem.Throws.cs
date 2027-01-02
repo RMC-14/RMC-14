@@ -1,9 +1,11 @@
 using System.Linq;
 using System.Numerics;
 using Content.Shared._RMC14.Damage.ObstacleSlamming;
+using Content.Shared._RMC14.Fireman;
 using Content.Shared._RMC14.Movement;
 using Content.Shared._RMC14.Stealth;
 using Content.Shared._RMC14.Stun;
+using Content.Shared._RMC14.Xenonids.Construction.Nest;
 using Content.Shared.CCVar;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
@@ -12,6 +14,7 @@ using Content.Shared.Throwing;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Collision.Shapes;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics;
 
 namespace Content.Client._RMC14.Xenonids.Targeting;
@@ -278,8 +281,15 @@ public sealed partial class XenoAbilityPreviewSystem
         _lookup.GetEntitiesInRange(start, length + 1f, _mobs);
         foreach (var mob in _mobs)
         {
-            if (mob.Owner == xeno || HasComp<EntityActiveInvisibleComponent>(mob) || !stops(mob))
+            if (mob.Owner == xeno ||
+                HasComp<EntityActiveInvisibleComponent>(mob) ||
+                HasComp<XenoNestedComponent>(mob) ||
+                HasComp<BeingFiremanCarriedComponent>(mob) ||
+                CompOrNull<PhysicsComponent>(mob) is not { CanCollide: true } ||
+                !stops(mob))
+            {
                 continue;
+            }
 
             var delta = _transform.GetMapCoordinates(mob).Position - start.Position;
             var along = Vector2.Dot(delta, direction);

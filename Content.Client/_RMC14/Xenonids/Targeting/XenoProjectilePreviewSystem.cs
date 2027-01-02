@@ -9,6 +9,7 @@ using Content.Shared._RMC14.Xenonids.Construction;
 using Content.Shared._RMC14.Xenonids.Construction.Nest;
 using Content.Shared._RMC14.Xenonids.Hive;
 using Content.Shared._RMC14.Xenonids.Projectile;
+using Content.Shared._RMC14.Xenonids.Rest;
 using Content.Shared.CCVar;
 using Content.Shared.Damage.Components;
 using Content.Shared.Mobs.Components;
@@ -43,6 +44,8 @@ public sealed partial class XenoProjectilePreviewSystem : EntitySystem
     private const float CoverBlockThreshold = 50f;
 
     private readonly HashSet<EntityUid> _hits = new();
+    private readonly Dictionary<EntityUid, Box2> _inPath = new();
+    private readonly List<SpreadObstacle> _obstacles = new();
 
     public bool TryGetFlight(
         EntityUid xeno,
@@ -67,22 +70,24 @@ public sealed partial class XenoProjectilePreviewSystem : EntitySystem
         var shotFrom = _transform.ToCoordinates(origin);
         var angle = direction.ToWorldAngle() + projectile.Angle;
         EntityUid? blocker = null;
+        FindInPath(xeno, projectile, target, origin, shotFrom, direction, Fly(xeno, projectile, speed, stopDistance, null).Last);
 
         // projectiles only hit what they overlap at the start of a physics substep
         var (distance, last) = Fly(xeno, projectile, speed, stopDistance, step =>
         {
+            var transform = new Transform(origin.Position + direction * step, angle);
+            if (!NearInPath(projectile.Shape.ComputeAABB(transform, 0)))
+                return true;
+
             _hits.Clear();
             _lookup.GetEntitiesIntersecting(
                 origin.MapId,
                 projectile.Shape,
-                new Transform(origin.Position + direction * step, angle),
+                transform,
                 _hits,
                 LookupFlags.Dynamic | LookupFlags.Static);
 
-            _hits.RemoveWhere(uid =>
-                !Collides(uid, projectile.Mask) ||
-                Passes(xeno, projectile, target, uid, shotFrom, direction));
-
+            _hits.RemoveWhere(uid => !_inPath.ContainsKey(uid));
             foreach (var hit in _hits)
             {
                 if (pierces == null || !pierces(hit))
@@ -134,20 +139,20 @@ public sealed partial class XenoProjectilePreviewSystem : EntitySystem
         if (!full)
             points.Add(origin.Position);
 
+        FindObstacles(origin, reach, projectile.Mask);
         for (var i = 0; i <= steps; i++)
         {
             var shot = new Angle(spread.Theta * ((double) i / steps - 0.5)).RotateVec(direction);
             var length = reach;
-            var ray = new CollisionRay(origin.Position, shot, projectile.Mask);
-            foreach (var hit in _physics.IntersectRayWithPredicate(
-                         origin.MapId,
-                         ray,
-                         reach,
-                         uid => HasComp<MobStateComponent>(uid) || Passes(xeno, projectile, null, uid, shotFrom, shot),
-                         returnOnFirstHit: false))
+            foreach (var obstacle in _obstacles)
             {
-                length = hit.Distance;
-                break;
+                var ray = new Ray(obstacle.Origin, Vector2.TransformNormal(shot, obstacle.ToLocal));
+                if (ray.Intersects(obstacle.Bounds, out var hit, out _) &&
+                    hit < length &&
+                    !Passes(xeno, projectile, null, obstacle.Uid, shotFrom, shot))
+                {
+                    length = hit;
+                }
             }
 
             points.Add(origin.Position + shot * length);
@@ -160,6 +165,74 @@ public sealed partial class XenoProjectilePreviewSystem : EntitySystem
     public float GetMinimumRange(EntProtoId projectileId)
     {
         return TryGetProjectile(projectileId, out var projectile) ? projectile.Accuracy?.MinimumRange ?? 0f : 0f;
+    }
+
+    private void FindInPath(
+        EntityUid xeno,
+        in ProjectileData projectile,
+        EntityUid? target,
+        MapCoordinates origin,
+        EntityCoordinates shotFrom,
+        Vector2 direction,
+        float length)
+    {
+        _inPath.Clear();
+        var shape = projectile.Shape.ComputeAABB(new Transform(Vector2.Zero, 0f), 0);
+        var radius = Vector2.Max(Vector2.Abs(shape.BottomLeft), Vector2.Abs(shape.TopRight)).Length();
+        var path = new Box2(-radius, -radius, length + radius, radius).Translated(origin.Position);
+        var bounds = new Box2Rotated(path, direction.ToAngle(), origin.Position);
+        foreach (var uid in _lookup.GetEntitiesIntersecting(origin.MapId, bounds, LookupFlags.Dynamic | LookupFlags.Static))
+        {
+            if (Collides(uid, projectile.Mask) && !Passes(xeno, projectile, target, uid, shotFrom, direction))
+                _inPath.Add(uid, _physics.GetWorldAABB(uid));
+        }
+    }
+
+    private bool NearInPath(Box2 bounds)
+    {
+        foreach (var other in _inPath.Values)
+        {
+            if (other.Intersects(bounds))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void FindObstacles(MapCoordinates origin, float range, int mask)
+    {
+        _obstacles.Clear();
+        _hits.Clear();
+        _lookup.GetEntitiesInRange(
+            origin.MapId,
+            origin.Position,
+            range,
+            _hits,
+            LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate);
+
+        foreach (var uid in _hits)
+        {
+            var xform = Transform(uid);
+            if (HasComp<MobStateComponent>(uid) ||
+                !TryComp(uid, out FixturesComponent? fixtures) ||
+                (xform.GridUid ?? xform.MapUid) is not { } parent)
+            {
+                continue;
+            }
+
+            var toLocal = _transform.GetInvWorldMatrix(parent);
+            var position = Vector2.Transform(origin.Position, toLocal);
+            foreach (var fixture in fixtures.Fixtures.Values)
+            {
+                if (!fixture.Hard || (fixture.CollisionLayer & mask) == 0)
+                    continue;
+
+                foreach (var proxy in fixture.Proxies)
+                {
+                    _obstacles.Add(new SpreadObstacle(uid, proxy.AABB, position, toLocal));
+                }
+            }
+        }
     }
 
     private (float Distance, float Last) Fly(
@@ -231,6 +304,7 @@ public sealed partial class XenoProjectilePreviewSystem : EntitySystem
             maxRange.Max,
             xenoProjectile is { DeleteOnFriendlyXeno: true } or { StopOnFriendlyXeno: true } or { CancelSameHiveCollide: false },
             prototype.HasComp<PreventCollideWithDeadComponent>(_componentFactory),
+            prototype.HasComp<RMCIgnoreRequiredProjectileTargetComponent>(_componentFactory),
             accuracy,
             cover?.IgnoreCover ?? false,
             cover?.StoppedByCover ?? false);
@@ -279,8 +353,15 @@ public sealed partial class XenoProjectilePreviewSystem : EntitySystem
         if (other == target)
             return false;
 
-        if (TryComp(other, out RequireProjectileTargetComponent? require) && require.Active)
+        if (!projectile.HitsUntargeted && HasComp<XenoRestingComponent>(other))
             return true;
+
+        if (TryComp(other, out RequireProjectileTargetComponent? require) &&
+            require.Active &&
+            (!projectile.HitsUntargeted || _mobState.IsDead(other)))
+        {
+            return true;
+        }
 
         if (!TryComp(other, out ProjectileCoverComponent? cover))
             return false;
@@ -308,9 +389,12 @@ public sealed partial class XenoProjectilePreviewSystem : EntitySystem
         float MaxRange,
         bool HitsFriendlyXenos,
         bool PassesDead,
+        bool HitsUntargeted,
         RMCProjectileAccuracyComponent? Accuracy,
         bool IgnoresCover,
         bool StoppedByCover);
+
+    private readonly record struct SpreadObstacle(EntityUid Uid, Box2 Bounds, Vector2 Origin, Matrix3x2 ToLocal);
 }
 
 public readonly record struct ProjectileFlight(

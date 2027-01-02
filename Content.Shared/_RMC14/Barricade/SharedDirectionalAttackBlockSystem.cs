@@ -92,7 +92,7 @@ public abstract partial class SharedDirectionalAttackBlockSystem : EntitySystem
         if (!TryComp(args.OtherEntity, out RMCProjectileAccuracyComponent? accuracy) || accuracy.ShotFrom is not { } shotFrom)
             return;
 
-        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy((args.OtherEntity, accuracy), GetTileDistance(ent.Owner, shotFrom));
+        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy(accuracy, GetTileDistance(ent.Owner, shotFrom));
 
         var tick = _timing.CurTick.Value;
         var barricadeId = (long) barricadeNet.Id;
@@ -135,7 +135,7 @@ public abstract partial class SharedDirectionalAttackBlockSystem : EntitySystem
         if (distance < 1 || !facing && distance > 3)
             return 0;
 
-        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy((EntityUid.Invalid, accuracy), tiles);
+        var accuracyValue = (float) _rmcProjectile.GetEffectiveAccuracy(accuracy, tiles);
         var coverage = (float) cover.Comp.Coverage;
         return Math.Min(coverage, coverage * distance / 6f + 50f * (1f - accuracyValue / 100f));
     }

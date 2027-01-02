@@ -239,8 +239,8 @@ public sealed partial class XenoAbilityPreviewSystem : EntitySystem
             case XenoPunchActionEvent when TryComp(player, out XenoPunchComponent? punch):
                 UpdatePunch((player, punch), target);
                 break;
-            case XenoCleaveActionEvent { Flings: true } when TryComp(player, out XenoCleaveComponent? cleave):
-                UpdateCleave((player, cleave), target);
+            case XenoCleaveActionEvent cleaveEvent when TryComp(player, out XenoCleaveComponent? cleave):
+                UpdateCleave((player, cleave), target, cleaveEvent.Flings);
                 break;
             case XenoHeadbuttActionEvent when TryComp(player, out XenoHeadbuttComponent? headbutt):
                 UpdateHeadbutt((player, headbutt), target);

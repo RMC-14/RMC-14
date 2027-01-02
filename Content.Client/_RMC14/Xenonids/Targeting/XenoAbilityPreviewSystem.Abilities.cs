@@ -138,8 +138,17 @@ public sealed partial class XenoAbilityPreviewSystem
 
     private void UpdateFling(Entity<XenoFlingComponent> xeno, EntityUid target)
     {
-        if (_xeno.CanAbilityAttackTarget(xeno, target))
-            AddKnockBack(xeno, target, new ThrowData(_fling.GetThrowRange(xeno), xeno.Comp.ThrowSpeed, Stuns: true, Slams: true));
+        if (!_xeno.CanAbilityAttackTarget(xeno, target))
+            return;
+
+        _targets.Add(target);
+        if (_size.TryGetSize(target, out var size) && size >= RMCSizes.Big)
+        {
+            Ready = false;
+            return;
+        }
+
+        AddKnockBack(xeno, target, new ThrowData(_fling.GetThrowRange(xeno), xeno.Comp.ThrowSpeed, Stuns: true, Slams: true));
     }
 
     private void UpdatePunch(Entity<XenoPunchComponent> xeno, EntityUid target)
@@ -151,9 +160,13 @@ public sealed partial class XenoAbilityPreviewSystem
         AddKnockBack(xeno, target, new ThrowData(xeno.Comp.Range, xeno.Comp.ThrowSpeed));
     }
 
-    private void UpdateCleave(Entity<XenoCleaveComponent> xeno, EntityUid target)
+    private void UpdateCleave(Entity<XenoCleaveComponent> xeno, EntityUid target, bool flings)
     {
-        if (_xeno.CanAbilityAttackTarget(xeno, target))
+        if (!_xeno.CanAbilityAttackTarget(xeno, target))
+            return;
+
+        _targets.Add(target);
+        if (flings)
             AddKnockBack(xeno, target, new ThrowData(_cleave.GetFlingRange(xeno, target), 10f, Slams: true), ignoreSize: true);
     }
 

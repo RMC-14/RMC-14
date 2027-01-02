@@ -77,18 +77,16 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
     {
         if (!_hive.FromSameHive(xeno.Owner, target))
         {
-            var msg = Loc.GetString("rmc-xeno-not-same-hive");
             if (popup)
-                _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+                _popup.PopupClient(Loc.GetString("rmc-xeno-not-same-hive"), xeno, xeno, PopupType.SmallCaution);
 
             return false;
         }
 
         if (xeno.Owner == target)
         {
-            var msg = Loc.GetString("rmc-xeno-retrieve-self");
             if (popup)
-                _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-self"), xeno, xeno, PopupType.SmallCaution);
 
             return false;
         }
@@ -103,9 +101,8 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
 
         if (Transform(target).Anchored)
         {
-            var msg = Loc.GetString("rmc-xeno-retrieve-anchored");
             if (popup)
-                _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-anchored"), xeno, xeno, PopupType.SmallCaution);
 
             return false;
         }
@@ -117,18 +114,16 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
             !_standing.IsDown(target) &&
             !HasComp<XenoRestingComponent>(target))
         {
-            var msg = Loc.GetString("rmc-xeno-retrieve-too-big", ("target", target));
             if (popup)
-                _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-too-big", ("target", target)), xeno, xeno, PopupType.SmallCaution);
 
             return false;
         }
 
         if (!_interaction.InRangeUnobstructed(xeno.Owner, target, xeno.Comp.Range, CollisionGroup.Impassable))
         {
-            var msg = Loc.GetString("rmc-xeno-retrieve-blocked", ("target", target));
             if (popup)
-                _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-blocked", ("target", target)), xeno, xeno, PopupType.SmallCaution);
 
             return false;
         }
