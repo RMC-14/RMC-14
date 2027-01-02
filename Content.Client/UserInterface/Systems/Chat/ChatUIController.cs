@@ -358,7 +358,7 @@ public sealed partial class ChatUIController : UIController
                  && style is StyleBoxFlat propStyleBoxFlat)
             color = propStyleBoxFlat.BackgroundColor;
         else
-            color = StyleNano.ChatBackgroundColor;
+            color = Color.FromHex("#131313"); // RMC14
 
         panel.PanelOverride = new StyleBoxFlat
         {

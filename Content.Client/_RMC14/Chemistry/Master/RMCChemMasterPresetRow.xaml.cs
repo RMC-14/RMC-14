@@ -86,11 +86,11 @@ public sealed partial class RMCChemMasterPresetRow : BoxContainer
     {
         if (hasQuickAccess)
         {
-            QuickAccessButton.AddStyleClass(StyleNano.StyleClassButtonColorGreen);
+            QuickAccessButton.AddStyleClass(StyleClass.Positive);
         }
         else
         {
-            QuickAccessButton.RemoveStyleClass(StyleNano.StyleClassButtonColorGreen);
+            QuickAccessButton.RemoveStyleClass(StyleClass.Positive);
         }
     }
 

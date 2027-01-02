@@ -106,7 +106,7 @@ public sealed class RMCCrtPanel : PanelContainer, IRMCCrtThemedControl
     private void UpdateStyle()
     {
         RemoveStyleClass(StyleNano.StyleClassBorderedWindowPanel);
-        RemoveStyleClass(StyleNano.StyleClassInset);
+        RemoveStyleClass(StyleClass.BackgroundPanelDark);
 
         if (!_context.ThemeEnabled)
         {
@@ -137,7 +137,7 @@ public sealed class RMCCrtPanel : PanelContainer, IRMCCrtThemedControl
         {
             case RMCCrtPanelVariant.Inset:
                 PanelOverride = null;
-                AddStyleClass(StyleNano.StyleClassInset);
+                AddStyleClass(StyleClass.BackgroundPanelDark);
                 break;
             case RMCCrtPanelVariant.Surface:
                 PanelOverride = null;

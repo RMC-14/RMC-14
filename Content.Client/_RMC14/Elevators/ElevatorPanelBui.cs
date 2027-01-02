@@ -86,7 +86,7 @@ public sealed partial class ElevatorPanelBui : BoundUserInterface
 
             button.DestinationLabel.Text = $"[font size=14][bold]{name}[/bold][/font]";
             button.DestinationButton.Disabled = disabled;
-            button.DestinationButton.StyleClasses.Add(StyleBase.ButtonSquare);
+            button.DestinationButton.StyleClasses.Add(StyleClass.ButtonSquare);
 
             return button;
         }

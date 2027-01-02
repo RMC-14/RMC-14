@@ -63,7 +63,7 @@
                     </BoxContainer>
                     <Label Name="CrateStatusLabel" Access="Public" Margin="4 2"/>
                     <Label Name="LaunchStatusLabel" Access="Public" 
-                          Text="{Loc ui-supply-drop-console-ready}" Margin="4 2" StyleClasses="Good"/>
+                          Text="{Loc ui-supply-drop-console-ready}" Margin="4 2" StyleClasses="positive"/>
                 </BoxContainer>
             </PanelContainer>
             <PanelContainer HorizontalExpand="True">

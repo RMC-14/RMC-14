@@ -287,13 +287,13 @@ public sealed partial class AHelpUIController: UIController, IOnSystemChanged<Bw
 
         if (red)
         {
-            GameAHelpButton?.StyleClasses.Add(MenuButton.StyleClassRedTopButton);
-            LobbyAHelpButton?.StyleClasses.Add(StyleNano.StyleClassButtonColorRed);
+            GameAHelpButton?.StyleClasses.Add(StyleClass.Negative);
+            LobbyAHelpButton?.StyleClasses.Add(StyleClass.Negative);
         }
         else
         {
-            GameAHelpButton?.StyleClasses.Remove(MenuButton.StyleClassRedTopButton);
-            LobbyAHelpButton?.StyleClasses.Remove(StyleNano.StyleClassButtonColorRed);
+            GameAHelpButton?.StyleClasses.Remove(StyleClass.Negative);
+            LobbyAHelpButton?.StyleClasses.Remove(StyleClass.Negative);
         }
     }
 

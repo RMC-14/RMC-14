@@ -13,7 +13,7 @@ public sealed partial class RMCDialogConfirmContainer : BoxContainer
         RobustXamlLoader.Load(this);
 
         // XAML treats "OpenBoth ButtonColorGreen" as one class, so the colours are added here
-        OkButton.AddStyleClass(StyleNano.StyleClassButtonColorGreen);
-        CancelButton.AddStyleClass(StyleNano.StyleClassButtonColorRed);
+        OkButton.AddStyleClass(StyleClass.Positive);
+        CancelButton.AddStyleClass(StyleClass.Negative);
     }
 }

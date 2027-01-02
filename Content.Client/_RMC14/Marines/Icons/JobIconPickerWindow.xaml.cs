@@ -58,7 +58,7 @@ public sealed partial class JobIconPickerWindow : DefaultWindow
             var specifier = new SpriteSpecifier.Rsi(rsi, state);
             var button = new Button
             {
-                StyleClasses = { StyleBase.ButtonSquare },
+                StyleClasses = { StyleClass.ButtonSquare },
                 MaxSize = new Vector2(42, 42),
                 ToolTip = state,
             };

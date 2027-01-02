@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client.Resources;
 using Content.Client.Stylesheets;
+using Content.Client.Stylesheets.Fonts;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -186,7 +187,7 @@ public sealed class RMCCrtThemeScope : PanelContainer
 
     private Stylesheet CreateCrtStylesheet()
     {
-        var rules = _stylesheet.SheetNano.Rules.Concat(new StyleRule[]
+        var rules = _stylesheet.SheetNanotrasen.Rules.Concat(new StyleRule[]
         {
             Element<Label>().Class(RMCCrtStyleClasses.Text)
                 .Prop(Label.StylePropertyFontColor, ResolvedPalette.Foreground),
@@ -216,14 +217,15 @@ public sealed class RMCCrtThemeScope : PanelContainer
 
     private Stylesheet CreateNanoStylesheet()
     {
-        var rules = _stylesheet.SheetNano.Rules.Concat(new StyleRule[]
+        var fonts = new NotoFontFamilyStack(_resourceCache);
+        var rules = _stylesheet.SheetNanotrasen.Rules.Concat(new StyleRule[]
         {
             Element<RichTextLabel>().Class(RMCCrtStyleClasses.CompactText)
-                .Prop(Label.StylePropertyFont, _resourceCache.NotoStack(size: 10)),
+                .Prop(Label.StylePropertyFont, fonts.GetFont(10)),
             Element<LineEdit>().Class(RMCCrtStyleClasses.Input)
-                .Prop("font", _resourceCache.NotoStack(size: 12)),
+                .Prop("font", fonts.GetFont(12)),
             Element<TextEdit>().Class(RMCCrtStyleClasses.Input)
-                .Prop("font", _resourceCache.NotoStack(size: 12)),
+                .Prop("font", fonts.GetFont(12)),
         }).ToArray();
 
         return new Stylesheet(rules);

@@ -270,7 +270,7 @@ public sealed partial class StaffHelpUIController : UIController, IOnSystemChang
         UIManager.ClickSound();
 
         if (_unread)
-            _staffHelpWindow.MentorHelpButton.AddStyleClass(StyleNano.StyleClassButtonColorRed);
+            _staffHelpWindow.MentorHelpButton.AddStyleClass(StyleClass.Negative);
 
         _staffHelpWindow.AdminHelpButton.OnPressed += _ =>
         {
@@ -577,10 +577,10 @@ public sealed partial class StaffHelpUIController : UIController, IOnSystemChang
 
         if (unread)
         {
-            button.AddStyleClass(StyleNano.StyleClassButtonColorRed);
+            button.AddStyleClass(StyleClass.Negative);
         }
         else
-            button.RemoveStyleClass(StyleNano.StyleClassButtonColorRed);
+            button.RemoveStyleClass(StyleClass.Negative);
     }
 
     private void SortPlayerButtons()

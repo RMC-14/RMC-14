@@ -367,7 +367,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
             Text = Loc.GetString("rmc-medal-panel-approve-recommendation")
         };
         approveButton.AddStyleClass("OpenBoth");
-        approveButton.AddStyleClass(StyleNano.StyleClassButtonColorGreen);
+        approveButton.AddStyleClass(StyleClass.Positive);
         approveButton.OnPressed += _ => SendPredictedMessage(new MarineControlComputerApproveRecommendationMsg { LastPlayerId = group.LastPlayerId });
         buttonsContainer.AddChild(approveButton);
 
@@ -376,7 +376,7 @@ public sealed partial class MedalsPanelBui(EntityUid owner, Enum uiKey) : BoundU
             Text = Loc.GetString("rmc-medal-panel-reject-recommendation")
         };
         rejectButton.AddStyleClass("OpenBoth");
-        rejectButton.AddStyleClass(StyleNano.StyleClassButtonColorRed);
+        rejectButton.AddStyleClass(StyleClass.Negative);
         rejectButton.OnPressed += _ => SendPredictedMessage(new MarineControlComputerRejectRecommendationMsg { LastPlayerId = group.LastPlayerId });
         buttonsContainer.AddChild(rejectButton);
         groupContainer.AddChild(buttonsContainer);
