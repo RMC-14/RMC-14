@@ -1,0 +1,157 @@
+light_mode unshaded;
+
+const highp float PixelsPerTile = 32.0;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp float intensity;
+uniform highp float seed;
+uniform highp float cellSize;
+uniform highp float chance;
+uniform highp float period;
+uniform highp float visibleFraction;
+uniform highp float blinkEvery;
+uniform highp float darkness;
+uniform highp float maxAlpha;
+uniform highp vec3 eyeColor;
+uniform highp vec3 altEyeColor;
+uniform highp float altEyeChance;
+uniform highp float swarmSize;
+uniform highp float swarmChance;
+uniform highp float swarmDensity;
+uniform highp float swarmPeriod;
+uniform highp float swarmDuration;
+uniform highp vec2 playerPos;
+uniform highp vec2 cursorPos;
+uniform highp float playerVanishRange;
+uniform highp float flinchRange;
+uniform highp float cursorVanishRange;
+
+varying highp vec2 worldPos;
+
+void vertex() {
+    worldPos = (modelMatrix * vec3(aPos, 1.0)).xy;
+}
+
+highp vec4 hash4(highp vec2 p) {
+    highp vec4 q = vec4(
+        dot(p, vec2(127.1, 311.7)),
+        dot(p, vec2(269.5, 183.3)),
+        dot(p, vec2(419.2, 371.9)),
+        dot(p, vec2(113.5, 271.9)));
+    return fract(sin(q) * 43758.5453);
+}
+
+highp vec2 worldToScreen(highp vec2 world) {
+    highp vec3 clip = projectionMatrix * viewMatrix * vec3(world, 1.0);
+    return clamp(clip.xy * 0.5 + 0.5, vec2(0.0), vec2(1.0));
+}
+
+highp float luminance(highp vec2 world) {
+    highp vec3 c = zTextureSpec(SCREEN_TEXTURE, worldToScreen(world)).rgb;
+    return dot(c, vec3(0.2126, 0.7152, 0.0722));
+}
+
+highp vec2 rotate(highp vec2 v, highp float a) {
+    highp float c = cos(a);
+    highp float s = sin(a);
+    return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+}
+
+highp float eye(highp vec2 p, highp vec2 radii) {
+    return 1.0 - step(1.0, length(p / max(radii, vec2(0.0001))));
+}
+
+highp vec4 shadowEyes() {
+    highp vec2 pixel = floor(worldPos * PixelsPerTile) + 0.5;
+    highp vec2 cell = floor(pixel / (cellSize * PixelsPerTile));
+
+    highp vec2 region = floor(cell / swarmSize);
+    highp float swarmPhase = TIME / swarmPeriod + hash4(region * 0.37 + seed).x;
+    highp float swarmEpoch = floor(swarmPhase);
+    highp vec4 swarm = hash4(region * 0.73 + vec2(swarmEpoch * 9.13, swarmEpoch * 2.31) + seed);
+    highp float swarmT = fract(swarmPhase) * swarmPeriod / swarmDuration;
+
+    highp float t;
+    highp float epoch;
+    highp float presence;
+    highp vec4 timing;
+    if (swarm.x < swarmChance * intensity && swarmT < 1.0) {
+        epoch = swarmEpoch + 5000.0;
+        presence = swarmDensity;
+        timing = swarm;
+        t = swarmT - hash4(cell + seed).y * 0.03;
+    } else {
+        highp float phase = TIME / period + hash4(cell + seed).x;
+        epoch = floor(phase);
+        presence = chance * intensity;
+        t = fract(phase) / visibleFraction;
+        timing = hash4(cell * 0.91 + vec2(epoch * 7.77, epoch * 1.97) + seed);
+    }
+
+    if (t <= 0.0 || t >= 1.0)
+        return vec4(0.0);
+
+    highp vec4 h = hash4(cell * 1.31 + vec2(epoch * 17.13, epoch * 5.71) + seed);
+    if (h.x > presence)
+        return vec4(0.0);
+
+    highp vec2 centerPixel = floor((cell + 0.25 + h.yz * 0.5) * cellSize * PixelsPerTile) + 0.5;
+    highp vec2 center = centerPixel / PixelsPerTile;
+    highp vec2 d = pixel - centerPixel;
+    if (dot(d, d) > 169.0)
+        return vec4(0.0);
+
+    highp float bright = luminance(center);
+    bright = max(bright, luminance(center + vec2(1.0, 0.0)));
+    bright = max(bright, luminance(center - vec2(1.0, 0.0)));
+    bright = max(bright, luminance(center + vec2(0.0, 1.0)));
+    bright = max(bright, luminance(center - vec2(0.0, 1.0)));
+    bright = max(bright, luminance(center + vec2(0.7, 0.7)));
+    bright = max(bright, luminance(center - vec2(0.7, 0.7)));
+    bright = max(bright, luminance(center + vec2(0.7, -0.7)));
+    bright = max(bright, luminance(center - vec2(0.7, -0.7)));
+    highp float mask = 1.0 - smoothstep(darkness * 0.5, darkness, bright);
+    if (mask <= 0.0)
+        return vec4(0.0);
+
+    highp vec2 toPlayer = playerPos - center;
+    highp float flinch = smoothstep(playerVanishRange, flinchRange, length(toPlayer));
+    if (flinch < 0.2)
+        return vec4(0.0);
+
+    highp float life = smoothstep(0.0, 0.2, t) * (1.0 - smoothstep(0.75, 1.0, t));
+    highp float vanish = smoothstep(cursorVanishRange, cursorVanishRange + 1.0, distance(center, cursorPos));
+
+    highp vec4 h2 = hash4(cell * 2.73 + vec2(epoch * 3.37, epoch * 11.9) + seed);
+    highp float blink = fract(TIME / blinkEvery + h2.x);
+    highp float open = smoothstep(0.0, 0.025, abs(blink - 0.5)) * smoothstep(0.0, 0.35, t) * flinch;
+
+    highp float scale = mix(0.85, 1.25, h.w);
+    highp float sep = floor(mix(5.0, 6.5, h2.z) * scale + 0.5);
+    highp float tilt = mix(0.15, 0.4, h2.y);
+    highp vec2 radii = vec2(3.6, 2.0 * open) * scale;
+    highp vec2 left = d + vec2(sep, 0.0);
+    highp vec2 right = d - vec2(sep, 0.0);
+
+    highp float eyes = max(eye(rotate(left, -tilt), radii), eye(rotate(right, tilt), radii)) * step(0.2, open);
+
+    highp float turnAt = mix(0.2, 0.4, timing.y);
+    highp vec2 lookDir = normalize(toPlayer + vec2(0.0001));
+    if (t < turnAt)
+        lookDir = -rotate(lookDir, (h2.w - 0.5) * 2.0);
+
+    highp vec2 look = floor(lookDir * vec2(2.4, 1.4) * min(length(toPlayer), 1.0) + 0.5);
+    highp vec2 leftPupil = abs(left - look);
+    highp vec2 rightPupil = abs(right - look);
+    highp float pupils = max(
+        (1.0 - step(0.5, leftPupil.x)) * (1.0 - step(1.5, leftPupil.y)),
+        (1.0 - step(0.5, rightPupil.x)) * (1.0 - step(1.5, rightPupil.y)));
+    eyes *= 1.0 - pupils;
+
+    highp vec3 color = h2.w < altEyeChance ? altEyeColor : eyeColor;
+    return vec4(color, eyes * maxAlpha * mask * life * vanish * intensity);
+}
+
+void fragment() {
+    COLOR = shadowEyes();
+}

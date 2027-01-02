@@ -1,0 +1,288 @@
+<Document>
+  # Botany
+
+  <Box>
+    <GuideEntityEmbed Entity="CMVendorSeeds" Caption="Seeds" />
+    <GuideEntityEmbed Entity="RMCLysisCentrifuge" Caption="Lysis centrifuge" />
+    <GuideEntityEmbed Entity="RMCGeneEditor" Caption="Delivery system" />
+  </Box>
+
+  ## Special chemicals
+
+  <Table Columns="3">
+    <ColorBox>
+      <Box>
+        [bold]Plant[/bold]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box>
+        [bold]Special chemical[/bold]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box>
+        [bold]Change species to[/bold]
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="RMCAppleSeeds" Caption="Apples" Margin="4" />
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Cyanide" link="RMCChemicals#RMCCyanide"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="RMCFoodPoisonApple" Caption="Poison apples" Margin="4" />
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="RMCBerriesSeeds" Caption="Berries" Margin="4" />
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Thymol" link="RMCChemicals#RMCThymol"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="RMCFoodPoisonberry" Caption="Poison berries" Margin="4" />
+        <GuideEntityEmbed Entity="RMCFoodDeathberry" Caption="Death berries" Margin="4" />
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="RMCNettleSeeds" Caption="Nettles" Margin="4" />
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Urishiol" link="RMCChemicals#RMCUrishiol"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="DeathNettle" Caption="Death nettles" Margin="4" />
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="RMCCabbageSeeds" Caption="Cabbages" Margin="4" />
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Psoralen" link="RMCChemicals#RMCPsoralen"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Not needed
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="RMCCarrotSeeds" Caption="Carrots" Margin="4" />
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Coniine" link="RMCChemicals#RMCConiine"] & [textlink="phenol" link="RMCChemicals#RMCPhenol"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Not needed
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="RMCMtearSeeds" Caption="Messa's Tear" Margin="4" />
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Digoxin" link="RMCChemicals#RMCDigoxin"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Not needed
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="RMCPoppySeeds" Caption="Poppies" Margin="4" />
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Atropine" link="RMCChemicals#RMCAtropine"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Not needed
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box>
+        <GuideEntityEmbed Entity="RMCReishiSeeds" Caption="Reishi" Margin="4" />
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Zygacine" link="RMCChemicals#RMCZygacine"], & [textlink="amatoxin" link="RMCChemicals#RMCAmatoxin"] from the start
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Not needed
+      </Box>
+    </ColorBox>
+  </Table>
+
+  The vendor has 3 packets of most seeds, but only 1 each of nettles & Messa's Tear. Clip those before anything else.
+
+  ## Reagents
+
+  <Table Columns="2">
+    <ColorBox>
+      <Box>
+        [bold]Reagent[/bold]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box>
+        [bold]What it does[/bold]
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Radium" link="RMCChemicals#RMCRadium"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Gives 20 mutation per 1u, but costs 1.7 health
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Unstable mutagen" link="RMCChemicals#RMCUnstableMutagen"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Gives 10 mutation per 1u, with no direct damage
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Diethylamine" link="RMCChemicals#RMCDiethylamine"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Gives 0.8 health, 2 nutrients & 0.3 bonus yield per 1u
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Alkysine" link="RMCChemicals#RMCAlkysine"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Turns the next mutation into a species change
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Mercury" link="RMCChemicals#RMCMercury"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Stops the plant & all of its clippings from ever changing species
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Digoxin" link="RMCChemicals#RMCDigoxin"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Makes every mutation add chemicals instead of changing stats
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Iron" link="RMCChemicals#RMCIron"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Lets you clip a plant again. Each clipping has a 30% chance to stop any more
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Left-4-Zed" link="RMCChemicals#RMCLeft4Zed"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Gives 0.2 lifespan per 1u, which clippings keep
+      </Box>
+    </ColorBox>
+
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        [textlink="Ammonia" link="RMCChemicals#RMCAmmonia"]
+      </Box>
+    </ColorBox>
+    <ColorBox>
+      <Box HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="3">
+        Feeds as well as diethylamine, but costs about 4 health per 1u
+      </Box>
+    </ColorBox>
+  </Table>
+
+  ## Gene machines
+
+  The lysis centrifuge copies genes from a seed packet to flora data discs. The bioballistic delivery system puts them into another packet.
+
+  Each packet has 6 genes:
+
+  - [bold]Products:[/bold] sets what chemicals & fruit the plant makes, its potency, & whether it regrows after a harvest
+  - [bold]Consumption:[/bold] sets how much water & nutrients it uses
+  - [bold]Environment:[/bold] sets the heat, light & pressure it can handle. (can be ignored)
+  - [bold]Resistance:[/bold] sets how well it handles weeds, pests & toxins
+  - [bold]Vigour:[/bold] sets its yield, lifespan, endurance, & how fast it grows & fruits
+  - [bold]Flowers:[/bold] sets how it looks
+
+</Document>

@@ -130,6 +130,7 @@
       Flammable: [ Touch ]
       Extinguish: [ Touch ]
       Acidic: [Touch, Ingestion]
+      RMCGenerated: [ Touch, Injection ] #RMC
     reactions:
     - reagents: [Water, SpaceCleaner]
       methods: [Touch]

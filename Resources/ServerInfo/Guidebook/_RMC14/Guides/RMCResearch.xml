@@ -1,0 +1,67 @@
+<Document>
+  # Research
+
+  Research studies unknown chemicals
+  Scan samples to earn credits, spend those credits on clearance, & use the Synthesis Simulator to design chemicals.
+
+  <Box Orientation="Vertical">
+    [bold]Researcher[/bold]
+    <GuideEntityEmbed Entity="RMCGuidebookRoleResearcher" Caption="" />
+  </Box>
+
+  Researchers answer to the Chief Medical Officer & WeYa.
+  \nResearchers do not answer to the Liaison.
+  \nNew chemicals must be kept away from marines until your supervisor has approved handing them out.
+
+  ## Getting started
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCResearchComputerMain" Caption="Main terminal" />
+    <GuideEntityEmbed Entity="RMCReagentAnalyzer" Caption="XRF scanner" />
+    <GuideEntityEmbed Entity="RMCSynthesisSimulator" Caption="Simulator" />
+  </Box>
+
+  1. Take a contract from the research data terminal. It gives you the recipe for a new chemical.
+  \n2. Mix the chemical & put at least 30u of it in a vial, with nothing else in it.
+  \n3. Scan the vial in the XRF scanner to earn credits & get a report.
+  \n4. Spend the credits on clearance at the terminal.
+  \n5. Use the simulatr to improve the chemicals you have found.
+
+  ## Contracts
+
+  The terminal offers 3 contracts at a time. They are free, but you can only take one before the list refreshes.
+
+  - [bold]Easy[/bold] contracts pay 3 credits. They use common ingredients, but the chemical has a low overdose.
+  - [bold]Intermediate[/bold] contracts pay 5 credits, & may need rarer ingredients.
+  - [bold]Hard[/bold] contracts pay 7 credits. They always need a chemical from botany, but have a high overdose & a rare property.
+
+  ## Other sources of credits
+
+  <Box>
+    <GuideEntityEmbed Entity="RMCChemSynthesisNotes" />
+    <GuideEntityEmbed Entity="RMCChemGrantNotes" />
+    <GuideEntityEmbed Entity="RMCIntelVialBox" />
+  </Box>
+
+  A chemical only pays the 1st time it is scanned.
+
+  - Special plant chemicals, xenonid chemicals & chemicals from synthesis notes found in the colony pay 2 credits each.
+  - Research grants pay 2-4 credits. Use the paper on a terminal to redeem it.
+  - Vial boxes found in the colony may hold rare samples.
+
+  Ask survivors, marines & [textlink="intelligence officers" link="RMCIntel"] to send any research papers & vials they find up to you.
+
+  ## Clearance
+
+  Your clearance starts at level 1. Raising it to level 5 costs 4, 7, 10 & then 13 credits.
+  At level 5 you can buy 5X access for another 5 credits.
+
+  - Reports on intermediate chemicals need clearance 2, & reports on hard ones need clearance 3.
+  - Reports on xenonid chemicals need 5X access.
+  - Higher clearance lets the simulator raise properties further.
+
+  Scanning a classified chemical still pays, but its report stays incomplete. Once your clearance is high enough, reprint it from the terminal to get the full version.
+
+</Document>
+
+// todo: sections for all the other parts in more detail

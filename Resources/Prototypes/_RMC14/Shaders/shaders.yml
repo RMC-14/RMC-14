@@ -104,3 +104,13 @@
     line_thickness: 0.5
     grid_color: "#D6A92066"
     scroll_speed: 12.0
+
+- type: shader
+  id: RMCHallucinationShadowEyes
+  kind: source
+  path: "/Textures/_RMC14/Shaders/shadow_eyes.swsl"
+
+- type: shader
+  id: RMCHallucinationShadowHand
+  kind: source
+  path: "/Textures/_RMC14/Shaders/shadow_hand.swsl"

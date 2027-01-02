@@ -4,6 +4,7 @@
   name: bucket
   description: It's a bucket. Holds 120 units.
   components:
+  - type: RMCReactsUnsafely
   - type: Sprite
     sprite: _RMC14/Objects/Misc/Janitorial/bucket.rsi
     layers:

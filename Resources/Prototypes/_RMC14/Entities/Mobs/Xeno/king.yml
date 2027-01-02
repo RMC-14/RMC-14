@@ -152,7 +152,7 @@
       components:
       - StunFriendlyXenoOnStep
   - type: RMCSurgeryXenoHeart
-    item: RMCOrganXenoHeartT3
+    item: RMCOrganXenoHeartKing
   - type: RMCActionOrder
     id: RMCXenoKing
   - type: StunHostilesOnStep
@@ -201,3 +201,8 @@
   - type: XenoToggleChargingKnockback
     enabled: false
   - type: XenoToggleChargingStop
+  - type: Bloodstream
+    bloodReagent: RMCXenoBloodRoyal
+  - type: XenoPlasmaBlood
+    plasmaTypes:
+    - RMCChitinPlasma

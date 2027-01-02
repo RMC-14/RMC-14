@@ -1,0 +1,212 @@
+- type: reagent
+  parent: CMReagent
+  id: RMCEZNutrient
+  chemClass: Common
+  group: Botanical
+  name: reagent-name-e-z-nutrient
+  desc: reagent-desc-e-z-nutrient
+  physicalDesc: reagent-physical-desc-thick
+  flavor: bitter
+  color: "#664330"
+  plantMetabolism:
+  - !type:Fertilizing
+    healthMod: 0.05
+    yieldMod: 0.01
+    nutrientMod: 1
+    level: 1
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Toxic
+        level: 0.5
+
+- type: reagent
+  parent: CMReagent
+  id: RMCLeft4Zed
+  chemClass: Common
+  group: Botanical
+  name: reagent-name-left4-zed
+  desc: reagent-desc-left4-zed
+  physicalDesc: reagent-physical-desc-heterogeneous
+  flavor: bitter
+  color: "#5b406c"
+  plantMetabolism:
+  - !type:Fertilizing
+    healthMod: 0.1
+    yieldMod: 0
+    nutrientMod: 0.25
+    lifespanMod: 0.2
+    level: 1
+
+- type: reagent
+  parent: CMReagent
+  id: RMCRobustHarvest
+  chemClass: Common
+  group: Botanical
+  name: reagent-name-robust-harvest
+  desc: reagent-desc-robust-harvest
+  physicalDesc: reagent-physical-desc-robust
+  flavor: bitter
+  color: "#3e901c"
+  plantMetabolism:
+  - !type:Fertilizing
+    healthMod: -0.01
+    yieldMod: 0.1
+    nutrientMod: 0.5
+    level: 1
+
+# ── Botany mutation special chems
+- type: reagent
+  parent: CMReagent
+  id: RMCThymol
+  chemClass: Hydro
+  name: reagent-name-rmcthymol
+  desc: reagent-desc-rmcthymol
+  physicalDesc: reagent-physical-desc-pungent
+  flavor: bitter
+  color: "#badb9e"
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Antiparasitic
+        level: 1.5
+
+- type: reagent
+  parent: CMReagent
+  id: RMCPsoralen
+  chemClass: Hydro
+  name: reagent-name-rmcpsoralen
+  desc: reagent-desc-rmcpsoralen
+  physicalDesc: reagent-physical-desc-pungent
+  flavor: bitter
+  color: "#c9ca75"
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Carcinogenic
+        level: 6
+
+- type: reagent
+  parent: CMReagent
+  id: RMCConiine
+  chemClass: Hydro
+  name: reagent-name-rmcconiine
+  desc: reagent-desc-rmcconiine
+  physicalDesc: reagent-physical-desc-pungent
+  flavor: bitter
+  color: "#8f947b"
+  overdose: 6
+  criticalOverdose: 10
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Hypnotic
+        level: 7
+      - !type:Hypoxemic
+        level: 6
+      - !type:Excreting
+        level: 2
+      - !type:Hepatopeutic
+        level: 2
+
+- type: reagent
+  parent: CMReagent
+  id: RMCZygacine
+  chemClass: Hydro
+  name: reagent-name-rmczygacine
+  desc: reagent-desc-rmczygacine
+  physicalDesc: reagent-physical-desc-pungent
+  flavor: bitter
+  color: "#aaaaaa"
+  overdose: 6
+  criticalOverdose: 10
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Cardiotoxic
+        level: 3
+
+- type: reagent
+  parent: CMReagent
+  id: RMCDigoxin
+  chemClass: Hydro
+  name: reagent-name-rmcdigoxin
+  desc: reagent-desc-rmcdigoxin
+  physicalDesc: reagent-physical-desc-pungent
+  flavor: bitter
+  color: "#9ec265"
+  overdose: 10.5
+  criticalOverdose: 20
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Cardiopeutic
+        level: 3
+      - !type:Trichogenic
+        level: 1
+
+- type: reagent
+  parent: CMReagent
+  id: RMCUrishiol
+  chemClass: Hydro
+  name: reagent-name-rmcurishiol
+  desc: reagent-desc-rmcurishiol
+  physicalDesc: reagent-physical-desc-oily
+  flavor: bitter
+  color: "#c0bf90"
+  overdose: 6
+  criticalOverdose: 10
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Allergenic
+        level: 6
+      - !type:Corrosive
+        level: 3
+
+- type: reagent
+  parent: CMReagent
+  id: RMCAtropine
+  chemClass: Hydro
+  name: reagent-name-rmcatropine
+  desc: reagent-desc-rmcatropine
+  physicalDesc: reagent-physical-desc-pungent
+  flavor: bitter
+  color: "#B31008"
+  metabolisms:
+    Medicine:
+      metabolismRate: 0.1
+      effects:
+      - !type:Electrogenetic
+        level: 7
+      - !type:Intravenous
+        level: 1
+      - !type:Neurotoxic
+        level: 0.5
+
+- type: reagent
+  parent: CMReagent
+  id: RMCPhenol
+  chemClass: Hydro
+  name: reagent-name-rmcphenol
+  desc: reagent-desc-rmcphenol
+  physicalDesc: reagent-physical-desc-pungent
+  flavor: bitter
+  color: "#c095c9"
+  overdose: 10.5
+  criticalOverdose: 20
+  metabolisms:
+    Poison:
+      metabolismRate: 0.1
+      effects:
+      - !type:Intravenous
+        level: 1
+      - !type:Neurotoxic
+        level: 5

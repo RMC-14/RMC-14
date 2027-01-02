@@ -1,15 +1,21 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Content.Shared._RMC14.Chemistry.Reagent;
+using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
+using Content.Shared.Nutrition.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._RMC14.Body;
 
 public abstract partial class SharedRMCBloodstreamSystem : EntitySystem
 {
+    [Dependency] private SharedBloodstreamSystem _bloodstream = default!;
+    [Dependency] private HungerSystem _hunger = default!;
     [Dependency] private RMCReagentSystem _rmcReagent = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
 
@@ -94,5 +100,32 @@ public abstract partial class SharedRMCBloodstreamSystem : EntitySystem
         }
 
         return alcoholRemoved;
+    }
+
+    // cm13 BLOOD_NUTRITION_COST - entities without hunger (synths) regenerate for free
+    public bool TryPayBloodRegenHunger(Entity<BloodstreamComponent> ent)
+    {
+        if (ent.Comp.BloodRegenHungerCost <= 0f || !TryComp(ent, out HungerComponent? hunger))
+            return true;
+
+        var cost = ent.Comp.BloodRegenHungerCost * (float) ent.Comp.BloodRefreshAmount;
+        if (_hunger.GetHunger(hunger) < cost)
+            return false;
+
+        _hunger.ModifyHunger(ent, -cost, hunger);
+        return true;
+    }
+
+    public bool TryModifyBloodLevelQuiet(Entity<BloodstreamComponent?> ent, FixedPoint2 amount)
+    {
+        if (!Resolve(ent, ref ent.Comp, logMissing: false)
+            || !_solution.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution))
+            return false;
+
+        if (amount >= 0)
+            return _solution.TryAddReagent(ent.Comp.BloodSolution.Value, ent.Comp.BloodReagent, amount, null, _bloodstream.GetEntityBloodData(ent));
+
+        _solution.SplitSolution(ent.Comp.BloodSolution.Value, -amount);
+        return true;
     }
 }

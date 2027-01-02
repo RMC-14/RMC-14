@@ -44,6 +44,7 @@
         Heat: 3.8
   - type: QueenEyeVision
   - type: XenoChargeDontHit
+  - type: HiveColored
   - type: ExaminableDamage
     messages: XenoStructureMessages
 
@@ -70,3 +71,4 @@
     factions: [RMCXeno]
   - type: DeletedByWeedKiller
   - type: XenoChargeDontHit
+  - type: HiveColored

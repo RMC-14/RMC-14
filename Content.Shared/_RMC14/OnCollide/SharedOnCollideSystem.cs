@@ -30,6 +30,7 @@ public abstract partial class SharedOnCollideSystem : EntitySystem
     [Dependency] private XenoSystem _xeno = default!;
     [Dependency] private RMCSizeStunSystem _size = default!;
     [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private SharedRMCFlammableSystem _flammable = default!;
 
     private EntityQuery<CollideChainComponent> _collideChainQuery;
     private EntityQuery<DamageOnCollideComponent> _damageOnCollideQuery;
@@ -85,7 +86,7 @@ public abstract partial class SharedOnCollideSystem : EntitySystem
         if (_hive.FromSameHive(ent.Owner, other))
             return;
 
-        if (ent.Comp.Fire && HasComp<RMCImmuneToFireTileDamageComponent>(other))
+        if (ent.Comp.Fire && !_flammable.CanFireBypassImmunity(ent, other))
             return;
 
         if (HasComp<UncloakOnHitComponent>(ent.Owner))

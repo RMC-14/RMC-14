@@ -295,6 +295,14 @@
     components:
     - type: Gibbable
     - type: CanBeLarvaQueued
+  - type: Bloodstream
+    bloodReagent: RMCXenoBloodRoyal
+  - type: XenoPlasmaBlood
+    plasmaTypes:
+    - RMCRoyalPlasma
+    - RMCChitinPlasma
+    - RMCPheromonePlasma
+    - RMCNeurotoxinPlasma
 
 # Queens start immature, so this is the id their action bar order is saved under until they mature
 - type: entity

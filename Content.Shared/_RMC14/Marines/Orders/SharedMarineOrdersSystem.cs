@@ -76,9 +76,17 @@ public abstract partial class SharedMarineOrdersSystem : EntitySystem
 
     private void OnRefreshMovement(Entity<MoveOrderComponent> orders, ref RefreshMovementSpeedModifiersEvent args)
     {
-        var comp = orders.Comp;
-        if (comp.Received.Count == 0)
+        var speed = GetMoveOrderSpeedMultiplier((orders, orders.Comp));
+        if (speed == 1f)
             return;
+
+        args.ModifySpeed(speed, speed);
+    }
+
+    public float GetMoveOrderSpeedMultiplier(Entity<MoveOrderComponent?> orders)
+    {
+        if (!Resolve(orders, ref orders.Comp, false) || orders.Comp.Received.Count == 0)
+            return 1f;
 
         var hasArmor = false;
         var armorEnumerator = _inventory.GetSlotEnumerator(orders.Owner, SlotFlags.OUTERCLOTHING);
@@ -95,10 +103,9 @@ public abstract partial class SharedMarineOrdersSystem : EntitySystem
         }
 
         if (!hasArmor)
-            return;
+            return 1f;
 
-        var speed = 1 + (comp.MoveSpeedModifier * comp.Received[0].Multiplier).Float();
-        args.ModifySpeed(speed, speed);
+        return 1 + (orders.Comp.MoveSpeedModifier * orders.Comp.Received[0].Multiplier).Float();
     }
 
     private void OnMoveShutdown(Entity<MoveOrderComponent> uid, ref ComponentShutdown ev)

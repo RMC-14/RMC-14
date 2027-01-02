@@ -16,6 +16,7 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private XenoEvolutionSystem _evolution = default!;
+    [Dependency] private SharedXenoHiveSystem _hive = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private SquadSystem _squad = default!;
@@ -90,7 +91,7 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem
         if (ent.Comp.LiveUpdate || HasComp<TacMapLiveUpdateComponent>(ent))
             args.Live = true;
 
-        if (TryComp(ent, out TacticalMapLiveUpdateOnOviComponent? ovi) && ovi.Enabled && _evolution.HasOvipositor())
+        if (TryComp(ent, out TacticalMapLiveUpdateOnOviComponent? ovi) && ovi.Enabled && IsHiveTacticalMapLive(ent))
             args.Live = true;
 
         if (TryComp(ent, out NpcFactionMemberComponent? factions))
@@ -101,6 +102,14 @@ public abstract partial class SharedTacticalMapSystem : EntitySystem
 
         if (_squad.TryGetMemberSquad(ent.Owner, out var squad))
             args.Squads.Add(squad.Owner);
+    }
+
+    private bool IsHiveTacticalMapLive(EntityUid xeno)
+    {
+        if (_hive.GetHive(xeno) is not { } hive)
+            return false;
+
+        return hive.Comp.TacticalMapAlwaysLive || _evolution.HasOvipositor(hive.Owner);
     }
 
     private void OnComputerCollectAccess(Entity<TacticalMapComputerComponent> ent, ref TacticalMapCollectAccessEvent args)

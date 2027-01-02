@@ -182,7 +182,9 @@ public sealed partial class XenoPylonSystem : SharedXenoPylonSystem
                 _popup.PopupEntity(Loc.GetString("rmc-xeno-larva-recovered", ("larva", Identity.Name(tripper, EntityManager, otherEnt))),
                 core, otherEnt, PopupType.Medium);
             }
-            _hive.ChangeBurrowedLarva(1);
+            if (_hive.GetHive(core.Owner) is { } coreHive)
+                _hive.ChangeBurrowedLarva(coreHive, 1);
+
             QueueDel(tripper);
         }
     }

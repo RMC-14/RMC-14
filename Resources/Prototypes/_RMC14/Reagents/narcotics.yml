@@ -1,13 +1,13 @@
 - type: reagent
   parent: [ CMReagent, SpaceDrugs ]
   id: RMCSpaceDrugs
+  chemClass: Uncommon
   name: reagent-name-rmcspacedrugs
   desc: reagent-desc-rmcspacedrugs
   physicalDesc: reagent-physical-desc-syrupy
   flavor: bitter
   color: "#60A584"
   unknown: true
-  toxin: true
   overdose: 30
   criticalOverdose: 50
   metabolisms:
@@ -16,10 +16,13 @@
       effects:
       - !type:Hallucinogenic
         level: 2
+      - !type:Addictive
+        level: 1
 
 - type: reagent
   parent: RMCSpaceDrugs
   id: RMCPsilocybin #Shrooms
+  chemClass: Rare
   name: reagent-name-rmcpsilocybin
   desc: reagent-desc-rmcpsilocybin
   color: "#E700E7"

@@ -4,6 +4,7 @@
   id: RMCJug
   description: Used to contain a very large amount of chemicals or solutions. Chugging is extremely ill-advised.
   components:
+    - type: RMCReactsUnsafely
     - type: SolutionContainerManager
       solutions:
         beaker:

@@ -268,7 +268,7 @@ public sealed partial class DefibrillatorSystem : EntitySystem
                 dead = false;
 
                 // RMC14
-                _rmcDefibrillator.ApplyReviveEffects(target);
+                _rmcDefibrillator.ApplyDefibrillatorReviveEffects(target);
             }
 
             if (_mind.TryGetMind(target, out _, out var mind) &&

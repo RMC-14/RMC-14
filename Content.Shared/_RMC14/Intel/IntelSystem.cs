@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.ARES;
 using Content.Shared._RMC14.ARES.Logs;
 using Content.Shared._RMC14.CCVar;
+using Content.Shared._RMC14.Chemistry.Generation;
 using Content.Shared._RMC14.Dialog;
 using Content.Shared._RMC14.Dropship;
 using Content.Shared._RMC14.Intel.Detector;
@@ -27,6 +28,7 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.NameModifier.EntitySystems;
+using Content.Shared.Paper;
 using Content.Shared.Popups;
 using Content.Shared.Random.Helpers;
 using Content.Shared.Sprite;
@@ -47,8 +49,8 @@ namespace Content.Shared._RMC14.Intel;
 
 public sealed partial class IntelSystem : EntitySystem
 {
-    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedXenoAcidSystem _acid = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private AreaSystem _area = default!;
     [Dependency] private ARESCoreSystem _aresCore = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -65,9 +67,11 @@ public sealed partial class IntelSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private NameModifierSystem _nameModifier = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private PaperSystem _paper = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRMCPowerSystem _power = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private RMCReagentPrototypeSyncSystem _reagentSync = default!;
     [Dependency] private SkillsSystem _skills = default!;
     [Dependency] private SharedStorageSystem _storage = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -121,8 +125,10 @@ public sealed partial class IntelSystem : EntitySystem
     private static readonly EntProtoId ProgressReportProto = "RMCIntelProgressReport";
     private static readonly EntProtoId FolderProto = "RMCIntelFolder";
     private static readonly EntProtoId TechnicalManualProto = "RMCIntelTechnicalManual";
-    // private static readonly EntProtoId ResearchPaperProto = "RMCIntelResearchPaper";
-    // private static readonly EntProtoId VialBoxProto = "RMCIntelVialBox";
+    private static readonly EntProtoId ResearchPaperProto = "RMCIntelResearchPaper";
+    private static readonly EntProtoId VialBoxProto = "RMCIntelVialBox";
+    private static readonly EntProtoId ChemGrantPaperProto = "RMCChemGrantNotes";
+    private static readonly EntProtoId ChemSynthesisPaperProto = "RMCChemSynthesisNotes";
 
     private static readonly EntProtoId[] ExperimentalDeviceProtos =
     [
@@ -185,12 +191,17 @@ public sealed partial class IntelSystem : EntitySystem
 
     private readonly Dictionary<IntelSpawnerType, float> _researchPaperChances = new()
     {
-        [Close] = 25, [Medium] = 20, [Far] = 5, [Science] = 50,
+        [Close] = 6, [Medium] = 6, [Far] = 5, [Science] = 7,
+    };
+
+    private readonly Dictionary<IntelSpawnerType, float> _researchNoteChances = new()
+    {
+        [Close] = 8, [Medium] = 5, [Far] = 8, [Science] = 8,
     };
 
     private readonly Dictionary<IntelSpawnerType, float> _vialBoxChances = new()
     {
-        [Close] = 15, [Medium] = 30, [Far] = 5, [Science] = 50,
+        [Medium] = 1, [Far] = 5, [Science] = 4,
     };
 
     private int _paperScraps;
@@ -202,6 +213,7 @@ public sealed partial class IntelSystem : EntitySystem
     private int _safes;
     private int _experimentalDevices;
     private int _researchPapers;
+    private int _researchNotes;
     private int _vialBoxes;
     private TimeSpan _maxProcessTime;
     private TimeSpan _announceEvery;
@@ -269,6 +281,7 @@ public sealed partial class IntelSystem : EntitySystem
         SubscribeLocalEvent<IntelCluesComponent, MapInitEvent>(OnIntelCluesMapInit, after: [typeof(AreaSystem)]);
 
         SubscribeLocalEvent<IntelDataDiskComponent, MapInitEvent>(OnDataDiskMapInit, after: [typeof(AreaSystem)]);
+        SubscribeLocalEvent<IntelChemGrantPaperComponent, MapInitEvent>(OnChemGrantPaperMapInit, after: [typeof(AreaSystem)]);
         SubscribeLocalEvent<IntelDataDiskComponent, RefreshNameModifiersEvent>(OnDataDiskRefreshName);
         SubscribeLocalEvent<IntelDataTerminalComponent, MapInitEvent>(OnDataTerminalMapInit, after: [typeof(AreaSystem)]);
         SubscribeLocalEvent<IntelDataTerminalComponent, InteractHandEvent>(OnDataTerminalInteractHand, before: [typeof(LockSystem)]);
@@ -293,6 +306,7 @@ public sealed partial class IntelSystem : EntitySystem
         Subs.CVar(_config, RMCCVars.RMCIntelSafes, v => _safes = v, true);
         Subs.CVar(_config, RMCCVars.RMCIntelExperimentalDevices, v => _experimentalDevices = v, true);
         Subs.CVar(_config, RMCCVars.RMCIntelResearchPapers, v => _researchPapers = v, true);
+        Subs.CVar(_config, RMCCVars.RMCIntelResearchNotes, v => _researchNotes = v, true);
         Subs.CVar(_config, RMCCVars.RMCIntelVialBoxes, v => _vialBoxes = v, true);
         Subs.CVar(_config, RMCCVars.RMCIntelMaxProcessTimeMilliseconds, v => _maxProcessTime = TimeSpan.FromMilliseconds(v), true);
         Subs.CVar(_config, RMCCVars.RMCIntelAnnounceEveryMinutes, v => _announceEvery = TimeSpan.FromMinutes(v), true);
@@ -1419,6 +1433,7 @@ public sealed partial class IntelSystem : EntitySystem
 
     public void RunSpawners()
     {
+        _reagentSync.BeginBatch();
         try
         {
             var spawnerQuery = EntityQueryEnumerator<IntelSpawnerComponent>();
@@ -1450,8 +1465,9 @@ public sealed partial class IntelSystem : EntitySystem
             var dataTerminals = ActivateDataTerminalObjectives(_dataTerminals);
             var devices = SpawnIntel(ExperimentalDeviceProtos, _experimentalDevices, _experimentalDeviceChances, randomNumber: false);
             var safes = ActivateSafeObjectives(_safes);
-            // SpawnIntel(ResearchPaperProto, _researchPapers, _researchPaperChances);
-            // SpawnIntel(VialBoxProto, _vialBoxes, _vialBoxChances);
+            SpawnResearchNotes(_researchNotes);
+            SpawnIntel([ResearchPaperProto], _researchPapers, _researchPaperChances, activePosition: false, randomNumber: false, onSpawn: SetupResearchPaper);
+            SpawnIntel([VialBoxProto], _vialBoxes, _vialBoxChances, activePosition: false, randomNumber: false, onSpawn: SetupVialBox);
 
             AddFolderDetails(folders);
             AddDocumentLabels(highs, true);
@@ -1499,6 +1515,7 @@ public sealed partial class IntelSystem : EntitySystem
         finally
         {
             _spawners.Clear();
+            _reagentSync.EndBatch();
         }
     }
 
@@ -1580,6 +1597,56 @@ public sealed partial class IntelSystem : EntitySystem
         EnsureComp<IntelDetectorTrackedComponent>(diskId);
         _acid.SetCorrodible(diskId, false);
         _nameModifier.RefreshNameModifiers(diskId);
+    }
+
+    private void SpawnResearchNotes(int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            if (_random.Prob(0.7f))
+                SpawnIntel([ChemSynthesisPaperProto], 1, _researchNoteChances, activePosition: false, randomNumber: false, onSpawn: SetupChemSynthesisPaper);
+            else
+                SpawnIntel([ChemGrantPaperProto], 1, _researchNoteChances, activePosition: false, randomNumber: false, onSpawn: SetupChemGrantPaper);
+        }
+    }
+
+    private void SetupVialBox(EntityUid boxId)
+    {
+        EnsureComp<IntelVialBoxComponent>(boxId);
+        _acid.SetCorrodible(boxId, false);
+    }
+
+    private void SetupResearchPaper(EntityUid paperId)
+    {
+        EnsureComp<IntelResearchPaperComponent>(paperId);
+    }
+
+    private void SetupChemGrantPaper(EntityUid paperId)
+    {
+        var grant = EnsureComp<IntelChemGrantPaperComponent>(paperId);
+        if (grant.Grant <= 0)
+            RollChemGrant((paperId, grant));
+    }
+
+    private void OnChemGrantPaperMapInit(Entity<IntelChemGrantPaperComponent> ent, ref MapInitEvent args)
+    {
+        if (_net.IsClient || ent.Comp.Grant > 0)
+            return;
+
+        RollChemGrant(ent);
+    }
+
+    private void RollChemGrant(Entity<IntelChemGrantPaperComponent> ent)
+    {
+        ent.Comp.Grant = _random.Next(ent.Comp.MinGrant, ent.Comp.MaxGrant + 1);
+        Dirty(ent);
+
+        _paper.SetContent(ent, $"Weston-Yamada Research Grant\nDear valued researcher. Weston-Yamada has taken high interest in your recent scientific progress. To further support your work we have sent you this research grant of {ent.Comp.Grant} credits. Please scan at your local Weston-Yamada research data terminal to receive the benefits.\n\n- Weston-Yamada");
+    }
+
+    private void SetupChemSynthesisPaper(EntityUid paperId)
+    {
+        EnsureComp<IntelChemSynthesisPaperComponent>(paperId);
     }
 
     private List<EntityUid> ActivateDataTerminalObjectives(int count)
@@ -1886,6 +1953,32 @@ public sealed partial class IntelSystem : EntitySystem
     {
         if (TryGetTechTree(out var tree))
             AddPoints(tree.Value, points);
+    }
+
+    public void AddAnalyzedChemical(FixedPoint2 points)
+    {
+        if (!TryGetTechTree(out var tree))
+            return;
+
+        tree.Value.Comp.Tree.AnalyzeChemicals++;
+        AddPoints(tree.Value, points);
+    }
+
+    public void AddPendingChemical(string reagentId, string name)
+    {
+        var tree = EnsureTechTree();
+        tree.Comp.Tree.Chemicals[reagentId] = name;
+        Dirty(tree);
+        UpdateTree(tree);
+    }
+
+    public void MarkChemicalAnalyzed(string reagentId)
+    {
+        if (!TryGetTechTree(out var tree) || !tree.Value.Comp.Tree.AnalyzedChemicals.Add(reagentId))
+            return;
+
+        Dirty(tree.Value);
+        UpdateTree(tree.Value);
     }
 
     public void UpdateTree(Entity<IntelTechTreeComponent> tree)

@@ -1,0 +1,21 @@
+- type: entity
+  id: RMCSmokeBad
+  name: smoke
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Occluder
+  - type: Sprite
+    drawdepth: Effects
+    sprite: _RMC14/Effects/smoke.rsi
+    state: smoke2
+  - type: TimedDespawn
+    lifetime: 10
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: RMCBadSmoke
+    damage:
+      types:
+        Asphyxiation: 1

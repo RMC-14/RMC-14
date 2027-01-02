@@ -158,13 +158,22 @@
   boilingPoint: -84.7 # Acetylene. Close enough.
   meltingPoint: -80.7
   friction: 0.4
-  intensity: 16 # <RMC14>
-  duration: 33
+  tileReactions: #RMC14
+  - !type:SpillTileReaction
+  intensity: 10 #RMC14
+  duration: 10
   radius: 4
   fireEntity: RMCTileFireWeldingFuel
-  intensityMod: 0.1
-  durationMod: 0.7
-  radiusMod: -0.08
+  explosivePower: 0.12 # RMC14
+  explosiveFalloff: -0.1 # RMC14
+  reactiveEffects: {} # RMC14
+  fireProperties: # RMC14
+  - !type:Fueling
+    level: 5
+  - !type:Oxidizing
+    level: 3
+  - !type:Viscous
+    level: 4
   overdose: 30
   criticalOverdose: 50
   metabolisms:
@@ -172,7 +181,7 @@
       metabolismRate: 0.1
       effects:
       - !type:Toxic
-        level: 1 # </RMC14>
+        level: 1 #RMC14
 
 - type: reagent
   id: Fluorosurfactant

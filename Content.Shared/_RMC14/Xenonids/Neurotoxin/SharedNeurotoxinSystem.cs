@@ -3,6 +3,7 @@ using Content.Shared._RMC14.Areas;
 using Content.Shared._RMC14.BlurredVision;
 using Content.Shared._RMC14.Chat;
 using Content.Shared._RMC14.Deafness;
+using Content.Shared._RMC14.Dizziness;
 using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Pulling;
 using Content.Shared._RMC14.Slow;
@@ -16,7 +17,7 @@ using Content.Shared.Chat;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage;
 using Content.Shared.Drugs;
-using Content.Shared.Drunk;
+using Content.Shared._RMC14.Drugs;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Jittering;
 using Content.Shared.Mobs.Systems;
@@ -26,6 +27,7 @@ using Content.Shared.Random.Helpers;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Speech.EntitySystems;
 using Content.Shared.StatusEffect;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Robust.Shared.Audio.Systems;
@@ -67,6 +69,11 @@ public abstract partial class SharedNeurotoxinSystem : EntitySystem
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private AreaSystem _area = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SharedStatusEffectsSystem _statusEffect = default!;
+    [Dependency] private RMCDizzinessSystem _dizziness = default!;
+
+    private static readonly EntProtoId ResistNeuroStatus = "RMCStatusEffectResistNeuro";
+    private static readonly EntProtoId SeeingRainbowStatus = "RMCStatusEffectSeeingRainbow";
 
     private readonly HashSet<Entity<MarineComponent>> _marines = new();
     public override void Initialize()
@@ -95,6 +102,12 @@ public abstract partial class SharedNeurotoxinSystem : EntitySystem
         {
             return;
         }
+
+        if (_statusEffect.HasStatusEffect(args.Target, ResistNeuroStatus))
+            return;
+
+        if (HasComp<SynthComponent>(args.Target))
+            return;
 
         var time = _timing.CurTime;
 
@@ -148,6 +161,12 @@ public abstract partial class SharedNeurotoxinSystem : EntitySystem
                 if (ev.Cancelled)
                     continue;
 
+                if (_statusEffect.HasStatusEffect(marine, ResistNeuroStatus))
+                    continue;
+
+                if (HasComp<SynthComponent>(marine))
+                    continue;
+
                 if (!EnsureComp<NeurotoxinComponent>(marine, out var builtNeurotoxin))
                 {
                     builtNeurotoxin.LastMessage = time;
@@ -181,7 +200,9 @@ public abstract partial class SharedNeurotoxinSystem : EntitySystem
 
             neuro.NextNeuroEffectAt = time + neuro.UpdateEvery;
 
-            if (neuro.NeurotoxinAmount <= 0 || HasComp<SynthComponent>(uid))
+            if (neuro.NeurotoxinAmount <= 0 ||
+                HasComp<SynthComponent>(uid) ||
+                _statusEffect.HasStatusEffect(uid, ResistNeuroStatus))
             {
                 RemCompDeferred<NeurotoxinComponent>(uid);
                 continue;
@@ -192,7 +213,7 @@ public abstract partial class SharedNeurotoxinSystem : EntitySystem
 
             //Basic Effects
             _stamina.DoStaminaDamage(uid, neuro.StaminaDamagePerTick, visual: false);
-            _statusEffects.TryAddStatusEffect<DrunkComponent>(uid, "Drunk", neuro.DizzyStrength, true);
+            _dizziness.MakeDizzy(uid, neuro.Dizziness);
 
             NeurotoxinNonStackingEffects(uid, neuro, time, out var coughChance, out var stumbleChance);
             NeurotoxinStackingEffects(uid, neuro, time);
@@ -212,7 +233,7 @@ public abstract partial class SharedNeurotoxinSystem : EntitySystem
                 _popup.PopupEntity(Loc.GetString("rmc-stumble"), uid, uid, PopupType.MediumCaution);
                 _daze.TryDaze(uid, neuro.DazeLength * 5, true, stutter: true);
                 _jitter.DoJitter(uid, neuro.StumbleJitterTime, true);
-                _statusEffects.TryAddStatusEffect<DrunkComponent>(uid, "Drunk", neuro.DizzyStrengthOnStumble, true);
+                _dizziness.MakeDizzy(uid, neuro.DizzinessOnStumble);
                 var ev = new NeurotoxinEmoteEvent() { Emote = neuro.PainId };
                 RaiseLocalEvent(uid, ev);
             }
@@ -426,7 +447,7 @@ public abstract partial class SharedNeurotoxinSystem : EntitySystem
                 var ev = new NeurotoxinEmoteEvent() { Emote = neurotoxin.GiggleId };
                 RaiseLocalEvent(victim, ev);
                 //TODO RMC14 hallucination status - more in depth than neuro
-                _statusEffects.TryAddStatusEffect<SeeingRainbowsStatusEffectComponent>(victim, "StatusEffectSeeingRainbow", neurotoxin.RainbowDuration, true);
+                _statusEffect.TryUpdateStatusEffectDuration(victim, SeeingRainbowStatus, neurotoxin.RainbowDuration);
                 break;
             case NeuroHallucinations.Mortar:
                 position = HallucinationSoundOffset(victim, 7);

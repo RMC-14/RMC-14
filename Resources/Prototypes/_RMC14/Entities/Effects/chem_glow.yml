@@ -1,0 +1,11 @@
+- type: entity
+  id: RMCChemGlow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    enabled: true
+    radius: 1.4
+    energy: 1
+    color: "#f88818"
+  - type: TimedDespawn
+    lifetime: 6

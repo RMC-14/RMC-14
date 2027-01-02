@@ -1,3 +1,4 @@
+using Content.Shared._RMC14.Body;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Medical.Stasis;
 using Content.Shared._RMC14.Medical.Wounds;
@@ -44,6 +45,7 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
 
     // RMC14
     [Dependency] private CMStasisBagSystem _cmStasisBag = default!;
+    [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
 
     public override void Initialize()
@@ -82,9 +84,15 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
                 continue;
 
             // Adds blood to their blood level if it is below the maximum; Blood regeneration. Must be alive.
-            if (bloodSolution.Volume < bloodSolution.MaxVolume && !_mobStateSystem.IsDead(uid))
+            if (bloodSolution.Volume < bloodstream.BloodMaxVolume && !_mobStateSystem.IsDead(uid) && _rmcBloodstream.TryPayBloodRegenHunger((uid, bloodstream))) // RMC14
             {
                 TryModifyBloodLevel((uid, bloodstream), bloodstream.BloodRefreshAmount);
+            }
+            // RMC14 drain overfilled blood back down to normal at regen rate
+            else if (bloodSolution.Volume > bloodstream.BloodMaxVolume && !_mobStateSystem.IsDead(uid))
+            {
+                var excess = bloodSolution.Volume - bloodstream.BloodMaxVolume;
+                _rmcBloodstream.TryModifyBloodLevelQuiet((uid, bloodstream), -FixedPoint2.Min(bloodstream.BloodRefreshAmount, excess));
             }
 
             // Removes blood from the bloodstream based on bleed amount (bleed rate)
@@ -322,8 +330,11 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
     {
         TryModifyBleedAmount(ent.AsNullable(), -ent.Comp.BleedAmount);
 
-        if (SolutionContainer.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution, out var bloodSolution))
-            TryModifyBloodLevel(ent.AsNullable(), bloodSolution.AvailableVolume);
+        if (SolutionContainer.ResolveSolution(ent.Owner, ent.Comp.BloodSolutionName, ref ent.Comp.BloodSolution, out var bloodSolution) &&
+            bloodSolution.Volume < ent.Comp.BloodMaxVolume) // RMC14
+        {
+            TryModifyBloodLevel(ent.AsNullable(), ent.Comp.BloodMaxVolume - bloodSolution.Volume);
+        }
 
         if (SolutionContainer.ResolveSolution(ent.Owner, ent.Comp.ChemicalSolutionName, ref ent.Comp.ChemicalSolution))
             SolutionContainer.RemoveAllSolution(ent.Comp.ChemicalSolution.Value);
@@ -340,7 +351,10 @@ public abstract partial class SharedBloodstreamSystem : EntitySystem
             return 0.0f;
         }
 
-        return bloodSolution.FillFraction;
+        // RMC14
+        return ent.Comp.BloodMaxVolume > FixedPoint2.Zero
+            ? bloodSolution.Volume.Float() / ent.Comp.BloodMaxVolume.Float()
+            : bloodSolution.FillFraction;
     }
 
     /// <summary>

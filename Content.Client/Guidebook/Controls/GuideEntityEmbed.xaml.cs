@@ -34,6 +34,7 @@ public sealed partial class GuideEntityEmbed : BoxContainer, IDocumentTag
     private readonly TagSystem _tagSystem;
     private readonly ExamineSystem _examineSystem;
     private readonly GuidebookSystem _guidebookSystem;
+    private readonly SpriteSystem _spriteSystem; // RMC14
 
     private readonly ISawmill _sawmill;
 
@@ -56,6 +57,7 @@ public sealed partial class GuideEntityEmbed : BoxContainer, IDocumentTag
         _tagSystem = _systemManager.GetEntitySystem<TagSystem>();
         _examineSystem = _systemManager.GetEntitySystem<ExamineSystem>();
         _guidebookSystem = _systemManager.GetEntitySystem<GuidebookSystem>();
+        _spriteSystem = _systemManager.GetEntitySystem<SpriteSystem>(); // RMC14
         _sawmill = _logManager.GetSawmill("guidebook.entity");
         MouseFilter = MouseFilterMode.Stop;
     }
@@ -147,6 +149,11 @@ public sealed partial class GuideEntityEmbed : BoxContainer, IDocumentTag
         var ent = _entityManager.Spawn(proto, MapCoordinates.Nullspace);
 
         _tagSystem.AddTag(ent, GuidebookSystem.GuideEmbedTag);
+
+        // RMC14
+        if (_entityManager.HasComponent<SpriteComponent>(ent))
+            _spriteSystem.SetSnapCardinals(ent, false);
+
         View.SetEntity(ent);
 
         if (!args.TryGetValue("Caption", out var caption))

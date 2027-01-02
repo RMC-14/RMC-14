@@ -135,3 +135,6 @@
   - type: RemoveComponents
     components:
     - type: CanBeLarvaQueued
+  - type: XenoPlasmaBlood
+    plasmaTypes:
+    - RMCPurplePlasma

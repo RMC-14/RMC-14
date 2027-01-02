@@ -65,3 +65,7 @@
     randomGearOther:
     -
       - [ CMSheetMetal20, RMCBinoculars ]
+    -
+      - [ RMCChemGrantNotesHigh ]
+      - [ RMCChemGrantNotes ]
+      - [ RMCChemUniqueSynthesisNotesTierThree ]

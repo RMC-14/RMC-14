@@ -10,3 +10,16 @@
       amount: 4
   products:
     RMCSulphuricAcid: 1
+
+- type: reaction
+  id: RMCEthanol
+  priority: 5
+  reactants:
+    RMCCarbon:
+      amount: 2
+    RMCOxygen:
+      amount: 1
+    RMCHydrogen:
+      amount: 6
+  products:
+    RMCEthanol: 1

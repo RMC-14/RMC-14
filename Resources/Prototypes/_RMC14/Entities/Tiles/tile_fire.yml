@@ -51,6 +51,9 @@
     id: RMCTileFire
     extinguishInstantly: true
     duration: 20
+  - type: Reactive
+    groups:
+      RMCGenerated: [ Touch ]
   - type: Appearance
   - type: GenericVisualizer
     visuals:
@@ -708,3 +711,43 @@
           Two: { state: red_2 }
           Three: { state: red_3 }
           Four: { state: red_4 }
+
+- type: entity
+  parent: RMCTileFire
+  id: RMCTileFireGenerated
+  suffix: Generated
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "base" ]
+      state: dynamic_4
+  - type: RMCFireColor
+  - type: GenericVisualizer
+    visuals:
+      enum.TileFireLayers.Base:
+        base:
+          One: { state: dynamic_1 }
+          Two: { state: dynamic_2 }
+          Three: { state: dynamic_3 }
+          Four: { state: dynamic_4 }
+
+- type: entity
+  parent: RMCTileFire
+  id: RMCTileFireMolotovGreen
+  components:
+  - type: Sprite
+    layers:
+    - map: [ "base" ]
+      state: green_4
+  - type: PointLight
+    color: "#069420"
+  - type: RMCIgniteOnCollide
+    burnColor: "#00FF00"
+  - type: GenericVisualizer
+    visuals:
+      enum.TileFireLayers.Base:
+        base:
+          One: { state: green_1 }
+          Two: { state: green_2 }
+          Three: { state: green_3 }
+          Four: { state: green_4 }

@@ -43,7 +43,9 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IA
 
     public void HandleClick(string link)
     {
-        if (!_entries.TryGetValue(link, out var entry))
+        // RMC14
+        var parts = link.Split('#', 2);
+        if (!_entries.TryGetValue(parts[0], out var entry))
             return;
 
         if (Tree.TryGetIndexFromMetadata(entry, out var index))
@@ -53,6 +55,15 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IA
         }
         else
             ShowGuide(entry);
+
+        // RMC14
+        if (parts.Length < 2)
+            return;
+
+        var (linkableControls, _) = GetLinkableControlsAndLinks(EntryContainer);
+        var target = linkableControls.FirstOrDefault(control => control.RepresentedPrototype?.ID == parts[1]);
+        if (target?.RepresentedPrototype is { } prototype)
+            ScrollToPrototype(prototype);
     }
 
     public void HandleAnchor(IPrototypeLinkControl prototypeLinkControl)
@@ -61,6 +72,12 @@ public sealed partial class GuidebookWindow : FancyWindow, ILinkClickHandler, IA
         if (prototype == null)
             return;
 
+        ScrollToPrototype(prototype); // RMC14
+    }
+
+    // RMC14
+    private void ScrollToPrototype(IPrototype prototype)
+    {
         var (linkableControls, _) = GetLinkableControlsAndLinks(EntryContainer);
         foreach (var linkableControl in linkableControls)
         {

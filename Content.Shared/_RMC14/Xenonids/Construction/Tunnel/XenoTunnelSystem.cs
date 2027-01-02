@@ -149,7 +149,7 @@ public sealed partial class XenoTunnelSystem : EntitySystem
 
     private void OnExamine(Entity<XenoTunnelComponent> xenoTunnel, ref ExaminedEvent args)
     {
-        if (HasComp<GhostComponent>(args.Examiner) || (HasComp<XenoComponent>(args.Examiner) && _hive.FromSameHive(args.Examiner, xenoTunnel.Owner)))
+        if (HasComp<GhostComponent>(args.Examiner) || (HasComp<XenoComponent>(args.Examiner) && _hive.FromSameHiveOrAlly(args.Examiner, xenoTunnel.Owner)))
         {
             if (!TryGetHiveTunnelName(xenoTunnel, out var tunnelName))
                 return;
@@ -611,7 +611,7 @@ public sealed partial class XenoTunnelSystem : EntitySystem
             Impact = LogImpact.Low,
         };
 
-        if (_hive.FromSameHive(xenoTunnel.Owner, uid) && HasComp<TunnelRenamerComponent>(uid))
+        if (_hive.FromSameHiveOrAlly(xenoTunnel.Owner, uid) && HasComp<TunnelRenamerComponent>(uid))
         {
             args.Verbs.Add(renameTunnelVerb);
         }

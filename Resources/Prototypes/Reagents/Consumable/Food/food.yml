@@ -9,6 +9,12 @@
   flavor: nutriment
   color: "#664330"
   isCM: true
+  plantMetabolism: #RMC14
+  - !type:Fertilizing
+    nutrientMod: 1
+    level: 1
+    healthMod: 0.5
+    yieldMod: 0.1
   metabolisms:
     Food:
       metabolismRate: 0.1
