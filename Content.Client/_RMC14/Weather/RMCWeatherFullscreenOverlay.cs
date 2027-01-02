@@ -156,21 +156,31 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
             _grids.Clear();
             _map.FindGridsIntersecting(mapId, worldBounds, ref _grids);
 
+            // draw from biggest to smallest grid
+            _grids.Sort((a, b) => b.Comp.ChunkCount.CompareTo(a.Comp.ChunkCount));
+
             foreach (var grid in _grids)
             {
                 var gridWorld = _xform.GetWorldMatrix(grid.Owner);
                 handle.SetTransform(Matrix3x2.Multiply(gridWorld, toMask));
 
+                // For grids that AREN'T the biggest grid, first draw black on non-raining tiles to "erase" rain
+                if (grid != _grids[0])
+                {
+                    foreach (var tile in _map.GetTilesIntersecting(grid.Owner, grid.Comp, worldAABB.Enlarged(MaskMargin)))
+                    {
+                        if (GetCachedDensity(grid, tile.GridIndices, mapId, gridWorld) * weatherStrength < 0.001f)
+                            handle.DrawRect(Box2.FromDimensions(tile.GridIndices - new Vector2(0.01f), Vector2.One * 1.02f), Color.Black);
+                    }
+                }
+
+                // Then draw white to re-color tiles that should be raining based on our grid.
+                // If this is the largest grid it only does this part.
                 foreach (var tile in _map.GetTilesIntersecting(grid.Owner, grid.Comp, worldAABB.Enlarged(MaskMargin)))
                 {
-                    var key = (grid.Owner, tile.GridIndices);
-                    if (!_densityCache.TryGetValue(key, out var density))
-                    {
-                        density = GetRainDensity(grid, tile.GridIndices, mapId, gridWorld) * weatherStrength;
-                        _densityCache[key] = density;
-                    }
+                    var density = GetCachedDensity(grid, tile.GridIndices, mapId, gridWorld) * weatherStrength;
 
-                    if (density <= 0f)
+                    if (density < 0.001f)
                         continue;
 
                     anyRain = true;
@@ -314,14 +324,22 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         offset = new Vector2(offset.X % scale, offset.Y % scale);
     }
 
+    private float GetCachedDensity(Entity<MapGridComponent> grid, Vector2i index, MapId mapId, Matrix3x2 gridWorld)
+    {
+        var key = (grid.Owner, index);
+        if (!_densityCache.TryGetValue(key, out var density))
+        {
+            density = GetRainDensity(grid, index, mapId, gridWorld);
+            _densityCache[key] = density;
+        }
+
+        return density;
+    }
+
     /// <summary>
     ///     Returns 1 if the tile can have rain, 0 otherwise.
     /// </summary>
-    private float GetRainDensity(
-        Entity<MapGridComponent> grid,
-        Vector2i index,
-        MapId mapId,
-        Matrix3x2 gridWorld)
+    private float GetRainDensity(Entity<MapGridComponent> grid, Vector2i index, MapId mapId, Matrix3x2 gridWorld)
     {
         if (_map.TryGetTileRef(grid, grid, index, out var tile) &&
             _weather.CanWeatherAffect(grid, grid, tile))
