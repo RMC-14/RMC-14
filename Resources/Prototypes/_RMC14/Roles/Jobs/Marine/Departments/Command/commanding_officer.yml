@@ -61,6 +61,7 @@
   special:
   - !type:AddComponentSpecial
     components:
+    - type: MutinyForcedLoyalist
     - type: Skills
       preset: RMCSkillPresetCommander
     - type: MarineOrders
