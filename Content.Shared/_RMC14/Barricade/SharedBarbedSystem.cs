@@ -119,8 +119,19 @@ public abstract partial class SharedBarbedSystem : EntitySystem
         if (!ent.Comp.IsBarbed || !TryComp<ToolComponent>(args.Used, out var tool))
             return;
 
-        if (!_toolSystem.HasQuality(args.Used, ent.Comp.RemoveQuality, tool))
+        TimeSpan cutTime;
+        if (_toolSystem.HasQuality(args.Used, ent.Comp.RemoveQuality, tool))
+        {
+            cutTime = ent.Comp.CutTime;
+        }
+        else if (_toolSystem.HasQuality(args.Used, ent.Comp.SecondaryRemoveQuality, tool))
+        {
+            cutTime = ent.Comp.SecondaryCutTime;
+        }
+        else
+        {
             return;
+        }
 
         if (_xenoAcid.IsMelted(ent))
         {
@@ -133,7 +144,7 @@ public abstract partial class SharedBarbedSystem : EntitySystem
 
         args.Handled = true;
         _popupSystem.PopupClient(Loc.GetString("barbed-wire-cutting-action-begin"), ent, args.User);
-        var cutDoAfter = new DoAfterArgs(EntityManager, args.User, ent.Comp.CutTime, new CutBarbedDoAfterEvent(), ent, used: args.Used)
+        var cutDoAfter = new DoAfterArgs(EntityManager, args.User, cutTime, new CutBarbedDoAfterEvent(), ent, used: args.Used)
         {
             BreakOnMove = true,
             BreakOnDamage = true,

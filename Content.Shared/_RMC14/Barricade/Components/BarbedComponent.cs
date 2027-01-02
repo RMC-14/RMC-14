@@ -27,6 +27,9 @@ public sealed partial class BarbedComponent : Component
     [DataField]
     public ProtoId<ToolQualityPrototype> RemoveQuality = "Cutting";
 
+    [DataField]
+    public ProtoId<ToolQualityPrototype> SecondaryRemoveQuality = "FenceCutting";
+
     [DataField, AutoNetworkedField]
     public SoundSpecifier? CutSound = new SoundPathSpecifier("/Audio/Items/wirecutter.ogg")
     {
@@ -44,6 +47,9 @@ public sealed partial class BarbedComponent : Component
 
     [DataField]
     public TimeSpan CutTime = TimeSpan.FromSeconds(1);
+
+    [DataField]
+    public TimeSpan SecondaryCutTime = TimeSpan.FromSeconds(2);
 
     [DataField]
     public string FixtureId = "fix1";
