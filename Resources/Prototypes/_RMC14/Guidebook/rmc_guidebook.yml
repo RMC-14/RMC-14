@@ -91,12 +91,19 @@
   text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCResearch.xml"
   children:
   - RMCResearchSimulator
+  - RMCBotany
 
 - type: guideEntry
   parent: RMC
   id: RMCResearchSimulator
   name: "Synthesis Simulator"
   text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCResearchSimulator.xml"
+
+- type: guideEntry
+  parent: RMC
+  id: RMCBotany
+  name: "Botany"
+  text: "/ServerInfo/Guidebook/_RMC14/Guides/RMCBotany.xml"
 
 - type: guideEntry
   parent: RMC
