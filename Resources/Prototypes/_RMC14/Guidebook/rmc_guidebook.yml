@@ -29,6 +29,7 @@
   children:
   - RMCGuideRoleRifleman
   - RMCGuideRoleDrone
+  - RMCGuideRoleXenoEarly
 
 - type: guideEntry
   parent: RMC
@@ -43,6 +44,12 @@
   priority: 2
   name: "Drone Guide"
   text: "/ServerInfo/Guidebook/_RMC14/Guides/Xenonid/RMCGuideRoleDrone.xml"
+- type: guideEntry
+  parent: RMC
+  id: RMCGuideRoleXenoEarly
+  priority: 3
+  name: "Xeno Early Guide"
+  text: "/ServerInfo/Guidebook/_RMC14/Guides/Xenonid/RMCGuideXenoEarly.xml"
 
 # Humanoid Roles
 - type: guideEntry
