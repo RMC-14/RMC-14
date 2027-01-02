@@ -3,6 +3,7 @@ using Content.Client.Resources;
 using Content.Client.Weather;
 using Content.Shared._RMC14.Weather;
 using Robust.Client.Graphics;
+using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Enums;
 using Robust.Shared.Graphics;
@@ -18,6 +19,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     [Dependency] private IClyde _clyde = default!;
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private ILightManager _light = default!;
+    [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -27,6 +29,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
 
     private static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(0.1);
 
+    private readonly EntityLookupSystem _lookup;
     private readonly SharedMapSystem _map;
     private readonly RMCWeatherSystem _rmcWeather;
     private readonly WeatherSystem _weather;
@@ -37,16 +40,18 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     private readonly ShaderInstance _polarAccumShader;
     private List<Entity<MapGridComponent>> _grids = new();
     private readonly Dictionary<(EntityUid Grid, Vector2i Index), float> _densityCache = new();
+    private readonly HashSet<Entity<RMCBlockWeatherComponent>> _rmcWeatherBlockers = new();
     private TimeSpan _cacheClearAt = TimeSpan.Zero;
     private IRenderTexture? _mask;
     private IRenderTexture? _maskBlurBuffer;
     private IRenderTexture? _weatherAccumulation;
+    private List<EntityUid> _blockersToRampUp = new();
+    private Dictionary<EntityUid, float> _blockerDraws = new();
 
     private Vector2 _noise1Offset;
     private Vector2 _noise2Offset;
 
-    public float MaskBlur = 16f;
-
+    private const float MaskBlur = 16f;
     // Extra tiles drawn past the edge of the screen, so that the mask blur doesn't always fade to black on the screen edge
     private const float MaskMargin = 1f;
 
@@ -58,12 +63,15 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     private const int PolarRows = 32;
     private const float MaxRainTiles = 16f;
 
+    private const float WeatherBlockerRampSeconds = 0.5f;
+
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;
 
     public RMCWeatherFullscreenOverlay()
     {
         IoCManager.InjectDependencies(this);
+        _lookup = _entMan.System<EntityLookupSystem>();
         _map = _entMan.System<SharedMapSystem>();
         _rmcWeather = _entMan.System<RMCWeatherSystem>();
         _weather = _entMan.System<WeatherSystem>();
@@ -188,6 +196,41 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
                         new Color(density, density, density, 1f));
                 }
             }
+
+            // lastly, if the player is inside a weather blocker, erase rain that's inside that blocker.
+            if (_player.LocalEntity is { } player &&
+                _entMan.TryGetComponent(player, out TransformComponent? playerXform) &&
+                playerXform.MapID == mapId)
+            {
+                var playerPos = _xform.GetMapCoordinates(player, playerXform).Position;
+
+                _rmcWeatherBlockers.Clear();
+                _lookup.GetEntitiesIntersecting(mapId, worldAABB, _rmcWeatherBlockers, LookupFlags.Static | LookupFlags.Approximate);
+                handle.SetTransform(toMask);
+
+                _blockersToRampUp.Clear();
+
+                foreach (var blocker in _rmcWeatherBlockers)
+                {
+                    var uid = blocker.Owner;
+                    if (!_entMan.TryGetComponent(uid, out TransformComponent? xform) ||
+                        xform.MapID != mapId)
+                    {
+                        continue;
+                    }
+
+                    var roofBounds = _lookup.GetAABBNoContainer(uid,
+                        _xform.GetWorldPosition(xform),
+                        _xform.GetWorldRotation(xform));
+
+                    if (roofBounds.Contains(playerPos))
+                    {
+                        _blockersToRampUp.Add(blocker);
+                    }
+                }
+
+                UpdateAndDrawBlockers(handle, _blockersToRampUp);
+            }
         }, Color.Black);
 
         if (!anyRain)
@@ -294,7 +337,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     }
 
     /// <summary>
-    ///     Moves a noise layer's scroll position forward by one frame.
+    /// Moves a noise layer's scroll position forward by one frame.
     /// </summary>
     private static void AdvanceNoise(
         ref Vector2 offset,
@@ -337,7 +380,7 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
     }
 
     /// <summary>
-    ///     Returns 1 if the tile can have rain, 0 otherwise.
+    /// Returns 1 if the tile can have rain, 0 otherwise.
     /// </summary>
     private float GetRainDensity(Entity<MapGridComponent> grid, Vector2i index, MapId mapId, Matrix3x2 gridWorld)
     {
@@ -349,6 +392,43 @@ public sealed partial class RMCWeatherFullscreenOverlay : Overlay
         }
 
         return 0f;
+    }
+
+    /// <summary>
+    /// Blockers the player is under hide weather, but to prevent "pop-in" the blocker effects are ramped up and down.
+    /// This function updates the ramp and draws the blockers onto the mask.
+    /// </summary>
+    /// <param name="handle">drawing handle</param>
+    /// <param name="blockerToRampUp">which blocker is getting ramped up instead of down, if any.</param>
+    private void UpdateAndDrawBlockers(DrawingHandleWorld handle, List<EntityUid> blockersToRampUp)
+    {
+        foreach (var blocker in blockersToRampUp)
+        {
+            _blockerDraws.TryAdd(blocker, 0);
+        }
+
+        var dt = (float)_timing.FrameTime.TotalSeconds / WeatherBlockerRampSeconds;
+
+        foreach (var (blocker, value) in _blockerDraws)
+        {
+            var change = blockersToRampUp.Contains(blocker) ? dt : -dt;
+            var newValue = Math.Clamp(_blockerDraws[blocker] + change, 0f, 1f);
+            if (newValue <= 0f)
+                _blockerDraws.Remove(blocker);
+            else
+            {
+                _blockerDraws[blocker] = newValue;
+
+                if (!_entMan.TryGetComponent(blocker, out TransformComponent? xform))
+                    continue;
+
+                var roofBounds = _lookup.GetAABBNoContainer(blocker,
+                    _xform.GetWorldPosition(xform),
+                    _xform.GetWorldRotation(xform));
+
+                handle.DrawRect(roofBounds, new Color(0f, 0f, 0f, newValue));
+            }
+        }
     }
 
     protected override void DisposeBehavior()
