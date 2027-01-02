@@ -8,7 +8,7 @@
   startingGear: RMCGearSurvivorFiorinaRiotInProgressCMBRiotControlSynth
   icon: "RMCJobIconCMBRiotSynthetic"
   accessGroups:
-  - ColonistSec
+  - ColonistSynth
   spawnMenuRoleName: CMB Riot Control Synthetic (Fiorina Special Survivor)
   greeting: rmc-job-greeting-riot-in-progress
   ranks:
@@ -42,14 +42,15 @@
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
+    - type: EquipSurvivorPreset
+      preset: RMCGearPresetSurvivorFiorinaRiotInProgressCMBSynths
 
 - type: startingGear
   id: RMCGearSurvivorFiorinaRiotInProgressCMBRiotControlSynth
   equipment:
     jumpsuit: RMCSwatCMBUniform # TODO RMC14: Drop pouch with flashbangs and handcuffs
     id: RMCIDCardCMBDeputySurvivor
-    back: RMCBackpackTyrargo
-    head: CMHeadBeretCMB
+    back: RMCSatchelTyrargo
     outerClothing: RMCArmorPMCRiotCMBSynth
     ears: RMCHeadsetDistressBureauDamaged
     eyes: CMGlassesSecurity
@@ -66,6 +67,16 @@
     outerClothing:
     - RMCGrenadeFlashBang
     - RMCTelescopicBaton
+
+- type: entity
+  id: RMCGearPresetSurvivorFiorinaRiotInProgressCMBSynths
+  name: RiP Synth headgear survivor preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomOutfits:
+    - [ CMHeadBeretCMB ]
+    - [ RMCHeadCapBureau ]
 
 - type: entity
   parent: CMSpawnPointJobBase

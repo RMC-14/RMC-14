@@ -202,5 +202,4 @@
   components:
     - type: StorageFill
       contents:
-        - id: RMCFlashlight
         - id: CMScrewdriver

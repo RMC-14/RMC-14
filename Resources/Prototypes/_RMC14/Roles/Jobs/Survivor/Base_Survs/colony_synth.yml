@@ -13,8 +13,7 @@
   whitelistParent: RMCJobSynthetic
   supervisors: cm-job-supervisors-colonists
   accessGroups:
-  - Colony # Colony All Access
-  - ColonistSynthShipside # Med, Engi, Synth
+  - ColonistSynth
   basePlaytimeTracker: true
   special:
   - !type:AddComponentSpecial

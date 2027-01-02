@@ -352,6 +352,18 @@
   components:
   - type: PresetIdCard
     job: RMCJobSynthetic
+    
+- type: entity
+  parent: CMIDCardGold
+  id: RMCIDCardUNSurvSynth
+  name: synth ID card
+  components:
+  - type: PresetIdCard
+    job: RMCJobSynthetic
+  - type: ItemIFF
+    factions:
+    - FactionSurvivor
+    - FactionMarine
 
 - type: entity
   parent: CMIDCardLanyard

@@ -11,6 +11,8 @@
   hasIcon: true
   ranks:
     RMCRankCivilianOfficer: []
+  accessGroups:
+  - ColonistSynth
   special:
   - !type:AddComponentSpecial
     components:

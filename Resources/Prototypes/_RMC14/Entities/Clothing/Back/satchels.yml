@@ -1264,11 +1264,9 @@
     - type: StorageFill
       contents:
         - id: CMSheetMetal20
-        - id: RMCRadioHandheldColony
         - id: CMRollerBedSpawnFolded
         - id: CMMultitool
         - id: RMCCableCoil30
-        - id: CMHealthAnalyzer
         - id: RMCSynthResetKey
 
 - type: entity

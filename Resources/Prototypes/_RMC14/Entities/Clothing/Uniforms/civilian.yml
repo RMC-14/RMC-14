@@ -94,3 +94,26 @@
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Uniforms/Supply/chef.rsi
+    
+# Detective Uniforms
+- type: entity
+  parent: RMCArmoredUniformBase
+  id: RMCJumpsuitDetective
+  name: detective suit pants
+  description: A washed out white shirt with a black tie and brown slacks.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/detective_brown.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/detective_brown.rsi
+
+- type: entity
+  parent: RMCJumpsuitDetective
+  id: RMCJumpsuitDetectiveGrey
+  name: grey suit pants
+  description: A washed out white shirt with a red tie and black slacks.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/detective_grey.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/Uniforms/Liaison/detective_grey.rsi

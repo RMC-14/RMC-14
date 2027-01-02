@@ -8,6 +8,7 @@
   icon: "RMCJobIconCMBSupportSynthetic"
   accessGroups:
   - ColonistSec
+  - ColonistSynth
   spawnMenuRoleName: CMB Support Synthetic (Fiorina Special Survivor)
   greeting: rmc-job-greeting-riot-in-progress
   ranks:
@@ -37,14 +38,15 @@
       background:
         sprite: /Textures/_RMC14/Interface/map_blips/CMB.rsi
         state: background_cmb
+    - type: EquipSurvivorPreset
+      preset: RMCGearPresetSurvivorFiorinaRiotInProgressCMBSynths
 
 - type: startingGear
   id: RMCGearSurvivorFiorinaRiotInProgressCMBSupportSynth
   equipment:
     jumpsuit: RMCSwatCMBUniform # TODO RMC14: Webbing fill
     id: RMCIDCardCMBDeputySurvivor
-    back: RMCBackpackTyrargo
-    head: RMCHeadCapBureau
+    back: RMCSatchelTyrargo
     outerClothing: RMCCoatBureauDeputy
     ears: RMCHeadsetDistressBureauDamaged
     eyes: CMGlassesSecurity

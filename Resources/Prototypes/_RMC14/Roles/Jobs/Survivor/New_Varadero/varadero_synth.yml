@@ -10,8 +10,7 @@
     RMCRankWarrantOfficer: [ ]
   supervisors: rmc-job-supervisors-commander
   accessGroups:
-  - Colony
-  - ColonistSynthShipside
+  - ColonistSynth
   startingGear: RMCGearSurvivorUNMCSynthetic
   greeting: rmc-job-greeting-varadero
   spawnMenuRoleName: UNMC Support Synthetic (NV Survivor)
@@ -55,7 +54,7 @@
 - type: startingGear
   id: RMCGearSurvivorUNMCSynthetic
   equipment:
-    id: RMCIDCardSynth
+    id: RMCIDCardUNSurvSynth
     back: RMCBackpackNV
     jumpsuit: RMCJumpsuitMarineNVSynth
     shoes: CMBootsUrbanFilled

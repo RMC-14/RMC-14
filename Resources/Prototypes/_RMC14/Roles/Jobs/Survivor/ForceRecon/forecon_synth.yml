@@ -12,8 +12,7 @@
     RMCRankWarrantOfficer: [ ]
   supervisors: rmc-job-supervisors-commander
   accessGroups:
-  - Colony # ACCESS_LIST_COLONIAL_ALL
-  - ColonistSynthShipside # All medbay + engineering + synth accesses
+  - ColonistSynth
   startingGear: RMCGearForeconSynthetic
   spawnMenuRoleName: FORECON Synthetic (Survivor)
   icon: "RMCJobIconReconSynthetic"
@@ -42,7 +41,7 @@
 - type: startingGear
   id: RMCGearForeconSynthetic
   equipment:
-    id: RMCIDCardSynth
+    id: RMCIDCardUNSurvSynth
     back: CMSatchelFillColonySynthetic # TODO RMC14 check loadouts for synth survivors to see if there's a backpack category
     jumpsuit: CMJumpsuitMaintTech
     shoes: RMCShoesRedKnife
