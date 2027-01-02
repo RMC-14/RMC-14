@@ -78,11 +78,11 @@
         <!-- Beaker Section -->
         <BoxContainer Orientation="Vertical" Margin="0 6 0 0">
             <BoxContainer Orientation="Horizontal" Margin="0 0 0 4">
-                <Label Text="{Loc rmc-cryo-cell-beaker-header}" StyleClasses="LabelKeyText" HorizontalExpand="True" />
+                <Label Text="{Loc rmc-cryo-cell-beaker-header}" StyleClasses="LabelKeyText" Margin="0 0 10 0" />
+                <Label Name="BeakerStatusLabel" HorizontalExpand="True" />
                 <Button Name="EjectBeakerButton" Text="{Loc rmc-cryo-cell-beaker-eject}" MinWidth="60" />
             </BoxContainer>
             <cc:HSeparator Color="#4972A1" Margin="0 4" />
-            <Label Name="BeakerStatusLabel" Text="{Loc rmc-cryo-cell-beaker-no-beaker}" />
             <Label Name="BeakerContentsLabel" Visible="False" />
         </BoxContainer>
     </BoxContainer>

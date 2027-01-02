@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Content.Shared._RMC14.Medical.CryoCell;
 using Content.Shared.Atmos;
@@ -148,7 +149,6 @@ public sealed partial class CryoCellWindow : DefaultWindow
 
         if (!cryoCell.UIIsBeakerLoaded)
         {
-            BeakerStatusLabel.Visible = true;
             BeakerStatusLabel.Text = Loc.GetString("rmc-cryo-cell-beaker-no-beaker");
             BeakerContentsLabel.Visible = false;
             BeakerContentsLabel.Text = string.Empty;
@@ -157,25 +157,21 @@ public sealed partial class CryoCellWindow : DefaultWindow
 
         if (cryoCell.UIBeakerContents.Length == 0)
         {
-            BeakerStatusLabel.Visible = true;
             BeakerStatusLabel.Text = Loc.GetString("rmc-cryo-cell-beaker-empty");
             BeakerContentsLabel.Visible = false;
             BeakerContentsLabel.Text = string.Empty;
             return;
         }
 
-        BeakerStatusLabel.Visible = false;
+        BeakerStatusLabel.Text = $"{cryoCell.UIBeakerUnits}/{cryoCell.UIBeakerMaxUnits} units";
         BeakerContentsLabel.Visible = true;
 
         var builder = new StringBuilder();
         foreach (var reagent in cryoCell.UIBeakerContents)
         {
-            if (builder.Length > 0)
-                builder.AppendLine();
-
-            builder.Append($"{reagent.Volume} units of {reagent.Name}");
+            builder.AppendLine(CultureInfo.CurrentCulture, $"{reagent.Volume} units of {reagent.Name}");
         }
 
-        BeakerContentsLabel.Text = builder.ToString();
+        BeakerContentsLabel.Text = builder.ToString().TrimEnd();
     }
 }

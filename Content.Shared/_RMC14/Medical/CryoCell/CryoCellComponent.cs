@@ -1,3 +1,4 @@
+using Content.Shared.FixedPoint;
 using Content.Shared.Radio;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -116,6 +117,12 @@ public sealed partial class CryoCellComponent : Component
 
     [AutoNetworkedField]
     public bool UIIsBeakerLoaded;
+
+    [AutoNetworkedField]
+    public FixedPoint2 UIBeakerUnits;
+
+    [AutoNetworkedField]
+    public FixedPoint2 UIBeakerMaxUnits;
 
     [AutoNetworkedField]
     public CryoCellBeakerReagent[] UIBeakerContents = [];

@@ -1,5 +1,7 @@
+using System.Globalization;
 using Content.Server.Power.Components;
 using Content.Shared._RMC14.Body;
+using Content.Shared._RMC14.Chemistry.Reagent;
 using Content.Shared._RMC14.Damage;
 using Content.Shared._RMC14.Medical.CryoCell;
 using Content.Shared._RMC14.Medical.Unrevivable;
@@ -31,6 +33,7 @@ public sealed partial class CryoCellSystem : SharedCryoCellSystem
     [Dependency] private MobThresholdSystem _mobThreshold = default!;
     [Dependency] private SharedRMCBloodstreamSystem _rmcBloodstream = default!;
     [Dependency] private SharedRMCDamageableSystem _rmcDamageable = default!;
+    [Dependency] private RMCReagentSystem _rmcReagent = default!;
     [Dependency] private RMCSizeStunSystem _rmcSizeStun = default!;
     [Dependency] private SharedRMCTemperatureSystem _rmcTemperature = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
@@ -190,9 +193,18 @@ public sealed partial class CryoCellSystem : SharedCryoCellSystem
             _solution.TryGetSolution(contained, fits.Solution, out _, out var beakerSol))
         {
             cryoCell.Comp.UIIsBeakerLoaded = true;
+            cryoCell.Comp.UIBeakerUnits = beakerSol.Volume;
+            cryoCell.Comp.UIBeakerMaxUnits = beakerSol.MaxVolume;
+
             foreach (var reagent in beakerSol.Contents)
             {
-                _beakerReagentBuffer.Add(new CryoCellBeakerReagent(reagent.Reagent.Prototype, reagent.Quantity.Float()));
+                var reagentName = reagent.Reagent.Prototype;
+                if (_rmcReagent.TryIndex(reagentName, out var reagentProto))
+                {
+                    reagentName = CultureInfo.CurrentCulture.TextInfo.ToTitleCase(reagentProto.LocalizedName);
+                }
+
+                _beakerReagentBuffer.Add(new CryoCellBeakerReagent(reagentName, reagent.Quantity.Float()));
             }
 
             cryoCell.Comp.UIBeakerContents = _beakerReagentBuffer.ToArray();
