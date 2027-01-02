@@ -332,6 +332,8 @@
   - type: PhysicalComposition
     materialComposition:
       CMSteel: 500
+  - type: IconLabel
+    editable: true
 
 - type: Tag
   id: RMCMiniTank

@@ -100,6 +100,8 @@
   - type: PhysicalComposition
     materialComposition:
       RMCPlastic: 1250
+  - type: IconLabel
+    editable: true
 
 - type: Tag
   id: Hypospray

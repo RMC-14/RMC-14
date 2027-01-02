@@ -63,8 +63,7 @@
     tags:
     - PillCanister
   - type: IconLabel
-    textColor: White
-    storedOffset: -12, 12
+    editable: true
   - type: UserInterface
     interfaces:
       enum.StorageUiKey.Key:

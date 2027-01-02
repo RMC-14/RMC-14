@@ -39,8 +39,6 @@
   - type: UseDelay
     delay: 0.333
   - type: IconLabel
-    textColor: White
-    storedOffset: -12, 12
   - type: RMCSmartFridgeInsertable
   - type: PhysicalComposition
     materialComposition:
