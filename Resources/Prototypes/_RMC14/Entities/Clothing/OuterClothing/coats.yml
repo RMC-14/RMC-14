@@ -1081,7 +1081,7 @@
     melee: 15
     bullet: 20
     bio: 20
-    explosionArmor: 0
+    explosionArmor: 10
   - type: ClothingSpeedModifier # SLOWDOWN_ARMOR_VERY_LIGHT
     walkModifier: 0.897
     sprintModifier: 0.897
@@ -1120,6 +1120,17 @@
 
 - type: entity
   parent: RMCCoatSnowSurvivor
+  id: RMCCoatSnowSurvivorNavyILRC
+  name: peacekeeper parka
+  description: A custom snow suit made for peacekeeping in cold environments. The side is emblazoned with the ILRC emblem, representing peace, stability and cooperation in the outer rim.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/navy_ilrc.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/navy_ilrc.rsi
+
+- type: entity
+  parent: RMCCoatSnowSurvivor
   id: RMCCoatSnowSurvivorYellow
   name: yellow parka
   components:
@@ -1148,6 +1159,96 @@
   - type: Clothing
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/purple.rsi
 
+- type: entity # not in pmc file since it parents off snowcoat
+  parent: RMCCoatSnowSurvivor
+  id: RMCCoatSnowSurvivorCorporate
+  name: M1 pattern winterized corporate security armor
+  description: A basic vest with a We-Ya badge on the right breast, worn over a snow suit. This is commonly worn by low-level guards protecting We-Ya facilities.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/corporate.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/corporate.rsi
+    equipDelay: 2
+    unequipDelay: 1
+  - type: CMArmor
+    melee: 20
+
+- type: entity # not in pmc file since it parents off snowcoat
+  parent: RMCCoatSnowSurvivorCorporate
+  id: RMCCoatSnowSurvivorCorporateMedic
+  name: M1 pattern winterized corporate medic security armor
+  description: A basic vest with a Weston-Yamada badge on the right breast, worn over a snow suit. This variant has a red badge, denoting the medical purpose of the wearer. At least in theory.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/corporate_medic.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/corporate_medic.rsi
+
+- type: entity
+  parent: RMCCoatSnowSurvivor
+  id: RMCCoatSnowSurvivorTSE
+  name: orange parka
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/tse.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/tse.rsi
+
+- type: entity # not in royal file since it parents off snowcoat
+  parent: RMCCoatSnowSurvivor
+  id: RMCCoatSnowSurvivorTSEPA
+  name: TSEPA parka
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/tsepa.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/tsepa.rsi
+
+- type: entity
+  parent: RMCCoatSnowSynth
+  id: RMCCoatSnowSurvivorTSEPASynth
+  name: TSEPA synthetic parka
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/tsepa.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/tsepa.rsi
+
+
+- type: entity # not in royal file since it parents off snowcoat
+  parent: RMCCoatSnowSurvivor
+  id: RMCCoatSnowSurvivorTSEPAInspector
+  name: M4 pattern winterized inspector armour
+  description: A custom-tailored variant of the M4 TSEPA inspector armour which fits state-of-the-art lightweight armor plates in order to allow for it to be comfortably worn over a heavy duty snowsuit while still affording the wearer a large amount of mobility. Must've been really expensive, but it's certainly a one of a kind.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/tsepa_inspector.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/tsepa_inspector.rsi
+    equipDelay: 2
+    unequipDelay: 1
+  - type: CMArmor
+    melee: 20
+    bio: 25
+    explosionArmor: 15
+
+- type: entity # not in royal file since it parents off snowcoat
+  parent: RMCCoatSnowSurvivor
+  id: RMCCoatSnowSurvivorRCM
+  name: kestrel winterized armoured vest
+  description: A suit of armor designed by the Royal Crown Marines to be modular, flexible, and lightweight. Layered over a snowsuit clad in the RCM's colours to provide extra protection from adverse weather.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/rcm.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/rcm.rsi
+    equipDelay: 2
+    unequipDelay: 1
+  - type: CMArmor
+    melee: 20
+    bio: 20
+
 - type: entity
   parent: RMCCoatSnow
   id: RMCCoatSnowSoviet
@@ -1169,6 +1270,17 @@
   id: RMCCoatSnowLiaison
   name: liaison's wintercoat
   description: A Weston-Yamada winter coat. Only the best comfort for the liaison in a cold environment.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/liaison.rsi
+  - type: Clothing
+    sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/liaison.rsi
+
+- type: entity
+  parent: RMCCoatSnowSurvivor
+  id: RMCCoatSnowLiaisonSurvivor
+  name: modified liaison's winter coat
+  description: A Weston-Yamada winter coat. This one has been modified to holster guns and other objects. Only the best comfort and utility for the liaison surviving in a cold, hostile environment.
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/OuterClothing/Coats/Snowsuits/liaison.rsi

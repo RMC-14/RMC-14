@@ -1,3 +1,4 @@
+# TODO RMC14: someone clean these up into separate files...
 - type: jobIcon
   parent: CMJobIconBase
   id: CMJobIconLiaison
@@ -329,3 +330,18 @@
   icon:
     sprite: _RMC14/Interface/job_icons/halcyon.rsi
     state: hc_synth
+
+# TSEPA
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconTSEPAInspector
+  icon:
+    sprite: _RMC14/Interface/job_icons/TSE/TSEPA.rsi
+    state: tse_painspector
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconTSEPAChiefInspector
+  icon:
+    sprite: _RMC14/Interface/job_icons/TSE/TSEPA.rsi
+    state: tse_pachiefinspector

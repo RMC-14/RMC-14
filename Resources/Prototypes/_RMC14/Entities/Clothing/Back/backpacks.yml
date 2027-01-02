@@ -383,6 +383,15 @@
     - 0,0,20,1 # 21 Slots
 
 - type: entity
+  parent: RMCBackpackRCMSmall
+  id: RMCBackpackRCMSmallPVP15Slots
+  suffix: PVP, RCM, 15 Slots
+  components:
+  - type: Storage
+    grid:
+    - 0,0,14,1 # 15
+
+- type: entity
   parent: RMCBackpackRCMSmallPVP
   id: RMCBackpackRCMSmallPVPLieutenant
   suffix: PVP, RCM, Filled Lieutenant
@@ -503,6 +512,19 @@
     maxItemSize: Normal
     grid:
     - 0,0,23,1 # 24 Slots
+
+- type: entity
+  parent: RMCBackpackRCMMedium
+  id: RMCBackpackRCMMediumPVPSurvivor
+  suffix: PVP, RCM, Survivor
+  components:
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,23,1 # 24 Slots
+  - type: RemoveComponents
+    components:
+    - type: StorageCloseOnMove
 
 - type: entity
   parent: RMCBackpackRCMMediumPVP

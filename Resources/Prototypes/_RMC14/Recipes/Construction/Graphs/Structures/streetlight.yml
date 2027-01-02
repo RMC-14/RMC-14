@@ -46,3 +46,52 @@
 
   - node: completed
     entity: RMCStreetlight
+
+- type: constructionGraph
+  parent: RMC
+  id: RMCStreetlightBrokenSnow
+  start: start
+  graph:
+  - node: start
+    entity: RMCStreetlightBrokenSnow
+    edges:
+    - to: panel
+      steps:
+      - tool: Screwing
+        doAfter: 2
+
+  - node: panel
+    entity: RMCStreetlightBrokenSnow
+    edges:
+    - to: welding
+      steps:
+      - tool: Prying
+        doAfter: 2
+
+  - node: welding
+    entity: RMCStreetlightBrokenSnow
+    edges:
+    - to: cabling
+      steps:
+      - tool: Welding
+        doAfter: 4
+
+  - node: cabling
+    entity: RMCStreetlightBrokenSnow
+    edges:
+    - to: finish
+      steps:
+      - material: RMCCable
+        amount: 2
+        doAfter: 2
+
+  - node: finish
+    entity: RMCStreetlightBrokenSnow
+    edges:
+    - to: completed
+      steps:
+      - tool: Screwing
+        doAfter: 2
+
+  - node: completed
+    entity: RMCStreetlightSnow

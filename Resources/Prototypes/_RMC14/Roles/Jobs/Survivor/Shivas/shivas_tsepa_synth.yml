@@ -1,0 +1,68 @@
+- type: job # based off hybrisa tsepa synth
+  parent: RMCSyntheticColony
+  id: RMCSyntheticColonyShivasTSEPA
+  name: rmc-job-name-survivor-shivas-tsepa-synth
+  startingGear: RMCGearSyntheticColonistShivasTSEPA
+  spawnMenuRoleName: TSEPA Support Synthetic (Shiva Survivor)
+  camouflageStartingGear: null
+  ranks:
+    RMCRankTSEPASergeant: [ ]
+  icon: "RMCJobIconTSEPASynth"
+  hasIcon: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Language
+      preset: RMCLanguagePresetSynth
+    - type: LanguageLearning
+      preset: RMCLanguageLearningPresetSynthColonist
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/UNMC/other.rsi
+        state: synth
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_tsepa
+    - type: NpcFactionMember
+      factions:
+      - TSE
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetShivasSynthTSEPA
+    - type: Synth
+  useLoadoutOfJob: RMCSyntheticColony # for inheritance
+
+- type: startingGear
+  parent: RMCGearSyntheticColonistHybrisaCivilian
+  id: RMCGearSyntheticColonistShivasTSEPA
+  equipment:
+    ears: RMCHeadsetDistressTSE
+    eyes: RMCGlassesSecurityBlue
+    jumpsuit: RMCJumpsuitTSEPA
+    gloves: RMCHandsVeteran
+    outerClothing: RMCCoatSnowSurvivorTSEPASynth
+    shoes: CMBootsBlackFilled
+    id: RMCIDCardTSEPAGoldSurvivor
+    back: RMCSatchelBlackFillSurvivorConstable
+    pocket2: RMCPouchSecurityTools
+  storage:
+    pocket2:
+    - RMCHandcuffs
+    - RMCHandcuffs
+    - CMFlash
+    - RMCWeaponTaser
+    - CMStunbaton
+
+- type: entity
+  id: RMCSurvivorPresetShivasSynthTSEPA
+  name: survivor shivas tsepa synth preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomOutfits:
+    - [ RMCHeadCapTSEPA ]
+    - [ RMCHeadBeretTSEPA ]
+    - [ RMCHeadCapTSEPAPeaked ]

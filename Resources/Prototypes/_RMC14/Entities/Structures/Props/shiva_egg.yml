@@ -1,0 +1,55 @@
+- type: entity
+  abstract: true
+  parent: RMCPropBase
+  id: RMCPropXenoEggShivaBase
+  name: strange egg
+  description: A strange ancient looking egg. It's frozen solid in the ice.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/egg_shiva.rsi
+    state: frozen_egg_pallet
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
+- type: entity
+  parent: RMCPropXenoEggShivaBase
+  id: RMCPropXenoEggShivaPallet
+  suffix: Pallet
+  components:
+  - type: Sprite
+    state: frozen_egg_pallet
+
+- type: entity
+  parent: RMCPropXenoEggShivaBase
+  id: RMCPropXenoEggShivaPalletOpen
+  description: A strange ancient looking egg. It's frozen solid in the ice, except for the top which has been partially thawed out and exposed.
+  suffix: Pallet, Open
+  components:
+  - type: Sprite
+    state: frozen_egg_opened_pallet
+
+- type: entity
+  parent: RMCPropXenoEggShivaBase
+  id: RMCPropXenoEggShivaNoPallet
+  suffix: No Pallet
+  components:
+  - type: Sprite
+    state: frozen_egg
+
+- type: entity
+  parent: RMCPropXenoEggShivaBase
+  id: RMCPropXenoEggShivaNoPalletOpen
+  description: A strange ancient looking egg. It's frozen solid in the ice, except for the top which has been partially thawed out and exposed.
+  suffix: No Pallet, Open
+  components:
+  - type: Sprite
+    state: frozen_egg_opened

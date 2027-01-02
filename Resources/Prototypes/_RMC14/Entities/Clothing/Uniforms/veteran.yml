@@ -215,6 +215,23 @@
 
 - type: entity
   parent: RMCJumpsuitVeteranPMCCorporate
+  id: RMCJumpsuitVeteranPMCShivas
+  description: An armored uniform worn by We-Ya corporate security members. This variant is more insulated for use in cold environments.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/shiva.rsi
+
+- type: entity
+  parent: RMCJumpsuitVeteranPMCShivas
+  id: RMCJumpsuitVeteranPMCShivasEngineer
+  name: We-Ya corporate security engineer uniform
+  description: An armored uniform worn by We-Ya corporate security members. This variant has a yellow armband denoting the wearer's technical purpose, and is more insulated for use in cold environments.
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Uniforms/PMC/shiva_engineer.rsi
+
+- type: entity
+  parent: RMCJumpsuitVeteranPMCCorporate
   id: RMCJumpsuitVeteranPMCKutjevo
   description: An armored uniform worn by We-Ya corporate security members. This variant is more breathable for use in hot, dry environments.
   components:

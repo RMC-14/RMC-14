@@ -1,0 +1,90 @@
+- type: job
+  parent: RMCSurvivorShivasRCMBase
+  id: RMCSurvivorShivasRCMTeamLeader
+  name: rmc-job-name-rcm-teamlead
+  icon: RMCJobIconRoyalTeamlead
+  camouflageStartingGear: null
+  spawnMenuRoleName: Royal Crown Marines Team Leader (Shivas Special Survivor)
+  startingGear: RMCGearSurvivorShivasRCMTeamLeader
+  ranks:
+    RMCRankTSESergeant: [ ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: English
+      defaultLanguage: English
+    - type: NpcFactionMember
+      factions:
+      - RoyalMarines
+      - TSE
+      - Civilian
+    - type: RMCSurvivor
+    - type: RMCAllowSuitStorage
+    - type: IntelRescueSurvivorObjective
+    - type: MarineOrders
+    - type: RMCPointing
+    - type: CommandAccent
+    - type: MotionDetectorTracked
+    - type: Skills
+      preset: RMCSkillPresetSurvivorRCMSquadLeader
+    - type: SquadLeader
+      icon:
+        sprite: _RMC14/Interface/job_icons/TSE/RCM/standard.rsi
+        state: rcm_teamleader
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
+        state: rmc_teamleader
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_twe
+    - type: AssignSquad
+      squad: SquadRoyalMarines
+    - type: JobPrefix
+      prefix: rmc-job-prefix-rcm-teamlead
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetShivasRCM
+  hidden: true
+  useLoadoutOfJob: CMSurvivor
+
+- type: startingGear
+  parent: RMCGearSurvivorShivasRCMBase
+  id: RMCGearSurvivorShivasRCMTeamLeader
+  equipment:
+    jumpsuit: RMCJumpsuitMarineRoyalTeamlead
+    head: RMCHeadRoyalBeretLead
+    back: RMCBackpackRCMMediumPVPSurvivor
+    belt: RMCBeltHolsterPistolRCM
+    pocket2: RMCPouchMedkitFillAdvanced
+  storage:
+    belt:
+    - CMMagazinePistolMK80
+    - CMMagazinePistolMK80
+    - CMMagazinePistolMK80
+    - CMMagazinePistolMK80
+    - RMCMK80RCM
+    outerClothing:
+    - RMCTacticalPrybar
+    - RMCRadioHandheldColony
+    back:
+    - RMCMagazineRifleL90
+    - RMCMagazineRifleL90
+    - RMCDefibrillatorCompact
+    - CMAdvFirstAidKitFilled
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasRCMTeamLeader
+  name: shivas royal team leader survivor spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasRCMTeamLeader
+  - type: Sprite
+    state: surv_tse

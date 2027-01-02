@@ -1,0 +1,80 @@
+- type: job
+  parent: CMSurvivor # there is some supreme fuckery going on with job icons when i try to parent off corposurv
+  id: RMCSurvivorShivasTSEAdministrator
+  name: rmc-job-name-survivor-shivas-tse-administrator
+  startingGear: RMCGearSurvivorShivasTSEAdministrator
+  spawnMenuRoleName: TSE Administrator (Shivas Survivor)
+  camouflageStartingGear: null
+  icon: RMCJobIconShivasTSEAdministrator
+  hasIcon: true
+  accessGroups:
+  - ColonistCorporate
+  ranks:
+    RMCRankTSEAdministrator: []
+  basePlaytimeTracker: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      - Hindi
+      understoodLanguages:
+      - Japanese
+      - English
+      - Hindi
+      currentLanguage: English
+      defaultLanguage: English
+    - type: Skills
+      preset: RMCSkillPresetCorporateSurvivor
+    - type: MarineOrders
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetCorporate
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - TSE
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/civilian.rsi
+        state: tse_administrator
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_twe_civilian
+  useLoadoutOfJob: CMSurvivorCorporate # for inheritance
+
+- type: startingGear
+  parent: RMCGearSurvivorCorporate
+  id: RMCGearSurvivorShivasTSEAdministrator
+  equipment:
+    head: RMCHeadUshanka
+    mask: CMMaskCoif
+    outerClothing: RMCCoatSnowSurvivorTSE
+    gloves: RMCHandsCombat
+    shoes: RMCShoesSnow
+    ears: RMCHeadsetDistressTSE
+    jumpsuit: RMCJumpsuitTSE
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasTSEAdministraotr
+  name: survivor shivas tse administrator spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasTSEAdministrator
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv
+
+- type: jobIcon
+  parent: CMJobIconBase
+  id: RMCJobIconShivasTSEAdministrator
+  icon:
+    sprite: _RMC14/Interface/job_icons/TSE/civilian.rsi
+    state: tse_administrator

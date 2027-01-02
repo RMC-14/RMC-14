@@ -1,0 +1,53 @@
+- type: job
+  parent: RMCSurvivorShivasRCMBase
+  id: RMCSurvivorShivasRCMRifleman
+  camouflageStartingGear: null
+  spawnMenuRoleName: Royal Crown Marines Rifleman (Shivas Special Survivor)
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: English
+      defaultLanguage: English
+    - type: NpcFactionMember
+      factions:
+      - RoyalMarines
+      - TSE
+      - Civilian
+    - type: RMCSurvivor
+    - type: RMCAllowSuitStorage
+    - type: IntelRescueSurvivorObjective
+    - type: MotionDetectorTracked
+    - type: Skills
+      preset: RMCSkillPresetSurvivorRCMBase
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
+        state: rmc_rifleman
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_twe
+    - type: AssignSquad
+      squad: SquadRoyalMarines
+    - type: JobPrefix
+      prefix: rmc-job-prefix-rcm-commando
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetShivasRCM
+  hidden: true
+  useLoadoutOfJob: CMSurvivor
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasRCMRifleman
+  name: shivas royal rifleman survivor spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasRCMRifleman
+  - type: Sprite
+    state: surv_tse

@@ -1,0 +1,26 @@
+- type: job
+  parent: CMSurvivorGoon
+  id: RMCSurvivorShivasGoon
+  startingGear: RMCGearSurvivorShivasGoon
+  spawnMenuRoleName: We-Ya Goon (Shivas Survivor)
+  camouflageStartingGear: null
+
+- type: startingGear
+  parent: RMCGearSurvivorGoon
+  id: RMCGearSurvivorShivasGoon
+  equipment:
+    jumpsuit: RMCJumpsuitVeteranPMCShivas
+    outerClothing: RMCCoatSnowSurvivorCorporate
+    mask: CMMaskCoif
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasGoon
+  name: survivor shivas weya goon spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasGoon
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv

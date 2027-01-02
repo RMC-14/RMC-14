@@ -71,3 +71,21 @@
   name: Interstellar Life Rights Observer
   prefix: "Obsv."
   paygrade: ILRO
+
+- type: rank
+  id: RMCRankILRCPeacekeeperJunior
+  name: Cadet
+  prefix: Cdt.
+  paygrade: ILRC
+
+- type: rank
+  id: RMCRankILRCPeacekeeper
+  name: Trooper
+  prefix: Tpr.
+  paygrade: ILRC
+
+- type: rank
+  id: RMCRankILRCPeacekeeperSenior
+  name: Troop Sergeant
+  prefix: TrSgt.
+  paygrade: ILRC

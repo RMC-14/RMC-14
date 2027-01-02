@@ -1,0 +1,89 @@
+- type: job
+  parent: CMSurvivorScientist
+  id: RMCSurvivorShivasResearcher
+  name: rmc-job-name-survivor-shivas-researcher
+  playTimeTracker: CMJobSurvivorScientist
+  startingGear: RMCGearSurvivorShivasResearcher
+  spawnMenuRoleName: Climate Researcher (Shivas Survivor)
+  camouflageStartingGear: null
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorResearcher
+    - type: EquipSurvivorPreset
+      preset: RMCEntityPresetShivasResearcher
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: NpcFactionMember
+      factions:
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: RMCAllowSuitStorage
+  useLoadoutOfJob: CMSurvivorScientist # for inheritance
+
+- type: startingGear
+  id: RMCGearSurvivorShivasResearcher
+  equipment:
+    id: RMCIDCardColonistScientist
+    pocket1: RMCPouchSurvivalFill
+    head: RMCHeadUshanka
+    mask: CMMaskCoif
+    outerClothing: RMCCoatSnowSurvivorPurple
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasResearcher
+  name: survivor shivas climate researcher spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasResearcher
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv
+
+- type: entity
+  id: RMCEntityPresetShivasResearcher
+  name: random shivas scientist colonist preset
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityPreset
+    randomStartingGear:
+      back:
+      - RMCSatchelBlue
+      - RMCSatchelBlack
+      - RMCSatchelHydro
+      - RMCSatchelLightpack
+      - RMCSatchelChemistry
+      - RMCSatchelBlackSecure
+      - RMCSatchelVirology
+      gloves:
+      - CMHandsLatex
+      - CMHandsBrown
+      - RMCHandsBlack
+      jumpsuit:
+      - RMCJumpsuitCivilianScientist
+      - CMJumpsuitResearch
+      eyes:
+      - RMCGlassesReagentHUDGlasses
+      - RMCGlassesMedicalHUDGlasses
+      - RMCGlassesMedicalHUDGlassesOld
+      shoes:
+      - RMCBootsCBRN
+      - RMCBootsSPP
+      - RMCShoesSnow
+      - RMCBootsSPPBlack
+      pocket2:
+      - RMCPouchMedkitFillAdvanced
+      - RMCPouchMedicalFill
+      - RMCPouchSling
+      - RMCPouchMedicalPills
+    randomGearOther:
+    -
+      - [ RMCMotionDetector ]
+      - [ RMCGrenadeCustomMetalFoam ]
+      - [ RMCGrenadeCustomWeedkiller ]
+      - [ RMCThermalTarpV2Folded ]
+    -
+      - [ CMSheetMetal20 ]

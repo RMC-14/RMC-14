@@ -1,0 +1,86 @@
+- type: job
+  parent: RMCSurvivorShivasRCMBase
+  id: RMCSurvivorShivasRCMCommander
+  name: rmc-job-name-survivor-shivas-rcm-commander
+  icon: RMCJobIconRoyalMajor
+  camouflageStartingGear: null
+  spawnMenuRoleName: Royal Crown Marines Commander (Shivas Special Survivor)
+  startingGear: RMCGearSurvivorShivasRCMCommander
+  ranks:
+    RMCRankTSEMajor: [ ]
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Language
+      spokenLanguages:
+      - Japanese
+      - English
+      understoodLanguages:
+      - Japanese
+      - English
+      currentLanguage: English
+      defaultLanguage: English
+    - type: NpcFactionMember
+      factions:
+      - RoyalMarines
+      - TSE
+      - Civilian
+    - type: RMCSurvivor
+    - type: RMCAllowSuitStorage
+    - type: IntelRescueSurvivorObjective
+    - type: MarineOrders
+    - type: RMCPointing
+    - type: CommandAccent
+    - type: MotionDetectorTracked
+    - type: Skills
+      preset: RMCSkillPresetSurvivorRCMCommander
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/RCM/Standard.rsi
+        state: rmc_major
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_twe
+    - type: AssignSquad
+      squad: SquadRoyalMarines
+    - type: JobPrefix
+      prefix: rmc-job-prefix-rcm-major
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetShivasRCM
+  hidden: true
+  useLoadoutOfJob: CMSurvivor
+
+- type: startingGear
+  parent: RMCGearSurvivorShivasRCMBaseNoGun
+  id: RMCGearSurvivorShivasRCMCommander
+  equipment:
+    mask: RMCMaskCoifPMC
+    ears: RMCHeadsetSurvivorShivasRCM
+    jumpsuit: RMCJumpsuitMarineRoyalService
+    head: RMCHeadRoyalCapPeaked
+    back: RMCSatchelBlackSecure
+    belt: RMCMkXBelt
+    pocket2: RMCPouchGeneralLargeFilledRCM
+  storage:
+    belt:
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCSpeedLoaderMateba
+    - RMCWeaponRevolverMkXPVP
+    outerClothing:
+    - RMCTacticalPrybar
+    - RMCRadioHandheldColony
+    back:
+    - RMCDefibrillatorCompact
+    - CMAdvFirstAidKitFilled
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasRCMCommander
+  name: shivas royal commander survivor spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasRCMCommander
+  - type: Sprite
+    state: surv_tse

@@ -1,0 +1,79 @@
+- type: job
+  parent: RMCSurvivorCommandingOfficer
+  id: RMCSurvivorShivasInspector
+  name: rmc-job-name-tsepa-inspector
+  description: rmc-job-description-survivor
+  camouflageStartingGear: null
+  ranks:
+    RMCRankTSEPAChiefInspector:
+    - !type:RoleTimeRequirement
+      role: RMCJobSurvivorCO
+      time: 252000 # 70 hours
+    RMCRankTSEPAInspector: []
+  startingGear: RMCGearSurvivorShivasInspector
+  accessGroups:
+  - ColonistAllAccessNoArmory
+  - ColonistTSEPA
+  spawnMenuRoleName: TSEPA Inspector (Shivas Survivor)
+  hasIcon: true
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: Skills
+      preset: RMCSkillPresetSurvivorTSEPAInspector
+    - type: MarineOrders
+    - type: RMCPointing
+    - type: CommandAccent
+    - type: InnateCommandSpeech
+    - type: EquipSurvivorPreset
+      preset: RMCSurvivorPresetNoGun
+    - type: RMCSurvivor
+    - type: MotionDetectorTracked
+    - type: TacticalMapIcon
+      icon:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/TSEPA.rsi
+        state: tsepa_inspector
+      background:
+        sprite: /Textures/_RMC14/Interface/map_blips/TSE/backgrounds.rsi
+        state: background_tsepa
+    - type: NpcFactionMember
+      factions:
+      - TSE
+      - Civilian
+    - type: IntelRescueSurvivorObjective
+    - type: JobPrefix
+      prefix: rmc-job-prefix-tsepa-inspector
+    - type: RMCAllowSuitStorage
+  useLoadoutOfJob: CMSurvivorSecurity # for inheritance
+
+- type: startingGear
+  parent: RMCGearSurvivorBase
+  id: RMCGearSurvivorShivasInspector
+  equipment:
+    eyes: RMCGlassesSecurityBlue
+    jumpsuit: RMCJumpsuitTSEPA
+    belt: RMCBeltHolsterPistolTSEFilledL54CustomSurvivor
+    outerClothing: RMCCoatSnowSurvivorTSEPAInspector
+    shoes: RMCShoesCombat
+    mask: CMMaskCoif
+    head: RMCHeadCapTSEPAPeakedGold
+    id: RMCIDCardTSEPAGoldSurvivor
+    back: RMCSatchelTSEPA
+    ears: RMCHeadsetDistressTSEPAInspector
+    pocket2: RMCPouchGeneralLargeFilledParaCO
+    gloves: RMCHandsCombat
+  storage:
+    back:
+    - CMSheetMetal20
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasInspector
+  name: survivor shivas inspector spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasInspector
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv

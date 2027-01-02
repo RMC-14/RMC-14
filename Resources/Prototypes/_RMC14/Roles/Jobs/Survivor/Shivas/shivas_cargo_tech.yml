@@ -1,0 +1,30 @@
+- type: job
+  parent: CMSurvivorTrucker
+  id: RMCSurvivorShivasCargoTechnician
+  name: rmc-job-name-survivor-shivas-cargo-tech
+  startingGear: RMCGearSurvivorShivasCargoTechnician
+  spawnMenuRoleName: Cargo Technician (Shivas Survivor)
+  camouflageStartingGear: null
+
+- type: startingGear
+  parent: RMCGearSurvivorTrucker
+  id: RMCGearSurvivorShivasCargoTechnician
+  equipment:
+    head: RMCHeadUshanka
+    mask: CMMaskCoif
+    outerClothing: RMCCoatSnowSurvivorYellow
+    shoes: RMCShoesSnow
+    jumpsuit: RMCJumpsuitCivilianFrontier
+    hands: RMCHandsBlack
+
+- type: entity
+  parent: CMSpawnPointJobBase
+  id: RMCSpawnPointSurvivorShivasCargoTechnician
+  name: survivor shivas cargo technician spawn point
+  components:
+  - type: SpawnPoint
+    job_id: RMCSurvivorShivasCargoTechnician
+  - type: Sprite
+    layers:
+    - sprite: _RMC14/Markers/landmarks.rsi
+      state: surv

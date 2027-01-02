@@ -173,6 +173,27 @@
 
 - type: entity
   parent: CMFirstAidKit
+  id: CMFirstAidKitFilledCommando
+  suffix: Filled, Commando
+  components:
+  - type: StorageFill
+    contents:
+    - id: RMCSyringeCaseFilledCommando
+    - id: RMCSurgicalCaseFilledCommandoElite
+    - id: CMRollerBedSpawnFolded
+    - id: CMMedicalUpgradeKitFilledCommando
+  #  /obj/item/stack/medical/splint/nano(src, rand(1,2))
+  - type: Sprite
+    layers:
+    - state: advfirstaid
+    - state: kit_empty
+      map: [ "openLayer" ]
+      visible: false
+  - type: Item
+    heldPrefix: advfirstaid
+
+- type: entity
+  parent: CMFirstAidKit
   id: CMBurnAidKit
   name: fire first-aid kit
   description: It's an emergency medical kit for when the dropship ammo storage spontaneously burns down. With medical training you can fit this in a backpack.

@@ -2,10 +2,12 @@
   parent: CMIDCardStandardDogtag
   id: RMCIDRoyalMarines
   name: royal marine dogtags
+  description: A royal marine dog tag.
   components:
   - type: ItemIFF
     factions:
     - FactionRoyalMarines
+
 - type: entity
   parent: [ RMCIDCardStandardDogtagHidden, RMCIDRoyalMarines ]
   id: RMCIDRoyalMarinesHidden
@@ -203,3 +205,13 @@
   components:
   - type: PresetIdCard
     job: RMCSurvivorParaCommander
+
+- type: entity
+  parent: RMCIDRoyalMarines
+  id: RMCIDRoyalMarinesSurvivor
+  components:
+  - type: ItemIFF
+    factions:
+    - FactionRoyalMarines
+    - FactionTSE
+    - FactionSurvivor

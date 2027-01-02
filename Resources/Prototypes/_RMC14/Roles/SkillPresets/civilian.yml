@@ -171,3 +171,24 @@
       RMCSkillEngineer: 2
       RMCSkillJtac: 1
       RMCSkillEndurance: 3
+
+- type: entity
+  parent: RMCSkillPresetSurvivor
+  id: RMCSkillPresetCorporateSurvivor
+  name: Corporate Survivor
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillLeadership: 1
+
+- type: entity
+  parent: RMCSkillPresetSurvivorMarshal
+  id: RMCSkillPresetSurvivorPeacekeeper
+  name: Survivor Peacekeeper
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SkillPreset
+    skills:
+      RMCSkillCqc: 3
+      RMCSkillFireman: 3

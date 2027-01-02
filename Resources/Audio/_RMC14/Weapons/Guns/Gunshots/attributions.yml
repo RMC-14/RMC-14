@@ -290,8 +290,13 @@
 
 - files: ["gun_l90.ogg"]
   license: "CC0-1.0"
-  copyright: "Taken and modified from FilipKZhong"
-  source: "https://github.com/FilipKZhong/Surviv.io-Sounds/blob/master/Surviv.io%20GS/mk12_01.mp3"
+  copyright: "Taken and modified from FilipKZhong by kleinerstation13 (Github)"
+  source: "https://github.com/FilipKZhong/Surviv.io-Sounds/blob/1eabc7b981ff04610e4ca2d99aa7aadffdf78e06/Surviv.io%20GS/famas_01.mp3"
+
+- files: ["gun_l112.ogg"]
+  license: "CC0-1.0"
+  copyright: "Taken and modified from FilipKZhong by kleinerstation13 (Github)"
+  source: "https://github.com/FilipKZhong/Surviv.io-Sounds/blob/1eabc7b981ff04610e4ca2d99aa7aadffdf78e06/Surviv.io%20GS/sv98_01.mp3"
 
 - files: ["gun_l14.ogg"]
   license: "CC-BY-4.0"

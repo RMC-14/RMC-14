@@ -5,6 +5,16 @@
   playTimeTracker: CMJobSurvivorSecurity
   startingGear: RMCGearSurvivorSolarisILRCPeacekeeper
   spawnMenuRoleName: ILRC Peacekeeper (Solaris Survivor)
+  ranks:
+    RMCRankILRCPeacekeeperSenior:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 252000 # 70 hours
+    RMCRankILRCPeacekeeper:
+    - !type:RoleTimeRequirement
+      role: CMJobSurvivorSecurity
+      time: 36000 # 10 hours
+    RMCRankILRCPeacekeeperJunior: []
   special:
   - !type:AddComponentSpecial
     components:

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-4.0",
-  "copyright": "Made by noctyrnal (Github)",
+  "copyright": "Made by noctyrnal (Github). tse_pachiefinspector based off tse_painspector by kleinerstation13 (Github)",
   "size": {
     "x": 16,
     "y": 16
@@ -12,6 +12,9 @@
         },
         {
             "name": "tse_painspector"
+        },
+        {
+            "name": "tse_pachiefinspector"
         },
         {
             "name": "tse_paseniorconstable"

@@ -1118,7 +1118,8 @@
 - type: entity
   parent: RMCBoxMagazineRifleBase
   id: RMCBoxMagazineRifleCR16Empty
-  name: magazine box (CR16 x 12)
+  name: magazine box (UNSTAC x 12)
+  description: A box of magazines produced in compliance with the UN Standardisation Accords.
   components:
   - type: Construction
     graph: RMCBoxMagazine
@@ -1132,7 +1133,7 @@
     - state: rifle_ammo_full_mags_color
       map: [ "enum.CMItemSlotsLayers2.Fill" ]
       color: "#ffc000"
-    - state: rifle_box_16
+    - state: rifle_box_ac
       color: "#ffcb26"
     - state: rifle_box_marking
       color: "#7c4c1b"

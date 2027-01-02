@@ -396,6 +396,62 @@
         layer:
         - MachineLayer
 
+- type: entity
+  parent: RMCStreetlight
+  id: RMCStreetlightSnow
+  suffix: Snow
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.1,-0.1,0.1,0.1"
+        density: 50
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Sprite
+    noRot: true
+    sprite: _RMC14/Objects/Misc/Lights/streetlight_snow.rsi
+    offset: 0.0,0.8
+    layers:
+    - state: street_off
+    - state: street_on
+      visible: true
+      map: [ "light" ]
+    drawdepth: Mobs
+  - type: Construction
+    graph: RMCStreetlightBrokenSnow
+    node: completed
+
+- type: entity
+  parent: RMCStreetlightBroken
+  id: RMCStreetlightBrokenSnow
+  suffix: Snow
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _RMC14/Objects/Misc/Lights/streetlight_snow.rsi
+    offset: 0.0,0.8
+    state: broken
+    drawdepth: Mobs
+  - type: Construction
+    graph: RMCStreetlightBrokenSnow
+    node: start
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.1,-0.1,0.1,0.1"
+        density: 50
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+
 # Traffic light
 
 - type: entity

@@ -11,24 +11,26 @@
   prefix: Sr. Cst.
 
 - type: rank
-  id: RMCRankTSEPAMarksman
-  name: Marksman
-  prefix: Mark.
-
-- type: rank
   id: RMCRankTSEPASergeant
   name: Sergeant
   prefix: Sgt.
 
 - type: rank
+  id: RMCRankTSEPAMarksman
+  name: Marksman
+  prefix: Mark.
+
+- type: rank
   id: RMCRankTSEPAInspector
   name: Inspector
   prefix: Insp.
+  jobIcon: RMCJobIconTSEPAInspector
 
 - type: rank
   id: RMCRankTSEPAChiefInspector
   name: Chief Inspector
   prefix: Ch. Insp.
+  jobIcon: RMCJobIconTSEPAChiefInspector
 
 - type: rank
   id: RMCRankTSEPACommander

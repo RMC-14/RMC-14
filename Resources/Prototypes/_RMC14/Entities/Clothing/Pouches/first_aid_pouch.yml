@@ -150,7 +150,22 @@
   parent: RMCPouchFirstAidSplintsGauzeOintment
   id: RMCPouchFirstAidRCMFirstAidSplintsGauzeOintment
   name: RCM first-aid pouch
-  suffix: Filled
+  suffix: Filled, Splints Gauze Ointment
   components:
   - type: Sprite
     sprite: _RMC14/Objects/Clothing/Pouches/rcm_firstaid.rsi
+
+- type: entity
+  parent: RMCPouchFirstAidRCM
+  id: RMCPouchFirstAidRCMFill
+  suffix: Filled, Injectors
+  components:
+  - type: Sprite
+    sprite: _RMC14/Objects/Clothing/Pouches/rcm_firstaid.rsi
+  - type: StorageFill
+    contents:
+    - id: CMBicaridineAutoInjector
+    - id: CMKelotaneAutoInjector
+    #- id: CMTramadolAutoInjector
+    - id: CMEmergencyAutoInjector
+    - id: CMGauze10
