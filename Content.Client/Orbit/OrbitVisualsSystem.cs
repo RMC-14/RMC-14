@@ -67,7 +67,7 @@ public sealed partial class OrbitVisualsSystem : EntitySystem
         var query = EntityQueryEnumerator<OrbitVisualsComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var orbit, out var sprite))
         {
-            var progress = (float)(_timing.CurTime.TotalSeconds / orbit.OrbitLength) % 1;
+            var progress = (double)(_timing.CurTime.TotalSeconds / orbit.OrbitLength) % 1; // RMC14: f32 can't handle our uptime
             var angle = new Angle(Math.PI * 2 * progress);
             var vec = angle.RotateVec(new Vector2(orbit.OrbitDistance, 0));
 
