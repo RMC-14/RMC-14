@@ -393,10 +393,10 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
                 DrawPierce(args, player.Value, xform, originMap, mousePos, pierce);
                 break;
 
-            case XenoTailStabEvent tailStab:
+            case XenoTailStabEvent:
                 if (!_tailStabQ.TryComp(player.Value, out var stab))
                     return;
-                DrawTailStab(args, (player.Value, stab), originMap, mousePos, tailStab);
+                DrawTailStab(args, (player.Value, stab), originMap, mousePos);
                 break;
 
             case XenoTailSeizeActionEvent:
@@ -607,12 +607,8 @@ public sealed class XenoAbilityPreviewOverlay : Overlay
         in OverlayDrawArgs args,
         Entity<XenoTailStabComponent> stab,
         MapCoordinates originMap,
-        MapCoordinates mousePos,
-        XenoTailStabEvent ev)
+        MapCoordinates mousePos)
     {
-        if (!_tailStab.GetStats(stab, ev.UseAltTailStab).ShowTail)
-            return;
-
         var end = _tailStab.GetMissEnd(stab, originMap, mousePos);
         DrawTail(args, originMap, end, _preview.TailEffect ?? _tailStab.GetTail(stab));
     }
