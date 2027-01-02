@@ -195,7 +195,7 @@
     solutions:
       food:
         reagents:
-        - ReagentId: FrostOil
+        - ReagentId: RMCFrostOil
           Quantity: 5
         - ReagentId: Nutriment
           Quantity: 2

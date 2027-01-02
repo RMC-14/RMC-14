@@ -1164,7 +1164,7 @@
   - type: RMCPlantChemicals
     potency: 20
     chemicals:
-      FrostOil:
+      RMCFrostOil:
         min: 3
         potencyDivisor: 5
       Nutriment:

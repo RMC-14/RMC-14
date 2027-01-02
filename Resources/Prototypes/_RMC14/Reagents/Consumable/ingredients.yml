@@ -129,3 +129,20 @@
       effects:
       - !type:Hyperthermic
         level: 1
+
+# Frost Oil
+- type: reagent
+  parent: CMReagent
+  id: RMCFrostOil
+  chemClass: Rare
+  name: reagent-name-frost-oil
+  desc: reagent-desc-frost-oil
+  physicalDesc: reagent-physical-desc-oily
+  flavor: cold
+  color: "#9DC0D8"
+  metabolisms:
+    Food:
+      metabolismRate: 0.1
+      effects:
+      - !type:Hypothermic
+        level: 6
