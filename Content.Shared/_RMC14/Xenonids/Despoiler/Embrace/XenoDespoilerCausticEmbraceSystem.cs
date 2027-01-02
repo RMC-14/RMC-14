@@ -42,6 +42,8 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedMeleeWeaponSystem _weapons = default!;
     [Dependency] private SharedRMCMeleeWeaponSystem _rmcweapons = default!;
+    public const float SplashRange = 1.5f;
+
     private EntityQuery<UserAcidedComponent> _userAcidedQuery;
 
     private readonly HashSet<Entity<MobStateComponent>> _hit = new();
@@ -134,7 +136,7 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
         var center = _xform.GetMoverCoordinates(xeno.Owner);
 
         _hit.Clear();
-        _lookup.GetEntitiesInRange(xeno.Owner.ToCoordinates(), 1.5f, _hit);
+        _lookup.GetEntitiesInRange(xeno.Owner.ToCoordinates(), SplashRange, _hit);
         bool hit = false;
         foreach (var ent in _hit)
         {
@@ -179,7 +181,7 @@ public sealed partial class XenoDespoilerCausticEmbraceSystem : EntitySystem
         _xenoEffect.SpawnConfirmedEffects(xeno, telegraphs);
     }
 
-    private bool IsValidVictim(EntityUid victim, EntityUid caster)
+    public bool IsValidVictim(EntityUid victim, EntityUid caster)
     {
         return victim != caster &&
                HasComp<MobStateComponent>(victim) &&

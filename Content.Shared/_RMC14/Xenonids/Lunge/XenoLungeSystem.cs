@@ -193,12 +193,8 @@ public sealed partial class XenoLungeSystem : EntitySystem
         if (ev.Cancelled)
             return true;
 
-        if (!_xeno.CanAbilityAttackTarget(xeno, targetId) ||
-            (_size.TryGetSize(targetId, out var size) && size >= RMCSizes.Big) ||
-            (TryComp<XenoComponent>(targetId, out var xenoComp) && xenoComp.Tier >= 2)) //Fails if big or tier 2 or more
-        {
+        if (!CanGrab(xeno, targetId))
             return true;
-        }
 
         if (_net.IsServer)
         {
@@ -247,6 +243,18 @@ public sealed partial class XenoLungeSystem : EntitySystem
         return true;
 
         var player = IoCManager.Resolve<ISharedPlayerManager>().Sessions.Select(e => e.Ping).Order();
+    }
+
+    public bool CanGrab(EntityUid xeno, EntityUid target)
+    {
+        if (!_xeno.CanAbilityAttackTarget(xeno, target) ||
+            (_size.TryGetSize(target, out var size) && size >= RMCSizes.Big) ||
+            (TryComp<XenoComponent>(target, out var xenoComp) && xenoComp.Tier >= 2)) //Fails if big or tier 2 or more
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private void OnXenoLungeStunnedPullStopped(Entity<XenoLungeStunnedComponent> ent, ref PullStoppedMessage args)

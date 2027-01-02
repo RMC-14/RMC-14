@@ -32,7 +32,7 @@ public sealed partial class ThrowingSystem : EntitySystem
 
     public const float FlyTimePercentage = 0.8f;
 
-    private const float TileFrictionMod = 1.5f;
+    public const float TileFrictionMod = 1.5f; // RMC14
 
     private float _frictionModifier;
     private float _airDamping;

@@ -70,6 +70,7 @@ public sealed partial class XenoFlingSystem : EntitySystem
         }
 
         var rage = _rage.GetRage(xeno.Owner);
+        var throwRange = GetThrowRange(xeno);
 
         var targetId = args.Target;
         _rmcPulling.TryStopAllPullsFromAndOn(targetId);
@@ -82,12 +83,10 @@ public sealed partial class XenoFlingSystem : EntitySystem
         }
 
         var healAmount = xeno.Comp.HealAmount;
-        var throwRange = xeno.Comp.Range;
         var daze = false;
 
         if (rage >= 2)
         {
-            throwRange += xeno.Comp.EnragedRange;
             healAmount += xeno.Comp.EnragedHealAmount;
             daze = true;
         }
@@ -111,5 +110,12 @@ public sealed partial class XenoFlingSystem : EntitySystem
             _daze.TryDaze(targetId, xeno.Comp.DazeTime, false);
 
         _size.KnockBack(targetId, origin, throwRange, throwRange, xeno.Comp.ThrowSpeed);
+    }
+
+    public float GetThrowRange(Entity<XenoFlingComponent> xeno)
+    {
+        return _rage.GetRage(xeno.Owner) >= 2
+            ? xeno.Comp.Range + xeno.Comp.EnragedRange
+            : xeno.Comp.Range;
     }
 }

@@ -716,6 +716,11 @@ public sealed partial class XenoLeapSystem : EntitySystem
             return false;
         }
 
+        return CanHit(target);
+    }
+
+    public bool CanHit(EntityUid target)
+    {
         if ((HasComp<XenoParasiteComponent>(target) ||
             !HasComp<MobStateComponent>(target)) &&
             !HasComp<RMCLeapProtectionComponent>(target))

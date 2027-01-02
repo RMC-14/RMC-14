@@ -12,7 +12,6 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Random;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
-using System.Numerics;
 
 namespace Content.Shared._RMC14.Xenonids.Despoiler.OozingWounds;
 
@@ -47,14 +46,44 @@ public sealed partial class XenoDespoilerOozingWoundsSystem : EntitySystem
 
         var empowered = _despoilerCatalyze.TakeEmpowerment(ent.Owner);
 
-        var severity = ComputeSeverity(ent, args);
-        var radius = args.BaseRadius + severity;
+        var radius = GetRadius(ent, args);
         var origin = Transform(ent).Coordinates;
         var sprayProto = empowered ? args.AcidSprayEmpoweredProto : args.AcidSprayProto;
         var now = _timing.CurTime;
 
         var pending = EnsureComp<XenoDespoilerOozingWoundsPendingComponent>(ent);
 
+        foreach (var offset in GetOffsets(radius))
+        {
+            var cheby = Math.Max(Math.Abs(offset.X), Math.Abs(offset.Y));
+            var tile = origin.Offset(offset).SnapToGrid(EntityManager);
+            var spawnDelay = args.DistanceDelayPerTile * cheby;
+
+            pending.Pending.Add(new XenoDespoilerOozingWoundsPendingTile
+            {
+                SpawnAt = now + spawnDelay,
+                Tile = GetNetCoordinates(tile),
+                SprayProto = sprayProto,
+                PuddleProto = args.LingeringAcidProto,
+                PuddleChance = args.LingeringAcidChance,
+            });
+        }
+
+        Dirty(ent, pending);
+
+        if (args.CastSound is { } sound)
+            _audio.PlayPredicted(sound, ent, ent);
+
+        args.Handled = true;
+    }
+
+    public int GetRadius(EntityUid uid, XenoDespoilerOozingWoundsActionEvent action)
+    {
+        return action.BaseRadius + ComputeSeverity(uid, action);
+    }
+
+    public IEnumerable<Vector2i> GetOffsets(int radius)
+    {
         for (var dx = -radius; dx <= radius; dx++)
         {
             for (var dy = -radius; dy <= radius; dy++)
@@ -66,27 +95,9 @@ public sealed partial class XenoDespoilerOozingWoundsSystem : EntitySystem
                 if (euclid > radius + 0.001f)
                     continue;
 
-                var cheby = Math.Max(Math.Abs(dx), Math.Abs(dy));
-                var tile = origin.Offset(new Vector2(dx, dy)).SnapToGrid(EntityManager);
-                var spawnDelay = args.DistanceDelayPerTile * cheby;
-
-                pending.Pending.Add(new XenoDespoilerOozingWoundsPendingTile
-                {
-                    SpawnAt = now + spawnDelay,
-                    Tile = GetNetCoordinates(tile),
-                    SprayProto = sprayProto,
-                    PuddleProto = args.LingeringAcidProto,
-                    PuddleChance = args.LingeringAcidChance,
-                });
+                yield return new Vector2i(dx, dy);
             }
         }
-
-        Dirty(ent, pending);
-
-        if (args.CastSound is { } sound)
-            _audio.PlayPredicted(sound, ent, ent);
-
-        args.Handled = true;
     }
 
     private int ComputeSeverity(EntityUid uid, XenoDespoilerOozingWoundsActionEvent action)

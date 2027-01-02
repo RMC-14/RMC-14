@@ -603,32 +603,43 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
         Entity<MapGridComponent> grid,
         EntityCoordinates coordinates,
         bool limitDistance,
-        EntityCoordinates? popupAt = null)
+        EntityCoordinates? popupAt = null,
+        bool popup = true)
     {
         if (_rmcMap.HasAnchoredEntityEnumerator<XenoWeedsComponent>(coordinates, out var oldWeeds))
         {
             if (oldWeeds.Comp.IsSource)
             {
-                _popup.PopupClient("There's a pod here already!", oldWeeds, xeno, PopupType.SmallCaution);
+                if (popup)
+                    _popup.PopupClient("There's a pod here already!", oldWeeds, xeno, PopupType.SmallCaution);
+
                 return false;
             }
 
             if (oldWeeds.Comp.BlockOtherWeeds)
             {
-                _popup.PopupClient("These weeds are too strong to plant a node on!",
-                    oldWeeds,
-                    xeno,
-                    PopupType.SmallCaution);
+                if (popup)
+                {
+                    _popup.PopupClient("These weeds are too strong to plant a node on!",
+                        oldWeeds,
+                        xeno,
+                        PopupType.SmallCaution);
+                }
+
                 return false;
             }
         }
 
         if (limitDistance && !HasWeedNodeNearby(grid, coordinates))
         {
-            _popup.PopupClient("We can only plant weed nodes near other weed nodes our hive owns!",
-                popupAt ?? xeno.ToCoordinates(),
-                xeno,
-                PopupType.SmallCaution);
+            if (popup)
+            {
+                _popup.PopupClient("We can only plant weed nodes near other weed nodes our hive owns!",
+                    popupAt ?? xeno.ToCoordinates(),
+                    xeno,
+                    PopupType.SmallCaution);
+            }
+
             return false;
         }
 
@@ -641,7 +652,9 @@ public abstract partial class SharedXenoWeedsSystem : EntitySystem
                     _tags.HasTag(entity, PlatformTag))
                     continue;
 
-                _popup.PopupClient(Loc.GetString("rmc-xeno-weeds-blocked"), popupAt ?? xeno.ToCoordinates(), xeno, PopupType.SmallCaution);
+                if (popup)
+                    _popup.PopupClient(Loc.GetString("rmc-xeno-weeds-blocked"), popupAt ?? xeno.ToCoordinates(), xeno, PopupType.SmallCaution);
+
                 return false;
             }
         }

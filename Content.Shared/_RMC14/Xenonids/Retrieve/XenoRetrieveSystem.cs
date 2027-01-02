@@ -51,51 +51,8 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
     private void OnXenoRetrieveAction(Entity<XenoRetrieveComponent> xeno, ref XenoRetrieveActionEvent args)
     {
         var target = args.Target;
-        if (!_hive.FromSameHive(xeno.Owner, target))
-        {
-            var msg = Loc.GetString("rmc-xeno-not-same-hive");
-            _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+        if (!CanRetrieve(xeno, target))
             return;
-        }
-
-        if (xeno.Owner == target)
-        {
-            var msg = Loc.GetString("rmc-xeno-retrieve-self");
-            _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
-
-        if (_mobState.IsDead(target))
-        {
-            _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-dead", ("target", target)), xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
-
-        if (Transform(target).Anchored)
-        {
-            var msg = Loc.GetString("rmc-xeno-retrieve-anchored");
-            _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
-
-        if (_rmcSize.TryGetSize(target, out var size) &&
-            size > xeno.Comp.SizeLimit &&
-            _mobState.IsAlive(target) &&
-            !HasComp<XenoRestingComponent>(target) &&
-            !_standing.IsDown(target) &&
-            !HasComp<XenoRestingComponent>(target))
-        {
-            var msg = Loc.GetString("rmc-xeno-retrieve-too-big", ("target", target));
-            _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
-
-        if (!_interaction.InRangeUnobstructed(xeno.Owner, target, xeno.Comp.Range, CollisionGroup.Impassable))
-        {
-            var msg = Loc.GetString("rmc-xeno-retrieve-blocked", ("target", target));
-            _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
-            return;
-        }
 
         args.Handled = true;
         var ev = new XenoRetrieveDoAfterEvent(GetNetEntity(args.Action));
@@ -114,6 +71,69 @@ public sealed partial class XenoRetrieveSystem : EntitySystem
             if (xeno.Comp.Emote is { } emote)
                 _rmcEmote.TryEmoteWithChat(xeno, emote);
         }
+    }
+
+    public bool CanRetrieve(Entity<XenoRetrieveComponent> xeno, EntityUid target, bool popup = true)
+    {
+        if (!_hive.FromSameHive(xeno.Owner, target))
+        {
+            var msg = Loc.GetString("rmc-xeno-not-same-hive");
+            if (popup)
+                _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        if (xeno.Owner == target)
+        {
+            var msg = Loc.GetString("rmc-xeno-retrieve-self");
+            if (popup)
+                _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        if (_mobState.IsDead(target))
+        {
+            if (popup)
+                _popup.PopupClient(Loc.GetString("rmc-xeno-retrieve-dead", ("target", target)), xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        if (Transform(target).Anchored)
+        {
+            var msg = Loc.GetString("rmc-xeno-retrieve-anchored");
+            if (popup)
+                _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        if (_rmcSize.TryGetSize(target, out var size) &&
+            size > xeno.Comp.SizeLimit &&
+            _mobState.IsAlive(target) &&
+            !HasComp<XenoRestingComponent>(target) &&
+            !_standing.IsDown(target) &&
+            !HasComp<XenoRestingComponent>(target))
+        {
+            var msg = Loc.GetString("rmc-xeno-retrieve-too-big", ("target", target));
+            if (popup)
+                _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        if (!_interaction.InRangeUnobstructed(xeno.Owner, target, xeno.Comp.Range, CollisionGroup.Impassable))
+        {
+            var msg = Loc.GetString("rmc-xeno-retrieve-blocked", ("target", target));
+            if (popup)
+                _popup.PopupClient(msg, xeno, xeno, PopupType.SmallCaution);
+
+            return false;
+        }
+
+        return true;
     }
 
     private void OnXenoRetrieveDoAfter(Entity<XenoRetrieveComponent> xeno, ref XenoRetrieveDoAfterEvent args)

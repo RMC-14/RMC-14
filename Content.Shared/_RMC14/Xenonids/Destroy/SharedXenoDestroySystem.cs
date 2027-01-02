@@ -39,6 +39,7 @@ using Content.Shared.Popups;
 using Content.Shared.Throwing;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -107,13 +108,13 @@ public abstract partial class SharedXenoDestroySystem : EntitySystem
 
         var target = _turf.GetTileCenter(tile.Value);
 
-        if (!_interaction.InRangeUnobstructed(xeno, target, xeno.Comp.Range) || _rmcMap.IsTileBlocked(target))
+        if (!CanReach(xeno, target))
         {
             _popup.PopupClient(Loc.GetString("rmc-destroy-cant-reach"), xeno, xeno, PopupType.SmallCaution);
             return;
         }
 
-        if (!_area.TryGetArea(target, out var area, out var _) || area.Value.Comp.NoTunnel)
+        if (!CanLandInArea(target))
         {
             _popup.PopupClient(Loc.GetString("rmc-destroy-cant-area"), xeno, xeno, PopupType.SmallCaution);
             return;
@@ -131,6 +132,16 @@ public abstract partial class SharedXenoDestroySystem : EntitySystem
         Dirty(xeno);
     }
 
+    public bool CanReach(Entity<XenoDestroyComponent> xeno, EntityCoordinates target)
+    {
+        return _interaction.InRangeUnobstructed(xeno, target, xeno.Comp.Range) && !_rmcMap.IsTileBlocked(target);
+    }
+
+    public bool CanLandInArea(EntityCoordinates target)
+    {
+        return _area.TryGetArea(target, out var area, out _) && !area.Value.Comp.NoTunnel;
+    }
+
     private void OnXenoDestroyDoafter(Entity<XenoDestroyComponent> xeno, ref XenoDestroyLeapDoafter args)
     {
         if (args.Handled || args.Cancelled)
@@ -143,7 +154,7 @@ public abstract partial class SharedXenoDestroySystem : EntitySystem
 
         var coords = GetCoordinates(args.TargetCoords);
 
-        if (!_interaction.InRangeUnobstructed(xeno, coords, xeno.Comp.Range) || _rmcMap.IsTileBlocked(coords))
+        if (!CanReach(xeno, coords))
         {
             _popup.PopupClient(Loc.GetString("rmc-destroy-cant-reach"), xeno, xeno, PopupType.SmallCaution);
             return;

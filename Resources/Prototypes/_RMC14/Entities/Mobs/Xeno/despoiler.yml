@@ -74,7 +74,7 @@
     plasmaCost: 100
     delay: 0
     knockdownTime: 0
-    range: 1
+    range: 1.5
     moveDelayTime: 0
   - type: XenoDevour
   - type: XenoTailStab

@@ -311,28 +311,30 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
         _audio.PlayPredicted(xeno.Comp.BuildSound, coordinates, xeno);
     }
 
-    private void OnXenoExpandWeedsAction(Entity<XenoConstructionComponent> xeno, ref XenoExpandWeedsActionEvent args)
+    public bool CanExpandWeeds(EntityUid xeno, EntityCoordinates coordinates, out Entity<XenoWeedsComponent>? existing, bool popup = true)
     {
-        var coordinates = args.Target;
+        existing = null;
         if (_transform.GetGrid(coordinates) is not { } gridUid ||
             !TryComp(gridUid, out MapGridComponent? gridComp))
         {
-            return;
+            return false;
         }
 
-        var isInQueenEye = _queenEye.IsInQueenEye(xeno.Owner);
+        var isInQueenEye = _queenEye.IsInQueenEye(xeno);
         if (isInQueenEye &&
-            !_queenEye.CanSeeTarget(xeno.Owner, coordinates))
+            !_queenEye.CanSeeTarget(xeno, coordinates))
         {
-            return;
+            return false;
         }
 
         var grid = new Entity<MapGridComponent>(gridUid, gridComp);
-        var existing = _xenoWeeds.GetWeedsOnFloor(grid, coordinates);
+        existing = _xenoWeeds.GetWeedsOnFloor(grid, coordinates);
         if (existing is { Comp.IsSource: true })
         {
-            _popup.PopupClient(Loc.GetString("cm-xeno-weeds-source-already-here"), args.Target, xeno.Owner);
-            return;
+            if (popup)
+                _popup.PopupClient(Loc.GetString("cm-xeno-weeds-source-already-here"), coordinates, xeno);
+
+            return false;
         }
 
         _adjacentNodes.Clear();
@@ -346,7 +348,7 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
                 _adjacentNodes.Add(adjacent);
 
-                if (!_xenoWeeds.CanSpreadWeedsPopup(grid, coordinates.Position, xeno, adjacent, false, true))
+                if (!_xenoWeeds.CanSpreadWeedsPopup(grid, coordinates.Position, popup ? xeno : null, adjacent, false, true))
                     continue;
 
                 canSpread = true;
@@ -355,27 +357,36 @@ public sealed partial class SharedXenoConstructionSystem : EntitySystem
 
             if (_adjacentNodes.Count == 0)
             {
-                _popup.PopupClient(Loc.GetString("rmc-xeno-weeds-no-nearby-node"),
-                    args.Target,
-                    xeno,
-                    PopupType.MediumCaution);
+                if (popup)
+                {
+                    _popup.PopupClient(Loc.GetString("rmc-xeno-weeds-no-nearby-node"),
+                        coordinates,
+                        xeno,
+                        PopupType.MediumCaution);
+                }
 
-                return;
+                return false;
             }
 
             if (!canSpread)
             {
-                _popup.PopupClient(Loc.GetString("rmc-xeno-weeds-blocked"), args.Target, xeno.Owner, PopupType.MediumCaution);
+                if (popup)
+                    _popup.PopupClient(Loc.GetString("rmc-xeno-weeds-blocked"), coordinates, xeno, PopupType.MediumCaution);
 
-                return;
+                return false;
             }
         }
 
-        var toSpawn = existing == null ? args.Expand : args.Source;
+        return _xenoWeeds.CanPlaceWeedsPopup(xeno, grid, coordinates, false, isInQueenEye ? coordinates : (EntityCoordinates?)null, popup);
+    }
 
-        if (!_xenoWeeds.CanPlaceWeedsPopup(xeno, grid, coordinates, false, isInQueenEye ? coordinates : (EntityCoordinates?)null))
+    private void OnXenoExpandWeedsAction(Entity<XenoConstructionComponent> xeno, ref XenoExpandWeedsActionEvent args)
+    {
+        var coordinates = args.Target;
+        if (!CanExpandWeeds(xeno, coordinates, out var existing))
             return;
 
+        var toSpawn = existing == null ? args.Expand : args.Source;
         var plasmaCost = existing == null ? args.PlasmaCost : args.SourcePlasmaCost;
         if (!_xenoPlasma.TryRemovePlasmaPopup(xeno.Owner, plasmaCost, popupOn: args.Target))
             return;

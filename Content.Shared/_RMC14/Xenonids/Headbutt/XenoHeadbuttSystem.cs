@@ -136,8 +136,7 @@ public sealed partial class XenoHeadbuttSystem : EntitySystem
             _colorFlash.RaiseEffect(Color.Red, new List<EntityUid> { targetId }, filter);
         }
 
-        var range = xeno.Comp.ThrowForce +
-           ((TryComp<XenoCrestComponent>(xeno, out var crest2) && crest2.Lowered) || (TryComp<XenoFortifyComponent>(xeno, out var fort) && fort.Fortified) ? xeno.Comp.CrestFortifiedThrowAdd : 0);
+        var range = GetThrowRange(xeno);
         _rmcPulling.TryStopAllPullsFromAndOn(targetId);
 
         StopHeadbutt(xeno);
@@ -149,6 +148,12 @@ public sealed partial class XenoHeadbuttSystem : EntitySystem
 
         if (_net.IsServer)
             SpawnAttachedTo(xeno.Comp.Effect, targetId.ToCoordinates());
+    }
+
+    public float GetThrowRange(Entity<XenoHeadbuttComponent> xeno)
+    {
+        return xeno.Comp.ThrowForce +
+           ((TryComp<XenoCrestComponent>(xeno, out var crest) && crest.Lowered) || (TryComp<XenoFortifyComponent>(xeno, out var fort) && fort.Fortified) ? xeno.Comp.CrestFortifiedThrowAdd : 0);
     }
 
     private void StopHeadbutt(EntityUid xeno)
