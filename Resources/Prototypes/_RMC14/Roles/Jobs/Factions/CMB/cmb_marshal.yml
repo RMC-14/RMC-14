@@ -72,6 +72,9 @@
     - !type:RoleTimeRequirement
       role: CMJobMilitaryPolice
       time: 18000 # 5 Hours
+    - !type:DepartmentTimeRequirement
+      department: CMCommand
+      time: 18000
   - type: GhostRoleApplySpecial
 
 - type: startingGear
@@ -94,6 +97,7 @@
   storage:
     back:
     - RMCHandheldDistressBeaconCMBMarshal
+    - RMCBlackMarketTradebandDevice
 
 - type: playTimeTracker
   id: RMCJobBureauMarshal
