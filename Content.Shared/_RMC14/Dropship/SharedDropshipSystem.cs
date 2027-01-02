@@ -1140,6 +1140,9 @@ public abstract partial class SharedDropshipSystem : EntitySystem
         var destinations = EntityQueryEnumerator<DropshipDestinationComponent, TransformComponent>();
         while (destinations.MoveNext(out var uid, out var destination, out var xform))
         {
+            if (destination.LandingTags.Contains("ert"))
+                continue;
+
             if (xform.MapID != userTransform.MapID)
                 continue;
 
