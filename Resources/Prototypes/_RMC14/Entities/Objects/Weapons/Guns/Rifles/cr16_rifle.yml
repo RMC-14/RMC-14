@@ -399,7 +399,7 @@
   parent: RMCMagazineRifleCR16
   id: RMCMagazineRifleCR16AP
   name: "UNSTAC AP magazine (5.56x45mm)"
-  description: A twenty-round magazine of armor-piercing 5.56x45mm cartridges, machined to fit rifles compliant with the United Nations Standardisation Accords
+  description: A twenty-round magazine of armor-piercing 5.56x45mm cartridges, machined to fit rifles compliant with the United Nations Standardisation Accords.
   components:
   - type: Tag
     tags:
