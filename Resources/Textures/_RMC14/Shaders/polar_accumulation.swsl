@@ -1,0 +1,92 @@
+// Pass 2: builds a polar rain map around the eye.
+// column = direction, using the same mapping as the engine's FOV texture: u = atan(y, -x) / (2 * PI) + 0.5
+// row    = distance from the eye. Row 0 is the eye, the top row is maxDist tiles away.
+
+// Channels, for a texel in row r (everything is summed over segments 1..r):
+//   R = total rain crossed from the eye up to this row, in tiles of full-density rain, divided by maxRainTiles
+//       (1.0 = maxRainTiles or more).
+//   G = unused
+//   B = like R, but FOV-aware. Each segment contributes its real rain for the part of it that is in front of the
+//       FOV occluder and assumed rain for the part behind it, in proportion, so B changes continuously as an
+//       occluder moves instead of jumping from sample to sample. Assumed rain is only used if there was rain
+//       just in front of the occluder.
+
+uniform sampler2D mask;               // pass 1: red = rain density (0..1), in viewport space
+uniform sampler2D fovMask;            // the viewport's FOV render target
+uniform highp float fovEnabled;       // 1 if fovMask is bound, 0 otherwise
+uniform highp vec2 eyeUV;             // eye position in 0..1 viewport space (y up, same as the mask lookups elsewhere)
+uniform highp vec2 viewSize;          // viewport size in pixels
+uniform highp vec2 worldToScreenX;    // rows turning a world offset in tiles into a screen offset in pixels (y up):
+uniform highp vec2 worldToScreenY;    //   screenPx = vec2(dot(worldToScreenX, w), dot(worldToScreenY, w))
+uniform highp float polarWidth;       // width of this texture in pixels
+uniform highp float maxDist;          // distance in tiles that the top row represents. usually distance to the furthest corner
+uniform highp float maxRainTiles;     // how much rain 255/255 represents.
+
+const highp int POLAR_ROWS = 32;      // must match the texture height
+const highp int SUBSAMPLES = 3;       // mask samples per segment
+const highp float PI = 3.14159265;
+const highp float FOV_MAP_OFFSET_Y = 0.25;  // front-face FOV row
+const highp float FOV_BIAS = -0.75 / 32.0;  // depth bias the engine applies before comparing
+const highp float LAST_RAIN_BACKOFF = 0.2;  // how far in front of the occluder, in tiles, to read rain density
+
+void fragment() {
+    // Which column / row this texel is. FRAGCOORD is at texel centers, so u matches the FOV texture's columns.
+    highp float u = FRAGCOORD.x / polarWidth;
+    highp int row = int(floor(FRAGCOORD.y));
+
+    // World direction of this column: the inverse of u = atan(y, -x) / (2 * PI) + 0.5
+    highp float angle = (u - 0.5) * 2.0 * PI;
+    highp vec2 worldDir = vec2(-cos(angle), sin(angle));
+
+    // Distance to the nearest FOV occluder in this direction.
+    // This is tuned for 512 columns of weather data. To prevent weird bands, we sample the FOV four times (as it's 2048 wide)
+    // and use the largest distance we found as the FOV for the whole column. We don't average on purpose, again to prevent banding.
+    highp float occluderDist = 1000000.0; // effectively infinite when FOV data is unavailable
+    if (fovEnabled > 0.5) {
+        highp float uq = 0.125 / polarWidth;
+        highp float occ1 = zClydeShadowDepthUnpack(texture2D(fovMask, vec2(u - 3.0 * uq, FOV_MAP_OFFSET_Y))).x + FOV_BIAS;
+        highp float occ2 = zClydeShadowDepthUnpack(texture2D(fovMask, vec2(u - uq, FOV_MAP_OFFSET_Y))).x + FOV_BIAS;
+        highp float occ3 = zClydeShadowDepthUnpack(texture2D(fovMask, vec2(u + uq, FOV_MAP_OFFSET_Y))).x + FOV_BIAS;
+        highp float occ4 = zClydeShadowDepthUnpack(texture2D(fovMask, vec2(u + 3.0 * uq, FOV_MAP_OFFSET_Y))).x + FOV_BIAS;
+        occluderDist = max(max(occ1, occ2), max(occ3, occ4));
+    }
+
+    // One row step in tiles, and how far one tile along this ray moves in mask space.
+    highp float rowStep = maxDist / float(POLAR_ROWS - 1);
+    highp vec2 unitUV = vec2(dot(worldToScreenX, worldDir), dot(worldToScreenY, worldDir)) / viewSize;
+
+    // Rain right before occluder.
+    highp float occluderAt = clamp(occluderDist, 0.0, maxDist);
+    highp float densityBeforeOccluder = texture2D(mask, eyeUV + unitUV * max(occluderAt - LAST_RAIN_BACKOFF, 0.0)).r;
+
+    highp float total = 0.0;    // real rain crossed so far, in tiles
+    highp float fovTotal = 0.0; // FOV-aware version
+
+    // Each texel walks its own ray out to its own row. Segments above this texel's row are skipped.
+    // This ensures each row is never lower in value than a row below it.
+    for (highp int j = 1; j < POLAR_ROWS; j++) {
+        if (j <= row) {
+            highp float segStart = float(j - 1) * rowStep;
+
+            // Average density over this segment, from midpoint samples spaced evenly in distance.
+            highp float segDensity = 0.0;
+            for (highp int s = 0; s < SUBSAMPLES; s++) {
+                highp float x = segStart + (float(s) + 0.5) / float(SUBSAMPLES) * rowStep;
+                segDensity += texture2D(mask, eyeUV + unitUV * x).r;
+            }
+            segDensity /= float(SUBSAMPLES);
+
+            total += segDensity * rowStep;
+
+            // Fraction of this segment that is in front of the occluder. 1 if fully visible, 0 if fully behind it.
+            highp float visibleFrac = clamp((occluderDist - segStart) / rowStep, 0.0, 1.0);
+            fovTotal += (visibleFrac * segDensity + (1.0 - visibleFrac) * densityBeforeOccluder) * rowStep;
+        }
+    }
+
+    COLOR = vec4(
+        min(total / maxRainTiles, 1.0),
+        0.0,
+        min(fovTotal / maxRainTiles, 1.0),
+        1.0);
+}

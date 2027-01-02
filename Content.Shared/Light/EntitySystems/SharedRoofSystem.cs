@@ -40,7 +40,7 @@ public abstract partial class SharedRoofSystem : EntitySystem
         }
 
         _roofSet.Clear();
-        _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _roofSet);
+        _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _roofSet, flags: LookupFlags.Static | LookupFlags.Approximate); // RMC14 static approximate only
 
         foreach (var isRoofEnt in _roofSet)
         {
@@ -74,7 +74,7 @@ public abstract partial class SharedRoofSystem : EntitySystem
         }
 
         _roofSet.Clear();
-        _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _roofSet);
+        _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _roofSet, flags: LookupFlags.Static | LookupFlags.Approximate); // RMC14 static approximate only
 
         foreach (var isRoofEnt in _roofSet)
         {

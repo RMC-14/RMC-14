@@ -159,10 +159,26 @@ entities:
         lightningChance: 0.04
         fireSmotheringStrength: 2
         weatherType: RMCStrataStormVeryLight
-        screenOverlay: Low
         duration: 180
         name: Light Rain
         displayName: rmc-weather-name-light-rain
+        displayData:
+          obscurationStartDistance: 2.0
+          obscurationMaxDistance: 7.0
+          blurStrength: 1.0
+          wobbleStrength: 0.5
+          tintStartDistance: 3.0
+          tintMaxDistance: 8.0
+          maxTintFactor: 1.0
+          tintColor: "#3D456B" # bluish gray
+          noiseLayer1:
+            strength: 0.3
+            scale: 16.0
+            velocity: -0.6,-0.8
+          noiseLayer2:
+            strength: 0.2
+            scale: 7.0
+            velocity: -0.2,-1.3
     - type: RMCAmbientLightEffects
       sunset: RMCColorSequenceSunsetCold
     - type: Broadphase
